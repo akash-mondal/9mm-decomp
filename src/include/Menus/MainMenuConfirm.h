@@ -22,8 +22,8 @@ struct MainMenuConfirm : MenuState {
 
     MainMenuConfirm(); // 0x4a84e
     void SetConfirmActionType(int); // 0x487c0
-    int ShowConfirmText(); // 0x48954
-    int DetermineAndDoPropperAction(int); // 0x4bd16
+    void ShowConfirmText(); // 0x48954
+    void DetermineAndDoPropperAction(int); // 0x4bd16
 
     int m_unk_C4; // +0xC4
     bool m_unk_C8; // +0xC8

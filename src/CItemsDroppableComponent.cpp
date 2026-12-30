@@ -14,23 +14,26 @@
 int random(int, int);
 int getRand(int, int);
 
-void CComponentItemsDroppable::Load(CMemoryStream *stream)
-{
-    m_unk_4 = stream->ReadChar() != '\0';
-
-    int count = stream->ReadInt();
-    m_unk_8.clear();
-    for (int i = 0; i < count; ++i)
-    {
-        m_unk_8.push_back(CContainerItemsToDrop());
-        m_unk_8.back().Load(stream);
-    }
-}
-
 void CContainerItemsToDrop::Load(CMemoryStream* stream)
 {
     m_unk_0 = stream->ReadInt();
     m_unk_4 = stream->ReadInt();
+}
+
+void CItemsDroppableComponent::Load(CMemoryStream *stream)
+{
+    if (stream != NULL) {
+        m_componentItemsDroppable = new CComponentItemsDroppable;
+        m_componentItemsDroppable->Load(stream);
+    } else {
+        m_componentItemsDroppable =
+            static_cast<CComponentItemsDroppable *>(m_unk_8);
+    }
+
+    if (m_componentItemsDroppable == NULL) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2c,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/ItemsDroppableComponent.cpp");
+    }
 }
 
 CComponentItemsDroppable::~CComponentItemsDroppable()
@@ -45,11 +48,6 @@ void CItemsDroppableComponent::Enable(bool enabled)
 int CItemsDroppableComponent::GetType() const
 {
     return 0x37;
-}
-
-CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-{
 }
 
 void CItemsDroppableComponent::DropItems()
@@ -101,19 +99,16 @@ void CItemsDroppableComponent::DropItems()
     }
 }
 
-void CItemsDroppableComponent::Load(CMemoryStream *stream)
+void CComponentItemsDroppable::Load(CMemoryStream *stream)
 {
-    if (stream != NULL) {
-        m_componentItemsDroppable = new CComponentItemsDroppable;
-        m_componentItemsDroppable->Load(stream);
-    } else {
-        m_componentItemsDroppable =
-            static_cast<CComponentItemsDroppable *>(m_unk_8);
-    }
+    m_unk_4 = stream->ReadChar() != '\0';
 
-    if (m_componentItemsDroppable == NULL) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2c,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/ItemsDroppableComponent.cpp");
+    int count = stream->ReadInt();
+    m_unk_8.clear();
+    for (int i = 0; i < count; ++i)
+    {
+        m_unk_8.push_back(CContainerItemsToDrop());
+        m_unk_8.back().Load(stream);
     }
 }
 
@@ -157,5 +152,11 @@ void CItemsDroppableComponent::ReInit()
 }
 
 void CItemsDroppableComponent::Init()
+{
+}
+
+// place unknown
+CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
 }

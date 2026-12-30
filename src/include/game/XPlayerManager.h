@@ -5,6 +5,10 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
+#ifndef XPLAYERMANAGER_PATH // one file of the original spells the path differently
+#define XPLAYERMANAGER_PATH "../../src/IO/Network/XPlayerManager/XPlayerManager.h"
+#endif
+
 // size 0xF8
 struct XPlayerManager {
     XPlayerManager(); // 0x13465c
@@ -22,7 +26,7 @@ struct XPlayerManager {
     static XPlayerManager *GetInstance()
     {
         if (!Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 201, SOURCE_ROOT "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 201, SOURCE_ROOT XPLAYERMANAGER_PATH);
         return Singleton;
     }
 
@@ -32,7 +36,13 @@ struct XPlayerManager {
     CServerConfig *m_serverConfig; // +0xC
     bool m_unk_10; // +0x10
     bool m_unk_11; // +0x11
-    char pad_12[230]; // +0x12
+    union {
+        char pad_12[230]; // +0x12
+        struct {
+            char m_userName[64]; // +0x12
+            char m_password[166]; // +0x52
+        };
+    };
 };
 SIZE_IS(XPlayerManager, 0xF8);
 AT(XPlayerManager, m_online, 0x0);

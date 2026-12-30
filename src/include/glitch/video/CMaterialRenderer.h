@@ -27,7 +27,7 @@ struct CMaterialRenderer {
 
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_0; // +0x0
     glitch::video::IVideoDriver *m_videoDriver; // +0x4
-    int m_unk_8; // +0x8
+    const char *m_unk_8; // +0x8
     unsigned short m_unk_C; // +0xC
     unsigned short m_unk_E; // +0xE
     bool m_unk_10; // +0x10

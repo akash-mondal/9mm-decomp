@@ -13,14 +13,14 @@ const std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui
     return *&m_children;
 }
 
-bool glitch::gui::IGUIElement::onEvent(const glitch::SEvent &event)
+DEFINED_IN_HEADER(bool glitch::gui::IGUIElement::onEvent(const glitch::SEvent &event)
 {
     glitch::gui::IGUIElement *guiElement = m_iguiElement;
     if (!guiElement) {
         return 0;
     }
     return guiElement->onEvent(event);
-}
+})
 
 void glitch::gui::IGUIElement::setName(const char *value)
 {
@@ -32,10 +32,10 @@ void glitch::gui::IGUIElement::setToolTipText(const wchar_t *value)
     m_toolTipText = value;
 }
 
-void glitch::gui::IGUIElement::setText(const wchar_t *value)
+DEFINED_IN_HEADER(void glitch::gui::IGUIElement::setText(const wchar_t *value)
 {
     m_text = value;
-}
+})
 
 const wchar_t *glitch::gui::IGUIElement::getText() const
 {

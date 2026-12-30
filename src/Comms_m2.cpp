@@ -1,3 +1,4 @@
+#include <sys/select.h>
 #include "game/Comms.h"
 #include "game/CLobbySkin.h"
 #include "game/DeviceDetails.h"
@@ -25,21 +26,9 @@ struct MacHostent
     char **h_addr_list;
 };
 
-struct MacTimeval
-{
-    int tv_sec;
-    int tv_usec;
-};
-
-struct MacFdSet
-{
-    unsigned int bits[32];
-};
-
 extern "C" int socket(int domain, int type, int protocol);
 extern "C" int bind(int fd, const void *addr, unsigned int addrlen);
 extern "C" int getsockname(int fd, void *addr, unsigned int *addrlen);
-extern "C" int select(int nfds, void *readfds, void *writefds, void *exceptfds, void *timeout);
 extern "C" int recvfrom(int fd, void *buf, unsigned int len, int flags, void *src_addr, unsigned int *addrlen);
 extern "C" int sendto(int fd, const void *buf, unsigned int len, int flags, const void *dest_addr, unsigned int addrlen);
 extern "C" unsigned int inet_addr(const char *cp);
@@ -125,10 +114,10 @@ bool Comms::SendDiscoverPacket_WiFi()
 
 bool Comms::HandleConnectServerMessages()
 {
-    MacTimeval tv = {0, 0};
-    MacFdSet readfds;
+    timeval tv = {0, 0};
+    fd_set readfds;
     memset(&readfds, 0, sizeof(readfds));
-    readfds.bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 31);
+    readfds.fds_bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 31);
 
     while (select(static_cast<int>(m_unk_B30) + 1, &readfds, 0, 0, &tv) > 0)
     {
@@ -201,10 +190,10 @@ bool Comms::UpdateDiscoverServers_WIFI()
     if (shouldSend && !SendDiscoverPacket_WiFi())
         return 0;
 
-    MacTimeval tv = {0, 0};
-    MacFdSet readfds;
+    timeval tv = {0, 0};
+    fd_set readfds;
     memset(&readfds, 0, sizeof(readfds));
-    readfds.bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 31);
+    readfds.fds_bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 31);
 
     while (select(static_cast<int>(m_unk_B30) + 1, &readfds, 0, 0, &tv) > 0)
     {
@@ -411,10 +400,10 @@ int Comms::SendData(unsigned char *data, unsigned int length, unsigned char devi
     if (m_unk_8 == 2)
         return 1;
 
-    MacTimeval timeout = {1, 0};
-    MacFdSet writeFds;
+    timeval timeout = {1, 0};
+    fd_set writeFds;
     memset(&writeFds, 0, 0x80);
-    writeFds.bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 0x1f);
+    writeFds.fds_bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 0x1f);
 
     int ready = select(static_cast<int>(m_unk_B30) + 1, 0, &writeFds, 0, &timeout);
     if (ready == -1)

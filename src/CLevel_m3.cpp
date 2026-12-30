@@ -1,3 +1,6 @@
+#include "glitch/video/CNullDriver.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/IDevice.h"
 #include "Menus/HudState.h"
 #include "game/Application.h"
 #include "game/CAIController.h"
@@ -28,30 +31,12 @@
 #include <algorithm>
 #include <cstdio>
 
-struct SceneMgrClearLike
-{
-    void *vtable;
-};
-
-struct FileSysLike
-{
-    void *vtable;
-};
-
-struct DeviceLikeCLevel
-{
-    char pad_0[0x10];
-    SceneMgrClearLike *sceneMgr;
-    char pad_14[0x20];
-    FileSysLike *fileSys;
-};
-
 struct TimerLike
 {
     void *vtable;
 };
 
-extern DeviceLikeCLevel *g_device;
+extern glitch::IDevice *g_device;
 extern TimerLike *g_005146b0;
 extern EventManager *g_005146e0;
 extern CGameObject *g_00514758;
@@ -194,10 +179,9 @@ int CLevel::InitLoading(const char *levelName)
     }
     m_zonesManager = CZonesManager::Singleton;
 
-    FileSysLike *fs = g_device->fileSys;
-    typedef glitch::core::stringc (*GetBaseNameFn)(FileSysLike *, const glitch::core::stringc &, bool);
+    glitch::io::IFileSystem *fs = g_device->m_fileSystem;
     glitch::core::stringc inName(levelName);
-    m_unk_6C = (*reinterpret_cast<GetBaseNameFn **>(fs))[0x3c / 4](fs, inName, false);
+    m_unk_6C = fs->getFileBasename(inName, false);
     m_unk_6C.append(".lvc");
 
     return static_cast<short>(count);
@@ -231,9 +215,7 @@ void CLevel::ReloadInit()
             zonesToLoad.push_back(zone);
     }
 
-    SceneMgrClearLike *mgr = g_device->sceneMgr;
-    typedef void (*ClearFn)(SceneMgrClearLike *);
-    (*reinterpret_cast<ClearFn **>(mgr))[0x8c / 4](mgr);
+    g_device->m_nullDriver->removeUnused();
 
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {

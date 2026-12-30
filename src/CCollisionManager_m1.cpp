@@ -6,10 +6,10 @@
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/line3d.h"
 
-extern int _dbgTriangles0;
-extern int _dbgTriangles1;
-extern int _dbgTriangles2;
-extern int _dbgTriangles3;
+extern int dbgTriangles0;
+extern int dbgTriangles1;
+extern int dbgTriangles2;
+extern int dbgTriangles3;
 
 namespace std {
 
@@ -102,7 +102,7 @@ bool CCollisionManager::CollideRayWithZone(
 
         for (std::vector<int>::iterator indexIt = m_unk_A4.begin();
              indexIt != m_unk_A4.end(); ++indexIt) {
-            ++_dbgTriangles1;
+            ++dbgTriangles1;
 
             const int triangleIndex = *indexIt;
             const glitch::core::triangle3df& triangle = component->m_unk_38[triangleIndex];
@@ -124,7 +124,7 @@ bool CCollisionManager::CollideRayWithZone(
                 continue;
             }
 
-            ++_dbgTriangles2;
+            ++dbgTriangles2;
             if (directionCheck) {
                 const SCollisionTriangleInfo& info = component->m_unk_44[triangleIndex];
                 const float directionDot =
@@ -134,7 +134,7 @@ bool CCollisionManager::CollideRayWithZone(
                 }
             }
 
-            ++_dbgTriangles3;
+            ++dbgTriangles3;
             if (!triangle.getIntersectionWithLimitedLine(segment, intersection)) {
                 continue;
             }
@@ -465,7 +465,7 @@ void CCollisionManager::TransformCollisionTriangles(
                 component->SelectColTris(bounds, m_unk_A4, flag);
                 for (std::vector<int>::iterator indexIt = m_unk_A4.begin();
                      indexIt != m_unk_A4.end(); ++indexIt) {
-                    ++_dbgTriangles0;
+                    ++dbgTriangles0;
                     m_unk_C.push_back(component->m_unk_38[*indexIt]);
                     glitch::core::triangle3df& triangle = m_unk_C.back();
                     triangle.pointA.X *= scale.X;

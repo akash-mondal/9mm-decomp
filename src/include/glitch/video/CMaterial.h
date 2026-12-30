@@ -36,7 +36,7 @@ struct CMaterial {
     glitch::collada::SMesh *cloneHeap(const char *) const; // 0x3707ee
     static glitch::core::stringw allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370848
     static boost::intrusive_ptr<glitch::video::CMaterial> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, unsigned char); // 0x3708d8
-    glitch::core::stringw clone(const char *) const; // 0x37092c
+    boost::intrusive_ptr<glitch::video::CMaterial> clone(const char *) const; // 0x37092c
     HEADER_INLINE void unsetParametersDirty(unsigned char); // 0x398aaa
     HEADER_INLINE unsigned int getHashCode() const; // 0x3a46d6
 

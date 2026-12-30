@@ -11,7 +11,7 @@ struct SSharedStringHeapEntry {
     // size about 0x8 (never allocated alone)
     struct SData {
         static void release(glitch::core::detail::SSharedStringHeapEntry::SData *); // 0x2f26e0
-        static int get(const char *, bool); // 0x2f27e4
+        static glitch::core::detail::SSharedStringHeapEntry::SData *get(const char *, bool); // 0x2f27e4
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4

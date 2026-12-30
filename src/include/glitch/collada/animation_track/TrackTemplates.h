@@ -245,9 +245,9 @@ template<typename Mixin, typename T, int Size, int Component, typename InT> stru
         Reader reader(accessor);
         typename Reader::Key valueBuffer;
         const T *value = reader.get(key, &valueBuffer);
-        T (&out)[Size] = *static_cast<T (*)[Size]>(result);
+        T *out = static_cast<T *>(result);
         if (accessor.hasDefaultValue() && accessor.getDefaultValue()) {
-            const T (&defaults)[Size] = *static_cast<const T (*)[Size]>(accessor.getDefaultValue());
+            const T *defaults = static_cast<const T *>(accessor.getDefaultValue());
             for (int i = 0; i < Component; ++i)
                 out[i] = defaults[i];
             out[Component] = value[0];
@@ -561,8 +561,8 @@ template<typename Track> struct CVirtualEx : CAnimationTrackEx {
 
     HEADER_INLINE static CVirtualEx *getInstance()
     {
-        static CVirtualEx instance;
-        return &instance;
+        static CVirtualEx s_Instance;
+        return &s_Instance;
     }
 };
 

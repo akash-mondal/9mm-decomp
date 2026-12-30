@@ -1,12 +1,7 @@
 #include "glitch/ps/PSConstants.h"
 
-struct LevelInfo {
-    const char *m_mapPath;
-    const char *m_name;
-    int m_nameId;
-    int m_unk_C; // two texts of the loading screen
-    int m_unk_10;
-};
+#include "game/LevelInfo.h"
+
 namespace {
 
 LevelInfo LevelInfoSP[12] = {

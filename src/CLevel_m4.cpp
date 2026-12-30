@@ -1,3 +1,8 @@
+#include "glitch/video/IRenderTarget.h"
+#include "glitch/video/CNullDriver.h"
+#include "glitch/io/IReadFile.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/IDevice.h"
 #include "Menus/HudState.h"
 #include "game/Application.h"
 #include "game/C9mmSceneManager.h"
@@ -36,33 +41,7 @@ extern int g_ScreenH;
 extern C9mmSceneManager *g_sceneManager;
 extern float GetDeviceScaleFactor();
 
-struct ViewportInfoLike
-{
-    char pad_0[0xc];
-    int width;
-    int height;
-};
-
-struct VideoDriverHolderLike
-{
-    char pad_0[0xa4];
-    ViewportInfoLike **viewportPtr;
-};
-
-struct FileSystemPVSLike
-{
-    void *vtable;
-};
-
-struct DevicePVSLike
-{
-    char pad_0[0x10];
-    VideoDriverHolderLike *videoDriver;
-    char pad_14[0x20];
-    FileSystemPVSLike *fileSystem;
-};
-
-extern DevicePVSLike *g_device;
+extern glitch::IDevice *g_device;
 
 static inline glitch::video::SColor makeSColor(unsigned int argb)
 {
@@ -156,9 +135,9 @@ bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &p
     if (!cam)
         return false;
 
-    ViewportInfoLike *vp = *(g_device->videoDriver->viewportPtr - 1);
-    int w = vp->width;
-    int h = vp->height;
+    glitch::video::IRenderTarget *target = g_device->m_nullDriver->m_unk_A0.back().get();
+    int w = target->m_unk_C.Width;
+    int h = target->m_unk_C.Height;
 
     typedef const glitch::core::matrix4 &(*GetMatFn)(void *);
     const glitch::core::matrix4 &proj = (*reinterpret_cast<GetMatFn **>(cam))[0xf8 / 4](cam);
@@ -359,15 +338,13 @@ void CLevel::RespawnInit()
 
 void CLevel::LoadPVS()
 {
-    FileSystemPVSLike *fs = g_device->fileSystem;
-    typedef glitch::core::stringc (*GetBaseNameFn)(FileSystemPVSLike *, const glitch::core::stringc &, bool);
-    typedef void *(*OpenFileFn)(FileSystemPVSLike *, const char *);
+    glitch::io::IFileSystem *fs = g_device->m_fileSystem;
     typedef void (*ReadFn)(void *, void *, unsigned int);
     typedef void (*DropFn)(void *);
 
-    glitch::core::stringc pvsPath = (*reinterpret_cast<GetBaseNameFn **>(fs))[0x3c / 4](fs, m_unk_6C, false);
+    glitch::core::stringc pvsPath = fs->getFileBasename(m_unk_6C, false);
     pvsPath.append(".pvs");
-    void *file = (*reinterpret_cast<OpenFileFn **>(fs))[0x0c / 4](fs, pvsPath.c_str());
+    glitch::io::IReadFile *file = fs->createAndOpenFile(pvsPath.c_str());
     if (!file)
     {
         m_unk_320 = false;

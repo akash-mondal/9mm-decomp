@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
+#include "glitch/collada/CColladaDatabase.h"
 
 namespace glitch { namespace collada {
 // size 0x68

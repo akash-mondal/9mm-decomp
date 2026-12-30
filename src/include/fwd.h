@@ -1754,9 +1754,9 @@ struct SShaderProperties;
 namespace glitch { namespace video { namespace detail { namespace texturemanager {
 struct STextureProperties;
 }}}}
-namespace glitch { namespace video { namespace pixel_format {
-struct detail;
-}}}
+namespace glitch { namespace video { namespace pixel_format { namespace detail {
+struct SPixelFormatDescription;
+}}}}
 namespace glitch { namespace video { namespace pixel_format { namespace {
 template<typename T0, typename T1> struct SAlphaIndexedPackedConverter;
 template<typename T0, typename T1> struct SAlphaPackedConverter;

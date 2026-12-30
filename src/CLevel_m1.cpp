@@ -1,3 +1,6 @@
+#include "glitch/scene/CCameraSceneNode.h"
+#include "glitch/scene/CSceneManager.h"
+#include "glitch/IDevice.h"
 #include "Menus/HudState.h"
 #include "game/Application.h"
 #include "game/CCollisionManager.h"
@@ -28,18 +31,6 @@
 #include "glitch/scene/ISceneNode.h"
 #include <cstdio>
 
-struct SceneManagerCamLike
-{
-    char pad_0[0xe4];
-    glitch::scene::ISceneNode *activeCamera;
-};
-
-struct DeviceCamLike
-{
-    char pad_0[0x1c];
-    SceneManagerCamLike *sceneManager;
-};
-
 struct ViewportGlobalsLike
 {
     char pad_0[0x4c];
@@ -48,7 +39,7 @@ struct ViewportGlobalsLike
     int m_54;
 };
 
-extern DeviceCamLike *g_device;
+extern glitch::IDevice *g_device;
 extern ViewportGlobalsLike *g_00514750;
 extern int g_ScreenW;
 extern int g_ScreenH;
@@ -83,7 +74,7 @@ void CLevel::UpdateLensFlare(int dtMs)
         return;
 
     int targetAlpha = 0;
-    glitch::scene::ISceneNode *cam = g_device->sceneManager->activeCamera;
+    glitch::scene::ISceneNode *cam = g_device->m_unk_1C->m_cameraSceneNode;
     if (cam)
     {
         glitch::core::vector3df camPos = cam->getAbsolutePosition();

@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CContainerTrackAnimatedSoundEvent.h"
 
 // size 0xC
 struct CContainerTrackAnimatedSound {

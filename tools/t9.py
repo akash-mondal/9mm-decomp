@@ -324,6 +324,8 @@ def twin(n,want):
     return l[0] if len(l)==1 else None
 def link(objf,want):
     weak=lambda n:info()['A2S'][n] if n in info()['A2S'] and n in info()['N2A'] and info()['A2S'][n] in stubs_of(info()['N2A'][want]) else None
+    ky=(objf,os.stat(objf).st_mtime_ns,os.stat(objf).st_ino,os.stat(objf).st_size); hit=_LK.get(ky)
+    if hit: d,secs,so,ns,st,ind,sy,img,rel=hit; m=bytearray(img); B=0x10000000; return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B)
     d=open(objf,'rb').read(); nc=struct.unpack_from('<I',d,16)[0]; o=28; secs=[]; so=ns=st=0; ind=0
     for _ in range(nc):
         c,s=struct.unpack_from('<2I',d,o)
@@ -339,6 +341,11 @@ def link(objf,want):
     sy=[]
     for i in range(ns):
         sx,t,se,de,v=struct.unpack_from('<IBBHI',d,so+12*i); sy.append((d[st+sx:d.index(b'\0',st+sx)].decode('latin1'),t,se,de,v))
+    rel=[struct.unpack_from('<%dI'%(2*x[6]),d,x[5]) if x[6] else () for x in secs]
+    if len(_LK)>3: _LK.clear()
+    _LK[ky]=(d,secs,so,ns,st,ind,sy,bytes(m),rel); return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B)
+_LK={}
+def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B):
     I=info(); addr=[]; miss=[]; entry=None
     for n,t,se,de,v in sy:
         und=(t&0xe)==0
@@ -362,7 +369,14 @@ def link(objf,want):
     if entry is None: raise LinkError(f'the file does not define {want}; it defines: '+', '.join(n for n,t,se,de,v in sy if se and secs[se-1][0]=="__text")[:600])
     if miss: raise LinkError('unknown names (not in the original program): '+', '.join(miss[:12]))
     P=lambda a:struct.unpack_from('<I',m,a)[0]
-    for x in secs:
+    own={}; sec={} # own: place -> first symbol there that belongs to the original; sec: section -> places in order, with the symbol that counts
+    for (n,tt,se,de,vv),ad in zip(sy,addr):
+        if se and (tt&0xe)==0xe:
+            if ad!=B+vv: own.setdefault(vv,ad)
+            c=sec.setdefault(se,{}); q=ad!=B+vv
+            if vv not in c or (q and not c[vv][0]): c[vv]=(q,ad)
+    ks={k:sorted(c) for k,c in sec.items()}
+    for x,w in zip(secs,rel):
         base=x[1]
         if (x[7]&0xff)==6 or (x[7]&0xff)==7:
             for k in range(x[2]//4):
@@ -372,21 +386,21 @@ def link(objf,want):
             continue
         i=0
         while i<x[6]:
-            w0,w1=struct.unpack_from('<2I',d,x[5]+8*i); i+=1
+            w0,w1=w[2*i],w[2*i+1]; i+=1
             if w0&0x80000000:
                 ty=(w0>>24)&15; ln=(w0>>28)&3; pc=(w0>>30)&1; at=base+(w0&0xffffff); val=w1
                 if ty in(2,4):
                     i+=1 # difference of two local addresses: stays as it is, unless the first is something that belongs to the original (position independent code)
                     if x[0]=='__text' and ln==2:
-                        for (n,tt,se,de,vv),ad in zip(sy,addr):
-                            if vv==val and se and (tt&0xe)==0xe and ad!=B+vv: struct.pack_into('<I',m,at,(P(at)+ad-B-vv)&0xffffffff); break
+                        ad=own.get(val)
+                        if ad is not None: struct.pack_into('<I',m,at,(P(at)+ad-B-val)&0xffffffff)
                     continue
                 if ty==0 and ln==2:
                     v=P(at) # symbol + offset; w1 is the address of the symbol
                     if not pc:
                         t=v+B
-                        for (n,tt,se,de,vv),ad in zip(sy,addr):
-                            if vv==val and se and (tt&0xe)==0xe and ad!=B+vv: t=ad+v-vv; break
+                        ad=own.get(val)
+                        if ad is not None: t=ad+v-val
                         struct.pack_into('<I',m,at,t&0xffffffff)
                     continue
                 raise LinkError('relocation type %d'%ty)
@@ -399,13 +413,13 @@ def link(objf,want):
                 struct.pack_into('<I',m,at,v)
             elif pc: # call of another function of the same file: goes to the original one, if there is one
                 v=(P(at)+at+4)&0xffffffff
-                for (n,tt,se,de,vv),ad in zip(sy,addr):
-                    if vv==v and se and (tt&0xe)==0xe and ad!=B+vv: struct.pack_into('<I',m,at,(ad-(B+at+4))&0xffffffff); break
+                ad=own.get(v)
+                if ad is not None: struct.pack_into('<I',m,at,(ad-(B+at+4))&0xffffffff)
             elif not pc:
                 v=P(at); t=v+B  # points into a section: may be a symbol that belongs to the original
-                inside=[(vv,-(ad!=B+vv),ad) for (n,tt,se,de,vv),ad in zip(sy,addr) if se==sn and vv<=v and (tt&0xe)==0xe]
-                if inside:
-                    vv,_,ad=max(inside,key=lambda x:(x[0],-x[1]))
+                k=ks.get(sn,()); j=bisect.bisect_right(k,v)
+                if j:
+                    vv=k[j-1]; ad=sec[sn][vv][1]
                     if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text'): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4)
                 struct.pack_into('<I',m,at,t&0xffffffff)
     return struct.pack('<4I',B+entry,0,0,0)+bytes(m)

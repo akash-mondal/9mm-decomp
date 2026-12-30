@@ -374,16 +374,31 @@ def asm(F,text,k,start=''):
 # ---- one text for one original file
 def parts(text):
     b=text.encode(); r=gen.PA.parse(b).root_node; return b,r
+TYPES='struct_specifier','class_specifier','enum_specifier','union_specifier'
+def same(t): return re.sub(r'\s+','',re.sub(r'//[^\n]*|/\*.*?\*/','',t,flags=re.S))
+def macro(t):
+    """without HEADER_IMPLICIT(definition) and DEFINED_IN_HEADER(definition): GCC has these from the header or makes them itself (std.h)"""
+    while 1:
+        m=re.search(r'(?m)^(?:HEADER_IMPLICIT|DEFINED_IN_HEADER)\(',t)
+        if not m: return t
+        n=1; i=m.end()
+        while n and i<len(t): n+={'(':1,')':-1}.get(t[i],0); i+=1
+        t=t[:m.start()]+t[i:].lstrip(';')
+def flat(s): return re.sub(r'(\w+::)+\1',r'\1',re.sub(r'(?:virtual|inline)(?=namespace)','',re.sub(r'namespace(\w+)\{',r'\1::',s)))
 def base(n): return re.sub(r'\s','',n).split('::')[-1]
 def defs(text):
     """top level pieces of a file: [(kind, text, name)]; a namespace block is opened and closed around each piece"""
     o=[]
     def walk(b,L,pre,post):
+        open_=None
         for n in L:
             t=b[n.start_byte:n.end_byte].decode('utf8','replace')
             if n.type=='namespace_definition' and n.child_by_field_name('body') is not None:
                 q=n.child_by_field_name('body'); nm=n.child_by_field_name('name')
-                if nm is None: o.append(('decl',pre+t+post,'')); continue
+                if nm is None: # piece by piece, so that what two sources declare in the same words stands there once
+                    for c in q.named_children:
+                        if c.type!='comment': y=b[c.start_byte:c.end_byte].decode('utf8','replace'); o.append(('decl',pre+'namespace {\n'+y+(';' if c.type in TYPES and not y.rstrip().endswith(';') else '')+'\n}'+post,'')) if y.strip()!=';' else None
+                    continue
                 walk(b,q.named_children,pre+'namespace '+b[nm.start_byte:nm.end_byte].decode()+' {\n','\n}'+post); continue
             if n.type=='linkage_specification' and n.child_by_field_name('body') is not None and n.child_by_field_name('body').type=='declaration_list':
                 walk(b,n.child_by_field_name('body').named_children,pre+'extern "C" {\n','\n}'+post); continue
@@ -392,10 +407,12 @@ def defs(text):
                 nm=b[d.start_byte:d.end_byte].decode() if d else ''; o.append(('fn' if not re.match(r'\s*(static|inline|template)\b',t) else 'decl',pre+t+post,nm,signature(b,f,pre) if f else pre+t)); continue
             if n.type=='preproc_include': o.append(('inc',t.strip(),'')); continue
             if n.type=='comment': o.append(('comment',t,'')); continue
-            if n.type in('struct_specifier','class_specifier','enum_specifier','union_specifier') and not t.rstrip().endswith(';'): t+=';' # the parser leaves it out
-            if n.type==';' or t.strip()==';': continue
-            o.append(('decl',pre+t+post,''))
-    b,r=parts(text); walk(b,r.named_children,'',''); return o
+            if n.type in TYPES and not t.rstrip().endswith(';'): t+=';' # the parser leaves it out
+            if n.type==';' or t.strip()==';':
+                if o and o[-1][0]=='decl' and open_ is not None: o[-1]=('decl',pre+open_+';'+post,''); open_=None
+                continue
+            o.append(('decl',pre+t+post,'')); open_=t if not t.rstrip().endswith((';','}')) else None
+    b,r=parts(macro(text)); walk(b,r.named_children,'',''); return o
 def signature(b,f,pre):
     """namespaces, name and parameter types of a definition, without the names of the parameters"""
     o=[]; P=f.child_by_field_name('parameters'); T=lambda n:b[n.start_byte:n.end_byte].decode('utf8','replace')
@@ -438,10 +455,7 @@ def order(F,text,A):
     return o,None
 def merged(F,u):
     """-> (text, problem)"""
-    d=g.W(); Q=[a for a in u['strong']+u['weak']]; R={}
-    for a in Q:
-        r=d.execute('select file,bm from fn where addr=?',(a,)).fetchone()
-        if r and r['file']: R.setdefault(r['file'],[]).append(a)
+    d=g.W(); R=files(d,u); FA={a:f for f,A in R.items() for a in A}
     seen=set(); inc=[]; dec=[]; fns={}; loose=[]; S,E=u['start'],u['end']
     for f in sorted(R,key=lambda f:-max(R[f])):
         try: t=open(g.SRC/f).read()
@@ -450,11 +464,12 @@ def merged(F,u):
         if e: return None,f'{f} does not compile: {e[:200]}'
         for i,p in enumerate(defs(t)):
             if p[0]=='inc': inc.append(p[1]) if p[1] not in inc else None
-            elif p[0]=='decl': dec.append(p[1]) if p[1] not in dec else None
+            elif p[0]=='decl':
+                if same(p[1]) not in seen: seen.add(same(p[1])); dec.append(p[1])
             elif p[0]=='fn':
                 a=m.get(i)
-                sg=p[3]
-                if sg in seen: continue
+                sg=flat(p[3])
+                if sg in seen or a in FA and FA[a]!=f and FA[a] in R: continue # the text that counts is the one of the registered file
                 seen.add(sg)
                 if a is None: loose.append(p[1]); continue
                 if S<=a<E: fns[a]=p[1]
@@ -520,7 +535,7 @@ def addresses(u,D):
     for a in u['strong']+u['weak']: A[canonical(g.dem(a))].append(a)
     for i,p in enumerate(D):
         if p[0]!='fn': continue
-        k=canonical(re.sub(r'namespace(\w+)\{',r'\1::',p[3])); c=A.get(k); w=k.split('::')
+        k=canonical(flat(p[3])); c=A.get(k); w=k.split('::')
         if c and (len(c)==1 or len(w)>1 and w[-1].lstrip('~')==w[-2]): o[i]=min(c)
     return o
 def ascending(u,q):
@@ -529,25 +544,30 @@ def ascending(u,q):
 def salvage(F,u):
     """a file that does not compile as a whole: without the pieces that the compiler rejects.  Only for counting identical functions and for the list of
     repairs, never a linked file.  -> (text, [(file, name, message)])"""
-    d=g.W(); I=t9.info(); inc=[]; dec=[]; fn=[]; seen=set(); R=files(d,u); bare=lambda s:base(re.sub(r'<[^<>]*>','',s).replace('operator()','operator@').split('(')[0])
+    d=g.W(); I=t9.info(); inc=[]; dec=[]; fn=[]; seen=set(); R=files(d,u); FA={a:f for f,A in R.items() for a in A}; bare=lambda s:base(re.sub(r'<[^<>]*>','',s).replace('operator()','operator@').split('(')[0])
     for f in sorted(R,key=lambda f:-max(R[f])):
         try: D=defs(open(g.SRC/f).read())
         except OSError: continue
         T={bare(g.dem(a)) for a in R[f]}; m=addresses(u,D)
         for i,p in enumerate(D):
-            k=(p[0],p[3] if p[0]=='fn' else p[1])
-            if p[0]=='comment' or k in seen or p[0]=='fn' and p[2] and bare(p[2]) not in T: continue
+            k=(p[0],flat(p[3]) if p[0]=='fn' else same(p[1])); a=m.get(i)
+            if p[0]=='comment' or k in seen or a in FA and FA[a]!=f or p[0]=='fn' and p[2] and bare(p[2]) not in T: continue
             seen.add(k)
             if p[0]=='inc': inc.append(p[1])
             else: (fn if p[0]=='fn' else dec).append((f,p[1],p[2],m.get(i)))
     fn.sort(key=lambda x:-(x[3] or 0)); X=dec+fn; pre=variants(u,'\n'.join(inc)+'\n')[0]; live=set(range(len(X))); log=[]
-    for _ in range(14):
+    for _ in range(40):
         e,x=asm(F,pre+'\n'.join(f'#line 1 "part{k}.cpp"\n{X[k][1]}\n' for k in sorted(live)),fast.okey(u['start']))
         if not e: return pre+'\n\n'.join(X[k][1] for k in sorted(live))+'\n',log
-        r=set()
+        r=set(); M=[]
         for l in e.splitlines():
-            q=re.search(r'part(\d+)\.cpp:\d+:(?:\d+:)? (?:error|internal compiler error|sorry)',l)
-            if q and int(q[1]) in live and int(q[1]) not in r: k=int(q[1]); r.add(k); log.append((X[k][0],X[k][2] or X[k][1][:60],l.split(': ',1)[1][:200]))
+            q=re.search(r'part(\d+)\.cpp:\d+:(?:\d+:)? (?:error|internal compiler error|sorry): *(.*)',l)
+            if q and int(q[1]) in live: M.append((int(q[1]),q[2]))
+        twice=[k for k,m in M if re.search(r'^(redefinition|conflicting|new declaration|multiple definition|declaration of C function)',m) and X[k][3] is None and k>=0] # two sources declare the same thing in different words: the first one stays, and only then the rest is judged
+        both=[k for k,m in M if re.search(r'^(candidates are|  )',m) and k<len(dec)]
+        if twice or both: live-=set(twice or both[:1]); continue
+        for k,m in M:
+            if k not in r and not re.search('previous(ly)? (de|)',m): r.add(k); log.append((X[k][0],X[k][2] or X[k][1][:60],m[:200]))
         if not r: log.append(('','',e[:200])); break
         live-=r
     return None,log
@@ -581,7 +601,7 @@ def one(u,F=None):
             if not best[0]: break
         OWN[0]=False
         if best is None: # some pieces do not compile together
-            q,log=salvage(F,u); left=[f'left out: {f} {n}: {m}' for f,n,m in log] or [fail]
+            q,log=salvage(F,u); left=[f'left out: {f} {n}: {m}' for f,n,m in log] or ([] if q else [fail])
             for own,asc in ((False,False),(True,True)) if q else ():
                 r=result(ascending(u,q) if asc else q,own,asc)
                 if better(r,best): best=r

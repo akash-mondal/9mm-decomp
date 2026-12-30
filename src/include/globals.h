@@ -202,7 +202,7 @@ extern int g_CustomGlitchFactory; // 0x58dbc8 size 0x4, type not known
 extern CCustomFileSystem *g_FileSystem; // 0x58dbcc size 0x4
 extern CCustomColladaFactory g_customColladaFactory; // 0x58dbd0 size 0x4, type not known
 extern unsigned char k_linePoints[32]; // 0x58dbe0 size 0x20, type not known
-extern int g_customResFactory; // 0x58dc00 size 0x4, type not known
+extern CCustomResFactory g_customResFactory; // 0x58dc00 size 0x4, type not known
 extern unsigned char PrimWeaponsDataIGM[640]; // 0x597840 size 0x280, type not known
 extern unsigned char SecWeaponsDataIGM[320]; // 0x597ac0 size 0x140, type not known
 extern unsigned char SkillDataIGM[544]; // 0x597c00 size 0x220, type not known
@@ -266,7 +266,7 @@ extern unsigned char ACHIEVEMENT_IDS[352]; // 0x478680 size 0x160, type not know
 extern unsigned char LevelInfoSP[256]; // 0x518c80 size 0x100, type not known
 extern unsigned char LevelInfoMP[96]; // 0x518d80 size 0x60, type not known
 extern unsigned char LevelIGMInfoMP[80]; // 0x518de0 size 0x50, type not known
-extern int MONEY_PACK_PRICES[10]; // 0x518e40 size 0x28
+extern int MONEY_PACK_PRICES[5][2]; // 0x518e40 size 0x28
 extern const char *const MP_MUSIC[40]; // 0x51e8a0 size 0xa0
 extern const char *SUBTITLES_ASIAN_FIELD[6]; // 0x520508 size 0x18
 extern const char *bullet_time_begin; // 0x52098c size 0x4
@@ -288,9 +288,7 @@ extern const char *TRACKING_LOG_FILE[7]; // 0x52aac4 size 0x1c
 extern unsigned char PRODUCT_ID[40]; // 0x52afc0 size 0x28, type not known
 extern int TRANSACTION_POST_REQUEST; // 0x52afe8 size 0x4, type not known
 extern unsigned char BASE_POST_REQUEST[20]; // 0x52afec size 0x14, type not known
-extern unsigned char LEVEL_UP_AWARDS_ONLINE[1152]; // 0x55a360 size 0x480, type not known
-extern unsigned char LEVEL_UP_AWARDS_LOCAL[1152]; // 0x55a7e0 size 0x480, type not known
-extern unsigned char ITEM_COST[276]; // 0x55ac80 size 0x114, type not known
+extern int ITEM_COST[69]; // 0x55ac80 size 0x114
 extern char percentStr[4]; // 0x55aea8 size 0x4
 extern int dict; // 0x55b60c size 0x4, type not known
 extern int Stats[2]; // 0x55c528 size 0x8

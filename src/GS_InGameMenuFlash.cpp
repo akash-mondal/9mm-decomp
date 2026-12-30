@@ -12,10 +12,6 @@ bool GS_InGameMenuFlash::isKindOf(int kind)
     return kind == 2;
 }
 
-GS_InGameMenuFlash::GS_InGameMenuFlash()
-{
-}
-
 int GS_InGameMenuFlash::Create()
 {
     if (MpManager::GetInstance()->IsMultiplayerGame())
@@ -63,5 +59,10 @@ void GS_InGameMenuFlash::Resume()
 }
 
 void GS_InGameMenuFlash::Pause()
+{
+}
+
+// place unknown
+GS_InGameMenuFlash::GS_InGameMenuFlash()
 {
 }

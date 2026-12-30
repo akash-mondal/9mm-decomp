@@ -265,7 +265,8 @@ int WaitObjectRotation(lua_State *); // 0x10a160
 int Wait(lua_State *); // 0x10a1fe
 void RegisterScriptFunctions(); // 0x10a262
 bool AreNodesNameEqual(const char *, const char *); // 0x11a90a
-int GetLevelInfoSP(int); // 0x153fd9
+struct LevelInfo;
+LevelInfo *GetLevelInfoSP(int); // 0x153fd9
 struct SLevelInfoMP;
 const SLevelInfoMP *GetLevelInfoMP(int); // 0x153feb
 int GetIGMLevelInfoMP(int); // 0x153ffd
@@ -320,7 +321,7 @@ glitch::core::stringw *encodeString(const char *); // 0x1b8556
 void UpdateSystem(); // 0x1b86d4
 void IGPSendGameInfo(bool); // 0x1b86e8
 void InitSavePath(); // 0x1b891f
-glitch::core::stringw *GetSupportedResolutions(int &); // 0x1b924d
+unsigned int *GetSupportedResolutions(int &); // 0x1b924d
 int GetResolutionIndex(); // 0x1b93ff
 float GetDeviceScaleFactor(); // 0x1bf4ff
 void CloseApp(); // 0x1bf50a
@@ -368,7 +369,7 @@ bool GetDictionaryBoolean(const __CFDictionary *, const void *); // 0x399e41
 void PVRTCDecompress(const void *, int, int, int, unsigned char *); // 0x3c1303
 bool CanHandleMouseEvent(gameswf::character *); // 0x43099b
 bool sprite_can_handle_mouse_event_callback(gameswf::character *); // 0x4309fe
-int GetLocalPosition(gameswf::character *, float, float); // 0x431304
+gameswf::point GetLocalPosition(gameswf::character *, float, float); // 0x431304
 bool __gl_vertLeq(GLUvertex *, GLUvertex *); // 0x43d75e
 double __gl_edgeEval(GLUvertex *, GLUvertex *, GLUvertex *); // 0x43d798
 double __gl_edgeSign(GLUvertex *, GLUvertex *, GLUvertex *); // 0x43d81c

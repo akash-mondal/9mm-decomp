@@ -15,13 +15,14 @@ int S_GetTime();
 int random(int, int);
 const char **GetFootstepSoundEvent(int, bool);
 
-struct MaterialSound {
-    int material;
-    const char *footstep;
-    const char *roll;
+struct MaterialJumpEvent
+{
+    int m_material;
+    const char *m_sound;
+    const char *m_rollSound;
 };
 
-extern MaterialSound g_00559d20[19];
+extern MaterialJumpEvent g_00559d20[19];
 
 template <>
 std::_Deque_base<std::pair<float, int>, std::allocator<std::pair<float, int> > >
@@ -185,11 +186,11 @@ int RemotePlayerComponent::PlayBodyRollSound()
     IComponent::m_gameObject->m_unk_44 = material;
 
     for (int index = 0; index < 19; ++index) {
-        if (g_00559d20[index].material != material)
+        if (g_00559d20[index].m_material != material)
             continue;
 
         char sound[64];
-        snprintf(sound, sizeof(sound), "%s_mp", g_00559d20[index].roll);
+        snprintf(sound, sizeof(sound), "%s_mp", g_00559d20[index].m_rollSound);
         if (!VoxSoundManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                    "../../src/IO/Audio/VoxSoundManager.h");

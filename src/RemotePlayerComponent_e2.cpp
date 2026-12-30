@@ -24,7 +24,7 @@ struct MaterialJumpEvent
 {
     int m_material;
     const char *m_sound;
-    int m_unk_8;
+    const char *m_rollSound;
 };
 
 extern WeaponAnimationGroup *g_0051498c;

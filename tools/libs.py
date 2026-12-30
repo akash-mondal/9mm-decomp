@@ -5,7 +5,9 @@ file had some functions that the linker removed or that we do not have.  Result:
 import sys,os,json,collections; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import libm,t9
 from multiprocessing import Pool
-Q=os.environ.get("QS",""); G40=t9.R+"/gcc40/b/gcc/cc1.q"; G42=libm.m9.G+"/cc1"+Q; FO=["-I"+t9.R+"/stl/cfortify"]; C=[*FO,"-mdynamic-no-pic","-mtune=core2","-msse3"]
+Q=os.environ.get("QS",""); G40=t9.R+"/gcc40/b/gcc/cc1.q"; G42=t9.R+"/gcc42v/goff/b/gcc/cc1"; # like gcc42, with jump tables in the code (HAVE_AS_GOTOFF_IN_DATA 0, the assembler of the original)
+if Q: G42=libm.m9.G+"/cc1"+Q
+FO=["-I"+t9.R+"/stl/cfortify"]; C=[*FO,"-mdynamic-no-pic","-mtune=core2","-msse3"]
 RECIPE={'freetype':(G40,[*FO,'-std=c99','-O3','-mdynamic-no-pic','-msse3','-U__APPLE__']),   # GCC 4.0.1, without the Carbon part (ftmac.c)
  'lua514':(G42,['-O3','-fno-regmove',*C]),'libpng':(G42,['-Os',*C]),'zlib':(G42,['-Os',*FO,'-fPIC','-mtune=core2','-msse3']),'mpc':(G42,['-Os',*C])}
 _res=t9.resolve

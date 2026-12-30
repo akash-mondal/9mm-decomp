@@ -1,3 +1,6 @@
+#include "game/NPCAnimationComponent.h"
+#include "game/CSoldierAIComponent.h"
+#include "game/CAwarenessComponent.h"
 #include "game/CMotionComponent.h"
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
@@ -7,26 +10,6 @@
 #include "glitch/core/triangle3d.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
-
-struct CAwarenessComponent {
-    float GetMeleeRange();
-    char pad_0[0x78];
-    CGameObject* m_target; // +0x78
-};
-
-struct CSoldierAIComponent {
-    int GetMood();
-};
-
-struct NPCAnimationComponent {
-    void StateAnimStop(int);
-    void StateAnimStart(int, float, int);
-    const char* GetRightJumpAnim();
-    const char* GetLeftJumpAnim();
-    int GetAnimnationIdFromName(const char*);
-    void GetMotionVector(int, glitch::core::vector3df&);
-    void PlayAnimation(const char*, int, bool);
-};
 
 void CMotionComponent::StartRunToPositionUsingNavMesh(const glitch::core::vector3df& target, CZone* zone)
 {
@@ -122,7 +105,7 @@ void CMotionComponent::UpdateIdle(int /*dt*/)
 
     m_unk_19D = false;
     CAwarenessComponent* awareness = reinterpret_cast<CAwarenessComponent*>(owner->m_awarenessComponent);
-    CGameObject* target = awareness->m_target;
+    CGameObject* target = awareness->m_unk_78;
     if (StepBackFromMC(target)) {
         return;
     }
@@ -142,7 +125,7 @@ void CMotionComponent::UpdateIdle(int /*dt*/)
     NPCAnimationComponent* anim = reinterpret_cast<NPCAnimationComponent*>(owner->m_npcAnimationComponent);
     anim->StateAnimStop(300);
 
-    if (m_unk_15E || !owner->m_awarenessComponent || !awareness->m_target) {
+    if (m_unk_15E || !owner->m_awarenessComponent || !awareness->m_unk_78) {
         anim->StateAnimStart(0, 1.0f, 300);
         return;
     }

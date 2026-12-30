@@ -1,3 +1,4 @@
+#include "game/LevelInfo.h"
 #include "Menus/LevelsState.h"
 #include "game/Application.h"
 #include "game/CArmorManager.h"
@@ -10,7 +11,6 @@
 #include "glitch/core/vector3d.h"
 
 extern int g_ScreenW;
-extern const char **GetLevelInfoSP(int);
 
 namespace Menus {
 
@@ -30,8 +30,8 @@ void LevelsState::InitButtons()
 
 void LevelsState::StartLevel(int level)
 {
-    const char **levelInfo = GetLevelInfoSP(level);
-    if (!(*levelInfo)[0])
+    LevelInfo *levelInfo = GetLevelInfoSP(level);
+    if (!levelInfo->m_mapPath[0])
         return;
 
     if (!CGameProgress::GetInstance()->m_unk_8[level])
@@ -43,7 +43,7 @@ void LevelsState::StartLevel(int level)
     VoxSoundManager::GetInstance()->Play("sfx_menu_confirm_level", soundPos, 0, false);
 
     GS_Loading *loading = new GS_Loading();
-    loading->m_unk_18.assign(*GetLevelInfoSP(level));
+    loading->m_unk_18.assign(GetLevelInfoSP(level)->m_mapPath);
 
     Application::GetInstance()->DeleteSaveGame();
 

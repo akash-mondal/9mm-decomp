@@ -1,3 +1,4 @@
+#include "game/LevelInfo.h"
 #include "Menus/HudState.h"
 #include "game/Application.h"
 #include "game/CArmorManager.h"
@@ -26,7 +27,6 @@ namespace Menus {
 void MakeSingleplayerSummary();
 }
 
-extern const char **GetLevelInfoSP(int level);
 
 static const int LAST_SP_LEVEL = 11;
 
@@ -113,7 +113,7 @@ void CLevel::StartNextLevel()
     if (level >= 0 && nextLevel <= LAST_SP_LEVEL)
     {
         GS_Loading *loading = new GS_Loading();
-        loading->m_unk_18 = *GetLevelInfoSP(nextLevel);
+        loading->m_unk_18 = GetLevelInfoSP(nextLevel)->m_mapPath;
 
         CGameProgress::GetInstance()->m_unk_8[level + 1] = true;
         CGameProgress::GetInstance()->m_unk_0 = nextLevel;

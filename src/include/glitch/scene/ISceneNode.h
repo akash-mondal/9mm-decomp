@@ -77,7 +77,13 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void onChangedSceneManager(); // slot +0xF0 0x3638f8
 
     ISceneNode(int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x364442
-    HEADER_INLINE void setSceneManager(glitch::scene::CSceneManager *); // 0x127eb8
+    void setSceneManager(glitch::scene::CSceneManager *sceneManager) // 0x127eb8
+    {
+        m_sceneManager = sceneManager;
+        for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it)
+            it->setSceneManager(sceneManager);
+        onChangedSceneManager();
+    }
     const std::list<glitch::scene::ISceneNodeAnimator *, glitch::core::SAllocator<glitch::scene::ISceneNodeAnimator *> > &getAnimators() const; // 0x363972
     void setAutomaticCulling(glitch::scene::E_CULLING_TYPE); // 0x3639ee
     void setIsDebugObject(bool); // 0x363a00

@@ -11,15 +11,11 @@
 
 
 
-void CActorsCollisionComponent::Load(CMemoryStream *stream)
+void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
 {
-    if (stream) {
-        m_componentActorsCollision = new CComponentActorsCollision();
-        m_componentActorsCollision->Load(stream);
-    } else {
-        m_componentActorsCollision =
-            static_cast<CComponentActorsCollision *>(m_unk_8);
-    }
+    m_unk_4 = memoryStream->ReadFloat();
+    m_unk_8 = memoryStream->ReadFloat();
+    m_unk_C = memoryStream->ReadFloat();
 }
 
 CComponentActorsCollision::~CComponentActorsCollision()
@@ -31,11 +27,15 @@ CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
 {
 }
 
-void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
+void CActorsCollisionComponent::Load(CMemoryStream *stream)
 {
-    m_unk_4 = memoryStream->ReadFloat();
-    m_unk_8 = memoryStream->ReadFloat();
-    m_unk_C = memoryStream->ReadFloat();
+    if (stream) {
+        m_componentActorsCollision = new CComponentActorsCollision();
+        m_componentActorsCollision->Load(stream);
+    } else {
+        m_componentActorsCollision =
+            static_cast<CComponentActorsCollision *>(m_unk_8);
+    }
 }
 
 CActorsCollisionComponent::~CActorsCollisionComponent()

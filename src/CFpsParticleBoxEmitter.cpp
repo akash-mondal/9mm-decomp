@@ -1,12 +1,10 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CFpsParticleBoxEmitter.h"
 #include "game/CMemoryStream.h"
 #include "game/CParticleArray.h"
 #include "glitch/os/Randomizer.h"
 
-CFpsParticleBoxEmitter::CFpsParticleBoxEmitter(const glitch::core::aabbox3df &box, const glitch::core::vector3df &direction, unsigned int speedVariation, unsigned int minParticlesPerSecond, unsigned int maxParticlesPerSecond, float particleWidth, float particleHeight, int sizeVariation, glitch::video::SColor minStartColor, glitch::video::SColor maxStartColor, unsigned int minLifeTime, unsigned int maxLifeTime, int maxAngleDegreesXY, int maxAngleDegreesYZ, int maxAngleDegreesXZ, int initialRotMin, int initialRotMax)
-    : m_box(box), m_direction(direction), m_speedVariation(speedVariation), m_minParticlesPerSecond(minParticlesPerSecond), m_maxParticlesPerSecond(maxParticlesPerSecond), m_particleWidth(static_cast<unsigned int>(particleWidth)), m_particleHeight(static_cast<unsigned int>(particleHeight)), m_sizeVariation(sizeVariation), m_minStartColor(minStartColor), m_maxStartColor(maxStartColor), m_minLifeTime(minLifeTime), m_maxLifeTime(maxLifeTime), m_unk_50(0), m_unk_54(0), m_maxAngleDegreesXY(maxAngleDegreesXY), m_maxAngleDegreesYZ(maxAngleDegreesYZ), m_maxAngleDegreesXZ(maxAngleDegreesXZ), m_initialRotMin(initialRotMin), m_initialRotMax(initialRotMax)
-{
-}
+
 
 CFpsParticleBoxEmitter::~CFpsParticleBoxEmitter()
 {
@@ -171,4 +169,10 @@ unsigned int CFpsParticleBoxEmitter::emitt(unsigned int now, unsigned int elapse
         emitted = amount;
     }
     return emitted;
+}
+
+// place unknown
+CFpsParticleBoxEmitter::CFpsParticleBoxEmitter(const glitch::core::aabbox3df &box, const glitch::core::vector3df &direction, unsigned int speedVariation, unsigned int minParticlesPerSecond, unsigned int maxParticlesPerSecond, float particleWidth, float particleHeight, int sizeVariation, glitch::video::SColor minStartColor, glitch::video::SColor maxStartColor, unsigned int minLifeTime, unsigned int maxLifeTime, int maxAngleDegreesXY, int maxAngleDegreesYZ, int maxAngleDegreesXZ, int initialRotMin, int initialRotMax)
+    : m_box(box), m_direction(direction), m_speedVariation(speedVariation), m_minParticlesPerSecond(minParticlesPerSecond), m_maxParticlesPerSecond(maxParticlesPerSecond), m_particleWidth(static_cast<unsigned int>(particleWidth)), m_particleHeight(static_cast<unsigned int>(particleHeight)), m_sizeVariation(sizeVariation), m_minStartColor(minStartColor), m_maxStartColor(maxStartColor), m_minLifeTime(minLifeTime), m_maxLifeTime(maxLifeTime), m_unk_50(0), m_unk_54(0), m_maxAngleDegreesXY(maxAngleDegreesXY), m_maxAngleDegreesYZ(maxAngleDegreesYZ), m_maxAngleDegreesXZ(maxAngleDegreesXZ), m_initialRotMin(initialRotMin), m_initialRotMax(initialRotMax)
+{
 }

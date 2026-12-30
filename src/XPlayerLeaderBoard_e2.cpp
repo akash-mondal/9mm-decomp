@@ -1,36 +1,15 @@
+#include "glitch/video/CTextureManager.h"
+#include "glitch/video/CNullDriver.h"
+#include "glitch/IDevice.h"
 #include "game/XPlayerLeaderBoard.h"
 #include "glitch/video/ITexture.h"
 
-namespace glitch {
-namespace video {
-
-class CTextureManager
-{
-public:
-    void removeTexture(boost::intrusive_ptr<ITexture>& texture);
-};
-
-}
-}
-
-struct TextureManagerOwner
-{
-    char m_unknown[0xb8];
-    glitch::video::CTextureManager *m_textureManager;
-};
-
-struct DeviceView
-{
-    char m_unknown[0x10];
-    TextureManagerOwner *m_textureManagerOwner;
-};
-
-extern "C" DeviceView *g_device;
+extern glitch::IDevice *g_device;;
 
 void XPlayerLeaderBoard::setCurrentPlayerLeaderboardAvatar(boost::intrusive_ptr<glitch::video::ITexture> avatar)
 {
     if (m_unk_CC.get())
-        g_device->m_textureManagerOwner->m_textureManager->removeTexture(m_unk_CC);
+        g_device->m_nullDriver->m_textureManager->removeTexture(m_unk_CC);
     m_unk_CC.reset();
     m_unk_CC = avatar;
 }
@@ -91,7 +70,7 @@ void XPlayerLeaderBoard::DeleteAvatars()
     for (int i = 0; i < m_unk_40; ++i)
     {
         if (m_unk_60[i])
-            g_device->m_textureManagerOwner->m_textureManager->removeTexture(m_unk_60[i]);
+            g_device->m_nullDriver->m_textureManager->removeTexture(m_unk_60[i]);
     }
 }
 
@@ -103,7 +82,7 @@ void XPlayerLeaderBoard::Update()
 XPlayerLeaderBoard::~XPlayerLeaderBoard()
 {
     if (m_unk_CC.get())
-        g_device->m_textureManagerOwner->m_textureManager->removeTexture(m_unk_CC);
+        g_device->m_nullDriver->m_textureManager->removeTexture(m_unk_CC);
     m_unk_CC.reset();
     clearLeaderboard();
 }

@@ -3,10 +3,7 @@
 #include "game/IdleState.h"
 #include "Structs/IdleState.h"
 
-GameObjectState::GameObjectState(StateAutomat &automat, const Structs::GameObjectState &state, CGameObject *gameObject)
-    : StateAutomat::State(automat, state), m_gameObject(gameObject)
-{
-}
+
 
 IdleState::IdleState(StateAutomat &automat, const Structs::IdleState &state, CGameObject *gameObject)
     : GameObjectState(automat, state, gameObject)
@@ -29,4 +26,10 @@ GameObjectState::~GameObjectState()
 void GameObjectState::FreeData()
 {
     StateAutomat::State::FreeData();
+}
+
+// place unknown
+GameObjectState::GameObjectState(StateAutomat &automat, const Structs::GameObjectState &state, CGameObject *gameObject)
+    : StateAutomat::State(automat, state), m_gameObject(gameObject)
+{
 }

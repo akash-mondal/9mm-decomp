@@ -6,6 +6,7 @@
 #include "glitch/IReferenceCounted.h"
 #include "glitch/core/dimension2d.h"
 #include "glitch/core/rect.h"
+#include "glitch/core/position2d.h"
 
 namespace glitch { namespace video {
 // size about 0x2C (never allocated alone)
@@ -20,8 +21,8 @@ struct IRenderTarget : glitch::IReferenceCounted {
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
     glitch::core::dimension2di m_unk_C; // +0xC
-    glitch::core::recti m_unk_14; // +0x14
-    char pad_24[8]; // +0x24
+    glitch::core::position2d<int> m_unk_14; // +0x14
+    glitch::core::recti m_unk_1C; // +0x1C, the viewport
 };
 }}
 SIZE_IS(glitch::video::IRenderTarget, 0x2C); // estimated

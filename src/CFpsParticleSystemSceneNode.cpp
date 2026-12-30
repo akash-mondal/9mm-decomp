@@ -20,103 +20,127 @@
 #include "game/CFpsParticleSpinAffector.h"
 #include "glitch/core/vector2d.h"
 
-inline __attribute__((used, noinline, optimize("O0"))) IFpsParticleSystemSceneNode::~IFpsParticleSystemSceneNode()
-{
-}
+#include "glitch/scene/CCameraSceneNode.h"
+#include "glitch/scene/SViewFrustum.h"
+#include "glitch/scene/CEmptySceneNode.h"
+#include "glitch/video/CPrimitiveStream.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/IRenderTarget.h"
+#include "glitch/video/ITexture.h"
+#include "glitch/video/detail/IMaterialParameters.h"
+#include "glitch/collada/CColladaDatabase.h"
+#include "glitch/collada/SEffect.h"
+#include "game/CCustomResFactory.h"
+#include "game/CMemoryStream.h"
 
-void CFpsParticleSystemSceneNode::getNumberOfParticles() const
-{
-    m_particleArray.size();
-}
+typedef glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> SMapBuffer;
 
-glitch::core::rectf CFpsParticleSystemSceneNode::GetUVMapping()
-{
-    return glitch::core::rectf(m_uvMapping, m_unk_13C, m_unk_140, m_unk_144);
-}
+template<typename T> struct SMapVertexBuffer : SMapBuffer {
+    SMapVertexBuffer(const boost::intrusive_ptr<glitch::video::IBuffer> &buffer, glitch::video::E_BUFFER_MAP_ACCESS access) : SMapBuffer(buffer, access) {}
+};
+typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial, glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
 
-glitch::core::stringc &CFpsParticleSystemSceneNode::GetMaterialBDAEPath()
-{
-    return m_materialBDAEPath;
-}
+extern CCustomResFactory g_customResFactory;
 
-glitch::scene::E_SCENE_NODE_TYPE CFpsParticleSystemSceneNode::getType() const
-{
-    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x6c637470);
-}
+struct SParticleVertex {
+    glitch::core::vector3df Pos;
+    glitch::video::SColor Color;
+    glitch::core::vector2df TCoords;
+};
 
-int CFpsParticleSystemSceneNode::getStartDelay()
-{
-    return m_startDelay;
-}
+glitch::core::stringc CFpsParticleSystemSceneNode::m_savePath("");
+bool CFpsParticleSystemSceneNode::m_bInterrupt = false;
 
-int CFpsParticleSystemSceneNode::getRestartTimeMax()
-{
-    return m_restartTimeMax;
-}
 
-int CFpsParticleSystemSceneNode::getRestartTimeMin()
+glitch::scene::ISceneNode *CFpsParticleSystemSceneNode::clone()
 {
-    return m_restartTimeMin;
-}
+    glitch::scene::CSceneManager *sceneManager = m_sceneManager;
+    glitch::core::vector3df rotation = m_rotation.getMatrix().getRotationDegrees();
+    rotation *= glitch::core::DEGTORAD;
 
-int CFpsParticleSystemSceneNode::getSysMaxLifeTime()
-{
-    return m_sysMaxLifeTime;
-}
+    CFpsParticleSystemSceneNode *node = new CFpsParticleSystemSceneNode(false, m_id, m_position, rotation, m_scale);
+    sceneManager->m_name->addChild(node);
+    node->Init();
+    node->setDirectionalRotation(m_directionalRotation);
+    node->setProjectDirection(m_projectDirection);
+    node->setSysMinLifeTime(m_sysMinLifeTime);
+    node->setSysMaxLifeTime(m_sysMaxLifeTime);
+    node->setRestartTimeMin(m_restartTimeMin);
+    node->setRestartTimeMax(m_restartTimeMax);
+    node->setStartDelay(m_startDelay);
+    node->SetRandomLifeTime();
+    node->cloneMembers(this);
+    node->setSceneManager(sceneManager);
+    node->m_material = m_material->clone(NULL);
+    node->m_materialBDAEPath = m_materialBDAEPath;
 
-int CFpsParticleSystemSceneNode::getSysMinLifeTime()
-{
-    return m_sysMinLifeTime;
-}
+    for (std::list<IFpsParticleAffector *>::iterator it = m_affectors.begin(); it != m_affectors.end(); ++it) {
+        IFpsParticleAffector *affector = NULL;
+        switch ((*it)->getType()) {
+        case 1: {
+            IFpsParticleAttractionAffector *source = static_cast<IFpsParticleAttractionAffector *>(*it);
+            affector = createAttractionAffector(source->getPoint(), static_cast<CFpsParticleAttractionAffector *>(source)->getSpeed(), source->getAttract(),
+                                                source->getAffectX(), source->getAffectY(), source->getAffectZ());
+            break;
+        }
+        case 2: {
+            IFpsParticleFadeOutAffector *source = static_cast<IFpsParticleFadeOutAffector *>(*it);
+            affector = createFadeOutParticleAffector(source->getTargetColor(), source->getStartTimePercent(), source->getEndTimePercent());
+            break;
+        }
+        case 3: {
+            IFpsParticleGravityAffector *source = static_cast<IFpsParticleGravityAffector *>(*it);
+            affector = createGravityAffector(source->getGravity(), source->getStartTimePercent(), source->getEndTimePercent());
+            break;
+        }
+        case 5: {
+            IFpsParticleSizeAffector *source = static_cast<IFpsParticleSizeAffector *>(*it);
+            affector = createSizeAffector(source->getTargetWidth(), source->getTargetHeight(), source->getVariation(),
+                                          source->getStartTimePercent(), source->getEndTimePercent());
+            break;
+        }
+        case 4: {
+            IFpsParticleRotationAffector *source = static_cast<IFpsParticleRotationAffector *>(*it);
+            affector = createRotationAffector(source->getMinSpeed(), source->getMaxSpeed(), source->getPivotPoint(),
+                                              source->getStartTimePercent(), source->getEndTimePercent());
+            break;
+        }
+        case 6: {
+            IFpsParticleSpinAffector *source = static_cast<IFpsParticleSpinAffector *>(*it);
+            affector = createSpinAffector(source->getMinSpin(), source->getMaxSpin(), source->getStartTimePercent(), source->getEndTimePercent());
+            break;
+        }
+        }
+        if (affector) {
+            node->addAffector(affector);
+            affector->drop();
+        }
+    }
 
-void CFpsParticleSystemSceneNode::setStartDelay(int value)
-{
-    m_startDelay = value;
-}
+    node->m_unk_130 = m_unk_130;
+    node->m_unk_134 = m_unk_134;
+    node->m_unk_1A4 = m_unk_1A4;
+    node->m_particlesAreGlobal = m_particlesAreGlobal;
 
-void CFpsParticleSystemSceneNode::setRestartTimeMax(int value)
-{
-    m_restartTimeMax = value;
-}
-
-void CFpsParticleSystemSceneNode::setRestartTimeMin(int value)
-{
-    m_restartTimeMin = value;
-}
-
-void CFpsParticleSystemSceneNode::setSysMaxLifeTime(int value)
-{
-    m_sysMaxLifeTime = value;
-}
-
-void CFpsParticleSystemSceneNode::setSysMinLifeTime(int value)
-{
-    m_sysMinLifeTime = value;
-}
-
-void CFpsParticleSystemSceneNode::setProjectDirection(bool enable)
-{
-    m_projectDirection = enable;
-}
-
-bool CFpsParticleSystemSceneNode::getProjectDirection()
-{
-    return m_projectDirection;
-}
-
-void CFpsParticleSystemSceneNode::setDirectionalRotation(bool enable)
-{
-    m_directionalRotation = enable;
-}
-
-bool CFpsParticleSystemSceneNode::getDirectionalRotation()
-{
-    return m_directionalRotation;
-}
-
-std::list<IFpsParticleAffector *> &CFpsParticleSystemSceneNode::getAffectors()
-{
-    return m_affectors;
+    switch (m_emitter->getType()) {
+    case 0: {
+        CFpsParticleBoxEmitter *source = m_emitter;
+        CFpsParticleBoxEmitter *emitter = createBoxEmitter(source->getBox(), source->getDirection(), source->getSpeedVariation(),
+                                          source->getMinParticlesPerSecond(), source->getMaxParticlesPerSecond(),
+                                          source->getParticleWidth(), source->getParticleHeight(), source->getSizeVariation(),
+                                          source->getMinStartColor(), source->getMaxStartColor(),
+                                          source->getMinLifeTime(), source->getMaxLifeTime(),
+                                          source->getMaxAngleDegreesXY(), source->getMaxAngleDegreesYZ(), source->getMaxAngleDegreesXZ(),
+                                          source->getInitialRotMin(), source->getInitialRotMax());
+        node->setEmitter(emitter);
+        node->m_emitter->drop();
+        break;
+    }
+    default:
+        node->m_emitter = NULL;
+        break;
+    }
+    return node;
 }
 
 void CFpsParticleSystemSceneNode::Init()
@@ -132,29 +156,12 @@ void CFpsParticleSystemSceneNode::Init()
         static_cast<glitch::video::E_BUFFER_USAGE>(1),
         0, NULL, true);
 
-    glitch::video::SVertexStreamData posStream;
-    posStream.m_referenceCounted = m_unk_17C;
-    posStream.m_buffer = 0;
-    posStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6);
-    posStream.m_unk_C = 3;
-    posStream.m_unk_E = 0x18;
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14, posStream, false);
-
-    glitch::video::SVertexStreamData colStream;
-    colStream.m_referenceCounted = m_unk_17C;
-    colStream.m_buffer = 0xc;
-    colStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1);
-    colStream.m_unk_C = 4;
-    colStream.m_unk_E = 0x18;
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34, colStream, false);
-
-    glitch::video::SVertexStreamData uvStream;
-    uvStream.m_referenceCounted = m_unk_17C;
-    uvStream.m_buffer = 0x10;
-    uvStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6);
-    uvStream.m_unk_C = 2;
-    uvStream.m_unk_E = 0x18;
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24, uvStream, false);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14,
+        glitch::video::SVertexStreamData(m_unk_17C, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SParticleVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34,
+        glitch::video::SVertexStreamData(m_unk_17C, 12, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, sizeof(SParticleVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24,
+        glitch::video::SVertexStreamData(m_unk_17C, 16, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SParticleVertex)), false);
 
     m_unk_184 = m_sceneManager->m_unk_14->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
@@ -163,6 +170,248 @@ void CFpsParticleSystemSceneNode::Init()
 
     m_unk_188 = 0;
     reallocateBuffers(true, false);
+}
+
+void CFpsParticleSystemSceneNode::render(void *renderData)
+{
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+    glitch::scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode;
+    if (!camera || !driver)
+        return;
+
+    if (m_directionalRotation && m_projectDirection) {
+        const glitch::core::recti &viewport = driver->m_unk_A0.back()->m_unk_1C;
+        const int halfWidth = viewport.getWidth() / 2;
+        const int halfHeight = viewport.getHeight() / 2;
+        m_unk_200 = halfHeight;
+        m_unk_1FC = halfWidth;
+        glitch::core::matrix4 view(camera->getViewMatrix());
+        m_unk_1B8 = camera->getProjectionMatrix() * view;
+    }
+
+    bool hasSpin = false;
+    glitch::video::SColor targetColor;
+    for (std::list<IFpsParticleAffector *>::iterator it = m_affectors.begin(); it != m_affectors.end(); ++it) {
+        if ((*it)->getType() == 6)
+            hasSpin = true;
+        if ((*it)->getType() == 2)
+            targetColor = static_cast<IFpsParticleFadeOutAffector *>(*it)->getTargetColor();
+    }
+
+    glitch::core::vector3df view(0.0f, 0.0f, 0.0f);
+    glitch::core::matrix4 m(reinterpret_cast<const glitch::core::matrix4 &>(camera->getViewFrustum().m_unk_84));
+    view = glitch::core::vector3df(-m[2], -m[6], -m[10]);
+    view *= -1.0f;
+
+    reallocateBuffers(false, false);
+
+    SMapBuffer vertexMap(m_unk_17C, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    SParticleVertex *vertices = reinterpret_cast<SParticleVertex *>(vertexMap.m_vertex);
+    const bool isTransparent = m_transparency < 1.0f;
+    int idx = 0;
+    for (int i = m_particleArray.size() - 1; i >= 0; --i) {
+        FpsParticle &particle = m_particleArray[i];
+
+        float f = 0.5f * particle.m_width;
+        glitch::core::vector3df horizontal(m[0] * f, m[4] * f, m[8] * f);
+        f = -0.5f * particle.m_height;
+        glitch::core::vector3df vertical(m[1] * f, m[5] * f, m[9] * f);
+
+        if (isTransparent)
+            m_particleArray[i].m_color = m_particleArray[i].m_color.getInterpolated(targetColor, m_transparency);
+
+        if (particle.m_unk_80 != 0.0f) {
+            glitch::core::quaternion rotation;
+            rotation.fromAngleAxis(particle.m_unk_80 * glitch::core::DEGTORAD, view);
+            glitch::core::matrix4 matrix = rotation.getMatrix();
+            matrix.rotateVect(horizontal);
+            matrix.rotateVect(vertical);
+        }
+
+        glitch::core::vector3df right(0.0f, 0.0f, 0.0f);
+        glitch::core::vector3df up(0.0f, 0.0f, 0.0f);
+        if (hasSpin) {
+            glitch::core::quaternion rotation;
+            glitch::core::matrix4 matrix;
+            rotation.fromAngleAxis(particle.m_angle, view);
+            rotation.getMatrix(matrix);
+            matrix.rotateVect(right, horizontal);
+            matrix.rotateVect(up, vertical);
+        } else if (!m_directionalRotation) {
+            right = horizontal;
+            up = vertical;
+        } else if (!m_projectDirection) {
+            glitch::core::quaternion rotation;
+            glitch::core::matrix4 matrix;
+            rotation.rotationFromTo(m_emitter->getDirection(), particle.m_position - particle.m_unk_C);
+            rotation.getMatrix(matrix);
+            matrix.rotateVect(horizontal);
+            matrix.rotateVect(vertical);
+            right = horizontal;
+            up = vertical;
+        } else {
+            glitch::core::vector2df position;
+            glitch::core::vector2df lastPosition;
+            if (m_particlesAreGlobal) {
+                project3DTo2D(particle.m_position, &position);
+                project3DTo2D(particle.m_unk_C, &lastPosition);
+            } else {
+                project3DTo2D(particle.m_position + getAbsolutePosition(), &position);
+                project3DTo2D(particle.m_unk_C + getAbsolutePosition(), &lastPosition);
+            }
+            const float angle = atan2(position.X - lastPosition.X, position.Y - lastPosition.Y);
+            glitch::core::quaternion rotation;
+            rotation.fromAngleAxis(angle, view);
+            glitch::core::matrix4 matrix = rotation.getMatrix();
+            matrix.rotateVect(horizontal);
+            matrix.rotateVect(vertical);
+            right = horizontal;
+            up = vertical;
+        }
+
+        SParticleVertex *vertex = &vertices[idx];
+        vertex[3].Pos = particle.m_position + right + up;
+        vertex[3].Color = particle.m_color;
+        vertex[2].Pos = particle.m_position + right - up;
+        vertex[2].Color = particle.m_color;
+        vertex[1].Pos = particle.m_position - right - up;
+        vertex[1].Color = particle.m_color;
+        vertex[0].Pos = particle.m_position - right + up;
+        vertex[0].Color = particle.m_color;
+        idx += 4;
+    }
+    vertexMap.reset(NULL, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+
+    if (renderData) {
+        glitch::core::matrix4 matrix;
+        if (!m_particlesAreGlobal)
+            matrix.setTranslation(m_absoluteTransformation.getTranslation());
+        driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), matrix);
+        driver->setMaterial(m_material, NULL);
+
+        const unsigned int vertexCount = m_particleArray.size() * 4;
+        const unsigned int indexCount = m_particleArray.size() * 6;
+        driver->draw(m_vertexStreams, glitch::video::CPrimitiveStream(m_unk_184, 0, indexCount, 0, vertexCount, 1, 6), NULL);
+    }
+}
+
+void CFpsParticleSystemSceneNode::Deserialize(CMemoryStream &stream)
+{
+    int length = stream.ReadInt();
+    char *name = new char[length + 1];
+    name[length] = 0;
+    stream.ReadData(name, length);
+    setName(name);
+    delete name;
+
+    m_particlesAreGlobal = stream.ReadChar() == 1;
+    m_directionalRotation = stream.ReadChar() == 1;
+    m_projectDirection = stream.ReadChar() == 1;
+    m_sysMinLifeTime = stream.ReadInt();
+    m_sysMaxLifeTime = stream.ReadInt();
+    m_restartTimeMin = stream.ReadInt();
+    m_restartTimeMax = stream.ReadInt();
+    m_startDelay = stream.ReadInt();
+    setRenderingLayer(stream.ReadInt());
+    m_uvMapping = stream.ReadFloat();
+    m_unk_13C = stream.ReadFloat();
+    m_unk_140 = stream.ReadFloat();
+    m_unk_144 = stream.ReadFloat();
+    SetRandomLifeTime();
+
+    if (m_emitter)
+        m_emitter->drop();
+    m_emitter = NULL;
+    switch (stream.ReadInt()) {
+    case 0:
+        m_emitter = createBoxEmitter();
+        break;
+    }
+    m_emitter->Deserialize(stream);
+
+    removeAllAffectors();
+    const int affectorCount = stream.ReadInt();
+    for (int i = 0; i < affectorCount; ++i) {
+        IFpsParticleAffector *affector = NULL;
+        switch (stream.ReadInt()) {
+        case 1:
+            affector = createAttractionAffector();
+            break;
+        case 2:
+            affector = createFadeOutParticleAffector();
+            break;
+        case 3:
+            affector = createGravityAffector();
+            break;
+        case 5:
+            affector = createSizeAffector();
+            break;
+        case 4:
+            affector = createRotationAffector();
+            break;
+        case 6:
+            affector = createSpinAffector();
+            break;
+        }
+        if (affector) {
+            affector->Deserialize(stream);
+            addAffector(affector);
+            affector->drop();
+        }
+    }
+
+    length = stream.ReadInt();
+    char *textureName = new char[length + 1];
+    textureName[length] = 0;
+    stream.ReadData(textureName, length);
+
+    length = stream.ReadInt();
+    char *materialName = new char[length + 1];
+    materialName[length] = 0;
+    stream.ReadData(materialName, length);
+
+    length = stream.ReadInt();
+    char *materialPath = new char[length + 1];
+    materialPath[length] = 0;
+    stream.ReadData(materialPath, length);
+    SetMaterialBDAEPath(materialPath);
+
+    if (materialPath[0] != 0) {
+        glitch::collada::CColladaDatabase database(materialPath, &glitch::collada::CColladaDatabase::DefaultFactory);
+        glitch::collada::SEffect *effect = database.getEffect(materialName);
+        if (effect) {
+            boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer = database.constructEffect(m_sceneManager->m_unk_14, effect, NULL);
+            if (renderer) {
+                boost::intrusive_ptr<glitch::video::CMaterial> material = glitch::video::CMaterial::allocate(renderer, NULL, 0);
+                setMaterial(material);
+            }
+        }
+    } else {
+        for (int i = 0; i != 0x11; ++i) {
+            boost::intrusive_ptr<glitch::video::CMaterial> material =
+                m_sceneManager->m_unk_14->m_unk_B4->getMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(i), true);
+            if (material && strcmp(material->m_unk_4->m_unk_8, materialName) == 0) {
+                boost::intrusive_ptr<glitch::video::CMaterial> instance =
+                    m_sceneManager->m_unk_14->m_unk_B4->createMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(i));
+                setMaterial(instance);
+                break;
+            }
+        }
+    }
+
+    boost::intrusive_ptr<glitch::video::ITexture> texture = g_customResFactory.getTexture(textureName);
+    if (!texture && textureName[0] != 0)
+        getName();
+    if (texture)
+        reallocateBuffers(false, true);
+
+    boost::intrusive_ptr<glitch::video::CMaterial> material = getMaterial(0);
+    reinterpret_cast<CMaterialParameters *>(material.get())->setParameter(
+        material->m_unk_4->getParameterID(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0), 0, texture);
+
+    delete textureName;
+    delete materialName;
+    delete materialPath;
 }
 
 void CFpsParticleSystemSceneNode::SetUVMapping(glitch::core::rectf mapping)
@@ -176,92 +425,57 @@ void CFpsParticleSystemSceneNode::SetUVMapping(glitch::core::rectf mapping)
 
 void CFpsParticleSystemSceneNode::reallocateBuffers(bool forceGrow, bool rebuildUVs)
 {
+    const glitch::video::E_BUFFER_MAP_ACCESS access = static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4);
+    if (m_particleArray.size() > m_unk_188 || forceGrow || rebuildUVs) {
     if (forceGrow) {
-        m_unk_188 += 0x40;
-    } else if (m_particleArray.size() > static_cast<unsigned int>(m_unk_188)) {
-        while (m_particleArray.size() > static_cast<unsigned int>(m_unk_188)) {
-            m_unk_188 += 0x40;
-        }
-    } else if (!rebuildUVs) {
-        return;
+        m_unk_188 += 64;
+    } else {
+        while (m_particleArray.size() > m_unk_188)
+            m_unk_188 += 64;
     }
 
-    unsigned int oldVertCount = m_vertexStreams->m_data;
+    const unsigned int oldVertexCount = m_vertexStreams->m_data;
+    SMapVertexBuffer<SParticleVertex> oldVertices(m_unk_17C, access);
+    const void *oldVertexData = reinterpret_cast<const void *>(oldVertices.m_vertex);
+    SParticleVertex *newVertices = reinterpret_cast<SParticleVertex *>(new char[m_unk_188 * 4 * sizeof(SParticleVertex)]);
+    memcpy(newVertices, oldVertexData, oldVertexCount * sizeof(SParticleVertex));
+    oldVertices.reset(NULL, access);
 
-    glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS,
-        static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> oldVertMap(
-        m_unk_17C, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    m_vertexStreams->m_data = m_unk_188 * 4;
+    m_unk_17C->reset(m_unk_188 * 4 * sizeof(SParticleVertex), newVertices, true);
 
-    void *newVerts = operator new[](static_cast<unsigned long>(m_unk_188 * 0x60));
-    std::memcpy(newVerts, reinterpret_cast<const void *>(oldVertMap.m_vertex), oldVertCount * 0x18);
-
-    oldVertMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(NULL),
-                     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-
-    m_vertexStreams->m_data = static_cast<unsigned int>(m_unk_188 << 2);
-    m_unk_17C->reset(static_cast<unsigned int>(m_unk_188 * 0x60), newVerts, true);
-
-    glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS,
-        static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> newVertMap(
-        m_unk_17C, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-
-    unsigned int uvStart = rebuildUVs ? 0u : oldVertCount;
-    struct ParticleVertex {
-        float x;
-        float y;
-        float z;
-        unsigned int color;
-        float u;
-        float v;
-    };
-    ParticleVertex *verts = reinterpret_cast<ParticleVertex *>(newVertMap.m_vertex);
-    unsigned int totalVerts = static_cast<unsigned int>(m_unk_188 << 2);
-    for (unsigned int i = uvStart; i < totalVerts; i += 4) {
-        verts[i + 0].u = m_uvMapping;
-        verts[i + 0].v = m_unk_144;
-        verts[i + 1].u = m_uvMapping;
-        verts[i + 1].v = m_unk_13C;
-        verts[i + 2].u = m_unk_140;
-        verts[i + 2].v = m_unk_13C;
-        verts[i + 3].u = m_unk_140;
-        verts[i + 3].v = m_unk_144;
+    SMapVertexBuffer<SParticleVertex> vertexMap(m_unk_17C, access);
+    SParticleVertex *vertices = reinterpret_cast<SParticleVertex *>(vertexMap.m_vertex);
+    for (unsigned int i = rebuildUVs ? 0 : oldVertexCount; i < m_unk_188 * 4; i += 4) {
+        vertices[i + 0].TCoords = glitch::core::vector2df(m_uvMapping, m_unk_144);
+        vertices[i + 1].TCoords = glitch::core::vector2df(m_uvMapping, m_unk_13C);
+        vertices[i + 2].TCoords = glitch::core::vector2df(m_unk_140, m_unk_13C);
+        vertices[i + 3].TCoords = glitch::core::vector2df(m_unk_140, m_unk_144);
     }
 
-    unsigned int oldIdxCount = m_unk_184->m_unk_C >> 1;
+    const unsigned int oldIndexCount = m_unk_184->m_unk_C / sizeof(unsigned short);
+    SMapVertexBuffer<unsigned short> oldIndices(m_unk_184, access);
+    const void *oldIndexData = reinterpret_cast<const void *>(oldIndices.m_vertex);
+    unsigned short *newIndices = new unsigned short[m_unk_188 * 6];
+    memcpy(newIndices, oldIndexData, oldIndexCount * sizeof(unsigned short));
+    oldIndices.reset(NULL, access);
 
-    glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS,
-        static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> oldIdxMap(
-        m_unk_184, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    m_unk_184->reset(m_unk_188 * 6 * sizeof(unsigned short), newIndices, true);
 
-    void *newIndices = operator new[](static_cast<unsigned long>(m_unk_188 * 0xc));
-    std::memcpy(newIndices, reinterpret_cast<const void *>(oldIdxMap.m_vertex), oldIdxCount * 2);
-
-    oldIdxMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(NULL),
-                    static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-
-    m_unk_184->reset(static_cast<unsigned int>(m_unk_188 * 0xc), newIndices, true);
-
-    glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS,
-        static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> newIdxMap(
-        m_unk_184, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-
-    unsigned short *indices = reinterpret_cast<unsigned short *>(newIdxMap.m_vertex);
-    unsigned int totalIdx = static_cast<unsigned int>(m_unk_188 * 6);
-    unsigned int baseVert = oldVertCount;
-    for (unsigned int i = oldIdxCount; i < totalIdx; i += 6, baseVert += 4) {
-        unsigned short base = static_cast<unsigned short>(baseVert);
-        indices[i + 0] = base;
-        indices[i + 1] = static_cast<unsigned short>(base + 2);
-        indices[i + 2] = static_cast<unsigned short>(base + 1);
-        indices[i + 3] = base;
-        indices[i + 4] = static_cast<unsigned short>(base + 3);
-        indices[i + 5] = static_cast<unsigned short>(base + 2);
+    SMapVertexBuffer<unsigned short> indexMap(m_unk_184, access);
+    unsigned short *indices = reinterpret_cast<unsigned short *>(indexMap.m_vertex);
+    for (unsigned int i = oldIndexCount, vertex = oldVertexCount; i < m_unk_188 * 6; i += 6) {
+        indices[i + 0] = vertex;
+        indices[i + 1] = vertex + 2;
+        indices[i + 2] = vertex + 1;
+        indices[i + 3] = vertex;
+        indices[i + 4] = vertex + 3;
+        indices[i + 5] = vertex + 2;
+        vertex += 4;
     }
-
-    newIdxMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(NULL),
-                    static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-    newVertMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(NULL),
-                     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    indexMap.reset(NULL, access);
+    vertexMap.reset(NULL, access);
+    }
 }
 
 CFpsParticleSystemSceneNode::CFpsParticleSystemSceneNode(
@@ -283,33 +497,14 @@ CFpsParticleSystemSceneNode::CFpsParticleSystemSceneNode(
       m_billboardType(static_cast<E_FPS_PARTICLE_BILLBOARD_TYPE>(0)),
       m_particlesAreGlobal(true),
       m_transparency(1.0f),
-      m_unk_1B8(glitch::core::CMatrix4<float>::E_CONSTRUCTOR_2),
       m_unk_1FC(0),
       m_unk_200(0)
 {
-    m_boundingBox.MinEdge.X = -1.0f;
-    m_boundingBox.MinEdge.Y = -1.0f;
-    m_boundingBox.MinEdge.Z = -1.0f;
-    m_boundingBox.MaxEdge.X = 1.0f;
-    m_boundingBox.MaxEdge.Y = 1.0f;
-    m_boundingBox.MaxEdge.Z = 1.0f;
     m_automaticCulling = static_cast<glitch::scene::E_CULLING_TYPE>(2);
     if (withDefaultEmitter) {
-        glitch::core::aabbox3df box;
-        box.MinEdge.X = -10.0f;
-        box.MinEdge.Y = 0.0f;
-        box.MinEdge.Z = -10.0f;
-        box.MaxEdge.X = 5.0f;
-        box.MaxEdge.Y = 30.0f;
-        box.MaxEdge.Z = 10.0f;
-        glitch::core::vector3df direction(0.0f, 0.03f, 0.0f);
-        glitch::video::SColor minColor(255, 0, 0, 0);
-        glitch::video::SColor maxColor(255, 255, 255, 255);
-        CFpsParticleBoxEmitter *em = createBoxEmitter(
-            box, direction, 0, 5, 10, 5.0f, 5.0f, 0,
-            minColor, maxColor, 2000, 4000, 0, 0, 0, 0, 0);
-        setEmitter(em);
-        em->drop();
+        CFpsParticleBoxEmitter *emitter = createBoxEmitter();
+        setEmitter(emitter);
+        emitter->drop();
     }
     SetRandomLifeTime();
     m_unk_174 = false;
@@ -317,6 +512,15 @@ CFpsParticleSystemSceneNode::CFpsParticleSystemSceneNode(
     m_unk_13C = 0.0f;
     m_unk_140 = 1.0f;
     m_unk_144 = 1.0f;
+}
+
+CFpsParticleSystemSceneNode::~CFpsParticleSystemSceneNode()
+{
+    if (m_emitter)
+        m_emitter->drop();
+    removeAllAffectors();
+    m_material = NULL;
+    m_materialBDAEPath.clear();
 }
 
 void CFpsParticleSystemSceneNode::setMaterial(
@@ -332,6 +536,90 @@ void CFpsParticleSystemSceneNode::onAnimate(unsigned int timeMs)
         glitch::scene::ISceneNode::onAnimate(timeMs);
         doParticleSystem(timeMs);
     }
+}
+
+static inline glitch::video::E_ORIENTATION GetOrientation(const glitch::video::IVideoDriver *driver)
+{
+    return driver->m_unk_A0.size() <= 1 ? driver->m_unk_114 : static_cast<glitch::video::E_ORIENTATION>(0);
+}
+
+void CFpsParticleSystemSceneNode::doParticleSystem(unsigned int time)
+{
+    if (m_unk_130 == 0)
+        m_unk_130 = time;
+    const unsigned int elapsed = time - m_unk_130;
+    m_unk_130 = time;
+
+    if (m_unk_174 || m_bInterrupt) {
+        for (unsigned int i = 0; i < m_particleArray.size(); ++i) {
+            m_particleArray[i].m_startTime += elapsed;
+            m_particleArray[i].m_endTime += elapsed;
+        }
+        return;
+    }
+
+    bool isDelayed = false;
+    if (m_unk_170 < m_startDelay) {
+        m_unk_170 += elapsed;
+        isDelayed = true;
+    }
+    bool isActive = true;
+    if (!isDelayed && m_sysMinLifeTime != -1 && m_sysMaxLifeTime != -1 && m_unk_160 > m_unk_164) {
+            if (m_restartTimeMin != -1 && m_restartTimeMax != -1) {
+                m_unk_16C += elapsed;
+                if (m_unk_16C > m_unk_168)
+                    Restart(false);
+            }
+        isActive = false;
+    }
+
+    if (m_emitter && (m_unk_108 & 1) && isActive && !isDelayed) {
+        unsigned int emitTime = elapsed;
+        if (emitTime == 0 && m_startDelay < 0)
+            emitTime = -m_startDelay;
+
+        unsigned int i = m_particleArray.size();
+        m_emitter->emitt(time, emitTime, m_particleArray, GetOrientation(m_sceneManager->m_unk_14));
+        for (; i < m_particleArray.size(); ++i) {
+            m_absoluteTransformation.rotateVect(m_particleArray[i].m_startDirection);
+            m_particleArray[i].m_direction = m_particleArray[i].m_startDirection;
+            if (m_particlesAreGlobal)
+                m_absoluteTransformation.transformVect(m_particleArray[i].m_position);
+        }
+    }
+
+    if (m_directionalRotation) {
+        for (unsigned int i = 0; i < m_particleArray.size(); ++i)
+            m_particleArray[i].m_unk_C = m_particleArray[i].m_position;
+    }
+
+    for (std::list<IFpsParticleAffector *>::iterator it = m_affectors.begin(); it != m_affectors.end(); ++it)
+        (*it)->affect(time - elapsed, time, m_particleArray, m_particleArray.size());
+
+    if (m_particlesAreGlobal)
+        m_boundingBox.reset(m_absoluteTransformation.getTranslation());
+    else
+        m_boundingBox.reset(glitch::core::vector3df(0.0f, 0.0f, 0.0f));
+
+    const float scale = static_cast<float>(elapsed);
+    for (unsigned int i = 0; i < m_particleArray.size();) {
+        if (time > m_particleArray[i].m_endTime) {
+            m_particleArray.erase(i);
+        } else {
+            m_particleArray[i].m_position += m_particleArray[i].m_direction * scale;
+            m_boundingBox.addInternalPoint(m_particleArray[i].m_position);
+            ++i;
+        }
+    }
+
+    m_unk_108 |= 0x100;
+    if (m_particlesAreGlobal) {
+        glitch::core::matrix4 inverse(m_absoluteTransformation, glitch::core::matrix4::EM4CONST_INVERSE);
+        inverse.transformBoxEx(m_boundingBox);
+    }
+
+    if (!isDelayed && isActive)
+        m_unk_160 += elapsed;
 }
 
 void CFpsParticleSystemSceneNode::removeAllAffectors()
@@ -522,11 +810,11 @@ CFpsParticleSpinAffector *CFpsParticleSystemSceneNode::createSpinAffector(
 
 bool CFpsParticleSystemSceneNode::IsEnded()
 {
-    if (m_particleArray.size() != 0 ||
-        m_unk_160 <= static_cast<unsigned int>(m_unk_164))
-        return false;
-
-    return m_restartTimeMin == -1 || m_restartTimeMax == -1;
+    if (m_particleArray.size() == 0 && m_unk_160 > m_unk_164) {
+        if (m_restartTimeMin == -1 || m_restartTimeMax == -1)
+            return true;
+    }
+    return false;
 }
 
 bool CFpsParticleSystemSceneNode::project3DTo2D(
@@ -536,7 +824,7 @@ bool CFpsParticleSystemSceneNode::project3DTo2D(
     float transformed[4] = {position.X, position.Y, position.Z, 1.0f};
     m_unk_1B8.multiplyWith1x4Matrix(transformed);
 
-    if (transformed[3] < 0.0001)
+    if (transformed[3] < 0.01)
         return false;
 
     point->X = static_cast<float>(m_unk_1FC) * (transformed[0] / transformed[3] + 1.0f);

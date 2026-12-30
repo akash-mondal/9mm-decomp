@@ -82,18 +82,23 @@ glitch::core::position2d<int> FlashButton::GetPos() const
     return pos;
 }
 
-void FlashButton::SetPos(int x, int y)
+void FlashButton::SetPos(int x, int y, bool updateBounds)
 {
-    int width = m_bounds.m_unk_8 - m_bounds.m_unk_0;
-    int height = m_bounds.m_unk_C - m_bounds.m_unk_4;
-    m_bounds.m_unk_0 = x;
-    m_bounds.m_unk_4 = y;
-    m_bounds.m_unk_8 = x + width;
-    m_bounds.m_unk_C = y + height;
-    m_unk_14.SetPosition(x, y);
-
-    if (m_unk_8 == 15)
+    SetPos(x, y);
+    if (m_unk_8 == 0xf)
         FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
+
+    if (updateBounds)
+        m_unk_14.GetBounds(m_bounds);
+}
+
+void FlashButton::SetBounds(const glitch::core::recti &bounds)
+{
+    m_bounds = bounds;
+}
+
+FlashButton::~FlashButton()
+{
 }
 
 void FlashButton::SetBounds(int x, int y, int width, int height, bool updateCharacter)
@@ -109,30 +114,18 @@ void FlashButton::SetBounds(int x, int y, int width, int height, bool updateChar
         m_unk_14.SetPosition(x, y);
 }
 
-FlashButton::~FlashButton()
+void FlashButton::SetPos(int x, int y)
 {
-}
+    int width = m_bounds.m_unk_8 - m_bounds.m_unk_0;
+    int height = m_bounds.m_unk_C - m_bounds.m_unk_4;
+    m_bounds.m_unk_0 = x;
+    m_bounds.m_unk_4 = y;
+    m_bounds.m_unk_8 = x + width;
+    m_bounds.m_unk_C = y + height;
+    m_unk_14.SetPosition(x, y);
 
-void FlashButton::SetBounds(glitch::core::recti *bounds, int x, int y)
-{
-    const int height = bounds->m_unk_C - bounds->m_unk_4;
-    const int width = bounds->m_unk_8 - bounds->m_unk_0;
-    const int halfWidth = width / 2;
-    bounds->m_unk_0 = x - halfWidth;
-    const int halfHeight = height / 2;
-    bounds->m_unk_4 = y - halfHeight;
-    bounds->m_unk_8 = x + halfWidth;
-    bounds->m_unk_C = y + halfHeight;
-}
-
-void FlashButton::SetPos(int x, int y, bool updateBounds)
-{
-    SetPos(x, y);
-    if (m_unk_8 == 0xf)
+    if (m_unk_8 == 15)
         FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
-
-    if (updateBounds)
-        m_unk_14.GetBounds(m_bounds);
 }
 
 void FlashButton::GetPos(int &x, int &y) const
@@ -242,7 +235,14 @@ void FlashButton::FillCache()
 {
 }
 
-void FlashButton::SetBounds(const glitch::core::recti &bounds)
+void FlashButton::SetBounds(glitch::core::recti *bounds, int x, int y)
 {
-    m_bounds = bounds;
+    const int height = bounds->m_unk_C - bounds->m_unk_4;
+    const int width = bounds->m_unk_8 - bounds->m_unk_0;
+    const int halfWidth = width / 2;
+    bounds->m_unk_0 = x - halfWidth;
+    const int halfHeight = height / 2;
+    bounds->m_unk_4 = y - halfHeight;
+    bounds->m_unk_8 = x + halfWidth;
+    bounds->m_unk_C = y + halfHeight;
 }

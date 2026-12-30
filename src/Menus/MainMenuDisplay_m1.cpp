@@ -14,7 +14,7 @@ extern void GXCharToChar(char *, const char *, bool);
 extern int S_GetTime();
 extern int GetCurrentResolutionIndex();
 extern unsigned int GetCurrentGameResolution();
-extern unsigned int *GetSupportedResolutions(int &);
+unsigned int *GetSupportedResolutions(int &);
 extern FlashEventManager *fn_0009d69b();
 
 template <>
