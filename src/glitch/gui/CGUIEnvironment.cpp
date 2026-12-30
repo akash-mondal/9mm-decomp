@@ -73,15 +73,143 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "glitch/io/CXMLWriter.h"
-#include "glitch/io/CXMLReaderImpl.h"
-#include "glitch/io/CWriteFile.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace gui {
 
 const wchar_t* IRR_XML_FORMAT_GUI_ENV			= L"irr_gui";
 const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT		= L"element";
 const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE	= L"type";
+
+glitch::gui::IGUISpriteBank *CGUIEnvironment::addEmptySpriteBank(const char *name)
+{
+	// no duplicate names allowed
+
+	SSpriteBank b;
+	if (!name)
+		b.m_unk_0 = "";
+	else
+		b.m_unk_0 = name;
+
+	const int index = core::binary_search(m_unk_E8, b);
+	if (index != -1)
+		return 0; 
+
+	// create a new sprite bank
+
+	b.m_referenceCounted = new CGUISpriteBank(this);
+
+	m_unk_E8.push_back(b);
+
+	return b.m_referenceCounted;
+}
+
+glitch::gui::IGUIFont *CGUIEnvironment::getFont(const char *filename)
+{
+	// search existing font
+
+	SFont f;
+	IGUIFont* ifont=0;
+	if (!filename)
+		f.m_unk_0 = "";
+	else
+		f.m_unk_0 = filename ? filename : "";
+
+	core::makeLower(f.m_unk_0);
+
+	int index = core::binary_search(m_unk_DC, f);
+	if (index != -1)
+		return m_unk_DC[index].m_unk_4;
+
+	// font doesn't exist, attempt to load it
+
+	// does the file exist?
+
+	if (!m_fileSystem->existFile(filename))
+	{
+		os::Printer::log("Could not load font because the file does not exist", f.m_unk_0.c_str(), ELOGL_3);
+		return 0;
+	}
+
+	io::IXMLReader *xml = m_fileSystem->createXMLReader(filename);
+	if (xml)
+	{
+		// this is an XML font, but we need to know what type
+		EGUI_FONT_TYPE t = EGFT_CUSTOM;
+
+		bool found=false;
+		while(xml->read() && !found)
+		{
+			if (xml->getNodeType() == io::EXN_ELEMENT)
+			{
+				if (core::stringw(L"font") == xml->getNodeName())
+				{
+					if (core::stringw(L"vector") == xml->getAttributeValue(L"type"))
+					{
+						t = EGFT_VECTOR;
+						found=true;
+					}
+					else if (core::stringw(L"bitmap") == xml->getAttributeValue(L"type"))
+					{
+						t = EGFT_BITMAP;
+						found=true;
+					}
+					else found=true;
+				}
+			}
+		}
+
+		if (t==EGFT_BITMAP)
+		{
+			CGUIFont* font = new CGUIFont(this, filename);
+			ifont = (IGUIFont*)font;
+			// change working directory, for loading textures
+			core::stringc workingDir = m_fileSystem->getWorkingDirectory();
+			m_fileSystem->changeWorkingDirectoryTo(m_fileSystem->getFileDir(f.m_unk_0).c_str());
+
+			// load the font
+			if (!font->load(xml))
+			{
+				font->drop();
+				font  = 0;
+				ifont = 0;
+			}
+			// change working dir back again
+			m_fileSystem->changeWorkingDirectoryTo( workingDir.c_str());
+		}
+		else if (t==EGFT_VECTOR)
+		{
+			// todo: vector fonts
+			os::Printer::log("Unable to load font, XML vector fonts are not supported yet", f.m_unk_0.c_str(), ELOGL_3);
+
+			//CGUIFontVector* font = new CGUIFontVector(Driver);
+			//ifont = (IGUIFont*)font;
+			//if (!font->load(xml))
+		}
+		xml->drop();
+	}
+
+
+	if (!ifont)
+	{
+
+		CGUIFont* font = new CGUIFont(this, f.m_unk_0.c_str());
+		ifont = (IGUIFont*)font;
+		if (!font->load(f.m_unk_0.c_str()))
+		{
+			font->drop();
+			return 0;
+		}
+	}
+
+	// add to fonts.
+
+	f.m_unk_4 = ifont;
+	m_unk_DC.push_back(f);
+
+	return ifont;
+}
 
 CGUIEnvironment::CGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSystem> &fs, glitch::video::IVideoDriver *driver, glitch::IOSOperator *op)
 : IGUIElement(EGUIET_23, 0, 0, 0, core::recti(core::position2d<int>(0,0), driver ? driver->getScreenSize() : core::dimension2d<int>(0,0))),
@@ -115,6 +243,118 @@ CGUIEnvironment::CGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSys
 	// environment is root tab group
 	m_cguiEnvironment = this;
 	setTabGroup(true);
+}
+
+void CGUIEnvironment::loadBuiltInFont()
+{
+	const char* filename = "#DefaultFont";
+	io::IReadFile* file = io::createMemoryReadFile(BuiltInFontData, BuiltInFontDataSize, filename, false);
+
+	CGUIFont* font = new CGUIFont(this, "#DefaultFont");
+	if (!font->load(file))
+	{
+		os::Printer::log("Error: Could not load built-in Font. Did you compile without the BMP loader?", ELOGL_3);
+		font->drop();
+		file->drop();
+		return;
+	}
+
+	SFont f;
+	f.m_unk_0 = filename;
+	f.m_unk_4 = font;
+	m_unk_DC.push_back(f);
+
+	file->drop();
+}
+
+CGUIEnvironment::~CGUIEnvironment()
+{
+	if (m_unk_F8 && m_unk_F8 != this)
+	{
+		m_unk_F8->drop();
+		m_unk_F8 = 0;
+	}
+
+	if (m_videoDriver)
+	{
+		m_videoDriver->drop();
+		m_videoDriver = 0;
+	}
+
+	if (m_focus)
+	{
+		m_focus->drop();
+		m_focus = 0;
+	}
+
+	if (m_toolTip.Element)
+	{
+		m_toolTip.Element->drop();
+		m_toolTip.Element = 0;
+	}
+
+	if (m_fileSystem)
+	{
+		m_fileSystem->drop();
+		m_fileSystem = 0;
+	}
+
+	if (m_osOperator)
+	{
+		m_osOperator->drop();
+		m_osOperator = 0;
+	}
+
+	// drop skin
+	if (m_skin)
+	{
+		m_skin->drop();
+		m_skin = 0;
+	}
+
+	unsigned int i;
+
+	// delete all sprite banks
+	for (i=0; i<m_unk_E8.size(); ++i)
+		if (m_unk_E8[i].m_referenceCounted)
+			m_unk_E8[i].m_referenceCounted->drop();
+
+	// delete all fonts
+	for (i=0; i<m_unk_DC.size(); ++i)
+		m_unk_DC[i].m_unk_4->drop();
+
+	// remove all factories
+	for (i=0; i<m_unk_D0.size(); ++i)
+		m_unk_D0[i]->drop();
+}
+
+glitch::gui::IGUISpriteBank *CGUIEnvironment::getSpriteBank(const char *filename)
+{
+	// search for the file name
+
+	SSpriteBank b;
+	if (!filename)
+		b.m_unk_0 = "";
+	else
+		b.m_unk_0 = filename ? filename : "";
+
+	core::makeLower(b.m_unk_0);
+
+	int index = core::binary_search(m_unk_E8, b);
+	if (index != -1)
+		return m_unk_E8[index].m_referenceCounted;
+
+	// we don't have this sprite bank, we should load it
+
+	if (!m_fileSystem->existFile(b.m_unk_0.c_str()))
+	{
+		os::Printer::log("Could not load sprite bank because the file does not exist", filename, ELOGL_3);
+		return 0;
+	}
+
+	// todo: load it!
+
+	return 0;
 }
 
 glitch::gui::IGUIInOutFader *CGUIEnvironment::addInOutFader(const glitch::core::recti *rectangle, glitch::gui::IGUIElement *parent, int id)
@@ -780,6 +1020,14 @@ void CGUIEnvironment::registerGUIElementFactory(glitch::gui::IGUIElementFactory 
 	}
 }
 
+glitch::gui::IGUIFont *CGUIEnvironment::getBuiltInFont() const
+{
+	if (m_unk_DC.empty())
+		return 0;
+
+	return m_unk_DC[0].m_unk_4;
+}
+
 void CGUIEnvironment::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	IGUISkin* skin = getSkin();
@@ -965,3 +1213,10 @@ glitch::gui::IGUIElement *CGUIEnvironment::getFocus() const
 }
 
 }}
+
+
+
+glitch::io::IFileSystem *glitch::gui::CGUIEnvironment::getFileSystem() const
+{
+    return reinterpret_cast<const glitch::io::IFileSystem *>(&m_fileSystem);
+}

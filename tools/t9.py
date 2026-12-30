@@ -303,8 +303,10 @@ def stubs_of(a):
             elif t in W and t not in seen: seen.add(t); q.append(t)
     _ST[a]=o; return o
 _ST={}
+_AX=dict(zip('add or adc sbb and sub xor cmp test'.split(),(5,0xd,0x15,0x1d,0x25,0x2d,0x35,0x3d,0xa9)))
 def as_apple(x):
-    """the assembler of the original encodes test REG,REG with the operands the other way round"""
+    """the assembler of the original encodes test REG,REG with the operands the other way round, and an address as immediate for eax with the short opcode"""
+    x=re.sub(r'\t(add|or|adc|sbb|and|sub|xor|cmp|test)l\t\$([^\s,]*[A-Za-z_][^\s,]*), ?%eax$',lambda m:m[0] if re.fullmatch(r'-?0x[0-9a-fA-F]+',m[2]) else '\t.byte\t0x%02x\n\t.long\t%s'%(_AX[m[1]],m[2]),x,flags=re.M)
     return re.sub(r'(\ttest[bwl]?\t)(%\w+), ?(%\w+)$',r'\1\3, \2',x,flags=re.M)
 _TW={}
 def twin(n,want):

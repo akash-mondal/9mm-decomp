@@ -8,10 +8,11 @@
 namespace glitch { namespace io {
 // size about 0x8 (never allocated alone)
 struct IFileSystem : glitch::IReferenceCounted {
-    HEADER_INLINE virtual ~IFileSystem() HEADER_EMPTY_BODY // slot +0x00 0x32a1a6
+    IFileSystem() : glitch::IReferenceCounted(0) {} // nobody owns it at the start
+    HEADER_IMPLICIT(virtual ~IFileSystem();) // slot +0x00 0x32a1a6
     virtual glitch::io::IReadFile *createAndOpenFile(const char *) = 0; // slot +0x0C
-    virtual glitch::io::CMemoryReadFile *createMemoryReadFile(void *, int, const char *, bool = false) = 0; // slot +0x10
-    virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool = false) = 0; // slot +0x14
+    virtual glitch::io::IReadFile *createMemoryReadFile(void *, int, const char *, bool = false) = 0; // slot +0x10
+    virtual glitch::io::IWriteFile *createAndWriteFile(const char *, bool = false) = 0; // slot +0x14
     virtual bool addZipFileArchive(const char *, bool, bool, unsigned int) = 0; // slot +0x18
     virtual bool addFolderFileArchive(const char *, bool = true, bool = true) = 0; // slot +0x1C
     virtual bool addPakFileArchive(const char *, bool = true, bool = true) = 0; // slot +0x20
@@ -25,16 +26,16 @@ struct IFileSystem : glitch::IReferenceCounted {
     virtual glitch::io::CFileList *createFileList() const = 0; // slot +0x40
     virtual bool existFile(const char *) const = 0; // slot +0x44
     virtual bool existFile(const glitch::core::stringc &) const = 0; // slot +0x48
-    virtual glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted> *createXMLReader(const char *) = 0; // slot +0x4C
-    virtual glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted> *createXMLReader(glitch::io::IReadFile *) = 0; // slot +0x50
-    virtual glitch::io::CXMLReaderImpl<char, glitch::IReferenceCounted> *createXMLReaderUTF8(const char *) = 0; // slot +0x54
-    virtual bool createXMLReaderUTF8(glitch::io::IReadFile *) = 0; // slot +0x58
+    virtual glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createXMLReader(const char *) = 0; // slot +0x4C
+    virtual glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createXMLReader(glitch::io::IReadFile *) = 0; // slot +0x50
+    virtual glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createXMLReaderUTF8(const char *) = 0; // slot +0x54
+    virtual glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createXMLReaderUTF8(glitch::io::IReadFile *) = 0; // slot +0x58
     virtual glitch::io::CXMLWriter *createXMLWriter(const char *) = 0; // slot +0x5C
     virtual glitch::io::CXMLWriter *createXMLWriter(glitch::io::IWriteFile *) = 0; // slot +0x60
     virtual glitch::io::CAttributes *createEmptyAttributes(glitch::video::IVideoDriver * = 0) = 0; // slot +0x64
     virtual void clear() = 0; // slot +0x68
     virtual int releaseUnusedPoolHandles() = 0; // slot +0x6C
-    virtual bool releaseUnusedPoolHandles(const char *) = 0; // slot +0x70
+    virtual int releaseUnusedPoolHandles(const char *) = 0; // slot +0x70
 };
 }}
 SIZE_IS(glitch::io::IFileSystem, 0x8); // estimated

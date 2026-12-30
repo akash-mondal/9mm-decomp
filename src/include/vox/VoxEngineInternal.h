@@ -83,7 +83,7 @@ struct VoxEngineInternal {
     void PauseAllEmitters(unsigned int, float); // 0x1d4f90
     void StopAllEmitters(unsigned int, float); // 0x1d508e
     int GetAllEmitters(vox::EmitterHandle *, int); // 0x1d5184
-    bool GetEmitterHandles(vox::DataHandle &, vox::EmitterHandle *, int); // 0x1d52fe
+    int GetEmitterHandles(vox::DataHandle &, vox::EmitterHandle *, int); // 0x1d52fe
     void _ReleaseAllDatasource() throw(); // 0x1d54d0
 
     static vox::VoxEngineInternal *s_voxEngineInternal; // 0x519228

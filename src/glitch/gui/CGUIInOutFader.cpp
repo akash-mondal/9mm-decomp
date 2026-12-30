@@ -18,6 +18,10 @@
 
 namespace glitch { namespace gui {
 
+CGUIInOutFader::~CGUIInOutFader()
+{
+}
+
 CGUIInOutFader::CGUIInOutFader(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
 : IGUIInOutFader(environment, parent, id, rectangle)
 {
@@ -153,7 +157,3 @@ glitch::video::SColor CGUIInOutFader::getColor() const
 }
 
 }}
-
-glitch::gui::CGUIInOutFader::~CGUIInOutFader()
-{
-}

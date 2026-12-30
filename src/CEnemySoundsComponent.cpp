@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CEnemySoundsComponent.h"
 #include "game/CComponentEnemySounds.h"
 #include "game/CGameObject.h"
@@ -5,35 +6,16 @@
 #include "glitch/core/vector3d.h"
 #include <stdio.h>
 
-void CEnemySoundsComponent::Init()
+
+
+void CEnemySoundsComponent::Enable(bool enabled)
 {
+    m_unk_D = enabled;
 }
 
-void CEnemySoundsComponent::ReInit()
+int CEnemySoundsComponent::GetType() const
 {
-}
-
-void CEnemySoundsComponent::ResetComponent()
-{
-}
-
-void CEnemySoundsComponent::Update(int)
-{
-}
-
-void CEnemySoundsComponent::PlayDieSound() const
-{
-    EnemySoundsManager::GetInstance()->PlayDieSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, m_gameObject);
-}
-
-void CEnemySoundsComponent::PlayHurtSound() const
-{
-    EnemySoundsManager::GetInstance()->PlayHurtSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58);
-}
-
-void CEnemySoundsComponent::PlayTalkSound() const
-{
-    EnemySoundsManager::GetInstance()->PlayTalkSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, -1, m_gameObject, m_componentEnemySounds->m_unk_8);
+    return 0x2e;
 }
 
 __attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)
@@ -41,12 +23,14 @@ __attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObjec
 {
 }
 
-CEnemySoundsComponent::~CEnemySoundsComponent()
+void CEnemySoundsComponent::PlayTalkSound() const
 {
-    if (m_componentEnemySounds != 0 && m_componentEnemySounds != m_unk_8) {
-        delete m_componentEnemySounds;
-        m_componentEnemySounds = 0;
-    }
+    EnemySoundsManager::GetInstance()->PlayTalkSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, -1, m_gameObject, m_componentEnemySounds->m_unk_8);
+}
+
+void CEnemySoundsComponent::PlayHurtSound() const
+{
+    EnemySoundsManager::GetInstance()->PlayHurtSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58);
 }
 
 void CEnemySoundsComponent::Load(CMemoryStream *stream)
@@ -64,12 +48,31 @@ void CEnemySoundsComponent::Load(CMemoryStream *stream)
     }
 }
 
-int CEnemySoundsComponent::GetType() const
+CEnemySoundsComponent::~CEnemySoundsComponent()
 {
-    return 0x2e;
+    if (m_componentEnemySounds != 0 && m_componentEnemySounds != m_unk_8) {
+        delete m_componentEnemySounds;
+        m_componentEnemySounds = 0;
+    }
 }
 
-void CEnemySoundsComponent::Enable(bool enabled)
+void CEnemySoundsComponent::PlayDieSound() const
 {
-    m_unk_D = enabled;
+    EnemySoundsManager::GetInstance()->PlayDieSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, m_gameObject);
+}
+
+void CEnemySoundsComponent::Update(int)
+{
+}
+
+void CEnemySoundsComponent::ResetComponent()
+{
+}
+
+void CEnemySoundsComponent::ReInit()
+{
+}
+
+void CEnemySoundsComponent::Init()
+{
 }

@@ -264,7 +264,7 @@ namespace gameswf
 		rect	m_text_bounding_box;	// bounds of dynamic text, as laid out
 		tu_string	m_text;
 		bool	m_has_focus;
-		bool	m_image_width_only;	// an image does not raise the line it stands in
+		Uint8	m_image_width_only;	// an image does not raise the line it stands in
 		int	m_cursor;
 		float	m_xcursor;
 		float	m_ycursor;

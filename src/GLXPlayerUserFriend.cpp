@@ -14,3 +14,11 @@ wchar_t *GLXPlayerUserFriend::GetName(int value)
     }
     return 0;
 }
+
+int GLXPlayerUserFriend::GetState(int value)
+{
+    if (m_unk_58 && 0 <= value && m_friendsCount >= value) {
+        return m_unk_58[value];
+    }
+    return -1;
+}

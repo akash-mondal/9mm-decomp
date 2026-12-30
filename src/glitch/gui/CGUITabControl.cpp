@@ -24,15 +24,15 @@
 
 namespace glitch { namespace gui {
 
-CGUITab::~CGUITab()
-{
-}
-
 FORCE_INLINE void CGUITabControl::scrollLeft()
 {
 	if ( m_unk_E4 > 0 )
 		--m_unk_E4;
 	recalculateScrollBar();
+}
+
+CGUITab::~CGUITab()
+{
 }
 
 CGUITabControl::~CGUITabControl()

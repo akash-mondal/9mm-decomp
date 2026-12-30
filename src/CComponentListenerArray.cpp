@@ -3,7 +3,7 @@
 
 static const std::bitset<128ul> kEmptyComponentTypes;
 
-CComponentListenerArray::CComponentListenerArray()
+CComponentListenerArray::CComponentListenerArray() throw()
     : m_unk_20(kEmptyComponentTypes)
     , m_unk_30(0)
 {

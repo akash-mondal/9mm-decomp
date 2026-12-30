@@ -14,12 +14,6 @@
 int random(int, int);
 int getRand(int, int);
 
-void CContainerItemsToDrop::Load(CMemoryStream* stream)
-{
-    m_unk_0 = stream->ReadInt();
-    m_unk_4 = stream->ReadInt();
-}
-
 void CItemsDroppableComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
@@ -33,6 +27,19 @@ void CItemsDroppableComponent::Load(CMemoryStream *stream)
     if (m_componentItemsDroppable == NULL) {
         printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2c,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/ItemsDroppableComponent.cpp");
+    }
+}
+
+void CComponentItemsDroppable::Load(CMemoryStream *stream)
+{
+    m_unk_4 = stream->ReadChar() != '\0';
+
+    int count = stream->ReadInt();
+    m_unk_8.clear();
+    for (int i = 0; i < count; ++i)
+    {
+        m_unk_8.push_back(CContainerItemsToDrop());
+        m_unk_8.back().Load(stream);
     }
 }
 
@@ -104,17 +111,10 @@ void CItemsDroppableComponent::DropItems()
     }
 }
 
-void CComponentItemsDroppable::Load(CMemoryStream *stream)
+void CContainerItemsToDrop::Load(CMemoryStream* stream)
 {
-    m_unk_4 = stream->ReadChar() != '\0';
-
-    int count = stream->ReadInt();
-    m_unk_8.clear();
-    for (int i = 0; i < count; ++i)
-    {
-        m_unk_8.push_back(CContainerItemsToDrop());
-        m_unk_8.back().Load(stream);
-    }
+    m_unk_0 = stream->ReadInt();
+    m_unk_4 = stream->ReadInt();
 }
 
 CItemsDroppableComponent::~CItemsDroppableComponent()

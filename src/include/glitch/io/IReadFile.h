@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size about 0xC (never allocated alone)
 struct IReadFile : glitch::IReferenceCounted {
-    HEADER_INLINE virtual ~IReadFile() HEADER_EMPTY_BODY // slot +0x00 0x29130
+    HEADER_IMPLICIT(virtual ~IReadFile();) // slot +0x00 0x29130
     virtual int read(void *, unsigned int) = 0; // slot +0x0C
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x10
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x14

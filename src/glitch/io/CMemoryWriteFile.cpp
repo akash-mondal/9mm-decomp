@@ -25,3 +25,12 @@ unsigned char *glitch::io::CMemoryWriteFile::getBuffer() const
 {
     return &*m_data.begin();
 }
+
+const char *glitch::io::CMemoryWriteFile::getFullPath() const
+{
+    return "<memory>";
+}
+
+glitch::io::CMemoryWriteFile::~CMemoryWriteFile()
+{
+}

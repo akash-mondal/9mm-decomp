@@ -96,11 +96,9 @@ namespace gameswf
 			dst += pitch;
 		}
 
-		dst = start;
 		for (int i = 0; i < glyph.m_height; i++)
 		{
-			memcpy(dst, glyph.m_data + i * glyph.m_pitch, bpp * glyph.m_width);
-			dst += pitch;
+			memcpy(start + i * pitch, glyph.m_data + i * glyph.m_pitch, bpp * glyph.m_width);
 		}
 		return true;
 	}

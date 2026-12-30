@@ -283,8 +283,8 @@ namespace gameswf
 
 			case 5 : // ConvolutionFilter
 				{
-					Uint8 matrix_x = in->read_u8();	// Horizontal matrix size
-					Uint8 matrix_y = in->read_u8();	// Vertical matrix size
+					int matrix_x = in->read_u8();	// Horizontal matrix size
+					int matrix_y = in->read_u8();	// Vertical matrix size
 					float divisor = in->read_float();	// Divisor applied to the matrix values
 					float bias = in->read_float();	// Bias applied to the matrix values
 					for (int k = 0; k < matrix_x * matrix_y; k++)

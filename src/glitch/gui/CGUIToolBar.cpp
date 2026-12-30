@@ -19,6 +19,10 @@
 
 namespace glitch { namespace gui {
 
+CGUIToolBar::~CGUIToolBar()
+{
+}
+
 bool CGUIToolBar::onEvent(const glitch::SEvent &event)
 {
 	if (m_enabled)
@@ -144,7 +148,3 @@ void CGUIToolBar::draw()
 }
 
 }}
-
-glitch::gui::CGUIToolBar::~CGUIToolBar()
-{
-}

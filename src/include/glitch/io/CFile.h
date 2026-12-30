@@ -3,17 +3,17 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/ISharedObject.h"
 
 namespace glitch { namespace io {
 // size 0x14
-struct CFile {
+struct CFile : glitch::ISharedObject<glitch::io::CFile> {
     CFile(__sFILE *, const char *, bool); // 0x3290aa
     ~CFile(); // 0x329228
 
-    int m_unk_0; // +0x0
     __sFILE *m___sFILE; // +0x4
     glitch::core::stringc m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    char *m_unk_C; // +0xC, name without the path
     bool m_unk_10; // +0x10
 };
 }}

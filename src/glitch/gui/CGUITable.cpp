@@ -251,6 +251,72 @@ void CGUITable::breakText(const glitch::core::stringw &text, glitch::core::strin
 		brokenText = line;
 }
 
+void CGUITable::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	IGUITable::serializeAttributes(out, options);
+
+	out->addInt("ColumnCount", m_unk_BC.size());
+	unsigned int i;
+	for (i=0;i<m_unk_BC.size(); ++i)
+	{
+		core::stringc label;
+
+		label = "Column"; label += i; label += "name";
+		out->addString(label.c_str(), m_unk_BC[i].m_unk_0.c_str() );
+		label = "Column"; label += i; label += "color";
+		out->addColor(label.c_str(), m_unk_BC[i].m_unk_4 );
+		label = "Column"; label += i; label += "width";
+		out->addInt(label.c_str(), m_unk_BC[i].m_unk_8 );
+		label = "Column"; label += i; label += "OrderingMode";
+		out->addEnum(label.c_str(), static_cast<int>(m_unk_BC[i].m_unk_C), GUIColumnOrderingNames);
+	}
+
+	out->addInt("RowCount", m_unk_C8.size());
+	for (i=0;i<m_unk_C8.size(); ++i)
+	{
+		core::stringc label;
+
+		// Height currently not used and could be recalculated anyway
+		//label = "Row"; label += i; label += "height";
+		//out->addInt(label.c_str(), Rows[i].Height );
+
+		//label = "Row"; label += i; label += "ItemCount";
+		//out->addInt(label.c_str(), Rows[i].Items.size());
+		unsigned int c;
+		for ( c=0; c < m_unk_C8[i].Items.size(); ++c )
+		{
+			label = "Row"; label += i; label += "cell"; label += c; label += "text";
+			out->addString(label.c_str(), m_unk_C8[i].Items[c].m_unk_0.c_str() );
+			// core::stringw BrokenText;	// can be recalculated
+			label = "Row"; label += i; label += "cell"; label += c; label += "color";
+			out->addColor(label.c_str(), m_unk_C8[i].Items[c].m_unk_8 );
+			// void *data;	// can't be serialized
+		}
+	}
+
+	// int ItemHeight;	// can be calculated
+	// TotalItemHeight	// calculated
+	// TotalItemWidth	// calculated
+	// gui::IGUIFont* Font; // font is just the current font from environment
+	// gui::IGUIScrollBar* VerticalScrollBar;		// not serialized
+	// gui::IGUIScrollBar* HorizontalScrollBar;		// not serialized
+
+	out->addBool ("Clip", m_clip);
+	out->addBool ("DrawBack", m_drawBack);
+	out->addBool ("MoveOverSelect", m_moveOverSelect);
+
+	// int  CurrentResizedColumn;	// runtime info - depends on user action
+	out->addBool ("ResizableColumns", m_resizableColumns);
+
+	// int Selected;	// runtime info - depends on user action
+	out->addInt("CellWidthPadding", m_cellWidthPadding );
+	out->addInt("CellHeightPadding", m_cellHeightPadding );
+	// int ActiveTab;	// runtime info - depends on user action
+	// bool Selecting;	// runtime info - depends on user action
+	out->addEnum("CurrentOrdering", static_cast<int>(m_activeColumnOrdering), GUIOrderingModeNames);
+	out->addInt("DrawFlags", m_drawFlags);
+}
+
 bool CGUITable::onEvent(const glitch::SEvent &event)
 {
 	if (m_enabled)

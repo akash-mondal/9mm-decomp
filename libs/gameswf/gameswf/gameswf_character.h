@@ -661,17 +661,6 @@ namespace gameswf
 		bool is_alive() const { return m_depth != 0 || (get_parent() == NULL && m_id == -1); }
 
 		// mouse position, seen through the 3D node that shows us
-		void	get_node_mouse_state(int* x, int* y)
-		{
-			for (character* ch = this; ch; ch = ch->get_parent())
-			{
-				if (ch->m_custom && ch->m_custom->m_scene_node)
-				{
-					ch->m_custom->m_scene_node->get_world_mouse(*x, *y);
-					break;
-				}
-			}
-		}
 	};
 
 }

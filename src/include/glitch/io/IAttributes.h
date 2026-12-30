@@ -25,8 +25,8 @@ struct IAttributes : glitch::IReferenceCounted {
     virtual int getGroupsCount() = 0; // slot +0x40
     virtual void setGroup(unsigned int) = 0; // slot +0x44
     virtual const glitch::core::stringc &getGroupName() = 0; // slot +0x48
-    virtual void addInt(const char *, int, bool) = 0; // slot +0x4C
-    virtual void addStringAsInt(const char *, const wchar_t *, bool) = 0; // slot +0x50
+    virtual void addInt(const char *, int, bool = false) = 0; // slot +0x4C
+    virtual void addStringAsInt(const char *, const wchar_t *, bool = false) = 0; // slot +0x50
     virtual void setAttribute(const char *, int) = 0; // slot +0x54
     virtual int getInt(const char *) = 0; // slot +0x58
     virtual int getInt(int) = 0; // slot +0x5C

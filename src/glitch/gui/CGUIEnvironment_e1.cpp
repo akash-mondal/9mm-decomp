@@ -23,8 +23,3 @@ bool glitch::gui::CGUIEnvironment::removeTTFontFace(const char *text)
 {
     return 1;
 }
-
-glitch::io::IFileSystem *glitch::gui::CGUIEnvironment::getFileSystem() const
-{
-    return reinterpret_cast<const glitch::io::IFileSystem *>(&m_fileSystem);
-}

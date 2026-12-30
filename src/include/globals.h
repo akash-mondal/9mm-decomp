@@ -81,7 +81,7 @@ extern const char *FALL_SOUNDS[7]; // 0x5168e4 size 0x1c
 extern const char *MOVE_ANIM_NAMES[13][76]; // 0x516900 size 0xf80
 extern const char *NPC_SHOOT_ANIM_NAMES[39]; // 0x517880 size 0x9c
 extern const char *NPC_IDLE_STANDING_ANIM_NAMES[9]; // 0x51791c size 0x24
-extern const char *NPC_HURT_ANIM_NAMES[32]; // 0x517940 size 0x80
+extern const char *NPC_HURT_ANIM_NAMES[16][2]; // 0x517940 size 0x80
 extern const char *STATE_ANIM_NAMES[14][72]; // 0x5179c0 size 0xfc0
 extern const char *SHOOT_ANIM_NAMES[88]; // 0x518980 size 0x160
 extern const char *HURT_ANIM_NAMES[28]; // 0x518ae0 size 0x70

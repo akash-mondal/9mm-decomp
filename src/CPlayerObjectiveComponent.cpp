@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CPlayerObjectiveComponent.h"
 #include "Menus/HudState.h"
 #include "game/CComponentPlayerObjective.h"
@@ -10,50 +11,58 @@
 #include "glitch/core/vector3d.h"
 #include <cstdio>
 
-void CPlayerObjectiveComponent::ReInit()
+
+
+void CPlayerObjectiveComponent::Enable(bool enabled)
 {
-    Init();
+    m_unk_D = enabled;
 }
 
-void CPlayerObjectiveComponent::ResetComponent()
+int CPlayerObjectiveComponent::GetType() const
 {
-    Init();
+    return 8;
 }
 
-void CPlayerObjectiveComponent::SetAsCurrentObjective()
+CPlayerObjectiveComponent::CPlayerObjectiveComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(false), m_unk_15(false)
 {
-    if (!FlashManager::GetInstance()->GetHud())
-        return;
-
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->
-        SetTargetObjective(m_gameObject->m_unk_58);
-
-    int objectiveId = m_gameObject->m_unk_54;
-    CLevel::GetLevel()->GetPlayerComponent()->m_unk_484 = objectiveId;
-
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetRadar()->ShowObjective(true);
-    m_unk_14 = true;
 }
 
-void CPlayerObjectiveComponent::Init()
+void CPlayerObjectiveComponent::Load(CMemoryStream *stream)
 {
-    m_unk_15 = false;
-    if (m_componentPlayerObjective->m_unk_4)
+    if (stream != 0) {
+        m_componentPlayerObjective = new CComponentPlayerObjective;
+        m_componentPlayerObjective->Load(stream);
+    } else {
+        m_componentPlayerObjective = static_cast<CComponentPlayerObjective *>(m_unk_8);
+    }
+
+    if (!m_componentPlayerObjective) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 49,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/PlayerObjectiveComponent.cpp");
+    }
+}
+
+CPlayerObjectiveComponent::~CPlayerObjectiveComponent()
+{
+    if (m_componentPlayerObjective && m_componentPlayerObjective != m_unk_8) {
+        delete m_componentPlayerObjective;
+        m_componentPlayerObjective = 0;
+    }
+}
+
+void CPlayerObjectiveComponent::SaveSave(CMemoryStream *stream)
+{
+    stream->WriteBool(m_unk_15);
+    stream->WriteBool(m_unk_14);
+}
+
+void CPlayerObjectiveComponent::SaveLoad(CMemoryStream *stream)
+{
+    m_unk_15 = stream->ReadBool();
+    m_unk_14 = stream->ReadBool();
+    if (m_unk_14)
         SetAsCurrentObjective();
-}
-
-bool CPlayerObjectiveComponent::PlayerIsInObjectiveRadius() const
-{
-    CGameObject *owner = m_gameObject;
-    CGameObject *player = CLevel::GetLevel()->GetPlayer();
-    const glitch::core::vector3df &playerPosition = player->m_unk_58;
-    const glitch::core::vector3df &objectPosition = owner->m_unk_58;
-
-    float deltaZ = playerPosition.Z - objectPosition.Z;
-    float deltaY = playerPosition.Y - objectPosition.Y;
-    float deltaX = playerPosition.X - objectPosition.X;
-    return __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) <=
-           m_componentPlayerObjective->m_unk_C;
 }
 
 void CPlayerObjectiveComponent::Update(int)
@@ -88,54 +97,48 @@ void CPlayerObjectiveComponent::Update(int)
     m_unk_14 = false;
 }
 
-void CPlayerObjectiveComponent::SaveLoad(CMemoryStream *stream)
+bool CPlayerObjectiveComponent::PlayerIsInObjectiveRadius() const
 {
-    m_unk_15 = stream->ReadBool();
-    m_unk_14 = stream->ReadBool();
-    if (m_unk_14)
+    CGameObject *owner = m_gameObject;
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    const glitch::core::vector3df &playerPosition = player->m_unk_58;
+    const glitch::core::vector3df &objectPosition = owner->m_unk_58;
+
+    float deltaZ = playerPosition.Z - objectPosition.Z;
+    float deltaY = playerPosition.Y - objectPosition.Y;
+    float deltaX = playerPosition.X - objectPosition.X;
+    return __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) <=
+           m_componentPlayerObjective->m_unk_C;
+}
+
+void CPlayerObjectiveComponent::Init()
+{
+    m_unk_15 = false;
+    if (m_componentPlayerObjective->m_unk_4)
         SetAsCurrentObjective();
 }
 
-void CPlayerObjectiveComponent::SaveSave(CMemoryStream *stream)
+void CPlayerObjectiveComponent::SetAsCurrentObjective()
 {
-    stream->WriteBool(m_unk_15);
-    stream->WriteBool(m_unk_14);
+    if (!FlashManager::GetInstance()->GetHud())
+        return;
+
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->
+        SetTargetObjective(m_gameObject->m_unk_58);
+
+    int objectiveId = m_gameObject->m_unk_54;
+    CLevel::GetLevel()->GetPlayerComponent()->m_unk_484 = objectiveId;
+
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetRadar()->ShowObjective(true);
+    m_unk_14 = true;
 }
 
-CPlayerObjectiveComponent::~CPlayerObjectiveComponent()
+void CPlayerObjectiveComponent::ResetComponent()
 {
-    if (m_componentPlayerObjective && m_componentPlayerObjective != m_unk_8) {
-        delete m_componentPlayerObjective;
-        m_componentPlayerObjective = 0;
-    }
+    Init();
 }
 
-void CPlayerObjectiveComponent::Load(CMemoryStream *stream)
+void CPlayerObjectiveComponent::ReInit()
 {
-    if (stream != 0) {
-        m_componentPlayerObjective = new CComponentPlayerObjective;
-        m_componentPlayerObjective->Load(stream);
-    } else {
-        m_componentPlayerObjective = static_cast<CComponentPlayerObjective *>(m_unk_8);
-    }
-
-    if (!m_componentPlayerObjective) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 49,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/PlayerObjectiveComponent.cpp");
-    }
-}
-
-int CPlayerObjectiveComponent::GetType() const
-{
-    return 8;
-}
-
-void CPlayerObjectiveComponent::Enable(bool enabled)
-{
-    m_unk_D = enabled;
-}
-
-CPlayerObjectiveComponent::CPlayerObjectiveComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_14(false), m_unk_15(false)
-{
+    Init();
 }

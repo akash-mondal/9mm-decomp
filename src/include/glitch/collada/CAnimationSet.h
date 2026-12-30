@@ -31,7 +31,7 @@ struct CAnimationSet : glitch::IReferenceCounted {
     virtual void remAnimationLibrary(int); // slot +0x34 0x2ec432
     virtual void compile(); // slot +0x38 0x2ecd9a
 
-    HEADER_INLINE CAnimationSet() throw(); // 0x2d476
+    CAnimationSet() throw() : m_mismatchBehavior(EMB_0), m_animationSetTemplate(0) {} // 0x2d476
     int getAnimationCount() const; // 0x2ec3fa
     unsigned long getAnimatedTrackCount() const; // 0x2ec40c
     glitch::collada::CColladaDatabase *getDatabase(int); // 0x2ec418

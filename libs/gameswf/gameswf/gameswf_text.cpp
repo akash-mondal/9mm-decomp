@@ -827,7 +827,7 @@ namespace gameswf
 
 		void	parse(edit_text_character* et)
 		{
-			if (et->m_text.size() <= 0)
+			if (et->m_text.size() == 0)
 			{
 				return;
 			}
@@ -862,7 +862,7 @@ namespace gameswf
 					{
 						char	tag[512];
 						memset(tag, 0, sizeof(tag));
-						memcpy(tag, text + i + 1, end - (text + i) - 1);
+						memcpy(tag, &text[i + 1], end - &text[i] - 1);
 
 						stringi_hash<tu_string>	attributes;
 						parse_tag(attributes, tag);
@@ -988,14 +988,18 @@ namespace gameswf
 				else
 				{
 					const char*	end = strchr(text + i, '<');
+					bool	last = false;
 					if (end == NULL)
 					{
-						tu_string	s(text + i, et->m_text.size() + text - (text + i));
-						et->append_text(s, m_attributes.back(), true);
-						break;
+						last = true;
+						end = text + et->m_text.size();
 					}
 					tu_string	s(text + i, end - (text + i));
 					et->append_text(s, m_attributes.back(), true);
+					if (last)
+					{
+						break;
+					}
 					i = end - text;
 				}
 			}
@@ -1708,7 +1712,15 @@ namespace gameswf
 
 			case M_TEXT:
 			{
-				set_text_value(val.to_tu_string(), false);
+				tu_string	text;
+				set_text_value(val.to_string(text), false);
+				break;
+			}
+
+			case M_HTMLTEXT:
+			{
+				tu_string	text;
+				set_text_value(val.to_string(text), true);
 				break;
 			}
 
@@ -1965,13 +1977,19 @@ namespace gameswf
 			if (y > rec.m_style.m_y_offset && m_image_width_only == false)
 			{
 				// the whole line gets the height of the image
-				for (int i = m_text_glyph_records.size() - 1; i >= 0; i--)
+				int	i = m_text_glyph_records.size() - 1;
+				while (true)
 				{
+					if (i < 0)
+					{
+						break;
+					}
 					if (m_text_glyph_records[i].m_style.m_y_offset != rec.m_style.m_y_offset)
 					{
 						break;
 					}
 					m_text_glyph_records[i].m_style.m_y_offset = y;
+					i--;
 				}
 				rec.m_style.m_y_offset = y;
 			}

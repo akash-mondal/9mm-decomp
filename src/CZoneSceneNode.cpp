@@ -5,10 +5,7 @@
 
 
 
-CZoneSceneNode::CZoneSceneNode(
-    int id, std::vector<glitch::scene::SViewFrustum> *frustums)
-    : glitch::scene::CEmptySceneNode(id)
-    , m_zoneViewFrustums(frustums)
+CZoneSceneNode::~CZoneSceneNode()
 {
 }
 
@@ -21,6 +18,9 @@ bool CZoneSceneNode::onRegisterSceneNode()
 }
 
 // place unknown
-CZoneSceneNode::~CZoneSceneNode()
+CZoneSceneNode::CZoneSceneNode(
+    int id, std::vector<glitch::scene::SViewFrustum> *frustums)
+    : glitch::scene::CEmptySceneNode(id)
+    , m_zoneViewFrustums(frustums)
 {
 }

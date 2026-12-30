@@ -4,7 +4,7 @@
 #include "glitch/io/SPakFileEntry.h"
 #include "glitch/res/File.h"
 
-glitch::io::SPakFileEntry &glitch::io::SPakFileEntry::operator=(const SPakFileEntry &other)
+HEADER_IMPLICIT(glitch::io::SPakFileEntry &glitch::io::SPakFileEntry::operator=(const SPakFileEntry &other)
 {
     m_unk_0 = other.m_unk_0;
     m_unk_4 = other.m_unk_4;
@@ -12,7 +12,7 @@ glitch::io::SPakFileEntry &glitch::io::SPakFileEntry::operator=(const SPakFileEn
     m_unk_C = other.m_unk_C;
     m_unk_10 = other.m_unk_10;
     return *this;
-}
+})
 
 glitch::gui::CGUITable::Cell &glitch::gui::CGUITable::Cell::operator=(const Cell &other)
 {

@@ -1,12 +1,12 @@
 """bytematch.py OUT: progress report for bytematch.dev in objdiff's report format.
 "Matched" = our C++ compiled with the compiler of the original (Apple GCC 4.2.1 build 5666.3, -Os -mtune=core2) gives exactly the bytes of the original function;
 addresses of calls and data are compared by what they point to. The fuzzy percentage is the share of equal instructions.
-A unit is one original source file, recovered from the order of the functions (tu.py). "Complete" = link.py put the whole file, compiled from one C++ text, back into the
+A unit is one original source file, recovered from the order of the functions (tu.py); the files of the open-source libraries come from their releases (linklib.py, units.py). "Complete" = link.py or linklib.py put the whole file, compiled from one C++ text, back into the
 program: all functions, start-up routine, templates, tables, exception tables and unwind entries at their original addresses, everything identical.
 What passed the behaviour test but does not match yet goes to functional.json: high = every branch ran and matched, medium = some branches were not reached, low = not run by the test."""
 import sys,os,re,json,sqlite3,struct,collections
 from multiprocessing import Pool
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nine as g,m9; t9=g.t9; todo=g.todo
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import nine as g,m9,units; t9=g.t9; todo=g.todo
 GI='/dev/shm/9mm/guard/src/include'
 if os.path.exists(GI+'/all.h'): g.INC[1]=GI
 def one(x):
@@ -20,17 +20,20 @@ CAT={'game':'Game code','engine':'Engine and middleware','templates':'Files with
 def main(out):
     I=t9.info(); d=g.W(); rows={r['addr']:r for r in d.execute('select addr,cls,state,file from fn')}; done={a:r for a,r in rows.items() if r['state'] in('pass','partial','untested')}
     L=collections.defaultdict(list); [L[r['file']].append(a) for a,r in done.items()]; m9.image(0,1); m9.tree(g.INC[1]); Q={}
-    with Pool(12) as p: [Q.update({a:(100 if x[0] else min(99.9,100*x[1])) for a,x in o.items()}) for o in p.imap_unordered(one,L.items())]
+    with Pool(int(os.environ.get('LINKP','12'))) as p: [Q.update({a:(100 if x[0] else min(99.9,100*x[1])) for a,x in o.items()}) for o in p.imap_unordered(one,L.items())]
     try: same=set(json.load(open(t9.R+'/notes/same.json')))
     except OSError: same=set()
     import glob
     for q in glob.glob(t9.R+'/notes/*_same.json'): same|={int(a) for a in json.load(open(q))}   # lists made by a tool that compares whole files: libs.py (open-source libraries) and others
     for a in same: Q[a]=100
     M={a for a,x in Q.items() if x==100}
-    TU=json.load(open(t9.R+'/notes/tu.json')); LK={int(a):x for a,x in json.load(open(t9.R+'/notes/linked.json')).items()}; OF={}; seen=collections.Counter(); NM={}
-    for u in TU:
-        for a in u['strong']+u['weak']+u['init']: OF[a]=u['start']
-        n=re.sub(r'[^\w./:-]','_',u['name']).replace('::','/').strip('_./') or 'file'; seen[n]+=1; NM[u['start']]=n if seen[n]==1 else f"{n}_{u['start']:x}"
+    FL=units.files(); LK={x['start'] for x in FL if x['linked']}; OF={}; seen=collections.Counter(); NM={}; TREE={}
+    for x in FL:
+        for a in x['functions']:
+            OF[a]=x['start']
+            if x['linked'] and x['kind'] in('library','gameswf'): Q[a]=100; M.add(a) # every byte of the file was compared by linklib.py
+        n=re.sub(r'[^\w./:-]','_',x['name']).replace('::','/').strip('_./') or 'file'; seen[n]+=1; NM[x['start']]=n if seen[n]==1 else f"{n}_{x['start']:x}"
+        if x['kind']=='gameswf': TREE[x['start']]='libs/'+x['name']
     U=collections.defaultdict(list); K={}; P={}; fun=[]
     for a in I['A']:
         r=rows.get(a); c=todo.cls(a); cl=re.sub(r'[^\w:]','_',r['cls'] if r and r['cls'] else '') if r else ''
@@ -39,7 +42,7 @@ def main(out):
         u=OF[a]; K.setdefault(u,collections.Counter())[k]+=I['NEXT'][a]-a if k!='templates' else 0
         if a in done: P[u]='src/'+done[a]['file']; fun.append({'name':I['F'][a][0],'confidence':{'pass':'high','partial':'medium'}.get(done[a]['state'],'low')})
         z=I['NEXT'][a]-a; U[u].append({'name':I['F'][a][0],'size':z,'fuzzy_match_percent':Q.get(a,0),'metadata':{'demangled_name':g.dem(a)[:300],'virtual_address':str(a)},'address':str(a)})
-    K={u:(c.most_common(1)[0][0] if sum(c.values()) else 'templates') for u,c in K.items()}; ST={int(k):v for k,v in json.load(open(t9.R+'/notes/start.json')).items()} if os.path.exists(t9.R+'/notes/start.json') else {}; P.update({u:'src/'+p for u,p in ST.items() if u not in P}); SZ=lambda u:sum(x['size'] for x in U[u]); units=[]
+    K={u:(c.most_common(1)[0][0] if sum(c.values()) else 'templates') for u,c in K.items()}; ST={int(k):v for k,v in json.load(open(t9.R+'/notes/start.json')).items()} if os.path.exists(t9.R+'/notes/start.json') else {}; P.update({u:'src/'+p for u,p in ST.items() if u not in P}); P.update(TREE); SZ=lambda u:sum(x['size'] for x in U[u]); units=[]
     for u in sorted(U):
         F=[dict(x,size=str(x['size'])) for x in U[u]]; m={'complete':u in LK,'progress_categories':[K[u]]}
         if u in P: m['source_path']=P[u]

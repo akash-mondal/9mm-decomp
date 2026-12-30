@@ -9,7 +9,7 @@
 struct CCustomFileSystem : glitch::io::CFileSystem {
     virtual ~CCustomFileSystem(); // slot +0x00 0x29a8a
     virtual glitch::io::IReadFile *createAndOpenFile(const char *); // slot +0x0C 0x29c5a
-    virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool); // slot +0x14 0x29fce
+    virtual glitch::io::IWriteFile *createAndWriteFile(const char *, bool); // slot +0x14 0x29fce
     virtual bool removeFileArchive(const char *); // slot +0x28 0x29b46
     virtual glitch::core::stringc getAbsolutePath(const glitch::core::stringc &) const; // slot +0x34 0x2995a
     virtual bool existFile(const char *) const; // slot +0x44 0x29ea6

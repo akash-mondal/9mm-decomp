@@ -303,9 +303,8 @@ namespace gameswf
 			m_custom->m_scene_node->get_local_mouse(this, x, y);
 		}
 
-		const matrix&	m = get_matrix();
 		point	p;
-		m.transform_by_inverse(&p, point(x, y));
+		get_matrix().transform_by_inverse(&p, point(x, y));
 
 		character*	top_te = NULL;
 		character* te = NULL;

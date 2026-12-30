@@ -13,3 +13,14 @@ vox::DecoderMPC8Cursor::~DecoderMPC8Cursor()
         VoxFree(m_unk_48);
     }
 }
+
+bool vox::DecoderMPC8Cursor::HasData()
+{
+    if (!m_streamCursor) return 0;
+    int number = m_unk_20;
+    if (static_cast<unsigned int>(m_unk_10) <= number && m_loop) {
+                Seek(0);
+                number = m_unk_20;
+            }
+    return number < static_cast<unsigned int>(m_unk_10);
+}

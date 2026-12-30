@@ -14,7 +14,7 @@ struct CMemoryWriteFile : glitch::io::IWriteFile {
     virtual bool seek(long, bool); // slot +0x14 0x3afa16
     virtual long getPos() const; // slot +0x18 0x3af9dc
     virtual char *getFileName() const; // slot +0x1C 0x3af9e8
-    virtual unsigned char getFullPath() const; // slot +0x20 0x3af9f2
+    virtual const char *getFullPath() const; // slot +0x20 0x3af9f2
 
     CMemoryWriteFile(unsigned long); // 0x3afb18
     unsigned char *getBuffer() const; // 0x3af9fc

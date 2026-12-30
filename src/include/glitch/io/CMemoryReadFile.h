@@ -21,6 +21,7 @@ struct CMemoryReadFile : glitch::io::IReadFile {
     virtual void *getBuffer(long *); // slot +0x30 0x32adcc
     virtual bool isAllInMemory() const; // slot +0x38 0x32ade4
 
+    CMemoryReadFile();
     CMemoryReadFile(void *, long, const char *, bool); // 0x32aee6
 
     void *m_unk_C; // +0xC

@@ -1,4 +1,5 @@
 // Gameplay/Core/Components/Player/PlayerAnimationComponent.cpp
+#include "glitch/ps/PSConstants.h"
 #include "game/PlayerAnimationComponent.h"
 #include "game/BlendController.h"
 #include "game/CComponentPlayerAnimation.h"

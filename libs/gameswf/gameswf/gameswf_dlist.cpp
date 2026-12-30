@@ -223,7 +223,7 @@ namespace gameswf
 		m_display_object_array.insert(index, di);
 
 		stringi_pointer	name = &di.m_character->get_name();
-		if (di.m_character->get_name().size() > 0)
+		if (name.to_tu_string().size() > 0)
 		{
 			if (m_characters_by_name.find(name) == m_characters_by_name.end())
 			{

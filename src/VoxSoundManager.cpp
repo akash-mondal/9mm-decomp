@@ -45,22 +45,22 @@ CustomEmitterHandle::~CustomEmitterHandle()
 {
 }
 
-void vox::Handle::SetTimeStamp(unsigned int value, unsigned int value2)
+DEFINED_IN_HEADER(void vox::Handle::SetTimeStamp(unsigned int value, unsigned int value2)
 {
     m_unk_C = value;
     m_unk_10 = value2;
-}
+})
 
-void vox::Handle::GetTimeStamp(unsigned int &value, unsigned int &value2) const
+DEFINED_IN_HEADER(void vox::Handle::GetTimeStamp(unsigned int &value, unsigned int &value2) const
 {
     value = m_unk_C;
     value2 = m_unk_10;
-}
+})
 
-vox::Handlable *vox::Handle::GetObjectPointer() const
+DEFINED_IN_HEADER(vox::Handlable *vox::Handle::GetObjectPointer() const
 {
     return m_objectPointer;
-}
+})
 
 void VoxSoundManager::Load(CMemoryStream* stream)
 {

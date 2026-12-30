@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashSliderCopSt.h"
 #include "game/Application.h"
 #include "game/CStrings.h"

@@ -227,14 +227,20 @@ namespace gameswf
 
 			int	x, y, buttons;
 			get_root_movie()->get_mouse_state(&x, &y, &buttons);
-			get_node_mouse_state(&x, &y);
+			for (character* ch = this; ch; ch = ch->get_parent())
+			{
+				if (ch->m_custom && ch->m_custom->m_scene_node)
+				{
+					ch->m_custom->m_scene_node->get_world_mouse(x, y);
+					break;
+				}
+			}
 
 			point	world_mouse(PIXELS_TO_TWIPS(x), PIXELS_TO_TWIPS(y));
 			matrix	world_mat = get_world_matrix();
 			point	local_mouse;
 			world_mat.transform_by_inverse(&local_mouse, world_mouse);
 
-			matrix	local;
 			if (st.m_lock_center)
 			{
 				matrix	parent_world_mat;
@@ -248,34 +254,46 @@ namespace gameswf
 
 				// Place our origin so that it coincides with the mouse coords
 				// in our parent frame.
-				local = get_matrix();
+				matrix	local = get_matrix();
 				local.m_[0][2] = parent_mouse.m_x;
 				local.m_[1][2] = parent_mouse.m_y;
+
+				if (st.m_bound)
+				{
+					// Clamp our origin within a defined rect.
+					local.m_[0][2] = fclamp(local.m_[0][2], PIXELS_TO_TWIPS(st.m_bound_x0), PIXELS_TO_TWIPS(st.m_bound_x1));
+					local.m_[1][2] = fclamp(local.m_[1][2], PIXELS_TO_TWIPS(st.m_bound_y0), PIXELS_TO_TWIPS(st.m_bound_y1));
+				}
+
+				set_matrix(local);
 			}
 			else
 			{
 				// Relative drag: keep the distance at the start.
 				if (st.m_has_offset == false)
 				{
-					st.m_offset.m_x = world_mouse.m_x - get_matrix().m_[0][2];
-					st.m_offset.m_y = world_mouse.m_y - get_matrix().m_[1][2];
+					st.m_offset.m_x = world_mouse.m_x;
+					st.m_offset.m_x -= get_matrix().m_[0][2];
+					st.m_offset.m_y = world_mouse.m_y;
+					st.m_offset.m_y -= get_matrix().m_[1][2];
 					st.m_has_offset = true;
 					set_drag_state(st);
 				}
 
-				local = get_matrix();
+				matrix	local = get_matrix();
 				local.m_[0][2] = world_mouse.m_x - st.m_offset.m_x;
 				local.m_[1][2] = world_mouse.m_y - st.m_offset.m_y;
+
+				if (st.m_bound)
+				{
+					// Clamp our origin within a defined rect.
+					local.m_[0][2] = fclamp(local.m_[0][2], PIXELS_TO_TWIPS(st.m_bound_x0), PIXELS_TO_TWIPS(st.m_bound_x1));
+					local.m_[1][2] = fclamp(local.m_[1][2], PIXELS_TO_TWIPS(st.m_bound_y0), PIXELS_TO_TWIPS(st.m_bound_y1));
+				}
+
+				set_matrix(local);
 			}
 
-			if (st.m_bound)
-			{
-				// Clamp our origin within a defined rect.
-				local.m_[0][2] = fclamp(local.m_[0][2], PIXELS_TO_TWIPS(st.m_bound_x0), PIXELS_TO_TWIPS(st.m_bound_x1));
-				local.m_[1][2] = fclamp(local.m_[1][2], PIXELS_TO_TWIPS(st.m_bound_y0), PIXELS_TO_TWIPS(st.m_bound_y1));
-			}
-
-			set_matrix(local);
 		}
 	}
 
@@ -1395,7 +1413,7 @@ namespace gameswf
 		const tu_string*&	name() const { return *(const tu_string**) ((char*) this + m_name_offset); }
 		const tu_string&	get_name() const
 		{
-			return m_name_offset && name() ? *name() : s_empty_name;
+			return m_name_offset && *(const tu_string**) ((Uint8*) this + m_name_offset) ? *name() : s_empty_name;
 		}
 
 		static place_object_2*	read(player* player, stream* in, int tag_type, int movie_version, movie_definition_sub* m)
@@ -1669,7 +1687,7 @@ namespace gameswf
 							log_error("swf_event::read() -- unknown event type received, flags = 0x%x\n", flags);
 						}
 
-						for (int i = 0, mask = 1; i < int(sizeof(s_code_bits)/sizeof(s_code_bits[0])); i++, mask <<= 1)
+						for (int mask = 1, i = 0; i < int(sizeof(s_code_bits)/sizeof(s_code_bits[0])); i++, mask <<= 1)
 						{
 							if (flags & mask)
 							{

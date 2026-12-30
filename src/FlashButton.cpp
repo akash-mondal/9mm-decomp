@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashButton.h"
 #include "game/Application.h"
 #include "game/CStrings.h"
@@ -6,132 +7,6 @@
 #include "glitch/core/position2d.h"
 
 void GXCharToChar(char *, const char *, bool);
-
-void FlashButton::SetBounds(const glitch::core::recti &bounds)
-{
-    m_bounds = bounds;
-}
-
-void FlashButton::FillCache()
-{
-}
-
-void FlashButton::SetVisible(bool visible)
-{
-    if (visible)
-        SetState(E_STATE_0);
-    else
-        SetState(E_STATE_4);
-}
-
-void FlashButton::Move(int, int)
-{
-}
-
-bool FlashButton::IsButtonPressed(void *eventInfo)
-{
-    if (eventInfo == 0)
-        return false;
-    return reinterpret_cast<SEventInfo *>(eventInfo)->m_unk_4 == 2;
-}
-
-glitch::core::recti &FlashButton::GetBounds()
-{
-    return m_bounds;
-}
-
-bool FlashButton::IsPointIn(int x, int y) const
-{
-    return m_bounds.isPointInside(glitch::core::position2d<int>(x, y));
-}
-
-bool FlashButton::AnimationPlaying()
-{
-    return m_unk_14.IsPlaying();
-}
-
-void FlashButton::LocalizeButton()
-{
-    if (m_unk_74 != -1 && m_unk_3C.initialized())
-    {
-        Application *application = Application::GetInstance();
-        CStrings *strings = application->m_unk_44;
-        char text[512];
-        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[m_unk_74], false);
-        m_unk_3C.invalidate();
-
-        int language = application->m_unk_88;
-        bool scaled = true;
-        if (language != 5)
-            scaled = language == 6 ? m_unk_78 : language == 9;
-        m_unk_3C.SetText(text, false, scaled);
-    }
-}
-
-void FlashButton::HandleStateChange(FlashEventableObject::eState state)
-{
-    switch (m_unk_4) {
-    case E_STATE_4:
-        m_unk_14.SetVisible(false);
-        return;
-    case E_STATE_1:
-        m_unk_14.SetVisible(true);
-        m_unk_14.GotoFrame("disabled", true);
-        break;
-    case E_STATE_0:
-        m_unk_14.SetVisible(true);
-        m_unk_14.GotoFrame("activated", true);
-        break;
-    case E_STATE_2:
-        m_unk_14.SetVisible(true);
-        m_unk_14.GotoFrame("pressed", true);
-        break;
-    case E_STATE_3:
-        m_unk_14.SetVisible(true);
-        m_unk_14.GotoFrame("released", true);
-        SetState(E_STATE_5);
-        return;
-    case E_STATE_8:
-        m_unk_14.GotoFrame("pressed", true);
-        break;
-    default:
-        return;
-    }
-}
-
-void FlashButton::OnStateChange(FlashEventableObject::eState state)
-{
-    HandleStateChange(state);
-    LocalizeButton();
-}
-
-void FlashButton::SetEnable(bool enabled)
-{
-    if (enabled)
-        SetState(E_STATE_0);
-    else
-        SetState(E_STATE_1);
-    m_unk_14.SetEnabled(enabled);
-}
-
-void FlashButton::GetPos(int &x, int &y) const
-{
-    m_unk_14.GetPosition(x, y);
-}
-
-void FlashButton::SetPos(int x, int y)
-{
-    int width = m_bounds.m_unk_8 - m_bounds.m_unk_0;
-    int height = m_bounds.m_unk_C - m_bounds.m_unk_4;
-    m_bounds.m_unk_0 = x;
-    m_bounds.m_unk_4 = y;
-    m_bounds.m_unk_8 = x + width;
-    m_bounds.m_unk_C = y + height;
-    m_unk_14.SetPosition(x, y);
-
-    if (m_unk_8 == 15)
-        FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
-}
 
 bool FlashButton::IsFlashButtonInstance() const
 {
@@ -207,14 +82,18 @@ glitch::core::position2d<int> FlashButton::GetPos() const
     return pos;
 }
 
-void FlashButton::SetPos(int x, int y, bool updateBounds)
+void FlashButton::SetPos(int x, int y)
 {
-    SetPos(x, y);
-    if (m_unk_8 == 0xf)
-        FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
+    int width = m_bounds.m_unk_8 - m_bounds.m_unk_0;
+    int height = m_bounds.m_unk_C - m_bounds.m_unk_4;
+    m_bounds.m_unk_0 = x;
+    m_bounds.m_unk_4 = y;
+    m_bounds.m_unk_8 = x + width;
+    m_bounds.m_unk_C = y + height;
+    m_unk_14.SetPosition(x, y);
 
-    if (updateBounds)
-        m_unk_14.GetBounds(m_bounds);
+    if (m_unk_8 == 15)
+        FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
 }
 
 void FlashButton::SetBounds(glitch::core::recti *bounds, int x, int y)
@@ -230,6 +109,128 @@ void FlashButton::SetBounds(glitch::core::recti *bounds, int x, int y)
 }
 
 FlashButton::~FlashButton()
+{
+}
+
+void FlashButton::SetBounds(const glitch::core::recti &bounds)
+{
+    m_bounds = bounds;
+}
+
+void FlashButton::SetPos(int x, int y, bool updateBounds)
+{
+    SetPos(x, y);
+    if (m_unk_8 == 0xf)
+        FlashManager::GetInstance()->SetPosition("hint_sprint", x, y);
+
+    if (updateBounds)
+        m_unk_14.GetBounds(m_bounds);
+}
+
+void FlashButton::GetPos(int &x, int &y) const
+{
+    m_unk_14.GetPosition(x, y);
+}
+
+void FlashButton::SetEnable(bool enabled)
+{
+    if (enabled)
+        SetState(E_STATE_0);
+    else
+        SetState(E_STATE_1);
+    m_unk_14.SetEnabled(enabled);
+}
+
+void FlashButton::OnStateChange(FlashEventableObject::eState state)
+{
+    HandleStateChange(state);
+    LocalizeButton();
+}
+
+void FlashButton::HandleStateChange(FlashEventableObject::eState state)
+{
+    switch (m_unk_4) {
+    case E_STATE_4:
+        m_unk_14.SetVisible(false);
+        return;
+    case E_STATE_1:
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("disabled", true);
+        break;
+    case E_STATE_0:
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("activated", true);
+        break;
+    case E_STATE_2:
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("pressed", true);
+        break;
+    case E_STATE_3:
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("released", true);
+        SetState(E_STATE_5);
+        return;
+    case E_STATE_8:
+        m_unk_14.GotoFrame("pressed", true);
+        break;
+    default:
+        return;
+    }
+}
+
+void FlashButton::LocalizeButton()
+{
+    if (m_unk_74 != -1 && m_unk_3C.initialized())
+    {
+        Application *application = Application::GetInstance();
+        CStrings *strings = application->m_unk_44;
+        char text[512];
+        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[m_unk_74], false);
+        m_unk_3C.invalidate();
+
+        int language = application->m_unk_88;
+        bool scaled = true;
+        if (language != 5)
+            scaled = language == 6 ? m_unk_78 : language == 9;
+        m_unk_3C.SetText(text, false, scaled);
+    }
+}
+
+bool FlashButton::AnimationPlaying()
+{
+    return m_unk_14.IsPlaying();
+}
+
+bool FlashButton::IsPointIn(int x, int y) const
+{
+    return m_bounds.isPointInside(glitch::core::position2d<int>(x, y));
+}
+
+glitch::core::recti &FlashButton::GetBounds()
+{
+    return m_bounds;
+}
+
+bool FlashButton::IsButtonPressed(void *eventInfo)
+{
+    if (eventInfo == 0)
+        return false;
+    return reinterpret_cast<SEventInfo *>(eventInfo)->m_unk_4 == 2;
+}
+
+void FlashButton::Move(int, int)
+{
+}
+
+void FlashButton::SetVisible(bool visible)
+{
+    if (visible)
+        SetState(E_STATE_0);
+    else
+        SetState(E_STATE_4);
+}
+
+void FlashButton::FillCache()
 {
 }
 

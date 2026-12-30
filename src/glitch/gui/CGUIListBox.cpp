@@ -255,6 +255,79 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 	return IGUIElement::onEvent(event);
 }
 
+void CGUIListBox::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	clear();
+
+	m_drawBack        = in->getBool("DrawBack");
+	m_moveOverSelect  = in->getBool("MoveOverSelect");
+	m_isAutoScrollEnabled      = in->getBool("AutoScroll");
+
+	IGUIListBox::deserializeAttributes(in,options);
+
+	const int count = in->getInt("ItemCount");
+	for (int i=0; i<count; ++i)
+	{
+		core::stringc label("text");
+		ListItem item;
+
+		label += i;
+		item.m_unk_0 = in->getStringW(label.c_str());
+
+		addItem(item.m_unk_0.c_str(), item.m_unk_4);
+
+		for ( unsigned int c=0; c < EGUI_LBC_COUNT; ++c )
+		{
+			core::stringc useColorLabel, colorLabel;
+			if ( !getSerializationLabels((EGUI_LISTBOX_COLOR)c, useColorLabel, colorLabel) )
+				return;
+			label = useColorLabel; label += i;
+			m_unk_BC[i].m_unk_8[c].Use = in->getBool(label.c_str());
+			if ( m_unk_BC[i].m_unk_8[c].Use )
+			{
+				label = colorLabel; label += i;
+				m_unk_BC[i].m_unk_8[c].Color = in->getColor(label.c_str());
+			}
+		}
+	}
+}
+
+void CGUIListBox::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	IGUIListBox::serializeAttributes(out,options);
+
+	// todo: out->addString	("IconBank",		IconBank->getName?);
+	out->addBool    ("DrawBack",        m_drawBack);
+	out->addBool    ("MoveOverSelect",  m_moveOverSelect);
+	out->addBool    ("AutoScroll",      m_isAutoScrollEnabled);
+
+	out->addInt("ItemCount", m_unk_BC.size());
+	for (unsigned int i=0;i<m_unk_BC.size(); ++i)
+	{
+		core::stringc label("text");
+		label += i;
+		out->addString(label.c_str(), m_unk_BC[i].m_unk_0.c_str() );
+
+		for ( int c=0; c < (int)EGUI_LBC_COUNT; ++c )
+		{
+			core::stringc useColorLabel, colorLabel;
+			if ( !getSerializationLabels((EGUI_LISTBOX_COLOR)c, useColorLabel, colorLabel) )
+				return;
+			label = useColorLabel; label += i;
+			if ( m_unk_BC[i].m_unk_8[c].Use )
+			{
+				out->addBool(label.c_str(), true );
+				label = colorLabel; label += i;
+				out->addColor(label.c_str(), m_unk_BC[i].m_unk_8[c].Color);
+			}
+			else
+			{
+				out->addBool(label.c_str(), false );
+			}
+		}
+	}
+}
+
 int CGUIListBox::insertItem(unsigned int index, const wchar_t *text, int icon)
 {
 	ListItem i;
@@ -527,6 +600,39 @@ void CGUIListBox::setSpriteBank(glitch::gui::IGUISpriteBank *bank)
 		m_iguiSpriteBank->grab();
 }
 
+void CGUIListBox::setItemOverrideColor(unsigned int index, glitch::gui::EGUI_LISTBOX_COLOR colorType, const glitch::video::SColor &color)
+{
+	if ( index >= m_unk_BC.size() || colorType < 0 || colorType >= EGUI_LBC_COUNT )
+		return;
+
+	m_unk_BC[index].m_unk_8[colorType].Use = true;
+	m_unk_BC[index].m_unk_8[colorType].Color = color;
+}
+
+void CGUIListBox::clearItemOverrideColor(unsigned int index, glitch::gui::EGUI_LISTBOX_COLOR colorType)
+{
+	if ( index >= m_unk_BC.size() || colorType < 0 || colorType >= EGUI_LBC_COUNT )
+		return;
+
+	m_unk_BC[index].m_unk_8[colorType].Use = false;
+}
+
+bool CGUIListBox::hasItemOverrideColor(unsigned int index, glitch::gui::EGUI_LISTBOX_COLOR colorType) const
+{
+	if ( index >= m_unk_BC.size() || colorType < 0 || colorType >= EGUI_LBC_COUNT )
+		return false;
+
+	return m_unk_BC[index].m_unk_8[colorType].Use;
+}
+
+glitch::video::SColor CGUIListBox::getItemOverrideColor(unsigned int index, glitch::gui::EGUI_LISTBOX_COLOR colorType) const
+{
+	if ( (unsigned int)index >= m_unk_BC.size() || colorType < 0 || colorType >= EGUI_LBC_COUNT )
+		return video::SColor();
+
+	return m_unk_BC[index].m_unk_8[colorType].Color;
+}
+
 const wchar_t *CGUIListBox::getListItem(unsigned int id) const
 {
 	if (id>=m_unk_BC.size())
@@ -558,6 +664,23 @@ void CGUIListBox::setSelected(int id)
 	m_unk_E8 = os::Timer::getTime();
 
 	recalculateScrollPos();
+}
+
+void CGUIListBox::setItemOverrideColor(unsigned int index, const glitch::video::SColor &color)
+{
+	for ( unsigned int c=0; c < EGUI_LBC_COUNT; ++c )
+	{
+		m_unk_BC[index].m_unk_8[c].Use = true;
+		m_unk_BC[index].m_unk_8[c].Color = color;
+	}
+}
+
+void CGUIListBox::clearItemOverrideColor(unsigned int index)
+{
+	for (unsigned int c=0; c < (unsigned int)EGUI_LBC_COUNT; ++c )
+	{
+		m_unk_BC[index].m_unk_8[c].Use = false;
+	}
 }
 
 void CGUIListBox::selectNew(int ypos, bool onlyHover)

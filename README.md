@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **5,949** | **546 KB** |
-| Rewritten, every branch tested or bytes identical | 7,159 | 790 KB |
-| Rewritten, some branches not reached by the test | 467 | 243 KB |
-| Rewritten, cannot be run by the test yet | 99 | 53 KB |
+| **Byte for byte the original** | **6,245** | **600 KB** |
+| Rewritten, every branch tested or bytes identical | 7,343 | 857 KB |
+| Rewritten, some branches not reached by the test | 464 | 239 KB |
+| Rewritten, cannot be run by the test yet | 100 | 54 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Of the original's 617 source files, **22 are fully linked** (22 with code of their own, 0 of which only the start-up routine is left). Another 2,315 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 707 source files, **149 are fully linked**: 39 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 53 of the open-source C libraries and 23 of gameswf. Another 2,623 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **59.7 %** of the functions, **38.4 %** of the code.
+Tested so far: **61.2 %** of the functions, **40.7 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,7 +26,7 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 265 | 717 |
+| `(free functions)` | 278 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 188 | 193 |
 | `glitch::io::CAttributes` | 188 | 192 |
 | `glitch::video::CNullDriver` | 102 | 114 |
@@ -34,7 +34,8 @@ Classes with the most finished functions:
 | `gameswf::character` | 64 | 85 |
 | `CLevel` | 61 | 117 |
 | `PlayerAnimationComponent` | 60 | 61 |
-| `glitch::gui::CGUIEnvironment` | 50 | 70 |
+| `glitch::gui::CGUIEnvironment` | 55 | 70 |
+| `vox::VoxEngine` | 52 | 52 |
 | `CFpsParticleSystemSceneNode` | 50 | 56 |
 | `CWeaponManager` | 48 | 71 |
 | `PlayerComponent` | 44 | 87 |
@@ -46,11 +47,10 @@ Classes with the most finished functions:
 | `CZone` | 39 | 49 |
 | `CTrophyManager` | 39 | 41 |
 | `DataPacketLobby` | 37 | 46 |
+| `glitch::gui::CGUITable` | 37 | 46 |
 | `CFpsParticleBoxEmitter` | 37 | 39 |
 | `vox::VoxEngineInternal` | 36 | 65 |
-| `glitch::gui::CGUITable` | 36 | 46 |
 | `FlashManager` | 35 | 66 |
-| `Menus::HudState` | 35 | 63 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 
@@ -70,7 +70,7 @@ FreeType was built with the older GCC 4.0.1, which still reorders instructions f
 
 ## Flash player (gameswf)
 
-The game's Flash menus run on gameswf, a public domain library that Gameloft changed. `libs/gameswf/` is the public release altered until it gives the bytes of the original: **2,013 functions, 273 KB** so far. These are counted from whole files.
+The game's Flash menus run on gameswf, a public domain library that Gameloft changed. `libs/gameswf/` is the public release altered until it gives the bytes of the original: **2,042 functions, 295 KB** so far. These are counted from whole files.
 
 ## Library templates
 
@@ -84,7 +84,7 @@ The parts of the game were built with different switches, and the program shows 
 
 ## Fully linked files
 
-The order of the functions in the program shows where one original source file ends and the next begins (`tools/tu.py`). `tools/link.py` compiles everything we have of one file as one text, puts every function, start-up routine, template, table, exception table and unwind entry at its original address and compares all of it. A file counts as linked only if nothing is missing and nothing differs. Constructors and templates that nothing uses may be left out, because the original was linked with `-dead_strip`. At the end the program is written again with these files taken only from our objects, and its SHA-256 has to be that of the original.
+The order of the functions in the program shows where one original source file ends and the next begins (`tools/tu.py`). `tools/link.py` compiles everything we have of one file as one text, puts every function, start-up routine, template, table, exception table and unwind entry at its original address and compares all of it. A file counts as linked only if nothing is missing and nothing differs. Constructors and templates that nothing uses may be left out, because the original was linked with `-dead_strip`. `tools/linklib.py` does the same with the files of the open-source libraries and gameswf, each compiled whole and in its own order. At the end the program is written again with these files taken only from our objects, and its SHA-256 has to be that of the original.
 
 ## Code written without a model
 

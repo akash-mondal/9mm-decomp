@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashMultilevelSlider.h"
 #include "game/Application.h"
 #include "game/CStrings.h"
@@ -6,86 +7,43 @@
 
 void GXCharToChar(char *, const char *, bool);
 
-int FlashMultilevelSlider::GetCurrentLevel() const
+FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
+                                             const char *backgroundName,
+                                             const char *valueName,
+                                             int minValue,
+                                             int maxValue,
+                                             int textId,
+                                             int levelCount)
+    : FlashSlider(characterName, backgroundName, minValue, maxValue)
 {
-    return m_currentLevel;
-}
-
-int FlashMultilevelSlider::GetNearestLevel(int position) const
-{
-    float halfStep = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1) * 0.5f;
-    int nearest = 0;
-    int bestDistance = 9999;
-    for (int i = 0; i < m_unk_A0; ++i)
-    {
-        int distance = (int)std::fabs(m_unk_A8[i] - position);
-        if (distance < bestDistance)
-        {
-            nearest = i;
-            bestDistance = distance;
-        }
-        if (halfStep >= bestDistance)
-            break;
-    }
-    return nearest;
-}
-
-void FlashMultilevelSlider::UpdateLevels()
-{
-    m_unk_A8.clear();
-    m_unk_A8.resize(m_unk_A0, 0.0f);
-
-    int step = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1);
-    int left = m_bounds.m_unk_0;
-    for (int i = 0; i < m_unk_A0; ++i)
-        m_unk_A8[i] = left + i * step;
-}
-
-void FlashMultilevelSlider::UpdateSliderPosition()
-{
-    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
-        m_unk_20.SetPosition((int)(m_bounds.m_unk_0 + FloatValue() * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
-}
-
-void FlashMultilevelSlider::SetCurrentLevel(int level)
-{
-    if (level < 0)
-        m_currentLevel = 0;
-    else if (level >= m_unk_A0)
-        m_currentLevel = m_unk_A0 - 1;
-    else
-        m_currentLevel = level;
-
-    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - m_bounds.m_unk_0) / (m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f);
+    m_unk_74 = valueName;
+    m_unk_9C = textId;
+    m_unk_70 = 1;
+    if (1 <= maxValue)
+        m_unk_70 = maxValue;
     UpdateSliderPosition();
+
+    glitch::core::recti bounds;
+    bounds.m_unk_0 = 0;
+    bounds.m_unk_4 = 0;
+    bounds.m_unk_8 = 0;
+    bounds.m_unk_C = 0;
+    m_unk_48.GetBounds(bounds);
+    SetBounds(bounds);
+    UpdateSliderText();
+
+    if (IsValueValid())
+    {
+        m_unk_20.SetVisible(true);
+        m_unk_48.SetVisible(true);
+    }
+
+    SetLevelCount(levelCount);
+    m_unk_C = 0x11;
 }
 
-void FlashMultilevelSlider::SetLevelCount(int count)
+FlashMultilevelSlider::~FlashMultilevelSlider()
 {
-    if (count < 1)
-        count = 1;
-
-    m_unk_A0 = count;
-    UpdateLevels();
-    SetCurrentLevel(0);
-}
-
-void FlashMultilevelSlider::SetPos(int x, int y)
-{
-    if (m_unk_A0 > 0)
-        SetCurrentLevel(GetNearestLevel(x));
-}
-
-void FlashMultilevelSlider::UpdateSliderText()
-{
-    char text[1024];
-    int textId = m_unk_9C;
-    CStrings *strings = Application::GetInstance()->m_unk_44;
-    const char *source = strings->m_unk_0 + strings->m_unk_4[textId];
-
-    GXCharToChar(text, source, true);
-    m_unk_74.SetText(text, false);
-    m_unk_74.SetVisible(true);
 }
 
 void FlashMultilevelSlider::Update()
@@ -123,41 +81,84 @@ void FlashMultilevelSlider::Update()
     }
 }
 
-FlashMultilevelSlider::~FlashMultilevelSlider()
+void FlashMultilevelSlider::UpdateSliderText()
 {
+    char text[1024];
+    int textId = m_unk_9C;
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    const char *source = strings->m_unk_0 + strings->m_unk_4[textId];
+
+    GXCharToChar(text, source, true);
+    m_unk_74.SetText(text, false);
+    m_unk_74.SetVisible(true);
 }
 
-FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
-                                             const char *backgroundName,
-                                             const char *valueName,
-                                             int minValue,
-                                             int maxValue,
-                                             int textId,
-                                             int levelCount)
-    : FlashSlider(characterName, backgroundName, minValue, maxValue)
+void FlashMultilevelSlider::SetPos(int x, int y)
 {
-    m_unk_74 = valueName;
-    m_unk_9C = textId;
-    m_unk_70 = 1;
-    if (1 <= maxValue)
-        m_unk_70 = maxValue;
+    if (m_unk_A0 > 0)
+        SetCurrentLevel(GetNearestLevel(x));
+}
+
+void FlashMultilevelSlider::SetLevelCount(int count)
+{
+    if (count < 1)
+        count = 1;
+
+    m_unk_A0 = count;
+    UpdateLevels();
+    SetCurrentLevel(0);
+}
+
+void FlashMultilevelSlider::SetCurrentLevel(int level)
+{
+    if (level < 0)
+        m_currentLevel = 0;
+    else if (level >= m_unk_A0)
+        m_currentLevel = m_unk_A0 - 1;
+    else
+        m_currentLevel = level;
+
+    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - m_bounds.m_unk_0) / (m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f);
     UpdateSliderPosition();
+}
 
-    glitch::core::recti bounds;
-    bounds.m_unk_0 = 0;
-    bounds.m_unk_4 = 0;
-    bounds.m_unk_8 = 0;
-    bounds.m_unk_C = 0;
-    m_unk_48.GetBounds(bounds);
-    SetBounds(bounds);
-    UpdateSliderText();
+void FlashMultilevelSlider::UpdateSliderPosition()
+{
+    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
+        m_unk_20.SetPosition((int)(m_bounds.m_unk_0 + FloatValue() * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
+}
 
-    if (IsValueValid())
+void FlashMultilevelSlider::UpdateLevels()
+{
+    m_unk_A8.clear();
+    m_unk_A8.resize(m_unk_A0, 0.0f);
+
+    int step = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1);
+    int left = m_bounds.m_unk_0;
+    for (int i = 0; i < m_unk_A0; ++i)
+        m_unk_A8[i] = left + i * step;
+}
+
+int FlashMultilevelSlider::GetNearestLevel(int position) const
+{
+    float halfStep = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1) * 0.5f;
+    int nearest = 0;
+    int bestDistance = 9999;
+    for (int i = 0; i < m_unk_A0; ++i)
     {
-        m_unk_20.SetVisible(true);
-        m_unk_48.SetVisible(true);
+        int distance = (int)std::fabs(m_unk_A8[i] - position);
+        if (distance < bestDistance)
+        {
+            nearest = i;
+            bestDistance = distance;
+        }
+        if (halfStep >= bestDistance)
+            break;
     }
+    return nearest;
+}
 
-    SetLevelCount(levelCount);
-    m_unk_C = 0x11;
+int FlashMultilevelSlider::GetCurrentLevel() const
+{
+    return m_currentLevel;
 }

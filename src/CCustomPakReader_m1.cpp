@@ -8,8 +8,8 @@
 void DECODE_XOR32(char *, unsigned int, char *, unsigned int);
 
 namespace glitch { namespace io {
-CLimitReadFile *createLimitReadFile(const char *, IReadFile *, long);
-CMemoryReadFile *createMemoryReadFile(void *, long, const char *, bool);
+IReadFile *createLimitReadFile(const char *, IReadFile *, long);
+IReadFile *createMemoryReadFile(void *, long, const char *, bool);
 }}
 
 glitch::io::IReadFile *CCustomPakReader::openFile(int index)
@@ -26,7 +26,7 @@ glitch::io::IReadFile *CCustomPakReader::openFile(int index)
 
         glitch::io::CReadFile *file = new glitch::io::CReadFile(fileName, false);
         const long size = file->getSize();
-        glitch::io::CLimitReadFile *limited = glitch::io::createLimitReadFile(
+        glitch::io::IReadFile *limited = glitch::io::createLimitReadFile(
             m_unk_20[index].m_unk_8, file, size);
 
         delete[] fileName;
@@ -35,7 +35,7 @@ glitch::io::IReadFile *CCustomPakReader::openFile(int index)
     }
 
     if ((flags & 1) != 0) {
-        glitch::io::CLimitReadFile *limited = glitch::io::createLimitReadFile(
+        glitch::io::IReadFile *limited = glitch::io::createLimitReadFile(
             m_unk_20[index].m_unk_8, m_readFile, m_unk_20[index].m_unk_4);
         if (!limited)
             return NULL;

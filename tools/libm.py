@@ -20,6 +20,17 @@ def fixasm(x):
     x=re.sub(r'(\.align \d+),0x90',r'\1,0xd6',x)
     return re.sub(r'"?\bL([^\s"]+?)\$stub"?',r'\1',x)
 OP1={'add':0x05,'or':0x0d,'and':0x25,'sub':0x2d,'xor':0x35,'cmp':0x3d}
+def fillers(x):
+    """puts the three code sections (__text, inline functions, start-up routine) one after another like the linker does, with 0x90 between them, and
+    marks the padding inside of them: 0xd6, and 0xd7 for the .align 1 that stands in front of every C++ function and is filled on its own"""
+    S={'.text':[],'textcoal':[],'StaticInit':[]}; o=[]; now=o
+    for l in x.split('\n'):
+        if l.startswith(('\t.text','\t.section','\t.data','\t.cstring','\t.const','\t.literal')):
+            k='.text' if l.startswith('\t.text') else next((k for k in ('textcoal','StaticInit') if k in l and '__TEXT' in l),None)
+            now=S[k] if k else o
+            if k: continue
+        m=now is not o and re.match(r'\t\.align (\d+)',l); now.append(f"\t.align {m[1]},{'0xd7' if m[1]=='1' else '0xd6'}" if m else l)
+    return '\n'.join(['\t.text',*S['.text'],*(l for k in ('textcoal','StaticInit') if S[k] for l in ['\t.align 4,0x90',*S[k]]),*o])
 def eaxform(x):
     """an address as operand of an operation with eax: the assembler of the original takes the form without a register byte"""
     return re.sub(r'^\t(add|or|and|sub|xor|cmp)l\t\$("?[A-Za-z_][^\s,"]*"?(?:[+-]\d+)?), %eax$',lambda m:f'\t.byte {OP1[m[1]]}\n\t.long {m[2]}',x,flags=re.M)
@@ -76,13 +87,13 @@ def comp(src,args,start=0,cc=CC1):
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t')
     r=subprocess.run([cc,*BASE,*args,src,'-o',d+'/x.s'],capture_output=True,text=True,timeout=120,env={**os.environ,**({} if start=="" else {"PEEP_START":str(start)})})
     if r.returncode: shutil.rmtree(d); return None,'\n'.join(l for l in r.stderr.splitlines() if 'error' in l)[:400] or r.stderr[-300:]
-    x=re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',fixasm(open(d+'/x.s').read())).replace('___stack_chk_fail_local','___stack_chk_fail'); x=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',eaxform(x))
+    x=re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',fixasm(open(d+'/x.s').read())).replace('___stack_chk_fail_local','___stack_chk_fail'); x=fillers(eaxform(x))
     x=shorten(d,x,['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj']); open(d+'/x.s','w').write(x)
     r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True)
     if r.returncode: shutil.rmtree(d); return None,'assembler '+r.stderr[:300]
-    open(d+'/y.s','w').write(re.sub(r'(\.align \d+),0xd6',r'\1,0x0e',open(d+'/x.s').read())); subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',d+'/y.s','-o',d+'/x.o2'],check=True)
+    open(d+'/y.s','w').write(re.sub(r'(\.align \d+),0xd([67])',lambda m:m[1]+(',0x0e' if m[2]=='6' else ',0x0f'),open(d+'/x.s').read())); subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',d+'/y.s','-o',d+'/x.o2'],check=True)
     pads(d+'/x.o')
-    return d,re.findall(r'^"?([^\s":]+)"?:',x,re.M)
+    return d,[a or b for a,b in re.findall(r'^(?:"([^"\n]+)"|([^\s":]+)):',x,re.M)]
 NOP={1:'90',2:'6690',3:'0f1f00',4:'0f1f4000',5:'0f1f440000',6:'660f1f440000',7:'0f1f8000000000',8:'0f1f840000000000'}
 for i in range(9,16): NOP[i]={9:'660f1f840000000000',10:'662e0f1f840000000000'}.get(i) or NOP[(i)//2]+NOP[i-i//2]
 def pads(p):
@@ -95,8 +106,8 @@ def pads(p):
             for k in range(struct.unpack_from('<I',b,o+48)[0]):
                 q=o+56+68*k
                 if b[q:q+6]==b'__text':
-                    sz,of=struct.unpack_from('<2I',b,q+36); T=bytes(b[of:of+sz]); U=open(p+'2','rb').read()[of:of+sz]; D=bytes(1 if u==0xd6 and v==0x0e else 0 for u,v in zip(T,U))
-                    for m in re.finditer(rb'\x01+',D): # padding: the bytes that change with the filler
+                    sz,of=struct.unpack_from('<2I',b,q+36); T=bytes(b[of:of+sz]); U=open(p+'2','rb').read()[of:of+sz]; D=bytes(1 if u==0xd6 and v==0x0e else 2 if u==0xd7 and v==0x0f else 0 for u,v in zip(T,U))
+                    for m in re.finditer(rb'\x01+|\x02',D): # padding: the bytes that change with the filler
                         k=len(m[0]); b[of+m.start():of+m.end()]=bytes.fromhex(NOP[k]) if k<16 else b'\x90'*k
         o+=n
     open(p,'wb').write(b)

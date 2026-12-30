@@ -2,6 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/core/aabbox3d.h"
+#include "glitch/video/SColor.h"
 
 glitch::scene::E_SCENE_NODE_TYPE CBoxSceneNode::getType() const
 {
@@ -31,6 +32,16 @@ void CBoxSceneNode::SetFaceType(int value, int value2)
 {
     if (static_cast<unsigned int>(value) <= 5) {
         m_unk_124[value + 6] = value2;
+        GenerateBoxIndices();
+        UpdateVertexBuffer();
+    }
+}
+
+void CBoxSceneNode::ChangeFaceColor(int value, const glitch::video::SColor &color)
+{
+    if (static_cast<unsigned int>(value) <= 5) {
+        *reinterpret_cast<glitch::video::SColor *>(&m_unk_124[value]) = color;
+        GenerateBoxVertices();
         GenerateBoxIndices();
         UpdateVertexBuffer();
     }

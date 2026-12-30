@@ -7,12 +7,13 @@
 namespace glitch {
 // size about 0x8 (never allocated alone)
 struct SReferenceCount { // the counter is set before the vtable pointer: it lives in a base class
-    SReferenceCount() : m_refCounter(1) {}
+    SReferenceCount(int references) : m_refCounter(references) {}
 
     mutable int m_refCounter;
 };
 
 struct IReferenceCounted : SReferenceCount {
+    IReferenceCounted(int references = 1) : SReferenceCount(references) {}
     HEADER_INLINE virtual ~IReferenceCounted() HEADER_EMPTY_BODY // slot +0x00 0x2918c
     HEADER_INLINE virtual void onDelete(); // slot +0x08 0x290e0
 

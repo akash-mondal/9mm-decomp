@@ -10,8 +10,8 @@ namespace glitch { namespace io {
 struct CFileSystem : glitch::io::IFileSystem {
     virtual ~CFileSystem(); // slot +0x00 0x328f06
     virtual glitch::io::IReadFile *createAndOpenFile(const char *); // slot +0x0C 0x3298ec
-    virtual glitch::io::CMemoryReadFile *createMemoryReadFile(void *, int, const char *, bool = false); // slot +0x10 0x328c62
-    virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool = false); // slot +0x14 0x32981c
+    virtual glitch::io::IReadFile *createMemoryReadFile(void *, int, const char *, bool = false); // slot +0x10 0x328c62
+    virtual glitch::io::IWriteFile *createAndWriteFile(const char *, bool = false); // slot +0x14 0x32981c
     virtual bool addZipFileArchive(const char *, bool, bool, unsigned int); // slot +0x18 0x328b0c
     virtual bool addFolderFileArchive(const char *, bool = true, bool = true); // slot +0x1C 0x328bb6
     virtual bool addPakFileArchive(const char *, bool = true, bool = true); // slot +0x20 0x328a6c
@@ -25,22 +25,23 @@ struct CFileSystem : glitch::io::IFileSystem {
     virtual glitch::io::CFileList *createFileList() const; // slot +0x40 0x3289ea
     virtual bool existFile(const char *) const; // slot +0x44 0x3294f8
     virtual bool existFile(const glitch::core::stringc &) const; // slot +0x48 0x328d3a
-    virtual glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted> *createXMLReader(const char *); // slot +0x4C 0x32881a
-    virtual glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted> *createXMLReader(glitch::io::IReadFile *); // slot +0x50 0x3289d2
-    virtual glitch::io::CXMLReaderImpl<char, glitch::IReferenceCounted> *createXMLReaderUTF8(const char *); // slot +0x54 0x328990
-    virtual bool createXMLReaderUTF8(glitch::io::IReadFile *); // slot +0x58 0x328978
+    virtual glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createXMLReader(const char *); // slot +0x4C 0x32881a
+    virtual glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createXMLReader(glitch::io::IReadFile *); // slot +0x50 0x3289d2
+    virtual glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createXMLReaderUTF8(const char *); // slot +0x54 0x328990
+    virtual glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createXMLReaderUTF8(glitch::io::IReadFile *); // slot +0x58 0x328978
     virtual glitch::io::CXMLWriter *createXMLWriter(const char *); // slot +0x5C 0x328866
     virtual glitch::io::CXMLWriter *createXMLWriter(glitch::io::IWriteFile *); // slot +0x60 0x32894c
     virtual glitch::io::CAttributes *createEmptyAttributes(glitch::video::IVideoDriver *); // slot +0x64 0x328920
     virtual void clear(); // slot +0x68 0x3288ae
     virtual int releaseUnusedPoolHandles(); // slot +0x6C 0x328d5a
-    virtual bool releaseUnusedPoolHandles(const char *); // slot +0x70 0x328ea2
+    virtual int releaseUnusedPoolHandles(const char *); // slot +0x70 0x328ea2
 
     CFileSystem(); // 0x328cbc
-    glitch::io::CLimitReadFile *createAndOpenFileFromArchives(const char *); // 0x328798
+    glitch::io::IReadFile *createAndOpenFileFromArchives(const char *); // 0x328798
     static boost::intrusive_ptr<glitch::io::CFile> open(const char *, const char *); // 0x32927a
 
-    static unsigned char ObfuscationMap[32]; // 0x598ba0
+    typedef std::map<glitch::core::stringc, glitch::core::stringc, std::less<glitch::core::stringc>, glitch::core::SAllocator<std::pair<const glitch::core::stringc, glitch::core::stringc> > > NameMap;
+    static NameMap ObfuscationMap; // 0x598ba0
     static char WorkingDirectory[1024]; // 0x5987a0
 
     std::vector<glitch::io::CZipReader *, glitch::core::SAllocator<glitch::io::CZipReader *> > m_unk_8; // +0x8

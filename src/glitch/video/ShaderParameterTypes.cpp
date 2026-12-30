@@ -1,8 +1,11 @@
+#include "glitch/ps/PSConstants.h"
 #include "std.h"
 #include "fwd.h"
 
-namespace glitch { namespace video {
 
+
+namespace glitch {
+namespace video {
 const char *const *getStringsInternal(E_SHADER_PARAMETER_TYPE *)
 {
     static const char *strings[] = {
@@ -72,7 +75,11 @@ const char *const *getStringsInternal(E_SHADER_PARAMETER_TYPE *)
     };
     return strings;
 }
+}
+}
 
+namespace glitch {
+namespace video {
 const char *const *getStringsInternal(E_SHADER_PARAMETER_VALUE_TYPE *)
 {
     static const char *strings[] = {
@@ -99,5 +106,5 @@ const char *const *getStringsInternal(E_SHADER_PARAMETER_VALUE_TYPE *)
     };
     return strings;
 }
-
-}}
+}
+}

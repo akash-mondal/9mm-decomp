@@ -12,7 +12,7 @@ struct CSceneNodeAnimatorAdditive : glitch::collada::CSceneNodeAnimatorBlender {
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x3a05ac
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x3a0676
 
-    HEADER_INLINE CSceneNodeAnimatorAdditive(); // 0xb5a9c
+    CSceneNodeAnimatorAdditive() {} // 0xb5a9c
 };
 }}
 SIZE_IS(glitch::collada::CSceneNodeAnimatorAdditive, 0x78);

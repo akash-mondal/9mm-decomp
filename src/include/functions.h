@@ -874,10 +874,10 @@ namespace glitch { namespace core { namespace detail { namespace {
 void initSharedStringHeap(bool); // 0x2f2c4a
 }}}}
 namespace glitch { namespace io {
-glitch::io::CLimitReadFile *createLimitReadFile(const char *, glitch::io::IReadFile *, long); // 0x32ac77
-glitch::io::CMemoryReadFile *createMemoryReadFile(void *, long, const char *, bool); // 0x32b021
-glitch::io::CReadFile *createReadFile(const char *); // 0x32c332
-glitch::io::CWriteFile *createWriteFile(const char *, bool); // 0x32cfe8
+glitch::io::IReadFile *createLimitReadFile(const char *, glitch::io::IReadFile *, long); // 0x32ac77
+glitch::io::IReadFile *createMemoryReadFile(void *, long, const char *, bool); // 0x32b021
+glitch::io::IReadFile *createReadFile(const char *); // 0x32c332
+glitch::io::IWriteFile *createWriteFile(const char *, bool); // 0x32cfe8
 glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createIXMLReader(glitch::io::IReadFile *); // 0x32df61
 glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createIXMLReaderUTF8(glitch::io::IReadFile *); // 0x32dfb9
 boost::intrusive_ptr<glitch::video::ITexture> fromString(const glitch::core::stringc &, glitch::video::IVideoDriver *); // 0x3a48d3
@@ -1001,12 +1001,12 @@ void writeStdIO(const void *, int, int, void *); // 0x1ccfcc
 void readStdIO(void *, int, int, void *); // 0x1ccfd5
 vox::FileSystemStdio *VoxNewFileSystem(); // 0x1ccfde
 bool funcUpdate(void *); // 0x1dcf41
-vox::StreamCFile *StreamCFileFactory(void *); // 0x1dd307
-vox::StreamMemoryBuffer *StreamMemoryBufferFactory(void *); // 0x1dd6c1
-vox::DecoderMPC8 *DecoderMPC8Factory(void *); // 0x1e067f
-void DecoderMSWavFactory(void *); // 0x1e1237
-vox::DecoderNative *DecoderNativeFactory(void *); // 0x1e1b78
-vox::DecoderRaw *DecoderRawFactory(void *); // 0x1e3ecc
-void DecoderStbVorbisFactory(void *); // 0x1e4406
+vox::StreamInterface *StreamCFileFactory(void *); // 0x1dd307
+vox::StreamInterface *StreamMemoryBufferFactory(void *); // 0x1dd6c1
+vox::DecoderInterface *DecoderMPC8Factory(void *); // 0x1e067f
+vox::DecoderInterface *DecoderMSWavFactory(void *); // 0x1e1237
+vox::DecoderInterface *DecoderNativeFactory(void *); // 0x1e1b78
+vox::DecoderInterface *DecoderRawFactory(void *); // 0x1e3ecc
+vox::DecoderInterface *DecoderStbVorbisFactory(void *); // 0x1e4406
 vox::DriverMacOSXAudioUnit *CreateDriver(); // 0x1fa209
 }

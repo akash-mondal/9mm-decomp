@@ -5,6 +5,10 @@
 #include "vox/SAllocator.h"
 #include "glitch/io/IReadFile.h"
 
+#include "glitch/io/CFile.h"
+#include <deque>
+#include <signal.h>
+
 namespace glitch { namespace io {
 // size 0x1C
 struct CReadFile : glitch::io::IReadFile {
@@ -21,14 +25,15 @@ struct CReadFile : glitch::io::IReadFile {
     virtual char *getFullPath() const; // slot +0x2C 0x32bf68
 
     CReadFile(const char *, bool); // 0x32c1a0
+    bool isOpen() const { return m_unk_C != 0; }
     void openFile(); // 0x32c0c8
     static void aioSignalDone(int); // 0x32c25c
 
-    static unsigned char AioReadInQueue[40]; // 0x598be0
-    static glitch::core::stringw *AioReadInProgress; // 0x51cb7c
-    static unsigned char OriginalSigAction[32]; // 0x598bc0
+    static std::deque<glitch::io::CReadFile::SAsyncReadDesc *> AioReadInQueue; // 0x598be0
+    static glitch::io::CReadFile::SAsyncReadDesc *AioReadInProgress; // 0x51cb7c
+    static struct sigaction OriginalSigAction; // 0x598bc0
 
-    glitch::ISharedObject<glitch::io::CFile> *m_unk_C; // +0xC
+    boost::intrusive_ptr<glitch::io::CFile> m_unk_C; // +0xC
     int m_size; // +0x10
     glitch::core::stringc m_fileName; // +0x14
     bool m_unk_18; // +0x18

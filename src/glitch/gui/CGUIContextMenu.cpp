@@ -77,6 +77,29 @@ void CGUIContextMenu::deserializeAttributes(glitch::io::IAttributes *in, glitch:
 	recalculateSize();
 }
 
+unsigned int CGUIContextMenu::addItem(const wchar_t *text, int id, bool enabled, bool hasSubMenu, bool checked)
+{
+	SItem s;
+	s.m_unk_5 = enabled;
+	s.m_checked = checked;
+	s.m_unk_0 = text ? text : L"";
+	s.m_unk_4 = (text == 0);
+	s.m_cguiContextMenu = 0;
+	s.m_unk_18 = id;
+
+	if (hasSubMenu)
+	{
+		s.m_cguiContextMenu = new CGUIContextMenu(m_cguiEnvironment, this, id,
+			core::recti(0,0,100,100), false, false);
+		s.m_cguiContextMenu->setVisible(false);
+	}
+
+	m_unk_C0.push_back(s);
+
+	recalculateSize();
+	return m_unk_C0.size() - 1;
+}
+
 void CGUIContextMenu::removeItem(unsigned int idx)
 {
 	if (idx >= m_unk_C0.size())
@@ -210,6 +233,120 @@ void CGUIContextMenu::setItemText(unsigned int idx, const wchar_t *text)
 	recalculateSize();
 }
 
+void CGUIContextMenu::draw()
+{
+	if (!m_visible)
+		return;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+
+	if (!skin)
+		return;
+
+	IGUIFont* font = skin->getFont(EGDF_MENU);
+	if (font != m_referenceCounted)
+	{
+		if (m_referenceCounted)
+			m_referenceCounted->drop();
+		m_referenceCounted = font;
+		if (m_referenceCounted)
+			m_referenceCounted->grab();
+
+		recalculateSize();
+	}
+
+	IGUISpriteBank* sprites = skin->getSpriteBank();
+
+	core::recti rect = m_unk_24;
+	core::recti* clip = 0;
+
+	// draw frame
+	skin->draw3DMenuPane(this, m_unk_24, clip);
+
+	// loop through all menu items
+
+	rect = m_unk_24;
+	int y = m_unk_24.m_unk_4;
+
+	for (int i=0; i<(int)m_unk_C0.size(); ++i)
+	{
+		if (m_unk_C0[i].m_unk_4)
+		{
+			// draw separator
+			rect = m_unk_24;
+			rect.m_unk_4 += m_unk_C0[i].m_unk_10 + 3;
+			rect.m_unk_C = rect.m_unk_4 + 1;
+			rect.m_unk_0 += 5;
+			rect.m_unk_8 -= 5;
+			skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), rect, clip);
+
+			rect.m_unk_C += 1;
+			rect.m_unk_4 += 1;
+			skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
+
+			y += 10;
+		}
+		else
+		{
+			rect = getRect(m_unk_C0[i], m_unk_24);
+
+			// draw highlighted
+
+			if (i == m_unk_BC && m_unk_C0[i].m_unk_5)
+			{
+				core::recti r = m_unk_24;
+				r.m_unk_C = rect.m_unk_C;
+				r.m_unk_4 = rect.m_unk_4;
+				r.m_unk_8 -= 5;
+				r.m_unk_0 += 5;
+				skin->draw2DRectangle(this, skin->getColor(EGUIDC_HIGHLIGHT), r, clip);
+			}
+
+			// draw text
+
+			EGUI_DEFAULT_COLOR c = EGUIDC_BUTTON_TEXT;
+
+			if (i == m_unk_BC)
+				c = EGUIDC_HIGHLIGHT_TEXT;
+
+			if (!m_unk_C0[i].m_unk_5)
+				c = EGUIDC_GRAY_TEXT;
+
+			if (font)
+				font->draw(m_unk_C0[i].m_unk_0.c_str(), rect,
+					skin->getColor(c), false, true, clip);
+
+			// draw submenu symbol
+			if (m_unk_C0[i].m_cguiContextMenu && sprites)
+			{
+				core::recti r = rect;
+				r.m_unk_0 = r.m_unk_8 - 15;
+
+				sprites->draw2DSprite(skin->getIcon(EGUIDI_CURSOR_RIGHT),
+					r.getCenter(), clip, skin->getColor(c),
+					(i == m_unk_BC) ? m_unk_D4 : 0,
+					(i == m_unk_BC) ? os::Timer::getTime() : 0,
+					(i == m_unk_BC), true);
+			}
+
+			// draw checked symbol
+			if (m_unk_C0[i].m_checked && sprites)
+			{
+				core::recti r = rect;
+				r.m_unk_8 = r.m_unk_0 - 15;
+				r.m_unk_0 = r.m_unk_8 + 15;
+				sprites->draw2DSprite(skin->getIcon(EGUIDI_CHECK_BOX_CHECKED),
+					r.getCenter(), clip, skin->getColor(c),
+					(i == m_unk_BC) ? m_unk_D4 : 0,
+					(i == m_unk_BC) ? os::Timer::getTime() : 0,
+					(i == m_unk_BC), true);
+			}
+		}
+	}
+
+	IGUIElement::draw();
+}
+
 void CGUIContextMenu::setVisible(bool visible)
 {
 	m_unk_BC = -1;
@@ -324,6 +461,32 @@ bool CGUIContextMenu::isItemEnabled(unsigned int idx) const
 	}
 
 		return m_unk_C0[idx].m_unk_5;
+}
+
+bool CGUIContextMenu::isItemChecked(unsigned int idx) const
+{
+	if (idx >= m_unk_C0.size())
+	{
+				return false;
+	}
+
+		return m_unk_C0[idx].m_checked;
+}
+
+void CGUIContextMenu::setItemEnabled(unsigned int idx, bool enabled)
+{
+	if (idx >= m_unk_C0.size())
+		return;
+
+	m_unk_C0[idx].m_unk_5 = enabled;
+}
+
+void CGUIContextMenu::setItemChecked(unsigned int idx, bool checked)
+{
+	if (idx >= m_unk_C0.size())
+		return;
+
+	m_unk_C0[idx].m_checked = checked;
 }
 
 unsigned int CGUIContextMenu::sendClick(const glitch::core::position2d<int> &p)

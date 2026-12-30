@@ -8,7 +8,7 @@ extern "C" void fn_00444476(void *archives, void *position);
 typedef std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *> >
     CustomPakReaderVector;
 
-glitch::io::CWriteFile *CCustomFileSystem::createAndWriteFile(const char *filename, bool overwrite)
+glitch::io::IWriteFile *CCustomFileSystem::createAndWriteFile(const char *filename, bool overwrite)
 {
     glitch::core::stringc path(filename);
     char savePath[512];

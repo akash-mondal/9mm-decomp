@@ -4,7 +4,7 @@ object (functions, start-up routine, templates, tables, constants, exception tab
 relocated, and compared. A file counts as linked only if all its functions are there, everything it defines is identical and nothing is left over.
 At the end the program is written again with these ranges blanked and filled from our objects only, and its SHA-256 is compared with the original.
   link.py show NAME|ADDR    one file, with everything that keeps it from being linked
-  link.py all [OPEN]        all files with at most OPEN functions that are not identical yet (default 0); writes notes/linked.json"""
+  link.py all [OPEN]        all files with at most OPEN functions that are not identical yet (default 0); with OPEN over 999 the run is complete and writes notes/linked.json"""
 import sys,os,re,json,struct,collections,hashlib,subprocess,pickle,time,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import t9,m9,fast,gen,tu,nine as g
@@ -109,10 +109,10 @@ class Obj:
             a,z=x[2],x[2]+x[3]; ty=x[8]&255; D=collections.defaultdict(list)
             for n,t,se,de,v in s.Y:
                 if se==i+1 and t&14==14: D[v].append((n,de,t))
-            if ty in(6,7,9): cut=range(a,z,4)
+            if ty in(5,6,7,9): cut=range(a,z,4)
             elif ty in(3,): cut=range(a,z,4)
             elif ty==4: cut=range(a,z,8)
-            elif ty==14: cut=range(a,z,16)
+            elif ty==14 or x[0]=='__cfstring': cut=range(a,z,16)
             elif ty==2:
                 cut=[]; q=a
                 while q<z: cut.append(q); q=x[4]+q-a; q=d.index(b'\0',q)+1-x[4]+a
@@ -211,7 +211,7 @@ def link(u,obj):
                 if pc and s.atoms[k][4] and n in o.stub: return o.stub[n],None # a coalesced copy is called through its stub
                 return (pos.get(k),k)
             if pc and n in o.stub: return o.stub[n],None # imported, or a coalesced copy of another file
-            if n=='___dso_handle': return next(x[2] for x in o.sec if x[0]=='__text')&~0xfff,None # the start of the program, from the linker
+            if n=='___dso_handle': return 0x1000,None # the start of the program, from the linker
             for D in(o.G,o.stub):
                 if n in D: return D[n],None
             if n+'$UNIX2003' in o.stub: return o.stub[n+'$UNIX2003'],None
@@ -229,7 +229,9 @@ def link(u,obj):
         for r in s.R.get(k,[]):
             at,ty,t,add=r[:4]; ln=r[4] if len(r)>4 else 2; w=pos[k]+at-a; yield at-a,w,ty,t,add,ln
     done=set()
-    while todo:
+    def follow(*K):
+      todo.extend(K)
+      while todo:
         k=todo.pop()
         if k in done or k in elsewhere: continue
         done.add(k)
@@ -250,6 +252,22 @@ def link(u,obj):
                 if ty=='pc': z=(z+w+4)&0xffffffff
                 z=(z-add-(t[1]-s.atoms[q][1] if t[0]=='loc' else 0))&0xffffffff
                 if o.of(z) or o.of(z-1): put(q,z,f'reference in {name(k)}+{of:x}')
+    follow()
+    # Objective-C: classes, method lists and so on are only found by the runtime system; such a table lies where the original has the same references
+    OC=[k for k,x in enumerate(s.atoms) if kind(k)[1]=='__OBJC' and kind(k)[0]!='__image_info' and x[2]>x[1]]; go=True
+    while go:
+        go=False
+        for k in OC:
+            if k in pos: continue
+            x=next((x for x in o.sec if x[:2]==kind(k)[:2]),None); C=None; n=s.atoms[k][2]-s.atoms[k][1]
+            for r in s.R.get(k,[]):
+                if r[1]!='abs' or len(r)>4 and r[4]!=2 or x is None: continue
+                v,_=target(r[2],r[3])
+                if v is None: continue
+                of=r[0]-s.atoms[k][1]; v=(v+r[3])&0xffffffff; c={a for a in range(x[2],x[2]+x[3]-n+1,4) if o.u(a+of)==v}; C=c if C is None else C&c
+            if C and len(C)==1: a=C.pop(); pos[k]=a; follow(k); go=True
+    for k in OC:
+        if k not in pos: bad.append(f'no place for {name(k)}')
     out={}; miss=set(); W=lambda a,n:o.b(a,n)
     for k in sorted(pos):
         if k in elsewhere: continue
@@ -331,13 +349,24 @@ def link(u,obj):
             if r.strip(b'\0\x90'): bad.append(f'{I["F"][a][0]}: our code ends early')
     T2=[a for a in T if a in out]
     return bad,out,dict(stripped=len(dead),text=sum(len(out[a]) for a in T2),data=sum(len(v) for a,v in out.items() if a not in T2),functions=len(T2),of=len(T),why=why)
-def asm(F,text,k,start=0):
+def natural(F,text,k):
+    """like Fast.asm, but the search for scratch registers goes on from function to function as in the original compiler (PEEP_START, when it is
+    set, starts it again at every function)"""
+    F.n+=1; p=F.w+'/x'; open(p+'.cpp','w').write(m9.conv(text))
+    try: r=subprocess.run(['setarch','i686','-R',m9.G+'/cc1plus',*F.A,*fast.OPT[k],'-include',F.d+'/'+k+'/h.h',p+'.cpp','-o',p+'.s'],capture_output=True,text=True,timeout=90,env={'PATH':'/usr/bin:/bin'})
+    except subprocess.TimeoutExpired: return 'took too long',None
+    if r.returncode: return '\n'.join(re.sub(r'^\S*x\.cpp:','',l) for l in r.stderr.splitlines() if 'error' in l or 'sorry' in l)[:1500] or r.stderr[-300:],None
+    x=open(p+'.s').read(); x=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',x)); return None,x
+OWN=[False] # True: only the headers that the file names; the header image makes the compiler write inline functions of other classes in between
+def asm(F,text,k,start=''):
     """with the header image; a file that declares something in its own way gets only the headers that it names"""
-    e0,x=F.asm(text,k,start)
-    if not e0: return e0,x
+    e0='-'
+    if not OWN[0]:
+        e0,x=natural(F,text,k) if start=='' else F.asm(text,k,start)
+        if not e0: return e0,x
     p=F.w+'/y'; open(p+'.cpp','w').write(m9.conv(text))
     if not os.path.exists(F.w+'/pre.h'): open(F.w+'/pre.h','w').write(m9.PRE)
-    try: r=subprocess.run([m9.G+'/cc1plus',*F.A,*fast.OPT[k],'-include',F.w+'/pre.h',p+'.cpp','-o',p+'.s'],capture_output=True,text=True,timeout=90,env={'PATH':'/usr/bin:/bin','PEEP_START':str(start)})
+    try: r=subprocess.run([m9.G+'/cc1plus',*F.A,*fast.OPT[k],'-include',F.w+'/pre.h',p+'.cpp','-o',p+'.s'],capture_output=True,text=True,timeout=90,env={'PATH':'/usr/bin:/bin',**({} if start=='' else {'PEEP_START':str(start)})})
     except subprocess.TimeoutExpired: return 'took too long',None
     if r.returncode:
         return ('\n'.join(re.sub(r'^\S*?([\w.]+:\d+:)',r'\1',l) for l in r.stderr.splitlines() if 'error' in l)[:900],None)
@@ -387,7 +416,7 @@ def order(F,text,A):
     L=[]
     for n in re.findall(r'^"?([^\s":]+)"?:',x,re.M):
         a=I['N2A'].get(n)
-        if a is not None and a not in L: L.append(a)
+        if a is not None and a not in L and not re.match(r'__ZT[hvc]',n): L.append(a) # adjusting entries (thunks) belong to a definition that is there anyway
     D=[(i,p) for i,p in enumerate(defs(text)) if p[0]=='fn']; o={}
     nm=lambda a:base(re.sub(r'\(.*','',re.sub(r'<[^<>]*>','',g.dem(a)).replace('operator()','operator@')))
     C=collections.defaultdict(list)
@@ -449,7 +478,7 @@ def own_labels(x):
         O_.append(l)
     x='\n'.join(O_)
     return re.sub(r'(?<![\w$])L\d+\b',lambda m:'lT'+m[0][1:] if m[0] in N else m[0],x) if N else x
-def build(F,u,text,start=0):
+def build(F,u,text,start=''):
     k=fast.okey(u['start']); e,x=asm(F,text,k,start)
     if e: return None,e
     x=own_labels(x)
@@ -488,8 +517,9 @@ def one(u,F=None):
         t,e=merged(F,u)
         if e: return u['id'],[e],{},{},t
         best=None
-        for q in variants(u,t):
-            p,e,q=build_(F,u,q)
+        for own,q in [(o,q) for o in (True,False) for q in variants(u,t)]:
+            OWN[0]=own; p,e,q=build_(F,u,q)
+            if own and e: continue
             if e:
                 q2='\n'.join(('#include "all.h"','#include "functions.h"','#include "globals.h"',*[l for l in q.split('\n') if l.startswith('#include <')],*([VH.strip()] if VH in q else [])))+'\n\n'+'\n\n'.join(p[1] for p in defs(q) if p[0] not in('inc','comment') and not(p[0]=='decl' and re.match(r'(namespace \w+ \{\s*)*(extern\b|(struct|class)\s+[\w:]+(\s*:[^{;]*)?\s*(\{|;)|void \w+\([^{]*;$)',p[1])))
                 p,e2,q2=build_(F,u,q2)
@@ -498,7 +528,7 @@ def one(u,F=None):
             else: r=link(u,p)
             if best is None or len(r[0])<len(best[0]): best=(*r,q)
             if not r[0]: break
-        return (u['id'],*best)
+        OWN[0]=False; return (u['id'],*best)
     except Exception as z:
         import traceback; return u['id'],['bug: '+traceback.format_exc()[-500:]],{},{},''
 def files(d,u):
@@ -537,7 +567,7 @@ def commit():
                 if f!=p: os.remove(g.SRC/f)
             d.commit(); g.git('add','-A','--',p,*[f for f in R if f!=p]); g.git('commit','-q','-m',f'{p}: whole file linked, {st["functions"]} functions and its data')
         n+=1; print('one file:',p,'from',list(R))
-    json.dump(ST,open(sf,'w'))
+    now=json.load(open(sf)) if os.path.exists(sf) else {}; store(sf,{**now,**ST})
     with open(g.R/'tools/git.lock','w') as l: fcntl.flock(l,2); g.git('add','-A','--','start'); g.git('commit','-q','-m','files of which only the start-up routine is left')
     print(n,'files put together')
 def startup():
@@ -583,12 +613,18 @@ def main():
             for a,z in z_.items(): x=o.of(a); q=x[4]+a-x[2]; b[q:q+len(z)]=bytes(len(z)) if blank else z
         for i in ok:
             for a,z in res[i][1].items(): x=o.of(a); q=x[4]+a-x[2]; b[q:q+len(z)]=bytes(len(z)) if blank else z
-    LF=json.load(open(t9.R+'/notes/lib_files.json')) if LB else {}; cov=collections.Counter(bisect.bisect_right([u['start'] for u in U],x[0])-1 for x in LF.values()); A0=t9.info()['A']
-    rest=sum(1 for i in cov if any(U[i]['start']<=a<U[i]['end'] and not any(x[0]<=a<x[1] for x in LF.values()) for a in A0)); mine=[i for i in ok if (i not in cov)]
-    print('FILES:',len(mine)+len(LB),'of',len(U)-len(cov)+len(LF)+rest,'linked (',len(mine),'game and engine,',len(LB),'libraries and gameswf );',sum(res[i][2]['text'] for i in mine)+sum(len(z) for x in LB.values() for a,z in x.items() if a in set(A0)),'bytes of code')
     h=hashlib.sha256(b).hexdigest(); print('SHA-256',h,'the original' if h==hashlib.sha256(o.d).hexdigest() else 'NOT the original')
     A=set(t9.info()['A']); src={r[0] for r in d.execute('select addr from fn where file is not null')}; sf=t9.R+'/notes/start.json'; ST=json.load(open(sf)) if os.path.exists(sf) else {}; same={a for i in res if str(U[i]['start']) in ST or any(b in src for b in U[i]['strong']+U[i]['weak']) for a in res[i][1] if a in A}; print('identical in their file:',len(same),'functions,',sum(a not in B for a in same),'of them start-up routines and templates; identical alone but not here:',sum(B[a]==1 and a not in same for a in B))
-    if n>999: json.dump(sorted(same),open(t9.R+'/notes/same.json','w'))
-    ok=[i for i in ok if str(U[i]['start']) in ST or files(d,U[i])]
-    json.dump({U[i]['start']:dict(name=U[i]['name'],end=U[i]['end'],**res[i][2]) for i in ok},open(t9.R+'/notes/linked.json','w')); pickle.dump(res,open('/dev/shm/9mm/link.pkl','wb'))
+    if n>999: store(t9.R+'/notes/same.json',sorted(same))
+    ok=[i for i in ok if str(U[i]['start']) in ST or files(d,U[i])]; LJ=t9.R+'/notes/linked.json'
+    if n>999: # only a complete run says which files are linked
+        old=json.load(open(LJ)) if os.path.exists(LJ) else {}; now={str(U[i]['start']):dict(name=U[i]['name'],end=U[i]['end'],**{k:v for k,v in res[i][2].items() if k!='why'}) for i in ok}
+        store(LJ,now); lost=[x['name'] for a,x in old.items() if a not in now]
+        if lost: print('no longer linked:',len(lost),lost[:20])
+        import units; print('FILES:',units.count())
+    else: print('partial run: linked.json stays as it is')
+    q=f'/dev/shm/9mm/link{"" if n>999 else "_part"}.pkl'; pickle.dump(res,open(q+'.new','wb')); os.replace(q+'.new',q)
+def store(p,x):
+    """in one step, so that a reader never sees half a file"""
+    q=f'{p}.{os.getpid()}'; json.dump(x,open(q,'w')); os.replace(q,p)
 if __name__=='__main__': main()

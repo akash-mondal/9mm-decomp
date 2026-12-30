@@ -315,7 +315,14 @@ namespace gameswf
 				// Local coord of mouse IN PIXELS.
 				int	x, y, buttons;
 				get_mouse_state(&x, &y, &buttons);
-				get_node_mouse_state(&x, &y);
+				for (character* ch = this; ch; ch = ch->get_parent())
+				{
+					if (ch->m_custom && ch->m_custom->m_scene_node)
+					{
+						ch->m_custom->m_scene_node->get_world_mouse(x, y);
+						break;
+					}
+				}
 
 				matrix	m = get_world_matrix();
 
@@ -332,7 +339,14 @@ namespace gameswf
 				// Local coord of mouse IN PIXELS.
 				int	x, y, buttons;
 				get_mouse_state(&x, &y, &buttons);
-				get_node_mouse_state(&x, &y);
+				for (character* ch = this; ch; ch = ch->get_parent())
+				{
+					if (ch->m_custom && ch->m_custom->m_scene_node)
+					{
+						ch->m_custom->m_scene_node->get_world_mouse(x, y);
+						break;
+					}
+				}
 
 				matrix	m = get_world_matrix();
 

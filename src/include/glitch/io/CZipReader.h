@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
+#include "glitch/io/IReadFile.h"
 
 namespace glitch { namespace io {
 // size 0x2C
@@ -14,10 +15,11 @@ struct CZipReader : glitch::IReferenceCounted {
     CZipReader(glitch::io::IReadFile *, bool, bool, unsigned int); // 0x33243c
     static bool isValid(glitch::io::IReadFile *); // 0x331b12
     int releaseUnusedPoolHandles(); // 0x331bb2
-    glitch::io::CMemoryReadFile *openFile(int); // 0x331c1e
+    glitch::io::IReadFile *openFile(int); // 0x331c1e
     int findFile(const char *) const; // 0x332010
     void extractFilename(glitch::io::SZipFileEntry *); // 0x3320e0
     bool scanLocalHeader(); // 0x3321de
+    const char *getFileName() const { return m_readFile ? m_readFile->getFileName() : 0; }
     void init(bool, bool, unsigned int); // 0x3323b8
 
     glitch::io::IReadFile *m_readFile; // +0x8

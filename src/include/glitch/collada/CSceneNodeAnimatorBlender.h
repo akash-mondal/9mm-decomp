@@ -23,7 +23,7 @@ struct CSceneNodeAnimatorBlender : glitch::collada::ISceneNodeAnimator {
     virtual void getAnimationValue(int, int, void *); // slot +0x7C 0x2eba48
     virtual void compile(std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > *); // slot +0x88 0x2ebd38
 
-    HEADER_INLINE CSceneNodeAnimatorBlender(); // 0xb59e0
+    CSceneNodeAnimatorBlender() {} // 0xb59e0
     FORCE_INLINE void addAnimator(glitch::collada::ISceneNodeAnimator *animator)
     {
         m_unk_24 = true;

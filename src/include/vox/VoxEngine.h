@@ -57,7 +57,7 @@ struct VoxEngine {
     int RegisterStreamType(vox::StreamInterface *(*)(void *)); // 0x1d844e
     void UpdateEmittersThreaded(); // 0x1d86e6
     void UpdateThreaded(); // 0x1d8780
-    void UpdateThreaded(void *, void *); // 0x1d87a0
+    static void UpdateThreaded(void *, void *); // 0x1d87a0
     static vox::VoxEngine *GetVoxEngine(); // 0x1d890a
 
     static vox::VoxEngineInternal *m_internal; // 0x519230
