@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x4 (never allocated alone)
 struct stringi_pointer {
-    bool operator==(const gameswf::stringi_pointer &) const; // 0x3d9a4c
+    HEADER_INLINE bool operator==(const gameswf::stringi_pointer &) const; // 0x3d9a4c
 
     gameswf::tu_string *m_tu_string; // +0x0
 };

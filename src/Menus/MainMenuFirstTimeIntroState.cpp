@@ -10,7 +10,7 @@ MainMenuFirstTimeIntroState::~MainMenuFirstTimeIntroState()
 {
 }
 
-__attribute__((optnone)) MainMenuFirstTimeIntroState::MainMenuFirstTimeIntroState()
+MainMenuFirstTimeIntroState::MainMenuFirstTimeIntroState()
     : MenuState("MMIntroFirstTime")
 {
     m_unk_C1 = false;

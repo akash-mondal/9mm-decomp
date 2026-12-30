@@ -9,9 +9,6 @@
 
 static const unsigned int kEnemySpawnPointEvent = 0x25;
 
-extern void *g_00521628;
-extern void *g_00521670;
-
 CEnemySpawnPointComponent::CEnemySpawnPointComponent(CGameObject *gameObject)
     : IComponent(gameObject)
     , IEventRecv()
@@ -19,9 +16,6 @@ CEnemySpawnPointComponent::CEnemySpawnPointComponent(CGameObject *gameObject)
     , m_unk_18(0)
     , m_unk_1C(0)
 {
-    *reinterpret_cast<void **>(this) = &g_00521628;
-    *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_00521670;
-
     if (!GlobalEventManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                "../../src/Gameplay/Core/EventsManager/EventManager.h");

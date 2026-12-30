@@ -29,3 +29,27 @@ int gameswf::tu_timer::get_milli(unsigned long long value)
 {
     return 0;
 }
+
+int gameswf::tu_timer::get_date(unsigned long long value)
+{
+    unsigned int timer = static_cast<unsigned int>(value);
+    return reinterpret_cast<int *>(localtime(&timer))[3];
+}
+
+int gameswf::tu_timer::get_fullyear(unsigned long long value)
+{
+    unsigned int timer = static_cast<unsigned int>(value);
+    return reinterpret_cast<int *>(localtime(&timer))[5] + 0x76c;
+}
+
+int gameswf::tu_timer::get_month(unsigned long long value)
+{
+    unsigned int timer = static_cast<unsigned int>(value);
+    return reinterpret_cast<int *>(localtime(&timer))[4];
+}
+
+int gameswf::tu_timer::get_minutes(unsigned long long value)
+{
+    unsigned int timer = static_cast<unsigned int>(value);
+    return reinterpret_cast<int *>(localtime(&timer))[1];
+}

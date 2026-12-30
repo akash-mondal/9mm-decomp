@@ -4,6 +4,8 @@
 #include "glitch/IDevice.h"
 #include "glitch/video/CMaterialRendererManager.h"
 #include "glitch/video/CNullDriver.h"
+#include "functions.h"
+#include "globals.h"
 
 extern glitch::IDevice **g_00514658;
 extern bool *g_005146d8;
@@ -33,18 +35,6 @@ void GS_FlashMainMenu::StopUpdateAndRender()
 void GS_FlashMainMenu::StartUpdateAndRender()
 {
     m_unk_1C = true;
-}
-
-void GS_FlashMainMenu::Render()
-{
-    if (m_level != NULL && m_unk_1C) {
-        typedef void (CLevel::*LevelRender)();
-        typedef void (GS_FlashMainMenu::*RenderTailCall)();
-        LevelRender levelRender = &CLevel::Render;
-        RenderTailCall render = reinterpret_cast<RenderTailCall>(levelRender);
-        __attribute__((musttail)) return
-            (reinterpret_cast<GS_FlashMainMenu *>(m_level)->*render)();
-    }
 }
 
 GS_FlashMainMenu::~GS_FlashMainMenu()
@@ -86,4 +76,11 @@ void GS_FlashMainMenu::Update()
 bool GS_FlashMainMenu::isKindOf(int kind)
 {
     return kind == 3;
+}
+
+void GS_FlashMainMenu::Render()
+{
+    if (m_level && m_unk_1C) {
+        m_level->Render();
+    }
 }

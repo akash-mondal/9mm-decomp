@@ -19,7 +19,7 @@ struct abc_def : gameswf::ref_counted {
     virtual ~abc_def(); // slot +0x00 0x3e5360
 
     abc_def(gameswf::player *); // 0x3e5092
-    char get_class_constructor(gameswf::tu_string &) const; // 0x3e551a
+    gameswf::as_3_function *get_class_constructor(gameswf::tu_string &) const; // 0x3e551a
     void read_cpool(gameswf::stream *); // 0x3e553c
     void read(gameswf::stream *, gameswf::movie_definition_sub *); // 0x3e5ab4
 

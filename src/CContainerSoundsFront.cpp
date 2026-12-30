@@ -8,7 +8,7 @@ namespace std {
 template<>
 basic_string<char, char_traits<char>, glitch::core::SAllocator<char> >::basic_string(
     const basic_string<char, char_traits<char>, glitch::core::SAllocator<char> > &)
-    __attribute__((noinline));
+    ;
 }
 
 #include "game/CContainerSoundsFront.h"

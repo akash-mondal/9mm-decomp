@@ -2,6 +2,8 @@
 #include "game/Application.h"
 #include "game/GS_MainMenuLoading.h"
 #include "game/VoxSoundManager.h"
+#include "functions.h"
+#include "globals.h"
 
 bool IsInGLLive();
 void OpenGlLive();
@@ -29,7 +31,7 @@ void GS_GLLive::Update()
     Application::GetInstance()->m_gxStateStack.PushState(loading);
 }
 
-bool GS_GLLive::Create()
+int GS_GLLive::Create()
 {
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
@@ -37,21 +39,20 @@ bool GS_GLLive::Create()
     }
     VoxSoundManager::Singleton->StopAllSounds(100);
     OpenGlLive();
-    return true;
+    return 1;
 }
 
 GS_GLLive::~GS_GLLive()
 {
 }
 
-GS_GLLive::GS_GLLive(bool unk)
-    : gxGameState()
-{
-    m_unk_11 = unk;
-    m_unk_10 = false;
-}
-
 bool GS_GLLive::isKindOf(int kind)
 {
     return kind == 0x16;
+}
+
+GS_GLLive::GS_GLLive(bool enabled)
+{
+    m_unk_10 = 0;
+    m_unk_11 = enabled;
 }

@@ -19,7 +19,7 @@ struct CMeshConnectivity {
     ~CMeshConnectivity(); // 0x3a4ace
     CMeshConnectivity(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // 0x3a4b16
     void creatEdgeList(bool); // 0x3a4b50
-    void addEdgeWithFace(glitch::scene::CMeshConnectivity::SEdge &, unsigned int); // 0x3a5406
+    HEADER_INLINE void addEdgeWithFace(glitch::scene::CMeshConnectivity::SEdge &, unsigned int); // 0x3a5406
 
     boost::intrusive_ptr<const glitch::scene::CMeshBuffer> m_meshBuffer; // +0x0
     std::vector<glitch::scene::CMeshConnectivity::SEdge, glitch::core::SAllocator<glitch::scene::CMeshConnectivity::SEdge> > m_unk_4; // +0x4

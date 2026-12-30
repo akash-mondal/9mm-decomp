@@ -13,7 +13,7 @@ extern void fn_00443bc4(int, char *, ...);
 extern FlashEventManager *fn_0005468d();
 
 template <typename T>
-static __attribute__((always_inline)) inline void PushBack(std::vector<T> &vector, const T &value)
+static inline void PushBack(std::vector<T> &vector, const T &value)
 {
     void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
     (vector.*pushBack)(value);

@@ -29,3 +29,8 @@ glitch::gui::IGUIEditBox *glitch::gui::CGUISpinBox::getEditBox() const
 {
     return reinterpret_cast<glitch::gui::IGUIEditBox *>(m_unk_BC);
 }
+
+float glitch::gui::CGUISpinBox::getStepSize() const
+{
+    return m_stepSize;
+}

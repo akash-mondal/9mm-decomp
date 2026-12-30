@@ -76,3 +76,7 @@ void CFpsParticleSizeAffector::affect(unsigned int lastTime, unsigned int now,
         }
     }
 }
+
+CFpsParticleSizeAffector::~CFpsParticleSizeAffector()
+{
+}

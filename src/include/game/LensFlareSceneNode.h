@@ -15,7 +15,7 @@ struct LensFlareSceneNode : glitch::scene::ISceneNode {
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x11ecca
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x11ecfc
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x11ece4
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x11f9d8
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x11f9d8
 
     LensFlareSceneNode(int); // 0x11f700
     void SetFixed(bool); // 0x11ec7e

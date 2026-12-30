@@ -44,7 +44,7 @@ struct CMotionComponent : IComponent {
     void RunAimedWalkAnimation(CGameObject *); // 0xad028
     bool SetNextPointOnPath(); // 0xad16c
     void StartRunPath(); // 0xad2d6
-    bool StartWalkPath(); // 0xad356
+    void StartWalkPath(); // 0xad356
     void LookAtYaw(const glitch::core::vector3df &, float); // 0xad3b0
     void LookAtPitch(CGameObject *, float); // 0xad438
     void LookAtRoll(CGameObject *, float); // 0xad4ac

@@ -2,6 +2,7 @@
 #include "game/CComponentListenerArray.h"
 #include "functions.h"
 #include "globals.h"
+#include "game/CMemoryStream.h"
 
 void CInteractiveComponent::Init()
 {
@@ -22,4 +23,14 @@ void CInteractiveComponent::ResetComponent()
 {
     m_unk_D = 1;
     m_state = 0;
+}
+
+void CInteractiveComponent::ReInit()
+{
+}
+
+void CInteractiveComponent::SaveSave(CMemoryStream *memoryStream)
+{
+    memoryStream->WriteBool(m_unk_D);
+    memoryStream->WriteInt(m_state);
 }

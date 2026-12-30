@@ -36,6 +36,11 @@ struct CLight {
     unsigned short m_type; // +0x58
     bool m_castShadows; // +0x5A
 };
+FORCE_INLINE void intrusive_ptr_release(const CLight *light)
+{
+    if (--const_cast<CLight *>(light)->m_unk_0 == 0)
+        delete light;
+}
 }}
 SIZE_IS(glitch::video::CLight, 0x5C);
 AT(glitch::video::CLight, m_unk_0, 0x0);

@@ -42,3 +42,8 @@ int glitch::scene::CParticleMeshEmitter::getMaxAngleDegrees() const
 {
     return m_maxAngleDegrees;
 }
+
+unsigned int glitch::scene::CParticleMeshEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}

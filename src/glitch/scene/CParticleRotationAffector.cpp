@@ -6,3 +6,8 @@ const glitch::core::vector3df &glitch::scene::CParticleRotationAffector::getPivo
 {
     return *&m_pivotPoint;
 }
+
+const glitch::core::vector3df &glitch::scene::CParticleRotationAffector::getSpeed() const
+{
+    return m_speed;
+}

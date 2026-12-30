@@ -268,7 +268,7 @@ enum E_VERTEX_ATTRIBUTE { // names from the string table in the binary
 enum E_VIDEO_DRIVER_OPTION { EVDO_16 = 16 }; // values seen in the code, names unknown
 enum E_DRIVER_ALLOCATION_RESULT { EDAR_0 = 0 }; // values seen in the code, names unknown
 enum E_VERTEX_ATTRIBUTE_VALUE_TYPE { EVAVT_1 = 1, EVAVT_6 = 6 }; // values seen in the code, names unknown
-enum E_PRIMITIVE_TYPE { EPT_6 = 6 }; // values seen in the code, names unknown
+enum E_PRIMITIVE_TYPE { EPT_POINTS = 0, EPT_LINE_STRIP = 1, EPT_LINE_LOOP = 2, EPT_LINES = 3, EPT_TRIANGLE_STRIP = 4, EPT_TRIANGLE_FAN = 5, EPT_TRIANGLES = 6, EPT_QUAD_STRIP = 7, EPT_QUADS = 8, EPT_6 = 6 }; // order from Irrlicht, confirmed by getPrimitiveCount
 }}
 namespace glitch { namespace video { namespace pixel_format { namespace {
 enum E_PACKED_CONVERTER_TYPE { EPCT_0 = 0, EPCT_1 = 1, EPCT_2 = 2 }; // values seen in the code, names unknown
@@ -1097,6 +1097,7 @@ template<typename T0> struct smart_ptr;
 struct smart_ptr_proxy;
 struct sound_envelope;
 struct sound_sample;
+struct sound_handler;
 struct sprite_definition;
 struct sprite_instance;
 struct standard_array_sorter;
@@ -1724,7 +1725,7 @@ struct CProgrammableGLFunctionPointerSet;
 template<typename T0, typename T1> struct IMaterialParameters;
 template<typename T0> struct SIsValidColorSourceCvt;
 template<typename T0> struct SIsValidSetMaterialParamaterOverload;
-template<typename T0, auto T1> struct SMapBufferBase;
+template<typename T0, T0 T1> struct SMapBufferBase;
 template<typename T0> struct SNewBufferAllocator;
 struct SProcessBufferHeapBufferAllocator;
 struct SReuseBufferAllocator;
@@ -1912,10 +1913,19 @@ inline void intrusive_ptr_release(const CVertexStreams* p) { CVertexStreams_drop
 void CMaterialRenderer_drop(const CMaterialRenderer*) __asm("__ZNK6glitch24ISharedMemoryBlockHeaderINS_5video17CMaterialRendererEE4dropEv");
 inline void intrusive_ptr_add_ref(const CMaterialRenderer* p) { ++*(int*)p; }
 inline void intrusive_ptr_release(const CMaterialRenderer* p) { CMaterialRenderer_drop(p); }
-// how these three are released is not worked out: declared only
-void intrusive_ptr_add_ref(const CLight*); void intrusive_ptr_release(const CLight*);
-void intrusive_ptr_add_ref(const CVertexAttributeMap*); void intrusive_ptr_release(const CVertexAttributeMap*);
+inline void intrusive_ptr_add_ref(const CLight* p) { ++*(int*)p; }
+void intrusive_ptr_release(const CLight*); // inline, in glitch/video/CLight.h
+inline void intrusive_ptr_add_ref(const CVertexAttributeMap* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CVertexAttributeMap* p) { if (--*(int*)p == 0) ::operator delete((void*)p); }
 }
-namespace scene { void intrusive_ptr_add_ref(const IShadowReceiverTarget*); void intrusive_ptr_release(const IShadowReceiverTarget*); }
-namespace collada { void intrusive_ptr_add_ref(CAnimationBlock*); void intrusive_ptr_release(CAnimationBlock*); void intrusive_ptr_add_ref(const CImage*); void intrusive_ptr_release(const CImage*); }
+namespace scene { // derives from IReferenceCounted
+inline void intrusive_ptr_add_ref(const IShadowReceiverTarget* p) { ++((int*)p)[1]; }
+inline void intrusive_ptr_release(const IShadowReceiverTarget* p) { IReferenceCounted_drop((const IReferenceCounted*)p); }
+}
+namespace collada {
+inline void intrusive_ptr_add_ref(CAnimationBlock* p) { ++*(int*)p; }
+void intrusive_ptr_release(CAnimationBlock*); // a real function of the program
+inline void intrusive_ptr_add_ref(const CImage* p) { ++((int*)p)[1]; } // derives from IReferenceCounted
+inline void intrusive_ptr_release(const CImage* p) { IReferenceCounted_drop((const IReferenceCounted*)p); }
+}
 }

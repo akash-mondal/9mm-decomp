@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348098
-    virtual ~IParticleEmitter(); // slot +0x08 0x34865a
+    HEADER_INLINE virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348098
+    HEADER_INLINE virtual ~IParticleEmitter(); // slot +0x08 0x34865a
     virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&) = 0; // slot +0x10
     virtual void setDirection(const glitch::core::vector3df &) = 0; // slot +0x14
     virtual void setMinParticlesPerSecond(unsigned int) = 0; // slot +0x18
@@ -21,8 +21,8 @@ struct IParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
     virtual unsigned int getMaxParticlesPerSecond() const = 0; // slot +0x30
     virtual CGameObject **getMinStartColor() const = 0; // slot +0x34
     virtual CGameObject **getMaxStartColor() const = 0; // slot +0x38
-    virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x34809e
-    virtual int getType() const; // slot +0x40 0x3480a6
+    HEADER_INLINE virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x34809e
+    HEADER_INLINE virtual int getType() const; // slot +0x40 0x3480a6
 };
 }}
 SIZE_IS(glitch::scene::IParticleEmitter, 0xC); // estimated

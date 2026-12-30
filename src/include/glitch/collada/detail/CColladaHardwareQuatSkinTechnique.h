@@ -14,7 +14,7 @@ struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkin
         int m_unk_0;
         int m_unk_4;
     };
-    virtual ~CColladaHardwareQuatSkinTechnique(); // slot +0x00 0x3a38a8
+    HEADER_INLINE virtual ~CColladaHardwareQuatSkinTechnique(); // slot +0x00 0x3a38a8
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a3014
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a2a72
     virtual void prepareCache(); // slot +0x10 0x3a2c94

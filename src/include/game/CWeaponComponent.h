@@ -8,14 +8,14 @@
 // size 0x8C
 struct CWeaponComponent : IComponent {
     virtual ~CWeaponComponent(); // slot +0x00 0x639e4
-    virtual int GetType() const; // slot +0x0C 0x65466
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x65466
     virtual void Load(CMemoryStream *); // slot +0x10 0x64ff6
     virtual void Init(); // slot +0x14 0x6433a
     virtual void ReInit(); // slot +0x18 0x6430c
     virtual void ResetComponent(); // slot +0x1C 0x635ee
     virtual void Update(int); // slot +0x20 0x641da
     virtual void SetVisible(bool); // slot +0x24 0x635fc
-    virtual void Enable(bool); // slot +0x38 0x65470
+    HEADER_INLINE virtual void Enable(bool); // slot +0x38 0x65470
 
     CWeaponComponent(CGameObject *); // 0x63de4
     void ShowLeftWeapon(bool); // 0x6365e

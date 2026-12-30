@@ -12,3 +12,8 @@ glitch::scene::ISceneNode *glitch::collada::CCameraSceneNode::getTargetNode() co
 {
     return m_targetNode;
 }
+
+char *glitch::collada::CCameraSceneNode::getUID() const
+{
+    return reinterpret_cast<char *>(m_camera->m_unk_0);
+}

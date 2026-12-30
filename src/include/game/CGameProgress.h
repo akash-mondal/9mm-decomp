@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/CTrophyManager.h"
@@ -20,11 +21,16 @@ struct CGameProgress {
     void UpdateNextLevelStartingWeapons(); // 0x153db8
 
     static CGameProgress *Singleton[6]; // 0x518c68
+    static CGameProgress *GetInstance()
+    {
+        if (!Singleton[0])
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 27, SOURCE_ROOT "../../src/GameProgress.h");
+        return Singleton[0];
+    }
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
-    bool m_unk_8; // +0x8
-    bool pad_9[11]; // +0x9
+    bool m_unk_8[12]; // +0x8
     CTrophyManager m_trophyManager; // +0x14
     CUpgradesManager m_upgradesManager; // +0xAC
     int m_unk_EC; // +0xEC

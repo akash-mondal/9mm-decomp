@@ -1,6 +1,8 @@
 #include "game/CLobbySkin.h"
 #include "game/GLXPlayerMPLobby.h"
 #include "game/_ROOM_INFO.h"
+#include "functions.h"
+#include "globals.h"
 
 extern "C" {
 int XP_API_STRLEN(const char *);
@@ -110,15 +112,6 @@ void CLobbySkin::IsHandleEventJoinRoom(int index, unsigned char roomType, char *
     m_glxPlayerMPLobby->mpSendJoinLobby(m__ROOM_INFO->m_unk_0, roomType, name, nameLength);
 }
 
-void CLobbySkin::IsHandleEventLeaveRoom()
-{
-    ClearAllRoomAndPlayer(false);
-    m_unk_14 = 1;
-    typedef void (CLobbySkin::*LobbyMethod)();
-    LobbyMethod sendLeaveLobby = reinterpret_cast<LobbyMethod>(&GLXPlayerMPLobby::mpSendLeaveLobby);
-    (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*sendLeaveLobby)();
-}
-
 void CLobbySkin::IsHandleEventJoinPredefineRoom(
     char *name,
     char *otherName,
@@ -160,14 +153,6 @@ void CLobbySkin::IsHandleEventJoinPredefineRoom(
         roomTypes);
 }
 
-void CLobbySkin::IsHandleEventGetPlayerCounter()
-{
-    m_unk_14 = 1;
-    typedef void (CLobbySkin::*LobbyMethod)();
-    LobbyMethod getPlayerCounter = reinterpret_cast<LobbyMethod>(&GLXPlayerMPLobby::mpSendGetPlayerCounter);
-    (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*getPlayerCounter)();
-}
-
 void CLobbySkin::IsHandleEventConnect()
 {
     if (!m_unk_234)
@@ -186,3 +171,15 @@ void CLobbySkin::OnMPFunctionError(char *, int error)
     m_unk_148 = error;
 }
 
+void CLobbySkin::IsHandleEventGetPlayerCounter()
+{
+    m_unk_14 = 1;
+    m_glxPlayerMPLobby->mpSendGetPlayerCounter();
+}
+
+void CLobbySkin::IsHandleEventLeaveRoom()
+{
+    ClearAllRoomAndPlayer(0);
+    m_unk_14 = 1;
+    m_glxPlayerMPLobby->mpSendLeaveLobby();
+}

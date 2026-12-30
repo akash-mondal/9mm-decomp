@@ -7,7 +7,7 @@
 namespace glitch { namespace io {
 // size 0x1C
 struct SStreamItrWriter {
-    void writeAndAdvance(glitch::io::IWriteFile *, bool); // 0x3b199e
+    HEADER_INLINE void writeAndAdvance(glitch::io::IWriteFile *, bool); // 0x3b199e
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

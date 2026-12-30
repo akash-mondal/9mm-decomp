@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
@@ -34,6 +35,12 @@ struct CZonesManager {
     void Init(); // 0x1131de
 
     static CZonesManager *Singleton; // 0x518c48
+    static CZonesManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 86, SOURCE_ROOT "../../src/Gameplay/Core/Zones/ZonesManager.h");
+        return Singleton;
+    }
 
     CZone *m_unk_0; // +0x0
     glitch::core::vector3df m_unk_4; // +0x4

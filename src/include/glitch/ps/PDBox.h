@@ -12,9 +12,9 @@ struct PDBox {
     virtual glitch::core::vector3df generate(glitch::ps::PSRandom &) const; // slot +0x04 0x2b2116
     virtual void transform(const glitch::core::matrix4 &); // slot +0x08 0x2b2404
     virtual float size() const; // slot +0x0C 0x2b1acc
-    virtual bool getType() const; // slot +0x10 0x2b2ada
+    HEADER_INLINE virtual bool getType() const; // slot +0x10 0x2b2ada
     virtual void copy() const; // slot +0x14 0x2b1ce0
-    virtual ~PDBox(); // slot +0x18 0x2b2b54
+    HEADER_INLINE virtual ~PDBox(); // slot +0x18 0x2b2b54
 
     PDBox(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x2b18d2
     PDBox(float, float, float); // 0x2b1a04

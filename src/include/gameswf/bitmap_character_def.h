@@ -8,7 +8,7 @@
 namespace gameswf {
 // size about 0x20 (never allocated alone)
 struct bitmap_character_def : gameswf::character_def {
-    virtual ~bitmap_character_def(); // slot +0x00 0x43533e
+    HEADER_INLINE virtual ~bitmap_character_def(); // slot +0x00 0x43533e
     virtual gameswf::bitmap_info *get_bitmap_info() = 0; // slot +0x2C
 };
 }

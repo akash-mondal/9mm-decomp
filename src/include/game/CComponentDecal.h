@@ -7,9 +7,9 @@
 
 // size 0x18
 struct CComponentDecal : IComponentBase {
-    virtual ~CComponentDecal(); // slot +0x00 0x970ae
+    HEADER_INLINE virtual ~CComponentDecal(); // slot +0x00 0x970ae
 
-    void Load(CMemoryStream *); // 0x970c2
+    HEADER_INLINE void Load(CMemoryStream *); // 0x970c2
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

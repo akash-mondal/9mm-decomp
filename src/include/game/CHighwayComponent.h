@@ -18,10 +18,10 @@ struct CHighwayComponent : IComponent {
     };
     // size 0x2C
     struct SegmentInfo {
-        SegmentInfo(); // 0x13a382
-        ~SegmentInfo(); // 0x13a44e
-        SegmentInfo(const CHighwayComponent::SegmentInfo &); // 0x13ab10
-        CHighwayComponent::SegmentInfo &operator=(const CHighwayComponent::SegmentInfo &); // 0x13b15a
+        HEADER_INLINE SegmentInfo(); // 0x13a382
+        HEADER_INLINE ~SegmentInfo(); // 0x13a44e
+        HEADER_INLINE SegmentInfo(const CHighwayComponent::SegmentInfo &); // 0x13ab10
+        HEADER_INLINE CHighwayComponent::SegmentInfo &operator=(const CHighwayComponent::SegmentInfo &); // 0x13b15a
 
         float m_unk_0; // +0x0
         std::vector<glitch::scene::ISceneNode *> m_unk_4; // +0x4
@@ -29,8 +29,8 @@ struct CHighwayComponent : IComponent {
         std::vector<std::vector<int> > m_unk_1C; // +0x1C
         int m_unk_28; // +0x28
     };
-    virtual void Load(CMemoryStream *); // slot +0x10 0x139f5a
     virtual ~CHighwayComponent(); // slot +0x00 0x1399d0
+    virtual void Load(CMemoryStream *); // slot +0x10 0x139f5a
     virtual void OnEvent(int, const void *); // slot +0x08 0x1399ca
     virtual int GetType() const; // slot +0x0C 0x139994
     virtual void Init(); // slot +0x14 0x1399be

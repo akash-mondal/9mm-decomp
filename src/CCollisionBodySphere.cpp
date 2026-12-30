@@ -4,15 +4,14 @@
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/quaternion.h"
 #include "glitch/scene/ISceneNode.h"
-
-extern char vt_00522708[];
+#include "functions.h"
+#include "globals.h"
 
 CCollisionBodySphere::CCollisionBodySphere(float radius)
 {
     m_unk_4 = 1.0f;
     m_unk_8 = 1.0f;
     m_parentSceneNode = nullptr;
-    *reinterpret_cast<void **>(this) = vt_00522708;
     m_capsule.m_unk_0 = 0.0f;
     m_capsule.m_unk_4 = 0.0f;
     m_capsule.m_unk_8 = 0.0f;
@@ -21,12 +20,6 @@ CCollisionBodySphere::CCollisionBodySphere(float radius)
     m_unk_2C = 0.0f;
     m_unk_30 = 0.0f;
     m_unk_34 = 0.0f;
-}
-
-CCollisionBodySphere::~CCollisionBodySphere()
-{
-    this->CCollisionBody::~CCollisionBody();
-    *reinterpret_cast<void **>(this) = vt_00522708;
 }
 
 bool CCollisionBodySphere::CheckCollisionWithFrustum(
@@ -88,4 +81,8 @@ float CCollisionBodySphere::GetHeight()
 glitch::core::vector3df CCollisionBodySphere::GetCenter()
 {
     return m_capsule.m_unk_C;
+}
+
+CCollisionBodySphere::~CCollisionBodySphere()
+{
 }

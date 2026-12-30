@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 // size about 0x40 (never allocated alone)
 struct CNullShaderManager : glitch::video::IShaderManager {
-    virtual ~CNullShaderManager(); // slot +0x00 0x39f35a
+    HEADER_INLINE virtual ~CNullShaderManager(); // slot +0x00 0x39f35a
     virtual int removeUnusedShaders(); // slot +0x0C 0x39f254
     virtual boost::intrusive_ptr<glitch::video::CGLSLShader> createEmptyShader(const char *); // slot +0x14 0x39f210
 

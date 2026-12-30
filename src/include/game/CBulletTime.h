@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/FlashCharacter.h"
@@ -26,6 +27,12 @@ struct CBulletTime {
     void Update(float); // 0x61f4a
 
     static CBulletTime *Singleton; // 0x51672c
+    static CBulletTime *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 16, SOURCE_ROOT "../../src/Game/Gameplay/BulletTime.h");
+        return Singleton;
+    }
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

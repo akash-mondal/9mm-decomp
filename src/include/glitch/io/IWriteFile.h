@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x14 (never allocated alone)
 struct IWriteFile : glitch::IReferenceCounted {
-    virtual ~IWriteFile(); // slot +0x00 0x2915e
+    HEADER_INLINE virtual ~IWriteFile(); // slot +0x00 0x2915e
     virtual unsigned int write(const void *, unsigned int) = 0; // slot +0x0C
     virtual void flush() = 0; // slot +0x10
     virtual bool seek(long, bool) = 0; // slot +0x14

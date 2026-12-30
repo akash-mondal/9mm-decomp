@@ -29,10 +29,10 @@ struct texture_cache {
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC
     };
-    ~texture_cache(); // 0x3f81e8
+    HEADER_INLINE ~texture_cache(); // 0x3f81e8
     texture_cache(int, int, int, bool); // 0x438330
-    void get_region_bounds(const gameswf::texture_cache::region *, gameswf::rect &); // 0x3f7c9c
-    int lock(); // 0x3fb6c6
+    HEADER_INLINE void get_region_bounds(const gameswf::texture_cache::region *, gameswf::rect &); // 0x3f7c9c
+    HEADER_INLINE int lock(); // 0x3fb6c6
     static void get_region_size_requirement(int &, int &); // 0x4380cc
     void reset(); // 0x43814a
     void subdivide_region(gameswf::texture_cache::region *, int, int); // 0x438242

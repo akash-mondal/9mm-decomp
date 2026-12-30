@@ -7,7 +7,6 @@
 extern int *g_005146a8;
 extern int *g_005146c8;
 extern GlobalEventManager **g_005146e0;
-extern void *g_00529010;
 
 QuickTapMinigame *QuickTapMinigame::Singleton;
 
@@ -27,8 +26,6 @@ QuickTapMinigame::QuickTapMinigame(QuickTapButton *leftButton, QuickTapButton *r
 
 QuickTapMinigame::~QuickTapMinigame()
 {
-    *reinterpret_cast<void **>(this) = &g_00529010;
-
     if (!Singleton)
         printf("assert %s failed(%d) %s\n", "Singleton", 46,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Gameplay/QuickTapMinigame.cpp");

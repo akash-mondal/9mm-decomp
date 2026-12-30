@@ -7,10 +7,10 @@
 
 // size 0x50
 struct CComponentCinematic : IComponentBase {
-    virtual ~CComponentCinematic(); // slot +0x00 0x8fd40
+    HEADER_INLINE virtual ~CComponentCinematic(); // slot +0x00 0x8fd40
 
-    CComponentCinematic(); // 0x89846
-    void Load(CMemoryStream *); // 0x9212e
+    HEADER_INLINE CComponentCinematic(); // 0x89846
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9212e
 
     int m_unk_4; // +0x4
     bool m_unk_8; // +0x8

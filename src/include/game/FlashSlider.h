@@ -9,7 +9,7 @@
 // size 0x74
 struct FlashSlider : FlashEventableObject {
     virtual ~FlashSlider(); // slot +0x04 0x664fe
-    virtual void Move(int, int); // slot +0x0C 0x668dc
+    HEADER_INLINE virtual void Move(int, int); // slot +0x0C 0x668dc
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x66628
     virtual void Update(); // slot +0x14 0x666d8
     virtual void SetPos(int, int); // slot +0x18 0x667e6

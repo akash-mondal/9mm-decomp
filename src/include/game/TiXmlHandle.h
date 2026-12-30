@@ -6,7 +6,7 @@
 
 // size about 0x4 (never allocated alone)
 struct TiXmlHandle {
-    TiXmlElement *ToElement() const; // 0x1da9d0
+    HEADER_INLINE TiXmlElement *ToElement() const; // 0x1da9d0
     TiXmlHandle FirstChild(const char *) const; // 0x219db0
 
     int m_unk_0; // +0x0

@@ -18,15 +18,15 @@ struct ITexture : glitch::IReferenceCounted {
     virtual void generateMipmapsImpl() = 0; // slot +0x20
 
     ITexture(const char *, glitch::video::IVideoDriver *, const glitch::video::STextureDesc &); // 0x3c7002
-    void setWrap(glitch::video::E_TEXTURE_CLAMP); // 0x35f172
-    int getSizeInBytes() const; // 0x389d72
-    int getPitch(unsigned char) const; // 0x389e66
+    HEADER_INLINE void setWrap(glitch::video::E_TEXTURE_CLAMP); // 0x35f172
+    HEADER_INLINE int getSizeInBytes() const; // 0x389d72
+    HEADER_INLINE int getPitch(unsigned char) const; // 0x389e66
     void bind(bool); // 0x3c6e36
     void unmap() const; // 0x3c6e60
     void setData(void *, bool, bool); // 0x3c6ea2
     int map(glitch::video::E_BUFFER_MAP_ACCESS, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // 0x3c72a6
-    void setDataDirty(unsigned char, bool) const; // 0x3c74fa
-    void setDataDirty(bool) const; // 0x3c7580
+    HEADER_INLINE void setDataDirty(unsigned char, bool) const; // 0x3c74fa
+    HEADER_INLINE void setDataDirty(bool) const; // 0x3c7580
 
     glitch::core::stringc m_unk_8; // +0x8
     glitch::core::dimension2di m_unk_C; // +0xC

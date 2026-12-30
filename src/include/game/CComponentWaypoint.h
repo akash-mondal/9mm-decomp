@@ -7,9 +7,9 @@
 
 // size 0x2C
 struct CComponentWaypoint : IComponentBase {
-    virtual ~CComponentWaypoint(); // slot +0x00 0xf6caa
+    HEADER_INLINE virtual ~CComponentWaypoint(); // slot +0x00 0xf6caa
 
-    void Load(CMemoryStream *); // 0xf638e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf638e
 
     int m_unk_4; // +0x4
     bool m_unk_8; // +0x8

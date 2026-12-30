@@ -11,8 +11,8 @@ struct CMeshCache : glitch::IReferenceCounted {
     struct MeshEntry;
     // size about 0x8 (never allocated alone)
     struct MeshEntry {
-        ~MeshEntry(); // 0x341914
-        glitch::scene::CMeshCache::MeshEntry &operator=(const glitch::scene::CMeshCache::MeshEntry &); // 0x34185c
+        HEADER_INLINE ~MeshEntry(); // 0x341914
+        HEADER_INLINE glitch::scene::CMeshCache::MeshEntry &operator=(const glitch::scene::CMeshCache::MeshEntry &); // 0x34185c
 
         glitch::core::stringc m_unk_0; // +0x0
         glitch::IReferenceCounted *m_referenceCounted; // +0x4

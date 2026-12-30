@@ -8,5 +8,5 @@
 template<typename T0> struct SmoothValue {
     T0 m_value; // +0x0
     std::deque<std::pair<T0, int> > m_samples; // behind the value
-    SmoothValue<T0> *smooth(const T0 &, int, float, int); // 0xd8f88
+    HEADER_INLINE SmoothValue<T0> *smooth(const T0 &, int, float, int); // 0xd8f88
 };

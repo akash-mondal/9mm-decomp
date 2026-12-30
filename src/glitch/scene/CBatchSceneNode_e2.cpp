@@ -12,3 +12,13 @@ bool glitch::scene::CBatchSceneNode::isSegmentVisible(const glitch::scene::CBatc
 {
     return segment.m_unk_20;
 }
+
+void glitch::scene::CBatchSceneNode::preRegisterSceneNode()
+{
+}
+
+glitch::scene::CBatchMesh *glitch::scene::CBatchSceneNode::allocateDefaultBatchMesh() const
+{
+    glitch::scene::CBatchMesh *batchMesh = new glitch::scene::CBatchMesh;
+    return batchMesh;
+}

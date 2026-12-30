@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
 struct IAnimatedMeshSceneNode : glitch::scene::ISceneNode {
-    virtual ~IAnimatedMeshSceneNode(); // slot +0x08 0x334976
+    HEADER_INLINE virtual ~IAnimatedMeshSceneNode(); // slot +0x08 0x334976
     virtual glitch::scene::ISceneNode *clone() = 0; // slot +0xC0
     virtual void setCurrentFrame(float) = 0; // slot +0xF4
     virtual bool setFrameLoop(int, int) = 0; // slot +0xF8
@@ -23,7 +23,7 @@ struct IAnimatedMeshSceneNode : glitch::scene::ISceneNode {
     virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMesh() const = 0; // slot +0x11C
     virtual void setRenderFromIdentity(bool) = 0; // slot +0x120
 
-    IAnimatedMeshSceneNode(int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x3346ee
+    HEADER_INLINE IAnimatedMeshSceneNode(int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x3346ee
 };
 }}
 SIZE_IS(glitch::scene::IAnimatedMeshSceneNode, 0x120); // estimated

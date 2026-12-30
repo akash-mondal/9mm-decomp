@@ -12,12 +12,11 @@ extern void fn_00443bc4(int level, char *fmt, ...); // FLASH_DBG thunk
 
 namespace Menus {
 
-__attribute__((noinline, optnone)) static void PushInt(std::vector<int> &values, const int &value)
+static void PushInt(std::vector<int> &values, const int &value)
 {
     values.push_back(value);
 }
 
-__attribute__((optnone))
 LocalGameMenu::LocalGameMenu()
     : MenuState("LocalGameMenu")
     , m_unk_C1(true)

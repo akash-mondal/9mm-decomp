@@ -18,7 +18,6 @@ CContainerWeaponVariation::~CContainerWeaponVariation()
 {
 }
 
-__attribute__((noinline, optnone))
 CContainerWeaponVariation::CContainerWeaponVariation(const CContainerWeaponVariation& other)
     : m_unk_0(other.m_unk_0), m_unk_C(other.m_unk_C)
 {

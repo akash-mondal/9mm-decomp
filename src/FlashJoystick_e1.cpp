@@ -4,6 +4,8 @@
 #include "game/GlobalEventManager.h"
 #include "glitch/core/position2d.h"
 #include "glitch/core/vector2d.h"
+#include "functions.h"
+#include "globals.h"
 
 extern int *g_005146a8;
 extern GlobalEventManager **g_005146e0;
@@ -85,26 +87,6 @@ void FlashJoystick::FadeIn()
     m_unk_94.SetAlpha(m_alpha);
 }
 
-void FlashJoystick::Update()
-{
-    if (m_unk_BC == 0)
-        return;
-
-    if (!CBulletTime::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 16,
-               "../../src/Game/Gameplay/BulletTime.h");
-    }
-
-    m_unk_BC -= CBulletTime::Singleton->GetTimeDelta();
-    if (m_unk_BC <= 999) {
-        m_unk_1C.SetAlpha(static_cast<float>(m_unk_BC) / 1000.0f * m_alpha);
-        m_unk_94.SetAlpha(static_cast<float>(m_unk_BC) / 1000.0f * m_alpha);
-    }
-
-    if (m_unk_BC < 0)
-        m_unk_BC = 0;
-}
-
 void FlashJoystick::RaiseMoveEvent(int x, int y)
 {
     EvStickMove event;
@@ -152,4 +134,26 @@ void FlashJoystick::Move(int x, int y)
     m_unk_6C.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
                          static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
     RaiseMoveEvent(static_cast<int>(-offset.X), static_cast<int>(-offset.Y));
+}
+
+void FlashJoystick::Update()
+{
+    CBulletTime **bulletTime = static_cast<CBulletTime **>(&CBulletTime::Singleton);
+    int number = m_unk_BC;
+    if (!number) {
+        return;
+    }
+    if (!CBulletTime::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
+    }
+    CBulletTime *bulletTime2 = *bulletTime;
+    number -= bulletTime2->GetTimeDelta();
+    m_unk_BC = number;
+    if (number <= 999) {
+        m_unk_1C.SetAlpha(static_cast<float>(number) / 1e+03f * m_alpha);
+        m_unk_94.SetAlpha(static_cast<float>(m_unk_BC) / 1e+03f * m_alpha);
+    }
+    if (m_unk_BC < 0) {
+        m_unk_BC = 0;
+    }
 }

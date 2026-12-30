@@ -2,10 +2,6 @@
 #include "game/C9mmSceneManager.h"
 #include "glitch/scene/CCameraSceneNode.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 CGlobalRootSceneNode::~CGlobalRootSceneNode()
 {
 }

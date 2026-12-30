@@ -13,6 +13,6 @@ void CComponentBuiltinEffect::Load(CMemoryStream *stream)
     m_unk_10 = stream->ReadChar() != '\0';
 }
 
-inline __attribute__((used)) CComponentBuiltinEffect::~CComponentBuiltinEffect()
+inline CComponentBuiltinEffect::~CComponentBuiltinEffect()
 {
 }

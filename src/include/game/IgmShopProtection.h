@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmShopProtection : MenuWidget {
-    virtual ~IgmShopProtection(); // slot +0x00 0x46ad8
+    HEADER_INLINE virtual ~IgmShopProtection(); // slot +0x00 0x46ad8
 };
 SIZE_IS(IgmShopProtection, 0x14);

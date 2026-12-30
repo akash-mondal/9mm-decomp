@@ -1,6 +1,8 @@
 #include "game/CLuaScriptManager.h"
 #include "game/LuaThread.h"
 #include <algorithm>
+#include "functions.h"
+#include "globals.h"
 
 extern "C" {
 const char *lua_tolstring(lua_State *, int, size_t *);
@@ -105,18 +107,6 @@ int CLuaScriptManager::LoadFromBuffer(const char *buffer, int bufferSize, const 
     return result;
 }
 
-void CLuaScriptManager::SkipCinematic()
-{
-    if (HasThreads(m_unk_14))
-        m_unk_20 = true;
-}
-
-void CLuaScriptManager::StartCinematic()
-{
-    if (HasThreads(m_unk_8))
-        fn_00102ede(&m_unk_14, &m_unk_8.back());
-}
-
 bool CLuaScriptManager::ShouldSkipCinematic(LuaThread *thread)
 {
     if (!m_unk_20 || m_unk_14.empty())
@@ -211,4 +201,19 @@ CLuaScriptManager::~CLuaScriptManager()
     if (!Singleton)
         printf("assert %s failed(%d) %s\n", "Singleton", 105, kLuaScriptPath);
     Singleton = 0;
+}
+
+void CLuaScriptManager::SkipCinematic()
+{
+    if ((reinterpret_cast<int>(&*m_unk_14.end()) - reinterpret_cast<int>(&*m_unk_14.begin())) >> 2) {
+        m_unk_20 = 1;
+    }
+}
+
+void CLuaScriptManager::StartCinematic()
+{
+    LuaThread **luaThread = &*m_unk_8.end();
+    if ((reinterpret_cast<int>(luaThread) - reinterpret_cast<int>(&*m_unk_8.begin())) >> 2) {
+        m_unk_14.push_back(luaThread[-1]);
+    }
 }

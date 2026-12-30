@@ -6,7 +6,7 @@
 
 // size about 0x5C (never allocated alone)
 struct TTarget {
-    TTarget(); // 0x102a0
+    HEADER_INLINE TTarget(); // 0x102a0
 
     CGameObject *m_unk_0; // +0x0
     float m_unk_4; // +0x4

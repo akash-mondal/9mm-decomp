@@ -138,7 +138,7 @@ int IgmShopAmunitionMenu::ShowMoney()
     return 0;
 }
 
-__attribute__((optnone)) IgmShopAmunitionMenu::IgmShopAmunitionMenu()
+IgmShopAmunitionMenu::IgmShopAmunitionMenu()
     : MenuState("IgmShopAmunitionMenu")
 {
     m_unk_C1 = false;

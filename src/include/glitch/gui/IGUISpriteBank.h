@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0x8 (never allocated alone)
 struct IGUISpriteBank : glitch::IReferenceCounted {
-    virtual ~IGUISpriteBank(); // slot +0x00 0x3119e2
+    HEADER_INLINE virtual ~IGUISpriteBank() HEADER_EMPTY_BODY // slot +0x00 0x3119e2
     virtual std::vector<glitch::core::recti, glitch::core::SAllocator<glitch::core::recti> > &getPositions() = 0; // slot +0x0C
     virtual std::vector<glitch::gui::SGUISprite, glitch::core::SAllocator<glitch::gui::SGUISprite> > &getSprites() = 0; // slot +0x10
     virtual unsigned int getTextureCount() const = 0; // slot +0x14

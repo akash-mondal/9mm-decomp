@@ -18,14 +18,14 @@ extern unsigned int *GetSupportedResolutions(int &);
 extern FlashEventManager *fn_0009d69b();
 
 template <>
-void std::vector<int>::push_back(const int &) __attribute__((noinline));
+void std::vector<int>::push_back(const int &) ;
 template <>
 void std::vector<FlashEventableObject *>::push_back(
-    FlashEventableObject *const &) __attribute__((noinline));
+    FlashEventableObject *const &) ;
 
 namespace Menus {
 
-inline __attribute__((used, noinline)) MainMenuDisplay::~MainMenuDisplay()
+inline MainMenuDisplay::~MainMenuDisplay()
 {
 }
 

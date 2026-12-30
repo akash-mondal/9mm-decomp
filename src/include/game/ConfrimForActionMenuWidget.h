@@ -7,6 +7,6 @@
 
 // size 0x14
 struct ConfrimForActionMenuWidget : MenuWidget {
-    virtual ~ConfrimForActionMenuWidget(); // slot +0x00 0x46e32
+    HEADER_INLINE virtual ~ConfrimForActionMenuWidget(); // slot +0x00 0x46e32
 };
 SIZE_IS(ConfrimForActionMenuWidget, 0x14);

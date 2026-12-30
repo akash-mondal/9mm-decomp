@@ -38,7 +38,6 @@ void CIPhoneSocket::Startup()
     sigaction(SIGPIPE, &action, NULL);
 }
 
-__attribute__((used))
 inline
 CIPhoneSocket::~CIPhoneSocket()
 {
@@ -149,7 +148,6 @@ int CIPhoneSocket::Bind(char *ipAddress, unsigned short port)
     return originalPort + portOffset;
 }
 
-__attribute__((always_inline))
 CIPhoneSocket::CIPhoneSocket(char *hostName, int port, GLXPlayerSocketObserver *observer)
     : GLXPlayerSocket(hostName, port, observer)
 {

@@ -6,3 +6,7 @@
 void glitch::video::CGLSLShader::serializeAttributes(glitch::io::IAttributes *attributes) const
 {
 }
+
+void glitch::video::CGLSLShader::deserializeAttributes(glitch::io::IAttributes *attributes)
+{
+}

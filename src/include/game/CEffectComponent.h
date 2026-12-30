@@ -9,7 +9,7 @@
 struct CEffectComponent : IComponent {
     virtual ~CEffectComponent(); // slot +0x00 0x9aa1e
     virtual void OnEvent(int, const void *); // slot +0x08 0x9a2c4
-    virtual int GetType() const; // slot +0x0C 0x9ab9e
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x9ab9e
     virtual void Load(CMemoryStream *); // slot +0x10 0x9a360
     virtual void Init(); // slot +0x14 0x9a8d6
     virtual void ReInit(); // slot +0x18 0x9a2be

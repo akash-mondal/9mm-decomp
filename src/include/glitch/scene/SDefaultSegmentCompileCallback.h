@@ -7,8 +7,8 @@
 namespace glitch { namespace scene {
 // size about 0x14 (never allocated alone)
 struct SDefaultSegmentCompileCallback {
-    virtual ~SDefaultSegmentCompileCallback(); // slot +0x00 0x352e14
-    virtual void operator()(glitch::scene::CBatchMesh *, void *, const glitch::scene::SCompileInfo &); // slot +0x08 0x3546b4
+    HEADER_INLINE virtual ~SDefaultSegmentCompileCallback(); // slot +0x00 0x352e14
+    HEADER_INLINE virtual void operator()(glitch::scene::CBatchMesh *, void *, const glitch::scene::SCompileInfo &); // slot +0x08 0x3546b4
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

@@ -1,8 +1,15 @@
+#include "glitch/ps/PSConstants.h"
+#include "game/CComponentEnemyGroup.h"
 #include "game/CGroupComponent.h"
 #include "game/CAIController.h"
 #include "game/CAIGroup.h"
-#include "game/CComponentEnemyGroup.h"
 #include "game/CMemoryStream.h"
+
+
+
+CComponentEnemyGroup::~CComponentEnemyGroup()
+{
+}
 
 CGroupComponent::CGroupComponent(CGameObject *gameObject)
     : IComponent(gameObject), m_unk_14(-1), m_caiGroup(0)

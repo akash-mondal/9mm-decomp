@@ -7,9 +7,18 @@
 namespace gameswf {
 // size about 0x18 (never allocated alone)
 struct matrix {
-    void concatenate(const gameswf::matrix &); // 0x6cb92
-    void transform_by_inverse(gameswf::point *, const gameswf::point &) const; // 0x40338e
-    float get_max_scale() const; // 0x42b822
+    matrix() {
+        m_unk_4 = 0.0;
+        m_unk_8 = 0.0;
+        m_unk_C = 0.0;
+        m_unk_14 = 0.0;
+        m_unk_0 = 1.0f;
+        m_unk_10 = 1.0f;
+    }
+
+    HEADER_INLINE void concatenate(const gameswf::matrix &); // 0x6cb92
+    HEADER_INLINE void transform_by_inverse(gameswf::point *, const gameswf::point &) const; // 0x40338e
+    HEADER_INLINE float get_max_scale() const; // 0x42b822
     float get_rotation() const; // 0x42db5a
     void set_scale_rotation(float, float, float); // 0x42dde4
     void set_lerp(const gameswf::matrix &, const gameswf::matrix &, float); // 0x42e320

@@ -1,10 +1,6 @@
 #include "game/CFpsParticleSizeAffector.h"
 #include "game/CMemoryStream.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 int CFpsParticleSizeAffector::Deserialize(CMemoryStream &stream)
 {
     m_targetWidth = stream.ReadFloat();

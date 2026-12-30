@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 // size 0x20
 struct C2DDriver : glitch::IReferenceCounted {
-    virtual ~C2DDriver(); // slot +0x00 0x3660c0
+    HEADER_INLINE virtual ~C2DDriver(); // slot +0x00 0x3660c0
 
     C2DDriver(glitch::video::IVideoDriver *); // 0x365a76
     static void draw2DRectangle(glitch::video::IVideoDriver *, const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *); // 0x3659cc

@@ -13,7 +13,7 @@ struct FlashSliderCopSt : FlashSlider {
     virtual void SetPos(int, int); // slot +0x18 0x14d0a8
 
     FlashSliderCopSt(const char *, const char *, const char *, int, int, int); // 0x14d1a6
-    int UpdateSliderText(); // 0x14ce98
+    void UpdateSliderText(); // 0x14ce98
     void UpdateSliderPosition(); // 0x14d138
 
     FlashCharacter m_unk_74; // +0x74

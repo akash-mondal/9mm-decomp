@@ -6,11 +6,11 @@
 
 // size 0x18
 struct channel {
-    channel(); // 0x1fc2d0
-    channel(const channel &); // 0x1fc974
-    ~channel(); // 0x20f728
+    HEADER_INLINE channel(); // 0x1fc2d0
+    HEADER_INLINE channel(const channel &); // 0x1fc974
+    HEADER_INLINE ~channel(); // 0x20f728
     void read(const slim::XmlNode *); // 0x1fc044
-    channel &operator=(const channel &); // 0x1fccc6
+    HEADER_INLINE channel &operator=(const channel &); // 0x1fccc6
 
     std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4

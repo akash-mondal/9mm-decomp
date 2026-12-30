@@ -49,7 +49,7 @@ static inline CGameProgress* GetGameProgress()
     return CGameProgress::Singleton[0];
 }
 
-static __attribute__((noinline)) FlashEventManager* GetFlashEventManager()
+static FlashEventManager* GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
@@ -95,7 +95,7 @@ void GS_IngameLoading::Render()
     }
 }
 
-bool GS_IngameLoading::Create()
+int GS_IngameLoading::Create()
 {
     FlashManager::GetInstance()->SetVisible(false);
     CLevel* level = CLevel::GetLevel();
@@ -174,7 +174,7 @@ bool GS_IngameLoading::Create()
     }
 
     m_unk_20 = 0;
-    return true;
+    return 1;
 }
 
 void GS_IngameLoading::Update()

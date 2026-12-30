@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct IParticleRotationAffector : glitch::scene::IParticleAffector {
-    virtual ~IParticleRotationAffector(); // slot +0x08 0x347280
-    virtual int getType() const; // slot +0x20 0x34715e
+    HEADER_INLINE virtual ~IParticleRotationAffector(); // slot +0x08 0x347280
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x34715e
     virtual void setPivotPoint(const glitch::core::vector3df &) = 0; // slot +0x24
     virtual void setSpeed(const glitch::core::vector3df &) = 0; // slot +0x28
     virtual const glitch::core::vector3df &getPivotPoint() const = 0; // slot +0x2C

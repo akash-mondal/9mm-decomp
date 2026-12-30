@@ -18,7 +18,7 @@ struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
     virtual bool removeChild(glitch::scene::ISceneNode *); // slot +0x60 0x333818
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x3338da
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x33394a
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x334636
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x334636
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x3340d6
     virtual void setCurrentFrame(float); // slot +0xF4 0x333864
     virtual bool setFrameLoop(int, int); // slot +0xF8 0x33396a
@@ -30,7 +30,7 @@ struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
     virtual void setLoopMode(bool); // slot +0x110 0x333784
     virtual void setAnimationEndCallback(glitch::scene::IAnimationEndCallBack *); // slot +0x114 0x333796
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &); // slot +0x118 0x333c28
-    virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMesh() const; // slot +0x11C 0x334640
+    HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMesh() const; // slot +0x11C 0x334640
     virtual void setRenderFromIdentity(bool); // slot +0x120 0x3337d0
 
     CAnimatedMeshSceneNode(const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x333c8c

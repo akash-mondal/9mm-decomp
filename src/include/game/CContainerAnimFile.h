@@ -7,7 +7,7 @@
 // size 0x4
 struct CContainerAnimFile {
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
 };
 SIZE_IS(CContainerAnimFile, 0x4);
 AT(CContainerAnimFile, m_unk_0, 0x0);

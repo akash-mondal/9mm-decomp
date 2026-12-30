@@ -2,8 +2,6 @@
 #include "glitch/core/position2d.h"
 #include "game/StanceButton.h"
 
-extern void *g_00520e68;
-
 void StanceButton::Move(int, int)
 {
 }
@@ -127,5 +125,4 @@ StanceButton::StanceButton(const char *name, const char *pressedName, int button
 
     m_unk_C = 0;
     m_unk_38.GetBounds(m_bounds);
-    *reinterpret_cast<void **>(this) = &g_00520e68;
 }

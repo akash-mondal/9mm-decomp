@@ -3,6 +3,7 @@
 #include "glitch/core/quaternion.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColorf.h"
 
 void glitch::io::IAttribute::setColor(glitch::video::SColor value)
 {
@@ -47,4 +48,17 @@ float glitch::io::IAttribute::getFloat()
 
 void glitch::io::IAttribute::setBool(bool value)
 {
+}
+
+void glitch::io::IAttribute::setColor(glitch::video::SColorf value)
+{
+}
+
+void glitch::io::IAttribute::setFloat(float value)
+{
+}
+
+int glitch::io::IAttribute::getInt()
+{
+    return 0;
 }

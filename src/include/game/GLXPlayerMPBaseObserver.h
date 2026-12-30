@@ -18,16 +18,16 @@ struct GLXPlayerMPBaseObserver {
     virtual void OnMPLeaveSessionSuccess() = 0; // slot +0x20
     virtual void OnMPKickOutPlayerSuccess() = 0; // slot +0x24
     virtual void OnMPStartGameSuccess(DataPacket *) = 0; // slot +0x28
-    virtual void OnMPFinishGameSuccess(); // slot +0x2C 0x131956
-    virtual void OnMPuPnPTestSuccess(); // slot +0x30 0x13195c
-    virtual void OnMPLeaveGameSuccess(); // slot +0x34 0x131962
+    HEADER_INLINE virtual void OnMPFinishGameSuccess(); // slot +0x2C 0x131956
+    HEADER_INLINE virtual void OnMPuPnPTestSuccess(); // slot +0x30 0x13195c
+    HEADER_INLINE virtual void OnMPLeaveGameSuccess(); // slot +0x34 0x131962
     virtual void OnMPSetParamSuccess(int) = 0; // slot +0x38
     virtual void OnMPProcessPushMessages(DataPacket *, int) = 0; // slot +0x3C
     virtual void OnMPRejoinLobbySuccess(DataPacket *, bool) = 0; // slot +0x40
     virtual void OnMPGetLobbyInfo(DataPacket *) = 0; // slot +0x44
-    virtual void OnMPStartGameFailed(int); // slot +0x48 0x131968
-    virtual void OnMPGetLobbyForName(DataPacket *); // slot +0x4C 0x13196e
-    virtual void OnMPGetLobbyForFriend(DataPacket *); // slot +0x50 0x131974
+    HEADER_INLINE virtual void OnMPStartGameFailed(int); // slot +0x48 0x131968
+    HEADER_INLINE virtual void OnMPGetLobbyForName(DataPacket *); // slot +0x4C 0x13196e
+    HEADER_INLINE virtual void OnMPGetLobbyForFriend(DataPacket *); // slot +0x50 0x131974
     virtual void OnMPAutoMatchRequeset(int) = 0; // slot +0x54
     virtual void OnMPAutoMatchRequesetCancel() = 0; // slot +0x58
     virtual void OnMPGetPlayerCounterSuccess(DataPacket *) = 0; // slot +0x5C

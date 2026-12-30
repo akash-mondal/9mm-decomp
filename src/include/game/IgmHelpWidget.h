@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmHelpWidget : MenuWidget {
-    virtual ~IgmHelpWidget(); // slot +0x00 0x465aa
+    HEADER_INLINE virtual ~IgmHelpWidget(); // slot +0x00 0x465aa
 };
 SIZE_IS(IgmHelpWidget, 0x14);

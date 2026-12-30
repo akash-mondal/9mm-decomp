@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleMeshEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/SParticle.h"
 
 bool glitch::scene::CParticleMeshEmitter::getEveryMeshVertex() const
 {
@@ -25,4 +26,33 @@ float glitch::scene::CParticleMeshEmitter::getNormalDirectionModifier() const
 void glitch::scene::CParticleMeshEmitter::setMinParticlesPerSecond(unsigned int value)
 {
     m_minParticlesPerSecond = value;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleMeshEmitter::getDirection() const
+{
+    return m_direction;
+}
+
+bool glitch::scene::CParticleMeshEmitter::isUsingNormalDirection() const
+{
+    return m_useNormalDirection;
+}
+
+void glitch::scene::CParticleMeshEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleMeshEmitter::setEveryMeshVertex(bool value)
+{
+    m_everyMeshVertex = value;
+}
+
+int glitch::scene::CParticleMeshEmitter::emitt(unsigned int value, unsigned int value2, glitch::scene::SParticle *&particle)
+{
+    return 0;
+}
+
+glitch::scene::CParticleMeshEmitter::~CParticleMeshEmitter()
+{
 }

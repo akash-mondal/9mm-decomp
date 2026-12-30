@@ -6,7 +6,7 @@
 
 // size 0x20
 struct CContainerCoverPoint {
-    void Load(CMemoryStream *); // 0xf0aec
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf0aec
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

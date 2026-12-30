@@ -14,7 +14,7 @@ struct MenuWidget {
     virtual void Enable(); // slot +0x14 0x4f8e8
     virtual void Disable(); // slot +0x18 0x4faba
     virtual void OnEvent(RenderFX::Event &); // slot +0x1C 0x4f850
-    virtual void UpdateLocalization(); // slot +0x20 0x45c14
+    HEADER_INLINE virtual void UpdateLocalization(); // slot +0x20 0x45c14
 
     MenuWidget(const char *); // 0x4f94a
     bool IsVisible() const; // 0x4f83a

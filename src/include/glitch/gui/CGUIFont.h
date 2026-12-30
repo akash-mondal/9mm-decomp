@@ -19,20 +19,20 @@ struct CGUIFont : glitch::IReferenceCounted {
     };
     virtual ~CGUIFont(); // slot +0x00 0x3050c0
     virtual void draw(const wchar_t *, const glitch::core::recti &, glitch::video::SColor, bool, bool, const glitch::core::recti *); // slot +0x0C 0x304f62
-    virtual void draw(const char *, const glitch::core::recti &, glitch::video::SColor, bool, bool, const glitch::core::recti *); // slot +0x10 0x3060a6
-    virtual void drawInTexture(const wchar_t *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::core::recti, glitch::video::SColor, bool, bool); // slot +0x14 0x3060ac
-    virtual void drawInTexture(const char *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::core::recti, glitch::video::SColor, bool, bool); // slot +0x18 0x3060b2
+    HEADER_INLINE virtual void draw(const char *, const glitch::core::recti &, glitch::video::SColor, bool, bool, const glitch::core::recti *); // slot +0x10 0x3060a6
+    HEADER_INLINE virtual void drawInTexture(const wchar_t *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::core::recti, glitch::video::SColor, bool, bool); // slot +0x14 0x3060ac
+    HEADER_INLINE virtual void drawInTexture(const char *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::core::recti, glitch::video::SColor, bool, bool); // slot +0x18 0x3060b2
     virtual bool getDimension(const wchar_t *) const; // slot +0x1C 0x304ec6
-    virtual bool getDimension(const char *) const; // slot +0x20 0x3060d4
+    HEADER_INLINE virtual bool getDimension(const char *) const; // slot +0x20 0x3060d4
     virtual int getCharacterFromPos(const wchar_t *, int) const; // slot +0x24 0x304dec
-    virtual bool getType() const; // slot +0x28 0x3060be
+    HEADER_INLINE virtual bool getType() const; // slot +0x28 0x3060be
     virtual void setKerningWidth(int); // slot +0x2C 0x304d70
     virtual void setKerningHeight(int); // slot +0x30 0x304d7e
-    virtual void setBorder(unsigned int, glitch::video::SColor); // slot +0x34 0x3060b8
+    HEADER_INLINE virtual void setBorder(unsigned int, glitch::video::SColor); // slot +0x34 0x3060b8
     virtual int getKerningWidth(const wchar_t *, const wchar_t *) const; // slot +0x38 0x304e66
     virtual int getKerningHeight() const; // slot +0x3C 0x304d8c
-    virtual void setTracking(int); // slot +0x40 0x3060c6
-    virtual bool getTracking() const; // slot +0x44 0x3060cc
+    HEADER_INLINE virtual void setTracking(int); // slot +0x40 0x3060c6
+    HEADER_INLINE virtual bool getTracking() const; // slot +0x44 0x3060cc
     virtual glitch::gui::IGUISpriteBank *getSpriteBank() const; // slot +0x48 0x304d98
     virtual unsigned int getSpriteNoFromChar(const wchar_t *) const; // slot +0x4C 0x304e3a
 

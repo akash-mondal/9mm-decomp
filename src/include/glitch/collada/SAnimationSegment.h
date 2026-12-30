@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)
 struct SAnimationSegment {
-    glitch::res::onDemandPointer<glitch::collada::SAnimationData> getData(glitch::res::onDemandReader &); // 0x3c5b8c
+    HEADER_INLINE glitch::res::onDemandPointer<glitch::collada::SAnimationData> getData(glitch::res::onDemandReader &); // 0x3c5b8c
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

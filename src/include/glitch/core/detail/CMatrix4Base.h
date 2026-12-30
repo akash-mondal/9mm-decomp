@@ -7,11 +7,11 @@
 namespace glitch { namespace core { namespace detail {
 // size about 0x44 (never allocated alone), from glitch::core::detail::CMatrix4Base<float>
 template<typename T0> struct CMatrix4Base {
-    glitch::core::detail::CMatrix4Base<T0> *setbyproduct_nocheck(const glitch::core::detail::CMatrix4Base<T0> &, const glitch::core::detail::CMatrix4Base<T0> &); // 0x22f50
-    glitch::core::detail::CMatrix4Base<T0> *multEq(const glitch::core::detail::CMatrix4Base<T0> &); // 0x23432
-    glitch::core::CMatrix4<T0> mult(const glitch::core::detail::CMatrix4Base<T0> &) const; // 0xed4b4
-    void setbyproduct(const glitch::core::detail::CMatrix4Base<T0> &, const glitch::core::detail::CMatrix4Base<T0> &); // 0x33c986
-    glitch::core::detail::CMatrix4Base<T0> *mult34(const glitch::core::detail::CMatrix4Base<T0> &, glitch::core::detail::CMatrix4Base<T0> &) const; // 0x365248
+    HEADER_INLINE glitch::core::detail::CMatrix4Base<T0> *setbyproduct_nocheck(const glitch::core::detail::CMatrix4Base<T0> &, const glitch::core::detail::CMatrix4Base<T0> &); // 0x22f50
+    HEADER_INLINE glitch::core::detail::CMatrix4Base<T0> *multEq(const glitch::core::detail::CMatrix4Base<T0> &); // 0x23432
+    HEADER_INLINE glitch::core::CMatrix4<T0> mult(const glitch::core::detail::CMatrix4Base<T0> &) const; // 0xed4b4
+    HEADER_INLINE void setbyproduct(const glitch::core::detail::CMatrix4Base<T0> &, const glitch::core::detail::CMatrix4Base<T0> &); // 0x33c986
+    HEADER_INLINE glitch::core::detail::CMatrix4Base<T0> *mult34(const glitch::core::detail::CMatrix4Base<T0> &, glitch::core::detail::CMatrix4Base<T0> &) const; // 0x365248
 
     T0 m_unk_0; // +0x0
     T0 m_unk_4; // +0x4

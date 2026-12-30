@@ -7,10 +7,10 @@
 
 // size 0x44
 struct CComponentHealth : IComponentBase {
-    virtual ~CComponentHealth(); // slot +0x00 0xa5470
+    HEADER_INLINE virtual ~CComponentHealth(); // slot +0x00 0xa5470
 
-    CComponentHealth(); // 0xa4d38
-    void Load(CMemoryStream *); // 0xa5a7a
+    HEADER_INLINE CComponentHealth() throw(); // 0xa4d38
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa5a7a
 
     float m_unk_4; // +0x4
     bool m_unk_8; // +0x8

@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x14 (never allocated alone)
 struct ISceneNodeAnimatorCollisionResponse : glitch::scene::ISceneNodeAnimator {
-    virtual ~ISceneNodeAnimatorCollisionResponse(); // slot +0x08 0x358bde
+    HEADER_INLINE virtual ~ISceneNodeAnimatorCollisionResponse(); // slot +0x08 0x358bde
     virtual bool isFalling() const = 0; // slot +0x54
     virtual void setEllipsoidRadius(const glitch::core::vector3df &) = 0; // slot +0x58
     virtual glitch::core::vector3df getEllipsoidRadius() const = 0; // slot +0x5C

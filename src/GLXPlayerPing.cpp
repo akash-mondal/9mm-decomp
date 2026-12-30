@@ -66,13 +66,11 @@ union EchoRequestPacket
 };
 
 extern unsigned short g_0051a738;
-extern char g_0052c170[];
 extern EchoRequestPacket g_0055bf00;
 
 GLXPlayerPing::GLXPlayerPing(const char *host, int port)
 {
     m_unk_8 = true;
-    *reinterpret_cast<void **>(this) = g_0052c170 + 8;
     m_unk_14 = port;
     m_unk_1C = -1;
     m_unk_24 = 1;

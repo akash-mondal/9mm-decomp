@@ -2,7 +2,7 @@
 // Allocator of every vox container. All members were inlined in the original; they end in VoxAlloc(size,hint) and VoxFree(p).
 #include "fwd.h"
 void* VoxAlloc(unsigned long size, vox::VoxMemHint hint);
-void VoxFree(void* p);
+void VoxFree(void* p) throw();
 namespace vox {
 template<typename T, VoxMemHint HINT> struct SAllocator {
     typedef T value_type; typedef T* pointer; typedef const T* const_pointer; typedef T& reference; typedef const T& const_reference;

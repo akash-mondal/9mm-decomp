@@ -31,12 +31,12 @@ static inline XPlayerManager *GetXPlayerManager()
     return XPlayerManager::Singleton;
 }
 
-static __attribute__((noinline, optnone)) void PushInt(std::vector<int> &vec, const int &val)
+static void PushInt(std::vector<int> &vec, const int &val)
 {
     vec.push_back(val);
 }
 
-static __attribute__((noinline, optnone)) void PushWidget(
+static void PushWidget(
     std::vector<FlashEventableObject *> &vec, FlashEventableObject *const &val)
 {
     vec.push_back(val);

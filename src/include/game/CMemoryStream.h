@@ -9,7 +9,7 @@ struct CMemoryStream {
     CMemoryStream(int); // 0x1a9166
     ~CMemoryStream(); // 0x1a96e4
     CMemoryStream(const void *, unsigned int, bool); // 0x1a97c2
-    char *GetData(int); // 0x60ce
+    HEADER_INLINE char *GetData(int); // 0x60ce
     void Read(float &); // 0x1a8c0a
     float ReadFloat(); // 0x1a8c94
     void Read(glitch::core::vector3df &); // 0x1a8d2e

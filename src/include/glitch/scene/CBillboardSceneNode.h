@@ -9,7 +9,7 @@
 namespace glitch { namespace scene {
 // size 0x1DC
 struct CBillboardSceneNode : glitch::scene::IBillboardSceneNode {
-    virtual ~CBillboardSceneNode(); // slot +0x00 0x33bdd4
+    HEADER_INLINE virtual ~CBillboardSceneNode(); // slot +0x00 0x33bdd4
     virtual void setSize(const glitch::core::dimension2df &); // slot +0x08 0x33ad8a
     virtual const glitch::core::dimension2df &getSize() const; // slot +0x0C 0x33ae44
     virtual void setColor(const glitch::video::SColor &); // slot +0x10 0x33ae52
@@ -22,7 +22,7 @@ struct CBillboardSceneNode : glitch::scene::IBillboardSceneNode {
     virtual unsigned int getMaterialCount() const; // slot +0x2C 0x33ae3a
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x30 0x33aed6
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x34 0x33af9a
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0x38 0x33bb38
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0x38 0x33bb38
     virtual glitch::scene::ISceneNode *clone(); // slot +0x3C 0x33ba86
 
     CBillboardSceneNode(glitch::video::IVideoDriver *, int, const glitch::core::vector3df &, const glitch::core::dimension2df &, glitch::video::SColor, glitch::video::SColor); // 0x33b832

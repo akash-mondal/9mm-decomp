@@ -15,7 +15,7 @@ extern "C" FlashEventManager *fn_00171673();
 
 namespace Menus {
 
-__attribute__((optnone)) IgmOptionsSound::IgmOptionsSound()
+IgmOptionsSound::IgmOptionsSound()
     : MenuState("IgmOptionsSound")
 {
     m_unk_90.push_back(10);

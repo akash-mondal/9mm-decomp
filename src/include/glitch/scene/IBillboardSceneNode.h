@@ -9,9 +9,9 @@
 namespace glitch { namespace scene {
 // size about 0x124 (never allocated alone)
 struct IBillboardSceneNode : glitch::scene::IBillboard, glitch::scene::ISceneNode {
-    virtual ~IBillboardSceneNode(); // slot +0x00 0x33bce0
+    HEADER_INLINE virtual ~IBillboardSceneNode(); // slot +0x00 0x33bce0
 
-    IBillboardSceneNode(int, const glitch::core::vector3df &); // 0x33bb66
+    HEADER_INLINE IBillboardSceneNode(int, const glitch::core::vector3df &); // 0x33bb66
 };
 }}
 SIZE_IS(glitch::scene::IBillboardSceneNode, 0x124); // estimated

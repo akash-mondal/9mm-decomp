@@ -11,7 +11,7 @@ void FLASH_DBG(int, char *, ...);
 void GXCharToChar(char *, const char *, bool);
 
 template <typename T>
-static __attribute__((always_inline)) inline void PushBack(std::vector<T> &vector, const T &value)
+static inline void PushBack(std::vector<T> &vector, const T &value)
 {
     void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
     (vector.*pushBack)(value);

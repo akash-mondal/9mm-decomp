@@ -6,7 +6,7 @@
 
 // size 0x10
 struct CContainerTrackCinematicSoundEvent {
-    void Load(CMemoryStream *); // 0x8af2e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8af2e
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

@@ -13,7 +13,7 @@ struct CColladaSoftwareSkinTechnique : glitch::collada::detail::IColladaSkinTech
     struct SSoftwareColorGenData {
         int m_unk_0; // size not seen
     };
-    virtual ~CColladaSoftwareSkinTechnique(); // slot +0x00 0x3a2642
+    HEADER_INLINE virtual ~CColladaSoftwareSkinTechnique(); // slot +0x00 0x3a2642
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a19ec
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a1882
     virtual void prepareCache(); // slot +0x10 0x3a24b0

@@ -7,3 +7,8 @@ void CCollisionBody::SetParentNode(glitch::scene::ISceneNode *value)
 {
     m_parentSceneNode = value;
 }
+
+glitch::scene::ISceneNode *CCollisionBody::GetParentSceneNode() const
+{
+    return m_parentSceneNode;
+}

@@ -8,7 +8,7 @@
 // size 0x28
 struct CPickableComponent : IComponent {
     virtual ~CPickableComponent(); // slot +0x00 0xb61d4
-    virtual int GetType() const; // slot +0x0C 0xb6cde
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xb6cde
     virtual void Load(CMemoryStream *); // slot +0x10 0xb6234
     virtual void Init(); // slot +0x14 0xb644a
     virtual void ReInit(); // slot +0x18 0xb5ed0
@@ -16,7 +16,7 @@ struct CPickableComponent : IComponent {
     virtual void Update(int); // slot +0x20 0xb688c
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xb6118
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xb60aa
-    virtual void Enable(bool); // slot +0x38 0xb6ce8
+    HEADER_INLINE virtual void Enable(bool); // slot +0x38 0xb6ce8
 
     CPickableComponent(CGameObject *); // 0xb640e
     void ShowBillboardIcon(bool); // 0xb5eec

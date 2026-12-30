@@ -34,7 +34,6 @@ void RemotePlayerComponent::Enable(bool)
 {
 }
 
-__attribute__((optnone))
 void RemotePlayerComponent::onEvent(const IEvent *, const EventManager *)
 {
 }

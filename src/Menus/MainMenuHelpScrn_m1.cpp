@@ -12,7 +12,7 @@ extern void GXCharToChar(char *dst, const char *src, bool flag);
 extern void fn_00443bc4(int level, char *fmt, ...); // FLASH_DBG thunk
 #define FLASH_DBG fn_00443bc4
 
-__attribute__((noinline, optnone)) static void PushInt(std::vector<int> &values, const int &value)
+static void PushInt(std::vector<int> &values, const int &value)
 {
     values.push_back(value);
 }
@@ -110,7 +110,6 @@ void MainMenuHelpScrn::HandleEvent(const SEventInfo &ev)
     }
 }
 
-__attribute__((optnone))
 MainMenuHelpScrn::MainMenuHelpScrn()
     : MenuState("MainMenuHelpScrn")
     , m_unk_C4("txt_help_title", false)

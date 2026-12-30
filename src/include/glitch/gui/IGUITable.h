@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUITable : glitch::gui::IGUIElement {
-    virtual ~IGUITable(); // slot +0x00 0x3195ee
+    HEADER_INLINE virtual ~IGUITable(); // slot +0x00 0x3195ee
     virtual void addColumn(const wchar_t *, int) = 0; // slot +0x7C
     virtual void removeColumn(unsigned int) = 0; // slot +0x80
     virtual int getColumnCount() const = 0; // slot +0x84
@@ -40,7 +40,7 @@ struct IGUITable : glitch::gui::IGUIElement {
     virtual void setSelectableColumn(bool) = 0; // slot +0xEC
     virtual bool getSelectableColumn() = 0; // slot +0xF0
 
-    IGUITable(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3189aa
+    HEADER_INLINE IGUITable(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3189aa
 };
 }}
 SIZE_IS(glitch::gui::IGUITable, 0xC8); // estimated

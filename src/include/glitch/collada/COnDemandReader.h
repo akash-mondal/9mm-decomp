@@ -7,7 +7,7 @@
 namespace glitch { namespace collada {
 // size about 0x8 (never allocated alone)
 struct COnDemandReader {
-    virtual ~COnDemandReader(); // slot +0x00 0x3c57e4
+    HEADER_INLINE virtual ~COnDemandReader(); // slot +0x00 0x3c57e4
     virtual void read(int, int, void *); // slot +0x08 0x3c5002
     virtual void read(int, int, void *, void (*)(int, int, void *, void *), void *); // slot +0x0C 0x3c5052
 

@@ -28,7 +28,7 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     virtual void attach(glitch::scene::ISceneNode *) = 0; // slot +0x108
 
     IParticleSystemSceneNode(const glitch::collada::CColladaDatabase &, glitch::res::vector<glitch::res::String> *, glitch::collada::CRootSceneNode *); // 0x3d18d0
-    void addMaterial(glitch::collada::SMaterial &, glitch::video::IVideoDriver *); // 0x2c4a72
+    HEADER_INLINE void addMaterial(glitch::collada::SMaterial &, glitch::video::IVideoDriver *); // 0x2c4a72
 
     const char *m_unk_118; // +0x118
     glitch::collada::CColladaDatabase m_colladaDatabase; // +0x11C

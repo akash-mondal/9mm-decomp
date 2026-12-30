@@ -3,9 +3,8 @@
 #include "gameswf/edit_text_character.h"
 #include "gameswf/smart_ptr_proxy.h"
 #include "gameswf/weak_proxy.h"
-
-extern char g_00557ac8[];
-extern char g_00557b04[];
+#include "functions.h"
+#include "globals.h"
 
 void MenuFX::OnEvent(RenderFX::Event &event)
 {
@@ -61,15 +60,6 @@ void MenuFX::PushMenu(const char *name)
 void MenuFX::SwitchMenu(const char *name)
 {
     SetMenu(name, false);
-}
-
-MenuFX::~MenuFX()
-{
-    *reinterpret_cast<void **>(this) = g_00557ac8;
-    *reinterpret_cast<void **>(static_cast<RenderFX::EventListener *>(this)) =
-        g_00557b04;
-    m_unk_114.release_buffer();
-    m_unk_104.release_buffer();
 }
 
 void MenuFX::PopAll()
@@ -137,4 +127,8 @@ MenuFX::State *MenuFX::GetCurrentState()
     if (m_unk_114.m_unk_4 > 0)
         return m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1];
     return NULL;
+}
+
+MenuFX::~MenuFX()
+{
 }

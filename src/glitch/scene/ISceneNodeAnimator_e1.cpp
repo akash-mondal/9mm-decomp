@@ -3,6 +3,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/scene/ISceneNode.h"
+#include "glitch/SEvent.h"
 
 glitch::scene::ITimelineController *glitch::scene::ISceneNodeAnimator::getTimelineCtrl()
 {
@@ -25,4 +26,38 @@ void glitch::scene::ISceneNodeAnimator::setAnimationClip(const char *value)
 
 void glitch::scene::ISceneNodeAnimator::onUnbind(glitch::scene::ISceneNode *sceneNode)
 {
+}
+
+int glitch::scene::ISceneNodeAnimator::getLength() const
+{
+    return 0;
+}
+
+glitch::scene::ITimelineController *glitch::scene::ISceneNodeAnimator::getTimelineCtrl() const
+{
+    return m_timelineCtrl;
+}
+
+void glitch::scene::ISceneNodeAnimator::getAnimationClipIndex(const char *text)
+{
+    m_timelineCtrl->getClipIndex(text);
+}
+
+void glitch::scene::ISceneNodeAnimator::setAnimationClip(int value)
+{
+    m_timelineCtrl->setClip(value);
+}
+
+void glitch::scene::ISceneNodeAnimator::onBind(glitch::scene::ISceneNode *sceneNode)
+{
+}
+
+glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::ISceneNodeAnimator::getType() const
+{
+    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(10);
+}
+
+bool glitch::scene::ISceneNodeAnimator::onEvent(const glitch::SEvent &event)
+{
+    return 0;
 }

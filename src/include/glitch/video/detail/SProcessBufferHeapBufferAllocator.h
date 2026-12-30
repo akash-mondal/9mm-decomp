@@ -7,8 +7,8 @@
 namespace glitch { namespace video { namespace detail {
 // size about 0x4 (never allocated alone)
 struct SProcessBufferHeapBufferAllocator {
-    glitch::video::detail::SProcessBufferHeapBufferAllocator *allocate(unsigned int) const; // 0x3989ae
-    void release(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x3996f6
+    HEADER_INLINE glitch::video::detail::SProcessBufferHeapBufferAllocator *allocate(unsigned int) const; // 0x3989ae
+    HEADER_INLINE void release(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x3996f6
 
     glitch::video::IBuffer *m_buffer; // +0x0
 };

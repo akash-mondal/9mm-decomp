@@ -7,6 +7,6 @@
 namespace glitch { namespace collada { namespace animation_track {
 // size not seen, from glitch::collada::animation_track::CApplicator<glitch::collada::animation_track::SLightColor>
 template<typename T0> struct CApplicator {
-    static void applyValueEx(void *, void *, glitch::collada::animation_track::CApplicatorInfo *); // 0x2b9b3f
+    HEADER_INLINE static void applyValueEx(void *, void *, glitch::collada::animation_track::CApplicatorInfo *); // 0x2b9b3f
 };
 }}}

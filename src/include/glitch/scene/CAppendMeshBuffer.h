@@ -8,18 +8,18 @@
 namespace glitch { namespace scene {
 // size 0x64
 struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
-    virtual ~CAppendMeshBuffer(); // slot +0x00 0x3af6da
+    HEADER_INLINE virtual ~CAppendMeshBuffer(); // slot +0x00 0x3af6da
 
     CAppendMeshBuffer(unsigned int, unsigned int, glitch::video::IVideoDriver *, glitch::video::E_BUFFER_USAGE, unsigned int); // 0x3af2c0
-    UnknownRet getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54
-    void copyIndexData(void *) const; // 0x35391c
-    void copyVertexData(void *) const; // 0x353966
-    glitch::core::stringw allocateConfiguredVertexStreams(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x354d4c
-    void setup(); // 0x39872c
-    void endAppend(); // 0x39877c
-    bool compareUsedStreams(const glitch::scene::CAppendMeshBuffer *) const; // 0x3987b8
-    bool hasEnoughSpace(unsigned int, unsigned int) const; // 0x3987f8
-    void beginAppend(); // 0x39890a
+    HEADER_INLINE UnknownRet getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54
+    HEADER_INLINE void copyIndexData(void *) const; // 0x35391c
+    HEADER_INLINE void copyVertexData(void *) const; // 0x353966
+    HEADER_INLINE glitch::core::stringw allocateConfiguredVertexStreams(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x354d4c
+    HEADER_INLINE void setup(); // 0x39872c
+    HEADER_INLINE void endAppend(); // 0x39877c
+    HEADER_INLINE bool compareUsedStreams(const glitch::scene::CAppendMeshBuffer *) const; // 0x3987b8
+    HEADER_INLINE bool hasEnoughSpace(unsigned int, unsigned int) const; // 0x3987f8
+    HEADER_INLINE void beginAppend(); // 0x39890a
     void clear(); // 0x3af172
     void adjustStride(unsigned short); // 0x3af188
     void reset(); // 0x3af1be

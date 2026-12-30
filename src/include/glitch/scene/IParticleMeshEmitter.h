@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleMeshEmitter : glitch::scene::IParticleEmitter {
-    virtual ~IParticleMeshEmitter(); // slot +0x08 0x345df0
-    virtual int getType() const; // slot +0x40 0x345c06
+    HEADER_INLINE virtual ~IParticleMeshEmitter(); // slot +0x08 0x345df0
+    HEADER_INLINE virtual int getType() const; // slot +0x40 0x345c06
     virtual void setMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &) = 0; // slot +0x44
     virtual void setUseNormalDirection(bool) = 0; // slot +0x48
     virtual void setNormalDirectionModifier(float) = 0; // slot +0x4C

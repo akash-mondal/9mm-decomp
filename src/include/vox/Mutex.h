@@ -7,7 +7,7 @@
 namespace vox {
 // size 0x2C
 struct Mutex {
-    ~Mutex(); // 0x1dcbe8
+    ~Mutex() throw(); // 0x1dcbe8
     Mutex(); // 0x1dcbf2
     void Unlock(); // 0x1dcbd4
     void Lock(); // 0x1dcbde

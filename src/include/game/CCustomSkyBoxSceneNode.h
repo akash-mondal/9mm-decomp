@@ -12,7 +12,7 @@ struct CCustomSkyBoxSceneNode : glitch::scene::ISceneNode {
     virtual void onAnimate(unsigned int); // slot +0x14 0x2b24c
     virtual void render(void *); // slot +0x1C 0x2b374
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x2b234
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2bb88
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2bb88
     virtual bool clone(glitch::scene::ISceneNode *, glitch::scene::CSceneManager *); // slot +0xF4 0x2b26a
     virtual void setIgnoreCamZ(bool); // slot +0xF8 0x2b222
 

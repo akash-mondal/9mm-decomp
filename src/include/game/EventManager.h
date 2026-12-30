@@ -20,10 +20,10 @@ struct EventManager {
         char pad_0[64]; // +0x0
     };
     virtual ~EventManager(); // slot +0x00 0xe71a2
-    virtual void OnReceiverAttached(unsigned int, bool); // slot +0x08 0xe7720
-    virtual void OnReceiverDetached(unsigned int, bool); // slot +0x0C 0xe7726
+    HEADER_INLINE virtual void OnReceiverAttached(unsigned int, bool); // slot +0x08 0xe7720
+    HEADER_INLINE virtual void OnReceiverDetached(unsigned int, bool); // slot +0x0C 0xe7726
 
-    EventManager(); // 0xe76b4
+    HEADER_INLINE EventManager(); // 0xe76b4
     void ClearEventsFromQueue(); // 0xe6e0e
     void attach(unsigned int, IEventRecv *); // 0xe6e1c
     void detach(unsigned int, IEventRecv *); // 0xe6e46

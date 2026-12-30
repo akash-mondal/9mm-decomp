@@ -8,12 +8,12 @@
 // size 0xF8
 struct CFootstepSoundsComponent : IComponent {
     virtual ~CFootstepSoundsComponent(); // slot +0x00 0x9c676
-    virtual void OnEvent(int, const void *); // slot +0x08 0x9c9bc
-    virtual int GetType() const; // slot +0x0C 0x9c9c2
+    HEADER_INLINE virtual void OnEvent(int, const void *); // slot +0x08 0x9c9bc
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x9c9c2
     virtual void Load(CMemoryStream *); // slot +0x10 0x9c92a
     virtual void Init(); // slot +0x14 0x9c8ea
     virtual void ReInit(); // slot +0x18 0x9c592
-    virtual void ResetComponent(); // slot +0x1C 0x9c9b6
+    HEADER_INLINE virtual void ResetComponent(); // slot +0x1C 0x9c9b6
     virtual void Update(int); // slot +0x20 0x9c7e4
 
     CFootstepSoundsComponent(CGameObject *); // 0x9c516

@@ -7,10 +7,10 @@
 
 // size 0x6C
 struct CComponentSoldierAI : IComponentBase {
-    virtual ~CComponentSoldierAI(); // slot +0x00 0xe0dd0
+    HEADER_INLINE virtual ~CComponentSoldierAI(); // slot +0x00 0xe0dd0
 
-    CComponentSoldierAI(); // 0xe0074
-    void Load(CMemoryStream *); // 0xe05c6
+    HEADER_INLINE CComponentSoldierAI(); // 0xe0074
+    HEADER_INLINE void Load(CMemoryStream *); // 0xe05c6
 
     glitch::core::stringc m_unk_4; // +0x4
     bool m_unk_8; // +0x8

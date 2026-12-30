@@ -7,9 +7,9 @@
 namespace glitch { namespace io {
 // size 0x8
 struct CIrrXMLFileReadCallBack {
-    virtual ~CIrrXMLFileReadCallBack(); // slot +0x00 0x32e2bc
-    virtual void read(void *, int); // slot +0x08 0x32e012
-    virtual void getSize() const; // slot +0x0C 0x32e026
+    HEADER_INLINE virtual ~CIrrXMLFileReadCallBack(); // slot +0x00 0x32e2bc
+    HEADER_INLINE virtual void read(void *, int); // slot +0x08 0x32e012
+    HEADER_INLINE virtual void getSize() const; // slot +0x0C 0x32e026
 
     glitch::io::IReadFile *m_readFile; // +0x4
 };

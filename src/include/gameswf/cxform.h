@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x20 (never allocated alone)
 struct cxform {
-    cxform(); // 0x45b30
+    HEADER_INLINE cxform(); // 0x45b30
     int transform(gameswf::rgba) const; // 0x42da58
     void clamp(); // 0x42dbde
     void read_rgba(gameswf::stream *); // 0x42deb0

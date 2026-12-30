@@ -30,12 +30,12 @@ template<typename T0> struct CKdTree {
         char pad_19[3]; // +0x19
     };
     ~CKdTree();
-    CKdTree(const glitch::core::aabbox3df &, unsigned int); // 0x3acc40
-    void findFarthestElemInternal(const T0 *&, float &, const typename glitch::core::CKdTree<T0>::SKdNode *) const; // 0x3acce4
-    void findKNearestElemsInternal(unsigned int &, const T0 &, std::priority_queue<typename glitch::core::CKdTree<T0>::SKdDistance, std::vector<typename glitch::core::CKdTree<T0>::SKdDistance>, std::less<typename glitch::core::CKdTree<T0>::SKdDistance> > &, const typename glitch::core::CKdTree<T0>::SKdNode *, float &) const; // 0x3acdc0
-    void findKNearest(unsigned int, const T0 &, std::vector<T0, glitch::core::SAllocator<T0> > &) const; // 0x3acfd4
-    void removeElemInternal(const T0 &, typename glitch::core::CKdTree<T0>::SKdNode *); // 0x3ad080
-    void addElemInternal(const T0 &, typename glitch::core::CKdTree<T0>::SKdNode *, unsigned int, const glitch::core::aabbox3df &); // 0x3ad152
+    HEADER_INLINE CKdTree(const glitch::core::aabbox3df &, unsigned int); // 0x3acc40
+    HEADER_INLINE void findFarthestElemInternal(const T0 *&, float &, const typename glitch::core::CKdTree<T0>::SKdNode *) const; // 0x3acce4
+    HEADER_INLINE void findKNearestElemsInternal(unsigned int &, const T0 &, std::priority_queue<typename glitch::core::CKdTree<T0>::SKdDistance, std::vector<typename glitch::core::CKdTree<T0>::SKdDistance>, std::less<typename glitch::core::CKdTree<T0>::SKdDistance> > &, const typename glitch::core::CKdTree<T0>::SKdNode *, float &) const; // 0x3acdc0
+    HEADER_INLINE void findKNearest(unsigned int, const T0 &, std::vector<T0, glitch::core::SAllocator<T0> > &) const; // 0x3acfd4
+    HEADER_INLINE void removeElemInternal(const T0 &, typename glitch::core::CKdTree<T0>::SKdNode *); // 0x3ad080
+    HEADER_INLINE void addElemInternal(const T0 &, typename glitch::core::CKdTree<T0>::SKdNode *, unsigned int, const glitch::core::aabbox3df &); // 0x3ad152
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

@@ -1,9 +1,5 @@
 #include "game/IFpsParticleEmitter.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 void IFpsParticleEmitter::serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const
 {
 }

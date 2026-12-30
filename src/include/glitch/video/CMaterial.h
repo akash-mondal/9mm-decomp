@@ -20,10 +20,10 @@ struct CMaterial {
     };
     ~CMaterial(); // 0x36fed0
     CMaterial(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370696
-    bool equals(unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x1c8fc6
-    bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
-    bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
-    int getBlendEnable() const; // 0x3538b8
+    HEADER_INLINE bool equals(unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x1c8fc6
+    HEADER_INLINE bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
+    HEADER_INLINE bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
+    HEADER_INLINE int getBlendEnable() const; // 0x3538b8
     bool getTechnique() const; // 0x36c104
     void updateParametersHashCode(unsigned char) const; // 0x36c168
     bool compare(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f4a4
@@ -36,8 +36,8 @@ struct CMaterial {
     static glitch::core::stringw allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370848
     static boost::intrusive_ptr<glitch::video::CMaterial> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, unsigned char); // 0x3708d8
     glitch::core::stringw clone(const char *) const; // 0x37092c
-    void unsetParametersDirty(unsigned char); // 0x398aaa
-    unsigned int getHashCode() const; // 0x3a46d6
+    HEADER_INLINE void unsetParametersDirty(unsigned char); // 0x398aaa
+    HEADER_INLINE unsigned int getHashCode() const; // 0x3a46d6
 
     int m_unk_0; // +0x0
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_4; // +0x4

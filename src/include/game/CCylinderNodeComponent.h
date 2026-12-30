@@ -9,7 +9,7 @@
 // size 0x44
 struct CCylinderNodeComponent : IComponent {
     virtual ~CCylinderNodeComponent(); // slot +0x00 0x956ca
-    virtual int GetType() const; // slot +0x0C 0x957d0
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x957d0
     virtual void Load(CMemoryStream *); // slot +0x10 0x95696
     virtual void Init(); // slot +0x14 0x9565c
     virtual void ReInit(); // slot +0x18 0x953fe

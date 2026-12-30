@@ -3,7 +3,7 @@
 
 GyroscopeMacOSX *GyroscopeMacOSX::Singleton = 0;
 
-__attribute__((noinline)) bool GyroscopeMacOSX::onEvent(const glitch::SEvent &)
+bool GyroscopeMacOSX::onEvent(const glitch::SEvent &)
 {
     return false;
 }

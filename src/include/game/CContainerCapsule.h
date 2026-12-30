@@ -6,7 +6,7 @@
 
 // size 0x30
 struct CContainerCapsule {
-    void Load(CMemoryStream *); // 0xe50de
+    HEADER_INLINE void Load(CMemoryStream *); // 0xe50de
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

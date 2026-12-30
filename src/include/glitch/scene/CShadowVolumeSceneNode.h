@@ -17,8 +17,8 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     struct SShadowVolume {
         SShadowVolume(); // 0x35a9ee
         ~SShadowVolume(); // 0x35c836
-        SShadowVolume(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35dcb0
-        glitch::scene::CShadowVolumeSceneNode::SShadowVolume &operator=(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35df90
+        HEADER_INLINE SShadowVolume(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35dcb0
+        HEADER_INLINE glitch::scene::CShadowVolumeSceneNode::SShadowVolume &operator=(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35df90
 
         glitch::scene::CMeshConnectivity *m_meshConnectivity; // +0x0
         glitch::core::vector3df m_unk_4; // +0x4
@@ -44,7 +44,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35c214
     virtual void render(void *); // slot +0x1C 0x35b638
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35aa82
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x35dca6
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x35dca6
     virtual void setShadowMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &); // slot +0xF4 0x35c7fa
     virtual void updateShadowVolumes(); // slot +0xF8 0x35d836
     virtual bool load(glitch::io::IReadFile *); // slot +0xFC 0x35aa7a

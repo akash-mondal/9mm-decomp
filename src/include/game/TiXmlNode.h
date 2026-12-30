@@ -10,18 +10,18 @@
 struct TiXmlNode : TiXmlBase {
     enum NodeType { NODE_TYPE_0 = 0, NODE_TYPE_1 = 1, NODE_TYPE_2 = 2, NODE_TYPE_3 = 3, NODE_TYPE_4 = 4, NODE_TYPE_5 = 5 }; // values seen in the code, names unknown
     virtual ~TiXmlNode(); // slot +0x00 0x21a310
-    virtual TiXmlDocument *ToDocument() const; // slot +0x10 0x21bb30
-    virtual TiXmlElement *ToElement() const; // slot +0x14 0x21bb40
-    virtual TiXmlComment *ToComment() const; // slot +0x18 0x21bb50
-    virtual TiXmlUnknown *ToUnknown() const; // slot +0x1C 0x21bb60
-    virtual TiXmlText *ToText() const; // slot +0x20 0x21bb70
-    virtual TiXmlDeclaration *ToDeclaration() const; // slot +0x24 0x21bb80
-    virtual TiXmlDocument *ToDocument(); // slot +0x28 0x21bb90
-    virtual TiXmlElement *ToElement(); // slot +0x2C 0x21bba0
-    virtual TiXmlComment *ToComment(); // slot +0x30 0x21bbb0
-    virtual TiXmlUnknown *ToUnknown(); // slot +0x34 0x21bbc0
-    virtual TiXmlText *ToText(); // slot +0x38 0x21bbd0
-    virtual TiXmlDeclaration *ToDeclaration(); // slot +0x3C 0x21bbe0
+    HEADER_INLINE virtual TiXmlDocument *ToDocument() const; // slot +0x10 0x21bb30
+    HEADER_INLINE virtual TiXmlElement *ToElement() const; // slot +0x14 0x21bb40
+    HEADER_INLINE virtual TiXmlComment *ToComment() const; // slot +0x18 0x21bb50
+    HEADER_INLINE virtual TiXmlUnknown *ToUnknown() const; // slot +0x1C 0x21bb60
+    HEADER_INLINE virtual TiXmlText *ToText() const; // slot +0x20 0x21bb70
+    HEADER_INLINE virtual TiXmlDeclaration *ToDeclaration() const; // slot +0x24 0x21bb80
+    HEADER_INLINE virtual TiXmlDocument *ToDocument(); // slot +0x28 0x21bb90
+    HEADER_INLINE virtual TiXmlElement *ToElement(); // slot +0x2C 0x21bba0
+    HEADER_INLINE virtual TiXmlComment *ToComment(); // slot +0x30 0x21bbb0
+    HEADER_INLINE virtual TiXmlUnknown *ToUnknown(); // slot +0x34 0x21bbc0
+    HEADER_INLINE virtual TiXmlText *ToText(); // slot +0x38 0x21bbd0
+    HEADER_INLINE virtual TiXmlDeclaration *ToDeclaration(); // slot +0x3C 0x21bbe0
     virtual TiXmlNode *Clone() const = 0; // slot +0x40
     virtual int Accept(TiXmlVisitor *) const = 0; // slot +0x44
 

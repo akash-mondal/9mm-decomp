@@ -9,6 +9,6 @@ void CComponentZonesLink::Load(CMemoryStream *stream)
     m_unk_10 = stream->ReadInt();
 }
 
-inline __attribute__((used)) CComponentZonesLink::~CComponentZonesLink()
+inline CComponentZonesLink::~CComponentZonesLink()
 {
 }

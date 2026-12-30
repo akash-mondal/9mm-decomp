@@ -6,7 +6,7 @@
 
 // size 0xC
 struct CContainerAmbient {
-    void Load(CMemoryStream *); // 0x1e448
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e448
 
     glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4

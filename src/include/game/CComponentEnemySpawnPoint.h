@@ -7,10 +7,10 @@
 
 // size 0x30
 struct CComponentEnemySpawnPoint {
-    virtual ~CComponentEnemySpawnPoint(); // slot +0x00 0x9bcea
+    HEADER_INLINE virtual ~CComponentEnemySpawnPoint(); // slot +0x00 0x9bcea
 
-    CComponentEnemySpawnPoint(); // 0x9bb0e
-    void Load(CMemoryStream *); // 0x9c004
+    HEADER_INLINE CComponentEnemySpawnPoint(); // 0x9bb0e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9c004
 
     bool m_unk_4; // +0x4
     bool m_unk_5; // +0x5

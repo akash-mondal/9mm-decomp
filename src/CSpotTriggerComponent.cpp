@@ -21,7 +21,7 @@ void CSpotTriggerComponent::ResetComponent()
     m_unk_1C = false;
 }
 
-__attribute__((optnone)) CSpotTriggerComponent::~CSpotTriggerComponent()
+CSpotTriggerComponent::~CSpotTriggerComponent()
 {
     if (m_componentSpotTrigger != 0 && m_componentSpotTrigger != m_unk_8) {
         delete m_componentSpotTrigger;

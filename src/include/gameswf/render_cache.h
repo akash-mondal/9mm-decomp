@@ -4,6 +4,8 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "gameswf/array.h"
+#include "gameswf/bitmap_info.h"
+#include "gameswf/rgba.h"
 
 namespace gameswf {
 // size about 0x74 (never allocated alone)
@@ -12,19 +14,19 @@ struct render_cache {
     // size about 0x1C (never allocated alone)
     struct entry {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        gameswf::bitmap_info *m_unk_0; // +0x0
+        gameswf::rgba m_unk_4; // +0x4
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC
         int m_unk_10; // +0x10
         int m_unk_14; // +0x14
         int m_unk_18; // +0x18
     };
-    ~render_cache(); // 0x42bb6a
+    HEADER_INLINE ~render_cache(); // 0x42bb6a
     void record(gameswf::bitmap_info *, const gameswf::vector3df *, const gameswf::vector2df *, gameswf::rgba, int, unsigned short *, int); // 0x4154f2
-    void clear(); // 0x42bade
+    HEADER_INLINE void clear(); // 0x42bade
 
-    int m_unk_0; // +0x0
+    gameswf::render_cache::entry *m_unk_0; // +0x0
     int m_unk_4; // +0x4
     char pad_8[8]; // +0x8
     gameswf::array<gameswf::vector3df> m_unk_10; // +0x10

@@ -6,7 +6,7 @@
 
 // size 0x14
 struct CContainerTrackAnimatedEvent {
-    void Load(CMemoryStream *); // 0x8af7a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8af7a
 
     glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4

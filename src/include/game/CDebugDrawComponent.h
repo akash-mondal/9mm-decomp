@@ -11,8 +11,8 @@ struct CDebugDrawComponent : IComponent {
     struct DebugCapsule;
     // size 0x90
     struct DebugCapsule {
-        DebugCapsule(const CDebugDrawComponent::DebugCapsule &); // 0x961de
-        void operator=(const CDebugDrawComponent::DebugCapsule &); // 0x962d8
+        HEADER_INLINE DebugCapsule(const CDebugDrawComponent::DebugCapsule &); // 0x961de
+        HEADER_INLINE void operator=(const CDebugDrawComponent::DebugCapsule &); // 0x962d8
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
@@ -53,7 +53,7 @@ struct CDebugDrawComponent : IComponent {
     };
     virtual ~CDebugDrawComponent(); // slot +0x00 0x95a4c
     virtual void OnEvent(int, const void *); // slot +0x08 0x95a46
-    virtual int GetType() const; // slot +0x0C 0x961d4
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x961d4
     virtual void Load(CMemoryStream *); // slot +0x10 0x95ac6
     virtual void Init(); // slot +0x14 0x9601c
     virtual void Update(int); // slot +0x20 0x95b18

@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC (never allocated alone)
 struct IGUISkin : virtual glitch::io::IAttributeExchangingObject {
-    virtual ~IGUISkin(); // slot +0x08 0x310646
+    HEADER_INLINE virtual ~IGUISkin(); // slot +0x08 0x310646
     virtual glitch::video::SColor getColor(glitch::gui::EGUI_DEFAULT_COLOR) const = 0; // slot +0x10
     virtual void setColor(glitch::gui::EGUI_DEFAULT_COLOR, glitch::video::SColor) = 0; // slot +0x14
     virtual int getSize(glitch::gui::EGUI_DEFAULT_SIZE) const = 0; // slot +0x18
@@ -31,7 +31,7 @@ struct IGUISkin : virtual glitch::io::IAttributeExchangingObject {
     virtual void draw3DTabBody(glitch::gui::IGUIElement *, bool, bool, const glitch::core::recti &, const glitch::core::recti *, int, glitch::gui::EGUI_ALIGNMENT) = 0; // slot +0x5C
     virtual void drawIcon(glitch::gui::IGUIElement *, glitch::gui::EGUI_DEFAULT_ICON, glitch::core::position2d<int>, unsigned int, unsigned int, bool, const glitch::core::recti *) = 0; // slot +0x60
     virtual void draw2DRectangle(glitch::gui::IGUIElement *, const glitch::video::SColor &, const glitch::core::recti &, const glitch::core::recti *) = 0; // slot +0x64
-    virtual glitch::gui::EGUI_SKIN_TYPE getType() const; // slot +0x68 0x3105a8
+    HEADER_INLINE virtual glitch::gui::EGUI_SKIN_TYPE getType() const; // slot +0x68 0x3105a8
 };
 }}
 SIZE_IS(glitch::gui::IGUISkin, 0xC); // estimated

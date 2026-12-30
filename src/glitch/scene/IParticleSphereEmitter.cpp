@@ -6,3 +6,7 @@ int glitch::scene::IParticleSphereEmitter::getType() const
 {
     return 6;
 }
+
+glitch::scene::IParticleSphereEmitter::~IParticleSphereEmitter()
+{
+}

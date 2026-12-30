@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size 0x154
 struct CLightSceneNode : glitch::scene::CLightSceneNode {
-    virtual ~CLightSceneNode(); // slot +0x08 0x2d8994
+    HEADER_INLINE virtual ~CLightSceneNode(); // slot +0x08 0x2d8994
     virtual char *getUID() const; // slot +0x54 0x2d86a2
 
     CLightSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SLight &); // 0x2d86b2

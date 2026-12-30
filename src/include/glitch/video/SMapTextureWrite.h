@@ -7,9 +7,9 @@
 namespace glitch { namespace video {
 // size about 0xC (never allocated alone)
 struct SMapTextureWrite {
-    SMapTextureWrite(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, glitch::video::E_BUFFER_MAP_ACCESS); // 0x389e1a
-    ~SMapTextureWrite(); // 0x38a7fa
-    void reset(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, glitch::video::E_BUFFER_MAP_ACCESS); // 0x3c6d8a
+    HEADER_INLINE SMapTextureWrite(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, glitch::video::E_BUFFER_MAP_ACCESS); // 0x389e1a
+    HEADER_INLINE ~SMapTextureWrite(); // 0x38a7fa
+    HEADER_INLINE void reset(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, glitch::video::E_BUFFER_MAP_ACCESS); // 0x3c6d8a
 
     boost::intrusive_ptr<glitch::video::ITexture> m_texture; // +0x0
     int m_unk_4; // +0x4

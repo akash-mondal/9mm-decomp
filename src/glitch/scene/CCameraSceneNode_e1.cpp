@@ -1,6 +1,7 @@
 #include "glitch/scene/CCameraSceneNode.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/core/CMatrix4.h"
 
 float glitch::scene::CCameraSceneNode::getNearValue() const
 {
@@ -35,4 +36,29 @@ const glitch::core::vector3df &glitch::scene::CCameraSceneNode::getTarget() cons
 const glitch::core::vector3df &glitch::scene::CCameraSceneNode::getUpVector() const
 {
     return *&m_upVector;
+}
+
+float glitch::scene::CCameraSceneNode::getFOV() const
+{
+    return m_fov;
+}
+
+const glitch::core::matrix4 &glitch::scene::CCameraSceneNode::getViewMatrix() const
+{
+    return *reinterpret_cast<const glitch::core::CMatrix4<float> *>(&m_viewFrustum.m_unk_84);
+}
+
+const glitch::core::matrix4 &glitch::scene::CCameraSceneNode::getProjectionMatrix() const
+{
+    return *reinterpret_cast<const glitch::core::CMatrix4<float> *>(&m_viewFrustum.m_unk_10C);
+}
+
+bool glitch::scene::CCameraSceneNode::isInputReceiverEnabled() const
+{
+    return m_isInputReceiverEnabled;
+}
+
+glitch::scene::E_SCENE_NODE_TYPE glitch::scene::CCameraSceneNode::getType() const
+{
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x5f6d6163);
 }

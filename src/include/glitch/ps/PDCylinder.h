@@ -12,18 +12,14 @@ struct PDCylinder {
     virtual glitch::core::vector3df generate(glitch::ps::PSRandom &) const; // slot +0x04 0x2b22c2
     virtual void transform(const glitch::core::matrix4 &); // slot +0x08 0x2b275e
     virtual float size() const; // slot +0x0C 0x2b1ad8
-    virtual int getType() const; // slot +0x10 0x2b2ae2
+    HEADER_INLINE virtual int getType() const; // slot +0x10 0x2b2ae2
     virtual void copy() const; // slot +0x14 0x2b1c3e
-    virtual ~PDCylinder(); // slot +0x18 0x2b2b30
+    HEADER_INLINE virtual ~PDCylinder(); // slot +0x18 0x2b2b30
 
     PDCylinder(float, float); // 0x2b1d86
 
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
-    float m_unk_C; // +0xC
-    float m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    float m_unk_18; // +0x18
+    glitch::core::vector3df m_unk_4; // +0x4 start point
+    glitch::core::vector3df m_unk_10; // +0x10 axis
     glitch::core::vector3df m_unk_1C; // +0x1C
     float m_unk_28; // +0x28
     float m_unk_2C; // +0x2C

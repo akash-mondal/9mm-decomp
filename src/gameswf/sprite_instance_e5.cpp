@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "gameswf/movie_definition_sub.h"
 #include "gameswf/rgba.h"
+#include "gameswf/character.h"
 
 int gameswf::sprite_instance::get_loading_frame() const
 {
@@ -35,4 +36,21 @@ void gameswf::sprite_instance::set_background_color(const gameswf::rgba &value)
 void gameswf::sprite_instance::get_mouse_state(int *values, int *values2, int *values3)
 {
     m_root->get_mouse_state(values, values2, values3);
+}
+
+bool gameswf::sprite_instance::get_character(int value)
+{
+    return 0;
+}
+
+float gameswf::sprite_instance::get_background_alpha() const
+{
+    gameswf::root *a_root = m_root;
+    return a_root->get_background_alpha();
+}
+
+gameswf::character *gameswf::sprite_instance::get_root_movie()
+{
+    gameswf::root *a_root = m_root;
+    return a_root->get_root_movie();
 }

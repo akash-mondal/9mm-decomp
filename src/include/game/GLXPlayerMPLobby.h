@@ -12,10 +12,10 @@ struct GLXPlayerMPLobby : GLXPlayerMPBase {
     virtual void mpSendEstablishConnection(); // slot +0x0C 0x2085f6
     virtual void mpSendDisconnect(); // slot +0x14 0x209072
     virtual void mpDisconnect(); // slot +0x18 0x208588
-    virtual bool mpIsInSession(); // slot +0x30 0x20bef0
-    virtual bool mpIsInRoom(); // slot +0x34 0x20bf02
-    virtual bool mpIsInGame(); // slot +0x38 0x20bf14
-    virtual bool mpIsMaster(); // slot +0x3C 0x20bf26
+    HEADER_INLINE virtual bool mpIsInSession(); // slot +0x30 0x20bef0
+    HEADER_INLINE virtual bool mpIsInRoom(); // slot +0x34 0x20bf02
+    HEADER_INLINE virtual bool mpIsInGame(); // slot +0x38 0x20bf14
+    HEADER_INLINE virtual bool mpIsMaster(); // slot +0x3C 0x20bf26
     virtual bool mpProcessIncomingMessages(); // slot +0x44 0x20a12a
 
     GLXPlayerMPLobby(GLXPlayerMPBaseObserver *, char *); // 0x208fcc

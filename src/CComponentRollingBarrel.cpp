@@ -6,7 +6,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 
-#pragma clang attribute push(__attribute__((noinline)), apply_to = function)
+#pragma clang attribute push(, apply_to = function)
 #include <bits/basic_string.tcc>
 #pragma clang attribute pop
 
@@ -14,13 +14,13 @@ template <>
 void std::basic_string<char, std::char_traits<char>,
     glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_destroy(
     const glitch::core::SAllocator<char, glitch::memory::EMH_0>&) throw()
-    __attribute__((noinline));
+    ;
 
 template <>
 void std::basic_string<char, std::char_traits<char>,
     glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
         const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
-    __attribute__((noinline));
+    ;
 #endif
 
 #include "game/CComponentRollingBarrel.h"

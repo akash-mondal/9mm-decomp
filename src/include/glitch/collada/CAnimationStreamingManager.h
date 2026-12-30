@@ -16,7 +16,7 @@ struct CAnimationStreamingManager {
         glitch::res::onDemandPointer<glitch::collada::SAnimationData> m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
-    ~CAnimationStreamingManager(); // 0x31bf76
+    HEADER_INLINE ~CAnimationStreamingManager(); // 0x31bf76
     CAnimationStreamingManager(); // 0x3c50a2
     void unregisterAnimationBlock(glitch::collada::CAnimationBlock *); // 0x3c51d0
     void release(glitch::collada::CColladaDatabase *); // 0x3c521c

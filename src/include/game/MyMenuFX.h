@@ -8,12 +8,12 @@
 // size 0x124
 struct MyMenuFX : MenuFX {
     MyMenuFX() {}
-    virtual ~MyMenuFX(); // slot +0x00 0x46f98
+    HEADER_INLINE virtual ~MyMenuFX(); // slot +0x00 0x46f98
 
-    bool GetPosition(gameswf::character *, int &, int &); // 0x45b56
-    bool GetBounds(glitch::core::recti &, gameswf::character *); // 0x45b9c
-    bool GetBounds(glitch::core::recti &, const char *); // 0x46ef2
-    int GetPosition(const std::string &, int &, int &); // 0x46f28
+    HEADER_INLINE bool GetPosition(gameswf::character *, int &, int &); // 0x45b56
+    HEADER_INLINE bool GetBounds(glitch::core::recti &, gameswf::character *); // 0x45b9c
+    HEADER_INLINE bool GetBounds(glitch::core::recti &, const char *); // 0x46ef2
+    HEADER_INLINE int GetPosition(const std::string &, int &, int &); // 0x46f28
 
 };
 SIZE_IS(MyMenuFX, 0x124);

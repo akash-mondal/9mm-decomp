@@ -8,8 +8,8 @@
 namespace gameswf {
 // size 0x40
 struct as_date : gameswf::as_object {
-    virtual ~as_date(); // slot +0x00 0x3d8f6a
-    virtual bool is(int) const; // slot +0x08 0x3d8f2a
+    HEADER_INLINE virtual ~as_date(); // slot +0x00 0x3d8f6a
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3d8f2a
 
     as_date(const gameswf::fn_call &); // 0x3d86ae
 

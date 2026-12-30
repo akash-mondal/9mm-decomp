@@ -7,6 +7,6 @@
 
 // size 0x8; only an id: 0x18, 0x1E, 0x1F, 0x20, 0x22, 0x23
 struct EvGeneric : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x61472
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x61472
 };
 SIZE_IS(EvGeneric, 0x8);

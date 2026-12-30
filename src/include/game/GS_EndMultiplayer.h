@@ -10,8 +10,8 @@
 // size 0x24
 struct GS_EndMultiplayer : gxGameState, IEventRecv {
     virtual ~GS_EndMultiplayer(); // slot +0x00 0x282a6
-    virtual bool isKindOf(int); // slot +0x08 0x28d62
-    virtual bool Create(); // slot +0x0C 0x28680
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x28d62
+    virtual int Create(); // slot +0x0C 0x28680
     virtual void Release(); // slot +0x10 0x2832c
     virtual void Update(); // slot +0x14 0x283fe
     virtual void Render(); // slot +0x18 0x281b6

@@ -6,8 +6,6 @@
 #include <stdio.h>
 
 extern glitch::IDevice **g_00514658;
-extern char vt_0051d968[];
-extern char vt_0051d99c[];
 
 GS_Loading::~GS_Loading()
 {
@@ -59,6 +57,4 @@ GS_Loading::GS_Loading()
     , m_unk_58(false)
     , m_unk_59(false)
 {
-    *reinterpret_cast<void **>(this) = vt_0051d968;
-    *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = vt_0051d99c;
 }

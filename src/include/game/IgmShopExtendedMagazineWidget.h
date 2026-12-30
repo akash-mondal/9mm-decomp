@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmShopExtendedMagazineWidget : MenuWidget {
-    virtual ~IgmShopExtendedMagazineWidget(); // slot +0x00 0x4655c
+    HEADER_INLINE virtual ~IgmShopExtendedMagazineWidget(); // slot +0x00 0x4655c
 };
 SIZE_IS(IgmShopExtendedMagazineWidget, 0x14);

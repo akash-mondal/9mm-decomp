@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MpOnlineJoinFrWidget : MenuWidget {
-    virtual ~MpOnlineJoinFrWidget(); // slot +0x00 0x50524
+    HEADER_INLINE virtual ~MpOnlineJoinFrWidget(); // slot +0x00 0x50524
 
     MpOnlineJoinFrWidget(); // 0x4fece
 };

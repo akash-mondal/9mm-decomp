@@ -6,11 +6,11 @@
 
 // size 0x10
 struct CContainerTracksAnimatedRot {
-    CContainerTracksAnimatedRot(); // 0x8973e
-    ~CContainerTracksAnimatedRot() throw(); // 0x8cc36
-    CContainerTracksAnimatedRot(const CContainerTracksAnimatedRot &); // 0x8fef8
-    void Load(CMemoryStream *); // 0x8fbda
-    CContainerTracksAnimatedRot &operator=(const CContainerTracksAnimatedRot &); // 0x9043c
+    HEADER_INLINE CContainerTracksAnimatedRot(); // 0x8973e
+    HEADER_INLINE ~CContainerTracksAnimatedRot() throw(); // 0x8cc36
+    HEADER_INLINE CContainerTracksAnimatedRot(const CContainerTracksAnimatedRot &); // 0x8fef8
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8fbda
+    HEADER_INLINE CContainerTracksAnimatedRot &operator=(const CContainerTracksAnimatedRot &); // 0x9043c
 
     glitch::core::stringc m_unk_0; // +0x0
     std::vector<CContainerTrackRotEvent> m_unk_4; // +0x4

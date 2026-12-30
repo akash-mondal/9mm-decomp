@@ -21,7 +21,7 @@ struct CTargetableComponent : IComponent, IEventRecv {
     CTargetableComponent(CGameObject *); // 0xe2060
     void ReinitCollisionBodies(int, float); // 0xe1ccc
     bool IsFriendly() const; // 0xe1d76
-    bool IsTargetableForPlayer() const; // 0xe1d86
+    unsigned char IsTargetableForPlayer() const; // 0xe1d86
     bool IsNonHumanEnemy() const; // 0xe1d9e
     void CommonInit(); // 0xe1ea2
     void ModifyEffectForLargerBlood(CEffectComponent *, int); // 0xe2392
@@ -37,7 +37,7 @@ struct CTargetableComponent : IComponent, IEventRecv {
     bool m_unk_26; // +0x26
     bool m_unk_27; // +0x27
     int m_unk_28; // +0x28
-    glitch::scene::ISceneNode *m_sceneNode; // +0x2C
+    const glitch::scene::ISceneNode *m_sceneNode; // +0x2C
     int m_unk_30; // +0x30
     int m_unk_34; // +0x34
     std::vector<int> m_unk_38; // +0x38

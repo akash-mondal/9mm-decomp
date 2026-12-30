@@ -7,6 +7,6 @@
 
 // size 0x8
 struct EvGenericParam : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x110214
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x110214
 };
 SIZE_IS(EvGenericParam, 0x8);

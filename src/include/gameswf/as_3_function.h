@@ -13,8 +13,8 @@
 namespace gameswf {
 // size 0xBC
 struct as_3_function : gameswf::as_function {
-    virtual ~as_3_function(); // slot +0x00 0x3efa16
-    virtual bool is(int) const; // slot +0x08 0x3f0d94
+    virtual ~as_3_function() throw(); // slot +0x00 0x3efa16
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3f0d94
     virtual void operator()(const gameswf::fn_call &); // slot +0x64 0x3f07da
 
     as_3_function(gameswf::abc_def *, int, gameswf::player *); // 0x3efaac
@@ -22,14 +22,12 @@ struct as_3_function : gameswf::as_function {
     void read(gameswf::stream *); // 0x3ef89e
     void execute(gameswf::array<gameswf::as_value> &, gameswf::array<gameswf::as_value> &, gameswf::array<gameswf::as_value> &, gameswf::as_value *); // 0x3efc42
 
-    int m_unk_38; // +0x38
-    int m_unk_3C; // +0x3C
-    int m_unk_40; // +0x40
-    gameswf::abc_def *m_abc_def; // +0x44
+    gameswf::weak_ptr<gameswf::as_object> m_unk_3C; // +0x3C
+    gameswf::smart_ptr<gameswf::abc_def> m_abc_def; // +0x44
     int m_unk_48; // +0x48
     gameswf::array<int> m_unk_4C; // +0x4C
     int m_unk_5C; // +0x5C
-    bool m_unk_60; // +0x60
+    unsigned char m_unk_60; // +0x60
     gameswf::array<gameswf::option_detail> m_unk_64; // +0x64
     int m_unk_74; // +0x74
     int m_unk_78; // +0x78
@@ -43,6 +41,5 @@ struct as_3_function : gameswf::as_function {
 };
 }
 SIZE_IS(gameswf::as_3_function, 0xBC);
-AT(gameswf::as_3_function, m_unk_38, 0x38);
 AT(gameswf::as_3_function, m_unk_64, 0x64);
 AT(gameswf::as_3_function, m_unk_A8, 0xA8);

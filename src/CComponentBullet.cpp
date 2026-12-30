@@ -30,7 +30,7 @@ void CComponentBullet::Load(CMemoryStream *stream)
     m_unk_3C = stream->ReadChar() != '\0';
 }
 
-__attribute__((noinline)) inline CComponentBullet::~CComponentBullet()
+inline CComponentBullet::~CComponentBullet()
 {
 }
 

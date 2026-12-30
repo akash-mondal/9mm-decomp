@@ -11,3 +11,7 @@ glitch::io::E_ATTRIBUTE_TYPE glitch::io::CVector3DIAttribute::getType() const
 {
     return static_cast<glitch::io::E_ATTRIBUTE_TYPE>(0xb);
 }
+
+glitch::io::CVector3DIAttribute::~CVector3DIAttribute()
+{
+}

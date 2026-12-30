@@ -14,8 +14,8 @@ struct PDeflector {
     // size not seen
     struct parameters_type {
     };
-    PDeflector(glitch::ps::PDeflector::Parameters &); // 0x2d470e
-    float GetFrictionCoefficient(float, float, float, float); // 0x2d45c6
+    HEADER_INLINE PDeflector(glitch::ps::PDeflector::Parameters &); // 0x2d470e
+    HEADER_INLINE float GetFrictionCoefficient(float, float, float, float); // 0x2d45c6
     template<typename M0> void apply(typename glitch::ps::IParticleContext<M0>::ParticleItt, typename glitch::ps::IParticleContext<M0>::ParticleItt, glitch::ps::IParticleContext<M0> *); // 0x2d7190
 
     glitch::ps::PWind::parameters_type *m_parameters_type; // +0x0

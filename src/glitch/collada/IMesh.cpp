@@ -7,3 +7,15 @@ int glitch::collada::IMesh::onPrepareBufferForRendering(glitch::collada::E_PREPA
 {
     return 0x10;
 }
+
+void glitch::collada::IMesh::init(glitch::video::IVideoDriver *videoDriver, bool enabled)
+{
+}
+
+void glitch::collada::IMesh::releaseProcessBuffer(glitch::video::IVideoDriver *videoDriver, unsigned int value)
+{
+}
+
+void glitch::collada::IMesh::onAnimate(unsigned int value)
+{
+}

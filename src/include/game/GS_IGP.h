@@ -8,8 +8,8 @@
 // size 0x14
 struct GS_IGP : gxGameState {
     virtual ~GS_IGP(); // slot +0x00 0x17dc0e
-    virtual bool isKindOf(int); // slot +0x08 0x17dd2e
-    virtual bool Create(); // slot +0x0C 0x17dc7e
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x17dd2e
+    virtual int Create(); // slot +0x0C 0x17dc7e
     virtual void Release(); // slot +0x10 0x17dc2e
     virtual void Update(); // slot +0x14 0x17db74
     virtual void Render(); // slot +0x18 0x17db62

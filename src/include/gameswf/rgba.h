@@ -12,7 +12,7 @@ struct rgba {
     void read(gameswf::stream *, int); // 0x42d9cc
     void set_lerp(const gameswf::rgba &, const gameswf::rgba &, float); // 0x42e45c
 
-    char pad_0[4]; // +0x0
+    unsigned char pad_0[4]; // +0x0
 };
 }
 SIZE_IS(gameswf::rgba, 0x4); // estimated

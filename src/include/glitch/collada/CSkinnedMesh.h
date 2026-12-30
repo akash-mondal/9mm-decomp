@@ -14,7 +14,7 @@ struct CSkinnedMesh : glitch::collada::ISkinnedMesh {
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x2eec58
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2eeb60
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2eee04
-    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2eede0
+    virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2eede0
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x2eee28
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x2eeada
     virtual int getType() const; // slot +0x30 0x2eea88

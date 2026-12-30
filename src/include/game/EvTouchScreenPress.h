@@ -7,7 +7,7 @@
 
 // size 0x14; id 5; pressed is false for released and cancelled touches
 struct EvTouchScreenPress : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x820a
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x820a
 
     short m_x; // +0x8
     short m_y; // +0xA

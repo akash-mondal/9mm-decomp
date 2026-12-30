@@ -26,3 +26,29 @@ float glitch::video::CCommonGLDriverBase::getPointSize() const
 {
     return m_blendEnable.m_unk_58;
 }
+
+int glitch::video::CCommonGLDriverBase::getClearColor() const
+{
+    return m_blendEnable.m_unk_44;
+}
+
+bool glitch::video::CCommonGLDriverBase::getCullFaceEnable() const
+{
+    return m_blendEnable.m_unk_1;
+}
+
+bool glitch::video::CCommonGLDriverBase::getDepthTestEnable() const
+{
+    return m_blendEnable.m_unk_2;
+}
+
+bool glitch::video::CCommonGLDriverBase::getDitherEnable() const
+{
+    return m_blendEnable.m_unk_4;
+}
+
+void glitch::video::CCommonGLDriverBase::getDepthRange(float &value, float &value2) const
+{
+    value = m_blendEnable.m_unk_4C;
+    value2 = m_blendEnable.m_unk_50;
+}

@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 // size about 0x8 (never allocated alone)
 struct IVideoModeList : glitch::IReferenceCounted {
-    virtual ~IVideoModeList(); // slot +0x00 0x31bee0
+    HEADER_INLINE virtual ~IVideoModeList() HEADER_EMPTY_BODY // slot +0x00 0x31bee0
     virtual int getVideoModeCount() const = 0; // slot +0x0C
     virtual int getVideoModeResolution(int) const = 0; // slot +0x10
     virtual int getVideoModeDepth(int) const = 0; // slot +0x14

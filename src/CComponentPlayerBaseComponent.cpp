@@ -1,7 +1,7 @@
 #include "game/CComponentPlayerBaseComponent.h"
 #include "game/CMemoryStream.h"
 
-inline __attribute__((used)) CComponentPlayerBaseComponent::~CComponentPlayerBaseComponent()
+inline CComponentPlayerBaseComponent::~CComponentPlayerBaseComponent()
 {
 }
 

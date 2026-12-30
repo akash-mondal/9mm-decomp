@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmButtonsSp : MenuWidget {
-    virtual ~IgmButtonsSp(); // slot +0x00 0x46952
+    HEADER_INLINE virtual ~IgmButtonsSp(); // slot +0x00 0x46952
 };
 SIZE_IS(IgmButtonsSp, 0x14);

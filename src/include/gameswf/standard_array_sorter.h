@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x10 (never allocated alone)
 struct standard_array_sorter {
-    bool operator()(const gameswf::as_value &, const gameswf::as_value &); // 0x3d4156
+    HEADER_INLINE bool operator()(const gameswf::as_value &, const gameswf::as_value &); // 0x3d4156
 
     char pad_0[12]; // +0x0
     int m_unk_C; // +0xC

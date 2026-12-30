@@ -8,7 +8,7 @@
 namespace gameswf {
 // size about 0x30 (never allocated alone)
 struct mesh {
-    ~mesh(); // 0x41a160
+    HEADER_INLINE ~mesh(); // 0x41a160
     void display(const gameswf::base_fill_style &, float) const; // 0x417632
     void set_tri_strip(const gameswf::point *, int); // 0x4178ea
     void output_cached_data(gameswf::tu_file *); // 0x4181fa

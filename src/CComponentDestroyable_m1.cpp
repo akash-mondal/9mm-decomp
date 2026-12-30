@@ -6,21 +6,21 @@
 
 template <>
 void std::vector<CContainerDestroyableObject>::push_back(
-    const CContainerDestroyableObject &) __attribute__((noinline));
+    const CContainerDestroyableObject &) ;
 
 template <>
 void std::vector<CContainerHitProperty>::push_back(
-    const CContainerHitProperty &) __attribute__((noinline));
+    const CContainerHitProperty &) ;
 
 template <>
 void std::vector<CContainerDestroySound>::push_back(
-    const CContainerDestroySound &) __attribute__((noinline));
+    const CContainerDestroySound &) ;
 
 template <>
 void std::basic_string<char, std::char_traits<char>,
     glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
         const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
-    __attribute__((noinline));
+    ;
 
 void CComponentDestroyable::Load(CMemoryStream *stream)
 {

@@ -12,7 +12,7 @@ struct HandleIdCompStruct {
 };
 // size about 0x18 (never allocated alone)
 struct HandlableContainer {
-    ~HandlableContainer(); // 0x1d4b18
+    ~HandlableContainer() throw(); // 0x1d4b18
     int Find(long long); // 0x1ced3e
     vox::EmitterObj *Detach(long long); // 0x1d22a2
     void Merge(vox::HandlableContainer *); // 0x1d48e4

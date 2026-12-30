@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x8 (never allocated alone)
 struct mouse_button_state {
-    ~mouse_button_state(); // 0x417506
+    HEADER_INLINE ~mouse_button_state(); // 0x417506
 
     gameswf::ref_counted *m_unk_0; // +0x0
     gameswf::ref_counted *m_unk_4; // +0x4

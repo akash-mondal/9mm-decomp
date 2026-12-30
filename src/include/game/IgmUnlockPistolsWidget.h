@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmUnlockPistolsWidget : MenuWidget {
-    virtual ~IgmUnlockPistolsWidget(); // slot +0x00 0x4681a
+    HEADER_INLINE virtual ~IgmUnlockPistolsWidget(); // slot +0x00 0x4681a
 };
 SIZE_IS(IgmUnlockPistolsWidget, 0x14);

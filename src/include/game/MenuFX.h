@@ -13,21 +13,21 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     struct State;
     // size about 0x5C (never allocated alone)
     struct State {
-        virtual ~State(); // slot +0x00 0x4f61a
-        virtual void Create(); // slot +0x08 0x4f4fe
-        virtual void Show(); // slot +0x0C 0x4f504
-        virtual void Hide(); // slot +0x10 0x4f50a
-        virtual void GotFocus(); // slot +0x14 0x4f510
-        virtual void LostFocus(); // slot +0x18 0x4f516
-        virtual void Update(); // slot +0x1C 0x4f51c
-        virtual void Update(int); // slot +0x20 0x4f522
-        virtual void UpdateBackground(); // slot +0x24 0x4f530
-        virtual void UpdateBackground(int); // slot +0x28 0x4f536
-        virtual void OnEvent(RenderFX::Event &); // slot +0x2C 0x4f544
-        virtual void OnFSCommand(const char *, const char *); // slot +0x30 0x4f54a
-        virtual bool CanHandleEvent(RenderFX::Event &); // slot +0x34 0x4f550
+        HEADER_INLINE virtual ~State(); // slot +0x00 0x4f61a
+        HEADER_INLINE virtual void Create(); // slot +0x08 0x4f4fe
+        HEADER_INLINE virtual void Show(); // slot +0x0C 0x4f504
+        HEADER_INLINE virtual void Hide(); // slot +0x10 0x4f50a
+        HEADER_INLINE virtual void GotFocus(); // slot +0x14 0x4f510
+        HEADER_INLINE virtual void LostFocus(); // slot +0x18 0x4f516
+        HEADER_INLINE virtual void Update(); // slot +0x1C 0x4f51c
+        HEADER_INLINE virtual void Update(int); // slot +0x20 0x4f522
+        HEADER_INLINE virtual void UpdateBackground(); // slot +0x24 0x4f530
+        HEADER_INLINE virtual void UpdateBackground(int); // slot +0x28 0x4f536
+        HEADER_INLINE virtual void OnEvent(RenderFX::Event &); // slot +0x2C 0x4f544
+        HEADER_INLINE virtual void OnFSCommand(const char *, const char *); // slot +0x30 0x4f54a
+        HEADER_INLINE virtual bool CanHandleEvent(RenderFX::Event &); // slot +0x34 0x4f550
 
-        State(const char *); // 0x4f6b2
+        HEADER_INLINE State(const char *); // 0x4f6b2
 
         MenuFX *m_menuFX; // +0x4
         char pad_8[64]; // +0x8

@@ -21,7 +21,7 @@ void MainMenuIntroState::HandleEvent(const SEventInfo &event)
     }
 }
 
-__attribute__((optnone)) void MainMenuIntroState::LostFocus()
+void MainMenuIntroState::LostFocus()
 {
     m_unk_C0 = false;
     fn_0004874f()->RemoveAllObjects();
@@ -42,7 +42,7 @@ MainMenuIntroState::~MainMenuIntroState()
 {
 }
 
-__attribute__((optnone)) MainMenuIntroState::MainMenuIntroState()
+MainMenuIntroState::MainMenuIntroState()
     : MenuState("MMIntro")
 {
     m_unk_C1 = false;

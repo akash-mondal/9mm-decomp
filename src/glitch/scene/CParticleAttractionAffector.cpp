@@ -26,3 +26,33 @@ bool glitch::scene::CParticleAttractionAffector::getAffectY() const
 {
     return m_affectY;
 }
+
+bool glitch::scene::CParticleAttractionAffector::getAffectX() const
+{
+    return m_affectX;
+}
+
+float glitch::scene::CParticleAttractionAffector::getSpeed() const
+{
+    return m_speed;
+}
+
+void glitch::scene::CParticleAttractionAffector::setAffectY(bool value)
+{
+    m_affectY = value;
+}
+
+void glitch::scene::CParticleAttractionAffector::setAffectX(bool value)
+{
+    m_affectX = value;
+}
+
+void glitch::scene::CParticleAttractionAffector::setAttract(bool value)
+{
+    m_attract = value;
+}
+
+void glitch::scene::CParticleAttractionAffector::setSpeed(float value)
+{
+    m_speed = value;
+}

@@ -9,7 +9,7 @@
 namespace glitch { namespace video {
 // size about 0x14 (never allocated alone)
 struct IRenderBuffer : glitch::IReferenceCounted {
-    virtual ~IRenderBuffer(); // slot +0x00 0x382188
+    HEADER_INLINE virtual ~IRenderBuffer(); // slot +0x00 0x382188
     virtual void vf_0C() = 0; // slot +0x0C
 
     glitch::video::E_PIXEL_FORMAT m_unk_8; // +0x8

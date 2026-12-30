@@ -35,7 +35,7 @@ int FlashMultilevelSlider::GetNearestLevel(int position) const
     return nearest;
 }
 
-__attribute__((optnone)) void FlashMultilevelSlider::UpdateLevels()
+void FlashMultilevelSlider::UpdateLevels()
 {
     m_unk_A8.clear();
     m_unk_A8.resize(m_unk_A0, 0.0f);
@@ -48,7 +48,7 @@ __attribute__((optnone)) void FlashMultilevelSlider::UpdateLevels()
         m_unk_A8[i] = (float)position;
 }
 
-__attribute__((noinline)) void FlashMultilevelSlider::UpdateSliderPosition()
+void FlashMultilevelSlider::UpdateSliderPosition()
 {
     if (m_unk_10 == m_unk_18)
         return;
@@ -89,7 +89,7 @@ void FlashMultilevelSlider::SetPos(int x, int y)
         SetCurrentLevel(GetNearestLevel(x));
 }
 
-__attribute__((noinline)) void FlashMultilevelSlider::UpdateSliderText()
+void FlashMultilevelSlider::UpdateSliderText()
 {
     char text[1024];
     CStrings *strings = Application::GetInstance()->m_unk_44;
@@ -140,7 +140,7 @@ FlashMultilevelSlider::~FlashMultilevelSlider()
 {
 }
 
-__attribute__((optnone)) FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
+FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
                                              const char *backgroundName,
                                              const char *valueName,
                                              int minValue,

@@ -8,7 +8,6 @@
 void GXCharToChar(char *, const char *, bool);
 
 extern "C" FlashEventManager *fn_001a9afb();
-extern int g_005146dc;
 
 namespace Menus {
 
@@ -33,7 +32,7 @@ JoinGameMenuBT::~JoinGameMenuBT()
 {
 }
 
-__attribute__((optnone)) JoinGameMenuBT::JoinGameMenuBT()
+JoinGameMenuBT::JoinGameMenuBT()
     : MenuState("JoinGameMenuBT")
 {
     m_unk_C4 = 0;
@@ -42,7 +41,7 @@ __attribute__((optnone)) JoinGameMenuBT::JoinGameMenuBT()
     m_unk_90.push_back(28);
 }
 
-__attribute__((optnone)) void JoinGameMenuBT::GotFocus()
+void JoinGameMenuBT::GotFocus()
 {
     MenuState::GotFocus();
     FlashManager *flash = FlashManager::GetInstance();

@@ -6,9 +6,9 @@
 
 // size 0xC
 struct CContainerJump {
-    void Load(CMemoryStream *); // 0xa8732
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa8732
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
 };

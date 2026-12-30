@@ -36,7 +36,6 @@ void NPCAnimationComponent::PlayAnimation(const char *animationName,
         PlayAnimation(animationId, animationSet, loop, 1.0f);
 }
 
-__attribute__((always_inline))
 NPCAnimationComponent::NPCAnimationComponent(CGameObject *gameObject)
     : PlayerAnimationComponent(gameObject)
 {

@@ -10,8 +10,8 @@
 // size 0x3C
 struct GS_MissionFailed : gxGameState, IEventRecv {
     virtual ~GS_MissionFailed(); // slot +0x00 0x144eb8
-    virtual bool isKindOf(int); // slot +0x08 0x146796
-    virtual bool Create(); // slot +0x0C 0x146258
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x146796
+    virtual int Create(); // slot +0x0C 0x146258
     virtual void Release(); // slot +0x10 0x1460b6
     virtual void Update(); // slot +0x14 0x145004
     virtual void Render(); // slot +0x18 0x144d82

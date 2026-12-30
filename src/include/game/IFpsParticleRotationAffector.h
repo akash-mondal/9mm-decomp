@@ -7,8 +7,8 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleRotationAffector : IFpsParticleAffector {
-    virtual ~IFpsParticleRotationAffector(); // slot +0x08 0x122f94
-    virtual int getType() const; // slot +0x20 0x122e04
+    HEADER_INLINE virtual ~IFpsParticleRotationAffector(); // slot +0x08 0x122f94
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x122e04
     virtual void setPivotPoint(const glitch::core::vector3df &) = 0; // slot +0x2C
     virtual void setMinSpeed(const glitch::core::vector3df &) = 0; // slot +0x30
     virtual void setMaxSpeed(const glitch::core::vector3df &) = 0; // slot +0x34

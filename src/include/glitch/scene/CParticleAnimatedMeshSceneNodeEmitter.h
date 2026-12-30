@@ -9,31 +9,31 @@
 namespace glitch { namespace scene {
 // size 0x74
 struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedMeshSceneNodeEmitter {
-    virtual ~CParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343338
+    HEADER_INLINE virtual ~CParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343338
     virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x342c72
-    virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3431c0
-    virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x3430dc
-    virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x3430ea
-    virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x3430f8
-    virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x343108
-    virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x343130
-    virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x343154
-    virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x343160
-    virtual CGameObject **getMinStartColor() const; // slot +0x34 0x34316c
-    virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x343178
+    HEADER_INLINE virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3431c0
+    HEADER_INLINE virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x3430dc
+    HEADER_INLINE virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x3430ea
+    HEADER_INLINE virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x3430f8
+    HEADER_INLINE virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x343108
+    HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x343130
+    HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x343154
+    HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x343160
+    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x34316c
+    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x343178
     virtual void setAnimatedMeshSceneNode(glitch::scene::IAnimatedMeshSceneNode *); // slot +0x44 0x342c7a
-    virtual void setUseNormalDirection(bool); // slot +0x48 0x3430b2
-    virtual void setNormalDirectionModifier(float); // slot +0x4C 0x3430c0
-    virtual void setEveryMeshVertex(bool); // slot +0x50 0x3430ce
-    virtual glitch::scene::IAnimatedMeshSceneNode *getAnimatedMeshSceneNode() const; // slot +0x54 0x343118
-    virtual bool isUsingNormalDirection() const; // slot +0x58 0x343124
-    virtual float getNormalDirectionModifier() const; // slot +0x5C 0x34313c
-    virtual bool getEveryMeshVertex() const; // slot +0x60 0x343148
-    virtual bool getUseNormalDirection() const; // slot +0x64 0x343184
-    virtual int getMBNumber() const; // slot +0x68 0x343190
-    virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x34319c
-    virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x3431a8
-    virtual int getMaxAngleDegrees() const; // slot +0x74 0x3431b4
+    HEADER_INLINE virtual void setUseNormalDirection(bool); // slot +0x48 0x3430b2
+    HEADER_INLINE virtual void setNormalDirectionModifier(float); // slot +0x4C 0x3430c0
+    HEADER_INLINE virtual void setEveryMeshVertex(bool); // slot +0x50 0x3430ce
+    HEADER_INLINE virtual glitch::scene::IAnimatedMeshSceneNode *getAnimatedMeshSceneNode() const; // slot +0x54 0x343118
+    HEADER_INLINE virtual bool isUsingNormalDirection() const; // slot +0x58 0x343124
+    HEADER_INLINE virtual float getNormalDirectionModifier() const; // slot +0x5C 0x34313c
+    HEADER_INLINE virtual bool getEveryMeshVertex() const; // slot +0x60 0x343148
+    HEADER_INLINE virtual bool getUseNormalDirection() const; // slot +0x64 0x343184
+    HEADER_INLINE virtual int getMBNumber() const; // slot +0x68 0x343190
+    HEADER_INLINE virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x34319c
+    HEADER_INLINE virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x3431a8
+    HEADER_INLINE virtual int getMaxAngleDegrees() const; // slot +0x74 0x3431b4
 
     CParticleAnimatedMeshSceneNodeEmitter(glitch::scene::IAnimatedMeshSceneNode *, bool, const glitch::core::vector3df &, float, int, bool, unsigned int, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, unsigned int, unsigned int, int); // 0x342e12
 

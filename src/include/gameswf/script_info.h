@@ -11,7 +11,7 @@
 namespace gameswf {
 // size 0x20
 struct script_info : gameswf::ref_counted {
-    virtual ~script_info(); // slot +0x00 0x3e6f34
+    HEADER_INLINE virtual ~script_info(); // slot +0x00 0x3e6f34
 
     void read(gameswf::stream *, gameswf::abc_def *); // 0x3e5948
 

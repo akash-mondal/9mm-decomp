@@ -1,4 +1,6 @@
 #include "game/CMemoryStream.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace {
 
@@ -25,39 +27,6 @@ void CMemoryStream::WriteShort(short value)
     data[0] = static_cast<char>(bits >> 8);
     data[1] = static_cast<char>(bits);
     m_unk_C += 2;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::Write(unsigned char value)
-{
-    if (!AssureAddSize(1))
-        return;
-
-    m_unk_0[m_unk_C] = static_cast<char>(value);
-    ++m_unk_C;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::WriteChar(char value)
-{
-    if (!AssureAddSize(1))
-        return;
-
-    m_unk_0[m_unk_C] = value;
-    ++m_unk_C;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::WriteBool(bool value)
-{
-    if (!AssureAddSize(1))
-        return;
-
-    m_unk_0[m_unk_C] = static_cast<char>(value);
-    ++m_unk_C;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -164,5 +133,44 @@ void CMemoryStream::WriteBlockEnd()
         ++m_unk_C;
         if (m_unk_C > m_unk_8)
             m_unk_8 = m_unk_C;
+    }
+}
+
+void CMemoryStream::WriteBool(bool enabled)
+{
+    if (AssureAddSize(1)) {
+        int i = m_unk_C;
+        m_unk_0[i] = enabled;
+        i += 1;
+        m_unk_C = i;
+        if (m_unk_8 < i) {
+            m_unk_8 = i;
+        }
+    }
+}
+
+void CMemoryStream::WriteChar(char a_character)
+{
+    if (AssureAddSize(1)) {
+        int i = m_unk_C;
+        m_unk_0[i] = a_character;
+        i += 1;
+        m_unk_C = i;
+        if (m_unk_8 < i) {
+            m_unk_8 = i;
+        }
+    }
+}
+
+void CMemoryStream::Write(unsigned char value)
+{
+    if (AssureAddSize(1)) {
+        int i = m_unk_C;
+        m_unk_0[i] = value;
+        i += 1;
+        m_unk_C = i;
+        if (m_unk_8 < i) {
+            m_unk_8 = i;
+        }
     }
 }

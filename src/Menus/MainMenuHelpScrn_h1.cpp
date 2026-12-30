@@ -6,7 +6,6 @@ extern void GetStringForKeycode(char *, int);
 #include <cstring>
 #include <string>
 
-
 namespace Menus {
 
 int MainMenuHelpScrn::FormatHelpString(char *text, int row, int column)
@@ -114,7 +113,7 @@ int MainMenuHelpScrn::FormatHelpString(char *text, int row, int column)
     return 0;
 }
 
-__attribute__((optnone)) void MainMenuHelpScrn::InitHelpMessages()
+void MainMenuHelpScrn::InitHelpMessages()
 {
     std::vector<int> row;
 

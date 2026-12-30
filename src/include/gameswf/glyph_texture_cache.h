@@ -17,7 +17,7 @@ struct glyph_texture_cache : gameswf::texture_cache {
         unsigned char m_unk_1; // +0x1
         unsigned char m_unk_2; // +0x2
     };
-    ~glyph_texture_cache(); // 0x3fbe7e
+    HEADER_INLINE ~glyph_texture_cache(); // 0x3fbe7e
     bool add_glyph_region(unsigned short, void *, int, gameswf::glyph_texture_cache::filter_info &, bool); // 0x3f9fd0
     void get_glyph_region(unsigned short, void *, int, gameswf::glyph_texture_cache::filter_info &, gameswf::rect &); // 0x3fabc0
 

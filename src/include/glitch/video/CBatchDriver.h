@@ -10,13 +10,13 @@
 namespace glitch { namespace video {
 // size 0x23C
 struct CBatchDriver : glitch::video::CNullDriver {
-    virtual ~CBatchDriver(); // slot +0x00 0x3aafd0
+    HEADER_INLINE virtual ~CBatchDriver(); // slot +0x00 0x3aafd0
     virtual void draw(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **, const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // slot +0x38 0x3aac70
     virtual void flush(); // slot +0x1DC 0x3a92fa
 
     CBatchDriver(unsigned int, unsigned int, glitch::video::IVideoDriver *); // 0x3a935a
-    void releaseBuffer(); // 0x354bc4
-    void initBuffer(); // 0x354c78
+    HEADER_INLINE void releaseBuffer(); // 0x354bc4
+    HEADER_INLINE void initBuffer(); // 0x354c78
     bool thisAppendBatch(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // 0x3a9a02
 
     unsigned int m_unk_204; // +0x204

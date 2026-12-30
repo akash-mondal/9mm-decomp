@@ -7,10 +7,10 @@
 
 // size 0x20
 struct CComponentRollingBarrel : IComponentBase {
-    virtual ~CComponentRollingBarrel(); // slot +0x00 0xf85be
+    HEADER_INLINE virtual ~CComponentRollingBarrel(); // slot +0x00 0xf85be
 
-    CComponentRollingBarrel(); // 0xf5ebc
-    void Load(CMemoryStream *); // 0xf6208
+    HEADER_INLINE CComponentRollingBarrel(); // 0xf5ebc
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf6208
 
     glitch::core::stringc m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

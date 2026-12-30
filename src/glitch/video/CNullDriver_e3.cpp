@@ -46,3 +46,28 @@ bool glitch::video::CNullDriver::getSampleCoverageEnable() const
 {
     return 0;
 }
+
+bool glitch::video::CNullDriver::getStencilOpZPass() const
+{
+    return 0;
+}
+
+bool glitch::video::CNullDriver::getStencilOpFail() const
+{
+    return 0;
+}
+
+int glitch::video::CNullDriver::getStencilFunc() const
+{
+    return 7;
+}
+
+bool glitch::video::CNullDriver::getSampleCoverageInvert() const
+{
+    return 0;
+}
+
+bool glitch::video::CNullDriver::getSampleAlphaToCoverageEnable() const
+{
+    return 0;
+}

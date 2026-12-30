@@ -10,3 +10,7 @@ void glitch::video::C2DDriver::draw2DImage(glitch::video::IVideoDriver *videoDri
 {
     videoDriver->m_device->m_c2DDriver->draw2DImage(intrusive_ptr2, position2d2, recti2, recti3, color, enabled);
 }
+
+glitch::video::C2DDriver::~C2DDriver()
+{
+}

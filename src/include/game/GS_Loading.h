@@ -9,8 +9,8 @@
 // size 0x5C
 struct GS_Loading : gxGameState, IEventRecv {
     virtual ~GS_Loading(); // slot +0x00 0x25838
-    virtual bool isKindOf(int); // slot +0x08 0x25f70
-    virtual bool Create(); // slot +0x0C 0x23db8
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x25f70
+    virtual int Create(); // slot +0x0C 0x23db8
     virtual void Release(); // slot +0x10 0x23b5c
     virtual void Update(); // slot +0x14 0x24900
     virtual void Render(); // slot +0x18 0x23aba

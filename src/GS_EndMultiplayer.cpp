@@ -8,26 +8,14 @@
 #include "glitch/video/CNullDriver.h"
 #include "glitch/video/SColor.h"
 #include <stdio.h>
+#include "functions.h"
+#include "globals.h"
 
 extern int g_ScreenW;
 extern int g_ScreenH;
 extern glitch::IDevice **g_00514658;
 extern int *g_005146a8;
 extern int *g_005146c8;
-
-__attribute__((optnone)) GS_EndMultiplayer::GS_EndMultiplayer()
-    : m_timer(3000)
-{
-    m_unk_18.c[0] = 0;
-    m_unk_18.c[1] = 0;
-    m_unk_18.c[2] = 0;
-    m_unk_18.c[3] = 0;
-
-    m_unk_14.c[0] = 0;
-    m_unk_14.c[1] = 0;
-    m_unk_14.c[2] = 0;
-    m_unk_14.c[3] = 255;
-}
 
 GS_EndMultiplayer::~GS_EndMultiplayer()
 {
@@ -43,7 +31,7 @@ int GS_EndMultiplayer::GetTimer()
     return m_timer;
 }
 
-__attribute__((optnone, noinline)) void GS_EndMultiplayer::onEvent(const IEvent *, const EventManager *)
+void GS_EndMultiplayer::onEvent(const IEvent *, const EventManager *)
 {
 }
 
@@ -88,4 +76,17 @@ void GS_EndMultiplayer::Release()
             "../../src/Gameplay/Core/EventsManager/EventManager.h");
     }
     GlobalEventManager::Singleton->detach(EVENT_TOUCH_PRESS, this);
+}
+
+GS_EndMultiplayer::GS_EndMultiplayer()
+{
+    m_timer = 3000;
+    m_unk_18.c[3] = 0;
+    m_unk_18.c[2] = 0;
+    m_unk_18.c[1] = 0;
+    m_unk_18.c[0] = 0;
+    m_unk_14.c[3] = 0xff;
+    m_unk_14.c[2] = 0;
+    m_unk_14.c[1] = 0;
+    m_unk_14.c[0] = 0;
 }

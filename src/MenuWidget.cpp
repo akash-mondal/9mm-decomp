@@ -4,8 +4,8 @@
 #include "game/MyMenuFX.h"
 #include "gameswf/array.h"
 #include "gameswf/edit_text_character.h"
-
-extern void *g_0051f988;
+#include "functions.h"
+#include "globals.h"
 
 static inline const char* TuStringCStr(const gameswf::tu_string* value)
 {
@@ -39,11 +39,6 @@ gameswf::edit_text_character* MenuWidget::GetCharacter()
     return m_character;
 }
 
-MenuWidget::~MenuWidget()
-{
-    *reinterpret_cast<void**>(this) = &g_0051f988;
-}
-
 void MenuWidget::Enable()
 {
     gameswf::array<gameswf::character*>* buttons =
@@ -56,27 +51,6 @@ void MenuWidget::Enable()
     }
 
     m_unk_11 = true;
-}
-
-MenuWidget::MenuWidget(const char* name)
-    : m_character(0)
-    , m_renderFX(FlashManager::GetInstance()->m_myMenuFX)
-    , m_unk_C(0)
-    , m_isVisible(false)
-    , m_unk_11(true)
-{
-    *reinterpret_cast<void**>(this) = &g_0051f988;
-
-    m_character = FlashManager::GetInstance()->m_myMenuFX->Find(name);
-    if (!m_character) {
-        printf("assert %s failed(%d) %s\n", "m_character", 0x14,
-            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Menu/MenuWidget.cpp");
-        if (!m_character) {
-            return;
-        }
-    }
-
-    m_character->m_unk_9B = m_isVisible;
 }
 
 void MenuWidget::Hide(bool animated)
@@ -114,4 +88,27 @@ void MenuWidget::Show()
 
     m_character->m_unk_9B = true;
     m_renderFX->PlayAnim(m_character, "fade_in", 0);
+}
+
+MenuWidget::~MenuWidget()
+{
+}
+
+MenuWidget::MenuWidget(const char *text)
+{
+    m_character = 0;
+    m_renderFX = FlashManager::GetInstance()->m_myMenuFX;
+    m_unk_C = 0;
+    m_isVisible = 0;
+    m_unk_11 = 1;
+    gameswf::edit_text_character *a_edit_text_character = FlashManager::GetInstance()->m_myMenuFX->Find(text);
+    m_character = a_edit_text_character;
+    if (!a_edit_text_character) {
+        printf("assert %s failed(%d) %s\n", "m_character", 0x14, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Menu/MenuWidget.cpp");
+        a_edit_text_character = m_character;
+        if (!a_edit_text_character) {
+            return;
+        }
+    }
+    a_edit_text_character->m_unk_9B = m_isVisible;
 }

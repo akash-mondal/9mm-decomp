@@ -11,9 +11,9 @@
 namespace gameswf {
 // size 0x40
 struct instance_info : gameswf::ref_counted {
-    virtual ~instance_info(); // slot +0x00 0x3e6e94
+    HEADER_INLINE virtual ~instance_info(); // slot +0x00 0x3e6e94
 
-    instance_info(); // 0x3e6dac
+    HEADER_INLINE instance_info(); // 0x3e6dac
     void read(gameswf::stream *, gameswf::abc_def *); // 0x3e5220
 
     int m_unk_C; // +0xC

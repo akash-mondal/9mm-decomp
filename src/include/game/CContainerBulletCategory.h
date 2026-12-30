@@ -6,7 +6,7 @@
 
 // size 0x8
 struct CContainerBulletCategory {
-    void Load(CMemoryStream *); // 0x1e2a8
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e2a8
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUITab : glitch::gui::IGUIElement {
-    virtual ~IGUITab(); // slot +0x00 0x31517c
+    HEADER_INLINE virtual ~IGUITab(); // slot +0x00 0x31517c
     virtual int getNumber() const = 0; // slot +0x7C
     virtual void setDrawBackground(bool) = 0; // slot +0x80
     virtual void setBackgroundColor(glitch::video::SColor) = 0; // slot +0x84
@@ -17,7 +17,7 @@ struct IGUITab : glitch::gui::IGUIElement {
     virtual void setTextColor(glitch::video::SColor) = 0; // slot +0x90
     virtual glitch::video::SColor getTextColor() const = 0; // slot +0x94
 
-    IGUITab(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x314c64
+    HEADER_INLINE IGUITab(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x314c64
 };
 }}
 SIZE_IS(glitch::gui::IGUITab, 0xC8); // estimated

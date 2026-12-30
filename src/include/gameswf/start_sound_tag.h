@@ -9,10 +9,10 @@
 namespace gameswf {
 // size 0x20
 struct start_sound_tag : gameswf::execute_tag {
-    virtual ~start_sound_tag(); // slot +0x00 0x41bb14
-    virtual void execute(gameswf::character *); // slot +0x08 0x41b9ae
+    HEADER_INLINE virtual ~start_sound_tag(); // slot +0x00 0x41bb14
+    HEADER_INLINE virtual void execute(gameswf::character *); // slot +0x08 0x41b9ae
 
-    void read(gameswf::stream *, int, gameswf::movie_definition_sub *, const gameswf::sound_sample *); // 0x41bb5e
+    HEADER_INLINE void read(gameswf::stream *, int, gameswf::movie_definition_sub *, const gameswf::sound_sample *); // 0x41bb5e
 
     unsigned short m_unk_4; // +0x4
     int m_unk_8; // +0x8

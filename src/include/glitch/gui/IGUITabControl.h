@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUITabControl : glitch::gui::IGUIElement {
-    virtual ~IGUITabControl(); // slot +0x00 0x315046
+    HEADER_INLINE virtual ~IGUITabControl(); // slot +0x00 0x315046
     virtual glitch::gui::IGUITab *addTab(const wchar_t *, int) = 0; // slot +0x7C
     virtual int getTabCount() const = 0; // slot +0x80
     virtual glitch::gui::IGUITab *getTab(int) const = 0; // slot +0x84
@@ -22,7 +22,7 @@ struct IGUITabControl : glitch::gui::IGUIElement {
     virtual void setTabExtraWidth(int) = 0; // slot +0xA4
     virtual int getTabExtraWidth() const = 0; // slot +0xA8
 
-    IGUITabControl(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x314cde
+    HEADER_INLINE IGUITabControl(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x314cde
 };
 }}
 SIZE_IS(glitch::gui::IGUITabControl, 0xC8); // estimated

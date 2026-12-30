@@ -10,7 +10,6 @@ template<typename T, memory::E_MEMORY_HINT HINT> struct SAllocator {
     template<typename U> struct rebind { typedef SAllocator<U, HINT> other; };
     SAllocator() {}
     template<typename U> SAllocator(const SAllocator<U, HINT>&) {}
-    ~SAllocator() {}
     pointer address(reference x) const { return &x; }
     const_pointer address(const_reference x) const { return &x; }
     pointer allocate(size_type n, const void* = 0) { return (pointer)GlitchAlloc(n * sizeof(T), HINT); }

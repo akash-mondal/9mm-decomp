@@ -7,10 +7,10 @@
 
 // size 0x24
 struct CComponentInteractive : IComponentBase {
-    virtual ~CComponentInteractive(); // slot +0x00 0xa79fc
+    HEADER_INLINE virtual ~CComponentInteractive(); // slot +0x00 0xa79fc
 
-    CComponentInteractive(); // 0xa7964
-    void Load(CMemoryStream *); // 0xa7986
+    HEADER_INLINE CComponentInteractive(); // 0xa7964
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa7986
 
     bool m_unk_4; // +0x4
     float m_unk_8; // +0x8

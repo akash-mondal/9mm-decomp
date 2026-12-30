@@ -76,7 +76,7 @@ struct CLobbySkin : GLXPlayerMPBaseObserver {
     virtual void IsHandleEventJoinTeam(char *, char *, int); // slot +0x118 0x12d9e6
     virtual void IsHandleEventLeaveTeam(); // slot +0x11C 0x12e7da
     virtual void OnMPGameOver(); // slot +0x120 0x12e802
-    virtual void JoinUserOnGameLanuched(_PLAYER_INFO *); // slot +0x124 0x13197a
+    HEADER_INLINE virtual void JoinUserOnGameLanuched(_PLAYER_INFO *); // slot +0x124 0x13197a
 
     CLobbySkin(_FRIEND_LIST &, char *, char *, int, int, std::string); // 0x130bca
     LobbyState GetOnlineState(); // 0x12d35c

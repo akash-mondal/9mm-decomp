@@ -11,8 +11,6 @@ struct CSoldierAIComponent : IComponent {
     void DropBloodStain();
 };
 
-extern char g_00521ae8[];
-
 void CHealthComponent::ResetComponent()
 {
 }
@@ -146,5 +144,4 @@ CHealthComponent::CHealthComponent(CGameObject *gameObject)
       m_unk_E4(-1)
 {
     m_immortal = false;
-    *reinterpret_cast<void **>(this) = &g_00521ae8;
 }

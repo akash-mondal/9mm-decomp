@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size 0x2C
 struct CZipPoolReadFile : glitch::io::CLimitReadFile {
-    virtual ~CZipPoolReadFile(); // slot +0x00 0x33277e
+    HEADER_INLINE virtual ~CZipPoolReadFile(); // slot +0x00 0x33277e
 
     glitch::io::CZipReader *m_zipReader; // +0x24
     unsigned int m_unk_28; // +0x28

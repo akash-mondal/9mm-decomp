@@ -6,3 +6,7 @@ int glitch::scene::IParticleBoxEmitter::getType() const
 {
     return 2;
 }
+
+glitch::scene::IParticleBoxEmitter::~IParticleBoxEmitter()
+{
+}

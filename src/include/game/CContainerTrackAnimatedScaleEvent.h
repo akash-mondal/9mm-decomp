@@ -6,7 +6,7 @@
 
 // size 0x14
 struct CContainerTrackAnimatedScaleEvent {
-    void Load(CMemoryStream *); // 0x8aa9a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8aa9a
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

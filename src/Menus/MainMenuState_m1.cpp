@@ -7,7 +7,7 @@
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
 
-static __attribute__((noinline)) int *HideGlobalButtons()
+static int *HideGlobalButtons()
 {
     FlashManager *flashManager = FlashManager::GetInstance();
     flashManager->SetVisible("btn_lok_changename", false, false);
@@ -45,7 +45,7 @@ namespace Menus {
 
 void SetAlternativeTouchZone(FlashButton *button, const char *screen);
 
-__attribute__((optnone)) MainMenuState::MainMenuState()
+MainMenuState::MainMenuState()
     : MenuState("MainMenu")
 {
     m_unk_C1 = false;

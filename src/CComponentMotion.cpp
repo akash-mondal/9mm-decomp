@@ -24,6 +24,6 @@ void CComponentMotion::Load(CMemoryStream *stream)
     m_unk_3C = stream->ReadFloat();
 }
 
-inline __attribute__((used)) CComponentMotion::~CComponentMotion()
+inline CComponentMotion::~CComponentMotion()
 {
 }

@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmShopExplosiveAmmunitionWidget : MenuWidget {
-    virtual ~IgmShopExplosiveAmmunitionWidget(); // slot +0x00 0x46646
+    HEADER_INLINE virtual ~IgmShopExplosiveAmmunitionWidget(); // slot +0x00 0x46646
 };
 SIZE_IS(IgmShopExplosiveAmmunitionWidget, 0x14);

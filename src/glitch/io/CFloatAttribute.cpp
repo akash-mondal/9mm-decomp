@@ -18,3 +18,32 @@ void glitch::io::CFloatAttribute::setFloat(float value)
 {
     m_float = value;
 }
+
+const wchar_t *glitch::io::CFloatAttribute::getTypeString() const
+{
+    return L"float";
+}
+
+void glitch::io::CFloatAttribute::setInt(int value)
+{
+    m_float = static_cast<float>(value);
+}
+
+float glitch::io::CFloatAttribute::getFloat()
+{
+    return m_float;
+}
+
+int glitch::io::CFloatAttribute::getInt()
+{
+    return static_cast<int>(m_float);
+}
+
+glitch::io::CFloatAttribute::~CFloatAttribute()
+{
+}
+
+bool glitch::io::CFloatAttribute::getBool()
+{
+    return m_float != 0.0f;
+}

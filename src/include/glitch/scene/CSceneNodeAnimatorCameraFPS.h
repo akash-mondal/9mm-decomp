@@ -18,9 +18,9 @@ struct CSceneNodeAnimatorCameraFPS : glitch::scene::ISceneNodeAnimatorCameraFPS 
     virtual ~CSceneNodeAnimatorCameraFPS(); // slot +0x08 0x3573c2
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x356b34
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x356acc
-    virtual bool isEventReceiverEnabled() const; // slot +0x1C 0x357418
+    HEADER_INLINE virtual bool isEventReceiverEnabled() const; // slot +0x1C 0x357418
     virtual bool onEvent(const glitch::SEvent &); // slot +0x20 0x35684c
-    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x357422
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x357422
     virtual float getMoveSpeed() const; // slot +0x54 0x356780
     virtual void setMoveSpeed(float); // slot +0x58 0x356766
     virtual float getRotateSpeed() const; // slot +0x5C 0x356774

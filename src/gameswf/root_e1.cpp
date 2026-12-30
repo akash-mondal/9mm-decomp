@@ -49,3 +49,8 @@ void gameswf::root::stop_drag()
 {
     m_drag_state.m_character = 0;
 }
+
+gameswf::character *gameswf::root::get_root_movie()
+{
+    return m_root_movie.m_traits_info;
+}

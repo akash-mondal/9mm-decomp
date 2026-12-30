@@ -45,10 +45,10 @@ template<typename T0> struct IParticleContext {
     virtual void initPRenderData(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x8C
     virtual int applyPRenderData(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x90
 
-    IParticleContext(); // 0x2e53f6
-    static void lockAxis(unsigned int, glitch::core::vector3df); // 0x2d44ee
-    int hashString(const char *); // 0x2df954
-    int getParameter(const char *); // 0x2e1870
+    HEADER_INLINE IParticleContext(); // 0x2e53f6
+    HEADER_INLINE static void lockAxis(unsigned int, glitch::core::vector3df); // 0x2d44ee
+    HEADER_INLINE int hashString(const char *); // 0x2df954
+    HEADER_INLINE int getParameter(const char *); // 0x2e1870
     template<typename M0> void registerPParameter(M0 &, const char *); // 0x2dffca
     template<typename M0> void setParameter(const char *, M0); // 0x2e1636
 

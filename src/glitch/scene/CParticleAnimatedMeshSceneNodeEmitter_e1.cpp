@@ -1,6 +1,8 @@
 #include "glitch/scene/CParticleAnimatedMeshSceneNodeEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/SParticle.h"
+#include "glitch/scene/IAnimatedMeshSceneNode.h"
 
 bool glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getEveryMeshVertex() const
 {
@@ -30,4 +32,34 @@ unsigned int glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getMinParticl
 void glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::setMaxParticlesPerSecond(unsigned int value)
 {
     m_maxParticlesPerSecond = value;
+}
+
+float glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getNormalDirectionModifier() const
+{
+    return m_normalDirectionModifier;
+}
+
+bool glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::isUsingNormalDirection() const
+{
+    return m_useNormalDirection;
+}
+
+glitch::scene::IAnimatedMeshSceneNode *glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getAnimatedMeshSceneNode() const
+{
+    return m_animatedMeshSceneNode;
+}
+
+void glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::setMinParticlesPerSecond(unsigned int value)
+{
+    m_minParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::setUseNormalDirection(bool value)
+{
+    m_useNormalDirection = value;
+}
+
+int glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::emitt(unsigned int value, unsigned int value2, glitch::scene::SParticle *&particle)
+{
+    return 0;
 }

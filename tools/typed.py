@@ -229,7 +229,7 @@ def get(A):
     import fcntl
     try: new=max(os.stat(p).st_mtime for p,_,_ in os.walk(INC)); at=os.stat(OUT).st_mtime
     except OSError: new=1; at=0
-    if new>at and time.time()-at>45 and os.fork()==0:
+    if new>at and time.time()-at>45 and not os.environ.get("ROUND") and os.fork()==0:
         try:
             os.setsid(); n=os.open("/dev/null",os.O_RDWR); [os.dup2(n,i) for i in(0,1,2)]
             with open(OUT+".lock","w") as l: fcntl.flock(l,fcntl.LOCK_EX|fcntl.LOCK_NB); build()

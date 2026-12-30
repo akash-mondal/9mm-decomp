@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)
 struct IEventsManager : glitch::IReferenceCounted {
-    virtual ~IEventsManager(); // slot +0x00 0x2ba91c
+    HEADER_INLINE virtual ~IEventsManager() HEADER_EMPTY_BODY // slot +0x00 0x2ba91c
     virtual void onUpdate(int, int) = 0; // slot +0x0C
     virtual void onUpdate(int, int, int, int) = 0; // slot +0x10
     virtual bool getEventTimeFromEventName(const char *) = 0; // slot +0x14

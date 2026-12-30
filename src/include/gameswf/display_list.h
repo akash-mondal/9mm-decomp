@@ -10,7 +10,7 @@
 namespace gameswf {
 // size about 0x14 (never allocated alone)
 struct display_list {
-    ~display_list(); // 0x420154
+    HEADER_INLINE ~display_list(); // 0x420154
     int find_display_index(int); // 0x3f45ee
     void remove_keypress_listener(gameswf::character *); // 0x3f4680
     void add_keypress_listener(gameswf::character *); // 0x3f46be

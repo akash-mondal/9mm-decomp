@@ -7,9 +7,9 @@
 
 // size about 0x18 (never allocated alone)
 struct CTemplateLevelPool : CComponentLevelPool {
-    virtual ~CTemplateLevelPool(); // slot +0x00 0x1cd42
+    HEADER_INLINE virtual ~CTemplateLevelPool(); // slot +0x00 0x1cd42
 
-    void Load(CMemoryStream *); // 0x1e484
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e484
 
     int m_unk_10; // +0x10
     bool m_unk_14; // +0x14

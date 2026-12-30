@@ -12,8 +12,8 @@ struct CMesh : glitch::scene::IMesh {
     struct SBuffer;
     // size about 0xC (never allocated alone)
     struct SBuffer {
-        ~SBuffer(); // 0x3400e4
-        glitch::scene::CMesh::SBuffer &operator=(const glitch::scene::CMesh::SBuffer &); // 0x3401d8
+        HEADER_INLINE ~SBuffer(); // 0x3400e4
+        HEADER_INLINE glitch::scene::CMesh::SBuffer &operator=(const glitch::scene::CMesh::SBuffer &); // 0x3401d8
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
@@ -24,7 +24,7 @@ struct CMesh : glitch::scene::IMesh {
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x33fdbc
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x33fd7c
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x33fd06
-    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x33fdd4
+    virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x33fdd4
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x33ff64
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x33fcfa
     virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x33ff04

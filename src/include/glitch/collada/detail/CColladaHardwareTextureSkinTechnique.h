@@ -16,7 +16,7 @@ struct CColladaHardwareTextureSkinTechnique : glitch::collada::detail::IColladaS
         unsigned short m_unk_4;
         unsigned char m_unk_6;
     };
-    virtual ~CColladaHardwareTextureSkinTechnique(); // slot +0x00 0x3a4862
+    HEADER_INLINE virtual ~CColladaHardwareTextureSkinTechnique(); // slot +0x00 0x3a4862
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a3d30
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a391a
     virtual void prepareCache(); // slot +0x10 0x3a3e82

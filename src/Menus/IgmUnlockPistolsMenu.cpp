@@ -140,7 +140,7 @@ void IgmUnlockPistolsMenu::Update()
         UpdateButtonPositions();
 }
 
-__attribute__((optnone)) IgmUnlockPistolsMenu::IgmUnlockPistolsMenu()
+IgmUnlockPistolsMenu::IgmUnlockPistolsMenu()
     : MenuState("IgmUnlockPistolsMenu")
 {
     m_unk_C1 = false;

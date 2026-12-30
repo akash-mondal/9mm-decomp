@@ -7,9 +7,9 @@
 
 // size 0x20
 struct CComponentLensFlare : IComponentBase {
-    virtual ~CComponentLensFlare(); // slot +0x00 0x204f0
+    HEADER_INLINE virtual ~CComponentLensFlare(); // slot +0x00 0x204f0
 
-    void Load(CMemoryStream *); // 0x20b18
+    HEADER_INLINE void Load(CMemoryStream *); // 0x20b18
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

@@ -7,9 +7,9 @@
 namespace glitch { namespace res {
 // size about 0x40 (never allocated alone)
 struct File {
-    File(void *, unsigned int *, void **, bool, void *, void *); // 0x2e8e72
-    glitch::res::File &operator=(const glitch::res::File &); // 0x2e9170
-    int Init(void *); // 0x2e91e8
+    HEADER_INLINE File(void *, unsigned int *, void **, bool, void *, void *); // 0x2e8e72
+    HEADER_INLINE glitch::res::File &operator=(const glitch::res::File &); // 0x2e9170
+    HEADER_INLINE int Init(void *); // 0x2e91e8
     int Init(); // 0x39ab54
     int Init(glitch::res::FileReader *); // 0x39b01a
 

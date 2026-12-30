@@ -7,7 +7,7 @@
 
 // size 0x14
 struct GamePacket : GenericDataPacket {
-    virtual ~GamePacket(); // slot +0x00 0x38e6e
+    HEADER_INLINE virtual ~GamePacket(); // slot +0x00 0x38e6e
 
     GamePacket(unsigned char *, int); // 0x38d8c
 };

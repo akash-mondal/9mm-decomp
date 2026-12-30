@@ -9,7 +9,7 @@
 struct CLensFlareComponent : IComponent {
     virtual ~CLensFlareComponent(); // slot +0x00 0xa8cb0
     virtual void OnEvent(int, const void *); // slot +0x08 0xa8c78
-    virtual int GetType() const; // slot +0x0C 0xa8d6a
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xa8d6a
     virtual void Load(CMemoryStream *); // slot +0x10 0xa8d04
     virtual void Update(int); // slot +0x20 0xa8c72
 

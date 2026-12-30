@@ -7,7 +7,7 @@
 namespace glitch {
 // size about 0x24 (never allocated alone), from glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialRenderer>
 template<typename T0> struct ISharedMemoryBlockHeader {
-    void drop() const; // 0x11737a
+    HEADER_INLINE void drop() const; // 0x11737a
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

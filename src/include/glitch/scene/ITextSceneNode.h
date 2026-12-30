@@ -9,9 +9,9 @@
 namespace glitch { namespace scene {
 // size about 0x124 (never allocated alone)
 struct ITextSceneNode : glitch::scene::IText, glitch::scene::ISceneNode {
-    virtual ~ITextSceneNode(); // slot +0x00 0x363730
+    HEADER_INLINE virtual ~ITextSceneNode(); // slot +0x00 0x363730
 
-    ITextSceneNode(int, const glitch::core::vector3df &); // 0x3635b6
+    HEADER_INLINE ITextSceneNode(int, const glitch::core::vector3df &); // 0x3635b6
 };
 }}
 SIZE_IS(glitch::scene::ITextSceneNode, 0x124); // estimated

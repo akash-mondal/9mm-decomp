@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIScrollBar : glitch::gui::IGUIElement {
-    virtual ~IGUIScrollBar(); // slot +0x00 0x30e590
+    HEADER_INLINE virtual ~IGUIScrollBar(); // slot +0x00 0x30e590
     virtual int getMax() const = 0; // slot +0x7C
     virtual void setMax(int) = 0; // slot +0x80
     virtual int getSmallStep() const = 0; // slot +0x84
@@ -18,7 +18,7 @@ struct IGUIScrollBar : glitch::gui::IGUIElement {
     virtual int getPos() const = 0; // slot +0x94
     virtual void setPos(int) = 0; // slot +0x98
 
-    IGUIScrollBar(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30e412
+    HEADER_INLINE IGUIScrollBar(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30e412
 };
 }}
 SIZE_IS(glitch::gui::IGUIScrollBar, 0xC8); // estimated

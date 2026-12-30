@@ -24,8 +24,8 @@ struct CGameObject : EventManager, IEventRecv {
     };
     // size 0x8
     struct TMaterialPack {
-        ~TMaterialPack(); // 0xee7d4
-        CGameObject::TMaterialPack &operator=(const CGameObject::TMaterialPack &); // 0xeec2e
+        HEADER_INLINE ~TMaterialPack(); // 0xee7d4
+        HEADER_INLINE CGameObject::TMaterialPack &operator=(const CGameObject::TMaterialPack &); // 0xeec2e
 
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_4; // +0x4
@@ -40,7 +40,7 @@ struct CGameObject : EventManager, IEventRecv {
     virtual void ReInit(CZone *); // slot +0x20 0xec552
     virtual void ResetObject(); // slot +0x24 0xe8330
     virtual void SetVisible(bool); // slot +0x28 0xe8d92
-    virtual bool IsVisible(); // slot +0x2C 0xed3ec
+    HEADER_INLINE virtual bool IsVisible(); // slot +0x2C 0xed3ec
     virtual void SaveSave(CMemoryStream *); // slot +0x30 0xe8e7e
     virtual void SaveLoad(CMemoryStream *); // slot +0x34 0xec5a8
     virtual void ReceiveDamage(CDamage &); // slot +0x38 0xe8b66

@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CContainerTrackCinematicSound {
-    void Load(CMemoryStream *); // 0x92068
+    HEADER_INLINE void Load(CMemoryStream *); // 0x92068
 
     std::vector<CContainerTrackCinematicSoundEvent> m_unk_0; // +0x0
 };

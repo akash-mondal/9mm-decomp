@@ -1,0 +1,30 @@
+#include "std.h"
+#include "fwd.h"
+
+namespace glitch { namespace video {
+
+const char *const *getStringsInternal(E_TEXTURE_TYPE *)
+{
+    static const char *strings[] = {
+        "2D",
+        "3D",
+        "Cube Map",
+        "Rectangle",
+        0
+    };
+    return strings;
+}
+
+const char *const *getStringsInternal(E_TEXTURE_LAYOUT *)
+{
+    static const char *strings[] = {
+        "Linear",
+        "Linear Uniform Pitch",
+        "Tiled 32",
+        "Swizzled",
+        0
+    };
+    return strings;
+}
+
+}}

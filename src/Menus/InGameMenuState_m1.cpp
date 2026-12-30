@@ -23,14 +23,14 @@ extern LevelInfoSP *GetLevelInfoSP(int);
 extern FlashEventManager *fn_0005468d();
 void FLASH_DBG(int, char *, ...);
 
-static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
+static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
 
-__attribute__((optnone)) void InGameMenuState::GotFocus()
+void InGameMenuState::GotFocus()
 {
     MenuState::GotFocus();
 
@@ -95,7 +95,6 @@ __attribute__((optnone)) void InGameMenuState::GotFocus()
     fn_0005468d()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
 }
 
-__attribute__((optnone))
 InGameMenuState::InGameMenuState()
     : MenuState("InGameMenuState")
 {
@@ -109,7 +108,7 @@ InGameMenuState::InGameMenuState()
     m_unk_5C.push_back(new FlashButton("btn_maimmenu_igm", 0x62, "txt_mainmenu_igm", 0x30b, false, false));
 }
 
-__attribute__((optnone)) void InGameMenuState::HandleEvent(const SEventInfo &event)
+void InGameMenuState::HandleEvent(const SEventInfo &event)
 {
     if (!m_eventInfo.m_unk_4 && event.m_unk_C == 2) {
         m_eventInfo.m_weaponSwitcher = event.m_weaponSwitcher;

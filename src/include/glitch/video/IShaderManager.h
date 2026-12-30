@@ -18,8 +18,8 @@ struct IShaderManager {
     virtual boost::intrusive_ptr<glitch::video::CGenericBaker> createBatchBaker(const glitch::video::IShader *) const; // slot +0x18 0x3937f8
 
     IShaderManager(); // 0x3938a6
-    UnknownRet getBatchBaker(unsigned short) const; // 0x39362e
-    bool removeBatchBaker(unsigned short); // 0x3936ec
+    HEADER_INLINE UnknownRet getBatchBaker(unsigned short) const; // 0x39362e
+    HEADER_INLINE bool removeBatchBaker(unsigned short); // 0x3936ec
     bool addShader(const boost::intrusive_ptr<glitch::video::IShader> &); // 0x393bfa
     void addShaderSearchPath(const char *, bool); // 0x393d1e
 

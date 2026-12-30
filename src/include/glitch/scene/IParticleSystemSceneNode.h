@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
 struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
-    virtual ~IParticleSystemSceneNode(); // slot +0x08 0x34b822
+    HEADER_INLINE virtual ~IParticleSystemSceneNode(); // slot +0x08 0x34b822
     virtual void setParticleSize(const glitch::core::dimension2df &) = 0; // slot +0xF4
     virtual void setParticlesAreGlobal(bool) = 0; // slot +0xF8
     virtual glitch::scene::CParticlePointEmitter *getEmitter() = 0; // slot +0xFC
@@ -32,7 +32,7 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     virtual void setBillboardType(glitch::scene::E_PARTICLE_BILLBOARD_TYPE) = 0; // slot +0x144
     virtual void setTransparency(float) = 0; // slot +0x148
 
-    IParticleSystemSceneNode(int, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x34aebe
+    HEADER_INLINE IParticleSystemSceneNode(int, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x34aebe
 };
 }}
 SIZE_IS(glitch::scene::IParticleSystemSceneNode, 0x120); // estimated

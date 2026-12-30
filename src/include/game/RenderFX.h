@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "gameswf/array.h"
+#include "gameswf/hash.h"
 #include "gameswf/character.h"
 #include "gameswf/player.h"
 #include "gameswf/root.h"
@@ -19,11 +20,17 @@ struct RenderFX {
     struct Event;
     struct EventListener;
     struct InitializationParameters;
-    struct SearchIndex;
+    struct SearchIndex {
+        struct Entry;
+        HEADER_INLINE ~SearchIndex(); // 0x43576c
+        HEADER_INLINE void Clear() throw(); // 0x4356ce
+
+        gameswf::hash<gameswf::tu_string, gameswf::array<RenderFX::SearchIndex::Entry>*, gameswf::string_hash_functor<gameswf::tu_string> > m_unk_0; // +0x0
+    };
     // size about 0x28 (never allocated alone)
     struct Controller {
-        ~Controller(); // 0x4353c8
-        void Reset(); // 0x434d98
+        HEADER_INLINE ~Controller(); // 0x4353c8
+        HEADER_INLINE void Reset(); // 0x434d98
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
@@ -53,8 +60,8 @@ struct RenderFX {
     };
     // size about 0x20 (never allocated alone)
     struct DepthSearchData {
-        ~DepthSearchData(); // 0x4350d2
-        void Init(gameswf::character *, const char *); // 0x4350f4
+        HEADER_INLINE ~DepthSearchData(); // 0x4350d2
+        HEADER_INLINE void Init(gameswf::character *, const char *); // 0x4350f4
 
         gameswf::array<int> m_unk_0; // +0x0
         gameswf::array<RenderFX::DepthSearchEntry> m_unk_10; // +0x10
@@ -79,7 +86,7 @@ struct RenderFX {
     struct EventListener {
         virtual void OnEvent(RenderFX::Event &) = 0; // slot +0x00
         virtual void OnFSCommand(const char *, const char *) = 0; // slot +0x04
-        virtual bool CanHandleEvent(RenderFX::Event &); // slot +0x08 0x25f2a
+        HEADER_INLINE virtual bool CanHandleEvent(RenderFX::Event &); // slot +0x08 0x25f2a
     };
     // size about 0x24 (never allocated alone)
     struct InitializationParameters {
@@ -93,14 +100,6 @@ struct RenderFX {
         int m_unk_18; // +0x18
         bool m_unk_1C; // +0x1C
         float m_unk_20; // +0x20
-    };
-    // size about 0x4 (never allocated alone)
-    struct SearchIndex {
-        struct Entry;
-        ~SearchIndex(); // 0x43576c
-        void Clear(); // 0x4356ce
-
-        int m_unk_0; // +0x0
     };
     virtual ~RenderFX(); // slot +0x00 0x431ce4
     virtual int Load(const char *, gameswf::player_context *); // slot +0x08 0x4320ca
@@ -159,7 +158,7 @@ struct RenderFX {
     gameswf::tu_string m_tu_string; // +0x44
     RenderFX::Controller m_controller; // +0x58
     RenderFX::Controller m_unk_80, m_unk_A8, m_unk_D0; // +0x80
-    unsigned char m_inputBehavior; // +0xF8
+    int m_inputBehavior; // +0xF8
     RenderFX::EventListener *m_unk_FC; // +0xFC
 };
 SIZE_IS(RenderFX, 0x100); // estimated

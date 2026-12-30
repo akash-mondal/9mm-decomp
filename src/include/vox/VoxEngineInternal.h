@@ -8,6 +8,16 @@
 #include "vox/Mutex.h"
 
 namespace vox {
+struct VoxEngineGroup {
+    float m_unk_0;
+    float m_unk_4;
+    float m_unk_8;
+    float m_unk_C;
+    bool m_unk_10;
+    char pad_11[3];
+
+    ~VoxEngineGroup() throw() {}
+};
 // size 0x690
 struct VoxEngineInternal {
     virtual ~VoxEngineInternal(); // slot +0x00 0x1d573c
@@ -74,7 +84,7 @@ struct VoxEngineInternal {
     void StopAllEmitters(unsigned int, float); // 0x1d508e
     int GetAllEmitters(vox::EmitterHandle *, int); // 0x1d5184
     bool GetEmitterHandles(vox::DataHandle &, vox::EmitterHandle *, int); // 0x1d52fe
-    void _ReleaseAllDatasource(); // 0x1d54d0
+    void _ReleaseAllDatasource() throw(); // 0x1d54d0
 
     static vox::VoxEngineInternal *s_voxEngineInternal; // 0x519228
 
@@ -104,12 +114,7 @@ struct VoxEngineInternal {
     float m_unk_1AC; // +0x1AC
     float m_unk_1B0; // +0x1B0
     bool m_unk_1B4; // +0x1B4
-    float m_unk_1B8; // +0x1B8
-    float m_unk_1BC; // +0x1BC
-    float m_unk_1C0; // +0x1C0
-    float m_unk_1C4; // +0x1C4
-    bool m_unk_1C8; // +0x1C8
-    char pad_1C9[623]; // +0x1C9
+    vox::VoxEngineGroup m_unk_1B8[32]; // +0x1B8
     float m_unk_438[32]; // +0x438
     vox::Mutex m_unk_4B8; // +0x4B8
     float m_unk_4E4; // +0x4E4
@@ -135,8 +140,7 @@ struct VoxEngineInternal {
     bool m_unk_528; // +0x528
     bool m_unk_529; // +0x529
     bool m_unk_52A; // +0x52A
-    int m_unk_52C; // +0x52C
-    int m_unk_530; // +0x530
+    std::list<long long, vox::SAllocator<long long> > m_unk_52C; // +0x52C
     int m_unk_534[32]; // +0x534
     int m_unk_5B4; // +0x5B4
     int m_unk_5B8[32]; // +0x5B8
@@ -145,7 +149,7 @@ struct VoxEngineInternal {
     int m_unk_640[16]; // +0x640
     unsigned int m_unk_680; // +0x680
     int m_unk_684; // +0x684
-    int m_unk_688; // +0x688
+    void *m_unk_688; // +0x688
     int m_unk_68C; // +0x68C
 };
 }

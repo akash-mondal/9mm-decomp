@@ -15,7 +15,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     struct CTexture;
     // size 0x14
     struct CBuffer : glitch::video::IBuffer {
-        virtual ~CBuffer(); // slot +0x00 0x37fc3c
+        HEADER_INLINE virtual ~CBuffer(); // slot +0x00 0x37fc3c
         virtual void bindImpl(bool); // slot +0x0C 0x37f2f0
         virtual void unbindImpl(); // slot +0x10 0x37f2f6
         virtual const Vertex *mapImpl(unsigned int) const; // slot +0x14 0x37f2fc
@@ -25,7 +25,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     };
     // size 0x3C
     struct CFramebuffer : glitch::video::IVideoDriver::IFramebuffer {
-        virtual ~CFramebuffer(); // slot +0x00 0x37fcc8
+        HEADER_INLINE virtual ~CFramebuffer(); // slot +0x00 0x37fcc8
         virtual void bind(); // slot +0x10 0x37f344
         virtual void unbind(); // slot +0x14 0x37f34a
 
@@ -36,7 +36,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     };
     // size 0x40
     struct CTexture : glitch::video::ITexture {
-        virtual ~CTexture(); // slot +0x00 0x37fc82
+        HEADER_INLINE virtual ~CTexture(); // slot +0x00 0x37fc82
         virtual int bindImpl(bool); // slot +0x0C 0x37f312
         virtual void unbindImpl(); // slot +0x10 0x37f322
         virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // slot +0x14 0x37f328
@@ -52,7 +52,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void draw2DLine(const glitch::core::position2d<int> &, const glitch::core::position2d<int> &, glitch::video::SColor); // slot +0x2C 0x37f63e
     virtual void draw2DRectangle(const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *); // slot +0x34 0x37f644
     virtual glitch::video::E_DRIVER_TYPE getDriverType() const; // slot +0x3C 0x37f654
-    virtual bool checkDriverReset(); // slot +0x44 0x3aac80
+    HEADER_INLINE virtual bool checkDriverReset(); // slot +0x44 0x3aac80
     virtual int getColorFormat() const; // slot +0x48 0x37f64a
     virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE, const glitch::core::matrix4 &); // slot +0x4C 0x37f736
     virtual glitch::core::matrix4 *getTransform(glitch::video::E_TRANSFORMATION_STATE) const; // slot +0x50 0x37f602

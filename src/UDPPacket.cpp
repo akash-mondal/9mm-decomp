@@ -1,10 +1,7 @@
 #include "game/UDPPacket.h"
 
-extern void *g_00514568;
-
 UDPPacket::UDPPacket(int length)
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<char *>(g_00514568) + 8;
     m_messageBody = new unsigned char[length];
     memset(m_messageBody, 0, length);
     m_unk_8 = 0xd;
@@ -17,5 +14,4 @@ UDPPacket::UDPPacket(int length)
 
 UDPPacket::~UDPPacket()
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<char *>(g_00514568) + 8;
 }

@@ -6,10 +6,6 @@
 extern "C" void XP_DEBUG_OUT(const char *format, ...);
 extern void *g_005140f8;
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 extern "C" void Thread_Destructor(Thread *self);
 #pragma redefine_extname Thread_Destructor __ZN6ThreadD1Ev
 

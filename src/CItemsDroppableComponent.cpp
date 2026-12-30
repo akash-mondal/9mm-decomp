@@ -13,11 +13,8 @@
 int random(int, int);
 int getRand(int, int);
 
-extern char g_00521ca8[];
-
 CItemsDroppableComponent::~CItemsDroppableComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00521ca8;
     if (m_componentItemsDroppable != NULL &&
         m_componentItemsDroppable != m_unk_8) {
         delete m_componentItemsDroppable;

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
@@ -29,6 +30,12 @@ struct CLuaScriptManager {
     static int m_currentObjectType; // 0x518c44
     static bool s_isConsumingThreads; // 0x518c3c
     static CLuaScriptManager *Singleton; // 0x518c38
+    static CLuaScriptManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 163, SOURCE_ROOT "../../src/Gameplay/Core/Scripts/LuaScript.h");
+        return Singleton;
+    }
 
     lua_State *m_lua_State; // +0x0
     LuaThread *m_unk_4; // +0x4

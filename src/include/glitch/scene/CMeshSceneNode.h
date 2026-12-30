@@ -16,10 +16,10 @@ struct CMeshSceneNode : glitch::scene::IMeshSceneNode {
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x342416
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x34244e
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x34242e
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x342c12
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x342c12
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x342b7e
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &); // slot +0xF4 0x342804
-    virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x342c1c
+    HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x342c1c
 
     CMeshSceneNode(const boost::intrusive_ptr<glitch::scene::IMesh> &, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x342ac4
 

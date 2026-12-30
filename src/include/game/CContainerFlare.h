@@ -6,7 +6,7 @@
 
 // size 0x10
 struct CContainerFlare {
-    void Load(CMemoryStream *); // 0x1e4c4
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e4c4
 
     glitch::core::stringc m_unk_0; // +0x0
     bool m_unk_4; // +0x4

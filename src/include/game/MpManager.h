@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/MpPlayer.h"
@@ -107,6 +108,12 @@ struct MpManager {
 
     static unsigned char POSITION_SYNC_INTERVAL[80]; // 0x4753b0
     static MpManager *Singleton; // 0x51669c
+    static MpManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, SOURCE_ROOT "../../src/MultiplayerManager/MpManager.h");
+        return Singleton;
+    }
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

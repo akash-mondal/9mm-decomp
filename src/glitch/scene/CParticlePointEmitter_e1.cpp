@@ -42,3 +42,13 @@ const glitch::core::vector3df &glitch::scene::CParticlePointEmitter::getDirectio
 {
     return *&m_direction;
 }
+
+int glitch::scene::CParticlePointEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticlePointEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}

@@ -8,12 +8,12 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct IParticleAffector : virtual glitch::io::IAttributeExchangingObject {
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348ba4
-    virtual ~IParticleAffector(); // slot +0x08 0x348ce0
+    HEADER_INLINE virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348ba4
+    HEADER_INLINE virtual ~IParticleAffector(); // slot +0x08 0x348ce0
     virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int) = 0; // slot +0x10
-    virtual void setEnabled(bool); // slot +0x14 0x348b8a
-    virtual bool getEnabled() const; // slot +0x18 0x348b98
-    virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x348baa
+    HEADER_INLINE virtual void setEnabled(bool); // slot +0x14 0x348b8a
+    HEADER_INLINE virtual bool getEnabled() const; // slot +0x18 0x348b98
+    HEADER_INLINE virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x348baa
     virtual int getType() const = 0; // slot +0x20
 
     bool m_enabled; // +0x4

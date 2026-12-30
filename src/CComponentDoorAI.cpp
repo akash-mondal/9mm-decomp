@@ -12,7 +12,7 @@ void CComponentDoorAI::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_C);
 }
 
-inline __attribute__((used)) CComponentDoorAI::~CComponentDoorAI()
+inline CComponentDoorAI::~CComponentDoorAI()
 {
 }
 

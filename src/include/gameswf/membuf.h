@@ -11,10 +11,20 @@ struct membuf {
     ~membuf(); // 0x4304ea
     static int capacity(int); // 0x430402
     void reserve(int); // 0x43045e
-    void resize(int); // 0x435bfe
+    HEADER_INLINE void resize(int); // 0x435bfe
+    FORCE_INLINE void append(unsigned char value)
+    {
+        const int old_size = m_unk_0;
+        const int new_size = old_size + 1;
+        if (new_size < m_unk_4)
+            m_unk_0 = new_size;
+        else
+            resize(new_size);
+        static_cast<unsigned char *>(m_unk_8)[old_size] = value;
+    }
 
     int m_unk_0; // +0x0
-    unsigned long m_unk_4; // +0x4
+    int m_unk_4; // +0x4
     void *m_unk_8; // +0x8
     bool m_unk_C; // +0xC
     char pad_D[3]; // +0xD

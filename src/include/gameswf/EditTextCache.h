@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x1C (never allocated alone)
 struct EditTextCache {
-    int GetBtnCache(const gameswf::tu_string &) const; // 0x42bc54
+    HEADER_INLINE int GetBtnCache(const gameswf::tu_string &) const; // 0x42bc54
 
     char pad_0[24]; // +0x0
     std::_Rb_tree_node<std::pair<const gameswf::tu_string, gameswf::tu_string> > *m_unk_18; // +0x18

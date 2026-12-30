@@ -6,7 +6,7 @@
 
 // size about 0x34 (never allocated alone)
 struct FingerSlideTrace {
-    ~FingerSlideTrace(); // 0x115ac
+    HEADER_INLINE ~FingerSlideTrace(); // 0x115ac
     FingerSlideTrace(); // 0x15c576
     void SetFadingOut(bool); // 0x15c1de
     void DrawCircle(float, int, int); // 0x15c1ec

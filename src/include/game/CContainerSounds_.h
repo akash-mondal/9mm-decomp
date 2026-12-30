@@ -6,11 +6,11 @@
 
 // size 0x8
 struct CContainerSounds_ {
-    CContainerSounds_(); // 0x65450
-    CContainerSounds_(const CContainerSounds_ &); // 0x65c7a
-    ~CContainerSounds_() throw(); // 0x65cd2
-    void Load(CMemoryStream *); // 0x6574e
-    CContainerSounds_ &operator=(const CContainerSounds_ &); // 0x65a54
+    HEADER_INLINE CContainerSounds_(); // 0x65450
+    HEADER_INLINE CContainerSounds_(const CContainerSounds_ &); // 0x65c7a
+    HEADER_INLINE ~CContainerSounds_() throw(); // 0x65cd2
+    HEADER_INLINE void Load(CMemoryStream *); // 0x6574e
+    HEADER_INLINE CContainerSounds_ &operator=(const CContainerSounds_ &); // 0x65a54
 
     glitch::core::stringc m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4

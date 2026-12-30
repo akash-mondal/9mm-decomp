@@ -8,8 +8,8 @@
 namespace gameswf {
 // size 0x38
 struct as_event : gameswf::as_object {
-    virtual ~as_event(); // slot +0x00 0x3d90da
-    virtual bool is(int) const; // slot +0x08 0x3d909a
+    HEADER_INLINE virtual ~as_event(); // slot +0x00 0x3d90da
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3d909a
 
     as_event(gameswf::player *); // 0x3d8f8a
 };

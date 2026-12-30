@@ -9,12 +9,12 @@
 namespace glitch { namespace scene {
 // size 0x2C
 struct CParticleRotationAffector : glitch::scene::IParticleRotationAffector {
-    virtual ~CParticleRotationAffector(); // slot +0x08 0x347322
+    HEADER_INLINE virtual ~CParticleRotationAffector(); // slot +0x08 0x347322
     virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int); // slot +0x10 0x34705c
-    virtual void setPivotPoint(const glitch::core::vector3df &); // slot +0x24 0x34719c
-    virtual void setSpeed(const glitch::core::vector3df &); // slot +0x28 0x347180
-    virtual const glitch::core::vector3df &getPivotPoint() const; // slot +0x2C 0x347168
-    virtual const glitch::core::vector3df &getSpeed() const; // slot +0x30 0x347174
+    HEADER_INLINE virtual void setPivotPoint(const glitch::core::vector3df &); // slot +0x24 0x34719c
+    HEADER_INLINE virtual void setSpeed(const glitch::core::vector3df &); // slot +0x28 0x347180
+    HEADER_INLINE virtual const glitch::core::vector3df &getPivotPoint() const; // slot +0x2C 0x347168
+    HEADER_INLINE virtual const glitch::core::vector3df &getSpeed() const; // slot +0x30 0x347174
 
     CParticleRotationAffector(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x346fb2
 

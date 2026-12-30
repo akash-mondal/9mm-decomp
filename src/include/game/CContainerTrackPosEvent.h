@@ -6,7 +6,7 @@
 
 // size 0x14
 struct CContainerTrackPosEvent {
-    void Load(CMemoryStream *); // 0x8aae6
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8aae6
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

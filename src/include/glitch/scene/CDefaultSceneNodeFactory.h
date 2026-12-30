@@ -15,7 +15,7 @@ struct CDefaultSceneNodeFactory : glitch::IReferenceCounted {
         int m_unk_0; // +0x0
         glitch::core::stringc m_unk_4; // +0x4
     };
-    virtual ~CDefaultSceneNodeFactory(); // slot +0x00 0x3f330
+    HEADER_INLINE virtual ~CDefaultSceneNodeFactory() HEADER_EMPTY_BODY // slot +0x00 0x3f330
     virtual glitch::scene::CCameraSceneNode *addSceneNode(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode *); // slot +0x0C 0x33dbb6
     virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x10 0x33dae2
     virtual unsigned int getCreatableSceneNodeTypeCount() const; // slot +0x14 0x33db6c

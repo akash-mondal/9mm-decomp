@@ -8,7 +8,7 @@
 namespace vox {
 // size 0xA4
 struct DriverMacOSXAudioUnit : vox::DriverCallbackInterface {
-    virtual ~DriverMacOSXAudioUnit(); // slot +0x00 0x1fa00a
+    virtual ~DriverMacOSXAudioUnit() throw(); // slot +0x00 0x1fa00a
     virtual void Init(void *); // slot +0x08 0x1f9ef6
     virtual void Shutdown(); // slot +0x0C 0x1f9a44
     virtual void Suspend(); // slot +0x10 0x1f99c4

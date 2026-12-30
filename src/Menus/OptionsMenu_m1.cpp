@@ -13,10 +13,10 @@ extern void GXCharToChar(char *, const char *, bool);
 extern FlashEventManager *fn_0005468d();
 
 template <>
-void std::vector<int>::push_back(const int &) __attribute__((noinline));
+void std::vector<int>::push_back(const int &) ;
 template <>
 void std::vector<FlashEventableObject *>::push_back(
-    FlashEventableObject *const &) __attribute__((noinline));
+    FlashEventableObject *const &) ;
 
 namespace Menus {
 

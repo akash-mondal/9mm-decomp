@@ -8,7 +8,7 @@
 namespace vox {
 // size about 0x8 (never allocated alone)
 struct VoxNativeSubDecoder {
-    HEADER_INLINE virtual ~VoxNativeSubDecoder(); // slot +0x00 0x1e9cc8
+    HEADER_INLINE virtual ~VoxNativeSubDecoder() HEADER_EMPTY_BODY // slot +0x00 0x1e9cc8
     virtual bool HasData(); // slot +0x08 0x1e7f8c
     virtual bool Seek(unsigned int) = 0; // slot +0x0C
     virtual void Reset(); // slot +0x10 0x1e870c
@@ -30,7 +30,7 @@ struct VoxNativeSubDecoder {
     void StopSegment(vox::SegmentState *); // 0x1e8168
     void SwapOldAndCurrentSegments(); // 0x1e8228
     void UpdateDyingSegmentState(vox::TransitionRule *); // 0x1e831c
-    static void Clean(); // 0x1e843a
+    static void Clean() throw(); // 0x1e843a
     void SetState(vox::NativeSubDecoderState *); // 0x1e8468
     void GetState(vox::NativeSubDecoderState *); // 0x1e85ba
     int MixMultipleSegments(short *, int); // 0x1e8826

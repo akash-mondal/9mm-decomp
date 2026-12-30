@@ -15,8 +15,8 @@ struct bitmap_glyph_provider {
     virtual ~bitmap_glyph_provider(); // slot +0x00 0x4373d8
     virtual gameswf::default_bitmap_font_entity *get_font_entity_impl(const gameswf::tu_string &) = 0; // slot +0x08
 
-    bitmap_glyph_provider(int, int, bool); // 0x434fa6
-    void clear(); // 0x43553c
+    HEADER_INLINE bitmap_glyph_provider(int, int, bool); // 0x434fa6
+    HEADER_INLINE void clear(); // 0x43553c
     gameswf::bitmap_font_entity *get_font_entity(const gameswf::tu_string &, bool, bool); // 0x437710
 
     gameswf::hash<gameswf::tu_stringi, gameswf::smart_ptr<gameswf::bitmap_font_entity>, gameswf::stringi_hash_functor<gameswf::tu_stringi> > m_unk_4; // +0x4

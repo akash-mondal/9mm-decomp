@@ -6,7 +6,7 @@
 
 // size 0xC
 struct CContainerFilter {
-    void Load(CMemoryStream *); // 0x85a7e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x85a7e
 
     std::vector<CContainerFilterNode> m_unk_0; // +0x0
 };

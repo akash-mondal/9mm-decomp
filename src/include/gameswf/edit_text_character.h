@@ -28,7 +28,7 @@ struct edit_text_character : gameswf::character {
         char pad_D[3]; // +0xD
     };
     virtual ~edit_text_character(); // slot +0x00 0x4279c8
-    virtual bool is(int) const; // slot +0x08 0x42aadc
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x42aadc
     virtual const char *to_string(); // slot +0x0C 0x42997a
     virtual bool set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x1C 0x429738
     virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x428f70
@@ -37,10 +37,10 @@ struct edit_text_character : gameswf::character {
     virtual void recycle(gameswf::character *, int); // slot +0x64 0x4281b4
     virtual gameswf::character *get_topmost_mouse_entity(float, float); // slot +0x68 0x42458c
     virtual bool hit_test(float, float); // slot +0x6C 0x424148
-    virtual void update_world_matrix(); // slot +0x118 0x42b424
-    virtual void update_world_cxform(); // slot +0x11C 0x42b404
+    HEADER_INLINE virtual void update_world_matrix(); // slot +0x118 0x42b424
+    HEADER_INLINE virtual void update_world_cxform(); // slot +0x11C 0x42b404
     virtual void display(); // slot +0x120 0x426f94
-    virtual gameswf::character_def *get_character_def(); // slot +0x130 0x42aafe
+    HEADER_INLINE virtual gameswf::character_def *get_character_def(); // slot +0x130 0x42aafe
     virtual bool can_handle_mouse_event(); // slot +0x15C 0x424574
 
     edit_text_character(gameswf::player *, gameswf::character *, gameswf::edit_text_character_def *, int); // 0x4281f2

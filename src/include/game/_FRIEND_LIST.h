@@ -6,10 +6,10 @@
 
 // size about 0x18 (never allocated alone)
 struct _FRIEND_LIST {
-    void Reset(int); // 0x131a26
-    _FRIEND_LIST &operator=(const _FRIEND_LIST &); // 0x131b38
-    wchar_t *SetFriendName(char *); // 0x134f38
-    void PackFriendList(); // 0x135022
+    HEADER_INLINE void Reset(int); // 0x131a26
+    HEADER_INLINE _FRIEND_LIST &operator=(const _FRIEND_LIST &); // 0x131b38
+    HEADER_INLINE wchar_t *SetFriendName(char *); // 0x134f38
+    HEADER_INLINE void PackFriendList(); // 0x135022
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

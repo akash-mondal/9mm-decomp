@@ -17,12 +17,12 @@ struct CAnimationSet : glitch::IReferenceCounted {
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
-    virtual ~CAnimationSet(); // slot +0x00 0x2ee95c
+    HEADER_INLINE virtual ~CAnimationSet(); // slot +0x00 0x2ee95c
     virtual int addAnimation(const glitch::collada::SAnimation *); // slot +0x0C 0x2ecb52
     virtual bool remAnimation(const glitch::collada::SAnimation *); // slot +0x10 0x2ec3e4
     virtual const glitch::collada::SChannel *getChannel(unsigned int); // slot +0x14 0x2ec5a6
     virtual const glitch::collada::SChannel *getChannel(unsigned int) const; // slot +0x18 0x2ec45e
-    virtual void setMismatchBehavior(glitch::collada::CAnimationSet::E_MISMATCH_BEHAVIOR); // slot +0x1C 0x2ed63c
+    HEADER_INLINE virtual void setMismatchBehavior(glitch::collada::CAnimationSet::E_MISMATCH_BEHAVIOR); // slot +0x1C 0x2ed63c
     virtual const glitch::collada::SChannel *getAnimationTrack(int) const; // slot +0x20 0x2ec3ec
     virtual const glitch::collada::CAnimationTrackEx *getAnimationTrackEx(int); // slot +0x24 0x2ec614
     virtual int addAnimationLibrary(const char *); // slot +0x28 0x2ec8aa
@@ -31,7 +31,7 @@ struct CAnimationSet : glitch::IReferenceCounted {
     virtual void remAnimationLibrary(int); // slot +0x34 0x2ec432
     virtual void compile(); // slot +0x38 0x2ecd9a
 
-    CAnimationSet(); // 0x2d476
+    HEADER_INLINE CAnimationSet(); // 0x2d476
     int getAnimationCount() const; // 0x2ec3fa
     unsigned long getAnimatedTrackCount() const; // 0x2ec40c
     glitch::collada::CColladaDatabase *getDatabase(int); // 0x2ec418

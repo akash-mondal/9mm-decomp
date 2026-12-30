@@ -32,3 +32,13 @@ CGameObject **glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getMaxStartC
 {
     return &m_maxStartColor;
 }
+
+int glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}

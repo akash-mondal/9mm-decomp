@@ -29,10 +29,10 @@ struct PostEffects {
     struct EffectParam {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x11416a
         virtual void Apply(); // slot +0x04 0x113630
-        virtual void Activate(); // slot +0x08 0x117298
-        virtual bool NeedsBufferRefresh(); // slot +0x0C 0x11729e
-        virtual bool NeedsSceneRedraw(); // slot +0x10 0x1172a8
-        virtual float GetDownScaleFactor(); // slot +0x14 0x1172b2
+        HEADER_INLINE virtual void Activate(); // slot +0x08 0x117298
+        HEADER_INLINE virtual bool NeedsBufferRefresh(); // slot +0x0C 0x11729e
+        HEADER_INLINE virtual bool NeedsSceneRedraw(); // slot +0x10 0x1172a8
+        HEADER_INLINE virtual float GetDownScaleFactor(); // slot +0x14 0x1172b2
 
         boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x4
     };
@@ -41,7 +41,7 @@ struct PostEffects {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x116ec8
         virtual void Apply(); // slot +0x04 0x113bcc
 
-        EffectParamBloom(); // 0x1172de
+        HEADER_INLINE EffectParamBloom(); // 0x1172de
 
         float m_unk_8; // +0x8
         float m_unk_C; // +0xC
@@ -59,7 +59,7 @@ struct PostEffects {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x116d68
         virtual void Apply(); // slot +0x04 0x113b12
 
-        EffectParamBloomHD(); // 0x11731a
+        HEADER_INLINE EffectParamBloomHD(); // 0x11731a
 
         float m_unk_8; // +0x8
         float m_unk_C; // +0xC
@@ -77,7 +77,7 @@ struct PostEffects {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x114190
         virtual void Apply(); // slot +0x04 0x113cda
         virtual void Activate(); // slot +0x08 0x113860
-        virtual float GetDownScaleFactor(); // slot +0x14 0x1172c6
+        HEADER_INLINE virtual float GetDownScaleFactor(); // slot +0x14 0x1172c6
 
         float m_unk_8; // +0x8
         bool m_unk_C; // +0xC
@@ -88,7 +88,7 @@ struct PostEffects {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x116904
         virtual void Apply(); // slot +0x04 0x1138e8
         virtual void Activate(); // slot +0x08 0x113854
-        virtual float GetDownScaleFactor(); // slot +0x14 0x1172d2
+        HEADER_INLINE virtual float GetDownScaleFactor(); // slot +0x14 0x1172d2
 
         float m_unk_8; // +0x8
         float m_unk_C; // +0xC
@@ -111,7 +111,7 @@ struct PostEffects {
         virtual void Init(boost::intrusive_ptr<glitch::video::CMaterial>); // slot +0x00 0x116a0a
         virtual void Apply(); // slot +0x04 0x113648
         virtual void Activate(); // slot +0x08 0x11386c
-        virtual float GetDownScaleFactor(); // slot +0x14 0x1172ba
+        HEADER_INLINE virtual float GetDownScaleFactor(); // slot +0x14 0x1172ba
 
         float m_unk_8; // +0x8
         bool m_unk_C; // +0xC
@@ -149,7 +149,7 @@ struct PostEffects {
         virtual void Activate(); // slot +0x08 0x113878
         virtual bool NeedsBufferRefresh(); // slot +0x0C 0x113636
 
-        EffectParamFlash(); // 0x117356
+        HEADER_INLINE EffectParamFlash(); // 0x117356
 
         float m_unk_8; // +0x8
         float m_unk_C; // +0xC

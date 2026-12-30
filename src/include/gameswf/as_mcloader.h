@@ -13,7 +13,7 @@ struct as_mcloader : gameswf::as_object {
     struct loadable_movie;
     // size about 0x10 (never allocated alone)
     struct loadable_movie {
-        ~loadable_movie(); // 0x3dd86e
+        HEADER_INLINE ~loadable_movie(); // 0x3dd86e
 
         gameswf::ref_counted *m_ref_counted; // +0x0
         int m_unk_4; // +0x4
@@ -21,7 +21,7 @@ struct as_mcloader : gameswf::as_object {
         int m_unk_C; // +0xC
     };
     virtual ~as_mcloader(); // slot +0x00 0x3dcbe4
-    virtual bool is(int) const; // slot +0x08 0x3dd6aa
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3dd6aa
     virtual void advance(float); // slot +0x5C 0x3dcc22
 
     as_mcloader(gameswf::player *); // 0x3dcece

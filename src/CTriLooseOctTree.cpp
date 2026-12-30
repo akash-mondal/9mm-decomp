@@ -1,7 +1,7 @@
 #include "game/CTriLooseOctTree.h"
 #include "game/CTriLooseOctTreeNode.h"
 
-__attribute__((optnone)) CTriLooseOctTree::CTriLooseOctTree()
+CTriLooseOctTree::CTriLooseOctTree()
 {
     m_triLooseOctTreeNode = 0;
 }

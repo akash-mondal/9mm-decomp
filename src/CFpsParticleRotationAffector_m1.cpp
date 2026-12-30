@@ -122,3 +122,7 @@ void CFpsParticleRotationAffector::affect(unsigned int lastTime, unsigned int no
             particle.m_rotation.rotateXYBy(delta.Z, pivot);
     }
 }
+
+CFpsParticleRotationAffector::~CFpsParticleRotationAffector()
+{
+}

@@ -8,10 +8,6 @@ extern template void WeightVector::_M_fill_insert(
 typedef void (WeightVector::*WeightResize)(WeightVector::size_type, float);
 WeightResize g_weightResize = &WeightVector::resize;
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE CustomSceneNodeAnimatorBlender::getType() const
 {
     return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(0xc);

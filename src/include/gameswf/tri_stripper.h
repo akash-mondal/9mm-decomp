@@ -7,8 +7,8 @@
 namespace gameswf {
 // size about 0x14 (never allocated alone)
 struct tri_stripper {
-    void flush(gameswf::mesh_set *, int) const; // 0x41a2ca
-    void add_trapezoid(const gameswf::point &, const gameswf::point &, const gameswf::point &, const gameswf::point &); // 0x41a948
+    HEADER_INLINE void flush(gameswf::mesh_set *, int) const; // 0x41a2ca
+    HEADER_INLINE void add_trapezoid(const gameswf::point &, const gameswf::point &, const gameswf::point &, const gameswf::point &); // 0x41a948
 
     const gameswf::array<gameswf::point> *m_unk_0; // +0x0
     int m_unk_4; // +0x4

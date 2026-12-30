@@ -26,3 +26,18 @@ float glitch::scene::CParticleSizeAffector::getFadeForTime() const
 {
     return m_fadeForTime;
 }
+
+float glitch::scene::CParticleSizeAffector::getGrowForTime() const
+{
+    return m_growForTime;
+}
+
+float glitch::scene::CParticleSizeAffector::getTargetSize() const
+{
+    return m_targetSize;
+}
+
+void glitch::scene::CParticleSizeAffector::setGrowForTime(float value)
+{
+    m_growForTime = value;
+}

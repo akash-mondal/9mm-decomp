@@ -10,8 +10,8 @@ struct EnemySoundsManager {
     struct EnemySoundGroup;
     // size about 0x60 (never allocated alone)
     struct EnemySoundGroup {
-        EnemySoundGroup(); // 0x171498
-        ~EnemySoundGroup(); // 0x171548
+        HEADER_INLINE EnemySoundGroup(); // 0x171498
+        HEADER_INLINE ~EnemySoundGroup(); // 0x171548
 
         std::vector<std::string> m_unk_0; // +0x0
         std::vector<std::string> m_unk_C; // +0xC

@@ -8,7 +8,7 @@
 namespace glitch {
 // size 0xC
 struct COSOperator : glitch::IReferenceCounted {
-    virtual ~COSOperator(); // slot +0x00 0x2f35ac
+    HEADER_INLINE virtual ~COSOperator(); // slot +0x00 0x2f35ac
     virtual wchar_t *getOperationSystemVersion() const; // slot +0x0C 0x2f34be
     virtual void copyToClipboard(const char *) const; // slot +0x10 0x2f3528
     virtual char *getTextFromClipboard() const; // slot +0x14 0x2f351e

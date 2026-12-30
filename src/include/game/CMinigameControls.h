@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponent.h"
@@ -11,7 +12,7 @@ struct CMinigameControls : IComponent {
     struct SWordSlot;
     // size 0x54
     struct SWordSlot {
-        static bool active(const CMinigameControls::SWordSlot &); // 0x6c160
+        HEADER_INLINE static bool active(const CMinigameControls::SWordSlot &); // 0x6c160
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
@@ -38,8 +39,8 @@ struct CMinigameControls : IComponent {
     };
     virtual ~CMinigameControls(); // slot +0x00 0x697d4
     virtual void OnEvent(int, const void *); // slot +0x08 0x672fa
-    virtual int GetType() const; // slot +0x0C 0x6c156
-    virtual void Update(int); // slot +0x20 0x6c150
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x6c156
+    HEADER_INLINE virtual void Update(int); // slot +0x20 0x6c150
 
     CMinigameControls(); // 0x69a1a
     bool started(); // 0x671a6
@@ -66,6 +67,12 @@ struct CMinigameControls : IComponent {
     void updateTime(int); // 0x69c5a
 
     static CMinigameControls *Singleton; // 0x516784
+    static CMinigameControls *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 18, SOURCE_ROOT "../../src/Game/Gameplay/MinigameControls.h");
+        return Singleton;
+    }
 
     std::string m_unk_10; // +0x10
     bool m_unk_14; // +0x14
@@ -104,7 +111,7 @@ struct CMinigameControls : IComponent {
     float m_unk_94; // +0x94
     bool m_unk_98; // +0x98
     int m_unk_9C; // +0x9C
-    std::vector<CMinigameControls::SWordSlot> m_unk_A0; // +0xA0
+    int m_unk_A0[3]; // +0xA0
     int m_unk_AC; // +0xAC
     int m_unk_B0; // +0xB0
     int m_unk_B4; // +0xB4
@@ -119,8 +126,8 @@ struct CMinigameControls : IComponent {
     float m_unk_D8; // +0xD8
     int m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
-    std::deque<int> m_unk_E4; // +0xE4
-    std::deque<int> m_unk_10C; // +0x10C
+    int m_unk_E4[10]; // +0xE4
+    int m_unk_10C[10]; // +0x10C
     CGameObject *m_unk_134; // +0x134
     CGameObject *m_unk_138; // +0x138
     CGameObject *m_unk_13C; // +0x13C

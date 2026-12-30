@@ -13,13 +13,13 @@
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
+#include "functions.h"
+#include "globals.h"
 
 int random(int, int);
-extern char g_005214a8[];
 
 CDestroyableComponent::~CDestroyableComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_005214a8;
     if (m_componentDestroyable != NULL &&
         m_componentDestroyable != m_unk_8) {
         delete m_componentDestroyable;
@@ -142,25 +142,6 @@ void CDestroyableComponent::Die()
     m_unk_6C = 2000;
 }
 
-void CDestroyableComponent::DestroyChildren()
-{
-    for (size_t i = 0; i < m_componentDestroyable->m_unk_8.size(); ++i) {
-        int childId = m_componentDestroyable->m_unk_8[i].m_unk_0;
-        CGameObject *object = CLevel::GetLevel()->FindObjectInRooms(childId);
-        if (object == NULL)
-            continue;
-
-        CDestroyableComponent *component =
-            static_cast<CDestroyableComponent *>(object->GetComponent(0x2f));
-        if (component == NULL ||
-            component->m_componentDestroyable->m_unk_4 <= 0)
-            continue;
-
-        component->m_componentDestroyable->m_unk_4 = -1;
-        component->Die();
-    }
-}
-
 void CDestroyableComponent::ReceiveDamage(const CDamage &damage)
 {
     int health = m_componentDestroyable->m_unk_4;
@@ -220,4 +201,23 @@ int CDestroyableComponent::GetType() const
 void CDestroyableComponent::Enable(bool enabled)
 {
     m_unk_D = enabled;
+}
+
+void CDestroyableComponent::DestroyChildren()
+{
+    CComponentDestroyable *componentDestroyable = m_componentDestroyable;
+    int *items = reinterpret_cast<int **>(componentDestroyable)[2];
+    while (reinterpret_cast<int **>(componentDestroyable)[3] != items) {
+        int number = *items;
+        CGameObject *gameObject = CLevel::GetLevel()->FindObjectInRooms(number);
+        if (gameObject) {
+            CDestroyableComponent *destroyableComponent = static_cast<CDestroyableComponent *>(gameObject->GetComponent(0x2f));
+            if (destroyableComponent != 0 && destroyableComponent->m_componentDestroyable->m_unk_4 >= 1) {
+                destroyableComponent->m_componentDestroyable->m_unk_4 = 0xffffffff;
+                destroyableComponent->Die();
+            }
+        }
+        items = &items[1];
+        componentDestroyable = m_componentDestroyable;
+    }
 }

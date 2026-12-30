@@ -1,10 +1,6 @@
 #include "game/CFpsParticleFadeOutAffector.h"
 #include "game/CMemoryStream.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 CFpsParticleFadeOutAffector::CFpsParticleFadeOutAffector(const glitch::video::SColor &targetColor, float startTimePercent, float endTimePercent)
     : m_targetColor(targetColor)
     , m_startTimePercent(startTimePercent)

@@ -6,7 +6,7 @@
 
 // size 0xC
 struct CContainerPool {
-    void Load(CMemoryStream *); // 0x1e33a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e33a
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

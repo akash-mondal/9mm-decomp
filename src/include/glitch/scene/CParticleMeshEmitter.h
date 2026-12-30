@@ -9,31 +9,31 @@
 namespace glitch { namespace scene {
 // size 0x6C
 struct CParticleMeshEmitter : glitch::scene::IParticleMeshEmitter {
-    virtual ~CParticleMeshEmitter(); // slot +0x08 0x345eb6
+    HEADER_INLINE virtual ~CParticleMeshEmitter(); // slot +0x08 0x345eb6
     virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x3458fa
-    virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x345d1e
-    virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x345c3a
-    virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x345c48
-    virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x345c56
-    virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x345c66
-    virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x345c8e
-    virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x345cb2
-    virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x345cbe
-    virtual CGameObject **getMinStartColor() const; // slot +0x34 0x345cca
-    virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x345cd6
+    HEADER_INLINE virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x345d1e
+    HEADER_INLINE virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x345c3a
+    HEADER_INLINE virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x345c48
+    HEADER_INLINE virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x345c56
+    HEADER_INLINE virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x345c66
+    HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x345c8e
+    HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x345cb2
+    HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x345cbe
+    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x345cca
+    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x345cd6
     virtual void setMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &); // slot +0x44 0x345902
-    virtual void setUseNormalDirection(bool); // slot +0x48 0x345c10
-    virtual void setNormalDirectionModifier(float); // slot +0x4C 0x345c1e
-    virtual void setEveryMeshVertex(bool); // slot +0x50 0x345c2c
-    virtual const glitch::scene::IMesh **getMesh() const; // slot +0x54 0x345c76
-    virtual bool isUsingNormalDirection() const; // slot +0x58 0x345c82
-    virtual float getNormalDirectionModifier() const; // slot +0x5C 0x345c9a
-    virtual bool getEveryMeshVertex() const; // slot +0x60 0x345ca6
-    virtual bool getUseNormalDirection() const; // slot +0x64 0x345ce2
-    virtual int getMBNumber() const; // slot +0x68 0x345cee
-    virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x345cfa
-    virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x345d06
-    virtual int getMaxAngleDegrees() const; // slot +0x74 0x345d12
+    HEADER_INLINE virtual void setUseNormalDirection(bool); // slot +0x48 0x345c10
+    HEADER_INLINE virtual void setNormalDirectionModifier(float); // slot +0x4C 0x345c1e
+    HEADER_INLINE virtual void setEveryMeshVertex(bool); // slot +0x50 0x345c2c
+    HEADER_INLINE virtual const glitch::scene::IMesh **getMesh() const; // slot +0x54 0x345c76
+    HEADER_INLINE virtual bool isUsingNormalDirection() const; // slot +0x58 0x345c82
+    HEADER_INLINE virtual float getNormalDirectionModifier() const; // slot +0x5C 0x345c9a
+    HEADER_INLINE virtual bool getEveryMeshVertex() const; // slot +0x60 0x345ca6
+    HEADER_INLINE virtual bool getUseNormalDirection() const; // slot +0x64 0x345ce2
+    HEADER_INLINE virtual int getMBNumber() const; // slot +0x68 0x345cee
+    HEADER_INLINE virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x345cfa
+    HEADER_INLINE virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x345d06
+    HEADER_INLINE virtual int getMaxAngleDegrees() const; // slot +0x74 0x345d12
 
     CParticleMeshEmitter(const boost::intrusive_ptr<const glitch::scene::IMesh> &, bool, const glitch::core::vector3df &, float, int, bool, unsigned int, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, unsigned int, unsigned int, int); // 0x345a0c
 

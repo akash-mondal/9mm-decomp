@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIButton : glitch::gui::IGUIElement {
-    virtual ~IGUIButton(); // slot +0x00 0x2f5344
+    HEADER_INLINE virtual ~IGUIButton(); // slot +0x00 0x2f5344
     virtual void setOverrideFont(glitch::gui::IGUIFont *) = 0; // slot +0x7C
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &) = 0; // slot +0x80
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &, const glitch::core::recti &) = 0; // slot +0x84
@@ -25,7 +25,7 @@ struct IGUIButton : glitch::gui::IGUIElement {
     virtual void setDrawBorder(bool) = 0; // slot +0xB0
     virtual bool isDrawingBorder() const = 0; // slot +0xB4
 
-    IGUIButton(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2f51c6
+    HEADER_INLINE IGUIButton(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2f51c6
 };
 }}
 SIZE_IS(glitch::gui::IGUIButton, 0xC8); // estimated

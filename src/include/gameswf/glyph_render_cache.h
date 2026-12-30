@@ -7,7 +7,7 @@
 namespace gameswf {
 // size about 0x74 (never allocated alone)
 struct glyph_render_cache {
-    glyph_render_cache(); // 0x42a9f4
+    HEADER_INLINE glyph_render_cache(); // 0x42a9f4
     bool is_valid(gameswf::character *); // 0x41545a
 
     int m_unk_0; // +0x0

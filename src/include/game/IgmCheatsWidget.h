@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmCheatsWidget : MenuWidget {
-    virtual ~IgmCheatsWidget(); // slot +0x00 0x46cfa
+    HEADER_INLINE virtual ~IgmCheatsWidget(); // slot +0x00 0x46cfa
 };
 SIZE_IS(IgmCheatsWidget, 0x14);

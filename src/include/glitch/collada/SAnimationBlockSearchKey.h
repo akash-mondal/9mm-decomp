@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size about 0x10 (never allocated alone)
 struct SAnimationBlockSearchKey {
-    SAnimationBlockSearchKey(const glitch::collada::CColladaDatabase &, int, int); // 0x2ed7ae
+    HEADER_INLINE SAnimationBlockSearchKey(const glitch::collada::CColladaDatabase &, int, int); // 0x2ed7ae
 
     glitch::collada::CColladaDatabase m_colladaDatabase; // +0x0
     const glitch::collada::SAnimationClip *m_animationClip; // +0x8

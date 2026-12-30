@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentCivilianAI : IComponentBase {
-    virtual ~CComponentCivilianAI(); // slot +0x00 0xf7cda
+    HEADER_INLINE virtual ~CComponentCivilianAI(); // slot +0x00 0xf7cda
 
     glitch::core::stringc m_unk_4; // +0x4
 };

@@ -7,9 +7,9 @@
 
 // size about 0x18 (never allocated alone)
 struct _SPECTATOR_LIST {
-    _SPECTATOR_LIST(); // 0x131cb4
-    ~_SPECTATOR_LIST(); // 0x131ce4
-    void PopFront(); // 0x131c76
+    HEADER_INLINE _SPECTATOR_LIST(); // 0x131cb4
+    HEADER_INLINE ~_SPECTATOR_LIST(); // 0x131ce4
+    HEADER_INLINE void PopFront(); // 0x131c76
 
     std::list<_PLAYER_INFO *> m_unk_0; // +0x0
     _PLAYER_INFO *m__PLAYER_INFO; // +0x8

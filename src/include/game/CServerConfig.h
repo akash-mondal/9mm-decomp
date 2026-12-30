@@ -14,9 +14,13 @@ struct CServerConfig : GLXPlayerObserver {
     virtual ~CServerConfig(); // slot +0x14 0x1341c4
 
     void Update(); // 0x133f34
-    bool Configure(); // 0x134554
+    __attribute__((optimize("no-stack-protector"))) bool Configure(); // 0x134554
 
+    int m_unk_4; // +0x4
+    GLXPlayerWebComponent *m_unk_8; // +0x8
     int m_unk_C; // +0xC
 };
 SIZE_IS(CServerConfig, 0x10);
+AT(CServerConfig, m_unk_4, 0x4);
+AT(CServerConfig, m_unk_8, 0x8);
 AT(CServerConfig, m_unk_C, 0xC);

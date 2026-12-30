@@ -3,6 +3,8 @@
 #include "game/MpManager.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
+#include "functions.h"
+#include "globals.h"
 
 extern "C" void ActivateStatusBar(int activate);
 
@@ -61,5 +63,9 @@ void GS_InGameMenuFlash::Resume()
 }
 
 void GS_InGameMenuFlash::Pause()
+{
+}
+
+GS_InGameMenuFlash::GS_InGameMenuFlash()
 {
 }

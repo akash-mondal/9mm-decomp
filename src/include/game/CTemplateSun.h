@@ -8,9 +8,9 @@
 
 // size about 0x50 (never allocated alone)
 struct CTemplateSun : CComponentBase, CComponentLensFlare {
-    virtual ~CTemplateSun(); // slot +0x00 0x2054a
+    HEADER_INLINE virtual ~CTemplateSun(); // slot +0x00 0x2054a
 
-    CTemplateSun(); // 0x1ee9e
-    void Load(CMemoryStream *); // 0x20c18
+    HEADER_INLINE CTemplateSun(); // 0x1ee9e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x20c18
 };
 SIZE_IS(CTemplateSun, 0x50); // estimated

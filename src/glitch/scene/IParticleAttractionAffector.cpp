@@ -6,3 +6,7 @@ int glitch::scene::IParticleAttractionAffector::getType() const
 {
     return 1;
 }
+
+glitch::scene::IParticleAttractionAffector::~IParticleAttractionAffector()
+{
+}

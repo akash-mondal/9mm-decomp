@@ -10,7 +10,7 @@
 namespace glitch { namespace gui {
 // size about 0x38 (never allocated alone)
 struct ICursorControl : glitch::IReferenceCounted {
-    virtual ~ICursorControl(); // slot +0x00 0x39a8da
+    HEADER_INLINE virtual ~ICursorControl(); // slot +0x00 0x39a8da
     virtual void setVisible(bool) = 0; // slot +0x0C
     virtual bool isVisible() const = 0; // slot +0x10
     virtual void setPosition(const glitch::core::position2d<float> &) = 0; // slot +0x14

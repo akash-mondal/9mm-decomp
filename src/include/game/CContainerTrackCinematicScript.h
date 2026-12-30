@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CContainerTrackCinematicScript {
-    void Load(CMemoryStream *); // 0x8ef5a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8ef5a
 
     std::vector<CContainerTrackCinematicScriptEvent> m_unk_0; // +0x0
 };

@@ -34,3 +34,13 @@ int CAwarenessComponent::GetType() const
 {
     return 0x15;
 }
+
+void CAwarenessComponent::ResetComponent()
+{
+    m_unk_7C = 0;
+    m_unk_78 = 0;
+    SetCurrentTarget(0);
+    m_unk_5C = 0.0f;
+    m_unk_50 = 1;
+    m_unk_54 = 0;
+}

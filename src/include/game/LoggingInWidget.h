@@ -7,7 +7,7 @@
 
 // size 0x14
 struct LoggingInWidget : MenuWidget {
-    virtual ~LoggingInWidget(); // slot +0x00 0x50638
+    HEADER_INLINE virtual ~LoggingInWidget() HEADER_EMPTY_BODY // slot +0x00 0x50638
 
     LoggingInWidget(); // 0x50048
 };

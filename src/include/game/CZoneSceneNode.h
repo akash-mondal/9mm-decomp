@@ -7,7 +7,7 @@
 
 // size 0x13C
 struct CZoneSceneNode : glitch::scene::CEmptySceneNode {
-    virtual ~CZoneSceneNode(); // slot +0x08 0x2d388
+    HEADER_INLINE virtual ~CZoneSceneNode(); // slot +0x08 0x2d388
     virtual bool onRegisterSceneNode(); // slot +0x10 0x2d214
 
     CZoneSceneNode(int, std::vector<glitch::scene::SViewFrustum> *); // 0x2d23e

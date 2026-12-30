@@ -5,6 +5,8 @@
 #include "globals.h"
 #include "glitch/io/IReadFile.h"
 #include "glitch/video/IVideoDriver.h"
+#include "glitch/IOSOperator.h"
+#include "glitch/gui/IGUISkin.h"
 
 void glitch::gui::CGUIEnvironment::setUserEventReceiver(glitch::IEventReceiver *value)
 {
@@ -39,4 +41,14 @@ bool glitch::gui::CGUIEnvironment::getTTFont(const char *text, unsigned int valu
 glitch::video::IVideoDriver *glitch::gui::CGUIEnvironment::getVideoDriver() const
 {
     return m_videoDriver;
+}
+
+glitch::gui::IGUISkin *glitch::gui::CGUIEnvironment::getSkin() const
+{
+    return m_skin;
+}
+
+glitch::IOSOperator *glitch::gui::CGUIEnvironment::getOSOperator() const
+{
+    return m_osOperator;
 }

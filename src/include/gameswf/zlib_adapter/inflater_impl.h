@@ -7,10 +7,10 @@
 namespace gameswf { namespace zlib_adapter {
 // size 0x104C
 struct inflater_impl {
-    inflater_impl(gameswf::tu_file *); // 0x4366ca
-    void rewind_unused_bytes(); // 0x436698
-    int inflate_from_stream(void *, int); // 0x43675a
-    void reset(); // 0x4367ee
+    HEADER_INLINE inflater_impl(gameswf::tu_file *); // 0x4366ca
+    HEADER_INLINE void rewind_unused_bytes(); // 0x436698
+    HEADER_INLINE int inflate_from_stream(void *, int); // 0x43675a
+    HEADER_INLINE void reset(); // 0x4367ee
 
     gameswf::tu_file *m_tu_file; // +0x0
     int m_unk_4; // +0x4

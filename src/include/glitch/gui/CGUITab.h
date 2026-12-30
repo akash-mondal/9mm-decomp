@@ -9,7 +9,7 @@
 namespace glitch { namespace gui {
 // size 0xD8
 struct CGUITab : glitch::gui::IGUITab {
-    virtual ~CGUITab(); // slot +0x00 0x315258
+    HEADER_INLINE virtual ~CGUITab(); // slot +0x00 0x315258
     virtual void draw(); // slot +0x20 0x31302e
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3146f6
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3148ae

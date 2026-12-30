@@ -69,7 +69,7 @@ struct CColladaDatabase {
     boost::intrusive_ptr<glitch::video::CMaterial> constructMaterial(glitch::video::IVideoDriver *, int, glitch::collada::CRootSceneNode *) const; // 0x2b944a
     bool getDefaultValue(const char *, glitch::collada::SChannel::Type, void **, void *) const; // 0x2b9496
     int getDefaultValue(const glitch::collada::SChannel *, void **) const; // 0x2b97a4
-    glitch::collada::CColladaDatabase &operator=(const glitch::collada::CColladaDatabase &); // 0x2ed724
+    HEADER_INLINE glitch::collada::CColladaDatabase &operator=(const glitch::collada::CColladaDatabase &); // 0x2ed724
 
     static int DefaultFactory; // 0x59872c
 

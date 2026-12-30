@@ -10,8 +10,8 @@
 namespace gameswf {
 // size about 0x64 (never allocated alone)
 struct button_record {
-    button_record(const gameswf::button_record &); // 0x3f1862
-    button_record(); // 0x3f2498
+    HEADER_INLINE button_record(const gameswf::button_record &); // 0x3f1862
+    HEADER_INLINE button_record(); // 0x3f2498
     bool read(gameswf::stream *, int, gameswf::movie_definition_sub *); // 0x3f101c
 
     bool m_unk_0; // +0x0

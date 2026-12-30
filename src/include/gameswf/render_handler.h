@@ -47,11 +47,11 @@ struct render_handler {
     virtual void end_submit_mask() = 0; // slot +0x88
     virtual void disable_mask() = 0; // slot +0x8C
     virtual void flush() = 0; // slot +0x90
-    virtual void set_cursor(gameswf::render_handler::cursor_type); // slot +0x94 0x439266
+    HEADER_INLINE virtual void set_cursor(gameswf::render_handler::cursor_type); // slot +0x94 0x439266
     virtual bool is_visible(const gameswf::rect &) = 0; // slot +0x98
     virtual void open() = 0; // slot +0x9C
     virtual void reset() = 0; // slot +0xA0
-    virtual void set_orientation(gameswf::orientation_mode); // slot +0xA4 0x43926c
+    HEADER_INLINE virtual void set_orientation(gameswf::orientation_mode); // slot +0xA4 0x43926c
 
     bool m_unk_4; // +0x4
     gameswf::player_context *m_player_context; // +0x8

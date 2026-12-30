@@ -7,10 +7,10 @@
 
 // size 0x34
 struct CComponentGrenade : IComponentBase {
-    virtual ~CComponentGrenade(); // slot +0x00 0xf7c32
+    HEADER_INLINE virtual ~CComponentGrenade(); // slot +0x00 0xf7c32
 
-    CComponentGrenade(); // 0xf5e46
-    void Load(CMemoryStream *); // 0xf8ed4
+    HEADER_INLINE CComponentGrenade(); // 0xf5e46
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf8ed4
 
     int m_unk_4; // +0x4
     float m_unk_8; // +0x8

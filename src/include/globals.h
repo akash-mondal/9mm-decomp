@@ -200,7 +200,7 @@ extern unsigned int g_nRandomSeed; // 0x58dbc0 size 0x4
 extern int s_config; // 0x58dbc4 size 0x4, type not known
 extern int g_CustomGlitchFactory; // 0x58dbc8 size 0x4, type not known
 extern CCustomFileSystem *g_FileSystem; // 0x58dbcc size 0x4
-extern int g_customColladaFactory; // 0x58dbd0 size 0x4, type not known
+extern CCustomColladaFactory g_customColladaFactory; // 0x58dbd0 size 0x4, type not known
 extern unsigned char k_linePoints[32]; // 0x58dbe0 size 0x20, type not known
 extern int g_customResFactory; // 0x58dc00 size 0x4, type not known
 extern unsigned char PrimWeaponsDataIGM[640]; // 0x597840 size 0x280, type not known
@@ -330,7 +330,7 @@ extern gameswf::hash<gameswf::tu_stringi, gameswf::as_value, gameswf::stringi_ha
 extern int s_gameswf_engine; // 0x55da6c size 0x4, type not known
 extern unsigned char s_sound_handler[8]; // 0x55da70 size 0x8, type not known
 extern unsigned char s_tesselator_accepter_allocator[196612]; // 0x55dae0 size 0x30004, type not known
-extern unsigned char s_render_handler[12]; // 0x599094 size 0xc, type not known
+extern gameswf::render_handler *s_render_handler; // 0x599094
 }
 namespace gameswf { namespace tesselate {
 extern unsigned char s_tolerance[28]; // 0x51d6c4 size 0x1c, type not known
@@ -355,7 +355,7 @@ extern unsigned char s_generator[40]; // 0x58db40 size 0x28, type not known
 }}
 namespace glitch {
 extern int InitializationCount; // 0x51ce7c size 0x4, type not known
-extern unsigned char BakerMap[40]; // 0x598c78 size 0x28, type not known
+extern std::map<unsigned int, glitch::video::IBatchBaker *, std::less<unsigned int>, glitch::core::SAllocator<std::pair<const unsigned int, glitch::video::IBatchBaker *> > > BakerMap; // 0x598c78 size 0x28
 }
 namespace glitch { namespace collada { namespace {
 extern unsigned char ShaderParameterValueTypeMap[96]; // 0x493040 size 0x60, type not known
@@ -397,7 +397,6 @@ extern unsigned char Matrix4Pool[24]; // 0x599038 size 0x18, type not known
 extern unsigned char Aabbox3dfPool[24]; // 0x599050 size 0x18, type not known
 }}
 namespace glitch { namespace ps {
-extern unsigned char vHalf[12]; // 0x58db74 size 0xc, type not known
 }}
 namespace glitch { namespace scene {
 extern unsigned char SceneNodeAnimatorTypeNames[64]; // 0x547500 size 0x40, type not known

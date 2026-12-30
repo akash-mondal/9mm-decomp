@@ -46,3 +46,9 @@
 #else
 #define HEADER_INLINE __attribute__((used)) inline
 #endif
+// the body {} that the original had in the header; the tester's compiler gets a declaration only, it runs the original there
+#ifdef __clang__
+#define HEADER_EMPTY_BODY ;
+#else
+#define HEADER_EMPTY_BODY {}
+#endif

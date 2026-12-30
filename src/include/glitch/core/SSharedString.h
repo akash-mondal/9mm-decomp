@@ -8,7 +8,7 @@
 namespace glitch { namespace core {
 // size 0x4
 struct SSharedString {
-    glitch::core::SSharedString &operator=(const char *); // 0x37e048
+    HEADER_INLINE glitch::core::SSharedString &operator=(const char *); // 0x37e048
 
     glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x0
 };

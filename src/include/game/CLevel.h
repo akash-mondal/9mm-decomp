@@ -144,9 +144,9 @@ struct CLevel : ILevelPool {
     static int s_iDebugInfoCollTris1; // 0x5165f0
     static int s_iDebugInfoCollTris2; // 0x5165f4
     static int s_iDebugInfoCollTris3; // 0x5165f8
-    static unsigned char s_iDebugInfoActiveZones[12]; // 0x58dba8
+    static std::vector<int> s_iDebugInfoActiveZones; // 0x58dba8
     static int s_iDebugInfoActiveEnemies; // 0x5165fc
-    static unsigned char s_iDebugInfoActiveMetaZones[12]; // 0x58dbb4
+    static std::vector<int> s_iDebugInfoActiveMetaZones; // 0x58dbb4
     static unsigned char consts[152]; // 0x516600
     static bool s_bNoClip; // 0x5165e5
 

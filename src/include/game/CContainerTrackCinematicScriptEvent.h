@@ -6,7 +6,7 @@
 
 // size 0xC
 struct CContainerTrackCinematicScriptEvent {
-    void Load(CMemoryStream *); // 0x8aef2
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8aef2
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

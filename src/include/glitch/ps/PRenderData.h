@@ -7,8 +7,8 @@
 namespace glitch { namespace ps {
 // size about 0x20 (never allocated alone)
 struct PRenderData {
-    ~PRenderData(); // 0x3ce518
-    void setRenderDataInfo(glitch::scene::CMeshBuffer *, glitch::video::IVideoDriver *); // 0x3cf432
+    HEADER_INLINE ~PRenderData(); // 0x3ce518
+    HEADER_INLINE void setRenderDataInfo(glitch::scene::CMeshBuffer *, glitch::video::IVideoDriver *); // 0x3cf432
 
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x0
     boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x4

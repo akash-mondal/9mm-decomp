@@ -12,11 +12,11 @@ namespace glitch { namespace ps {
 template<typename T0> struct GNPSSpinModel : virtual glitch::ps::IParticleContext<T0> {
     enum PSpinType { PSPIN_TYPE_0 = 0 }; // values seen in the code, names unknown
     virtual ~GNPSSpinModel(); // slot +0x00
-    virtual void initPSpinModel(); // slot +0x08 0x3c99d4
+    HEADER_INLINE virtual void initPSpinModel(); // slot +0x08 0x3c99d4
     virtual void initPSpin(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x3cf6d8
-    virtual void applyPSpin(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x3d00ca
+    HEADER_INLINE virtual void applyPSpin(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x3d00ca
 
-    GNPSSpinModel(); // 0x3d0bd2
+    HEADER_INLINE GNPSSpinModel(); // 0x3d0bd2
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

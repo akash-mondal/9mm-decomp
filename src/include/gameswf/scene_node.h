@@ -38,6 +38,7 @@ struct scene_node {
     float m_unk_240; // +0x240
     float m_unk_244; // +0x244
     gameswf::point m_point; // +0x248
+    char pad_250[24]; // +0x250
 };
 }
 SIZE_IS(gameswf::scene_node, 0x268); // estimated

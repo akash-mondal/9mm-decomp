@@ -12,10 +12,10 @@
 namespace gameswf {
 // size 0x58
 struct as_listener : gameswf::as_object {
-    virtual ~as_listener(); // slot +0x00 0x3d6304
-    virtual bool is(int) const; // slot +0x08 0x3d61fe
+    HEADER_INLINE virtual ~as_listener(); // slot +0x00 0x3d6304
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3d61fe
     virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x3d5862
-    virtual void enumerate(gameswf::as_environment *); // slot +0x30 0x3d5850
+    virtual void enumerate(gameswf::as_environment *) throw(); // slot +0x30 0x3d5850
 
     void broadcast(const gameswf::fn_call &); // 0x3d58dc
 

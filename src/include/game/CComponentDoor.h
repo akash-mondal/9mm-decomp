@@ -7,10 +7,10 @@
 
 // size 0x2C
 struct CComponentDoor : IComponentBase {
-    virtual ~CComponentDoor(); // slot +0x00 0x9a0da
+    HEADER_INLINE virtual ~CComponentDoor(); // slot +0x00 0x9a0da
 
-    CComponentDoor(); // 0x99fe4
-    void Load(CMemoryStream *); // 0x9a012
+    HEADER_INLINE CComponentDoor(); // 0x99fe4
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9a012
 
     int m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

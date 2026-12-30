@@ -7,9 +7,9 @@
 namespace glitch { namespace ps {
 // size about 0x9C (never allocated alone)
 struct GNPSParticle {
-    GNPSParticle(); // 0x3c9438
-    GNPSParticle(const glitch::ps::GNPSParticle &); // 0x3c950c
-    void operator=(const glitch::ps::GNPSParticle &); // 0x3c976e
+    HEADER_INLINE GNPSParticle(); // 0x3c9438
+    HEADER_INLINE GNPSParticle(const glitch::ps::GNPSParticle &); // 0x3c950c
+    HEADER_INLINE void operator=(const glitch::ps::GNPSParticle &); // 0x3c976e
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

@@ -22,8 +22,7 @@
 extern const char **g_00514994;
 
 template <size_t N>
-static inline __attribute__((always_inline))
-bool EventNameEquals(const char *name, const char (&expected)[N])
+static inline bool EventNameEquals(const char *name, const char (&expected)[N])
 {
     for (size_t index = 0; index < N; ++index) {
         if (name[index] != expected[index])

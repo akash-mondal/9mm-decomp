@@ -7,10 +7,10 @@
 
 // size 0x34
 struct CTemplateSpawnpoint : CComponentBase {
-    virtual ~CTemplateSpawnpoint(); // slot +0x00 0x2058c
+    HEADER_INLINE virtual ~CTemplateSpawnpoint(); // slot +0x00 0x2058c
 
-    CTemplateSpawnpoint(); // 0x1c5ac
-    void Load(CMemoryStream *); // 0x1e5a0
+    HEADER_INLINE CTemplateSpawnpoint(); // 0x1c5ac
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e5a0
 
     glitch::core::stringc m_unk_30; // +0x30
 };

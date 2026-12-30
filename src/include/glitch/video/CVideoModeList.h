@@ -17,7 +17,7 @@ struct CVideoModeList : glitch::video::IVideoModeList {
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
-    virtual ~CVideoModeList(); // slot +0x00 0x31beee
+    HEADER_INLINE virtual ~CVideoModeList(); // slot +0x00 0x31beee
     virtual int getVideoModeCount() const; // slot +0x0C 0x38ba88
     virtual int getVideoModeResolution(int) const; // slot +0x10 0x38bad0
     virtual int getVideoModeDepth(int) const; // slot +0x14 0x38baa0

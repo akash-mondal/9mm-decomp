@@ -7,13 +7,13 @@
 
 // size 0x24
 struct CComponentTargetable : IComponentBase {
-    virtual ~CComponentTargetable(); // slot +0x00 0xe5242
+    HEADER_INLINE virtual ~CComponentTargetable(); // slot +0x00 0xe5242
 
-    CComponentTargetable() throw(); // 0xe4c86
-    void Load(CMemoryStream *); // 0xe57b2
+    HEADER_INLINE CComponentTargetable() throw(); // 0xe4c86
+    HEADER_INLINE void Load(CMemoryStream *); // 0xe57b2
 
     bool m_unk_4; // +0x4
-    bool m_unk_5; // +0x5
+    unsigned char m_unk_5; // +0x5
     bool m_unk_6; // +0x6
     bool m_unk_7; // +0x7
     bool m_unk_8; // +0x8

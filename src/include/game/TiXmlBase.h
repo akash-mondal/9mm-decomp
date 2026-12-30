@@ -6,7 +6,7 @@
 
 // size 0x10
 struct TiXmlBase {
-    virtual ~TiXmlBase(); // slot +0x00 0x21bd00
+    HEADER_INLINE virtual ~TiXmlBase() HEADER_EMPTY_BODY // slot +0x00 0x21bd00
     virtual void Print(__sFILE *, int) const = 0; // slot +0x08
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding) = 0; // slot +0x0C
 

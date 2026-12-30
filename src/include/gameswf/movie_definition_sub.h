@@ -10,9 +10,9 @@
 namespace gameswf {
 // size about 0x38 (never allocated alone)
 struct movie_definition_sub : gameswf::movie_definition {
-    virtual ~movie_definition_sub(); // slot +0x00 0x409a8a
-    virtual bool is(int) const; // slot +0x08 0x408026
-    virtual int get_frame_count() const; // slot +0x38 0x408040
+    HEADER_INLINE virtual ~movie_definition_sub(); // slot +0x00 0x409a8a
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x408026
+    HEADER_INLINE virtual int get_frame_count() const; // slot +0x38 0x408040
     virtual gameswf::array<gameswf::execute_tag *> *get_playlist(int) = 0; // slot +0x50
     virtual gameswf::array<gameswf::execute_tag *> *get_init_actions(int) = 0; // slot +0x54
     virtual gameswf::font *get_exported_resource(const gameswf::tu_string &) = 0; // slot +0x58
@@ -40,9 +40,9 @@ struct movie_definition_sub : gameswf::movie_definition {
     virtual void add_bitmap_info(gameswf::bitmap_info *) = 0; // slot +0xB0
     virtual gameswf::create_bitmaps_flag get_create_bitmaps() const = 0; // slot +0xB4
     virtual gameswf::create_font_shapes_flag get_create_font_shapes() const = 0; // slot +0xB8
-    virtual bool is_multithread() const; // slot +0xBC 0x40804c
+    HEADER_INLINE virtual bool is_multithread() const; // slot +0xBC 0x40804c
 
-    movie_definition_sub(gameswf::player *); // 0x409ec2
+    HEADER_INLINE movie_definition_sub(gameswf::player *); // 0x409ec2
 
     int m_unk_20; // +0x20
     int m_unk_24; // +0x24

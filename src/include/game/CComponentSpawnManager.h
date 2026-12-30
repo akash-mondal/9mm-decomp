@@ -7,10 +7,10 @@
 
 // size 0x1C
 struct CComponentSpawnManager : IComponentBase {
-    virtual ~CComponentSpawnManager(); // slot +0x00 0xf6d48
+    HEADER_INLINE virtual ~CComponentSpawnManager(); // slot +0x00 0xf6d48
 
-    CComponentSpawnManager(); // 0xf5f1e
-    void Load(CMemoryStream *); // 0xf79c8
+    HEADER_INLINE CComponentSpawnManager(); // 0xf5f1e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf79c8
 
     std::vector<CContainerEnemySpawn> m_unk_4; // +0x4
     std::vector<CContainerWave> m_unk_10; // +0x10

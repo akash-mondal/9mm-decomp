@@ -26,3 +26,33 @@ void glitch::scene::CParticleCylinderEmitter::setMinParticlesPerSecond(unsigned 
 {
     m_minParticlesPerSecond = value;
 }
+
+float glitch::scene::CParticleCylinderEmitter::getLength() const
+{
+    return m_length;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleCylinderEmitter::getCenter() const
+{
+    return m_center;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setOutlineOnly(bool value)
+{
+    m_outlineOnly = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setLength(float value)
+{
+    m_length = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setRadius(float value)
+{
+    m_radius = value;
+}

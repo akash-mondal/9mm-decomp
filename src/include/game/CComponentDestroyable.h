@@ -7,10 +7,10 @@
 
 // size 0x60
 struct CComponentDestroyable : IComponentBase {
-    virtual ~CComponentDestroyable(); // slot +0x00 0x98a64
+    HEADER_INLINE virtual ~CComponentDestroyable(); // slot +0x00 0x98a64
 
-    CComponentDestroyable(); // 0x98132
-    void Load(CMemoryStream *); // 0x98dec
+    HEADER_INLINE CComponentDestroyable(); // 0x98132
+    HEADER_INLINE void Load(CMemoryStream *); // 0x98dec
 
     int m_unk_4; // +0x4
     std::vector<CContainerDestroyableObject> m_unk_8; // +0x8

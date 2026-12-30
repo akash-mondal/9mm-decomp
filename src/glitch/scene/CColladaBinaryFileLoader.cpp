@@ -7,3 +7,12 @@ bool glitch::scene::CColladaBinaryFileLoader::createScene(glitch::io::IReadFile 
 {
     return 0;
 }
+
+glitch::scene::CColladaBinaryFileLoader::~CColladaBinaryFileLoader()
+{
+}
+
+bool glitch::scene::CColladaBinaryFileLoader::isALoadableFileExtension(const char *text) const
+{
+    return strstr(text, ".bdae") != 0;
+}

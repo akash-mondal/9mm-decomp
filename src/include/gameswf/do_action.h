@@ -9,10 +9,10 @@
 namespace gameswf {
 // size 0x10
 struct do_action : gameswf::execute_tag {
-    virtual ~do_action(); // slot +0x00 0x3ecd7e
-    virtual void execute(gameswf::character *); // slot +0x08 0x3ec6ac
-    virtual bool is_action_tag() const; // slot +0x18 0x3ec6ca
-    virtual int get_action_offset() const; // slot +0x24 0x3ec6d4
+    HEADER_INLINE virtual ~do_action(); // slot +0x00 0x3ecd7e
+    HEADER_INLINE virtual void execute(gameswf::character *); // slot +0x08 0x3ec6ac
+    HEADER_INLINE virtual bool is_action_tag() const; // slot +0x18 0x3ec6ca
+    HEADER_INLINE virtual int get_action_offset() const; // slot +0x24 0x3ec6d4
 
     gameswf::action_buffer m_action_buffer; // +0x4
 };

@@ -12,7 +12,6 @@
 #include "glitch/scene/ISceneNode.h"
 
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
-extern char g_00522028[];
 
 void CPickableComponent::ReInit()
 {
@@ -93,7 +92,6 @@ void CPickableComponent::SaveSave(CMemoryStream *stream)
     stream->WriteInt(m_unk_20);
 }
 
-__attribute__((optnone))
 CPickableComponent::~CPickableComponent()
 {
     if (m_componentPickableItem && m_componentPickableItem != m_unk_8) {

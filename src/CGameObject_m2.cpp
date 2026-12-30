@@ -12,7 +12,7 @@ extern glitch::scene::ISceneNode *ConstructColladaScene(const char *);
 
 static const float kDegToRad = 0.017453292519943295f;
 
-static __attribute__((always_inline)) inline void InitIdentity(glitch::core::matrix4 &mat)
+static inline void InitIdentity(glitch::core::matrix4 &mat)
 {
     mat.M[0] = 1.0f;  mat.M[1] = 0.0f;  mat.M[2] = 0.0f;  mat.M[3] = 0.0f;
     mat.M[4] = 0.0f;  mat.M[5] = 1.0f;  mat.M[6] = 0.0f;  mat.M[7] = 0.0f;

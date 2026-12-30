@@ -9,7 +9,7 @@
 namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)
 struct IMesh : glitch::scene::IMesh {
-    virtual ~IMesh(); // slot +0x00 0x2db4de
+    HEADER_INLINE virtual ~IMesh(); // slot +0x00 0x2db4de
     virtual int getType() const = 0; // slot +0x30
     virtual void onAnimate(unsigned int); // slot +0x34 0x2f08a6
     virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, unsigned int); // slot +0x38 0x2f08ac
@@ -17,7 +17,7 @@ struct IMesh : glitch::scene::IMesh {
     virtual void init(glitch::video::IVideoDriver *, bool); // slot +0x40 0x2f08bc
     virtual void setTransform(glitch::video::IVideoDriver *, const glitch::core::matrix4 &); // slot +0x44 0x2f08c2
 
-    int getVertexCount() const; // 0x2db7aa
+    HEADER_INLINE int getVertexCount() const; // 0x2db7aa
 
     int m_unk_8; // +0x8
     glitch::collada::CColladaDatabase m_colladaDatabase; // +0xC

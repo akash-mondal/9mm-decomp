@@ -10,7 +10,7 @@ struct CGLSLShaderHandler {
     CGLSLShaderHandler(); // 0x368788
     bool initShaderHandler(glitch::video::IShaderManager *); // 0x368796
     bool doVersionCheck(unsigned int); // 0x3687a0
-    void uniformTexture(const glitch::video::CGLSLShader *, unsigned int, int, unsigned int, glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *, glitch::video::ITexture *) const; // 0x3858c2
+    HEADER_INLINE void uniformTexture(const glitch::video::CGLSLShader *, unsigned int, int, unsigned int, glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *, glitch::video::ITexture *) const; // 0x3858c2
 
     int m_unk_0; // +0x0
 };

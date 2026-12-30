@@ -64,7 +64,7 @@ MainMenuConfirm::~MainMenuConfirm()
 {
 }
 
-__attribute__((optnone)) MainMenuConfirm::MainMenuConfirm()
+MainMenuConfirm::MainMenuConfirm()
     : MenuState("MainMenuConfirm")
 {
     m_unk_E0 = 0;

@@ -8,7 +8,7 @@
 namespace gameswf {
 // size 0x20
 struct except_info : gameswf::ref_counted {
-    virtual ~except_info(); // slot +0x00 0x3f0d74
+    HEADER_INLINE virtual ~except_info(); // slot +0x00 0x3f0d74
 
     void read(gameswf::stream *, gameswf::abc_def *); // 0x3e54ce
 

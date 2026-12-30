@@ -1,5 +1,7 @@
 #include "game/CustomSceneNodeAnimatorMixer.h"
 #include "glitch/collada/CAnimationTrackEx.h"
+#include "functions.h"
+#include "globals.h"
 
 void CustomSceneNodeAnimatorMixer::computeAnimationValues(unsigned int time)
 {
@@ -88,4 +90,8 @@ void CustomSceneNodeAnimatorMixer::compile(
         for (unsigned int weight = 0; weight != weightCount; ++weight)
             m_unk_88[target][weight] = weight == 0 ? 1.0f : 0.0f;
     }
+}
+
+CustomSceneNodeAnimatorMixer::~CustomSceneNodeAnimatorMixer()
+{
 }

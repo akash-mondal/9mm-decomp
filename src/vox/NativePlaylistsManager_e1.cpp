@@ -35,3 +35,10 @@ bool vox::NativePlaylistsManager::IsValid()
 {
     return m_isValid;
 }
+
+void vox::NativePlaylistsManager::ResetPlaylist(int value)
+{
+    if (0 <= value) {
+        reinterpret_cast<vox::NativePlaylist **>(m_unk_C)[value]->Reset();
+    }
+}

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
@@ -18,6 +19,12 @@ struct XPlayerManager {
     void Update(); // 0x134e9a
 
     static XPlayerManager *Singleton; // 0x518c58
+    static XPlayerManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 201, SOURCE_ROOT "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+        return Singleton;
+    }
 
     COnline *m_online; // +0x0
     CLobbySkin *m_unk_4; // +0x4

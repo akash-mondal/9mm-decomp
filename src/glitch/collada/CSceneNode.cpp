@@ -17,3 +17,16 @@ int glitch::collada::CSceneNode::getScopeID() const
     }
     return reinterpret_cast<int>("");
 }
+
+glitch::scene::E_SCENE_NODE_TYPE glitch::collada::CSceneNode::getType() const
+{
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x6e656164);
+}
+
+char *glitch::collada::CSceneNode::getUID() const
+{
+    if (m_node) {
+        return reinterpret_cast<char *>(m_node->m_unk_0);
+    }
+    return "";
+}

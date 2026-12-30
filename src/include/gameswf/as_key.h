@@ -10,8 +10,8 @@
 namespace gameswf {
 // size 0x68
 struct as_key : gameswf::as_object {
-    virtual ~as_key(); // slot +0x00 0x3dab28
-    virtual bool is(int) const; // slot +0x08 0x3dab0e
+    HEADER_INLINE virtual ~as_key(); // slot +0x00 0x3dab28
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3dab0e
 
     as_key(gameswf::player *); // 0x3d9a92
 

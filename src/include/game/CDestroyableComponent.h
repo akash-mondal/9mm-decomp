@@ -8,13 +8,13 @@
 // size 0x70
 struct CDestroyableComponent : IComponent {
     virtual ~CDestroyableComponent(); // slot +0x00 0x9779a
-    virtual int GetType() const; // slot +0x0C 0x98104
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x98104
     virtual void Load(CMemoryStream *); // slot +0x10 0x9807e
     virtual void Init(); // slot +0x14 0x97db8
     virtual void ReInit(); // slot +0x18 0x97206
     virtual void ResetComponent(); // slot +0x1C 0x97214
     virtual void Update(int); // slot +0x20 0x978fc
-    virtual void Enable(bool); // slot +0x38 0x9810e
+    HEADER_INLINE virtual void Enable(bool); // slot +0x38 0x9810e
 
     CDestroyableComponent(CGameObject *); // 0x97146
     bool IsDestroyed(); // 0x97222

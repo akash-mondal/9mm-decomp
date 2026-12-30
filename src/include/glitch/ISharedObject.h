@@ -7,7 +7,7 @@
 namespace glitch {
 // size about 0x14 (never allocated alone), from glitch::ISharedObject<glitch::io::CFile>
 template<typename T0> struct ISharedObject {
-    void drop() const; // 0x32a586
+    HEADER_INLINE void drop() const; // 0x32a586
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

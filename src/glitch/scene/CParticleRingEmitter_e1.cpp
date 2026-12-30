@@ -32,3 +32,28 @@ unsigned int glitch::scene::CParticleRingEmitter::getMinParticlesPerSecond() con
 {
     return m_minParticlesPerSecond;
 }
+
+float glitch::scene::CParticleRingEmitter::getRadius() const
+{
+    return m_radius;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleRingEmitter::getCenter() const
+{
+    return m_center;
+}
+
+CGameObject **glitch::scene::CParticleRingEmitter::getMaxStartColor() const
+{
+    return &m_maxStartColor;
+}
+
+void glitch::scene::CParticleRingEmitter::setRingThickness(float value)
+{
+    m_ringThickness = value;
+}
+
+void glitch::scene::CParticleRingEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}

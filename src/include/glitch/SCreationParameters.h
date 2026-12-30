@@ -7,7 +7,7 @@
 namespace glitch {
 // size about 0x58 (never allocated alone)
 struct SCreationParameters {
-    SCreationParameters(); // 0x2f370c
+    HEADER_INLINE SCreationParameters(); // 0x2f370c
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

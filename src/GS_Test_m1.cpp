@@ -9,7 +9,7 @@
 #include "Menus/HudState.h"
 #include <stdio.h>
 
-bool GS_Test::Create()
+int GS_Test::Create()
 {
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
@@ -22,7 +22,7 @@ bool GS_Test::Create()
             "../../src/MultiplayerManager/MpManager.h");
     }
     if (!MpManager::Singleton->IsMultiplayerGame()) {
-        return false;
+        return 0;
     }
 
     if (!MpManager::Singleton) {
@@ -80,10 +80,10 @@ bool GS_Test::Create()
                     "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
             }
             XPlayerManager::Singleton->m_unk_4->m_unk_4 = false;
-            return false;
+            return 0;
         }
     }
 
     FlashManager::GetInstance()->PushMenu("IGMWeaponSelectMenu", false);
-    return false;
+    return 0;
 }

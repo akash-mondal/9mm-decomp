@@ -14,3 +14,12 @@ void glitch::collada::CSkinnedMeshSceneNode::serializeAttributes(glitch::io::IAt
 {
     glitch::scene::ISceneNode::serializeAttributes(attributes, attributeReadWriteOptions);
 }
+
+void glitch::collada::CSkinnedMeshSceneNode::deserializeAttributes(glitch::io::IAttributes *attributes, glitch::io::SAttributeReadWriteOptions *attributeReadWriteOptions)
+{
+    glitch::scene::ISceneNode::deserializeAttributes(attributes, attributeReadWriteOptions);
+}
+
+glitch::collada::CSkinnedMeshSceneNode::~CSkinnedMeshSceneNode()
+{
+}

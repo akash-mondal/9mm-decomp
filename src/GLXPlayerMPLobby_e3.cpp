@@ -11,3 +11,13 @@ bool GLXPlayerMPLobby::mpIsInRoom()
 {
     return m_unk_60 >= 3;
 }
+
+bool GLXPlayerMPLobby::mpIsInGame()
+{
+    return m_unk_60 >= 5;
+}
+
+bool GLXPlayerMPLobby::mpIsInSession()
+{
+    return m_unk_60 >= 3;
+}

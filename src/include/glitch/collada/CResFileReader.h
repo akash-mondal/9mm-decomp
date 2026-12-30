@@ -7,7 +7,7 @@
 namespace glitch { namespace collada {
 // size about 0x8 (never allocated alone)
 struct CResFileReader {
-    virtual ~CResFileReader(); // slot +0x00 0x2e8e1e
+    HEADER_INLINE virtual ~CResFileReader(); // slot +0x00 0x2e8e1e
     virtual void tell(); // slot +0x08 0x2e74a0
     virtual void read(void *, unsigned int); // slot +0x0C 0x2e74b4
     virtual int seek(long, bool); // slot +0x10 0x2e74c8

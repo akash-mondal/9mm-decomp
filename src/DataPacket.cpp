@@ -1,8 +1,6 @@
 #include "game/DataPacket.h"
-
-extern "C" void __cxa_pure_virtual()
-{
-}
+#include "functions.h"
+#include "globals.h"
 
 extern char vt_0052bda0[];
 
@@ -41,4 +39,8 @@ extern "C" void DataPacket_Destructor(DataPacket *self)
 {
     void *vtable = vt_0052bda0 + 8;
     __builtin_memcpy(self, &vtable, sizeof(vtable));
+}
+
+DataPacket::~DataPacket()
+{
 }

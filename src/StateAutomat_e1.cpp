@@ -274,7 +274,7 @@ void StateAutomat::OnFocusGain(StateAutomat::State &state)
         automat->Enter();
 }
 
-__attribute__((optnone)) StateAutomat::StateAutomat(StateAutomat::Interface &interface, StateAutomat *parent)
+StateAutomat::StateAutomat(StateAutomat::Interface &interface, StateAutomat *parent)
     : m_interface(&interface)
     , m_data(NULL)
     , m_unk_18(0)
@@ -290,7 +290,7 @@ __attribute__((optnone)) StateAutomat::StateAutomat(StateAutomat::Interface &int
     memset(m_unk_34, 0, 0x80);
 }
 
-__attribute__((optnone)) StateAutomat::~StateAutomat()
+StateAutomat::~StateAutomat()
 {
     if (m_data != NULL) {
         --m_data->m_unk_8;

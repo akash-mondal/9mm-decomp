@@ -6,7 +6,7 @@
 
 // size 0x4
 struct SkyboxNodeEntry {
-    bool operator<(const SkyboxNodeEntry &) const; // 0x2bb50
+    HEADER_INLINE bool operator<(const SkyboxNodeEntry &) const; // 0x2bb50
 
     glitch::scene::ISceneNode *m_unk_0; // +0x0
 };

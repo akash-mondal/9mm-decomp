@@ -9,8 +9,8 @@
 namespace gameswf {
 // size 0x50
 struct as_matrix : gameswf::as_object {
-    virtual ~as_matrix(); // slot +0x00 0x3dca08
-    virtual bool is(int) const; // slot +0x08 0x3dc9c8
+    HEADER_INLINE virtual ~as_matrix(); // slot +0x00 0x3dca08
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3dc9c8
 
     as_matrix(gameswf::player *, const gameswf::matrix *); // 0x3dbd38
 

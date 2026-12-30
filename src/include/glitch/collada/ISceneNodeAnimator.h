@@ -28,11 +28,11 @@ struct ISceneNodeAnimator : glitch::scene::ISceneNodeAnimator {
     virtual int getTargetSize(int) = 0; // slot +0x74
     virtual int getTargetsSize() = 0; // slot +0x78
     virtual void getAnimationValue(int, int, void *) = 0; // slot +0x7C
-    virtual bool isTrackEnabled(int); // slot +0x80 0x11c028
-    virtual void onUnbindAll(); // slot +0x84 0x11c0c6
+    HEADER_INLINE virtual bool isTrackEnabled(int); // slot +0x80 0x11c028
+    HEADER_INLINE virtual void onUnbindAll(); // slot +0x84 0x11c0c6
 
     ISceneNodeAnimator(); // 0x2f0c08
-    void setEventsTrack(const glitch::collada::SEventsTrack *); // 0x2ba942
+    HEADER_INLINE void setEventsTrack(const glitch::collada::SEventsTrack *); // 0x2ba942
     void forceUnbindAll(); // 0x2f0978
     void forceUnbind(const char *); // 0x2f0a26
     void forceBind(); // 0x2f0ea2

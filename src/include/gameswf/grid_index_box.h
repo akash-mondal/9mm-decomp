@@ -11,7 +11,7 @@ template<typename T0, typename T1> struct grid_index_box {
     struct iterator;
     // size about 0x34 (never allocated alone), from gameswf::grid_index_box<float, bool>::iterator
     struct iterator {
-        void advance(); // 0x3e3a76
+        HEADER_INLINE void advance(); // 0x3e3a76
 
         int m_unk_0; // +0x0
         char pad_4[16]; // +0x4
@@ -25,10 +25,10 @@ template<typename T0, typename T1> struct grid_index_box {
         int m_unk_30; // +0x30
     };
     ~grid_index_box();
-    grid_index_box(gameswf::grid_index_autosize, const gameswf::index_box<T0> &, int, T0); // 0x3e3576
-    int get_containing_cell_clamped(const gameswf::index_point<T0> &) const; // 0x3e1d5a
-    void add(const gameswf::index_box<T0> &, T1); // 0x3e2a38
-    typename gameswf::grid_index_box<T0, T1>::iterator begin(const gameswf::index_box<T0> &); // 0x3e3b26
+    HEADER_INLINE grid_index_box(gameswf::grid_index_autosize, const gameswf::index_box<T0> &, int, T0); // 0x3e3576
+    HEADER_INLINE int get_containing_cell_clamped(const gameswf::index_point<T0> &) const; // 0x3e1d5a
+    HEADER_INLINE void add(const gameswf::index_box<T0> &, T1); // 0x3e2a38
+    HEADER_INLINE typename gameswf::grid_index_box<T0, T1>::iterator begin(const gameswf::index_box<T0> &); // 0x3e3b26
 
     gameswf::index_box<T0> m_unk_0; // +0x0
     int m_unk_10; // +0x10

@@ -6,8 +6,6 @@
 #include "game/CTriggerShapeBox.h"
 #include "game/Capsule.h"
 
-extern void *g_00528128;
-
 int CJumpZoneComponent::GetType() const
 {
     return 0x3c;
@@ -53,13 +51,11 @@ void CJumpZoneComponent::Init()
 
 CJumpZoneComponent::~CJumpZoneComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00528128;
     delete m_triggerShapeBox;
     if (m_componentJumpZone != 0 && m_componentJumpZone != m_unk_8)
         delete m_componentJumpZone;
 }
 
-__attribute__((optnone))
 CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {

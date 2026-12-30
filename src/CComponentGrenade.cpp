@@ -4,13 +4,13 @@
 
 template <>
 void std::vector<CContainerGrenadeSound>::push_back(const CContainerGrenadeSound &)
-    __attribute__((noinline));
+    ;
 
 CComponentGrenade::CComponentGrenade()
 {
 }
 
-inline __attribute__((used)) CComponentGrenade::~CComponentGrenade()
+inline CComponentGrenade::~CComponentGrenade()
 {
 }
 

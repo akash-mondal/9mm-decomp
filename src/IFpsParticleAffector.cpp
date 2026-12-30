@@ -6,3 +6,8 @@ void IFpsParticleAffector::setEnabled(bool value)
 {
     m_enabled = value;
 }
+
+bool IFpsParticleAffector::getEnabled() const
+{
+    return m_enabled;
+}

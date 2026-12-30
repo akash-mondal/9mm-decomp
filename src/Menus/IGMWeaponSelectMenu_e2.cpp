@@ -5,7 +5,7 @@
 template <>
 void std::vector<std::vector<bool> >::resize(
     std::vector<std::vector<bool> >::size_type,
-    std::vector<std::vector<bool> >::value_type) __attribute__((noinline));
+    std::vector<std::vector<bool> >::value_type) ;
 
 extern const SWeaponSelectData *GetWeaponPrimWeaponInfoIGM(int);
 extern const SWeaponSelectData *GetWeaponSecWeaponInfoIGM(int);

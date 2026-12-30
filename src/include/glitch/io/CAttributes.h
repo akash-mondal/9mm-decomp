@@ -43,8 +43,8 @@ struct CAttributes : glitch::io::IAttributes {
     virtual void addInt(const char *, int, bool); // slot +0x4C 0x320808
     virtual void addStringAsInt(const char *, const wchar_t *, bool); // slot +0x50 0x32078e
     virtual void setAttribute(const char *, int); // slot +0x54 0x32070c
-    virtual bool getInt(const char *); // slot +0x58 0x31ddbe
-    virtual bool getInt(int); // slot +0x5C 0x31c588
+    virtual int getInt(const char *); // slot +0x58 0x31ddbe
+    virtual int getInt(int); // slot +0x5C 0x31c588
     virtual void setAttribute(int, int); // slot +0x60 0x31c8be
     virtual void addFloat(const char *, float, bool); // slot +0x64 0x3205b0
     virtual void addStringAsFloat(const char *, const wchar_t *, bool); // slot +0x68 0x320692

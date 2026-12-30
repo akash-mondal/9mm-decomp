@@ -21,3 +21,32 @@ void glitch::collada::animation_track::CTextureTransformEx::getBlendedValue(void
 {
     getBlendedValueEx(data, value, value2, data2);
 }
+
+void glitch::collada::animation_track::CTextureTransformEx::getKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, void *data) const
+{
+}
+
+void glitch::collada::animation_track::CTextureTransformEx::getKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, int value3, float value4, void *data) const
+{
+}
+
+void glitch::collada::animation_track::CTextureTransformEx::getKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, void *data) const
+{
+}
+
+int glitch::collada::animation_track::CTextureTransformEx::getValueSize() const
+{
+    return 0x14;
+}
+
+void glitch::collada::animation_track::CTextureTransformEx::applyBlendedValue(void *data, float *value, int value2, void *data2) const
+{
+    applyBlendedValueEx(data, value, value2, data2);
+}
+
+void glitch::collada::animation_track::CTextureTransformEx::getAddedValue(void *data, float *value, int value2, void *data2) const
+{
+    getBlendedValueEx(data, value, value2, data2);
+}
+
+glitch::collada::animation_track::CTextureTransformEx glitch::collada::animation_track::CTextureTransformEx::s_Instance;

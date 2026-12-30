@@ -9,12 +9,12 @@
 namespace gameswf {
 // size about 0x6C (never allocated alone)
 struct line_style {
-    virtual ~line_style(); // slot +0x00 0x42b804
+    HEADER_INLINE virtual ~line_style(); // slot +0x00 0x42b804
     virtual void apply(float) const; // slot +0x08 0x4211a2
 
-    line_style(const gameswf::line_style &); // 0x4067e6
+    HEADER_INLINE line_style(const gameswf::line_style &); // 0x4067e6
     line_style(); // 0x421e88
-    gameswf::line_style &operator=(const gameswf::line_style &); // 0x41a544
+    HEADER_INLINE gameswf::line_style &operator=(const gameswf::line_style &); // 0x41a544
     void read(gameswf::stream *, int, gameswf::movie_definition_sub *); // 0x421cac
 
     unsigned short m_unk_4; // +0x4

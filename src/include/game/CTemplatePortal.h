@@ -9,9 +9,9 @@
 
 // size 0x58
 struct CTemplatePortal : CComponentBase, CComponentZonesLink, CComponentBuiltinPlane {
-    virtual ~CTemplatePortal(); // slot +0x00 0x112466
+    HEADER_INLINE virtual ~CTemplatePortal() HEADER_EMPTY_BODY // slot +0x00 0x112466
 
-    CTemplatePortal(); // 0x112260
-    void Load(CMemoryStream *); // 0x112484
+    HEADER_INLINE CTemplatePortal(); // 0x112260
+    HEADER_INLINE void Load(CMemoryStream *); // 0x112484
 };
 SIZE_IS(CTemplatePortal, 0x58);

@@ -9,18 +9,18 @@
 namespace gameswf {
 // size 0x3C
 struct tesselator_accepter {
-    tesselator_accepter(bool, bool, bool); // 0x4237d4
-    ~tesselator_accepter(); // 0x423a64
-    void callback_combine(double *, void **, float *, void **, gameswf::tesselator_accepter *); // 0x4233c0
-    void callback_error(int, gameswf::tesselator_accepter *); // 0x423418
-    static void callback_vertex(const void *, gameswf::tesselator_accepter *); // 0x4237a0
-    static void callback_end_tris(gameswf::tesselator_accepter *); // 0x423acb
-    static void callback_end_strip(gameswf::tesselator_accepter *); // 0x423c9f
-    static void callback_begin(int, gameswf::tesselator_accepter *); // 0x423e92
-    void end_shape(gameswf::array<gameswf::point> &, gameswf::array<unsigned short> &); // 0x423eb0
-    void begin_shape(); // 0x423f3c
-    void init(); // 0x423f7a
-    void add_point(gameswf::point &); // 0x423fce
+    HEADER_INLINE tesselator_accepter(bool, bool, bool); // 0x4237d4
+    HEADER_INLINE ~tesselator_accepter(); // 0x423a64
+    HEADER_INLINE void callback_combine(double *, void **, float *, void **, gameswf::tesselator_accepter *); // 0x4233c0
+    HEADER_INLINE void callback_error(int, gameswf::tesselator_accepter *); // 0x423418
+    HEADER_INLINE static void callback_vertex(const void *, gameswf::tesselator_accepter *); // 0x4237a0
+    HEADER_INLINE static void callback_end_tris(gameswf::tesselator_accepter *); // 0x423acb
+    HEADER_INLINE static void callback_end_strip(gameswf::tesselator_accepter *); // 0x423c9f
+    HEADER_INLINE static void callback_begin(int, gameswf::tesselator_accepter *); // 0x423e92
+    HEADER_INLINE void end_shape(gameswf::array<gameswf::point> &, gameswf::array<unsigned short> &); // 0x423eb0
+    HEADER_INLINE void begin_shape(); // 0x423f3c
+    HEADER_INLINE void init(); // 0x423f7a
+    HEADER_INLINE void add_point(gameswf::point &); // 0x423fce
 
     int m_unk_0; // +0x0
     gameswf::array<gameswf::point> m_unk_4; // +0x4

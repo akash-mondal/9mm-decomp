@@ -9,10 +9,6 @@
 
 const glitch::scene::ISceneNode *GetColladaNodeFromVisualScene(const char *, const glitch::scene::ISceneNode *);
 
-extern void *g_00522388;
-extern void *g_005223d0;
-extern void *g_005223e0;
-
 void CProjectileComponent::Init()
 {
     ReInit();
@@ -62,10 +58,6 @@ CProjectileComponent::CProjectileComponent(CGameObject *gameObject)
     , m_unk_84(0.0f, 0.0f, 0.0f)
     , m_unk_90(false)
 {
-    *reinterpret_cast<void **>(this) = &g_00522388;
-    *reinterpret_cast<void **>(static_cast<CBullet *>(this)) = &g_005223d0;
-    *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_005223e0;
-
     if (!GlobalEventManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                "../../src/Gameplay/Core/EventsManager/EventManager.h");
@@ -104,10 +96,6 @@ void CProjectileComponent::ReInit()
 
 CProjectileComponent::~CProjectileComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00522388;
-    *reinterpret_cast<void **>(static_cast<CBullet *>(this)) = &g_005223d0;
-    *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_005223e0;
-
     if (!GlobalEventManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                "../../src/Gameplay/Core/EventsManager/EventManager.h");

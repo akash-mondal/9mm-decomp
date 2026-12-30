@@ -5,8 +5,6 @@
 #include "game/CGameObject.h"
 #include "game/CHealthComponent.h"
 
-extern char g_00522428;
-
 void CRunScriptComponent::ResetComponent()
 {
     m_unk_14 = -1;
@@ -23,8 +21,6 @@ void CRunScriptComponent::Update(int)
 
 CRunScriptComponent::~CRunScriptComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00522428;
-
     if (m_componentRunScript != 0 && m_componentRunScript != m_unk_8) {
         delete m_componentRunScript;
     }

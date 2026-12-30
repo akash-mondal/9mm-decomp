@@ -6,7 +6,7 @@
 
 // size 0xC
 struct CContainerEnemy {
-    void Load(CMemoryStream *); // 0xf5ffe
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf5ffe
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

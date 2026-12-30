@@ -13,10 +13,10 @@ struct TouchScreenBase : IUpdatable {
     virtual void touchMoved(const glitch::core::position2d<short> &, long); // slot +0x10 0x7dc6
     virtual void touchEnded(const glitch::core::position2d<short> &, long); // slot +0x14 0x80f8
     virtual void touchCancelled(const glitch::core::position2d<short> &, long); // slot +0x18 0x7eca
-    virtual void setRect(const glitch::core::rect<short> &); // slot +0x1C 0x81ce
-    virtual void ResetTouch(); // slot +0x20 0x81f8
+    HEADER_INLINE virtual void setRect(const glitch::core::rect<short> &); // slot +0x1C 0x81ce
+    HEADER_INLINE virtual void ResetTouch(); // slot +0x20 0x81f8
     virtual bool IsTouchInside(const glitch::core::position2d<short> &); // slot +0x24 0x7e98
-    virtual bool AllowBackgroundTouch(); // slot +0x28 0x81fe
+    HEADER_INLINE virtual bool AllowBackgroundTouch(); // slot +0x28 0x81fe
 
     TouchScreenBase(E_TouchPriority); // 0x7d5e
 

@@ -18,8 +18,8 @@ struct HudRadar {
     void EnableObjective(bool); // 0x12ae34
     void SetObjective(glitch::core::vector3df &); // 0x12ae42
     int UpdateObjectiveIcon(); // 0x12ae62
-    static void RemoveTarget(CGameObject *); // 0x12b390
-    static void AddTarget(CGameObject *); // 0x12b3ae
+    void RemoveTarget(CGameObject *); // 0x12b390
+    void AddTarget(CGameObject *); // 0x12b3ae
     void FadeIn(); // 0x12b3cc
     void SetPosition(int, int); // 0x12b434
     void Update(); // 0x12b4a6

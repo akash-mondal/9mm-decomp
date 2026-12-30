@@ -10,7 +10,6 @@
 #include <string.h>
 
 void* operator new(unsigned long, swf::MemHint);
-extern void* g_00557b28;
 
 namespace gameswf {
 
@@ -38,7 +37,6 @@ void RenderFX::SetText(const char* name, const char* text, bool update, float si
 RenderFX::~RenderFX()
 {
     Unload();
-    *reinterpret_cast<void**>(this) = &g_00557b28;
 }
 
 void RenderFX::ClearFonts(gameswf::player_context* context)

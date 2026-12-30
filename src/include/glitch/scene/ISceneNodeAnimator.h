@@ -29,7 +29,7 @@ struct ISceneNodeAnimator : glitch::IObject, glitch::io::IAttributeExchangingObj
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x365844
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x36584a
 
-    ISceneNodeAnimator(); // 0x2f23c6
+    HEADER_INLINE ISceneNodeAnimator(); // 0x2f23c6
 
     glitch::scene::ITimelineController *m_timelineCtrl; // +0x8
 };

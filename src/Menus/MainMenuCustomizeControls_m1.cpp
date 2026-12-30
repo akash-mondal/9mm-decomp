@@ -12,7 +12,7 @@ void GXCharToChar(char *, const char *, bool);
 
 namespace Menus {
 
-static __attribute__((always_inline)) inline int WidgetCount(
+static inline int WidgetCount(
     const std::vector<FlashEventableObject *> &widgets)
 {
     unsigned int start = reinterpret_cast<unsigned int>(widgets.begin().base());

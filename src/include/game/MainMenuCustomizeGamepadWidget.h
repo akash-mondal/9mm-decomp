@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MainMenuCustomizeGamepadWidget : MenuWidget {
-    virtual ~MainMenuCustomizeGamepadWidget(); // slot +0x00 0x507d6
+    HEADER_INLINE virtual ~MainMenuCustomizeGamepadWidget(); // slot +0x00 0x507d6
 
     MainMenuCustomizeGamepadWidget(); // 0x4fbb0
 };

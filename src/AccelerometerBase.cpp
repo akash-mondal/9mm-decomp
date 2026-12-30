@@ -1,12 +1,8 @@
 #include "game/AccelerometerBase.h"
 #include "game/GyroscopeControl.h"
 
-extern void *g_0051d738;
-
 AccelerometerBase::AccelerometerBase()
 {
-    *reinterpret_cast<void **>(this) = &g_0051d738;
-
     m_unk_4 = 0.0f;
     m_unk_8 = 0.0f;
     m_unk_C = 0.0f;

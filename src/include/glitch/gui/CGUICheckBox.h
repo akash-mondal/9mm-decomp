@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size 0xD0
 struct CGUICheckBox : glitch::gui::IGUICheckBox {
-    virtual ~CGUICheckBox(); // slot +0x00 0x2f5b9a
+    HEADER_INLINE virtual ~CGUICheckBox(); // slot +0x00 0x2f5b9a
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x2f570e
     virtual void draw(); // slot +0x20 0x2f54a4
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f56ba

@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 // size 0x18
 struct CGenericBaker : glitch::IReferenceCounted {
-    virtual ~CGenericBaker(); // slot +0x00 0x3ae830
+    HEADER_INLINE virtual ~CGenericBaker(); // slot +0x00 0x3ae830
     virtual void bake(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, const glitch::video::CMaterial *, unsigned char, const unsigned char *, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, glitch::video::CPrimitiveStream &, const glitch::video::CMaterial *, const unsigned char *, const glitch::video::IVideoDriver *, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) const; // slot +0x0C 0x3ad972
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getBatchMaterial(const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned char) const; // slot +0x10 0x3ada3c
     virtual glitch::video::CVertexAttributeMap **getVertexAttributeMap() const; // slot +0x14 0x3ad68e

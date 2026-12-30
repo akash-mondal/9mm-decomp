@@ -8,7 +8,7 @@
 // size 0x18
 struct CPlayerObjectiveComponent : IComponent {
     virtual ~CPlayerObjectiveComponent(); // slot +0x00 0x13599c
-    virtual int GetType() const; // slot +0x0C 0x135a7c
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x135a7c
     virtual void Load(CMemoryStream *); // slot +0x10 0x1359d8
     virtual void Init(); // slot +0x14 0x1357a0
     virtual void ReInit(); // slot +0x18 0x1356ee
@@ -16,7 +16,7 @@ struct CPlayerObjectiveComponent : IComponent {
     virtual void Update(int); // slot +0x20 0x135826
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x13592c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x1358e8
-    virtual void Enable(bool); // slot +0x38 0x135a86
+    HEADER_INLINE virtual void Enable(bool); // slot +0x38 0x135a86
 
     CPlayerObjectiveComponent(CGameObject *); // 0x135a50
     void SetAsCurrentObjective(); // 0x13570a

@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MultiplayerWidget : MenuWidget {
-    virtual ~MultiplayerWidget(); // slot +0x00 0x502a0
+    HEADER_INLINE virtual ~MultiplayerWidget(); // slot +0x00 0x502a0
 
     MultiplayerWidget(); // 0x4fc82
 };

@@ -6,3 +6,7 @@ char *glitch::io::CUnzipReadFile::getFileName() const
 {
     return const_cast<char *>(m_fileName.c_str());
 }
+
+glitch::io::CUnzipReadFile::~CUnzipReadFile()
+{
+}

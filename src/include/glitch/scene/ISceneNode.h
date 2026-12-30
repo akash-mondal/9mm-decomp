@@ -28,7 +28,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void setName(const glitch::core::stringc &); // slot +0x2C 0x363cbe
     virtual const glitch::core::aabbox3df &getBoundingBox() const = 0; // slot +0x30
     virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x363b6c
-    virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2bb44
+    HEADER_INLINE virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2bb44
     virtual void setAbsoluteTransformation(glitch::core::matrix4 &); // slot +0x3C 0x364dec
     virtual const glitch::core::matrix4 &getRelativeTransformation() const; // slot +0x40 0x364180
     virtual void setRelativeTransformation(const glitch::core::matrix4 &); // slot +0x44 0x364d3a
@@ -77,7 +77,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void onChangedSceneManager(); // slot +0xF0 0x3638f8
 
     ISceneNode(int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x364442
-    void setSceneManager(glitch::scene::CSceneManager *); // 0x127eb8
+    HEADER_INLINE void setSceneManager(glitch::scene::CSceneManager *); // 0x127eb8
     const std::list<glitch::scene::ISceneNodeAnimator *, glitch::core::SAllocator<glitch::scene::ISceneNodeAnimator *> > &getAnimators() const; // 0x363972
     void setAutomaticCulling(glitch::scene::E_CULLING_TYPE); // 0x3639ee
     void setIsDebugObject(bool); // 0x363a00
@@ -99,7 +99,8 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     glitch::core::vector3df m_scale; // +0xB4
     glitch::core::aabbox3df m_unk_C0; // +0xC0
     glitch::scene::ISceneNode *m_parent; // +0xD8
-    boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > m_children; // +0xDC
+    typedef boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > ChildList;
+    ChildList m_children; // +0xDC
     std::list<glitch::scene::ISceneNodeAnimator *, glitch::core::SAllocator<glitch::scene::ISceneNodeAnimator *> > m_animators; // +0xE8
     std::list<glitch::scene::ISceneNodeAnimator *, glitch::core::SAllocator<glitch::scene::ISceneNodeAnimator *> > m_unk_F0; // +0xF0
     int m_id; // +0xF8

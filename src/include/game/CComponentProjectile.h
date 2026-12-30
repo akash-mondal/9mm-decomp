@@ -7,10 +7,10 @@
 
 // size 0x4C
 struct CComponentProjectile : IComponentBase {
-    virtual ~CComponentProjectile(); // slot +0x00 0xda838
+    HEADER_INLINE virtual ~CComponentProjectile(); // slot +0x00 0xda838
 
-    CComponentProjectile(); // 0xda73e
-    void Load(CMemoryStream *); // 0xdac14
+    HEADER_INLINE CComponentProjectile() throw(); // 0xda73e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xdac14
 
     bool m_unk_4; // +0x4
     float m_unk_8; // +0x8

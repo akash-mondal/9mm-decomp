@@ -7,8 +7,8 @@
 namespace glitch { namespace video {
 // size about 0xC (never allocated alone)
 struct SColorHSL {
-    unsigned int toRGB1(float, float, float) const; // 0x2f6f94
-    void toRGB(glitch::video::SColor &) const; // 0x2f706a
+    HEADER_INLINE unsigned int toRGB1(float, float, float) const; // 0x2f6f94
+    HEADER_INLINE void toRGB(glitch::video::SColor &) const; // 0x2f706a
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

@@ -4,6 +4,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/collada/SChannel.h"
+#include "glitch/scene/ISceneNode.h"
 
 const glitch::collada::CAnimationTrackEx *glitch::collada::CSceneNodeAnimatorSet::getAnimationTrackEx(int value)
 {
@@ -24,4 +25,14 @@ const glitch::collada::SChannel *glitch::collada::CSceneNodeAnimatorSet::getAnim
 {
     glitch::collada::CAnimationSet *animationSet = m_animationSet.get();
     return animationSet->getAnimationTrack(value);
+}
+
+int glitch::collada::CSceneNodeAnimatorSet::getTargetCount()
+{
+    return m_animationSet.get()->m_animatedTrackCount;
+}
+
+void glitch::collada::CSceneNodeAnimatorSet::animateNode(glitch::scene::ISceneNode *sceneNode, unsigned int value)
+{
+    applyAnimationValues(value);
 }

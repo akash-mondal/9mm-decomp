@@ -7,9 +7,9 @@
 
 // size 0x20
 struct CComponentThrowMotion : IComponentBase {
-    virtual ~CComponentThrowMotion(); // slot +0x00 0xf6d34
+    HEADER_INLINE virtual ~CComponentThrowMotion(); // slot +0x00 0xf6d34
 
-    void Load(CMemoryStream *); // 0xf6038
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf6038
 
     float m_unk_4; // +0x4
     int m_unk_8; // +0x8

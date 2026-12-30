@@ -3,7 +3,6 @@
 #include "game/CTemplatePortal.h"
 
 extern "C" void fn_0044465c(void *, void *);
-extern void *vt_00522c98;
 
 namespace std {
 template <>
@@ -15,7 +14,6 @@ _Rb_tree<const CZonePortal *, const CZonePortal *, _Identity<const CZonePortal *
 
 CZonePortal::~CZonePortal()
 {
-    *reinterpret_cast<void **>(this) = &vt_00522c98;
     delete m_templatePortal;
     m_templatePortal = NULL;
 }
@@ -43,7 +41,6 @@ int CZonePortal::GetAmbianceCrossfadeDistance()
 
 CZonePortal::CZonePortal()
 {
-    *reinterpret_cast<void **>(this) = &vt_00522c98;
     m_unk_C = true;
     glitch::core::vector3df *point = &m_unk_10;
     for (int i = 0; i < 4; ++i, ++point)

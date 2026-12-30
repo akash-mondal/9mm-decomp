@@ -12,10 +12,10 @@ struct CCameraSceneNode : glitch::scene::CCameraSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x2b64c8
     virtual char *getUID() const; // slot +0x54 0x2b64b8
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2b64ae
-    virtual glitch::scene::ISceneNode *getTargetNode() const; // slot +0x10C 0x11a076
+    HEADER_INLINE virtual glitch::scene::ISceneNode *getTargetNode() const; // slot +0x10C 0x11a076
 
     CCameraSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SCamera &); // 0x2b664a
-    void attach(glitch::scene::ISceneNode *); // 0x2ea616
+    HEADER_INLINE void attach(glitch::scene::ISceneNode *); // 0x2ea616
 
     char pad_36C[8]; // +0x36C
     glitch::collada::CColladaFactory *m_colladaFactory; // +0x374

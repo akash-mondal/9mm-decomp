@@ -11,7 +11,7 @@ struct SRenderPass {
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    float m_unk_C; // +0xC
     glitch::video::SRenderPass *m_renderPass; // +0x10
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18

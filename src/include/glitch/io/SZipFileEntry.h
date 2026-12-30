@@ -7,9 +7,9 @@
 namespace glitch { namespace io {
 // size about 0x30 (never allocated alone)
 struct SZipFileEntry {
-    SZipFileEntry(const glitch::io::SZipFileEntry &); // 0x332c18
-    ~SZipFileEntry(); // 0x332c96
-    glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &); // 0x332b58
+    HEADER_INLINE SZipFileEntry(const glitch::io::SZipFileEntry &); // 0x332c18
+    HEADER_INLINE ~SZipFileEntry(); // 0x332c96
+    HEADER_INLINE glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &); // 0x332b58
 
     glitch::core::stringc m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4

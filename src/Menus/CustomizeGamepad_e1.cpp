@@ -4,6 +4,8 @@
 #include "game/FlashCharacter.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
+#include "functions.h"
+#include "globals.h"
 
 extern "C" FlashEventManager *fn_000a900b();
 
@@ -147,4 +149,16 @@ void CustomizeGamepad::LostFocus()
     fn_000a900b()->SetHandler(0);
 }
 
+}
+
+void Menus::CustomizeGamepad::UpdateButtonImage(int value)
+{
+    int number;
+    int number2;
+    if (value != -1) {
+        m_unk_D8[value]->GetPosition(number, number2);
+        if (m_unk_F8[value] != -1) {
+            m_unk_E4[m_unk_F8[value]]->SetPosition(number, number2);
+        }
+    }
 }

@@ -1,8 +1,44 @@
 #include "glitch/collada/animation_track/CVector3dEx.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/collada/SAnimationAccessor.h"
 
 int glitch::collada::animation_track::CVector3dEx::getValueSize() const
 {
     return 0xc;
 }
+
+void glitch::collada::animation_track::CVector3dEx::getKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, void *data) const
+{
+    getKeyBasedValueEx(animationAccessor, value, value2, data);
+}
+
+void glitch::collada::animation_track::CVector3dEx::getBlendedValue(void *data, float *value, int value2, void *data2) const
+{
+    getBlendedValueEx(data, value, value2, data2);
+}
+
+void glitch::collada::animation_track::CVector3dEx::getAddedValue(void *data, float *value, int value2, void *data2) const
+{
+    getAddedValueEx(data, value, value2, data2);
+}
+
+void glitch::collada::animation_track::CVector3dEx::getKeyBasedValueEx(const glitch::collada::SAnimationAccessor &animationAccessor, int value, void *data)
+{
+    unsigned int *items = reinterpret_cast<unsigned int *>(value * 0xc + *reinterpret_cast<int *>(animationAccessor.getOutput(0) + 4));
+    *static_cast<unsigned int *>(data) = *items;
+    static_cast<unsigned int *>(data)[1] = items[1];
+    static_cast<unsigned int *>(data)[2] = items[2];
+}
+
+void glitch::collada::animation_track::CVector3dEx::getKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, int value3, float value4, void *data) const
+{
+    getKeyBasedValueEx(animationAccessor, value, value2, value3, value4, data);
+}
+
+void glitch::collada::animation_track::CVector3dEx::getBlendedValue(void *data, float *value, int value2, void *data2, float value3) const
+{
+    getBlendedValueEx(data, value, value2, data2, value3);
+}
+
+glitch::collada::animation_track::CVector3dEx glitch::collada::animation_track::CVector3dEx::s_Instance;

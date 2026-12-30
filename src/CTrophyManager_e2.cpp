@@ -11,8 +11,7 @@ _Vector_base<int, allocator<int> >::~_Vector_base()
 }
 
 template <>
-vector<int>::~vector() __attribute__((noinline))
-{
+vector<int>::~vector() {
     std::_Destroy(
         this->_M_impl._M_start, this->_M_impl._M_finish, _M_get_Tp_allocator());
     if (this->_M_impl._M_start != 0)
@@ -20,7 +19,7 @@ vector<int>::~vector() __attribute__((noinline))
 }
 
 template <>
-void vector<int>::resize(size_type, int) __attribute__((noinline));
+void vector<int>::resize(size_type, int) ;
 
 }
 

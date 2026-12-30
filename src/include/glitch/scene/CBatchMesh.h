@@ -15,7 +15,7 @@ struct CBatchMesh : glitch::scene::IMesh {
     // size about 0x14 (never allocated alone)
     struct SBatch {
         ~SBatch(); // 0x33576c
-        glitch::scene::CBatchMesh::SBatch &operator=(const glitch::scene::CBatchMesh::SBatch &); // 0x338be2
+        HEADER_INLINE glitch::scene::CBatchMesh::SBatch &operator=(const glitch::scene::CBatchMesh::SBatch &); // 0x338be2
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
@@ -30,7 +30,7 @@ struct CBatchMesh : glitch::scene::IMesh {
         void save(glitch::io::IWriteFile *, bool) const; // 0x334b0e
         void clone(const glitch::scene::CBatchMesh::SSegment &); // 0x335426
         void load(glitch::io::IReadFile *, bool); // 0x3354d2
-        void setSourceBuffer(const glitch::scene::CMeshBuffer *, const glitch::core::aabbox3df *); // 0x35460a
+        HEADER_INLINE void setSourceBuffer(const glitch::scene::CMeshBuffer *, const glitch::core::aabbox3df *); // 0x35460a
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
@@ -59,16 +59,16 @@ struct CBatchMesh : glitch::scene::IMesh {
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x335120
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x334ada
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x33515c
-    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x335138
+    virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x335138
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x335860
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x3350ec
     virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x334aa2
     virtual void load(glitch::io::IReadFile *, glitch::video::IVideoDriver *, glitch::io::IFileSystem *, glitch::collada::CRootSceneNode *, glitch::collada::CColladaFactory *); // slot +0x30 0x336456
     virtual void save(glitch::io::IWriteFile *, glitch::video::IVideoDriver *, glitch::os::E_ENDIAN, bool, bool) const; // slot +0x34 0x337022
-    virtual void getIndexRange(unsigned int &, unsigned int &, const glitch::scene::CBatchMesh::SSegment *) const; // slot +0x38 0x3379d0
-    virtual void init(); // slot +0x3C 0x3379e8
-    virtual void saveSegmentExtraData(const void *, glitch::io::IWriteFile *, bool) const; // slot +0x40 0x3379ee
-    virtual void loadSegmentExtraData(void *, glitch::io::IReadFile *, bool); // slot +0x44 0x3379f4
+    HEADER_INLINE virtual void getIndexRange(unsigned int &, unsigned int &, const glitch::scene::CBatchMesh::SSegment *) const; // slot +0x38 0x3379d0
+    HEADER_INLINE virtual void init(); // slot +0x3C 0x3379e8
+    HEADER_INLINE virtual void saveSegmentExtraData(const void *, glitch::io::IWriteFile *, bool) const; // slot +0x40 0x3379ee
+    HEADER_INLINE virtual void loadSegmentExtraData(void *, glitch::io::IReadFile *, bool); // slot +0x44 0x3379f4
 
     CBatchMesh(); // 0x3349e0
     void updateBoundingBox() const; // 0x334e36
@@ -78,9 +78,9 @@ struct CBatchMesh : glitch::scene::IMesh {
     int sort(const glitch::video::IVideoDriver *); // 0x33598e
     int addBatch(); // 0x336ea2
     void setBuffer(unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, const boost::intrusive_ptr<glitch::video::CMaterial> &); // 0x336f0c
-    void getSegmentBoundingBox(unsigned int, unsigned int, glitch::core::aabbox3df &) const; // 0x337d98
-    void getSegmentBoundingBox(void *, glitch::core::aabbox3df &) const; // 0x33aa0e
-    glitch::core::vector3df getSegmentCenter(void *) const; // 0x33aaee
+    HEADER_INLINE void getSegmentBoundingBox(unsigned int, unsigned int, glitch::core::aabbox3df &) const; // 0x337d98
+    HEADER_INLINE void getSegmentBoundingBox(void *, glitch::core::aabbox3df &) const; // 0x33aa0e
+    HEADER_INLINE glitch::core::vector3df getSegmentCenter(void *) const; // 0x33aaee
 
     std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > m_unk_8; // +0x8
     std::vector<glitch::scene::CBatchMesh::SSegmentInfo, glitch::core::SAllocator<glitch::scene::CBatchMesh::SSegmentInfo> > m_unk_14; // +0x14

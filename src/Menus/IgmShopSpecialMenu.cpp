@@ -140,7 +140,7 @@ void IgmShopSpecialMenu::Update()
         UpdateButtonPositions();
 }
 
-__attribute__((optnone)) IgmShopSpecialMenu::IgmShopSpecialMenu()
+IgmShopSpecialMenu::IgmShopSpecialMenu()
     : MenuState("IgmShopSpecial")
 {
     m_unk_C1 = false;

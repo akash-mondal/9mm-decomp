@@ -8,7 +8,7 @@
 struct CContainerTrackAnimatedScriptEvent {
     CContainerTrackAnimatedScriptEvent() {}
 
-    void Load(CMemoryStream *); // 0x8ae5e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8ae5e
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

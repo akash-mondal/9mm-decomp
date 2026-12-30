@@ -21,3 +21,30 @@ void glitch::io::CBoolAttribute::setFloat(float value)
 {
     m_bool = value != 0.0f;
 }
+
+const wchar_t *glitch::io::CBoolAttribute::getTypeString() const
+{
+    return L"bool";
+}
+
+void glitch::io::CBoolAttribute::setInt(int value)
+{
+    m_bool = value != 0;
+}
+
+float glitch::io::CBoolAttribute::getFloat()
+{
+    if (m_bool) {
+        return 1.0f;
+    }
+    return 0.0f;
+}
+
+int glitch::io::CBoolAttribute::getInt()
+{
+    return static_cast<unsigned int>(m_bool);
+}
+
+glitch::io::CBoolAttribute::~CBoolAttribute()
+{
+}

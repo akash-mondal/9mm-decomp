@@ -8,7 +8,7 @@
 namespace gameswf {
 // size about 0x3C (never allocated alone)
 struct render_state {
-    render_state(); // 0x3f42dc
+    HEADER_INLINE render_state(); // 0x3f42dc
 
     char pad_0[4]; // +0x0
     float m_unk_4; // +0x4

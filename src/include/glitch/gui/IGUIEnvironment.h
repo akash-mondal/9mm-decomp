@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0x8 (never allocated alone)
 struct IGUIEnvironment : glitch::IReferenceCounted {
-    virtual ~IGUIEnvironment(); // slot +0x00 0x3021c2
+    HEADER_INLINE virtual ~IGUIEnvironment() HEADER_EMPTY_BODY // slot +0x00 0x3021c2
     virtual void drawAll() = 0; // slot +0x0C
     virtual bool setFocus(glitch::gui::IGUIElement *) = 0; // slot +0x10
     virtual glitch::gui::IGUIElement *getFocus() const = 0; // slot +0x14

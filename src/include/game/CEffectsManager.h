@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/SourceRoot.h"
 
 // size 0x18
 struct CEffectsManager {
@@ -11,6 +12,12 @@ struct CEffectsManager {
     int Deserialize(const char *); // 0xe69da
 
     static CEffectsManager *Singleton; // 0x518c0c
+    static CEffectsManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 36, SOURCE_ROOT "../../src/Gameplay/Core/EffectsManager.h");
+        return Singleton;
+    }
 
     int m_unk_0; // +0x0
     int *m_unk_4; // +0x4

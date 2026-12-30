@@ -14,7 +14,7 @@ struct movie_definition : gameswf::character_def {
 
         int m_unk_0; // +0x0
     };
-    virtual ~movie_definition(); // slot +0x00 0x409a1a
+    HEADER_INLINE virtual ~movie_definition(); // slot +0x00 0x409a1a
     virtual void output_cached_data(gameswf::tu_file *, const gameswf::cache_options &) = 0; // slot +0x1C
     virtual void input_cached_data(gameswf::tu_file *) = 0; // slot +0x20
     virtual int get_version() const = 0; // slot +0x2C

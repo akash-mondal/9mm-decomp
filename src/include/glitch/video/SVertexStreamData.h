@@ -7,7 +7,7 @@
 namespace glitch { namespace video {
 // size 0x10
 struct SVertexStreamData {
-    glitch::video::SVertexStreamData &operator=(glitch::video::SVertexStream &); // 0x2dbb3a
+    HEADER_INLINE glitch::video::SVertexStreamData &operator=(glitch::video::SVertexStream &); // 0x2dbb3a
 
     boost::intrusive_ptr<glitch::video::IBuffer> m_referenceCounted; // +0x0
     unsigned int m_buffer; // +0x4

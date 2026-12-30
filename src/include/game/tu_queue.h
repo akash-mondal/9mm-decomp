@@ -7,7 +7,7 @@
 // size about 0xC (never allocated alone), from tu_queue<gameswf::array<gameswf::as_value> >
 template<typename T0> struct tu_queue {
     struct elem;
-    void push(const T0 &); // 0x3d6244
+    HEADER_INLINE void push(const T0 &); // 0x3d6244
 
     gameswf::as_object *m_unk_0; // +0x0
     gameswf::as_object *m_unk_4; // +0x4

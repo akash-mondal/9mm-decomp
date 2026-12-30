@@ -22,10 +22,10 @@ struct GLXPlayerHttp {
     virtual void Cancel(); // slot +0x38 0x202260
     virtual bool IsInProgress(); // slot +0x3C 0x2021fe
     virtual bool IsErrorOccurred(); // slot +0x40 0x202218
-    virtual bool IsSendByPost(); // slot +0x44 0x203712
-    virtual void Start(); // slot +0x48 0x203722
-    virtual int GetServerAddress(); // slot +0x4C 0x203736
-    virtual unsigned int GetSendPercentage(); // slot +0x50 0x203744
+    HEADER_INLINE virtual bool IsSendByPost(); // slot +0x44 0x203712
+    HEADER_INLINE virtual void Start(); // slot +0x48 0x203722
+    HEADER_INLINE virtual int GetServerAddress(); // slot +0x4C 0x203736
+    HEADER_INLINE virtual unsigned int GetSendPercentage(); // slot +0x50 0x203744
 
     GLXPlayerHttp(char *, char *, char *); // 0x203632
 

@@ -50,22 +50,22 @@ template<typename T0, typename T1, typename T2> struct ear_clip_wrapper {
         int m_unk_40; // +0x40
         gameswf::array<T0> *m_unk_44; // +0x44
     };
-    static bool vertex_in_cone(const gameswf::vec2<T0> &, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &); // 0x3e1a15
-    static int debug_centroid(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int, int); // 0x3e1b49
-    static void add_edge(gameswf::grid_index_box<T0, bool> *, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &); // 0x3e2ab8
-    static void add_all_edges_into_index(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, gameswf::grid_index_box<T0, bool> *); // 0x3e2b6a
-    static void debug_make_plus(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2bf8
-    static void debug_make_x(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2cd5
-    static void debug_make_square(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2df6
-    static void fill_debug_out(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e301b
-    static void sort_and_remap(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e38b9
-    static bool any_edge_intersects(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, const typename gameswf::ear_clip_wrapper<T0, T1, T1>::edge &, gameswf::grid_index_box<T0, bool> *); // 0x3e3c39
-    static void join_paths_into_one_poly(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e3d8a
-    static void init(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, T1 *, T1 *, int, gameswf::array<T0> *); // 0x3e3f9c
-    static bool any_reflex_vert_in_triangle(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int, int); // 0x3e4402
-    static T0 find_ear_vertex(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int); // 0x3e4823
-    static bool find_and_clip_ear(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e4d08
-    static void triangulate_plane(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e4ea7
-    void compute_triangulation_impl(T1 *, T1 *, int, gameswf::array<T0> *); // 0x3e4efc
+    HEADER_INLINE static bool vertex_in_cone(const gameswf::vec2<T0> &, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &); // 0x3e1a15
+    HEADER_INLINE static int debug_centroid(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int, int); // 0x3e1b49
+    HEADER_INLINE static void add_edge(gameswf::grid_index_box<T0, bool> *, const gameswf::vec2<T0> &, const gameswf::vec2<T0> &); // 0x3e2ab8
+    HEADER_INLINE static void add_all_edges_into_index(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, gameswf::grid_index_box<T0, bool> *); // 0x3e2b6a
+    HEADER_INLINE static void debug_make_plus(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2bf8
+    HEADER_INLINE static void debug_make_x(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2cd5
+    HEADER_INLINE static void debug_make_square(gameswf::array<T0> *, const gameswf::vec2<T0> &); // 0x3e2df6
+    HEADER_INLINE static void fill_debug_out(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e301b
+    HEADER_INLINE static void sort_and_remap(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e38b9
+    HEADER_INLINE static bool any_edge_intersects(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, const typename gameswf::ear_clip_wrapper<T0, T1, T1>::edge &, gameswf::grid_index_box<T0, bool> *); // 0x3e3c39
+    HEADER_INLINE static void join_paths_into_one_poly(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e3d8a
+    HEADER_INLINE static void init(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, T1 *, T1 *, int, gameswf::array<T0> *); // 0x3e3f9c
+    HEADER_INLINE static bool any_reflex_vert_in_triangle(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int, int); // 0x3e4402
+    HEADER_INLINE static T0 find_ear_vertex(const typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *, int, int); // 0x3e4823
+    HEADER_INLINE static bool find_and_clip_ear(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e4d08
+    HEADER_INLINE static void triangulate_plane(typename gameswf::ear_clip_wrapper<T0, T1, T1>::tristate *); // 0x3e4ea7
+    HEADER_INLINE void compute_triangulation_impl(T1 *, T1 *, int, gameswf::array<T0> *); // 0x3e4efc
 };
 }

@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x8 (never allocated alone)
 struct IAttributes : glitch::IReferenceCounted {
-    virtual ~IAttributes(); // slot +0x00 0x32228c
+    HEADER_INLINE virtual ~IAttributes() HEADER_EMPTY_BODY // slot +0x00 0x32228c
     virtual unsigned int getAttributeCount() const = 0; // slot +0x0C
     virtual const char *getAttributeName(int) = 0; // slot +0x10
     virtual glitch::io::E_ATTRIBUTE_TYPE getAttributeType(const char *) = 0; // slot +0x14
@@ -28,8 +28,8 @@ struct IAttributes : glitch::IReferenceCounted {
     virtual void addInt(const char *, int, bool) = 0; // slot +0x4C
     virtual void addStringAsInt(const char *, const wchar_t *, bool) = 0; // slot +0x50
     virtual void setAttribute(const char *, int) = 0; // slot +0x54
-    virtual bool getInt(const char *) = 0; // slot +0x58
-    virtual bool getInt(int) = 0; // slot +0x5C
+    virtual int getInt(const char *) = 0; // slot +0x58
+    virtual int getInt(int) = 0; // slot +0x5C
     virtual void setAttribute(int, int) = 0; // slot +0x60
     virtual void addFloat(const char *, float, bool) = 0; // slot +0x64
     virtual void addStringAsFloat(const char *, const wchar_t *, bool) = 0; // slot +0x68

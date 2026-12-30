@@ -7,7 +7,7 @@
 
 // size 0x14
 struct JoinBTWidget : MenuWidget {
-    virtual ~JoinBTWidget(); // slot +0x00 0x506c2
+    HEADER_INLINE virtual ~JoinBTWidget(); // slot +0x00 0x506c2
 
     JoinBTWidget(); // 0x5001e
 };

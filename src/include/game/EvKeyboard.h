@@ -7,7 +7,7 @@
 
 // size 0x14; id 0
 struct EvKeyboard : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x45c20
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x45c20
 
     int m_char; // +0x8
     int m_keycode; // +0xC

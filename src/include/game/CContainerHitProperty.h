@@ -6,11 +6,11 @@
 
 // size 0xC
 struct CContainerHitProperty {
-    CContainerHitProperty(); // 0x9811c
-    CContainerHitProperty(const CContainerHitProperty &); // 0x986d8
-    ~CContainerHitProperty(); // 0x9873c
-    void Load(CMemoryStream *); // 0x98554
-    CContainerHitProperty &operator=(const CContainerHitProperty &); // 0x985d2
+    HEADER_INLINE CContainerHitProperty(); // 0x9811c
+    HEADER_INLINE CContainerHitProperty(const CContainerHitProperty &); // 0x986d8
+    HEADER_INLINE ~CContainerHitProperty() throw(); // 0x9873c
+    HEADER_INLINE void Load(CMemoryStream *); // 0x98554
+    HEADER_INLINE CContainerHitProperty &operator=(const CContainerHitProperty &); // 0x985d2
 
     int m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4

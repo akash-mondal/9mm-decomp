@@ -9,7 +9,7 @@ namespace vox {
 struct DataSourceInfoXML {
 
     int m_unk_0; // +0x0
-    glitch::core::stringw *m_unk_4; // +0x4
+    const char *m_unk_4; // +0x4
     glitch::core::stringw *m_unk_8; // +0x8
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10

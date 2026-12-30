@@ -1,0 +1,56 @@
+#include "gameswf/shape_character_def.h"
+#include "gameswf/rect.h"
+#include "functions.h"
+#include "globals.h"
+#include "gameswf/path.h"
+#include "gameswf/tesselate_new/mesh_accepter.h"
+#include "gameswf/tesselate/trapezoid_accepter.h"
+
+void gameswf::shape_character_def::get_bound(gameswf::rect *a_rect)
+{
+    a_rect->m_unk_0 = m_unk_54.m_unk_0;
+    a_rect->m_unk_4 = m_unk_54.m_unk_4;
+    a_rect->m_unk_8 = m_unk_54.m_unk_8;
+    a_rect->m_unk_C = m_unk_54.m_unk_C;
+}
+
+void gameswf::shape_character_def::flush_cache()
+{
+    int i;
+    for (i = 0; i < m_unk_78.m_unk_4; i = i + 1) {
+        gameswf::destruct(m_unk_78.m_unk_0[i]);
+    }
+    m_unk_78.resize(0);
+}
+
+void gameswf::shape_character_def::tesselate_new(float value, gameswf::tesselate_new::mesh_accepter *a_mesh_accepter) const
+{
+    int i;
+    gameswf::tesselate_new::begin_shape(a_mesh_accepter, value);
+    for (i = 0; i < m_unk_44.m_unk_4; i = i + 1) {
+        gameswf::path *a_path = &m_unk_44.m_unk_0[i];
+        if (a_path->m_unk_24) {
+            gameswf::tesselate_new::end_shape();
+            gameswf::tesselate_new::begin_shape(a_mesh_accepter, value);
+        } else {
+            a_path->tesselate_new();
+        }
+    }
+    gameswf::tesselate_new::end_shape();
+}
+
+void gameswf::shape_character_def::tesselate(float value, gameswf::tesselate::trapezoid_accepter *a_trapezoid_accepter) const
+{
+    int i;
+    gameswf::tesselate::begin_shape(a_trapezoid_accepter, value);
+    for (i = 0; i < m_unk_44.m_unk_4; i = i + 1) {
+        gameswf::path *a_path = &m_unk_44.m_unk_0[i];
+        if (a_path->m_unk_24) {
+            gameswf::tesselate::end_shape();
+            gameswf::tesselate::begin_shape(a_trapezoid_accepter, value);
+        } else {
+            a_path->tesselate();
+        }
+    }
+    gameswf::tesselate::end_shape();
+}

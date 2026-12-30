@@ -11,7 +11,7 @@ namespace gameswf {
 // size 0x68
 struct as_timer : gameswf::as_object {
     virtual ~as_timer(); // slot +0x00 0x3e0544
-    virtual bool is(int) const; // slot +0x08 0x3e09d2
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3e09d2
     virtual void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // slot +0x40 0x3e0826
     virtual void advance(float); // slot +0x5C 0x3e0706
 

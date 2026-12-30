@@ -7,9 +7,9 @@
 
 // size 0x5C
 struct CComponentRemotePlayerComponent : IComponentBase {
-    virtual ~CComponentRemotePlayerComponent(); // slot +0x00 0xd8b36
+    HEADER_INLINE virtual ~CComponentRemotePlayerComponent(); // slot +0x00 0xd8b36
 
-    void Load(CMemoryStream *); // 0xd8b7a
+    HEADER_INLINE void Load(CMemoryStream *); // 0xd8b7a
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

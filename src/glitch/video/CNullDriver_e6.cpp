@@ -38,3 +38,19 @@ void glitch::video::CNullDriver::setStencilFuncMask(unsigned char value)
 void glitch::video::CNullDriver::setStencilTestEnable(bool value)
 {
 }
+
+void glitch::video::CNullDriver::setRenderState(const glitch::video::detail::driver::SRenderState &value)
+{
+}
+
+void glitch::video::CNullDriver::setStencilOpZPass(glitch::video::E_STENCIL_OP value)
+{
+}
+
+void glitch::video::CNullDriver::setStencilOpFail(glitch::video::E_STENCIL_OP value)
+{
+}
+
+void glitch::video::CNullDriver::setStencilFuncRef(unsigned char value)
+{
+}

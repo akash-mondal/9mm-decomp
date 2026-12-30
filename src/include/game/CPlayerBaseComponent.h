@@ -10,7 +10,7 @@
 struct CPlayerBaseComponent : IComponent {
     virtual ~CPlayerBaseComponent(); // slot +0x00 0xc0458
     virtual void OnEvent(int, const void *); // slot +0x08 0xbff7a
-    virtual int GetType() const; // slot +0x0C 0xc10c0
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xc10c0
     virtual void Load(CMemoryStream *); // slot +0x10 0xc0364
     virtual void Init(); // slot +0x14 0xbff48
     virtual void ResetComponent(); // slot +0x1C 0xbff9e

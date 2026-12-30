@@ -27,7 +27,7 @@ namespace gameswf {
 // size 0x128
 struct movie_def_impl : gameswf::movie_definition_sub {
     virtual ~movie_def_impl(); // slot +0x00 0x407748
-    virtual bool is(int) const; // slot +0x08 0x409682
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x409682
     virtual void output_cached_data(gameswf::tu_file *, const gameswf::cache_options &); // slot +0x1C 0x406cba
     virtual void input_cached_data(gameswf::tu_file *); // slot +0x20 0x4074b6
     virtual gameswf::as_function *instanciate_class(gameswf::character *) const; // slot +0x28 0x407c42
@@ -53,7 +53,7 @@ struct movie_def_impl : gameswf::movie_definition_sub {
     virtual gameswf::font *get_font(int); // slot +0x7C 0x406e48
     virtual void add_execute_tag(gameswf::execute_tag *); // slot +0x80 0x406c66
     virtual void add_init_action(int, gameswf::execute_tag *); // slot +0x84 0x406c8a
-    virtual bool has_init_actions(); // slot +0x88 0x408054
+    HEADER_INLINE virtual bool has_init_actions(); // slot +0x88 0x408054
     virtual int add_frame_name(const char *); // slot +0x8C 0x407e2a
     virtual void set_jpeg_loader(gameswf::jpeg::input *); // slot +0x90 0x406a62
     virtual gameswf::jpeg::input *get_jpeg_loader(); // slot +0x94 0x406a74
@@ -66,7 +66,7 @@ struct movie_def_impl : gameswf::movie_definition_sub {
     virtual void add_bitmap_info(gameswf::bitmap_info *); // slot +0xB0 0x406b34
     virtual gameswf::create_bitmaps_flag get_create_bitmaps() const; // slot +0xB4 0x406a46
     virtual gameswf::create_font_shapes_flag get_create_font_shapes() const; // slot +0xB8 0x406a54
-    virtual bool is_multithread() const; // slot +0xBC 0x408064
+    HEADER_INLINE virtual bool is_multithread() const; // slot +0xBC 0x408064
 
     movie_def_impl(gameswf::player *, gameswf::create_bitmaps_flag, gameswf::create_font_shapes_flag); // 0x406ed4
     gameswf::root *create_root(); // 0x3fef1e

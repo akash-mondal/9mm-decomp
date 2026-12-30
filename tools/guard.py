@@ -65,7 +65,7 @@ def trial(C,base,own):
         if e and not OLD[0]: return 'the original compiler (C++98) does not accept it: '+e
         if not e: OLD[0]=''
         pch(GOOD); F=users(C)
-        with ThreadPoolExecutor(12) as p:
+        with ThreadPoolExecutor(3) as p:
             bad=[f for f,e in zip(F,p.map(lambda f:cc(T,f),F)) if 'error:' in e]; bad=[f for f,e in zip(bad,p.map(lambda f:cc(GOOD,f),bad)) if 'error:' not in e]
         vt,why=tables(T)
         if vt is None: return 'the virtual function tables cannot be built: '+why

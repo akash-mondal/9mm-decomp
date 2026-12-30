@@ -7,7 +7,7 @@
 namespace glitch { namespace core {
 // size about 0x4C (never allocated alone)
 struct STransformPositionComponent {
-    void setConvertType(void *); // 0x3add10
+    HEADER_INLINE void setConvertType(void *); // 0x3add10
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

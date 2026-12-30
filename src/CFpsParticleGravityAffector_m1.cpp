@@ -54,3 +54,7 @@ void CFpsParticleGravityAffector::affect(unsigned int lastTime, unsigned int now
         }
     }
 }
+
+CFpsParticleGravityAffector::~CFpsParticleGravityAffector()
+{
+}

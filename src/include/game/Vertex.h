@@ -3,13 +3,14 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "gameswf/rgba.h"
 
 // size about 0x1E0 (never allocated alone)
 struct Vertex {
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
+    gameswf::rgba m_unk_8; // +0x8
     float m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14

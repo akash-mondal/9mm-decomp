@@ -37,3 +37,17 @@ bool glitch::CTimer::isStopped() const
 {
     return glitch::os::Timer::isStopped();
 }
+
+void glitch::CTimer::start()
+{
+    glitch::os::Timer::startTimer();
+}
+
+void glitch::CTimer::setSpeed(float value)
+{
+    glitch::os::Timer::setSpeed(value);
+}
+
+glitch::CTimer::~CTimer()
+{
+}

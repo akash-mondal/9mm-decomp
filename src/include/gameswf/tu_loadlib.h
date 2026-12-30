@@ -8,7 +8,7 @@ namespace gameswf {
 // size 0x4
 struct tu_loadlib {
     tu_loadlib(const char *); // 0x435c40
-    int get_function(const char *); // 0x435c38
+    void *get_function(const char *); // 0x435c38
 
     int m_unk_0; // +0x0
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
@@ -25,6 +26,12 @@ struct CGameSettings {
     bool Load(); // 0x275ae
 
     static CGameSettings *Singleton; // 0x516698
+    static CGameSettings *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, SOURCE_ROOT "../../src/GameSettings.h");
+        return Singleton;
+    }
 
     glitch::video::E_ORIENTATION m_unk_0; // +0x0
     bool m_unk_4; // +0x4

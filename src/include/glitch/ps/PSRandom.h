@@ -7,8 +7,8 @@
 namespace glitch { namespace ps {
 // size about 0x4 (never allocated alone)
 struct PSRandom {
-    double Rand(); // 0x2d3e76
-    glitch::core::vector3df RandVec(); // 0x3c94b0
+    HEADER_INLINE double Rand(); // 0x2d3e76
+    HEADER_INLINE glitch::core::vector3df RandVec(); // 0x3c94b0
 
     int m_unk_0; // +0x0
 };

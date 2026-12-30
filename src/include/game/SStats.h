@@ -6,7 +6,7 @@
 
 // size about 0x8 (never allocated alone)
 struct SStats {
-    void reset(glitch::io::IAttributes *); // 0x1c85e4
+    HEADER_INLINE void reset(glitch::io::IAttributes *); // 0x1c85e4
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

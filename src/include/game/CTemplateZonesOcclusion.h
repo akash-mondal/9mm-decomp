@@ -7,9 +7,9 @@
 
 // size about 0x10 (never allocated alone)
 struct CTemplateZonesOcclusion : IComponentBase {
-    virtual ~CTemplateZonesOcclusion(); // slot +0x00 0x1cc66
+    HEADER_INLINE virtual ~CTemplateZonesOcclusion(); // slot +0x00 0x1cc66
 
-    void Load(CMemoryStream *); // 0x1e416
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e416
 
     char pad_4[8]; // +0x4
     int m_unk_C; // +0xC

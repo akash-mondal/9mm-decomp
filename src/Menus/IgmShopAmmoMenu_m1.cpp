@@ -48,7 +48,7 @@ void IgmShopAmmoMenu::GotFocus()
     }
 }
 
-__attribute__((optnone)) IgmShopAmmoMenu::IgmShopAmmoMenu()
+IgmShopAmmoMenu::IgmShopAmmoMenu()
     : MenuState("IgmShopAmmoMenu")
 {
     m_unk_90.push_back(0xd);

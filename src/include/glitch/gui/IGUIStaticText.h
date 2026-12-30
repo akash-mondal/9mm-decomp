@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIStaticText : glitch::gui::IGUIElement {
-    virtual ~IGUIStaticText(); // slot +0x00 0x312e96
+    HEADER_INLINE virtual ~IGUIStaticText(); // slot +0x00 0x312e96
     virtual void setOverrideFont(glitch::gui::IGUIFont *) = 0; // slot +0x7C
     virtual glitch::gui::IGUIFont *getOverrideFont() const = 0; // slot +0x80
     virtual void setOverrideColor(glitch::video::SColor) = 0; // slot +0x84
@@ -24,7 +24,7 @@ struct IGUIStaticText : glitch::gui::IGUIElement {
     virtual int getTextHeight() const = 0; // slot +0xAC
     virtual int getTextWidth() const = 0; // slot +0xB0
 
-    IGUIStaticText(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x312d06
+    HEADER_INLINE IGUIStaticText(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x312d06
 };
 }}
 SIZE_IS(glitch::gui::IGUIStaticText, 0xC8); // estimated

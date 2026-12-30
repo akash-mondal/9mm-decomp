@@ -13,3 +13,21 @@ void gameswf::root::set_visible(bool value)
 {
     m_root_movie.m_traits_info->m_unk_9B = value;
 }
+
+void gameswf::root::set_variable(const char *text, const wchar_t *text2)
+{
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    a_character->set_variable(text, text2);
+}
+
+int gameswf::root::get_movie_definition()
+{
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    return reinterpret_cast<int>(a_character->get_movie_definition());
+}
+
+void gameswf::root::set_variable(const char *text, const char *text2)
+{
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    a_character->set_variable(text, text2);
+}

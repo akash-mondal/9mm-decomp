@@ -29,7 +29,7 @@ struct CDoorComponent : IComponent, IEventRecv {
     bool IsEnabled(); // 0x9919a
     bool IsAutoClosed(); // 0x991a6
     void SetOpened(bool, bool, bool, bool); // 0x99394
-    int Interact(CGameObject *); // 0x996f0
+    void Interact(CGameObject *); // 0x996f0
 
     CComponentDoor *m_componentDoor; // +0x14
     int m_unk_18; // +0x18

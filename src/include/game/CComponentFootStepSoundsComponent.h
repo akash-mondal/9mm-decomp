@@ -7,9 +7,9 @@
 
 // size 0x14
 struct CComponentFootStepSoundsComponent : IComponentBase {
-    virtual ~CComponentFootStepSoundsComponent(); // slot +0x00 0x9cbfa
+    HEADER_INLINE virtual ~CComponentFootStepSoundsComponent(); // slot +0x00 0x9cbfa
 
-    void Load(CMemoryStream *); // 0x9d538
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9d538
 
     int m_unk_4; // +0x4
     std::vector<CContainerSoundsForSurfaces> m_unk_8; // +0x8

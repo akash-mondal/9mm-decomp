@@ -7,7 +7,7 @@
 
 // size 0xC; id 0x1D
 struct EvBulletHit : IEvent {
-    virtual int GetSize() const; // slot +0x00 0xe4c7c
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0xe4c7c
 
     CGameObject *m_shooter; // +0x8
 };

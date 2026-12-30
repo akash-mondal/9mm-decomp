@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x18 (never allocated alone)
 struct CMemoryWriteFile : glitch::io::IWriteFile {
-    virtual ~CMemoryWriteFile(); // slot +0x00 0x338bb2
+    HEADER_INLINE virtual ~CMemoryWriteFile(); // slot +0x00 0x338bb2
     virtual unsigned int write(const void *, unsigned int); // slot +0x0C 0x3afa94
     virtual void flush(); // slot +0x10 0x3af9d6
     virtual bool seek(long, bool); // slot +0x14 0x3afa16

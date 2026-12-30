@@ -6,8 +6,8 @@
 
 // size 0x10
 struct TMaterial {
-    ~TMaterial(); // 0xeeb54
-    TMaterial &operator=(const TMaterial &); // 0xef702
+    HEADER_INLINE ~TMaterial(); // 0xeeb54
+    HEADER_INLINE TMaterial &operator=(const TMaterial &); // 0xef702
 
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0
     int m_unk_4; // +0x4

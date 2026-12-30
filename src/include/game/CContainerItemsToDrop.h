@@ -6,7 +6,7 @@
 
 // size 0x8
 struct CContainerItemsToDrop {
-    void Load(CMemoryStream *); // 0xa7e66
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa7e66
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

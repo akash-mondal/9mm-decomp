@@ -19,7 +19,7 @@ struct FlashEventManager {
     void SetMenuBehavior(FlashEventManager::MenuBehavior); // 0x521a8
     void ClearAllEvents(); // 0x521b6
     void Add(FlashEventableObject *); // 0x521ee
-    int ProcessEventSync(const IEvent *, const EventManager *); // 0x5223a
+    void ProcessEventSync(const IEvent *, const EventManager *); // 0x5223a
     FlashEventableObject *GetObject(int); // 0x522d6
     void Remove(FlashEventableObject *); // 0x522fc
     void OnInterrupt(bool); // 0x52326

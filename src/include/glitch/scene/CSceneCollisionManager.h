@@ -13,7 +13,7 @@ struct CSceneCollisionManager : glitch::IReferenceCounted {
     struct SCollisionData;
     // size about 0x8C (never allocated alone)
     struct SCollisionData {
-        SCollisionData(); // 0x34e36c
+        HEADER_INLINE SCollisionData(); // 0x34e36c
 
         float m_unk_0; // +0x0
         float m_unk_4; // +0x4
@@ -55,7 +55,7 @@ struct CSceneCollisionManager : glitch::IReferenceCounted {
     void testTriangleIntersection(glitch::scene::CSceneCollisionManager::SCollisionData *, const glitch::core::triangle3df &); // 0x34c59a
     glitch::core::vector3df collideWithWorld(int, glitch::scene::CSceneCollisionManager::SCollisionData &, glitch::core::vector3df, glitch::core::vector3df); // 0x34d862
     glitch::core::vector3df collideEllipsoidWithWorld(glitch::scene::ITriangleSelector *, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, float, const glitch::core::vector3df &, glitch::core::triangle3df &, bool &); // 0x34de5c
-    bool getLowestRoot(float, float, float, float, float *); // 0x34e40a
+    HEADER_INLINE bool getLowestRoot(float, float, float, float, float *); // 0x34e40a
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x8
     glitch::video::IVideoDriver *m_videoDriver; // +0xC

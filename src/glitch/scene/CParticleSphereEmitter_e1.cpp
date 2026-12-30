@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleSphereEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "game/CGameObject.h"
 
 float glitch::scene::CParticleSphereEmitter::getRadius() const
 {
@@ -30,4 +31,29 @@ const glitch::core::vector3df &glitch::scene::CParticleSphereEmitter::getDirecti
 void glitch::scene::CParticleSphereEmitter::setMinParticlesPerSecond(unsigned int value)
 {
     m_minParticlesPerSecond = value;
+}
+
+CGameObject **glitch::scene::CParticleSphereEmitter::getMaxStartColor() const
+{
+    return &m_maxStartColor;
+}
+
+CGameObject **glitch::scene::CParticleSphereEmitter::getMinStartColor() const
+{
+    return &m_minStartColor;
+}
+
+unsigned int glitch::scene::CParticleSphereEmitter::getMaxParticlesPerSecond() const
+{
+    return m_maxParticlesPerSecond;
+}
+
+void glitch::scene::CParticleSphereEmitter::setRadius(float value)
+{
+    m_radius = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
 }

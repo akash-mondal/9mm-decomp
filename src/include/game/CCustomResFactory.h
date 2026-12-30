@@ -7,7 +7,7 @@
 
 // size about 0x4 (never allocated alone)
 struct CCustomResFactory : glitch::collada::CResFactory {
-    virtual ~CCustomResFactory(); // slot +0x00 0x72b52
+    HEADER_INLINE virtual ~CCustomResFactory(); // slot +0x00 0x72b52
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(glitch::collada::CResFile *, const glitch::core::stringc &, glitch::io::IReadFile *, glitch::video::CTextureManager *, glitch::collada::SImage *); // slot +0x08 0x728d0
 
     bool skipTopMipmaps(const char *); // 0x72746

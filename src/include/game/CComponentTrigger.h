@@ -7,10 +7,10 @@
 
 // size 0x30
 struct CComponentTrigger : IComponentBase {
-    virtual ~CComponentTrigger(); // slot +0x00 0xe686e
+    HEADER_INLINE virtual ~CComponentTrigger(); // slot +0x00 0xe686e
 
-    CComponentTrigger(); // 0xe660c
-    void Load(CMemoryStream *); // 0xe6678
+    HEADER_INLINE CComponentTrigger(); // 0xe660c
+    HEADER_INLINE void Load(CMemoryStream *); // 0xe6678
 
     int m_unk_4; // +0x4
     float m_unk_8; // +0x8

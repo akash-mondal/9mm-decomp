@@ -52,3 +52,24 @@ float glitch::video::CNullDriver::getLineWidth() const
 {
     return 1.0f;
 }
+
+float glitch::video::CNullDriver::getPointSize() const
+{
+    return 1.0f;
+}
+
+glitch::video::E_COMPARE_FUNC glitch::video::CNullDriver::getDepthFunc() const
+{
+    return static_cast<glitch::video::E_COMPARE_FUNC>(1);
+}
+
+bool glitch::video::CNullDriver::getDepthTestEnable() const
+{
+    return 0;
+}
+
+void glitch::video::CNullDriver::getPolygonOffset(float &value, float &value2) const
+{
+    value = 0.0f;
+    value2 = 1.0f;
+}

@@ -1,6 +1,6 @@
 #include "game/LeaderBoardWidget.h"
 
-__attribute__((always_inline)) LeaderBoardWidget::LeaderBoardWidget()
+LeaderBoardWidget::LeaderBoardWidget()
     : MenuWidget("widgetLeaderboard")
 {
 }

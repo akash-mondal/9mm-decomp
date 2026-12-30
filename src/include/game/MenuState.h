@@ -21,7 +21,7 @@ struct MenuState : MenuFX::State {
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x481d6
     virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x481b0
     virtual void ConsumeEvent(); // slot +0x44 0x481b6
-    virtual bool IsModal() const; // slot +0x48 0x4f55a
+    HEADER_INLINE virtual bool IsModal() const; // slot +0x48 0x4f55a
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x4d654
     virtual void FocusButton(int); // slot +0x50 0x49684
     virtual void FocusButtonById(int); // slot +0x54 0x497a2

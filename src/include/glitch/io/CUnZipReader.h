@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size 0x34
 struct CUnZipReader : glitch::io::CZipReader {
-    virtual ~CUnZipReader(); // slot +0x00 0x332e10
+    HEADER_INLINE virtual ~CUnZipReader(); // slot +0x00 0x332e10
     virtual glitch::io::IReadFile *openFile(const char *); // slot +0x0C 0x332598
 
     CUnZipReader(glitch::io::IFileSystem *, const char *, bool, bool); // 0x3324bc

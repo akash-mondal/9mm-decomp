@@ -6,7 +6,7 @@
 
 // size about 0x4 (never allocated alone)
 struct IUpdatable {
-    virtual ~IUpdatable(); // slot +0x00 0x6b34
+    HEADER_INLINE virtual ~IUpdatable(); // slot +0x00 0x6b34
     virtual void update(float) = 0; // slot +0x08
 };
 SIZE_IS(IUpdatable, 0x4); // estimated

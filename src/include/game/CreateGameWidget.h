@@ -7,7 +7,7 @@
 
 // size 0x14
 struct CreateGameWidget : MenuWidget {
-    virtual ~CreateGameWidget(); // slot +0x00 0x50386
+    HEADER_INLINE virtual ~CreateGameWidget(); // slot +0x00 0x50386
 
     CreateGameWidget(); // 0x4fd54
 };

@@ -18,7 +18,7 @@ struct CParticleSystemSceneNode : glitch::collada::IParticleSystemSceneNode {
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2dde86
     virtual void initParticleSystem(glitch::video::IVideoDriver *, bool); // slot +0xF4 0x2ded5c
     virtual int getParticleCount() const; // slot +0xF8 0x2dde9e
-    virtual void getParticleSystemParameter(const char *); // slot +0xFC 0x2e18a6
+    HEADER_INLINE virtual void getParticleSystemParameter(const char *); // slot +0xFC 0x2e18a6
     virtual void setParticleMesh(boost::intrusive_ptr<glitch::scene::CMeshBuffer>); // slot +0x100 0x2deb0e
     virtual void init(); // slot +0x104 0x2de3aa
     virtual void attach(glitch::scene::ISceneNode *); // slot +0x108 0x2ddfe4

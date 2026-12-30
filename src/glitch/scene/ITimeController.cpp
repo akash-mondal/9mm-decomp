@@ -5,3 +5,7 @@
 void glitch::scene::ITimeController::update(int value)
 {
 }
+
+glitch::scene::ITimeController::~ITimeController()
+{
+}

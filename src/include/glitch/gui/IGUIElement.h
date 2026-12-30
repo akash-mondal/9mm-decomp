@@ -10,44 +10,44 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExchangingObject {
-    virtual ~IGUIElement(); // slot +0x00 0x30324e
-    virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x301eca
-    virtual void updateAbsolutePosition(); // slot +0x0C 0x302534
-    virtual bool isPointInside(const glitch::core::position2d<int> &) const; // slot +0x10 0x3020a6
-    virtual void addChild(glitch::gui::IGUIElement *); // slot +0x14 0x3023e2
-    virtual void removeChild(glitch::gui::IGUIElement *); // slot +0x18 0x3024e4
-    virtual void remove(); // slot +0x1C 0x301dda
-    virtual void draw(); // slot +0x20 0x3024b0
-    virtual void OnPostRender(unsigned int); // slot +0x24 0x301df8
-    virtual void move(glitch::core::position2d<int>); // slot +0x28 0x30286a
-    virtual bool isVisible() const; // slot +0x2C 0x301e36
-    virtual void setVisible(bool); // slot +0x30 0x301e46
-    virtual bool isSubElement() const; // slot +0x34 0x301e58
-    virtual void setSubElement(bool); // slot +0x38 0x301e68
-    virtual bool isEnabled() const; // slot +0x3C 0x301e7a
-    virtual void setEnabled(bool); // slot +0x40 0x301e8a
-    virtual void setText(const wchar_t *); // slot +0x44 0x3030b0
-    virtual wchar_t *getText() const; // slot +0x48 0x3020d2
-    virtual void setToolTipText(const wchar_t *); // slot +0x4C 0x3030c4
-    virtual const glitch::core::stringw &getToolTipText() const; // slot +0x50 0x301e9c
-    virtual int getID() const; // slot +0x54 0x301eaa
-    virtual void setID(int); // slot +0x58 0x301eb8
-    virtual char *getName() const; // slot +0x5C 0x30209a
-    virtual void setName(const char *); // slot +0x60 0x3030d8
-    virtual bool bringToFront(glitch::gui::IGUIElement *); // slot +0x64 0x302da4
-    virtual const std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui::IGUIElement *> > &getChildren() const; // slot +0x68 0x301ef0
-    virtual glitch::gui::IGUIElement *getElementFromId(int, bool) const; // slot +0x6C 0x30244e
-    virtual const char *getTypeName() const; // slot +0x70 0x302084
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x302ac2
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3037d2
+    HEADER_INLINE virtual ~IGUIElement(); // slot +0x00 0x30324e
+    HEADER_INLINE virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x301eca
+    HEADER_INLINE virtual void updateAbsolutePosition(); // slot +0x0C 0x302534
+    HEADER_INLINE virtual bool isPointInside(const glitch::core::position2d<int> &) const; // slot +0x10 0x3020a6
+    HEADER_INLINE virtual void addChild(glitch::gui::IGUIElement *); // slot +0x14 0x3023e2
+    HEADER_INLINE virtual void removeChild(glitch::gui::IGUIElement *); // slot +0x18 0x3024e4
+    HEADER_INLINE virtual void remove(); // slot +0x1C 0x301dda
+    HEADER_INLINE virtual void draw(); // slot +0x20 0x3024b0
+    HEADER_INLINE virtual void OnPostRender(unsigned int); // slot +0x24 0x301df8
+    HEADER_INLINE virtual void move(glitch::core::position2d<int>); // slot +0x28 0x30286a
+    HEADER_INLINE virtual bool isVisible() const; // slot +0x2C 0x301e36
+    HEADER_INLINE virtual void setVisible(bool); // slot +0x30 0x301e46
+    HEADER_INLINE virtual bool isSubElement() const; // slot +0x34 0x301e58
+    HEADER_INLINE virtual void setSubElement(bool); // slot +0x38 0x301e68
+    HEADER_INLINE virtual bool isEnabled() const; // slot +0x3C 0x301e7a
+    HEADER_INLINE virtual void setEnabled(bool); // slot +0x40 0x301e8a
+    HEADER_INLINE virtual void setText(const wchar_t *); // slot +0x44 0x3030b0
+    HEADER_INLINE virtual wchar_t *getText() const; // slot +0x48 0x3020d2
+    HEADER_INLINE virtual void setToolTipText(const wchar_t *); // slot +0x4C 0x3030c4
+    HEADER_INLINE virtual const glitch::core::stringw &getToolTipText() const; // slot +0x50 0x301e9c
+    HEADER_INLINE virtual int getID() const; // slot +0x54 0x301eaa
+    HEADER_INLINE virtual void setID(int); // slot +0x58 0x301eb8
+    HEADER_INLINE virtual char *getName() const; // slot +0x5C 0x30209a
+    HEADER_INLINE virtual void setName(const char *); // slot +0x60 0x3030d8
+    HEADER_INLINE virtual bool bringToFront(glitch::gui::IGUIElement *); // slot +0x64 0x302da4
+    HEADER_INLINE virtual const std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui::IGUIElement *> > &getChildren() const; // slot +0x68 0x301ef0
+    HEADER_INLINE virtual glitch::gui::IGUIElement *getElementFromId(int, bool) const; // slot +0x6C 0x30244e
+    HEADER_INLINE virtual const char *getTypeName() const; // slot +0x70 0x302084
+    HEADER_INLINE virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x302ac2
+    HEADER_INLINE virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3037d2
 
-    IGUIElement(glitch::gui::EGUI_ELEMENT_TYPE, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3019c8
-    void setTabOrder(int); // 0x2fe496
-    void removeAllChildren(); // 0x301be6
-    void setRelativePosition(const glitch::core::recti &); // 0x301c20
-    void setAlignment(glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT); // 0x301cc4
-    glitch::gui::IGUIElement *getElementFromPoint(const glitch::core::position2d<int> &); // 0x301d68
-    bool getNextElement(int, bool, bool, glitch::gui::IGUIElement *&, glitch::gui::IGUIElement *&, bool) const; // 0x301efc
+    HEADER_INLINE IGUIElement(glitch::gui::EGUI_ELEMENT_TYPE, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3019c8
+    HEADER_INLINE void setTabOrder(int); // 0x2fe496
+    HEADER_INLINE void removeAllChildren(); // 0x301be6
+    HEADER_INLINE void setRelativePosition(const glitch::core::recti &); // 0x301c20
+    HEADER_INLINE void setAlignment(glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT); // 0x301cc4
+    HEADER_INLINE glitch::gui::IGUIElement *getElementFromPoint(const glitch::core::position2d<int> &); // 0x301d68
+    HEADER_INLINE bool getNextElement(int, bool, bool, glitch::gui::IGUIElement *&, glitch::gui::IGUIElement *&, bool) const; // 0x301efc
 
     std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui::IGUIElement *> > m_children; // +0x4
     glitch::core::stringc m_name; // +0xC

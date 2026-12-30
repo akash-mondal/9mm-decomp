@@ -7,6 +7,6 @@
 
 // size about 0x4 (never allocated alone)
 struct CComponentScriptThread : IComponentBase {
-    virtual ~CComponentScriptThread(); // slot +0x00 0xf6d9c
+    HEADER_INLINE virtual ~CComponentScriptThread(); // slot +0x00 0xf6d9c
 };
 SIZE_IS(CComponentScriptThread, 0x4); // estimated

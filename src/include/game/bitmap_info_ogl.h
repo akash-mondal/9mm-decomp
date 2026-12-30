@@ -8,22 +8,22 @@
 
 // size 0x34
 struct bitmap_info_ogl : gameswf::bitmap_info {
-    virtual ~bitmap_info_ogl(); // slot +0x00 0x43b826
+    HEADER_INLINE virtual ~bitmap_info_ogl(); // slot +0x00 0x43b826
     virtual void layout(); // slot +0x08 0x438d88
-    virtual void unlayout(); // slot +0x0C 0x43b8ca
-    virtual void activate(); // slot +0x10 0x43931a
-    virtual void set_writable(); // slot +0x14 0x439320
-    virtual bool lock(); // slot +0x18 0x43a6ac
-    virtual void unlock(); // slot +0x1C 0x4394f8
-    virtual void set_texture(glitch::video::ITexture *, int, int); // slot +0x20 0x43b882
-    virtual int get_width() const; // slot +0x24 0x43932c
-    virtual int get_height() const; // slot +0x28 0x439338
-    virtual void set_min_filter(gameswf::bitmap_info::filter_mode); // slot +0x2C 0x43a6e8
-    virtual void set_mag_filter(gameswf::bitmap_info::filter_mode); // slot +0x30 0x43a7da
-    virtual bool is_layout() const; // slot +0x34 0x43a758
-    virtual int get_internal_width() const; // slot +0x38 0x43a734
-    virtual int get_internal_height() const; // slot +0x3C 0x43a7a4
-    virtual gameswf::tu_string get_name() const; // slot +0x40 0x43a81e
+    HEADER_INLINE virtual void unlayout(); // slot +0x0C 0x43b8ca
+    HEADER_INLINE virtual void activate(); // slot +0x10 0x43931a
+    HEADER_INLINE virtual void set_writable(); // slot +0x14 0x439320
+    HEADER_INLINE virtual int lock(); // slot +0x18 0x43a6ac
+    HEADER_INLINE virtual void unlock(); // slot +0x1C 0x4394f8
+    HEADER_INLINE virtual void set_texture(glitch::video::ITexture *, int, int); // slot +0x20 0x43b882
+    HEADER_INLINE virtual int get_width() const; // slot +0x24 0x43932c
+    HEADER_INLINE virtual int get_height() const; // slot +0x28 0x439338
+    HEADER_INLINE virtual void set_min_filter(gameswf::bitmap_info::filter_mode); // slot +0x2C 0x43a6e8
+    HEADER_INLINE virtual void set_mag_filter(gameswf::bitmap_info::filter_mode); // slot +0x30 0x43a7da
+    HEADER_INLINE virtual bool is_layout() const; // slot +0x34 0x43a758
+    HEADER_INLINE virtual int get_internal_width() const; // slot +0x38 0x43a734
+    HEADER_INLINE virtual int get_internal_height() const; // slot +0x3C 0x43a7a4
+    HEADER_INLINE virtual gameswf::tu_string get_name() const; // slot +0x40 0x43a81e
 
     bitmap_info_ogl(glitch::video::IVideoDriver *, glitch::video::ITexture *); // 0x438958
     bitmap_info_ogl(glitch::video::IVideoDriver *); // 0x4389c2
@@ -32,7 +32,7 @@ struct bitmap_info_ogl : gameswf::bitmap_info {
     bitmap_info_ogl(glitch::video::IVideoDriver *, int, int, unsigned char *); // 0x438b9e
     bitmap_info_ogl(glitch::video::IVideoDriver *, gameswf::image_rgb *); // 0x438c7e
     bitmap_info_ogl(glitch::video::IVideoDriver *, int, int); // 0x439112
-    void release(); // 0x43b74a
+    HEADER_INLINE void release(); // 0x43b74a
 
     bool m_unk_C; // +0xC
     bool m_unk_D; // +0xD

@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentPlayerObjective : IComponentBase {
-    virtual ~CComponentPlayerObjective(); // slot +0x00 0xf6df8
+    HEADER_INLINE virtual ~CComponentPlayerObjective(); // slot +0x00 0xf6df8
 
-    void Load(CMemoryStream *); // 0xf6448
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf6448
 
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8

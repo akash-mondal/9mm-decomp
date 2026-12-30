@@ -8,8 +8,8 @@
 namespace gameswf {
 // size 0x40
 struct as_point : gameswf::as_object {
-    virtual ~as_point(); // slot +0x00 0x3de84c
-    virtual bool is(int) const; // slot +0x08 0x3de80c
+    HEADER_INLINE virtual ~as_point(); // slot +0x00 0x3de84c
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3de80c
     virtual bool set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x1C 0x3de39a
     virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x3de442
 

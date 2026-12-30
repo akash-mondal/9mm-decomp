@@ -19,7 +19,6 @@ extern FlashEventManager *fn_0004874f();
 
 namespace Menus {
 
-__attribute__((optnone))
 SelectDifficultyMenu::SelectDifficultyMenu()
     : MenuState("SelectDifficultyMenu")
 {

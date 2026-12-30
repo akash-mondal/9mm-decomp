@@ -9,7 +9,7 @@ namespace gameswf {
 // size 0x9C
 struct canvas : gameswf::shape_character_def {
     virtual ~canvas(); // slot +0x00 0x3f2c40
-    virtual bool is(int) const; // slot +0x08 0x3f2d52
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3f2d52
 
     canvas(gameswf::player *); // 0x3f2cfa
     void close_path(); // 0x3f2904

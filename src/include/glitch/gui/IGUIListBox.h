@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIListBox : glitch::gui::IGUIElement {
-    virtual ~IGUIListBox(); // slot +0x00 0x30a4ae
+    HEADER_INLINE virtual ~IGUIListBox(); // slot +0x00 0x30a4ae
     virtual unsigned int getItemCount() const = 0; // slot +0x7C
     virtual const wchar_t *getListItem(unsigned int) const = 0; // slot +0x80
     virtual unsigned int addItem(const wchar_t *) = 0; // slot +0x84
@@ -32,7 +32,7 @@ struct IGUIListBox : glitch::gui::IGUIElement {
     virtual int insertItem(unsigned int, const wchar_t *, int) = 0; // slot +0xCC
     virtual void swapItems(unsigned int, unsigned int) = 0; // slot +0xD0
 
-    IGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30a158
+    HEADER_INLINE IGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30a158
 };
 }}
 SIZE_IS(glitch::gui::IGUIListBox, 0xC8); // estimated

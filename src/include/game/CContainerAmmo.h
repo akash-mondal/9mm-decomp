@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CContainerAmmo {
-    void Load(CMemoryStream *); // 0x1ea56
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1ea56
 
     std::vector<CContainerBulletCategory> m_unk_0; // +0x0
 };

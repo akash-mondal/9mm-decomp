@@ -21,3 +21,13 @@ void DefaultDataPacket::setNextPacket(DataPacket *value)
 {
     m_nextPacket = value;
 }
+
+DataPacket *DefaultDataPacket::getNextPacket()
+{
+    return m_nextPacket;
+}
+
+glitch::core::stringw *DefaultDataPacket::getMessageBody()
+{
+    return reinterpret_cast<glitch::core::stringw *>(&m_messageBody);
+}

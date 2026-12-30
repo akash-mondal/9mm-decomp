@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIEditBox : glitch::gui::IGUIElement {
-    virtual ~IGUIEditBox(); // slot +0x00 0x2fe7b8
+    HEADER_INLINE virtual ~IGUIEditBox(); // slot +0x00 0x2fe7b8
     virtual void setOverrideFont(glitch::gui::IGUIFont *) = 0; // slot +0x7C
     virtual void setOverrideColor(glitch::video::SColor) = 0; // slot +0x80
     virtual void enableOverrideColor(bool) = 0; // slot +0x84
@@ -26,7 +26,7 @@ struct IGUIEditBox : glitch::gui::IGUIElement {
     virtual void setMax(unsigned int) = 0; // slot +0xB4
     virtual unsigned int getMax() const = 0; // slot +0xB8
 
-    IGUIEditBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2fe546
+    HEADER_INLINE IGUIEditBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2fe546
 };
 }}
 SIZE_IS(glitch::gui::IGUIEditBox, 0xC8); // estimated

@@ -8,8 +8,8 @@
 // size 0x14
 struct GS_GLLive : gxGameState {
     virtual ~GS_GLLive(); // slot +0x00 0x17d99a
-    virtual bool isKindOf(int); // slot +0x08 0x17db1c
-    virtual bool Create(); // slot +0x0C 0x17d91a
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x17db1c
+    virtual int Create(); // slot +0x0C 0x17d91a
     virtual void Release(); // slot +0x10 0x17d7d4
     virtual void Update(); // slot +0x14 0x17d8a6
     virtual void Render(); // slot +0x18 0x17d7da

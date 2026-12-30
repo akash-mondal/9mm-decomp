@@ -1,8 +1,40 @@
 #include "gameswf/edit_text_character.h"
 #include "functions.h"
 #include "globals.h"
+#include "gameswf/character.h"
+#include "gameswf/root.h"
+#include "gameswf/smart_ptr_proxy.h"
 
 void gameswf::edit_text_character::advance(float value)
 {
     to_string();
+}
+
+bool gameswf::edit_text_character::can_handle_mouse_event()
+{
+    return static_cast<bool>(m_character_def->m_unk_4B ^ 1);
+}
+
+void gameswf::edit_text_character::recycle(gameswf::character *a_character, int value)
+{
+    gameswf::character::recycle(a_character, value);
+    init(a_character, 0);
+}
+
+void gameswf::edit_text_character::Resize(const float &value)
+{
+    if (!m_unk_1B8) {
+        m_unk_194 = m_unk_194 * value;
+        m_unk_1B8 = 1;
+    }
+}
+
+gameswf::root *gameswf::edit_text_character::get_root()
+{
+    if (m_smart_ptr_proxy.m_player && !m_smart_ptr_proxy.m_unk_0->m_unk_4) {
+        reinterpret_cast<gameswf::smart_ptr_proxy *>(&m_smart_ptr_proxy)->set_ref(0);
+        m_smart_ptr_proxy.m_player = 0;
+    }
+    gameswf::character *a_character = m_smart_ptr_proxy.m_player;
+    return a_character->get_root();
 }

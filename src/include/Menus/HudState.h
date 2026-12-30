@@ -35,7 +35,7 @@ struct HudState : MenuState {
     void ShowConnectivityProblem(bool); // 0x553c4
     void ShowCrosshair(bool); // 0x55410
     void HandleRotateScreenEvent(const SEventInfo &); // 0x5542c
-    int OnCoinsEarned(int); // 0x5553c
+    void OnCoinsEarned(int); // 0x5553c
     void SetCrosshairType(CrosshairManager::ECrosshairType); // 0x555f2
     void SetCrosshairColorTransform(unsigned int, unsigned int); // 0x55606
     void SetCrosshairScale(float); // 0x5561a

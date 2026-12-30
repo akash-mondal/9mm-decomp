@@ -6,3 +6,7 @@ int glitch::scene::IParticleRotationAffector::getType() const
 {
     return 4;
 }
+
+glitch::scene::IParticleRotationAffector::~IParticleRotationAffector()
+{
+}

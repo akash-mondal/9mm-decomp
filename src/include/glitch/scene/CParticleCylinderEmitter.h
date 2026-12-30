@@ -9,31 +9,31 @@
 namespace glitch { namespace scene {
 // size 0x6C
 struct CParticleCylinderEmitter : glitch::scene::IParticleCylinderEmitter {
-    virtual ~CParticleCylinderEmitter(); // slot +0x08 0x344ea0
+    HEADER_INLINE virtual ~CParticleCylinderEmitter(); // slot +0x08 0x344ea0
     virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x3446c0
-    virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x344d48
-    virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x344c70
-    virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x344c7e
-    virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x344c8c
-    virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x344c9c
-    virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x344ce8
-    virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x344cf4
-    virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x344d00
-    virtual CGameObject **getMinStartColor() const; // slot +0x34 0x344d0c
-    virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x344d18
-    virtual void setCenter(const glitch::core::vector3df &); // slot +0x44 0x344d80
-    virtual void setNormal(const glitch::core::vector3df &); // slot +0x48 0x344d64
-    virtual void setRadius(float); // slot +0x4C 0x344c46
-    virtual void setLength(float); // slot +0x50 0x344c54
-    virtual void setOutlineOnly(bool); // slot +0x54 0x344c62
-    virtual const glitch::core::vector3df &getCenter() const; // slot +0x58 0x344cac
-    virtual const glitch::core::vector3df &getNormal() const; // slot +0x5C 0x344cb8
-    virtual float getRadius() const; // slot +0x60 0x344cc4
-    virtual float getLength() const; // slot +0x64 0x344cd0
-    virtual bool getOutlineOnly() const; // slot +0x68 0x344cdc
-    virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x344d24
-    virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x344d30
-    virtual int getMaxAngleDegrees() const; // slot +0x74 0x344d3c
+    HEADER_INLINE virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x344d48
+    HEADER_INLINE virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x344c70
+    HEADER_INLINE virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x344c7e
+    HEADER_INLINE virtual void setMinStartColor(const glitch::video::SColor &); // slot +0x20 0x344c8c
+    HEADER_INLINE virtual void setMaxStartColor(const glitch::video::SColor &); // slot +0x24 0x344c9c
+    HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x344ce8
+    HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x344cf4
+    HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x344d00
+    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x344d0c
+    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x344d18
+    HEADER_INLINE virtual void setCenter(const glitch::core::vector3df &); // slot +0x44 0x344d80
+    HEADER_INLINE virtual void setNormal(const glitch::core::vector3df &); // slot +0x48 0x344d64
+    HEADER_INLINE virtual void setRadius(float); // slot +0x4C 0x344c46
+    HEADER_INLINE virtual void setLength(float); // slot +0x50 0x344c54
+    HEADER_INLINE virtual void setOutlineOnly(bool); // slot +0x54 0x344c62
+    HEADER_INLINE virtual const glitch::core::vector3df &getCenter() const; // slot +0x58 0x344cac
+    HEADER_INLINE virtual const glitch::core::vector3df &getNormal() const; // slot +0x5C 0x344cb8
+    HEADER_INLINE virtual float getRadius() const; // slot +0x60 0x344cc4
+    HEADER_INLINE virtual float getLength() const; // slot +0x64 0x344cd0
+    HEADER_INLINE virtual bool getOutlineOnly() const; // slot +0x68 0x344cdc
+    HEADER_INLINE virtual unsigned int getMinLifeTime() const; // slot +0x6C 0x344d24
+    HEADER_INLINE virtual unsigned int getMaxLifeTime() const; // slot +0x70 0x344d30
+    HEADER_INLINE virtual int getMaxAngleDegrees() const; // slot +0x74 0x344d3c
 
     CParticleCylinderEmitter(const glitch::core::vector3df &, float, const glitch::core::vector3df &, float, bool, const glitch::core::vector3df &, unsigned int, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, unsigned int, unsigned int, int); // 0x3445a8
 

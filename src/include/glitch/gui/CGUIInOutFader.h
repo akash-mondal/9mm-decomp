@@ -9,7 +9,7 @@
 namespace glitch { namespace gui {
 // size 0xE4
 struct CGUIInOutFader : glitch::gui::IGUIInOutFader {
-    virtual ~CGUIInOutFader(); // slot +0x00 0x307b6c
+    HEADER_INLINE virtual ~CGUIInOutFader(); // slot +0x00 0x307b6c
     virtual void draw(); // slot +0x20 0x307622
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x307746
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3077ca

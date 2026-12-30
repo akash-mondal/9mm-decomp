@@ -1,6 +1,7 @@
 #include "glitch/gui/CGUITable.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/gui/CGUIScrollBar.h"
 
 bool glitch::gui::CGUITable::getSelectableColumn()
 {
@@ -25,4 +26,34 @@ void glitch::gui::CGUITable::setSelectableColumn(bool value)
 int glitch::gui::CGUITable::getActiveColumn() const
 {
     return m_activeColumn;
+}
+
+int glitch::gui::CGUITable::getSelectedColumn() const
+{
+    return m_selectedColumn;
+}
+
+int glitch::gui::CGUITable::getSelected() const
+{
+    return m_selected;
+}
+
+bool glitch::gui::CGUITable::hasResizableColumns() const
+{
+    return m_resizableColumns;
+}
+
+void glitch::gui::CGUITable::refreshControls()
+{
+    updateAbsolutePosition();
+    glitch::gui::CGUIScrollBar *guiScrollBar = m_unk_D8;
+    if (guiScrollBar) {
+        guiScrollBar->setVisible(0);
+    }
+    guiScrollBar = m_unk_DC;
+    if (guiScrollBar) {
+        guiScrollBar->setVisible(0);
+    }
+    recalculateHeights();
+    recalculateWidths();
 }

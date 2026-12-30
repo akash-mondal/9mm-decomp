@@ -3,7 +3,7 @@
 #include "game/CMemoryStream.h"
 
 template <>
-void std::vector<CContainerFilterNode>::push_back(const CContainerFilterNode &) __attribute__((noinline));
+void std::vector<CContainerFilterNode>::push_back(const CContainerFilterNode &) ;
 
 void CContainerFilter::Load(CMemoryStream *stream)
 {

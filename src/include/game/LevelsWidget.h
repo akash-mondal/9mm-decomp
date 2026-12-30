@@ -7,7 +7,7 @@
 
 // size 0x14
 struct LevelsWidget : MenuWidget {
-    virtual ~LevelsWidget(); // slot +0x00 0x50272
+    HEADER_INLINE virtual ~LevelsWidget(); // slot +0x00 0x50272
 
     LevelsWidget(); // 0x4fc58
 };

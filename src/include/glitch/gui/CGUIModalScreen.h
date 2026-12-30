@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size 0xCC
 struct CGUIModalScreen : glitch::gui::IGUIElement {
-    virtual ~CGUIModalScreen(); // slot +0x00 0x30ce56
+    HEADER_INLINE virtual ~CGUIModalScreen(); // slot +0x00 0x30ce56
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x30cc9e
     virtual void updateAbsolutePosition(); // slot +0x0C 0x30cc52
     virtual void addChild(glitch::gui::IGUIElement *); // slot +0x14 0x30ca28

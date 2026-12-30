@@ -45,7 +45,7 @@ OnlineConnectToServer::~OnlineConnectToServer()
 {
 }
 
-__attribute__((optnone)) OnlineConnectToServer::OnlineConnectToServer()
+OnlineConnectToServer::OnlineConnectToServer()
     : MenuState("OnlineConnectToServer")
 {
     m_unk_C4 = 0;

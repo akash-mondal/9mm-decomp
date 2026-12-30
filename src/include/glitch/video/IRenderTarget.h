@@ -11,7 +11,7 @@ namespace glitch { namespace video {
 // size about 0x2C (never allocated alone)
 struct IRenderTarget : glitch::IReferenceCounted {
     enum E_ATTACHMENT_TYPE { EAT_0 = 0 }; // values seen in the code, names unknown
-    virtual ~IRenderTarget(); // slot +0x00 0x3af990
+    HEADER_INLINE virtual ~IRenderTarget() HEADER_EMPTY_BODY // slot +0x00 0x3af990
     virtual void setViewport(const glitch::core::recti &); // slot +0x0C 0x3af8ea
     virtual void bind() = 0; // slot +0x10
     virtual void unbind() = 0; // slot +0x14
@@ -20,12 +20,10 @@ struct IRenderTarget : glitch::IReferenceCounted {
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
     glitch::core::dimension2di m_unk_C; // +0xC
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    glitch::core::recti m_unk_1C; // +0x1C
+    glitch::core::recti m_unk_14; // +0x14
+    char pad_24[8]; // +0x24
 };
 }}
 SIZE_IS(glitch::video::IRenderTarget, 0x2C); // estimated
 AT(glitch::video::IRenderTarget, m_videoDriver, 0x8);
 AT(glitch::video::IRenderTarget, m_unk_14, 0x14);
-AT(glitch::video::IRenderTarget, m_unk_1C, 0x1C);

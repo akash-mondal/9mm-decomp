@@ -18,13 +18,13 @@ struct CBatchSceneNode : glitch::scene::IMeshSceneNode {
     virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x33901a
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x339270
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x3392a2
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33a64a
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33a64a
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &); // slot +0xF4 0x339028
     virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x33902e
     virtual void setup(bool, glitch::video::IVideoDriver *); // slot +0xFC 0x3391f8
     virtual void postCompile(); // slot +0x100 0x33974a
-    virtual void preRegisterSceneNode(); // slot +0x104 0x33a654
-    virtual bool isSegmentVisible(const glitch::scene::CBatchMesh::SSegment &); // slot +0x108 0x33a65a
+    HEADER_INLINE virtual void preRegisterSceneNode(); // slot +0x104 0x33a654
+    HEADER_INLINE virtual bool isSegmentVisible(const glitch::scene::CBatchMesh::SSegment &); // slot +0x108 0x33a65a
     virtual bool updateIndices(unsigned int, const boost::intrusive_ptr<glitch::video::IBuffer> &, const boost::intrusive_ptr<const glitch::video::IBuffer> &); // slot +0x10C 0x339460
 
     CBatchSceneNode(int); // 0x339534
@@ -35,8 +35,8 @@ struct CBatchSceneNode : glitch::scene::IMeshSceneNode {
     void renderSolidBatch(glitch::video::IVideoDriver *, unsigned int); // 0x339bec
     void flushTransparentBatch(glitch::video::IVideoDriver *); // 0x339f8c
     void renderTransparentSegment(glitch::video::IVideoDriver *, glitch::scene::CBatchMesh::SSegment &); // 0x33a23c
-    void addVisibleSegmentRaw(glitch::scene::CBatchMesh::SSegment &); // 0x33a666
-    glitch::scene::CBatchMesh *allocateDefaultBatchMesh() const; // 0x33aac8
+    HEADER_INLINE void addVisibleSegmentRaw(glitch::scene::CBatchMesh::SSegment &); // 0x33a666
+    HEADER_INLINE glitch::scene::CBatchMesh *allocateDefaultBatchMesh() const; // 0x33aac8
     template<typename M0> void addVisibleSegments(unsigned int, M0); // 0x33a6e2
 
     glitch::scene::CBatchMesh *m_batchMesh; // +0x118

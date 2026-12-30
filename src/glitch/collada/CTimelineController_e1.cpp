@@ -34,3 +34,25 @@ void glitch::collada::CTimelineController::jumpTo(int value)
     m_unk_3C = 0;
     m_unk_3D = 0;
 }
+
+int glitch::collada::CTimelineController::getClipCount() const
+{
+    if (m_libraryAnimationClips) {
+        return m_libraryAnimationClips->m_unk_0;
+    }
+    return 0;
+}
+
+void glitch::collada::CTimelineController::setLoop(bool value)
+{
+    m_loop = value;
+}
+
+int glitch::collada::CTimelineController::setClip(const char *value)
+{
+    int number = getClipIndex(value);
+    if (number >= 0) {
+        setClip(number);
+    }
+    return number;
+}

@@ -22,3 +22,7 @@ bool glitch::scene::IParticleAffector::getEnabled() const
 {
     return m_enabled;
 }
+
+glitch::scene::IParticleAffector::~IParticleAffector()
+{
+}

@@ -8,9 +8,9 @@
 namespace gameswf {
 // size about 0x2C (never allocated alone)
 struct import_info : gameswf::tu_string {
-    import_info(const gameswf::import_info &); // 0x4085aa
-    import_info(const gameswf::tu_string &, int, const gameswf::tu_string &); // 0x4085e6
-    ~import_info(); // 0x40b12a
+    HEADER_INLINE import_info(const gameswf::import_info &); // 0x4085aa
+    HEADER_INLINE import_info(const gameswf::tu_string &, int, const gameswf::tu_string &); // 0x4085e6
+    HEADER_INLINE ~import_info(); // 0x40b12a
 
     int m_unk_14; // +0x14
     gameswf::tu_string m_tu_string; // +0x18

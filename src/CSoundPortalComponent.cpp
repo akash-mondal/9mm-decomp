@@ -9,13 +9,11 @@
 #include "glitch/core/quaternion.h"
 #include "glitch/scene/ISceneNode.h"
 
-extern char g_005281a8[];
 extern VoxSoundManager **g_00514678 __attribute__((visibility("hidden")));
 
 CSoundPortalComponent::CSoundPortalComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
-    *reinterpret_cast<void **>(this) = g_005281a8;
     m_unk_10.Normal = glitch::core::vector3df(0.0f, 1.0f, 0.0f);
     m_unk_10.D = -0.0f;
 }

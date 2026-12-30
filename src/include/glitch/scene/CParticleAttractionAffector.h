@@ -9,20 +9,20 @@
 namespace glitch { namespace scene {
 // size 0x28
 struct CParticleAttractionAffector : glitch::scene::IParticleAttractionAffector {
-    virtual ~CParticleAttractionAffector(); // slot +0x08 0x343818
+    HEADER_INLINE virtual ~CParticleAttractionAffector(); // slot +0x08 0x343818
     virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int); // slot +0x10 0x3434f6
-    virtual void setPoint(const glitch::core::vector3df &); // slot +0x24 0x3436a4
-    virtual void setAttract(bool); // slot +0x28 0x343624
-    virtual void setAffectX(bool); // slot +0x2C 0x343632
-    virtual void setAffectY(bool); // slot +0x30 0x343640
-    virtual void setAffectZ(bool); // slot +0x34 0x34364e
-    virtual const glitch::core::vector3df &getPoint() const; // slot +0x38 0x34365c
-    virtual bool getAttract() const; // slot +0x3C 0x343674
-    virtual bool getAffectX() const; // slot +0x40 0x343680
-    virtual bool getAffectY() const; // slot +0x44 0x34368c
-    virtual bool getAffectZ() const; // slot +0x48 0x343698
-    virtual void setSpeed(float); // slot +0x4C 0x343616
-    virtual float getSpeed() const; // slot +0x50 0x343668
+    HEADER_INLINE virtual void setPoint(const glitch::core::vector3df &); // slot +0x24 0x3436a4
+    HEADER_INLINE virtual void setAttract(bool); // slot +0x28 0x343624
+    HEADER_INLINE virtual void setAffectX(bool); // slot +0x2C 0x343632
+    HEADER_INLINE virtual void setAffectY(bool); // slot +0x30 0x343640
+    HEADER_INLINE virtual void setAffectZ(bool); // slot +0x34 0x34364e
+    HEADER_INLINE virtual const glitch::core::vector3df &getPoint() const; // slot +0x38 0x34365c
+    HEADER_INLINE virtual bool getAttract() const; // slot +0x3C 0x343674
+    HEADER_INLINE virtual bool getAffectX() const; // slot +0x40 0x343680
+    HEADER_INLINE virtual bool getAffectY() const; // slot +0x44 0x34368c
+    HEADER_INLINE virtual bool getAffectZ() const; // slot +0x48 0x343698
+    HEADER_INLINE virtual void setSpeed(float); // slot +0x4C 0x343616
+    HEADER_INLINE virtual float getSpeed() const; // slot +0x50 0x343668
 
     CParticleAttractionAffector(const glitch::core::vector3df &, float, bool, bool, bool, bool); // 0x343444
 

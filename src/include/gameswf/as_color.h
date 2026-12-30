@@ -11,8 +11,8 @@
 namespace gameswf {
 // size 0x60
 struct as_color : gameswf::as_object {
-    virtual ~as_color(); // slot +0x00 0x3d7638
-    virtual bool is(int) const; // slot +0x08 0x3d761e
+    HEADER_INLINE virtual ~as_color(); // slot +0x00 0x3d7638
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3d761e
 
     as_color(gameswf::player *, gameswf::character *); // 0x3d63be
 

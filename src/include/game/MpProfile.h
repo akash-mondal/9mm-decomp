@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
@@ -12,6 +13,12 @@ struct MpProfile {
     bool LoadProfile(); // 0x153330
 
     static MpProfile *Singleton; // 0x518c64
+    static MpProfile *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 17, SOURCE_ROOT "../../src/MultiplayerManager/MpProfile.h");
+        return Singleton;
+    }
 
     char pad_0[20]; // +0x0
     int m_unk_14; // +0x14

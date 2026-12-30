@@ -17,12 +17,12 @@ struct IBuffer : glitch::IReferenceCounted {
     virtual boost::intrusive_ptr<glitch::video::IBuffer> cloneImpl() const = 0; // slot +0x20
 
     IBuffer(glitch::video::E_BUFFER_TYPE, glitch::video::E_BUFFER_USAGE, unsigned int, void *, unsigned char); // 0x392a98
-    void unmap() const; // 0x117244
-    unsigned char bind(bool); // 0x1294ee
+    HEADER_INLINE void unmap() const; // 0x117244
+    HEADER_INLINE unsigned char bind(bool); // 0x1294ee
     void reset(unsigned int, void *, bool); // 0x392ae4
     const Vertex *map(glitch::video::E_BUFFER_MAP_ACCESS); // 0x392c2c
     const Vertex *map(glitch::video::E_BUFFER_READ_MAP_ACCESS) const; // 0x392cb0
-    void setUsage(glitch::video::E_BUFFER_USAGE); // 0x39c39a
+    HEADER_INLINE void setUsage(glitch::video::E_BUFFER_USAGE); // 0x39c39a
 
     const Vertex *m_vertex; // +0x8
     unsigned int m_unk_C; // +0xC

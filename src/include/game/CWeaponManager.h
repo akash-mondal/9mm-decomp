@@ -96,9 +96,9 @@ struct CWeaponManager {
     void AcquireTarget(float); // 0x1751c
     void Update(int); // 0x18970
     void DrawCrosshair(int); // 0x18f1c
-    bool HasAnyAmmo() const; // 0x1a696
-    bool CurrentWeaponIsShotgun() const; // 0xcbf38
-    void PlayNoAmmoSound() const; // 0xcc1f6
+    HEADER_INLINE bool HasAnyAmmo() const; // 0x1a696
+    HEADER_INLINE bool CurrentWeaponIsShotgun() const; // 0xcbf38
+    HEADER_INLINE void PlayNoAmmoSound() const; // 0xcc1f6
 
     int m_unk_0; // +0x0
     int m_unk_4[9]; // +0x4

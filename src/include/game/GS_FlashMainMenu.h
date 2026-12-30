@@ -10,8 +10,8 @@
 // size 0x48
 struct GS_FlashMainMenu : gxGameState, IEventRecv {
     virtual ~GS_FlashMainMenu(); // slot +0x00 0x17e342
-    virtual bool isKindOf(int); // slot +0x08 0x17fcec
-    virtual bool Create(); // slot +0x0C 0x17e4fa
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x17fcec
+    virtual int Create(); // slot +0x0C 0x17e4fa
     virtual void Release(); // slot +0x10 0x17e21c
     virtual void Update(); // slot +0x14 0x17e42e
     virtual void Render(); // slot +0x18 0x17e18c

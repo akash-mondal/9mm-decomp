@@ -15,7 +15,6 @@ std::pair<_Rb_tree_const_iterator<CGameObject *>, bool>
 set<CGameObject *>::insert(CGameObject *const &value);
 
 template <>
-__attribute__((always_inline))
 inline _Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
                 std::less<CGameObject *>, std::allocator<CGameObject *> >::~_Rb_tree()
 {
@@ -23,7 +22,6 @@ inline _Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
 }
 
 template <>
-__attribute__((always_inline))
 inline void _Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
                      std::less<CGameObject *>, std::allocator<CGameObject *> >::clear()
 {
@@ -63,7 +61,6 @@ struct WeaponAnimationGroup
 extern float *g_0051474c;
 extern CBulletTime **g_00514698;
 extern MpManager **g_00514668;
-extern VoxSoundManager **g_00514678;
 extern WeaponAnimationGroup *g_0051498c;
 
 static_assert(__builtin_offsetof(PlayerComponent, m_unk_3BC) == 0x3BC, "deque offset");
@@ -101,7 +98,7 @@ void PlayerComponent::Enable(bool enable)
     m_unk_D = enable;
 }
 
-__attribute__((optnone)) void PlayerComponent::UpdateRollIntensity(glitch::core::vector2df roll)
+void PlayerComponent::UpdateRollIntensity(glitch::core::vector2df roll)
 {
     if (roll.X != 0.0f || roll.Y != 0.0f) {
         float intensity = AbsFloat(roll.X) + AbsFloat(roll.Y);

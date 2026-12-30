@@ -8,8 +8,8 @@
 struct TWayPoint {
 
     CWayPointObject *m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    bool m_unk_4; // +0x4
+    float m_unk_8; // +0x8
 };
 SIZE_IS(TWayPoint, 0xC);
 AT(TWayPoint, m_unk_0, 0x0);

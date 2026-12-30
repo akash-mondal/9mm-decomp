@@ -9,8 +9,6 @@ void XP_API_MEMSET(void *, int, unsigned int);
 void XP_API_MEMCPY(void *, const void *, unsigned int);
 }
 
-extern char vt_0052bae8[];
-
 glitch::core::stringw *GLXPlayerHttp::GetRequestData()
 {
     if (m_isSendByPost)
@@ -90,7 +88,6 @@ void GLXPlayerHttp::SetResponseData(char *data, int length)
 
 GLXPlayerHttp::~GLXPlayerHttp()
 {
-    *reinterpret_cast<void **>(this) = vt_0052bae8;
     Cancel();
 
     if (m_serverAddress) {
@@ -123,8 +120,6 @@ GLXPlayerHttp::~GLXPlayerHttp()
 
 GLXPlayerHttp::GLXPlayerHttp(char *serverAddress, char *config, char *version)
 {
-    *reinterpret_cast<void **>(this) = vt_0052bae8;
-
     if (serverAddress)
         m_serverAddress = reinterpret_cast<int>(XP_API_STRNEW(serverAddress));
     else

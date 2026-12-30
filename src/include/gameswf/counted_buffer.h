@@ -9,9 +9,10 @@
 namespace gameswf {
 // size about 0x24 (never allocated alone)
 struct counted_buffer : gameswf::membuf {
-    ~counted_buffer(); // 0x403340
+    FORCE_INLINE counted_buffer() : m_ref_count(0) {}
+    HEADER_INLINE ~counted_buffer(); // 0x403340
 
-    char pad_10[4]; // +0x10
+    int m_ref_count; // +0x10
     gameswf::array<const gameswf::tu_string *> m_unk_14; // +0x14
 };
 }

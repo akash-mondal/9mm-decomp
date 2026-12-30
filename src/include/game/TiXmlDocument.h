@@ -11,8 +11,8 @@ struct TiXmlDocument : TiXmlNode {
     virtual ~TiXmlDocument(); // slot +0x00 0x21ab50
     virtual void Print(__sFILE *, int) const; // slot +0x08 0x219a30
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding); // slot +0x0C 0x21e4c0
-    virtual TiXmlDocument *ToDocument() const; // slot +0x10 0x21bcc0
-    virtual TiXmlDocument *ToDocument(); // slot +0x28 0x21bcd0
+    HEADER_INLINE virtual TiXmlDocument *ToDocument() const; // slot +0x10 0x21bcc0
+    HEADER_INLINE virtual TiXmlDocument *ToDocument(); // slot +0x28 0x21bcd0
     virtual TiXmlNode *Clone() const; // slot +0x40 0x21b3b0
     virtual int Accept(TiXmlVisitor *) const; // slot +0x44 0x2199c0
 

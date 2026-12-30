@@ -2,44 +2,10 @@
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
 #include <stdio.h>
+#include "functions.h"
+#include "globals.h"
 
 int getRand(int, int);
-
-int EnemySoundsManager::GetRandomHelpSoundIndex(int enemyType)
-{
-    const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_48;
-    if (sounds.empty())
-        return -1;
-
-    return getRand(0, static_cast<int>(sounds.size()) - 1);
-}
-
-void EnemySoundsManager::Update(int elapsed)
-{
-    m_unk_724 += elapsed;
-    m_unk_72C += elapsed;
-
-    if (m_unk_738 < 0)
-        return;
-
-    const char *currentSound = m_unk_0[m_unk_734].m_unk_3C[m_unk_730].c_str();
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
-    }
-    if (VoxSoundManager::Singleton->IsPlaying(currentSound))
-        return;
-
-    const char *pendingSound = m_unk_0[m_unk_73C].m_unk_24[m_unk_738].c_str();
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
-    }
-    VoxSoundManager::Singleton->Play(pendingSound, m_unk_740, 0, false);
-
-    m_unk_738 = -1;
-    m_unk_730 = -1;
-}
 
 void EnemySoundsManager::StopCurrentTalkSound(int talkerId)
 {
@@ -195,4 +161,40 @@ EnemySoundsManager *EnemySoundsManager::GetInstance()
         m_instance = new EnemySoundsManager();
 
     return m_instance;
+}
+
+int EnemySoundsManager::GetRandomHelpSoundIndex(int enemyType)
+{
+    const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_48;
+    if (sounds.empty())
+        return -1;
+
+    int ret0, tmp0 = getRand(0, static_cast<int>(sounds.size()) - 1);
+    ret0 = tmp0;
+    return ret0;
+}
+
+void EnemySoundsManager::Update(int value)
+{
+    m_unk_724 = m_unk_724 + value;
+    m_unk_72C = m_unk_72C + value;
+    VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
+    if (m_unk_738 <= -1) {
+        return;
+    }
+    char *text = const_cast<char *>(m_unk_0[m_unk_734].m_unk_3C[m_unk_730].c_str());
+    if (!VoxSoundManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
+    }
+    VoxSoundManager *voxSoundManager2 = *voxSoundManager;
+    if (voxSoundManager2->IsPlaying(text)) {
+        return;
+    }
+    char *text2 = const_cast<char *>(m_unk_0[m_unk_73C].m_unk_24[m_unk_738].c_str());
+    if (!*voxSoundManager) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
+    }
+    (*voxSoundManager)->Play(text2, m_unk_740, 0, 0);
+    m_unk_738 = -1;
+    m_unk_730 = -1;
 }

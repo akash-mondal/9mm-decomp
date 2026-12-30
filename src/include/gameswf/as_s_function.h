@@ -16,14 +16,13 @@ namespace gameswf {
 struct as_s_function : gameswf::as_function {
     struct arg_spec;
     virtual ~as_s_function(); // slot +0x00 0x3fc840
-    virtual bool is(int) const; // slot +0x08 0x3fd854
-    virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x3fd6cc
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3fd854
+    HEADER_INLINE virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x3fd6cc
     virtual void operator()(const gameswf::fn_call &); // slot +0x64 0x3fcb80
 
     as_s_function(gameswf::player *, const gameswf::action_buffer *, int, const gameswf::array<gameswf::with_stack_entry> &); // 0x3fc8b8
-    void add_arg(int, const char *); // 0x3ed6ac
+    HEADER_INLINE void add_arg(int, const char *); // 0x3ed6ac
 
-    gameswf::smart_ptr<gameswf::as_object> m_unk_38; // +0x38
     gameswf::action_buffer m_action_buffer; // +0x3C
     gameswf::array<gameswf::with_stack_entry> m_unk_48; // +0x48
     int m_unk_58; // +0x58
@@ -35,7 +34,15 @@ struct as_s_function : gameswf::as_function {
     gameswf::weak_ptr<gameswf::as_object> m_unk_74; // +0x74
 };
 }
+namespace gameswf {
+struct as_s_function::arg_spec {
+    int m_register; // +0x0
+    gameswf::tu_string m_name; // +0x4
+};
+SIZE_IS(gameswf::as_s_function::arg_spec, 0x18);
+AT(gameswf::as_s_function::arg_spec, m_name, 0x4);
+}
+
 SIZE_IS(gameswf::as_s_function, 0x7C);
-AT(gameswf::as_s_function, m_unk_38, 0x38);
 AT(gameswf::as_s_function, m_unk_60, 0x60);
 AT(gameswf::as_s_function, m_unk_74, 0x74);

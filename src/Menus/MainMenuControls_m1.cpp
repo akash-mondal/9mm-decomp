@@ -18,7 +18,7 @@ MainMenuControls::~MainMenuControls()
 {
 }
 
-__attribute__((optnone)) MainMenuControls::MainMenuControls()
+MainMenuControls::MainMenuControls()
     : MenuState("MainMenuControls")
 {
     m_unk_90.push_back(0xf);

@@ -11,3 +11,8 @@ bool vox::DriverCallbackSourceInterface::AllowBufferReference()
 {
     return 1;
 }
+
+vox::DriverCallbackSourceInterface::~DriverCallbackSourceInterface()
+{
+    vox::DriverCallbackSourceInterface::Cleanup();
+}

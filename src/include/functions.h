@@ -42,7 +42,7 @@ int GlitchAlloc(unsigned long, glitch::memory::E_MEMORY_HINT, int, const char *,
 int VoxAlloc(unsigned long, const char *, const char *, int); // 0x3f43e
 void *GlitchAlloc(unsigned long, glitch::memory::E_MEMORY_HINT); // 0x3f46f
 void *VoxAlloc(unsigned long); // 0x3f4a6
-void VoxFree(void *); // 0x3f4c1
+void VoxFree(void *) throw(); // 0x3f4c1
 void *VoxAlloc(unsigned long, vox::VoxMemHint); // 0x3f4ca
 glitch::core::vector2df GetWordSlotPos(int); // 0x67120
 void PlayFailureSound(); // 0x67929
@@ -687,7 +687,7 @@ void as_object_addproperty(const gameswf::fn_call &); // 0x40c686
 void as_object_add_event_listener(const gameswf::fn_call &); // 0x40c76b
 void register_file_opener_callback(gameswf::tu_file *(*)(const char *)); // 0x40e364
 int get_gameswf_version(); // 0x40e372
-int get_shared_libs(); // 0x40e38a
+gameswf::hash<gameswf::tu_string, gameswf::tu_loadlib *, gameswf::string_hash_functor<gameswf::tu_string> > *get_shared_libs(); // 0x40e38a
 void (*get_fscommand_callback())(gameswf::character *, const char *, const char *); // 0x40e394
 void register_fscommand_callback(void (*)(gameswf::character *, const char *, const char *)); // 0x40e39e
 bool get_builtin(gameswf::builtin_object, const gameswf::tu_stringi &, gameswf::as_value *); // 0x40e3e3
@@ -703,7 +703,7 @@ bool sort_by_decreasing_error(const void *, const void *); // 0x418033
 void write_coord_array(gameswf::tu_file *, const gameswf::array<float> &); // 0x41819b
 void read_coord_array(gameswf::tu_file *, gameswf::array<float> *); // 0x418414
 int get_sample_rate(int); // 0x41abfc
-int get_sound_handler(); // 0x41ac0c
+gameswf::sound_handler *get_sound_handler(); // 0x41ac0c
 void start_sound_loader(gameswf::stream *, int, gameswf::movie_definition_sub *); // 0x41ac33
 void define_sound_loader(gameswf::stream *, int, gameswf::movie_definition_sub *); // 0x41ad03
 void removeHTML(gameswf::tu_string &); // 0x424263
@@ -810,7 +810,7 @@ boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(const glitch::coll
 template<typename M0> boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRendererForProfile(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, const char *, const glitch::collada::SEffectList &, glitch::collada::CRootSceneNode *); // 0x2d50bf
 template<typename M0> void addWeightedVertex(M0 *, unsigned int, const M0 *, unsigned int, float, unsigned int); // 0x2dd3dc
 template<typename M0> void setWeightedVertex(M0 *, unsigned int, const M0 *, unsigned int, float, unsigned int); // 0x2dd48c
-int getStringsInternal(glitch::collada::ISceneNodeAnimator::E_INTERPOLATION_MODE *); // 0x2f094e
+const char *const *getStringsInternal(glitch::collada::ISceneNodeAnimator::E_INTERPOLATION_MODE *); // 0x2f094e
 void FxEchoNotHandledEvents(const glitch::collada::STriggeredEvent &, void *); // 0x39fd39
 void intrusive_ptr_release(glitch::collada::CAnimationBlock *); // 0x3c5213
 }}
@@ -921,16 +921,16 @@ void user_read_data_fcn(png_struct_def *, unsigned char *, unsigned long); // 0x
 glitch::video::CImageLoaderTGA *createImageLoaderTGA(); // 0x36b626
 glitch::video::CNullDriver *createNullDriver(glitch::IDevice *); // 0x37fb98
 glitch::video::COpenGLNoFixedPipelineDriver *createOpenGLNoFixedDriver(glitch::IDevice *); // 0x3804ed
-int getStringsInternal(glitch::video::E_SHADER_PARAMETER_TYPE *); // 0x38bf34
-int getStringsInternal(glitch::video::E_SHADER_PARAMETER_VALUE_TYPE *); // 0x38bf41
-int getStringsInternal(glitch::video::E_LIGHT_TYPE *); // 0x38bfbc
+const char *const *getStringsInternal(glitch::video::E_SHADER_PARAMETER_TYPE *); // 0x38bf34
+const char *const *getStringsInternal(glitch::video::E_SHADER_PARAMETER_VALUE_TYPE *); // 0x38bf41
+const char *const *getStringsInternal(glitch::video::E_LIGHT_TYPE *); // 0x38bfbc
 glitch::video::E_SHADER_PARAMETER_TYPE guessShaderParameterType(const char *); // 0x38c147
-int getStringsInternal(glitch::video::E_VERTEX_ATTRIBUTE *); // 0x391099
+const char *const *getStringsInternal(glitch::video::E_VERTEX_ATTRIBUTE *); // 0x391099
 int guessShaderVertexAttribute(const char *); // 0x3910cc
 unsigned char *makeDefaultAttributeMap(const glitch::video::CVertexStreams *, unsigned char *); // 0x398a40
 template<typename M0> boost::intrusive_ptr<glitch::video::IBuffer> releaseProcessBuffer(unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, M0); // 0x39937c
 template<typename M0> boost::intrusive_ptr<glitch::video::IBuffer> allocateProcessBuffer(unsigned int, unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, M0, unsigned short &); // 0x3993fa
-int getStringsInternal(glitch::video::E_MATERIAL_TYPE *); // 0x39b72e
+const char *const *getStringsInternal(glitch::video::E_MATERIAL_TYPE *); // 0x39b72e
 int sortParameters(glitch::video::SShaderParameterDef *, unsigned short); // 0x3a6144
 glitch::core::SSharedString getLightParameterName(const char *); // 0x3a627b
 int guessSubIdFromName(const char *, const char *); // 0x3a63cc
@@ -939,10 +939,10 @@ glitch::video::CImageLoaderPVR *createImageLoaderPVR(glitch::video::IVideoDriver
 void copyVertex(unsigned short, const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, const unsigned char *, unsigned char *&, bool); // 0x3a9427
 void spatialGridClustering(std::map<unsigned long, std::vector<unsigned int> > &, const std::vector<std::pair<unsigned int, glitch::core::aabbox3df>, glitch::core::SAllocator<std::pair<unsigned int, glitch::core::aabbox3df> > > &, const glitch::core::vector3df &); // 0x3a951c
 void kdTreeClustering(std::map<unsigned long, std::vector<unsigned int> > &, const std::vector<std::pair<unsigned int, glitch::core::aabbox3df>, glitch::core::SAllocator<std::pair<unsigned int, glitch::core::aabbox3df> > > &, unsigned int, const glitch::core::aabbox3df &); // 0x3a97f8
-int getStringsInternal(glitch::video::E_TEXTURE_TYPE *); // 0x3af808
-int getStringsInternal(glitch::video::E_TEXTURE_LAYOUT *); // 0x3af812
-int getStringsInternal(glitch::video::E_GL_EXTENSION *); // 0x3af853
-int getStringsInternal(glitch::video::E_PIXEL_FORMAT *); // 0x3b264c
+const char *const *getStringsInternal(glitch::video::E_TEXTURE_TYPE *); // 0x3af808
+const char *const *getStringsInternal(glitch::video::E_TEXTURE_LAYOUT *); // 0x3af812
+const char *const *getStringsInternal(glitch::video::E_GL_EXTENSION *); // 0x3af853
+const char *const *getStringsInternal(glitch::video::E_PIXEL_FORMAT *); // 0x3b264c
 void setColorMask(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char, bool, bool, bool, bool); // 0x4392bf
 void setPolygonModeBack(const boost::intrusive_ptr<glitch::video::CMaterial> &, glitch::video::E_POLYGON_MODE); // 0x43950b
 void setPolygonModeFront(const boost::intrusive_ptr<glitch::video::CMaterial> &, glitch::video::E_POLYGON_MODE); // 0x43955f

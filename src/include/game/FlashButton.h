@@ -9,7 +9,7 @@
 
 // size 0x7C
 struct FlashButton : FlashEventableObject {
-    virtual bool IsFlashButtonInstance() const; // slot +0x00 0x520fa
+    HEADER_INLINE virtual bool IsFlashButtonInstance() const; // slot +0x00 0x520fa
     virtual ~FlashButton(); // slot +0x04 0x51cf4
     virtual void Move(int, int); // slot +0x0C 0x518cc
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x518f6

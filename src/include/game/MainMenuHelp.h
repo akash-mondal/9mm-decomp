@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MainMenuHelp : MenuWidget {
-    virtual ~MainMenuHelp(); // slot +0x00 0x5074c
+    HEADER_INLINE virtual ~MainMenuHelp(); // slot +0x00 0x5074c
 
     MainMenuHelp(); // 0x4fb32
 };

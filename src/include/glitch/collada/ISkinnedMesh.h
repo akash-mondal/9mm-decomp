@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size about 0x24 (never allocated alone)
 struct ISkinnedMesh : glitch::collada::IMesh {
-    virtual ~ISkinnedMesh(); // slot +0x00 0x2db50e
+    HEADER_INLINE virtual ~ISkinnedMesh() HEADER_EMPTY_BODY // slot +0x00 0x2db50e
     virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x2f2462
     virtual void releaseProcessBuffer(glitch::video::IVideoDriver *, unsigned int); // slot +0x3C 0x2f2468
     virtual void setTransform(glitch::video::IVideoDriver *, const glitch::core::matrix4 &); // slot +0x44 0x2f2580

@@ -7,7 +7,7 @@
 
 // size about 0x120 (never allocated alone)
 struct IFpsParticleSystemSceneNode : glitch::scene::ISceneNode {
-    virtual ~IFpsParticleSystemSceneNode(); // slot +0x08 0x12824c
+    HEADER_INLINE virtual ~IFpsParticleSystemSceneNode(); // slot +0x08 0x12824c
     virtual bool getParticlesAreGlobal() = 0; // slot +0xF4
     virtual void setParticlesAreGlobal(bool) = 0; // slot +0xF8
     virtual bool getDirectionalRotation() = 0; // slot +0xFC
@@ -51,6 +51,6 @@ struct IFpsParticleSystemSceneNode : glitch::scene::ISceneNode {
     virtual void SetMaterialBDAEPath(glitch::core::stringc) = 0; // slot +0x194
     virtual void Deserialize(CMemoryStream &) = 0; // slot +0x198
 
-    IFpsParticleSystemSceneNode(int, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x128114
+    HEADER_INLINE IFpsParticleSystemSceneNode(int, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x128114
 };
 SIZE_IS(IFpsParticleSystemSceneNode, 0x120); // estimated

@@ -7,7 +7,7 @@
 
 // size 0x14
 struct OnlineConnectWidget : MenuWidget {
-    virtual ~OnlineConnectWidget(); // slot +0x00 0x5032a
+    HEADER_INLINE virtual ~OnlineConnectWidget(); // slot +0x00 0x5032a
 
     OnlineConnectWidget(); // 0x4fd00
 };

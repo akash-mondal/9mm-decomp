@@ -11,7 +11,7 @@ UIHint::~UIHint()
 {
 }
 
-__attribute__((noinline)) void UIHint::HideAll()
+void UIHint::HideAll()
 {
     FlashManager::GetInstance()->SetVisible(HintButtons[0], false, false);
     for (int index = 1; index < 16; ++index) {

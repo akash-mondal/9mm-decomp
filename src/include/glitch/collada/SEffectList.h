@@ -15,7 +15,7 @@ struct SEffectList {
         int m_unk_4; // +0x4
         glitch::video::SRenderPass *m_unk_8; // +0x8
     };
-    SEffectList(const glitch::collada::CColladaDatabase &, glitch::collada::SEffect *); // 0x2d4ce4
+    HEADER_INLINE SEffectList(const glitch::collada::CColladaDatabase &, glitch::collada::SEffect *); // 0x2d4ce4
 
     std::list<glitch::collada::SEffectList::SEntry, glitch::core::SProcessBufferAllocator<glitch::collada::SEffectList::SEntry> > m_unk_0; // +0x0
     char pad_8[8]; // +0x8

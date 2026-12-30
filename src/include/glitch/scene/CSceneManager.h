@@ -20,8 +20,8 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     struct SUnsortedNodeEntry;
     // size about 0x10 (never allocated alone)
     struct SDefaultNodeEntry {
-        SDefaultNodeEntry(glitch::scene::ISceneNode *, boost::intrusive_ptr<glitch::video::CMaterial>, void *, int); // 0x1c932a
-        bool operator<(const glitch::scene::CSceneManager::SDefaultNodeEntry &) const; // 0x1c9238
+        HEADER_INLINE SDefaultNodeEntry(glitch::scene::ISceneNode *, boost::intrusive_ptr<glitch::video::CMaterial>, void *, int); // 0x1c932a
+        HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::SDefaultNodeEntry &) const; // 0x1c9238
 
         glitch::scene::ISceneNode *m_unk_0; // +0x0
         glitch::scene::ISceneNode *m_unk_4; // +0x4
@@ -30,7 +30,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     };
     // size about 0x10 (never allocated alone)
     struct SDistanceNodeEntry {
-        SDistanceNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, void *); // 0x352c02
+        HEADER_INLINE SDistanceNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, void *); // 0x352c02
 
         glitch::scene::ISceneNode *m_unk_0; // +0x0
         glitch::scene::ISceneNode *m_unk_4; // +0x4
@@ -44,8 +44,8 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     };
     // size about 0x24 (never allocated alone)
     struct STransparentNodeEntry : glitch::scene::CSceneManager::SDefaultNodeEntry {
-        STransparentNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, boost::intrusive_ptr<glitch::video::CMaterial>, void *, const glitch::core::vector3df *, int); // 0x35514a
-        bool operator<(const glitch::scene::CSceneManager::STransparentNodeEntry &) const; // 0x3552e2
+        HEADER_INLINE STransparentNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, boost::intrusive_ptr<glitch::video::CMaterial>, void *, const glitch::core::vector3df *, int); // 0x35514a
+        HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::STransparentNodeEntry &) const; // 0x3552e2
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x10
         char pad_14[16]; // +0x14

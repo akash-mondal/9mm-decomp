@@ -6,7 +6,7 @@
 
 // size 0x18
 struct CContainerTrackRotEvent {
-    void Load(CMemoryStream *); // 0x8ae9a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8ae9a
 
     glitch::core::stringc m_unk_0; // +0x0
     float m_unk_4; // +0x4

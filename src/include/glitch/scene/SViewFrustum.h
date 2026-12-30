@@ -10,14 +10,14 @@
 namespace glitch { namespace scene {
 // size 0x21C
 struct SViewFrustum {
-    SViewFrustum(const glitch::scene::SViewFrustum &); // 0x2c92a
-    SViewFrustum(); // 0x2ca5e
-    bool intersectsWithoutBoxTest3(const glitch::core::aabbox3df &) const; // 0x1c8484
-    bool intersects(const glitch::core::aabbox3df &) const; // 0x1c863c
-    int intersects3(const glitch::core::aabbox3df &) const; // 0x1c8f14
-    void setTransformState(glitch::video::E_TRANSFORMATION_STATE); // 0x33ca78
-    void recalculateBoundingBox(); // 0x33cd36
-    void setFrom(const glitch::core::matrix4 &); // 0x33d1a8
+    HEADER_INLINE SViewFrustum(const glitch::scene::SViewFrustum &); // 0x2c92a
+    HEADER_INLINE SViewFrustum(); // 0x2ca5e
+    HEADER_INLINE bool intersectsWithoutBoxTest3(const glitch::core::aabbox3df &) const; // 0x1c8484
+    HEADER_INLINE bool intersects(const glitch::core::aabbox3df &) const; // 0x1c863c
+    HEADER_INLINE int intersects3(const glitch::core::aabbox3df &) const; // 0x1c8f14
+    HEADER_INLINE void setTransformState(glitch::video::E_TRANSFORMATION_STATE); // 0x33ca78
+    HEADER_INLINE void recalculateBoundingBox(); // 0x33cd36
+    HEADER_INLINE void setFrom(const glitch::core::matrix4 &); // 0x33d1a8
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

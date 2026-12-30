@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct IParticleFadeOutAffector : glitch::scene::IParticleAffector {
-    virtual ~IParticleFadeOutAffector(); // slot +0x08 0x3452e0
-    virtual int getType() const; // slot +0x20 0x3451ea
+    HEADER_INLINE virtual ~IParticleFadeOutAffector(); // slot +0x08 0x3452e0
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x3451ea
     virtual void setTargetColor(const glitch::video::SColor &) = 0; // slot +0x24
     virtual void setFadeOutTime(float) = 0; // slot +0x28
     virtual CGameObject **getTargetColor() const = 0; // slot +0x2C

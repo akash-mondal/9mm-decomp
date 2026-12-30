@@ -1,9 +1,5 @@
 #include "game/GLXPlayerMPBaseObserver.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 void GLXPlayerMPBaseObserver::OnMPFinishGameSuccess()
 {
 }

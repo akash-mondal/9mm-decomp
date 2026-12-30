@@ -10,10 +10,10 @@ namespace glitch { namespace ps {
 template<typename T0> struct PEmitterModel : virtual glitch::ps::IParticleContext<T0> {
     enum PSEmitterType { PSEMITTER_TYPE_0 = 0 }; // values seen in the code, names unknown
     virtual ~PEmitterModel(); // slot +0x00
-    virtual void initPEmitterModel(); // slot +0x08 0x2e07ce
+    HEADER_INLINE virtual void initPEmitterModel(); // slot +0x08 0x2e07ce
     virtual void initPPosition(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x2e08b4
 
-    PEmitterModel(); // 0x2e587e
+    HEADER_INLINE PEmitterModel(); // 0x2e587e
 
     glitch::ps::PDSphere *m_pdSphere; // +0x4
     int m_unk_8; // +0x8

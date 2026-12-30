@@ -6,7 +6,7 @@
 
 // size 0x20
 struct CContainerTrackCinematicCameraEvent {
-    void Load(CMemoryStream *); // 0x8ab32
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8ab32
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

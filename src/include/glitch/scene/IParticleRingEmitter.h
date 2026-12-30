@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleRingEmitter : glitch::scene::IParticleEmitter {
-    virtual ~IParticleRingEmitter(); // slot +0x08 0x346e80
-    virtual int getType() const; // slot +0x40 0x346cac
+    HEADER_INLINE virtual ~IParticleRingEmitter(); // slot +0x08 0x346e80
+    HEADER_INLINE virtual int getType() const; // slot +0x40 0x346cac
     virtual void setCenter(const glitch::core::vector3df &) = 0; // slot +0x44
     virtual void setRadius(float) = 0; // slot +0x48
     virtual void setRingThickness(float) = 0; // slot +0x4C

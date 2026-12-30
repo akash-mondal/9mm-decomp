@@ -7,7 +7,7 @@
 
 // size 0x14
 struct CContainerWave {
-    void Load(CMemoryStream *); // 0xf72f6
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf72f6
 
     std::vector<CContainerEnemy> m_unk_0; // +0x0
     int m_unk_C; // +0xC

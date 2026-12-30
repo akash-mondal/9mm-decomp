@@ -2,10 +2,6 @@
 #include "game/SkyboxNodeEntry.h"
 #include "glitch/scene/CSceneManager.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 typedef boost::intrusive::list_impl<
     boost::intrusive::listopt<
         boost::intrusive::detail::base_hook_traits<

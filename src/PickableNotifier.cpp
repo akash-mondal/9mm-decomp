@@ -3,16 +3,15 @@
 int itoa(int, char *);
 
 template <>
-std::deque<std::pair<int, std::string> >::~deque() __attribute__((noinline));
+std::deque<std::pair<int, std::string> >::~deque() ;
 template <>
 std::_Deque_base<std::pair<int, std::string>,
                  std::allocator<std::pair<int, std::string> > >::_Deque_base(
     const std::allocator<std::pair<int, std::string> > &,
-    std::size_t) __attribute__((noinline));
+    std::size_t) ;
 template <>
 void std::deque<std::pair<int, std::string> >::push_back(
-    const std::pair<int, std::string> &) __attribute__((noinline));
-
+    const std::pair<int, std::string> &) ;
 
 void PickableNotifier::Enable(bool enable)
 {

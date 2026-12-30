@@ -7,7 +7,7 @@
 namespace glitch { namespace video {
 // size about 0x4C (never allocated alone)
 struct SRenderState {
-    SRenderState(); // 0x37d0aa
+    HEADER_INLINE SRenderState(); // 0x37d0aa
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

@@ -9,7 +9,7 @@ IgmShopMenu::~IgmShopMenu()
 {
 }
 
-__attribute__((optnone)) IgmShopMenu::IgmShopMenu()
+IgmShopMenu::IgmShopMenu()
     : MenuState("IgmShopMenu")
 {
     m_unk_90.push_back(0xc);

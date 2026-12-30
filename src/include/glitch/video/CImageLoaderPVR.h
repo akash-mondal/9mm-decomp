@@ -11,11 +11,11 @@ struct CImageLoaderPVR : glitch::video::IImageLoader {
     struct CDataInfo;
     // size about 0x10 (never allocated alone)
     struct CDataInfo : glitch::video::IImageLoader::IDataInfo {
-        virtual ~CDataInfo(); // slot +0x00 0x3a6f2e
-        virtual int getFileDataSize() const; // slot +0x08 0x3a6ee2
-        virtual int getFilePitch(unsigned char) const; // slot +0x0C 0x3a6eee
-        virtual bool isLittleEndian() const; // slot +0x10 0x3a6ef6
-        virtual bool needsFlip() const; // slot +0x14 0x3a6f00
+        HEADER_INLINE virtual ~CDataInfo(); // slot +0x00 0x3a6f2e
+        HEADER_INLINE virtual int getFileDataSize() const; // slot +0x08 0x3a6ee2
+        HEADER_INLINE virtual int getFilePitch(unsigned char) const; // slot +0x0C 0x3a6eee
+        HEADER_INLINE virtual bool isLittleEndian() const; // slot +0x10 0x3a6ef6
+        HEADER_INLINE virtual bool needsFlip() const; // slot +0x14 0x3a6f00
 
         int m_fileDataSize; // +0xC
     };
@@ -23,7 +23,7 @@ struct CImageLoaderPVR : glitch::video::IImageLoader {
     virtual bool isALoadableFileExtension(const char *) const; // slot +0x0C 0x3a6b88
     virtual bool isALoadableFileFormat(glitch::io::IReadFile *) const; // slot +0x10 0x3a661a
     virtual boost::intrusive_ptr<glitch::video::CImage> loadImage(glitch::io::IReadFile *) const; // slot +0x14 0x3a6bca
-    virtual bool hasTextureLoadInterface(); // slot +0x18 0x3a6ed8
+    HEADER_INLINE virtual bool hasTextureLoadInterface(); // slot +0x18 0x3a6ed8
     virtual bool loadTextureHeader(glitch::io::IReadFile *, glitch::video::STextureDesc &) const; // slot +0x1C 0x3a68e0
     virtual bool loadTextureData(glitch::io::IReadFile *, const boost::intrusive_ptr<glitch::video::ITexture> &, const glitch::video::STextureDesc &) const; // slot +0x20 0x3a6daa
 

@@ -7,7 +7,7 @@
 namespace glitch {
 // size about 0x4 (never allocated alone)
 struct IEventReceiver {
-    virtual ~IEventReceiver(); // slot +0x00 0x1b9fa8
+    HEADER_INLINE virtual ~IEventReceiver() HEADER_EMPTY_BODY // slot +0x00 0x1b9fa8
     virtual bool onEvent(const glitch::SEvent &) = 0; // slot +0x08
 };
 }

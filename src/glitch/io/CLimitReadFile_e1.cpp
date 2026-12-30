@@ -16,3 +16,8 @@ long glitch::io::CLimitReadFile::getSize() const
 {
     return m_unk_18 - m_unk_14;
 }
+
+const char *glitch::io::CLimitReadFile::getFileName() const
+{
+    return const_cast<char *>(m_fileName.c_str());
+}

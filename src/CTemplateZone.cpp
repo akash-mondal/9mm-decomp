@@ -1,7 +1,6 @@
 #include "game/CTemplateZone.h"
 #include "game/CMemoryStream.h"
 
-__attribute__((optnone))
 CTemplateZone::CTemplateZone()
 {
     m_unk_8.X = 0.0f;

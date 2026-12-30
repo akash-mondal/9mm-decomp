@@ -14,9 +14,9 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     struct SHasTextureName;
     CTextureManager(glitch::video::IVideoDriver *); // 0x38820c
     ~CTextureManager(); // 0x389202
-    bool removeTexture(glitch::video::ITexture *); // 0x70f0
-    bool removeTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x7192
-    int removeUnused(); // 0x11442
+    HEADER_INLINE bool removeTexture(glitch::video::ITexture *); // 0x70f0
+    HEADER_INLINE bool removeTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x7192
+    HEADER_INLINE int removeUnused(); // 0x11442
     boost::intrusive_ptr<glitch::video::IImageLoader> getImageLoader(glitch::io::IReadFile *) const; // 0x387f24
     void clearPlaceHolder(glitch::video::E_TEXTURE_TYPE, glitch::video::ITexture *); // 0x387ffa
     void clearPlaceHolders(); // 0x388024
@@ -36,9 +36,9 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     boost::intrusive_ptr<glitch::video::ITexture> getTextureInternal(glitch::io::IReadFile *, const glitch::core::stringc &, bool); // 0x3899a0
     boost::intrusive_ptr<glitch::video::ITexture> getTexture(glitch::io::IReadFile *, const char *, bool); // 0x389b0a
     boost::intrusive_ptr<glitch::video::ITexture> getTexture(const char *, const char *); // 0x389c2a
-    void markTextureAsUnloadable(const boost::intrusive_ptr<glitch::video::ITexture> &); // 0x38a106
-    boost::intrusive_ptr<glitch::IReferenceCounted> findTexture(const char *) const; // 0x38a518
-    glitch::core::stringc getHashName(const char *) const; // 0x38a70a
+    HEADER_INLINE void markTextureAsUnloadable(const boost::intrusive_ptr<glitch::video::ITexture> &); // 0x38a106
+    HEADER_INLINE boost::intrusive_ptr<glitch::IReferenceCounted> findTexture(const char *) const; // 0x38a518
+    HEADER_INLINE glitch::core::stringc getHashName(const char *) const; // 0x38a70a
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
     boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0x2C

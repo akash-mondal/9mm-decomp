@@ -17,7 +17,6 @@ struct LevelInfoMP
 extern void GXCharToChar(char *, const char *, bool);
 extern LevelInfoMP *GetIGMLevelInfoMP(int);
 extern FlashEventManager *fn_00172c50();
-extern int g_005146dc;
 extern "C" void __stack_chk_fail();
 
 namespace Menus {
@@ -125,7 +124,7 @@ void OnlineAdvancedMenu::SetEnabledOtherObjects(int focused, bool enabled)
     }
 }
 
-__attribute__((optnone)) void OnlineAdvancedMenu::EnableGameCustomization(bool enabled)
+void OnlineAdvancedMenu::EnableGameCustomization(bool enabled)
 {
     FlashButton *button = static_cast<FlashButton *>(fn_00172c50()->GetObject(0x1f2));
     button->SetEnable(enabled);

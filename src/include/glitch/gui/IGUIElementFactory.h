@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size about 0xC (never allocated alone)
 struct IGUIElementFactory : glitch::IReferenceCounted {
-    virtual ~IGUIElementFactory(); // slot +0x00 0x2f3f94
+    HEADER_INLINE virtual ~IGUIElementFactory() HEADER_EMPTY_BODY // slot +0x00 0x2f3f94
     virtual glitch::gui::CGUIImage *addGUIElement(glitch::gui::EGUI_ELEMENT_TYPE, glitch::gui::IGUIElement *) = 0; // slot +0x0C
     virtual glitch::gui::IGUIElement *addGUIElement(const char *, glitch::gui::IGUIElement *) = 0; // slot +0x10
     virtual int getCreatableGUIElementTypeCount() const = 0; // slot +0x14

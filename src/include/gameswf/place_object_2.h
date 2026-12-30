@@ -8,13 +8,13 @@
 namespace gameswf {
 // size 0x54
 struct place_object_2 : gameswf::execute_tag {
-    virtual ~place_object_2(); // slot +0x00 0x403548
+    HEADER_INLINE virtual ~place_object_2(); // slot +0x00 0x403548
     virtual void execute(gameswf::character *); // slot +0x08 0x3fe92c
     virtual void execute_state(gameswf::character *); // slot +0x0C 0x3fdc6e
     virtual void execute_state_reverse(gameswf::character *, int); // slot +0x10 0x3fe7e0
     virtual int get_depth_id_of_replace_or_add_tag() const; // slot +0x1C 0x3fdc7c
-    virtual unsigned short get_depth() const; // slot +0x20 0x402218
-    virtual bool is_place_tag() const; // slot +0x28 0x402224
+    HEADER_INLINE virtual unsigned short get_depth() const; // slot +0x20 0x402218
+    HEADER_INLINE virtual bool is_place_tag() const; // slot +0x28 0x402224
 
     static gameswf::place_object_2 *read(gameswf::player *, gameswf::stream *, int, int, gameswf::movie_definition_sub *); // 0x3ff7a8
 

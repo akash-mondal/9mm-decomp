@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct IParticleSizeAffector : glitch::scene::IParticleAffector {
-    virtual ~IParticleSizeAffector(); // slot +0x08 0x3478fc
-    virtual int getType() const; // slot +0x20 0x3477d4
+    HEADER_INLINE virtual ~IParticleSizeAffector(); // slot +0x08 0x3478fc
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x3477d4
     virtual void setTargetSize(float) = 0; // slot +0x24
     virtual void setVariation(float) = 0; // slot +0x28
     virtual void setGrowForTime(float) = 0; // slot +0x2C

@@ -1,5 +1,7 @@
 #include "game/CMemoryStream.h"
 #include "glitch/core/vector3d.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace {
 
@@ -169,16 +171,6 @@ int CMemoryStream::ReadShort()
     return static_cast<short>(value);
 }
 
-void CMemoryStream::Read(unsigned char &value)
-{
-    if (m_unk_8 == m_unk_C)
-        ReportAssertFailure("m_length - m_pos >= sizeof(unsigned char)", 180, kMemoryStreamSource);
-
-    unsigned char result = static_cast<unsigned char>(m_unk_0[m_unk_C]);
-    value = result;
-    m_unk_C++;
-}
-
 char CMemoryStream::ReadChar()
 {
     if (m_unk_8 == m_unk_C)
@@ -206,4 +198,14 @@ void CMemoryStream::ReadData(void *output, int length)
 
     memcpy(output, &m_unk_0[m_unk_C], length);
     m_unk_C += length;
+}
+
+void CMemoryStream::Read(unsigned char &value)
+{
+    if (m_unk_8 == m_unk_C) {
+        printf("assert %s failed(%d) %s\n", "m_length - m_pos >= sizeof(unsigned char)", 0xb4, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Memory/MemoryStream.cpp");
+    }
+    int number = m_unk_C;
+    value = m_unk_0[number];
+    m_unk_C = number + 1;
 }

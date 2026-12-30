@@ -8,7 +8,7 @@
 namespace gameswf {
 // size about 0xC (never allocated alone)
 struct as_object_interface : gameswf::ref_counted {
-    virtual ~as_object_interface(); // slot +0x00 0x434f04
+    HEADER_INLINE virtual ~as_object_interface(); // slot +0x00 0x434f04
     virtual bool is(int) const = 0; // slot +0x08
 };
 }

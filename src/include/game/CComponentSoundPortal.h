@@ -7,10 +7,10 @@
 
 // size 0x1C
 struct CComponentSoundPortal : IComponentBase {
-    virtual ~CComponentSoundPortal(); // slot +0x00 0xf81b0
+    HEADER_INLINE virtual ~CComponentSoundPortal(); // slot +0x00 0xf81b0
 
-    CComponentSoundPortal(); // 0xf5ee0
-    void Load(CMemoryStream *); // 0xf8490
+    HEADER_INLINE CComponentSoundPortal(); // 0xf5ee0
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf8490
 
     std::vector<CContainerSoundsFront> m_unk_4; // +0x4
     std::vector<CContainerSoundsBack> m_unk_10; // +0x10

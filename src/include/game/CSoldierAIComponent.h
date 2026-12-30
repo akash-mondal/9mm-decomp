@@ -11,7 +11,7 @@
 struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     virtual ~CSoldierAIComponent(); // slot +0x00 0xdf0e4
     virtual void OnEvent(int, const void *); // slot +0x08 0xde58a
-    virtual int GetType() const; // slot +0x0C 0xe006a
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xe006a
     virtual void Load(CMemoryStream *); // slot +0x10 0xdc732
     virtual void Init(); // slot +0x14 0xddd1a
     virtual void ReInit(); // slot +0x18 0xdee04
@@ -22,7 +22,7 @@ struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     virtual void EnableAutomat(bool); // slot +0x3C 0xdc5f0
     virtual Structs::GameObjectState *SA_CreateStateData(int, CMemoryStream *); // slot +0x40 0xdc5a0
     virtual GameObjectState *SA_CreateState(StateAutomat &, const Structs::SA_State &); // slot +0x44 0xdc512
-    virtual bool SA_CheckCondition(const StateAutomat::State &, int); // slot +0x48 0xdd686
+    virtual int SA_CheckCondition(const StateAutomat::State &, int); // slot +0x48 0xdd686
     virtual void SA_ProcessScriptInstruction(int, int); // slot +0x4C 0xdf62e
     virtual void SA_OnFocusGain(StateAutomat::State &); // slot +0x50 0xdc4fe
     virtual void SA_OnUpdate(StateAutomat::State &, int); // slot +0x54 0xdc4ea

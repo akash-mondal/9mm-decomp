@@ -6,7 +6,9 @@
 #include "game/CBulletsManager.h"
 #include "game/CBulletTime.h"
 #include "game/CMemoryStream.h"
-
+#include "game/IComponent.h"
+#include "functions.h"
+#include "globals.h"
 
 extern CBulletTime **g_00514698;
 
@@ -57,7 +59,6 @@ CWeaponManager::~CWeaponManager()
 {
 }
 
-__attribute__((noinline, optnone))
 CWeaponManager::WeaponsState CWeaponManager::GetCurrentWeaponsState()
 {
     WeaponsState state;
@@ -122,24 +123,6 @@ void CWeaponManager::ClearAllWeapons()
     m_unk_44 = 0;
 }
 
-void CWeaponManager::PlayPumpSound()
-{
-    CWeaponComponent *weapon = 0;
-    if (m_unk_34)
-        weapon = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-    CWeaponComponent *volatile checkedWeapon = weapon;
-    checkedWeapon->PlayPumpSound();
-}
-
-bool CWeaponManager::IsShooting() const
-{
-    CWeaponComponent *weapon = 0;
-    if (m_unk_34)
-        weapon = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-    CWeaponComponent *volatile checkedWeapon = weapon;
-    return checkedWeapon->IsShooting();
-}
-
 void CWeaponManager::SaveSave(CMemoryStream *stream)
 {
     stream->Write(static_cast<int>(m_unk_28.size()));
@@ -164,39 +147,6 @@ void CWeaponManager::SaveSave(CMemoryStream *stream)
         stream->Write(m_unk_4[i - 1]);
 }
 
-bool CWeaponManager::CurrentWeaponIsSniper() const
-{
-    CWeaponComponent *weapon = 0;
-    if (m_unk_34)
-        weapon = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-    CWeaponComponent *volatile checkedWeapon = weapon;
-    return checkedWeapon->m_componentWeapon->m_unk_4 == 5;
-}
-
-void CWeaponManager::StopShooting(bool stop)
-{
-    CWeaponComponent *weapon = 0;
-    if (m_unk_34)
-        weapon = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-    CWeaponComponent *volatile checkedWeapon = weapon;
-    if (checkedWeapon->ShootSoundLoops()) {
-        CWeaponComponent *current = 0;
-        if (m_unk_34)
-            current = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-        CWeaponComponent *volatile checkedCurrent = current;
-        checkedCurrent->StopPlayingShootSound(stop);
-    }
-}
-
-int CWeaponManager::GetWeaponAnimationGroup() const
-{
-    CWeaponComponent *weapon = 0;
-    if (m_unk_34)
-        weapon = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
-    CWeaponComponent *volatile checkedWeapon = weapon;
-    return checkedWeapon->m_componentWeapon->m_unk_8;
-}
-
 float CWeaponManager::GetPlayerRunSpeedFactor() const
 {
     if (*g_00514698 == 0)
@@ -214,4 +164,59 @@ float CWeaponManager::GetPlayerRunSpeedFactor() const
     volatile int branch = 0;
     (void)branch;
     return checkedWeapon->m_componentWeapon->m_unk_28;
+}
+
+int CWeaponManager::GetWeaponAnimationGroup() const
+{
+    IComponent *component = 0;
+    if (m_unk_34) {
+        component = m_unk_34->GetComponent(0x1e);
+    }
+    return *reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 8);
+}
+
+bool CWeaponManager::CurrentWeaponIsSniper() const
+{
+    IComponent *component = 0;
+    if (m_unk_34) {
+        component = m_unk_34->GetComponent(0x1e);
+    }
+    return *reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 4) == 5;
+}
+
+bool CWeaponManager::IsShooting() const
+{
+    CWeaponComponent *weaponComponent = 0;
+    if (m_unk_34) {
+        weaponComponent = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
+    }
+    return weaponComponent->IsShooting();
+}
+
+void CWeaponManager::PlayPumpSound()
+{
+    CWeaponComponent *weaponComponent = 0;
+    if (m_unk_34) {
+        weaponComponent = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
+    }
+    weaponComponent->PlayPumpSound();
+}
+
+void CWeaponManager::StopShooting(bool enabled)
+{
+    CWeaponComponent *weaponComponent;
+    CWeaponComponent *weaponComponent2;
+    if (m_unk_34) {
+        weaponComponent2 = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
+    } else {
+        weaponComponent2 = 0;
+    }
+    if (weaponComponent2->ShootSoundLoops()) {
+        if (m_unk_34) {
+            weaponComponent = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
+        } else {
+            weaponComponent = 0;
+        }
+        weaponComponent->StopPlayingShootSound(enabled);
+    }
 }

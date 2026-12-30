@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentDebugDraw : IComponentBase {
-    virtual ~CComponentDebugDraw(); // slot +0x00 0x964f6
+    HEADER_INLINE virtual ~CComponentDebugDraw(); // slot +0x00 0x964f6
 
     int m_unk_4; // +0x4
 };

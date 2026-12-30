@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleEmitter {
-    virtual ~IParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343262
-    virtual int getType() const; // slot +0x40 0x3430a8
+    HEADER_INLINE virtual ~IParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343262
+    HEADER_INLINE virtual int getType() const; // slot +0x40 0x3430a8
     virtual void setAnimatedMeshSceneNode(glitch::scene::IAnimatedMeshSceneNode *) = 0; // slot +0x44
     virtual void setUseNormalDirection(bool) = 0; // slot +0x48
     virtual void setNormalDirectionModifier(float) = 0; // slot +0x4C

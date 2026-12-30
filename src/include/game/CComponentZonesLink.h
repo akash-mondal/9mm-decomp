@@ -7,9 +7,9 @@
 
 // size 0x14
 struct CComponentZonesLink : IComponentBase {
-    virtual ~CComponentZonesLink(); // slot +0x00 0xf6c7c
+    HEADER_INLINE virtual ~CComponentZonesLink(); // slot +0x00 0xf6c7c
 
-    void Load(CMemoryStream *); // 0xf6344
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf6344
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

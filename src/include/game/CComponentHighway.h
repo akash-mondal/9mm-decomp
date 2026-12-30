@@ -7,10 +7,10 @@
 
 // size 0x24
 struct CComponentHighway : IComponentBase {
-    virtual ~CComponentHighway(); // slot +0x00 0xf8b20
+    HEADER_INLINE virtual ~CComponentHighway(); // slot +0x00 0xf8b20
 
-    CComponentHighway(); // 0xf5e7e
-    void Load(CMemoryStream *); // 0xf89cc
+    HEADER_INLINE CComponentHighway(); // 0xf5e7e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf89cc
 
     std::vector<CContainerSegment> m_unk_4; // +0x4
     glitch::core::stringc m_unk_10; // +0x10

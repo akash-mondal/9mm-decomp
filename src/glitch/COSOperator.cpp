@@ -13,3 +13,12 @@ bool glitch::COSOperator::getSystemMemory(unsigned int *values, unsigned int *va
 {
     return 0;
 }
+
+wchar_t *glitch::COSOperator::getOperationSystemVersion() const
+{
+    return const_cast<wchar_t *>(m_operationSystemVersion.c_str());
+}
+
+glitch::COSOperator::~COSOperator()
+{
+}

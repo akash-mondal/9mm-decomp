@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentJump : IComponentBase {
-    virtual ~CComponentJump(); // slot +0x00 0xa8828
+    HEADER_INLINE virtual ~CComponentJump(); // slot +0x00 0xa8828
 
-    void Load(CMemoryStream *); // 0xa8b72
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa8b72
 
     std::vector<CContainerJump> m_unk_4; // +0x4
 };

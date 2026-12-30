@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size 0x15C
 struct CSkyBoxSceneNode : glitch::scene::ISceneNode {
-    virtual ~CSkyBoxSceneNode(); // slot +0x08 0x35f2ac
+    HEADER_INLINE virtual ~CSkyBoxSceneNode(); // slot +0x08 0x35f2ac
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35e2f8
     virtual void render(void *); // slot +0x1C 0x35e35e
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35e2be

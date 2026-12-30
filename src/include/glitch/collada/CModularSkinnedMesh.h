@@ -14,9 +14,9 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
     // size about 0x20 (never allocated alone)
     struct SModularBuffer {
         ~SModularBuffer(); // 0x2da1aa
-        SModularBuffer(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2db5ca
+        HEADER_INLINE SModularBuffer(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2db5ca
         int reallocate(unsigned int, unsigned int, bool); // 0x2da0e2
-        glitch::collada::CModularSkinnedMesh::SModularBuffer &operator=(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2dbbd8
+        HEADER_INLINE glitch::collada::CModularSkinnedMesh::SModularBuffer &operator=(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2dbbd8
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
@@ -37,7 +37,7 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x2d9d18
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2d9e7a
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2d9d4e
-    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2d9d2a
+    virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2d9d2a
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x2d9f80
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x2d9cc8
     virtual int getType() const; // slot +0x30 0x2d9c28

@@ -6,11 +6,11 @@
 
 // size 0x10
 struct CContainerTracksAnimatedPos {
-    CContainerTracksAnimatedPos(); // 0x89716
-    CContainerTracksAnimatedPos(const CContainerTracksAnimatedPos &); // 0x8cc98
-    ~CContainerTracksAnimatedPos() throw(); // 0x8ccf0
-    CContainerTracksAnimatedPos &operator=(const CContainerTracksAnimatedPos &); // 0x8bec2
-    void Load(CMemoryStream *); // 0x8c18e
+    HEADER_INLINE CContainerTracksAnimatedPos(); // 0x89716
+    HEADER_INLINE CContainerTracksAnimatedPos(const CContainerTracksAnimatedPos &); // 0x8cc98
+    HEADER_INLINE ~CContainerTracksAnimatedPos() throw(); // 0x8ccf0
+    HEADER_INLINE CContainerTracksAnimatedPos &operator=(const CContainerTracksAnimatedPos &); // 0x8bec2
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8c18e
 
     glitch::core::stringc m_unk_0; // +0x0
     std::vector<CContainerTrackPosEvent> m_unk_4; // +0x4

@@ -5,6 +5,8 @@
 #include "game/CSoldierAIComponent.h"
 #include "game/CZone.h"
 #include "game/NPCAnimationComponent.h"
+#include "functions.h"
+#include "globals.h"
 
 void CGameObject::Validate()
 {
@@ -112,20 +114,6 @@ void CGameObject::onEvent(const IEvent* event, const EventManager*)
         raiseAsync(*event);
 }
 
-int CGameObject::GetCurrentAnimationLength()
-{
-    if (m_animationComponent != 0)
-        return m_animationComponent->m_unk_24;
-    if (m_npcAnimationComponent == 0)
-        return 0;
-
-    typedef int (CGameObject::*GetCurrentAnimationLengthFunction)();
-    GetCurrentAnimationLengthFunction function =
-        reinterpret_cast<GetCurrentAnimationLengthFunction>(
-            &NPCAnimationComponent::GetCurrentAnimationLength);
-    [[clang::musttail]] return (reinterpret_cast<CGameObject*>(m_npcAnimationComponent)->*function)();
-}
-
 void CGameObject::PlayAnimation(const char* name, int priority)
 {
     if (m_animationComponent != 0) {
@@ -180,4 +168,16 @@ float CGameObject::GetRadius() const
     if (m_actorsCollisionComponent != 0)
         return m_actorsCollisionComponent->GetRadius();
     return 0.0f;
+}
+
+int CGameObject::GetCurrentAnimationLength()
+{
+    if (m_animationComponent) {
+        return reinterpret_cast<int *>(m_animationComponent)[9];
+    }
+    NPCAnimationComponent *npcAnimationComponent = m_npcAnimationComponent;
+    if (npcAnimationComponent) {
+        return npcAnimationComponent->GetCurrentAnimationLength();
+    }
+    return 0;
 }

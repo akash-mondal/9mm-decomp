@@ -6,11 +6,11 @@
 
 // size 0x4C
 struct CContainerTracksAnimatedObject {
-    CContainerTracksAnimatedObject(); // 0x897b6
-    ~CContainerTracksAnimatedObject(); // 0x8f398
-    CContainerTracksAnimatedObject(const CContainerTracksAnimatedObject &); // 0x90026
-    CContainerTracksAnimatedObject &operator=(const CContainerTracksAnimatedObject &); // 0x9113a
-    void Load(CMemoryStream *); // 0x919a0
+    HEADER_INLINE CContainerTracksAnimatedObject(); // 0x897b6
+    HEADER_INLINE ~CContainerTracksAnimatedObject(); // 0x8f398
+    HEADER_INLINE CContainerTracksAnimatedObject(const CContainerTracksAnimatedObject &); // 0x90026
+    HEADER_INLINE CContainerTracksAnimatedObject &operator=(const CContainerTracksAnimatedObject &); // 0x9113a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x919a0
 
     int m_unk_0; // +0x0
     std::vector<CContainerTrackAnimatedEvent> m_unk_4; // +0x4

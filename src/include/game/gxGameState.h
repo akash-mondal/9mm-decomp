@@ -9,7 +9,7 @@
 struct gxGameState {
     virtual ~gxGameState(); // slot +0x00 0x6c40
     virtual bool isKindOf(int); // slot +0x08 0x6b7e
-    virtual bool Create(); // slot +0x0C 0x6b86
+    virtual int Create(); // slot +0x0C 0x6b86
     virtual void Release(); // slot +0x10 0x6b8e
     virtual void Update() = 0; // slot +0x14
     virtual void Render() = 0; // slot +0x18

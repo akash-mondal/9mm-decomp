@@ -11,3 +11,7 @@ glitch::io::E_ATTRIBUTE_TYPE glitch::io::CBBoxAttribute::getType() const
 {
     return static_cast<glitch::io::E_ATTRIBUTE_TYPE>(0x11);
 }
+
+glitch::io::CBBoxAttribute::~CBBoxAttribute()
+{
+}

@@ -7,10 +7,10 @@
 
 // size 0x10
 struct CComponentDoorAI : IComponentBase {
-    virtual ~CComponentDoorAI(); // slot +0x00 0xf7c8c
+    HEADER_INLINE virtual ~CComponentDoorAI(); // slot +0x00 0xf7c8c
 
-    CComponentDoorAI(); // 0xf5e24
-    void Load(CMemoryStream *); // 0xf62a8
+    HEADER_INLINE CComponentDoorAI(); // 0xf5e24
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf62a8
 
     int m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

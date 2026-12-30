@@ -12,24 +12,24 @@ struct IAnimationTrackEx {
     virtual void getIdentityValue(void *) const = 0; // slot +0x0C
     virtual void getBlendedValue(void *, float *, int, void *) const = 0; // slot +0x10
     virtual void getAddedValue(void *, float *, int, void *) const = 0; // slot +0x14
-    virtual void applyBlendedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x18 0x2b9aca
-    virtual void applyAddedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x1C 0x2b9ad0
+    HEADER_INLINE virtual void applyBlendedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x18 0x2b9aca
+    HEADER_INLINE virtual void applyAddedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x1C 0x2b9ad0
     virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *) const = 0; // slot +0x20
     virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, int, float, void *) const = 0; // slot +0x24
     virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *) const = 0; // slot +0x28
     virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, void *) const = 0; // slot +0x2C
-    virtual void getBlendedValue(void *, float *, int, void *, float) const; // slot +0x30 0x2b9ad6
-    virtual void getAddedValue(void *, float *, int, void *, float) const; // slot +0x34 0x2b9adc
-    virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, float) const; // slot +0x38 0x2b9ae2
-    virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, float) const; // slot +0x3C 0x2b9ae8
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x40 0x2b9aee
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, int, float, void *) const; // slot +0x44 0x2b9afc
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x48 0x2b9b0a
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, void *) const; // slot +0x4C 0x2b9b18
-    virtual void applyBlendedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x50 0x2b9b26
-    virtual void applyAddedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x54 0x2b9b2c
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x58 0x2b9b32
-    virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x5C 0x2b9b38
+    HEADER_INLINE virtual void getBlendedValue(void *, float *, int, void *, float) const; // slot +0x30 0x2b9ad6
+    HEADER_INLINE virtual void getAddedValue(void *, float *, int, void *, float) const; // slot +0x34 0x2b9adc
+    HEADER_INLINE virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, float) const; // slot +0x38 0x2b9ae2
+    HEADER_INLINE virtual void getKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, float) const; // slot +0x3C 0x2b9ae8
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x40 0x2b9aee
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, int, float, void *) const; // slot +0x44 0x2b9afc
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, glitch::collada::animation_track::CApplicatorInfo *) const; // slot +0x48 0x2b9b0a
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, void *) const; // slot +0x4C 0x2b9b18
+    HEADER_INLINE virtual void applyBlendedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x50 0x2b9b26
+    HEADER_INLINE virtual void applyAddedValue(void *, float *, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x54 0x2b9b2c
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, int, float, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x58 0x2b9b32
+    HEADER_INLINE virtual void applyKeyBasedValue(const glitch::collada::SAnimationAccessor &, int, void *, glitch::collada::animation_track::CApplicatorInfo *, float) const; // slot +0x5C 0x2b9b38
 };
 }}
 SIZE_IS(glitch::collada::IAnimationTrackEx, 0x4); // estimated

@@ -1,8 +1,6 @@
 #include "game/FlashSwitchButtonCopSt.h"
 #include "glitch/core/rect.h"
 
-extern char g_00528dc8[];
-
 struct FlashManager {
     static FlashManager *GetInstance();
     bool GetBounds(glitch::core::recti &, const char *) const;
@@ -113,7 +111,6 @@ FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
                                                bool flag)
     : FlashSwitchButton(on, state, firstCharacter, firstBackground)
 {
-    *reinterpret_cast<void **>(this) = &g_00528dc8;
     m_unk_2C.assign(firstString);
     m_unk_30.assign(secondString);
 

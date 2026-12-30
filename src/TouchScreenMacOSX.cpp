@@ -4,9 +4,6 @@
 #include "glitch/core/rect.h"
 #include <stdio.h>
 
-extern char vt_0052af08[];
-extern char vt_0052af40[];
-
 bool TouchScreenMacOSX::isDown = false;
 TouchScreenMacOSX *TouchScreenMacOSX::Singleton[7] = {};
 
@@ -18,9 +15,6 @@ void TouchScreenMacOSX::OnInterrupt()
 TouchScreenMacOSX::TouchScreenMacOSX(glitch::core::rect<short> rect)
     : TouchScreenBase(ET_0)
 {
-    *reinterpret_cast<void **>(this) = vt_0052af08;
-    *reinterpret_cast<void **>(static_cast<glitch::IEventReceiver *>(this)) = vt_0052af40;
-
     if (Singleton[0])
         printf("assert %s failed(%d) %s\n", "0 == Singleton", 0x1a,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/TouchScreen/TouchScreenMacOSX.cpp");

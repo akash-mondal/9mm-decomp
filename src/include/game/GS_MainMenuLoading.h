@@ -9,8 +9,8 @@
 // size 0x2C
 struct GS_MainMenuLoading : gxGameState, IEventRecv {
     virtual ~GS_MainMenuLoading(); // slot +0x00 0x1ca60e
-    virtual bool isKindOf(int); // slot +0x08 0x1cac1a
-    virtual bool Create(); // slot +0x0C 0x1ca53a
+    HEADER_INLINE virtual bool isKindOf(int); // slot +0x08 0x1cac1a
+    virtual int Create(); // slot +0x0C 0x1ca53a
     virtual void Release(); // slot +0x10 0x1ca576
     virtual void Update(); // slot +0x14 0x1ca694
     virtual void Render(); // slot +0x18 0x1ca498

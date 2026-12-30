@@ -6,10 +6,10 @@
 
 // size about 0x1C (never allocated alone)
 struct SSkillData {
-    SSkillData(); // 0x1586b4
-    SSkillData(const SSkillData &); // 0x158e14
-    ~SSkillData(); // 0x158f3c
-    SSkillData &operator=(const SSkillData &); // 0x1586ca
+    HEADER_INLINE SSkillData(); // 0x1586b4
+    HEADER_INLINE SSkillData(const SSkillData &); // 0x158e14
+    HEADER_INLINE ~SSkillData(); // 0x158f3c
+    HEADER_INLINE SSkillData &operator=(const SSkillData &); // 0x1586ca
 
     std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4

@@ -14,7 +14,7 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     struct STerrainData;
     // size about 0x7C (never allocated alone)
     struct STerrainData {
-        STerrainData(int, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x36256e
+        HEADER_INLINE STerrainData(int, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x36256e
 
         int m_unk_0; // +0x0
         glitch::core::vector3df m_unk_4; // +0x4
@@ -40,17 +40,17 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35fab0
     virtual void render(void *); // slot +0x1C 0x35faec
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35f37a
-    virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x362db6
-    virtual unsigned int getMaterialCount() const; // slot +0x88 0x362646
-    virtual const glitch::core::vector3df &getScale() const; // slot +0x90 0x36253a
+    HEADER_INLINE virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x362db6
+    HEADER_INLINE virtual unsigned int getMaterialCount() const; // slot +0x88 0x362646
+    HEADER_INLINE virtual const glitch::core::vector3df &getScale() const; // slot +0x90 0x36253a
     virtual void setScale(const glitch::core::vector3df &); // slot +0x94 0x360490
-    virtual const glitch::core::quaternion &getRotation() const; // slot +0x98 0x362548
+    HEADER_INLINE virtual const glitch::core::quaternion &getRotation() const; // slot +0x98 0x362548
     virtual void setRotation(const glitch::core::quaternion &); // slot +0x9C 0x36044a
-    virtual const glitch::core::vector3df &getPosition() const; // slot +0xA0 0x362556
+    HEADER_INLINE virtual const glitch::core::vector3df &getPosition() const; // slot +0xA0 0x362556
     virtual void setPosition(const glitch::core::vector3df &); // slot +0xA4 0x36040e
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x362564
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x362564
     virtual glitch::scene::CTerrainSceneNode *clone(glitch::scene::ISceneNode *); // slot +0xF4 0x3620d2
-    virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getRenderBuffer() const; // slot +0xF8 0x362628
+    HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getRenderBuffer() const; // slot +0xF8 0x362628
 
     CTerrainSceneNode(const boost::intrusive_ptr<glitch::io::IFileSystem> &, int, unsigned int, int, glitch::scene::E_TERRAIN_PATCH_SIZE, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x360668
     unsigned int getIndex(int, int, int, unsigned int, unsigned int) const; // 0x35f388

@@ -7,7 +7,7 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct SCompileInfo {
-    ~SCompileInfo(); // 0x3538ea
+    HEADER_INLINE ~SCompileInfo(); // 0x3538ea
 
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x0
     glitch::video::CPrimitiveStream *m_primitiveStream; // +0x4

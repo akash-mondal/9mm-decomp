@@ -18,7 +18,6 @@ extern char g_00467f20[];
 extern char g_00467efc[];
 extern char g_00467f5c[];
 extern char g_00467f76[];
-extern char vt_0052bc88[];
 
 DataPacket *Connection::getNextIncomingPacket()
 {
@@ -134,7 +133,6 @@ void Connection::setName(char *name)
 
 Connection::Connection(char *host, int port)
 {
-    *reinterpret_cast<void **>(this) = vt_0052bc88;
     if (host)
         m_unk_201C = XP_API_STRNEW(host);
     else
@@ -277,7 +275,6 @@ void Connection::sendData()
 }
 Connection::~Connection()
 {
-    *reinterpret_cast<void **>(this) = vt_0052bc88;
     disconnect();
     delete m_unk_201C;
     delete m_ciPhoneSocket;

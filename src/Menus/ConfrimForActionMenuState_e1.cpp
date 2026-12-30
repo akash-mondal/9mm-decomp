@@ -36,3 +36,21 @@ void Menus::ConfrimForActionMenuState::SetWantedCashPackageId(int value)
     m_unk_CC = -1;
     m_unk_D0 = value;
 }
+
+void Menus::ConfrimForActionMenuState::Update()
+{
+    MenuState::Update();
+}
+
+void Menus::ConfrimForActionMenuState::FocusLeftControl()
+{
+    MenuState::FocusUpperControl();
+}
+
+void Menus::ConfrimForActionMenuState::FocusLowerControl()
+{
+}
+
+Menus::ConfrimForActionMenuState::~ConfrimForActionMenuState()
+{
+}

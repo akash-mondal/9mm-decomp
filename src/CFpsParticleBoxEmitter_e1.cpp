@@ -1,9 +1,5 @@
 #include "game/CFpsParticleBoxEmitter.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 void CFpsParticleBoxEmitter::setSpeedVariation(unsigned int speedVariation)
 {
     m_speedVariation = speedVariation;

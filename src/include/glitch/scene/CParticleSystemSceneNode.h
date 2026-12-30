@@ -18,7 +18,7 @@ struct CParticleSystemSceneNode : glitch::scene::IParticleSystemSceneNode {
     virtual void render(void *); // slot +0x1C 0x348f54
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x348f5a
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x348f38
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x34ae1a
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x34ae1a
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x34a260
     virtual void setParticleSize(const glitch::core::dimension2df &); // slot +0xF4 0x348f7a
     virtual void setParticlesAreGlobal(bool); // slot +0xF8 0x348f68
@@ -39,7 +39,7 @@ struct CParticleSystemSceneNode : glitch::scene::IParticleSystemSceneNode {
     virtual glitch::scene::CParticleRotationAffector *createRotationAffector(const glitch::core::vector3df &, const glitch::core::vector3df &); // slot +0x134 0x34901e
     virtual glitch::scene::CParticleSizeAffector *createSizeAffector(float, float, unsigned int, unsigned int); // slot +0x138 0x348fdc
     virtual glitch::scene::CParticleSpinAffector *createSpinAffector(unsigned int, float); // slot +0x13C 0x348fa8
-    virtual int getNumberOfParticles() const; // slot +0x140 0x34ae24
+    HEADER_INLINE virtual int getNumberOfParticles() const; // slot +0x140 0x34ae24
     virtual void setBillboardType(glitch::scene::E_PARTICLE_BILLBOARD_TYPE); // slot +0x144 0x348f96
     virtual void setTransparency(float); // slot +0x148 0x348f42
     virtual boost::intrusive_ptr<glitch::video::CMaterial> *getMaterial(unsigned int); // slot +0x14C 0x348f2a

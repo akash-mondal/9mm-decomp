@@ -7,7 +7,7 @@
 
 // size 0x14
 struct JoinGameWidget : MenuWidget {
-    virtual ~JoinGameWidget(); // slot +0x00 0x503b4
+    HEADER_INLINE virtual ~JoinGameWidget(); // slot +0x00 0x503b4
 
     JoinGameWidget(); // 0x4fd7e
 };

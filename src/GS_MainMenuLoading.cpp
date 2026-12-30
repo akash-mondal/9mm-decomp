@@ -7,10 +7,6 @@ extern int g_ScreenH;
 extern int g_ScreenW;
 extern glitch::IDevice *g_device;
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 struct FlashManager {
     static FlashManager *GetInstance();
     void SetVisible(bool);
@@ -73,13 +69,13 @@ void GS_MainMenuLoading::Release()
     }
 }
 
-bool GS_MainMenuLoading::Create()
+int GS_MainMenuLoading::Create()
 {
     m_unk_1C = 0;
     m_unk_24 = false;
     FlashManager::GetInstance()->SetVisible(false);
     m_unk_18 = 0;
-    return true;
+    return 1;
 }
 
 void GS_MainMenuLoading::Render()

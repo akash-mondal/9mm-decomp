@@ -7,8 +7,8 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleFadeOutAffector : IFpsParticleAffector {
-    virtual ~IFpsParticleFadeOutAffector(); // slot +0x08 0x121ff8
-    virtual int getType() const; // slot +0x20 0x121ec4
+    HEADER_INLINE virtual ~IFpsParticleFadeOutAffector(); // slot +0x08 0x121ff8
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x121ec4
     virtual void setTargetColor(const glitch::video::SColor &) = 0; // slot +0x2C
     virtual void setStartTimePercent(float) = 0; // slot +0x30
     virtual void setEndTimePercent(float) = 0; // slot +0x34

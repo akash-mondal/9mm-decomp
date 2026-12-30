@@ -42,3 +42,36 @@ bool glitch::scene::ISceneNode::isDebugObject() const
 {
     return static_cast<bool>(static_cast<unsigned char>(m_unk_108 >> 7) & 1);
 }
+
+bool glitch::scene::ISceneNode::getUserPropertyStr() const
+{
+    return 0;
+}
+
+const glitch::core::vector3df &glitch::scene::ISceneNode::getScale() const
+{
+    return m_scale;
+}
+
+unsigned int glitch::scene::ISceneNode::getMaterialCount() const
+{
+    return 0;
+}
+
+void glitch::scene::ISceneNode::setIsDebugObject(bool value)
+{
+    if (value) {
+        m_unk_108 = m_unk_108 | 0x80;
+    } else {
+        m_unk_108 = m_unk_108 & 0xffffff7f;
+    }
+}
+
+void glitch::scene::ISceneNode::setRotation(const glitch::core::quaternion &value)
+{
+    m_rotation.X = value.X;
+    m_rotation.Y = value.Y;
+    m_rotation.Z = value.Z;
+    m_rotation.W = value.W;
+    m_unk_108 = m_unk_108 | 4;
+}

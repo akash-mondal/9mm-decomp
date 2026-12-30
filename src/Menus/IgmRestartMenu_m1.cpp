@@ -65,7 +65,6 @@ IgmRestartMenu::~IgmRestartMenu()
 {
 }
 
-__attribute__((optnone))
 IgmRestartMenu::IgmRestartMenu()
     : MenuState("IgmRestartMenu")
 {

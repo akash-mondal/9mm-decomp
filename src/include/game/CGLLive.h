@@ -14,7 +14,7 @@ struct CGLLive : GLXPlayerObserver {
     virtual void OnRequestFailure(int, int); // slot +0x0C 0x1348aa
     virtual ~CGLLive(); // slot +0x14 0x134d44
     virtual void Update(); // slot +0x1C 0x133fda
-    virtual void StartLobbyConnect(); // slot +0x20 0x13511c
+    HEADER_INLINE virtual void StartLobbyConnect(); // slot +0x20 0x13511c
     virtual bool IsHandleEventLogin(); // slot +0x24 0x1347fa
     virtual bool IsHandleEventRegister(); // slot +0x28 0x13478a
     virtual void IsHandleEventGetLobbyServer(); // slot +0x2C 0x13476e
@@ -27,6 +27,8 @@ struct CGLLive : GLXPlayerObserver {
     void SetPassword(char *); // 0x1342d2
     void SetUserName(char *); // 0x134358
 
+    GLXPlayerLogin *m_unk_4; // +0x4
+    GLXPlayerUser *m_unk_8; // +0x8
     GLXPlayerUserFriend *m_glxPlayerUserFriend; // +0xC
     _FRIEND_LIST m__FRIEND_LIST; // +0x10
     char m_unk_28; // +0x28

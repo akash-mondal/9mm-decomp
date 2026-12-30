@@ -11,14 +11,14 @@
 namespace gameswf {
 // size 0x5C
 struct as_array : gameswf::as_object {
-    virtual ~as_array(); // slot +0x00 0x3d410c
-    virtual bool is(int) const; // slot +0x08 0x3d3ff2
+    HEADER_INLINE virtual ~as_array(); // slot +0x00 0x3d410c
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3d3ff2
     virtual const char *to_string(); // slot +0x0C 0x3d2d6c
     virtual bool set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x1C 0x3d2e0a
     virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x3d2e8e
     virtual bool set_member(int, const gameswf::as_value &); // slot +0x24 0x3d2bd2
     virtual bool get_member(int, gameswf::as_value *); // slot +0x28 0x3d2c26
-    virtual void enumerate(gameswf::as_environment *); // slot +0x30 0x3d2b8e
+    virtual void enumerate(gameswf::as_environment *) throw(); // slot +0x30 0x3d2b8e
     virtual void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // slot +0x40 0x3d2c5e
     virtual void this_alive(); // slot +0x44 0x3d2ce6
 

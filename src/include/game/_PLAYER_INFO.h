@@ -6,7 +6,7 @@
 
 // size about 0x10 (never allocated alone)
 struct _PLAYER_INFO {
-    ~_PLAYER_INFO(); // 0x131980
+    HEADER_INLINE ~_PLAYER_INFO(); // 0x131980
 
     char *m_unk_0; // +0x0
     int m_unk_4; // +0x4

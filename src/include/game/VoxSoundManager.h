@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/SourceRoot.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
@@ -50,6 +51,12 @@ struct VoxSoundManager {
     void OnStopCinematic(); // 0x6fe3e
 
     static VoxSoundManager *Singleton; // 0x516824
+    static VoxSoundManager *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, SOURCE_ROOT "../../src/IO/Audio/VoxSoundManager.h");
+        return Singleton;
+    }
 
     vox::VoxEngine *m_voxEngine; // +0x0
     char pad_4[4]; // +0x4

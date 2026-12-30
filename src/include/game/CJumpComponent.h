@@ -11,7 +11,7 @@
 struct CJumpComponent : IComponent {
     virtual ~CJumpComponent(); // slot +0x00 0xa821c
     virtual void OnEvent(int, const void *); // slot +0x08 0xa8216
-    virtual int GetType() const; // slot +0x0C 0xa86ec
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xa86ec
     virtual void Load(CMemoryStream *); // slot +0x10 0xa8572
     virtual void Init(); // slot +0x14 0xa80e0
     virtual void Update(int); // slot +0x20 0xa8256

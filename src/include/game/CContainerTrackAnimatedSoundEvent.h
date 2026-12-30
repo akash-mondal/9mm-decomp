@@ -6,11 +6,11 @@
 
 // size 0x14
 struct CContainerTrackAnimatedSoundEvent {
-    CContainerTrackAnimatedSoundEvent(); // 0x89700
-    CContainerTrackAnimatedSoundEvent(const CContainerTrackAnimatedSoundEvent &); // 0x8d228
-    ~CContainerTrackAnimatedSoundEvent() throw(); // 0x8d292
-    CContainerTrackAnimatedSoundEvent &operator=(const CContainerTrackAnimatedSoundEvent &); // 0x8abf8
-    void Load(CMemoryStream *); // 0x8ae0a
+    HEADER_INLINE CContainerTrackAnimatedSoundEvent(); // 0x89700
+    HEADER_INLINE CContainerTrackAnimatedSoundEvent(const CContainerTrackAnimatedSoundEvent &); // 0x8d228
+    HEADER_INLINE ~CContainerTrackAnimatedSoundEvent() throw(); // 0x8d292
+    HEADER_INLINE CContainerTrackAnimatedSoundEvent &operator=(const CContainerTrackAnimatedSoundEvent &); // 0x8abf8
+    HEADER_INLINE void Load(CMemoryStream *); // 0x8ae0a
 
     glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4

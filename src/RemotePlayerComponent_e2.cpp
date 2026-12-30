@@ -103,11 +103,11 @@ void RemotePlayerComponent::UpdateRollIntensity(glitch::core::vector2df roll)
 template <>
 std::deque<std::pair<glitch::core::vector3df, int>,
            std::allocator<std::pair<glitch::core::vector3df, int> > >::~deque()
-    __attribute__((noinline));
+    ;
 
 template <>
 std::deque<std::pair<float, int>, std::allocator<std::pair<float, int> > >::~deque()
-    __attribute__((noinline));
+    ;
 
 RemotePlayerComponent::~RemotePlayerComponent()
 {

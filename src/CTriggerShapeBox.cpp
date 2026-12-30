@@ -4,8 +4,6 @@
 #include "game/Capsule.h"
 #include "glitch/core/line3d.h"
 
-extern void *g_005227d8;
-
 static inline glitch::core::matrix4::eConstructor InitializeTriggerBox(glitch::core::aabbox3df &box)
 {
     box.MinEdge.X = -1.0f;
@@ -38,7 +36,6 @@ CTriggerShapeBox::CTriggerShapeBox(CGameObject *object, const CComponentBuiltinB
     transform.setRotationRadians(rotation);
     transform.postScale(object->m_scale);
     transform.getInverse(m_unk_1C);
-    *reinterpret_cast<void **>(this) = &g_005227d8;
 }
 
 bool CTriggerShapeBox::IntersectWith(const Capsule &capsule)

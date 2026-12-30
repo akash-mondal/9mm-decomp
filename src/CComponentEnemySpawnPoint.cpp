@@ -9,7 +9,7 @@ CComponentEnemySpawnPoint::CComponentEnemySpawnPoint()
 {
 }
 
-inline __attribute__((used)) CComponentEnemySpawnPoint::~CComponentEnemySpawnPoint()
+inline CComponentEnemySpawnPoint::~CComponentEnemySpawnPoint()
 {
 }
 

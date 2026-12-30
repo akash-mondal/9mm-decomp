@@ -6,7 +6,7 @@
 
 // size about 0x24 (never allocated alone)
 struct DataPacket {
-    virtual ~DataPacket(); // slot +0x00 0x208230
+    HEADER_INLINE virtual ~DataPacket(); // slot +0x00 0x208230
     virtual bool addByte(unsigned char) = 0; // slot +0x08
     virtual bool getByte(unsigned char &) = 0; // slot +0x0C
     virtual bool addInt(int) = 0; // slot +0x10
@@ -24,8 +24,8 @@ struct DataPacket {
     virtual bool getShortLenString(char *&, short &) = 0; // slot +0x40
     virtual bool addShortLenWideString(const wchar_t *, unsigned char) = 0; // slot +0x44
     virtual bool getShortLenWideString(wchar_t *&, unsigned char &) = 0; // slot +0x48
-    virtual bool addBlob(char *, short); // slot +0x4C 0x2081b8
-    virtual bool getBlob(char *&, short &); // slot +0x50 0x2081c0
+    HEADER_INLINE virtual bool addBlob(char *, short); // slot +0x4C 0x2081b8
+    HEADER_INLINE virtual bool getBlob(char *&, short &); // slot +0x50 0x2081c0
     virtual void addPacket(DataPacket *) = 0; // slot +0x54
     virtual void getPacket(DataPacket *&) = 0; // slot +0x58
     virtual void packMessage() = 0; // slot +0x5C
@@ -44,10 +44,10 @@ struct DataPacket {
     virtual bool IsSendByUdp() = 0; // slot +0x90
     virtual void Packet2String(char *, int &) = 0; // slot +0x94
     virtual int String2Packet(char *, int) = 0; // slot +0x98
-    virtual void InitMessage(int); // slot +0x9C 0x2081c8
-    virtual unsigned int GetMessageType(); // slot +0xA0 0x2081ce
-    virtual void InitMMOMessage(short); // slot +0xA4 0x2081d8
-    virtual int GetMMOMessageType(); // slot +0xA8 0x2081de
+    HEADER_INLINE virtual void InitMessage(int); // slot +0x9C 0x2081c8
+    HEADER_INLINE virtual unsigned int GetMessageType(); // slot +0xA0 0x2081ce
+    HEADER_INLINE virtual void InitMMOMessage(short); // slot +0xA4 0x2081d8
+    HEADER_INLINE virtual int GetMMOMessageType(); // slot +0xA8 0x2081de
 
     int m_messageBody; // +0x4
     glitch::core::stringw *m_messageBody_8; // +0x8

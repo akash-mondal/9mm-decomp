@@ -41,3 +41,29 @@ float glitch::video::CCommonGLDriverBase::getSampleCoverageValue() const
 {
     return m_blendEnable.m_unk_64;
 }
+
+bool glitch::video::CCommonGLDriverBase::getPolygonOffsetFillEnable() const
+{
+    return m_blendEnable.m_unk_8;
+}
+
+bool glitch::video::CCommonGLDriverBase::getPolygonOffsetPointEnable() const
+{
+    return m_blendEnable.m_unk_A;
+}
+
+bool glitch::video::CCommonGLDriverBase::getSampleCoverageEnable() const
+{
+    return m_blendEnable.m_unk_D;
+}
+
+bool glitch::video::CCommonGLDriverBase::getSampleCoverageInvert() const
+{
+    return m_blendEnable.m_unk_E;
+}
+
+void glitch::video::CCommonGLDriverBase::getPolygonOffset(float &value, float &value2) const
+{
+    value = m_blendEnable.m_unk_5C;
+    value2 = m_blendEnable.m_unk_60;
+}

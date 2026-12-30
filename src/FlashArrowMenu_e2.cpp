@@ -3,6 +3,8 @@
 #include "game/FlashEventManager.h"
 #include "game/Application.h"
 #include "glitch/core/position2d.h"
+#include "functions.h"
+#include "globals.h"
 
 extern FlashEventManager *fn_0014bdbc();
 
@@ -86,7 +88,7 @@ void FlashArrowMenu::AddMenuBtnsForEvents()
     }
 }
 
-__attribute__((noinline)) glitch::core::position2d<int> FlashArrowMenu::GetPos() const
+glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 {
     glitch::core::position2d<int> pos;
 
@@ -196,30 +198,7 @@ void FlashArrowMenu::InterpolateToPos(int a1)
 }
 
 #pragma clang optimize off
-void FlashArrowMenu::Update()
-{
-    if (IsTrue(m_unk_160) && IsTrue(m_unk_162))
-    {
-        m_unk_174 = static_cast<int>(
-            static_cast<unsigned int>(m_unk_174) +
-            static_cast<unsigned int>(Application::GetInstance()->m_unk_74));
-        if (m_unk_174 >= 250)
-        {
-            m_isSlideingNow = false;
-            m_unk_17C = -1;
-            m_unk_180 = -1;
-            m_unk_162 = false;
-            m_unk_174 = 0;
-        }
-    }
 
-    if (IsTrue(m_unk_163))
-    {
-        int elapsed = Application::GetInstance()->m_unk_74;
-        m_unk_168 = elapsed;
-        InterpolateToPos((int)((float)m_unk_164 * ((float)elapsed / (float)m_unk_16C)));
-    }
-}
 #pragma clang optimize on
 
 void FlashArrowMenu::GoBackward(int a1)
@@ -369,4 +348,25 @@ void FlashArrowMenu::EndSlide(bool a1)
 
 FlashArrowMenu::~FlashArrowMenu()
 {
+}
+
+void FlashArrowMenu::Update()
+{
+    if (m_unk_160 && m_unk_162) {
+        int number = m_unk_174;
+        number += Application::GetInstance()->m_unk_74;
+        m_unk_174 = number;
+        if (number >= 0xfa) {
+            m_isSlideingNow = 0;
+            m_unk_17C = -1;
+            m_unk_180 = -1;
+            m_unk_162 = 0;
+            m_unk_174 = 0;
+        }
+    }
+    if (m_unk_163) {
+        int number2 = Application::GetInstance()->m_unk_74;
+        m_unk_168 = number2;
+        InterpolateToPos(static_cast<int>(static_cast<float>(m_unk_164) * (static_cast<float>(number2) / static_cast<float>(m_unk_16C))));
+    }
 }

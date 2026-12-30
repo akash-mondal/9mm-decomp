@@ -7,7 +7,7 @@
 namespace glitch { namespace collada { namespace animation_track {
 // size not seen, from glitch::collada::animation_track::CBlender<glitch::core::quaternion, 1, glitch::core::quaternion>
 template<typename T0, int T1, typename T2> struct CBlender {
-    static void getAddedValueEx(void *, float *, int, void *); // 0x2bbd3f
-    static void getBlendedValueEx(void *, float *, int, void *); // 0x2bc379
+    HEADER_INLINE static void getAddedValueEx(void *, float *, int, void *); // 0x2bbd3f
+    HEADER_INLINE static void getBlendedValueEx(void *, float *, int, void *); // 0x2bc379
 };
 }}}

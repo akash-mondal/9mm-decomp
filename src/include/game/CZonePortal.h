@@ -11,7 +11,7 @@ struct CZonePortal {
     virtual ~CZonePortal(); // slot +0x00 0x111c5c
 
     CZonePortal(); // 0x110e34
-    bool NotOccluded(const CZonePortal *); // 0x110312
+    HEADER_INLINE bool NotOccluded(const CZonePortal *); // 0x110312
     int GetAmbianceCrossfadeDistance(); // 0x110ed8
     void SaveLoad(CMemoryStream *); // 0x110ee6
     void SaveSave(CMemoryStream *); // 0x110efe
@@ -21,7 +21,7 @@ struct CZonePortal {
     void Draw(); // 0x1112a6
     bool IntersectsFrustum(glitch::scene::SViewFrustum &) const; // 0x111496
     void Init(); // 0x111d44
-    bool isOnSameSide(const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x1122c6
+    HEADER_INLINE bool isOnSameSide(const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x1122c6
 
     CTemplatePortal *m_templatePortal; // +0x4
     int m_unk_8; // +0x8

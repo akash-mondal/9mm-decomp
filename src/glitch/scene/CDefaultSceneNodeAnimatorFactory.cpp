@@ -14,3 +14,10 @@ unsigned int glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreatableSceneN
 {
     return 9;
 }
+
+glitch::scene::CDefaultSceneNodeAnimatorFactory::~CDefaultSceneNodeAnimatorFactory()
+{
+    if (m_cursorControl) {
+        m_cursorControl->drop();
+    }
+}

@@ -11,3 +11,5 @@ glitch::collada::CCameraSceneNode *CCustomColladaFactory::createCameraNode(
 {
     return new CCustomCameraSceneNode(database, *camera);
 }
+
+CCustomColladaFactory g_customColladaFactory;

@@ -8,7 +8,7 @@
 namespace glitch { namespace video { namespace detail { namespace driver {
 // size about 0x24 (never allocated alone)
 struct SRenderState {
-    SRenderState(); // 0x439272
+    HEADER_INLINE SRenderState(); // 0x439272
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

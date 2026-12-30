@@ -14,7 +14,7 @@ struct FileSystemInterface {
     virtual int PushDirectory(char *); // slot +0x14 0x1cd71a
     virtual int PopDirectory(); // slot +0x18 0x1cd6e0
 
-    static void DestroyInstance(); // 0x1cd2b8
+    static void DestroyInstance() throw(); // 0x1cd2b8
     static vox::FileSystemStdio *GetInstance(); // 0x1cd2e8
 
     static vox::FileSystemStdio *m_instance; // 0x519224

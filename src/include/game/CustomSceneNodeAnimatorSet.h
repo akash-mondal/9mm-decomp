@@ -9,8 +9,8 @@
 // size 0xEC
 struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, CustomSceneNodeAnimatorFilter {
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x11af52
-    virtual ~CustomSceneNodeAnimatorSet(); // slot +0x08 0x11c804
-    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x11c090
+    HEADER_INLINE virtual ~CustomSceneNodeAnimatorSet(); // slot +0x08 0x11c804
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x11c090
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x11b986
     virtual bool isTrackEnabled(int); // slot +0x80 0x11a622
 

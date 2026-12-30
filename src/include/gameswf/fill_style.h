@@ -18,8 +18,8 @@ struct fill_style {
     virtual void apply(int, float) const; // slot +0x08 0x421602
 
     fill_style(); // 0x421df2
-    fill_style(const gameswf::fill_style &); // 0x42b90e
-    gameswf::fill_style &operator=(const gameswf::fill_style &); // 0x41a470
+    HEADER_INLINE fill_style(const gameswf::fill_style &); // 0x42b90e
+    HEADER_INLINE gameswf::fill_style &operator=(const gameswf::fill_style &); // 0x41a470
     char sample_gradient(int) const; // 0x4211fe
     gameswf::render::bogus_bi *create_gradient_bitmap() const; // 0x4212f4
     void set_lerp(const gameswf::fill_style &, const gameswf::fill_style &, float); // 0x4214bc

@@ -2,21 +2,8 @@
 #include "game/Sphere.h"
 #include "glitch/scene/SViewFrustum.h"
 #include "functions.h"
-
-bool Capsule::TestSphereIntersection(const Sphere &sphere, glitch::core::vector3df &closestPoint) const
-{
-    const glitch::core::vector3df &start = *reinterpret_cast<const glitch::core::vector3df *>(this);
-    const glitch::core::vector3df &sphereCenter = *reinterpret_cast<const glitch::core::vector3df *>(&sphere);
-    float segmentParameter;
-    ClosestPointPointSegment(start, m_unk_C, sphereCenter,
-                             segmentParameter, closestPoint);
-
-    const float radius = m_unk_18 + sphere.m_unk_C;
-    const float deltaX = sphere.m_unk_0 - closestPoint.X;
-    const float deltaY = sphere.m_unk_4 - closestPoint.Y;
-    const float deltaZ = sphere.m_unk_8 - closestPoint.Z;
-    return deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < radius * radius;
-}
+#include "glitch/core/vector3d.h"
+#include "globals.h"
 
 bool Capsule::TestCapsuleIntersection(const Capsule &other) const
 {
@@ -132,4 +119,15 @@ bool Capsule::TestSphereIntersection(const Sphere &sphere, glitch::core::vector3
     const float deltaY = sphere.m_unk_4 - closestPoint.Y;
     const float deltaZ = sphere.m_unk_8 - closestPoint.Z;
     return deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < totalRadius * totalRadius;
+}
+
+bool Capsule::TestSphereIntersection(const Sphere &sphere, glitch::core::vector3df &vector3df2) const
+{
+    float amount;
+    ClosestPointPointSegment(*reinterpret_cast<const glitch::core::vector3d<float> *>(this), m_unk_C, *reinterpret_cast<const glitch::core::vector3d<float> *>(&sphere), *&amount, vector3df2);
+    float amount2 = m_unk_18 + sphere.m_unk_C;
+    float amount3 = sphere.m_unk_8 - vector3df2.Z;
+    float amount4 = sphere.m_unk_4 - vector3df2.Y;
+    float amount5 = sphere.m_unk_0 - vector3df2.X;
+    return (amount5 * amount5 + amount4 * amount4 + amount3 * amount3) < (amount2 * amount2);
 }

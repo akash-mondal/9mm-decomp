@@ -8,7 +8,7 @@
 namespace slim {
 // size 0x20
 struct XmlNode : slim::XmlBase {
-    XmlNode(slim::NodeType, slim::XmlNode *); // 0x1fd3b8
+    XmlNode(slim::NodeType, slim::XmlNode *) throw(); // 0x1fd3b8
     ~XmlNode(); // 0x1fdb0a
     std::string *addAttribute(const char *, const char *); // 0x1fd4e0
     slim::XmlNode *addChild(const char *, slim::NodeType); // 0x1fd66a

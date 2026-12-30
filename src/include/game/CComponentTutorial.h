@@ -7,9 +7,9 @@
 
 // size 0x24
 struct CComponentTutorial : IComponentBase {
-    virtual ~CComponentTutorial(); // slot +0x00 0xf6cd8
+    HEADER_INLINE virtual ~CComponentTutorial(); // slot +0x00 0xf6cd8
 
-    void Load(CMemoryStream *); // 0xf5f90
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf5f90
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

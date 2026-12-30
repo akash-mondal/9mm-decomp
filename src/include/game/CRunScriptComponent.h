@@ -9,7 +9,7 @@
 struct CRunScriptComponent : IComponent {
     virtual ~CRunScriptComponent(); // slot +0x00 0xdae56
     virtual void OnEvent(int, const void *); // slot +0x08 0xdaf42
-    virtual int GetType() const; // slot +0x0C 0xdb0f8
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0xdb0f8
     virtual void Load(CMemoryStream *); // slot +0x10 0xdae86
     virtual void Init(); // slot +0x14 0xdae10
     virtual void ReInit(); // slot +0x18 0xdafb4

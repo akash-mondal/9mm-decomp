@@ -8,9 +8,9 @@
 namespace glitch { namespace video {
 // size about 0x1C (never allocated alone)
 struct SShaderParameterDef {
-    void serializeAttributes(glitch::io::IAttributes *) const; // 0x393444
-    void deserializeAttributes(glitch::io::IAttributes *); // 0x3935c4
-    glitch::video::SShaderParameterDef &operator=(const glitch::video::SShaderParameterDef &); // 0x3a78ec
+    HEADER_INLINE void serializeAttributes(glitch::io::IAttributes *) const; // 0x393444
+    HEADER_INLINE void deserializeAttributes(glitch::io::IAttributes *); // 0x3935c4
+    HEADER_INLINE glitch::video::SShaderParameterDef &operator=(const glitch::video::SShaderParameterDef &); // 0x3a78ec
 
     glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x0
     unsigned short m_type; // +0x4

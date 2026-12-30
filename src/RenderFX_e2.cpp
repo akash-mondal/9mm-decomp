@@ -8,6 +8,8 @@
 #include "gameswf/tu_string.h"
 #include "gameswf/tu_stringi.h"
 #include <float.h>
+#include "functions.h"
+#include "globals.h"
 
 gameswf::edit_text_character* RenderFX::Find(const char* name)
 {
@@ -33,28 +35,6 @@ void RenderFX::GotoFrame(const char* name, int frame, bool stop)
     if (character) {
         GotoFrame(character, frame, stop);
     }
-}
-
-unsigned int RenderFX::GetTextWidth(const char* name)
-{
-    gameswf::edit_text_character* character = Find(name);
-    if (!character) {
-        return 0;
-    }
-
-    return static_cast<unsigned int>(
-        (character->m_rect.m_unk_4 - character->m_rect.m_unk_0) / 20.0f);
-}
-
-unsigned int RenderFX::GetTextHeight(const char* name)
-{
-    gameswf::edit_text_character* character = Find(name);
-    if (!character) {
-        return 0;
-    }
-
-    return static_cast<unsigned int>(
-        (character->m_rect.m_unk_C - character->m_rect.m_unk_8) / 20.0f);
 }
 
 void RenderFX::SetVisible(const char* name, bool visible)
@@ -164,4 +144,22 @@ void RenderFX::SetText(gameswf::character* character, const char* text, bool upd
 
     gameswf::tu_string value(text);
     static_cast<gameswf::edit_text_character*>(character)->set_text_value(value, update);
+}
+
+unsigned int RenderFX::GetTextHeight(const char *text)
+{
+    gameswf::edit_text_character *a_edit_text_character = Find(text);
+    if (a_edit_text_character) {
+        return static_cast<int>((a_edit_text_character->m_rect.m_unk_C - a_edit_text_character->m_rect.m_unk_8) / 2e+01f);
+    }
+    return 0;
+}
+
+unsigned int RenderFX::GetTextWidth(const char *text)
+{
+    gameswf::edit_text_character *a_edit_text_character = Find(text);
+    if (a_edit_text_character) {
+        return static_cast<int>((a_edit_text_character->m_rect.m_unk_4 - a_edit_text_character->m_rect.m_unk_0) / 2e+01f);
+    }
+    return 0;
 }

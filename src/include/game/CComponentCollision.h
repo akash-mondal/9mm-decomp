@@ -4,13 +4,14 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerCollisionLink.h"
 
 // size 0x1C
 struct CComponentCollision : IComponentBase {
-    virtual ~CComponentCollision(); // slot +0x00 0x93cd4
+    HEADER_INLINE virtual ~CComponentCollision() HEADER_EMPTY_BODY // slot +0x00 0x93cd4
 
-    CComponentCollision(); // 0x937ba
-    void Load(CMemoryStream *); // 0x9404c
+    HEADER_INLINE CComponentCollision(); // 0x937ba
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9404c
 
     unsigned char m_unk_4; // +0x4
     unsigned char m_unk_5; // +0x5

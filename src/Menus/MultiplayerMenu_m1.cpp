@@ -12,11 +12,11 @@ extern void fn_00443bc4(int, char *, ...);
 
 namespace Menus {
 
-inline __attribute__((used, noinline)) MultiplayerMenu::~MultiplayerMenu()
+inline MultiplayerMenu::~MultiplayerMenu()
 {
 }
 
-__attribute__((optnone)) MultiplayerMenu::MultiplayerMenu()
+MultiplayerMenu::MultiplayerMenu()
     : MenuState("MultiplayerMenu")
 {
     m_unk_C1 = false;

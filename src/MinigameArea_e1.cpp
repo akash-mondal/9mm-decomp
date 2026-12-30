@@ -3,6 +3,8 @@
 #include "game/FlashManager.h"
 #include "glitch/core/position2d.h"
 #include "glitch/core/rect.h"
+#include "functions.h"
+#include "globals.h"
 
 extern int *g_005146a8;
 extern int *g_005146c8;
@@ -89,15 +91,6 @@ glitch::core::position2d<int> MinigameArea::GetPos() const
         *g_005146c8 / 2, *g_005146a8 / 2);
 }
 
-void MinigameArea::UpdateBadgeButton(int elapsed, int duration)
-{
-    if (!m_unk_68.empty()) {
-        const char *name = m_unk_68[0].c_str();
-        FlashManager *flash = FlashManager::GetInstance();
-        flash->GotoFrame(name, (elapsed * 20) / duration, false);
-    }
-}
-
 void MinigameArea::ShowBadgeButton(int index, int x, int y)
 {
     HideAll();
@@ -139,4 +132,13 @@ MinigameArea::~MinigameArea()
 
 MinigameArea::MinigameArea()
 {
+}
+
+void MinigameArea::UpdateBadgeButton(int value, int value2)
+{
+    std::basic_string<char> *basic_string2 = &*m_unk_68.begin();
+    if ((reinterpret_cast<int>(&*m_unk_68.end()) - reinterpret_cast<int>(basic_string2)) >> 2) {
+        char *text = const_cast<char *>(basic_string2->c_str());
+        FlashManager::GetInstance()->GotoFrame(text, value * 0x14 / value2, 0);
+    }
 }

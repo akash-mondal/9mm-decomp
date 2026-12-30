@@ -26,12 +26,12 @@ extern MaterialSound g_00559d20[19];
 template <>
 std::_Deque_base<std::pair<float, int>, std::allocator<std::pair<float, int> > >
 ::_Deque_base(const std::allocator<std::pair<float, int> > &, size_t)
-    __attribute__((noinline));
+    ;
 
 template <>
 std::_Deque_base<std::pair<glitch::core::vector3df, int>, std::allocator<std::pair<glitch::core::vector3df, int> > >
 ::_Deque_base(const std::allocator<std::pair<glitch::core::vector3df, int> > &, size_t)
-    __attribute__((noinline));
+    ;
 
 void RemotePlayerComponent::UpdateMoveIntensity(glitch::core::vector2df move)
 {

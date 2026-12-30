@@ -24,7 +24,7 @@ struct IDevice : glitch::IReferenceCounted {
     virtual void closeDevice() = 0; // slot +0x30
     virtual void setResizeAble(bool) = 0; // slot +0x34
     virtual void setScreenCapture(bool); // slot +0x38 0x31b386
-    virtual bool isExitRequested(); // slot +0x3C 0x31ba9a
+    HEADER_INLINE virtual bool isExitRequested(); // slot +0x3C 0x31ba9a
     virtual bool runImpl() = 0; // slot +0x40
 
     IDevice(const glitch::SCreationParameters &); // 0x31b8ae

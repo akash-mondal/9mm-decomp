@@ -7,10 +7,10 @@
 namespace gameswf {
 // size about 0x10 (never allocated alone)
 struct rect {
-    void expand_to_rect(const gameswf::rect &); // 0x3f1582
+    HEADER_INLINE void expand_to_rect(const gameswf::rect &); // 0x3f1582
     void read(gameswf::stream *); // 0x42d8ce
     void set_lerp(const gameswf::rect &, const gameswf::rect &, float); // 0x42e2a4
-    void expand_to_point(float, float); // 0x42eb58
+    HEADER_INLINE void expand_to_point(float, float); // 0x42eb58
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

@@ -11,3 +11,12 @@ void glitch::io::CColorfAttribute::setFloat(float value)
 {
     setInt(static_cast<int>(value));
 }
+
+const wchar_t *glitch::io::CColorfAttribute::getTypeString() const
+{
+    return L"colorf";
+}
+
+glitch::io::CColorfAttribute::~CColorfAttribute()
+{
+}

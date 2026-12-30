@@ -14,7 +14,7 @@ void fn_00443bc4(int, char *, ...);
 
 namespace Menus {
 
-__attribute__((noinline, optnone)) static void PushInt(std::vector<int> &values, const int &value)
+static void PushInt(std::vector<int> &values, const int &value)
 {
     values.push_back(value);
 }
@@ -28,7 +28,6 @@ enum LoginField {
 const int kPasswordOffset = 0x40;
 const int kMaxLoginLength = 0xf;
 
-__attribute__((optnone))
 OnlineLogin::OnlineLogin()
     : MenuState("OnlineLogin")
 {

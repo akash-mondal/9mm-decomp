@@ -1,5 +1,6 @@
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/CCommonGLDriverBase.h"
 
 bool glitch::video::CCommonGLDriverBase::CTextureBase::getMappedPtr() const
 {
@@ -7,5 +8,9 @@ bool glitch::video::CCommonGLDriverBase::CTextureBase::getMappedPtr() const
 }
 
 void glitch::video::CCommonGLDriverBase::CTextureBase::unmapImpl() const
+{
+}
+
+glitch::video::CCommonGLDriverBase::CTextureBase::~CTextureBase()
 {
 }

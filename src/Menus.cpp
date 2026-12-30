@@ -6,24 +6,10 @@
 #include "Menus/ConfrimForActionMenuState.h"
 #include "Menus/HudState.h"
 #include "Menus/SummaryScreen.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace Menus {
-
-void SetAlternativeTouchZone(FlashButton *button, const char *screen)
-{
-    glitch::core::recti bounds = {};
-    FlashManager::GetInstance()->GetBounds(bounds, screen);
-
-    int width = bounds.m_unk_8 - bounds.m_unk_0;
-    int height = bounds.m_unk_C - bounds.m_unk_4;
-
-    int x = 0;
-    int y = 0;
-    button->GetPos(x, y);
-    x = bounds.m_unk_0 + x + (bounds.m_unk_8 - bounds.m_unk_0) / 2;
-    y = bounds.m_unk_4 + y + (bounds.m_unk_C - bounds.m_unk_4) / 2;
-    button->SetBounds(x, y, width, height, false);
-}
 
 void ConcatenateArmorLostMessage(std::string &message, char *textA, char *textB)
 {
@@ -95,4 +81,22 @@ void MakeSingleplayerSummary()
     SummaryScreen::s_bIsSingleplayerGame = true;
 }
 
+}
+
+void Menus::SetAlternativeTouchZone(FlashButton *flashButton, const char *text)
+{
+    glitch::core::rect<int> a_rect;
+    int number = 0;
+    int number2 = 0;
+    a_rect.m_unk_0 = 0;
+    a_rect.m_unk_4 = 0;
+    a_rect.m_unk_8 = 0;
+    a_rect.m_unk_C = 0;
+    FlashManager::GetInstance()->GetBounds(a_rect, text);
+    int number3 = a_rect.m_unk_8 - a_rect.m_unk_0;
+    int number4 = a_rect.m_unk_C - a_rect.m_unk_4;
+    flashButton->GetPos(*&number, number2);
+    number = a_rect.m_unk_0 + number + (a_rect.m_unk_8 - a_rect.m_unk_0) / 2;
+    number2 = a_rect.m_unk_4 + number2 + (a_rect.m_unk_C - a_rect.m_unk_4) / 2;
+    flashButton->SetBounds(number, number2, number3, number4, 0);
 }

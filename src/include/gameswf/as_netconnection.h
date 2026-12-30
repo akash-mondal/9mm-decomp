@@ -8,8 +8,8 @@
 namespace gameswf {
 // size 0x38
 struct as_netconnection : gameswf::as_object {
-    virtual ~as_netconnection(); // slot +0x00 0x3ddcf0
-    virtual bool is(int) const; // slot +0x08 0x3ddcb0
+    HEADER_INLINE virtual ~as_netconnection(); // slot +0x00 0x3ddcf0
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3ddcb0
 
     as_netconnection(gameswf::player *); // 0x3ddb3e
 };

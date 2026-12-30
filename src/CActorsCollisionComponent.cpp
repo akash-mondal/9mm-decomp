@@ -6,9 +6,6 @@
 #include "game/VoxSoundManager.h"
 #include <stdio.h>
 
-extern void *g_00520f48;
-extern void *g_00520f90;
-
 int CActorsCollisionComponent::GetType() const
 {
     return 0x10;
@@ -22,7 +19,6 @@ void CActorsCollisionComponent::OnEvent(int, const void *)
 {
 }
 
-__attribute__((optnone))
 void CActorsCollisionComponent::onEvent(const IEvent *, const EventManager *)
 {
 }
@@ -59,9 +55,6 @@ void CActorsCollisionComponent::Init()
 
 CActorsCollisionComponent::~CActorsCollisionComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00520f48;
-    *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_00520f90;
-
     if (m_componentActorsCollision && m_componentActorsCollision != m_unk_8)
         delete m_componentActorsCollision;
 }

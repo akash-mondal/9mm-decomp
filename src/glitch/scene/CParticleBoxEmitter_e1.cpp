@@ -37,3 +37,23 @@ void glitch::scene::CParticleBoxEmitter::setMinParticlesPerSecond(unsigned int v
 {
     m_minParticlesPerSecond = value;
 }
+
+int glitch::scene::CParticleBoxEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticleBoxEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}
+
+CGameObject **glitch::scene::CParticleBoxEmitter::getMinStartColor() const
+{
+    return &m_minStartColor;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleBoxEmitter::getDirection() const
+{
+    return m_direction;
+}

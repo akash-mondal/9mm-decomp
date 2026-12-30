@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MpOnlineAdvancedWidget : MenuWidget {
-    virtual ~MpOnlineAdvancedWidget(); // slot +0x00 0x5043e
+    HEADER_INLINE virtual ~MpOnlineAdvancedWidget(); // slot +0x00 0x5043e
 
     MpOnlineAdvancedWidget(); // 0x4fdfc
 };

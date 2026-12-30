@@ -7,7 +7,7 @@
 
 // size 0x14
 struct OnlineGameWidget : MenuWidget {
-    virtual ~OnlineGameWidget(); // slot +0x00 0x502fc
+    HEADER_INLINE virtual ~OnlineGameWidget(); // slot +0x00 0x502fc
 
     OnlineGameWidget(); // 0x4fcd6
 };

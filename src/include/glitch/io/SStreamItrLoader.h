@@ -7,9 +7,9 @@
 namespace glitch { namespace io {
 // size 0x1C
 struct SStreamItrLoader {
-    ~SStreamItrLoader(); // 0x3b2232
-    void loadAndAdvance(glitch::io::IReadFile *, bool); // 0x3b1b22
-    glitch::io::SStreamItrLoader &operator=(const glitch::io::SStreamItrLoader &); // 0x3b2294
+    HEADER_INLINE ~SStreamItrLoader(); // 0x3b2232
+    HEADER_INLINE void loadAndAdvance(glitch::io::IReadFile *, bool); // 0x3b1b22
+    HEADER_INLINE glitch::io::SStreamItrLoader &operator=(const glitch::io::SStreamItrLoader &); // 0x3b2294
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

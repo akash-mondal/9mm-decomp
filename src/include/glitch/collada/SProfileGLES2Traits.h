@@ -7,6 +7,6 @@
 namespace glitch { namespace collada {
 // size not seen
 struct SProfileGLES2Traits {
-    static boost::intrusive_ptr<glitch::video::IShader> createShader(glitch::video::IShaderManager *, glitch::collada::SPass<glitch::collada::SRenderStatesProgrammable> &); // 0x2d4f21
+    HEADER_INLINE static boost::intrusive_ptr<glitch::video::IShader> createShader(glitch::video::IShaderManager *, glitch::collada::SPass<glitch::collada::SRenderStatesProgrammable> &); // 0x2d4f21
 };
 }}

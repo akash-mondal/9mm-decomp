@@ -32,7 +32,7 @@ MainMenuSounds::~MainMenuSounds()
 {
 }
 
-__attribute__((optnone)) MainMenuSounds::MainMenuSounds()
+MainMenuSounds::MainMenuSounds()
     : MenuState("MainMenuSounds")
 {
     m_unk_90.push_back(10);
@@ -80,7 +80,7 @@ __attribute__((optnone, optimize("O0"))) void MainMenuSounds::SetVfxVolume(int a
     fn_00443bc4(8, "vfx: %f", static_cast<double>(CGameSettings::Singleton->m_unk_40));
 }
 
-__attribute__((optnone)) void MainMenuSounds::SetMusicVolume(int arg1, int arg2)
+void MainMenuSounds::SetMusicVolume(int arg1, int arg2)
 {
     m_unk_D4->SetPos(arg1, arg2);
 
@@ -103,7 +103,7 @@ __attribute__((optnone)) void MainMenuSounds::SetMusicVolume(int arg1, int arg2)
     fn_00443bc4(8, "music: %f", static_cast<double>(CGameSettings::Singleton->m_unk_38));
 }
 
-__attribute__((optnone)) void MainMenuSounds::SetSfxVolume(int arg1, int arg2)
+void MainMenuSounds::SetSfxVolume(int arg1, int arg2)
 {
     m_unk_D0->SetPos(arg1, arg2);
 
@@ -126,7 +126,7 @@ __attribute__((optnone)) void MainMenuSounds::SetSfxVolume(int arg1, int arg2)
     fn_00443bc4(8, "sfx: %f", static_cast<double>(CGameSettings::Singleton->m_unk_34));
 }
 
-__attribute__((optnone)) void MainMenuSounds::SetMasterVolume(int arg1, int arg2)
+void MainMenuSounds::SetMasterVolume(int arg1, int arg2)
 {
     m_unk_CC->SetPos(arg1, arg2);
 

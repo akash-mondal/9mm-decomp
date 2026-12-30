@@ -6,7 +6,7 @@
 
 // size 0x8
 struct CContainerAnimation__ {
-    void Load(CMemoryStream *); // 0xa4e4e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xa4e4e
 
     glitch::core::stringc m_unk_0; // +0x0
     float m_unk_4; // +0x4

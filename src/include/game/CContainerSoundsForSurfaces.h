@@ -6,7 +6,7 @@
 
 // size 0x10
 struct CContainerSoundsForSurfaces {
-    void Load(CMemoryStream *); // 0x9d456
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9d456
 
     int m_unk_0; // +0x0
     std::vector<CContainerSurfaceSoundList> m_unk_4; // +0x4

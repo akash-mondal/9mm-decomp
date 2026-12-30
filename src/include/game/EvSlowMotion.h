@@ -7,7 +7,7 @@
 
 // size 0x14; id 0x1B
 struct EvSlowMotion : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x6147c
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x6147c
 
     bool m_isActive; // +0x8
     int m_unk_C; // +0xC

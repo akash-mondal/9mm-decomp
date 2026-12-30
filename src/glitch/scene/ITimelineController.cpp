@@ -20,3 +20,7 @@ void glitch::scene::ITimelineController::jumpTo(int value)
 {
     m_unk_4 = value;
 }
+
+glitch::scene::ITimelineController::~ITimelineController()
+{
+}

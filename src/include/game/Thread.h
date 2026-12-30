@@ -6,7 +6,7 @@
 
 // size about 0xC (never allocated alone)
 struct Thread {
-    virtual ~Thread(); // slot +0x00 0x2174dc
+    virtual ~Thread() HEADER_EMPTY_BODY // slot +0x00 0x2174dc
     virtual int Prepare() = 0; // slot +0x08
     virtual bool Kernel() = 0; // slot +0x0C
     virtual bool Finish() = 0; // slot +0x10

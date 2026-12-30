@@ -16,18 +16,18 @@ struct sprite_instance : gameswf::character {
     struct init_actions;
     // size about 0x20 (never allocated alone)
     struct init_actions {
-        ~init_actions(); // 0x420176
+        HEADER_INLINE ~init_actions(); // 0x420176
 
         char pad_0[16]; // +0x0
         gameswf::array<bool> m_unk_10; // +0x10
     };
     virtual ~sprite_instance(); // slot +0x00 0x41c9ae
-    virtual bool is(int) const; // slot +0x08 0x41f74e
-    virtual int _typeof(); // slot +0x18 0x41f7b8
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x41f74e
+    HEADER_INLINE virtual const char *_typeof(); // slot +0x18 0x41f7b8
     virtual bool set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x1C 0x41e83a
     virtual bool get_member(const gameswf::tu_stringi &, gameswf::as_value *); // slot +0x20 0x41e378
     virtual bool on_event(const gameswf::event_id &); // slot +0x2C 0x41ccf6
-    virtual void enumerate(gameswf::as_environment *); // slot +0x30 0x41c2c2
+    virtual void enumerate(gameswf::as_environment *) throw(); // slot +0x30 0x41c2c2
     virtual void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // slot +0x40 0x41bd8a
     virtual void this_alive(); // slot +0x44 0x41ed6a
     virtual void dump(gameswf::tu_string &); // slot +0x4C 0x41c1e8
@@ -37,10 +37,10 @@ struct sprite_instance : gameswf::character {
     virtual void recycle(gameswf::character *, int); // slot +0x64 0x41c7d8
     virtual gameswf::character *get_topmost_mouse_entity(float, float); // slot +0x68 0x41d81a
     virtual bool hit_test(float, float); // slot +0x6C 0x41de10
-    virtual void get_mouse_state(int *, int *, int *); // slot +0x70 0x41f7a0
-    virtual float get_pixel_scale() const; // slot +0x78 0x41f788
-    virtual bool get_character(int); // slot +0x7C 0x41f780
-    virtual gameswf::movie_definition_sub *get_movie_definition(); // slot +0x80 0x41fc1e
+    HEADER_INLINE virtual void get_mouse_state(int *, int *, int *); // slot +0x70 0x41f7a0
+    HEADER_INLINE virtual float get_pixel_scale() const; // slot +0x78 0x41f788
+    HEADER_INLINE virtual bool get_character(int); // slot +0x7C 0x41f780
+    HEADER_INLINE virtual gameswf::movie_definition_sub *get_movie_definition(); // slot +0x80 0x41fc1e
     virtual gameswf::character_def *find_exported_resource(const gameswf::tu_string &); // slot +0x84 0x41ecca
     virtual int call_method_args(const char *, const char *, char *); // slot +0x8C 0x41cca2
     virtual gameswf::tu_string call_method(const char *, gameswf::as_value *, int); // slot +0x90 0x41be08
@@ -66,8 +66,8 @@ struct sprite_instance : gameswf::character {
     virtual void set_drag_state(const gameswf::character::drag_state &); // slot +0xE0 0x41d98e
     virtual void stop_drag(); // slot +0xE4 0x41be6a
     virtual void call_frame_actions(const gameswf::as_value &); // slot +0xE8 0x41c336
-    virtual void set_background_color(const gameswf::rgba &); // slot +0xEC 0x41f89e
-    virtual float get_background_alpha() const; // slot +0xF4 0x41f888
+    HEADER_INLINE virtual void set_background_color(const gameswf::rgba &); // slot +0xEC 0x41f89e
+    HEADER_INLINE virtual float get_background_alpha() const; // slot +0xF4 0x41f888
     virtual void set_variable(const char *, const char *); // slot +0x108 0x41e616
     virtual void set_variable(const char *, const wchar_t *); // slot +0x10C 0x41d536
     virtual const char *get_variable(const char *) const; // slot +0x110 0x41c6b6
@@ -75,11 +75,11 @@ struct sprite_instance : gameswf::character {
     virtual void update_world_cxform(); // slot +0x11C 0x41c118
     virtual void display(); // slot +0x120 0x41eb28
     virtual void get_bound(gameswf::rect *); // slot +0x12C 0x41c032
-    virtual gameswf::character_def *get_character_def(); // slot +0x130 0x41fc2c
-    virtual void get_root_movie(); // slot +0x134 0x41f872
-    virtual unsigned short get_current_frame() const; // slot +0x138 0x41f770
-    virtual int get_frame_count() const; // slot +0x13C 0x41fc06
-    virtual int get_loading_frame() const; // slot +0x140 0x41f7c2
+    HEADER_INLINE virtual gameswf::character_def *get_character_def(); // slot +0x130 0x41fc2c
+    HEADER_INLINE virtual gameswf::character *get_root_movie(); // slot +0x134 0x41f872
+    HEADER_INLINE virtual unsigned short get_current_frame() const; // slot +0x138 0x41f770
+    HEADER_INLINE virtual int get_frame_count() const; // slot +0x13C 0x41fc06
+    HEADER_INLINE virtual int get_loading_frame() const; // slot +0x140 0x41f7c2
     virtual void construct(); // slot +0x148 0x41bf5c
     virtual bool goto_frame(int); // slot +0x14C 0x41d9de
     virtual bool has_keypress_event(); // slot +0x158 0x41ca7a

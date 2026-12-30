@@ -26,12 +26,11 @@ extern "C" void *g_005146d0;
 
 namespace Menus {
 
-__attribute__((noinline, optnone)) static void PushInt(std::vector<int> &values, const int &value)
+static void PushInt(std::vector<int> &values, const int &value)
 {
     values.push_back(value);
 }
 
-__attribute__((optnone))
 MainMenuInfo::MainMenuInfo()
     : MenuState("MainMenuInfo")
 {

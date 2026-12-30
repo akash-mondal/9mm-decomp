@@ -8,8 +8,8 @@
 namespace glitch { namespace core {
 // size about 0x20 (never allocated alone)
 struct dual_quaternion {
-    void fromQuatAndTrans(const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x3a31a6
-    void operator=(const glitch::core::matrix4 &); // 0x3a36de
+    HEADER_INLINE void fromQuatAndTrans(const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x3a31a6
+    HEADER_INLINE void operator=(const glitch::core::matrix4 &); // 0x3a36de
 
     glitch::core::quaternion m_quaternion; // +0x0
     float m_unk_10; // +0x10

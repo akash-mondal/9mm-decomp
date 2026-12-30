@@ -11,9 +11,9 @@ struct CFileList : glitch::io::IFileList {
     struct FileEntry;
     // size about 0x10 (never allocated alone)
     struct FileEntry {
-        FileEntry(const glitch::io::CFileList::FileEntry &); // 0x3282ec
-        ~FileEntry(); // 0x328332
-        glitch::io::CFileList::FileEntry &operator=(const glitch::io::CFileList::FileEntry &); // 0x32826a
+        HEADER_INLINE FileEntry(const glitch::io::CFileList::FileEntry &); // 0x3282ec
+        HEADER_INLINE ~FileEntry(); // 0x328332
+        HEADER_INLINE glitch::io::CFileList::FileEntry &operator=(const glitch::io::CFileList::FileEntry &); // 0x32826a
 
         glitch::core::stringc m_unk_0; // +0x0
         glitch::core::stringc m_unk_4; // +0x4
@@ -21,7 +21,7 @@ struct CFileList : glitch::io::IFileList {
         bool m_unk_C; // +0xC
         char pad_D[3]; // +0xD
     };
-    virtual ~CFileList(); // slot +0x00 0x328474
+    HEADER_INLINE virtual ~CFileList(); // slot +0x00 0x328474
     virtual unsigned int getFileCount() const; // slot +0x0C 0x327f18
     virtual const char *getFileName(unsigned int) const; // slot +0x10 0x327ef2
     virtual const char *getFullFileName(unsigned int); // slot +0x14 0x327f54

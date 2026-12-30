@@ -16,7 +16,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     template<typename T0> struct SIdValidScreenPosCoordType;
     // size about 0x2C (never allocated alone)
     struct IFramebuffer : glitch::video::IRenderTarget {
-        virtual ~IFramebuffer(); // slot +0x00 0x3821a4
+        HEADER_INLINE virtual ~IFramebuffer(); // slot +0x00 0x3821a4
     };
     virtual ~IVideoDriver(); // slot +0x00 0x396e4a
     virtual bool beginScene(); // slot +0x0C 0x394c0a
@@ -144,14 +144,14 @@ struct IVideoDriver : glitch::IReferenceCounted {
     virtual void onShaderDestroyed(glitch::video::IShader *); // slot +0x1F4 0x394c34
 
     IVideoDriver(glitch::IDevice *, glitch::video::IShaderManager *, glitch::video::CMaterialRendererManager *, glitch::video::CTextureManager *, glitch::video::CGlobalMaterialParameterManager *, const boost::intrusive_ptr<glitch::video::CLight> &); // 0x3950da
-    void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x113d6
-    void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<const glitch::video::CMaterialVertexAttributeMap> &); // 0x2bfae
-    void drawMeshBuffer(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // 0x2c4dc
-    void draw(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **); // 0x2d6a0
-    void setViewport(const glitch::core::recti &); // 0x11727e
-    glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, bool); // 0x2db2da
-    void removeBatchBaker(); // 0x37dc1a
-    void unregisterRenderBuffer(glitch::video::IRenderBuffer *); // 0x38273a
+    HEADER_INLINE void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x113d6
+    HEADER_INLINE void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<const glitch::video::CMaterialVertexAttributeMap> &); // 0x2bfae
+    HEADER_INLINE void drawMeshBuffer(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // 0x2c4dc
+    HEADER_INLINE void draw(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **); // 0x2d6a0
+    HEADER_INLINE void setViewport(const glitch::core::recti &); // 0x11727e
+    HEADER_INLINE glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, bool); // 0x2db2da
+    HEADER_INLINE void removeBatchBaker(); // 0x37dc1a
+    HEADER_INLINE void unregisterRenderBuffer(glitch::video::IRenderBuffer *); // 0x38273a
     void resetDefaultDynamicLight(); // 0x394b9e
     int setFramebufferScreenInternal(const glitch::core::recti &); // 0x394c5a
     int getTextureBindingCount() const; // 0x395010
@@ -172,9 +172,9 @@ struct IVideoDriver : glitch::IReferenceCounted {
     void drawFullScreenQuad(const glitch::video::SColor *); // 0x3972f6
     void clearImplementationDependentData(); // 0x397784
     void initImplementationDependentData(); // 0x397e9e
-    void setMaterialInternal(glitch::video::CMaterial *, unsigned char, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x398b64
-    bool drawPendingBatch(); // 0x398e50
-    void resetBatchMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char); // 0x399016
+    HEADER_INLINE void setMaterialInternal(glitch::video::CMaterial *, unsigned char, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x398b64
+    HEADER_INLINE bool drawPendingBatch(); // 0x398e50
+    HEADER_INLINE void resetBatchMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char); // 0x399016
     template<typename M0> typename boost::enable_if<glitch::video::IVideoDriver::SIdValidScreenPosCoordType<M0>, void>::type screen2DevicePos(M0 &, M0 &) const; // 0x394d48
     template<typename M0> typename boost::enable_if<glitch::video::IVideoDriver::SIdValidScreenPosCoordType<M0>, void>::type device2ScreenPos(M0 &, M0 &) const; // 0x394de4
     template<typename M0> typename boost::enable_if<glitch::video::IVideoDriver::SIdValidScreenPosCoordType<M0>, void>::type screen2Device(glitch::core::rect<M0> &) const; // 0x395ed6

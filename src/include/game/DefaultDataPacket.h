@@ -20,11 +20,11 @@ struct DefaultDataPacket : DataPacket {
     virtual bool getByteLenString(char *&, unsigned char &); // slot +0x2C 0x207f48
     virtual bool addByteLenWideString(const wchar_t *, unsigned char); // slot +0x30 0x207d58
     virtual bool getByteLenWideString(wchar_t *&, unsigned char &); // slot +0x34 0x207e9e
-    virtual bool addQueryString(const char *, short); // slot +0x38 0x2081e8
-    virtual bool addShortLenString(const char *, short); // slot +0x3C 0x2081f0
-    virtual bool getShortLenString(char *&, short &); // slot +0x40 0x2081f8
-    virtual bool addShortLenWideString(const wchar_t *, unsigned char); // slot +0x44 0x208200
-    virtual bool getShortLenWideString(wchar_t *&, unsigned char &); // slot +0x48 0x208208
+    HEADER_INLINE virtual bool addQueryString(const char *, short); // slot +0x38 0x2081e8
+    HEADER_INLINE virtual bool addShortLenString(const char *, short); // slot +0x3C 0x2081f0
+    HEADER_INLINE virtual bool getShortLenString(char *&, short &); // slot +0x40 0x2081f8
+    HEADER_INLINE virtual bool addShortLenWideString(const wchar_t *, unsigned char); // slot +0x44 0x208200
+    HEADER_INLINE virtual bool getShortLenWideString(wchar_t *&, unsigned char &); // slot +0x48 0x208208
     virtual void addPacket(DataPacket *); // slot +0x54 0x207cac
     virtual void getPacket(DataPacket *&); // slot +0x58 0x20812c
     virtual void packMessage(); // slot +0x5C 0x207b5c

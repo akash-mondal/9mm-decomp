@@ -3,7 +3,7 @@
 #include "game/CMemoryStream.h"
 
 template <>
-void std::vector<CContainerSounds>::push_back(const CContainerSounds &) __attribute__((noinline));
+void std::vector<CContainerSounds>::push_back(const CContainerSounds &) ;
 
 void CComponentProjectile::Load(CMemoryStream *stream)
 {

@@ -7,8 +7,8 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleGravityAffector : IFpsParticleAffector {
-    virtual ~IFpsParticleGravityAffector(); // slot +0x08 0x1225fe
-    virtual int getType() const; // slot +0x20 0x1224be
+    HEADER_INLINE virtual ~IFpsParticleGravityAffector(); // slot +0x08 0x1225fe
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x1224be
     virtual void setStartTimePercent(float) = 0; // slot +0x2C
     virtual void setEndTimePercent(float) = 0; // slot +0x30
     virtual void setGravity(const glitch::core::vector3df &) = 0; // slot +0x34

@@ -34,7 +34,7 @@ struct CUpgradesManager {
     void GiveAwardsAndUnlocks(const SLevelUpAwards &); // 0x18203a
     void LevelUp(int); // 0x1821c0
     bool IsItemAvailableForPurchase(int) const; // 0x182224
-    bool IsXMagUnlocked(int) const; // 0x1823ce
+    unsigned char IsXMagUnlocked(int) const; // 0x1823ce
     bool IsItemUnlocked(int, int) const; // 0x182418
     bool IsItemLockedForPurchase(int) const; // 0x18258e
     bool BuyItem(int); // 0x182784

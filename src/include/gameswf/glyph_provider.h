@@ -17,7 +17,7 @@ struct glyph_provider {
     gameswf::image_alpha *draw_bitmap(const FT_Bitmap_ &); // 0x3fa8ce
     gameswf::bitmap_font_entity *get_face_entity(const gameswf::tu_string &, bool, bool); // 0x3fad2e
     gameswf::bitmap_info *get_char_image(unsigned short, const gameswf::tu_string &, bool, bool, int, gameswf::rect *, float *); // 0x3fb210
-    void clear(); // 0x435614
+    HEADER_INLINE void clear(); // 0x435614
 
     int m_unk_0; // +0x0
     float m_unk_4; // +0x4

@@ -7,7 +7,7 @@
 namespace vox {
 // size about 0x18 (never allocated alone)
 struct Handle {
-    HEADER_INLINE virtual ~Handle(); // slot +0x00 0x70092
+    HEADER_INLINE virtual ~Handle() HEADER_EMPTY_BODY // slot +0x00 0x70092
     HEADER_INLINE virtual int GetId() const; // slot +0x08 0x6feac
     HEADER_INLINE virtual vox::Handlable *GetObjectPointer() const; // slot +0x0C 0x6feba
     HEADER_INLINE virtual void GetTimeStamp(unsigned int &, unsigned int &) const; // slot +0x10 0x6fec6

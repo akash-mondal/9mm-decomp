@@ -7,3 +7,8 @@ stb_vorbis **vox::DecoderNative::GetParam()
 {
     return 0;
 }
+
+int vox::DecoderNative::GetType()
+{
+    return 4;
+}

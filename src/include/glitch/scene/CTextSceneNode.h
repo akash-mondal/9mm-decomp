@@ -15,7 +15,7 @@ struct CTextSceneNode : glitch::scene::ITextSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x3632d2
     virtual void render(void *); // slot +0x14 0x3631d0
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x18 0x3631a4
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0x1C 0x363588
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0x1C 0x363588
 
     CTextSceneNode(int, glitch::gui::IGUIFont *, glitch::scene::ISceneCollisionManager *, const glitch::core::vector3df &, const wchar_t *, glitch::video::SColor); // 0x36333c
 

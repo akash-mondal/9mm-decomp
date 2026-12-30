@@ -7,7 +7,7 @@
 namespace slim {
 // size 0x8
 struct XmlBase {
-    HEADER_INLINE XmlBase(); // 0x1fdcae
+    HEADER_INLINE XmlBase() throw(); // 0x1fdcae
     HEADER_INLINE ~XmlBase(); // 0x1fddd2
 
     std::string m_unk_0; // +0x0

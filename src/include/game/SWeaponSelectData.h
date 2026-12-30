@@ -6,12 +6,12 @@
 
 // size about 0x28 (never allocated alone)
 struct SWeaponSelectData {
-    SWeaponSelectData(); // 0x15869c
-    SWeaponSelectData(const SWeaponSelectData &); // 0x158e90
-    ~SWeaponSelectData(); // 0x158fa2
-    SWeaponSelectData &operator=(const SWeaponSelectData &); // 0x15871e
+    HEADER_INLINE SWeaponSelectData(); // 0x15869c
+    HEADER_INLINE SWeaponSelectData(const SWeaponSelectData &); // 0x158e90
+    HEADER_INLINE ~SWeaponSelectData(); // 0x158fa2
+    HEADER_INLINE SWeaponSelectData &operator=(const SWeaponSelectData &); // 0x15871e
 
-    const char *m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
     std::string m_unk_8; // +0x8
     int m_unk_C; // +0xC

@@ -22,3 +22,23 @@ bool glitch::gui::IGUIElement::onEvent(const glitch::SEvent &event)
     }
     return guiElement->onEvent(event);
 }
+
+void glitch::gui::IGUIElement::setName(const char *value)
+{
+    m_name = value;
+}
+
+void glitch::gui::IGUIElement::setToolTipText(const wchar_t *value)
+{
+    m_toolTipText = value;
+}
+
+void glitch::gui::IGUIElement::setText(const wchar_t *value)
+{
+    m_text = value;
+}
+
+wchar_t *glitch::gui::IGUIElement::getText() const
+{
+    return const_cast<wchar_t *>(m_text.c_str());
+}

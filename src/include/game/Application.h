@@ -46,7 +46,7 @@ struct Application {
     void PlayTitleMusic(); // 0x46c6
     void GamepadCursorControlEvaluate(); // 0x47a0
     void mouseEvaluate(); // 0x491a
-    int _Update(int); // 0x4ac0
+    void _Update(int); // 0x4ac0
     void Update(); // 0x5256
     void Init(glitch::IDevice *); // 0x5878
     void InitWin32(glitch::IDevice *); // 0x5ede

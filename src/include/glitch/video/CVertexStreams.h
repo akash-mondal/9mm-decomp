@@ -11,8 +11,8 @@ namespace glitch { namespace video {
 struct CVertexStreams {
     CVertexStreams(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b03c
     ~CVertexStreams(); // 0x38b9ba
-    void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStreamData &, bool); // 0x2d70c
-    void setStreamBuffer(glitch::video::SVertexStream *, const boost::intrusive_ptr<glitch::video::IBuffer> &, bool); // 0x2ef9fa
+    HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStreamData &, bool); // 0x2d70c
+    HEADER_INLINE void setStreamBuffer(glitch::video::SVertexStream *, const boost::intrusive_ptr<glitch::video::IBuffer> &, bool); // 0x2ef9fa
     glitch::video::SVertexStream *getStream(glitch::video::E_VERTEX_ATTRIBUTE, const glitch::video::SVertexStream *, const glitch::video::SVertexStream *) const; // 0x38af94
     glitch::video::SVertexStream *getStream(glitch::video::E_VERTEX_ATTRIBUTE, glitch::video::SVertexStream *, glitch::video::SVertexStream *); // 0x38afc8
     void updateHomogeneityInternal(bool); // 0x38affc
@@ -28,7 +28,7 @@ struct CVertexStreams {
     glitch::core::stringw clone() const; // 0x38b83c
     static glitch::core::stringw allocate(unsigned int); // 0x38b896
     static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned char, unsigned int); // 0x38b928
-    void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676
+    HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676
 
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_0; // +0x0
     unsigned int m_unk_4; // +0x4

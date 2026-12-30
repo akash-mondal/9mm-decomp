@@ -6,7 +6,7 @@
 
 // size 0x8
 struct CContainerPrimaryWeapon {
-    void Load(CMemoryStream *); // 0x1e1c4
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e1c4
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

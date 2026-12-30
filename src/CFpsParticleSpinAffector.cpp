@@ -1,10 +1,6 @@
 #include "game/CFpsParticleSpinAffector.h"
 #include "game/CMemoryStream.h"
 
-extern "C" void __cxa_pure_virtual()
-{
-}
-
 int CFpsParticleSpinAffector::Deserialize(CMemoryStream &stream)
 {
     m_minSpin = stream.ReadInt();

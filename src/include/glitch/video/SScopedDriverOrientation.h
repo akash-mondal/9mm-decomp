@@ -7,7 +7,7 @@
 namespace glitch { namespace video {
 // size about 0x8 (never allocated alone)
 struct SScopedDriverOrientation {
-    void reset(glitch::video::IVideoDriver *, glitch::video::E_ORIENTATION); // 0x38426a
+    HEADER_INLINE void reset(glitch::video::IVideoDriver *, glitch::video::E_ORIENTATION); // 0x38426a
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x0
     glitch::video::E_ORIENTATION m_unk_4; // +0x4

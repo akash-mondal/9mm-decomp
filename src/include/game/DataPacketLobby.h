@@ -16,15 +16,15 @@ struct DataPacketLobby : DataPacket {
     virtual bool getFloat(float &); // slot +0x1C 0x2158ac
     virtual bool addShort(short); // slot +0x20 0x2160b0
     virtual bool getShort(short &); // slot +0x24 0x2157e2
-    virtual bool addByteLenString(const char *, unsigned char); // slot +0x28 0x21626a
-    virtual bool getByteLenString(char *&, unsigned char &); // slot +0x2C 0x216272
-    virtual bool addByteLenWideString(const wchar_t *, unsigned char); // slot +0x30 0x21627a
-    virtual bool getByteLenWideString(wchar_t *&, unsigned char &); // slot +0x34 0x216282
+    HEADER_INLINE virtual bool addByteLenString(const char *, unsigned char); // slot +0x28 0x21626a
+    HEADER_INLINE virtual bool getByteLenString(char *&, unsigned char &); // slot +0x2C 0x216272
+    HEADER_INLINE virtual bool addByteLenWideString(const wchar_t *, unsigned char); // slot +0x30 0x21627a
+    HEADER_INLINE virtual bool getByteLenWideString(wchar_t *&, unsigned char &); // slot +0x34 0x216282
     virtual bool addQueryString(const char *, short); // slot +0x38 0x215ee8
     virtual bool addShortLenString(const char *, short); // slot +0x3C 0x215e64
     virtual bool getShortLenString(char *&, short &); // slot +0x40 0x215afc
-    virtual bool addShortLenWideString(const wchar_t *, unsigned char); // slot +0x44 0x21628a
-    virtual bool getShortLenWideString(wchar_t *&, unsigned char &); // slot +0x48 0x216292
+    HEADER_INLINE virtual bool addShortLenWideString(const wchar_t *, unsigned char); // slot +0x44 0x21628a
+    HEADER_INLINE virtual bool getShortLenWideString(wchar_t *&, unsigned char &); // slot +0x48 0x216292
     virtual bool addBlob(char *, short); // slot +0x4C 0x215f50
     virtual bool getBlob(char *&, short &); // slot +0x50 0x215bba
     virtual void addPacket(DataPacket *); // slot +0x54 0x215dbc

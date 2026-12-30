@@ -12,7 +12,7 @@
 namespace gameswf {
 // size 0x6C
 struct text_character_def : gameswf::character_def {
-    virtual ~text_character_def(); // slot +0x00 0x42c076
+    HEADER_INLINE virtual ~text_character_def(); // slot +0x00 0x42c076
     virtual void display(gameswf::character *); // slot +0x0C 0x42611a
     virtual void get_bound(gameswf::rect *); // slot +0x14 0x4240f6
     virtual void csm_textsetting(gameswf::stream *, int); // slot +0x24 0x4241f8

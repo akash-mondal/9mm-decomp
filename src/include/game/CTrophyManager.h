@@ -48,7 +48,7 @@ struct CTrophyManager {
     void OnSpLevelSuccess(); // 0x181052
 
     bool m_unk_0[36]; // +0x0
-    unsigned short m_unk_24; // +0x24
+    bool m_unk_24; // +0x24
     int m_unk_28; // +0x28
     int m_unk_2C; // +0x2C
     int m_unk_30; // +0x30

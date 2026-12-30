@@ -6,7 +6,7 @@
 
 extern "C" void ActivateStatusBar(int activate);
 
-bool GS_InGameMenuFlash::Create()
+int GS_InGameMenuFlash::Create()
 {
     if (!MpManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, "../../src/MultiplayerManager/MpManager.h");
@@ -32,5 +32,5 @@ bool GS_InGameMenuFlash::Create()
     }
 
     ActivateStatusBar(1);
-    return true;
+    return 1;
 }

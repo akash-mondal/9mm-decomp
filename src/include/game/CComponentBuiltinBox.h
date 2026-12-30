@@ -9,9 +9,9 @@
 
 // size 0x40
 struct CComponentBuiltinBox : IComponentBase {
-    virtual ~CComponentBuiltinBox(); // slot +0x00 0x94fac
+    HEADER_INLINE virtual ~CComponentBuiltinBox() HEADER_EMPTY_BODY // slot +0x00 0x94fac
 
-    void Load(CMemoryStream *); // 0x94e12
+    HEADER_INLINE void Load(CMemoryStream *); // 0x94e12
 
     glitch::core::vector3df m_unk_4; // +0x4
     int m_unk_10; // +0x10

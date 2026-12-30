@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleBoxEmitter : glitch::scene::IParticleEmitter {
-    virtual ~IParticleBoxEmitter(); // slot +0x08 0x344476
-    virtual int getType() const; // slot +0x40 0x3442c4
+    HEADER_INLINE virtual ~IParticleBoxEmitter(); // slot +0x08 0x344476
+    HEADER_INLINE virtual int getType() const; // slot +0x40 0x3442c4
     virtual void setBox(const glitch::core::aabbox3df &) = 0; // slot +0x44
     virtual const glitch::core::aabbox3df &getBox() const = 0; // slot +0x48
 };

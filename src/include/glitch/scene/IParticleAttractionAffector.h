@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct IParticleAttractionAffector : glitch::scene::IParticleAffector {
-    virtual ~IParticleAttractionAffector(); // slot +0x08 0x343776
-    virtual int getType() const; // slot +0x20 0x34360c
+    HEADER_INLINE virtual ~IParticleAttractionAffector(); // slot +0x08 0x343776
+    HEADER_INLINE virtual int getType() const; // slot +0x20 0x34360c
     virtual void setPoint(const glitch::core::vector3df &) = 0; // slot +0x24
     virtual void setAttract(bool) = 0; // slot +0x28
     virtual void setAffectX(bool) = 0; // slot +0x2C

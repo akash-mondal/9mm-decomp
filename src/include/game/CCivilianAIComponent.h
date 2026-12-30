@@ -21,7 +21,7 @@ struct CCivilianAIComponent : CStateAutomatComponent, IEventRecv {
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x135538
     virtual Structs::GameObjectState *SA_CreateStateData(int, CMemoryStream *); // slot +0x40 0x1352fa
     virtual GameObjectState *SA_CreateState(StateAutomat &, const Structs::SA_State &); // slot +0x44 0x1352e6
-    virtual bool SA_CheckCondition(const StateAutomat::State &, int); // slot +0x48 0x135288
+    virtual int SA_CheckCondition(const StateAutomat::State &, int); // slot +0x48 0x135288
     virtual void SA_ProcessScriptInstruction(int, int); // slot +0x4C 0x1351de
     virtual void SA_OnFocusGain(StateAutomat::State &); // slot +0x50 0x1351ca
     virtual void SA_OnUpdate(StateAutomat::State &, int); // slot +0x54 0x1351b6

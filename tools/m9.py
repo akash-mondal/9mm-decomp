@@ -53,19 +53,31 @@ def hash_(s):
     import zlib; return zlib.crc32(s.encode())
 _I=[]
 def segs():
-    d=open(t9.R+'/game/9mm','rb').read(); o=28
+    d=open(t9.R+'/game/9mm','rb').read(); o=28; S=[]
     if d[:4]==b'\xca\xfe\xba\xbe':
         for i in range(struct.unpack_from('>I',d,4)[0]):
             c,_,of,sz,_=struct.unpack_from('>5I',d,8+20*i)
             if c==7: d=d[of:of+sz]
     for _ in range(struct.unpack_from('<I',d,16)[0]):
         c,s=struct.unpack_from('<2I',d,o)
-        if c==1: va,vs,fo,fs=struct.unpack_from('<4I',d,o+24); _I.append((va,vs,d[fo:fo+fs]))
+        if c==1: va,vs,fo,fs=struct.unpack_from('<4I',d,o+24); _I.append([va,vs,bytearray(d[fo:fo+fs])])
+        if c==1: S+=[struct.unpack_from('<9I',d,o+88+68*k) for k in range(struct.unpack_from('<I',d,o+48)[0])]
+        if c==2: sy=struct.unpack_from('<4I',d,o+8)
+        if c==11: ind=struct.unpack_from('<I',d,o+56)[0]
         o+=s
+    # pointers to imported data (the empty string, streams, ...) are filled by the system: put in the addresses that t9.link gives to these names
+    for x in S:
+        if x[6]&0xff!=6: continue
+        for k in range(x[1]//4):
+            ix=struct.unpack_from('<I',d,ind+4*(x[7]+k))[0]; at=x[0]+4*k
+            if ix>=0x40000000 or image(at,4)!=bytes(4): continue
+            q=sy[2]+struct.unpack_from('<I',d,sy[0]+12*ix)[0]; v=t9.resolve(d[q:d.index(b'\0',q)].decode())
+            for g in _I:
+                if v and g[0]<=at<g[0]+g[1]: struct.pack_into('<I',g[2],at-g[0],v)
 def image(a,n):
     if not _I: segs()
     for va,vs,b in _I:
-        if va<=a<va+vs: return (b[a-va:a-va+n]+bytes(n))[:n]
+        if va<=a<va+vs: return bytes(b[a-va:a-va+n]+bytes(n))[:n]
     return b''
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); md.detail=True
 def compare(a,z,bl):

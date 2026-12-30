@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/IBuffer.h"
 
 namespace glitch { namespace video {
 // size about 0x18 (never allocated alone)
@@ -16,7 +17,7 @@ struct CPrimitiveStream {
     };
     unsigned long getPrimitiveCount() const; // 0x387e2c
 
-    glitch::video::IBuffer *m_buffer; // +0x0
+    boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x0
     int m_unk_4; // +0x4
     unsigned long m_unk_8; // +0x8
     int m_unk_C; // +0xC

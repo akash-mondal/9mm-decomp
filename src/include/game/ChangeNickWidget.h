@@ -7,7 +7,7 @@
 
 // size 0x14
 struct ChangeNickWidget : MenuWidget {
-    virtual ~ChangeNickWidget(); // slot +0x00 0x506f0
+    HEADER_INLINE virtual ~ChangeNickWidget(); // slot +0x00 0x506f0
 
     ChangeNickWidget(); // 0x50072
 };

@@ -41,3 +41,36 @@ int glitch::scene::ISceneNode::getRenderVertexCount(void *data) const
 {
     return -1;
 }
+
+bool glitch::scene::ISceneNode::onRegisterSceneNode()
+{
+    return 1;
+}
+
+const glitch::core::matrix4 &glitch::scene::ISceneNode::getAbsoluteTransformation() const
+{
+    return m_absoluteTransformation;
+}
+
+void glitch::scene::ISceneNode::remove()
+{
+    glitch::scene::ISceneNode *sceneNode = m_parent;
+    if (sceneNode) {
+        sceneNode->removeChild(this);
+    }
+}
+
+void glitch::scene::ISceneNode::setVisible(bool value)
+{
+    if (value) {
+        m_unk_108 = m_unk_108 | 1;
+    } else {
+        m_unk_108 = m_unk_108 & 0xfffffffe;
+    }
+}
+
+void glitch::scene::ISceneNode::onDelete()
+{
+    removeBindedAnimators();
+    removeAnimators();
+}

@@ -9,7 +9,6 @@
 #include "glitch/scene/ISceneNode.h"
 
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
-extern char g_00520a28[];
 
 extern "C" unsigned char IsXMagUnlockedRaw(const CUpgradesManager *, int);
 extern "C" int DequeDistanceRaw(const void *, const void *);
@@ -19,14 +18,13 @@ extern "C" int *DequeIndexRaw(const void *, int);
 #pragma redefine_extname DequeIndexRaw __ZNKSt15_Deque_iteratorIiRiPiEixEi
 
 template <>
-std::deque<int>::~deque() __attribute__((noinline));
+std::deque<int>::~deque() ;
 template <>
 std::_Deque_base<int, std::allocator<int> >::_Deque_base(
-    const std::allocator<int> &, std::size_t) __attribute__((noinline));
+    const std::allocator<int> &, std::size_t) ;
 
 CWeaponComponent::~CWeaponComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00520a28;
     if (m_componentWeapon != 0 && m_componentWeapon != m_unk_8) {
         delete m_componentWeapon;
         m_componentWeapon = 0;
@@ -53,7 +51,6 @@ bool CWeaponComponent::OwnerIsRemotePlayer() const
     return false;
 }
 
-__attribute__((optnone))
 int CWeaponComponent::GetClipSize() const
 {
     int weaponType = m_componentWeapon->m_unk_48;
@@ -68,7 +65,6 @@ int CWeaponComponent::GetClipSize() const
 CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
-    *reinterpret_cast<void **>(this) = &g_00520a28;
     m_ammo = 0;
     m_premiumAmmo = 0;
     m_unk_18 = false;
@@ -118,7 +114,6 @@ void CWeaponComponent::Load(CMemoryStream *stream)
     m_isShooting = false;
 }
 
-__attribute__((optnone))
 void CWeaponComponent::PlayPumpSound()
 {
     glitch::core::stringc sound = m_componentWeapon->m_unk_8C;
@@ -134,7 +129,6 @@ void CWeaponComponent::PlayPumpSound()
     VoxSoundManager::Singleton->Play(sound.c_str(), position, 0, false);
 }
 
-__attribute__((optnone))
 void CWeaponComponent::PlayNoAmmoSound()
 {
     m_isShooting = false;
@@ -151,7 +145,6 @@ void CWeaponComponent::PlayNoAmmoSound()
     VoxSoundManager::Singleton->Play(sound.c_str(), position, 0, false);
 }
 
-__attribute__((optnone))
 void CWeaponComponent::PlayReloadSound()
 {
     m_isShooting = false;

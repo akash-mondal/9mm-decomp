@@ -26,7 +26,7 @@ struct font : gameswf::character_def {
         struct zone_data;
     };
     virtual ~font(); // slot +0x00 0x3f87ec
-    virtual bool is(int) const; // slot +0x08 0x3f91b4
+    HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x3f91b4
     virtual void output_cached_data(gameswf::tu_file *, const gameswf::cache_options &); // slot +0x1C 0x3f8284
     virtual void input_cached_data(gameswf::tu_file *); // slot +0x20 0x3f828a
 

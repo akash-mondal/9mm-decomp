@@ -22,7 +22,16 @@ struct FlashManager : IUpdatable, IEventRecv {
         LetterSpacingData(); // 0x43002
         bool GetLetterSpacing(const char *, float &) const; // 0x4063c
 
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_0[10]; // +0x0
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_0; // +0x0
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_18; // +0x18
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_30; // +0x30
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_48; // +0x48
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_60; // +0x60
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_78; // +0x78
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_90; // +0x90
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_A8; // +0xA8
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_C0; // +0xC0
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_D8; // +0xD8
         mutable const std::_Rb_tree_node_base *m_unk_F0; // +0xF0
         char pad_F4[20]; // +0xF4
     };
@@ -91,7 +100,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     int GetPosition(const char *, int &, int &) const; // 0x44d3c
     void SetButtonInitialPos(int); // 0x44e00
     void PopToMenu(const char *, bool) const; // 0x4521c
-    float GetCurrSizeReduction() const; // 0x45e0e
+    HEADER_INLINE float GetCurrSizeReduction() const; // 0x45e0e
 
     static std::string s_loadingTexture; // 0x58dbd4
 
@@ -136,4 +145,6 @@ AT(FlashManager, m_unk_8, 0x8);
 AT(FlashManager, m_letterSpacingData, 0xD4);
 AT(FlashManager, m_unk_288, 0x288);
 SIZE_IS(FlashManager::LetterSpacingData, 0x108); // estimated
+AT(FlashManager::LetterSpacingData, m_unk_18, 0x18);
+AT(FlashManager::LetterSpacingData, m_unk_78, 0x78);
 AT(FlashManager::LetterSpacingData, m_unk_F0, 0xF0);

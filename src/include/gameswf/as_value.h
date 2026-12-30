@@ -1,5 +1,6 @@
 #pragma once
 #include "std.h"
+#include "gameswf/ref_counted.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
@@ -7,19 +8,28 @@
 namespace gameswf {
 // size about 0xC (never allocated alone)
 struct as_value {
-    as_value(const gameswf::as_value &, const gameswf::as_value &); // 0x413e86
+    FORCE_INLINE as_value() : m_unk_0(0), m_unk_1(0) {}
+    FORCE_INLINE bool is_string() const { return m_unk_1 >= 3 && m_unk_1 <= 4; }
+    FORCE_INLINE bool is_object() const { return m_unk_1 == 5; }
+    FORCE_INLINE gameswf::as_object *to_object() const { return is_object() ? reinterpret_cast<gameswf::as_object *>(m_tu_string) : NULL; }
+    FORCE_INLINE as_value(const gameswf::as_value &other) : m_unk_0(0), m_unk_1(0) { operator=(other); }
+    FORCE_INLINE ~as_value() { drop_refs(); }
+    // the original copies the number byte by byte (it is not aligned to 8)
+    FORCE_INLINE double get_number() const { double value; __builtin_memcpy(&value, &m_number, sizeof(value)); return value; }
+    HEADER_INLINE as_value(const gameswf::as_value &, const gameswf::as_value &); // 0x413e86
     as_value(const wchar_t *); // 0x42f426
-    void operator/=(double); // 0x3ec93c
-    void operator*=(double); // 0x3ec978
-    void operator-=(double); // 0x3ec9b4
-    void operator+=(double); // 0x3ec9f0
-    void operator|=(int); // 0x3eca2c
-    void operator&=(int); // 0x3eceb2
-    void lsr(int); // 0x3ecee8
-    void asr(int); // 0x3ecf5e
-    void shl(int); // 0x3ecf96
-    void operator^=(int); // 0x3ecfce
-    gameswf::tu_string *to_tu_string() const; // 0x42b586
+    FORCE_INLINE as_value(as_object *obj) : m_unk_0(0), m_unk_1(5), m_tu_string(reinterpret_cast<tu_string *>(obj)) { if (obj) reinterpret_cast<ref_counted *>(obj)->add_ref(); }
+    HEADER_INLINE void operator/=(double); // 0x3ec93c
+    HEADER_INLINE void operator*=(double); // 0x3ec978
+    HEADER_INLINE void operator-=(double); // 0x3ec9b4
+    HEADER_INLINE void operator+=(double); // 0x3ec9f0
+    HEADER_INLINE void operator|=(int); // 0x3eca2c
+    HEADER_INLINE void operator&=(int); // 0x3eceb2
+    HEADER_INLINE void lsr(int); // 0x3ecee8
+    HEADER_INLINE void asr(int); // 0x3ecf5e
+    HEADER_INLINE void shl(int); // 0x3ecf96
+    HEADER_INLINE void operator^=(int); // 0x3ecfce
+    HEADER_INLINE gameswf::tu_string *to_tu_string() const; // 0x42b586
     gameswf::tu_string *get_property_target() const; // 0x42ecca
     void get_property(const gameswf::as_value &, gameswf::as_value *) const; // 0x42ed3c
     void set_property_target(gameswf::as_object *); // 0x42ed4e
@@ -28,28 +38,37 @@ struct as_value {
     bool is_instance_of(const gameswf::as_function *) const; // 0x42ee3e
     bool is_function() const; // 0x42eefe
     gameswf::tu_string *to_function() const; // 0x42ef3e
-    void drop_refs(); // 0x42f02c
+    void drop_refs() throw(); // 0x42f02c
     void set_string(gameswf::as_string *); // 0x42f0ac
     void set_tu_string(const gameswf::tu_string &); // 0x42f0e4
     void set_bool(bool); // 0x42f156
     void set_double(double); // 0x42f182
-    void set_as_object(gameswf::as_object *); // 0x42f1be
+    void set_as_object(gameswf::as_object *) throw(); // 0x42f1be
     void set_as_c_function(void (*)(const gameswf::fn_call &)); // 0x42f206
     void set_string(const char *); // 0x42f37a
     double to_number() const; // 0x42f46e
-    gameswf::tu_string *to_string(gameswf::tu_string &) const; // 0x42f58c
+    const gameswf::tu_string &to_string(gameswf::tu_string &) const; // 0x42f58c
     const char *_typeof() const; // 0x42f730
-    void operator=(const gameswf::as_value &); // 0x42f7c4
+    void operator=(const gameswf::as_value &) throw(); // 0x42f7c4
     void set_property(const gameswf::as_value &); // 0x42f9fc
-    gameswf::tu_string *to_bool() const; // 0x42fa20
+    bool to_bool() const; // 0x42fa20
     int get_member(const gameswf::tu_string &, gameswf::as_value *); // 0x42fad8
     bool operator==(const gameswf::as_value &) const; // 0x42fbfe
     bool operator!=(const gameswf::as_value &) const; // 0x43001c
 
     unsigned char m_unk_0; // +0x0
-    unsigned char m_unk_1; // +0x1
-    gameswf::tu_string *m_tu_string; // +0x4
-    gameswf::as_property *m_as_property; // +0x8
+    char m_unk_1; // +0x1 type of the value: 0 undefined, 1 bool, 2 number, 3 and 4 string, 5 object, 6 property
+    // which of these is valid depends on the type in m_unk_1
+    union {
+        gameswf::tu_string *m_tu_string; // +0x4 types 3 and 4
+        bool m_bool; // +0x4 type 1
+        double m_number; // +0x4 type 2
+        gameswf::as_object *m_object; // +0x4 type 5
+        struct {
+            gameswf::as_object *m_property_target; // +0x4 type 6
+            gameswf::as_property *m_as_property; // +0x8 type 6
+        };
+    };
 };
 }
 SIZE_IS(gameswf::as_value, 0xC); // estimated

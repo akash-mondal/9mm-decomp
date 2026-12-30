@@ -7,6 +7,6 @@
 
 // size 0x14
 struct IgmDetectGamepadWidget : MenuWidget {
-    virtual ~IgmDetectGamepadWidget(); // slot +0x00 0x464c0
+    HEADER_INLINE virtual ~IgmDetectGamepadWidget(); // slot +0x00 0x464c0
 };
 SIZE_IS(IgmDetectGamepadWidget, 0x14);

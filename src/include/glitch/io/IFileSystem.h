@@ -8,7 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x8 (never allocated alone)
 struct IFileSystem : glitch::IReferenceCounted {
-    virtual ~IFileSystem(); // slot +0x00 0x32a1a6
+    HEADER_INLINE virtual ~IFileSystem() HEADER_EMPTY_BODY // slot +0x00 0x32a1a6
     virtual glitch::io::IReadFile *createAndOpenFile(const char *) = 0; // slot +0x0C
     virtual glitch::io::CMemoryReadFile *createMemoryReadFile(void *, int, const char *, bool) = 0; // slot +0x10
     virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool) = 0; // slot +0x14

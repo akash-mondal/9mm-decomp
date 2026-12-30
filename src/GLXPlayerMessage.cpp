@@ -8,7 +8,7 @@ char *XP_API_STRNEW(const char *);
 int XP_API_ATOI(const char *);
 }
 
-inline __attribute__((noinline, used)) bool GLXPlayerMessage::OnUpdateSuccess(int updateCode)
+inline bool GLXPlayerMessage::OnUpdateSuccess(int updateCode)
 {
     switch (updateCode)
     {
@@ -43,7 +43,7 @@ inline __attribute__((noinline, used)) bool GLXPlayerMessage::OnUpdateSuccess(in
     return GLXPlayerWebComponent::OnUpdateSuccess(updateCode);
 }
 
-inline __attribute__((noinline, used)) GLXPlayerMessage::~GLXPlayerMessage()
+inline GLXPlayerMessage::~GLXPlayerMessage()
 {
     clearMessageList();
     if (m_unk_68)

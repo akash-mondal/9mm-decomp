@@ -28,3 +28,25 @@ void IComponent::Init()
 void IComponent::Load(CMemoryStream *memoryStream)
 {
 }
+
+void IComponent::Enable(bool enabled)
+{
+    m_unk_D = enabled;
+}
+
+void IComponent::SetVisible(bool value)
+{
+}
+
+void IComponent::OnEvent(int value, const void *data)
+{
+}
+
+void IComponent::ReInit()
+{
+}
+
+void IComponent::SaveSave(CMemoryStream *memoryStream)
+{
+    memoryStream->Write(m_unk_D);
+}

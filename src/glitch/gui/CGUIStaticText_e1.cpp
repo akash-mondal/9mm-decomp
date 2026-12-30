@@ -39,3 +39,20 @@ const glitch::video::SColor &glitch::gui::CGUIStaticText::getOverrideColor() con
 {
     return m_overrideColor;
 }
+
+bool glitch::gui::CGUIStaticText::isOverrideColorEnabled() const
+{
+    return m_isOverrideColorEnabled;
+}
+
+void glitch::gui::CGUIStaticText::setBackgroundColor(glitch::video::SColor value)
+{
+    memcpy(&m_unk_DB.c, &value.c, 4);
+    m_drawBackground = 1;
+}
+
+void glitch::gui::CGUIStaticText::setOverrideColor(glitch::video::SColor value)
+{
+    memcpy(&m_overrideColor.c, &value.c, 4);
+    m_isOverrideColorEnabled = 1;
+}

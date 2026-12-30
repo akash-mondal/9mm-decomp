@@ -16,3 +16,21 @@ vox::StreamCursorInterface *vox::DecoderCursorInterface::GetStreamCursor()
 {
     return m_streamCursor;
 }
+
+bool vox::DecoderCursorInterface::AllowBufferReference()
+{
+    return 0;
+}
+
+void vox::DecoderCursorInterface::SetLoop(bool value)
+{
+    m_loop = value;
+}
+
+void vox::DecoderCursorInterface::Shutdown()
+{
+}
+
+void vox::DecoderCursorInterface::Init()
+{
+}

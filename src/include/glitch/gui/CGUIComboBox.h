@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size 0xF4
 struct CGUIComboBox : glitch::gui::IGUIComboBox {
-    virtual ~CGUIComboBox(); // slot +0x00 0x2f8802
+    HEADER_INLINE virtual ~CGUIComboBox(); // slot +0x00 0x2f8802
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x2f7e8c
     virtual void draw(); // slot +0x20 0x2f77ae
     virtual wchar_t *getText() const; // slot +0x48 0x2f750c

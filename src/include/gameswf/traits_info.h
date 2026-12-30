@@ -9,7 +9,7 @@
 namespace gameswf {
 // size 0x34
 struct traits_info : gameswf::ref_counted {
-    virtual ~traits_info(); // slot +0x00 0x3e6e1c
+    HEADER_INLINE virtual ~traits_info(); // slot +0x00 0x3e6e1c
 
     void read(gameswf::stream *, gameswf::abc_def *); // 0x3e4f8e
 

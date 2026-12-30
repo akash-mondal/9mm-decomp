@@ -23,7 +23,7 @@ void CAffectableComponent::Update(int)
 {
 }
 
-__attribute__((optnone)) CAffectableComponent::~CAffectableComponent()
+CAffectableComponent::~CAffectableComponent()
 {
     if (m_componentAffectable != 0 && m_componentAffectable != m_unk_8) {
         delete m_componentAffectable;

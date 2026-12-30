@@ -7,11 +7,12 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "functions.h"
+#include "globals.h"
 
 int S_GetTime();
 
 template <>
-__attribute__((noinline, optnone))
 std::vector<PacketInfo>::iterator std::vector<PacketInfo>::insert(
     std::vector<PacketInfo>::iterator position, const PacketInfo &info)
 {
@@ -26,7 +27,6 @@ std::vector<PacketInfo>::iterator std::vector<PacketInfo>::insert(
 }
 
 template <>
-__attribute__((noinline, optnone))
 void std::vector<PacketInfo>::push_back(const PacketInfo &info);
 
 namespace {
@@ -142,22 +142,6 @@ bool Comms::SendMessageAcknowledge(std::vector<PacketInfo> &packets, unsigned ch
     return true;
 }
 
-void Comms::UpdateReliableManagement()
-{
-    for (int i = 0; i < kMaxClients; ++i) {
-        if (m_unk_D4[i] != 2)
-            continue;
-        if (!SendMessageFromQueue(m_unk_43D24[i], i))
-            continue;
-
-        const int now = S_GetTime();
-        const int timeout = (m_unk_4 == 3) ? kRetransmitDelay : kRetransmitTimeout;
-        if (timeout < now - m_unk_43B40[i]
-            && SendMessageAcknowledge(m_unk_43E8C[i], static_cast<unsigned char>(i)))
-            m_unk_43B40[i] = S_GetTime();
-    }
-}
-
 void Comms::SendTimeSynctoClient(int client, int value)
 {
     GenericDataPacket *packet = new UDPPacket(0x16);
@@ -206,23 +190,6 @@ bool Comms::AnswerPingPachet(int client, int value)
     return true;
 }
 
-void Comms::SetLocalDeviceName(char *name)
-{
-    unsigned int *localName = reinterpret_cast<unsigned int *>(m_unk_58);
-    const unsigned int *source = reinterpret_cast<const unsigned int *>(name);
-    localName[0] = 0;
-    localName[1] = 0;
-    localName[2] = 0;
-    localName[3] = 0;
-    localName[4] = 0;
-    localName[0] = source[0];
-    localName[1] = source[1];
-    localName[2] = source[2];
-    localName[3] = source[3];
-    localName[4] = source[4];
-    CommsLog(1, "Comms: SetLocalDeviceName %s\n", m_unk_58);
-}
-
 void Comms::SendServerFull(int client)
 {
     CommsLog(1, "Comms: send server full to client: %d\n", client);
@@ -238,4 +205,36 @@ void Comms::ResetDiscover()
     CommsLog(1, "Comms: ResetDiscover counters\n");
     m_unk_44 = 0x0f;
     m_unk_40 = S_GetTime();
+}
+
+void Comms::SetLocalDeviceName(char *value)
+{
+    char *text = m_unk_58;
+    *reinterpret_cast<unsigned int *>(text) = 0;
+    *reinterpret_cast<unsigned int *>(&text[4]) = 0;
+    *reinterpret_cast<unsigned int *>(&text[8]) = 0;
+    *reinterpret_cast<unsigned int *>(&text[0xc]) = 0;
+    *reinterpret_cast<unsigned int *>(&text[0x10]) = 0;
+    text = m_unk_58;
+    *reinterpret_cast<unsigned int *>(text) = *reinterpret_cast<unsigned int *>(value);
+    *reinterpret_cast<unsigned int *>(&text[4]) = *reinterpret_cast<unsigned int *>(&value[4]);
+    *reinterpret_cast<unsigned int *>(&text[8]) = *reinterpret_cast<unsigned int *>(&value[8]);
+    *reinterpret_cast<unsigned int *>(&text[0xc]) = *reinterpret_cast<unsigned int *>(&value[0xc]);
+    *reinterpret_cast<unsigned int *>(&text[0x10]) = *reinterpret_cast<unsigned int *>(&value[0x10]);
+    CommsLog(1, "Comms: SetLocalDeviceName %s\n", m_unk_58);
+}
+
+void Comms::UpdateReliableManagement()
+{
+    int i = 0;
+    while (i != 0x1e) {
+        if (m_unk_D4[i] == 2 && SendMessageFromQueue(m_unk_43D24[i], i)) {
+            int number = S_GetTime();
+            int number2 = m_unk_4 == 3 ? 0x84 : 0x3de;
+            if (number2 < (number - m_unk_43B40[i]) && SendMessageAcknowledge(m_unk_43E8C[i], i)) {
+                m_unk_43B40[i] = S_GetTime();
+            }
+        }
+        i += 1;
+    }
 }

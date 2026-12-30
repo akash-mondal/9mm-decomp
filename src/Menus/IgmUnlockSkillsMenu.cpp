@@ -140,7 +140,7 @@ void IgmUnlockSkillsMenu::Update()
         UpdateButtonPositions();
 }
 
-__attribute__((optnone)) IgmUnlockSkillsMenu::IgmUnlockSkillsMenu()
+IgmUnlockSkillsMenu::IgmUnlockSkillsMenu()
     : MenuState("IgmUnlockSkillsMenu")
 {
     m_unk_C1 = false;

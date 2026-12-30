@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentFireTrailAI : IComponentBase {
-    virtual ~CComponentFireTrailAI(); // slot +0x00 0xf6eb0
+    HEADER_INLINE virtual ~CComponentFireTrailAI(); // slot +0x00 0xf6eb0
 
-    void Load(CMemoryStream *); // 0xf609a
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf609a
 
     float m_unk_4; // +0x4
     int m_unk_8; // +0x8

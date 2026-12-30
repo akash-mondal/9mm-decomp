@@ -7,7 +7,9 @@
 namespace gameswf {
 // size about 0x18 (never allocated alone)
 struct fn_call {
-    gameswf::root *get_root() const; // 0x3d9a24
+    HEADER_INLINE gameswf::root *get_root() const; // 0x3d9a24
+
+    const gameswf::as_value &arg(int n) const { return m_unk_8[m_unk_14 - n]; }
 
     gameswf::as_value *m_unk_0; // +0x0
     gameswf::as_object *m_as_object; // +0x4

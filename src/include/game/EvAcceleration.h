@@ -7,7 +7,7 @@
 
 // size 0x20; id 0x10
 struct EvAcceleration : IEvent {
-    virtual int GetSize() const; // slot +0x00 0x634f6
+    HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x634f6
 
     float m_unk_8; // +0x8
     float m_unk_C; // +0xC

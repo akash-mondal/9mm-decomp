@@ -40,3 +40,28 @@ bool gameswf::character::has_keypress_event()
 {
     return 0;
 }
+
+bool gameswf::character::can_handle_mouse_event()
+{
+    return 0;
+}
+
+bool gameswf::character::get_accept_anim_moves() const
+{
+    return 1;
+}
+
+bool gameswf::character::goto_frame(int value)
+{
+    return 0;
+}
+
+bool gameswf::character::has_looped() const
+{
+    return 0;
+}
+
+int gameswf::character::get_frame_count() const
+{
+    return -1;
+}
