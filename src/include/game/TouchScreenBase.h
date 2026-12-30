@@ -21,10 +21,10 @@ struct TouchScreenBase : IUpdatable {
     TouchScreenBase(E_TouchPriority); // 0x7d5e
 
     E_TouchPriority m_unk_4; // +0x4
-    unsigned short m_rect; // +0x8
-    unsigned short m_unk_A; // +0xA
-    unsigned short m_unk_C; // +0xC
-    unsigned short m_unk_E; // +0xE
+    short m_rect; // +0x8
+    short m_unk_A; // +0xA
+    short m_unk_C; // +0xC
+    short m_unk_E; // +0xE
     bool m_unk_10; // +0x10
     char pad_11[3]; // +0x11
 };

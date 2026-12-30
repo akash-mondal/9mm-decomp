@@ -82,7 +82,7 @@ struct HudState : MenuState {
     int m_unk_CC; // +0xCC
     char pad_D0[4]; // +0xD0
     int m_unk_D4; // +0xD4
-    char pad_D8[1]; // +0xD8
+    bool m_unk_D8; // +0xD8
     bool m_unk_D9; // +0xD9
     bool m_unk_DA; // +0xDA
     bool m_unk_DB; // +0xDB

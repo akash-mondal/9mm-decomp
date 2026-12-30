@@ -18,7 +18,7 @@ struct CJumpZoneComponent : IComponent {
     CJumpZoneComponent(CGameObject *); // 0x12ad7a
     bool CheckIntersection(const Capsule &); // 0x12a9b4
     bool CheckCinematicCamera(); // 0x12a9d4
-    static bool CheckTarget(CGameObject *, glitch::core::vector3df, glitch::core::vector3df &, bool &); // 0x12ab9e
+    bool CheckTarget(CGameObject *, glitch::core::vector3df, glitch::core::vector3df &, bool &); // 0x12ab9e
 
     CComponentJumpZone *m_componentJumpZone; // +0x10
     CTriggerShapeBox *m_triggerShapeBox; // +0x14

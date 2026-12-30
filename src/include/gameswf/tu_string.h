@@ -6,8 +6,30 @@
 #include "glitch/core/vector3d.h"
 
 namespace gameswf {
+int free_internal(void *, unsigned long);
 // size 0x14
 struct tu_string {
+    tu_string()
+    {
+        unsigned char *storage = reinterpret_cast<unsigned char *>(this);
+        storage[0] = 1;
+        storage[1] = 0;
+        m_unk_10 = 0x00ffffff;
+    }
+    ~tu_string()
+    {
+        if (reinterpret_cast<const unsigned char *>(this)[0] == 0xff) {
+            free_internal(const_cast<char *>(m_unk_C), static_cast<unsigned long>(m_unk_10));
+        }
+    }
+
+    const char *c_str() const
+    {
+        const unsigned char *storage = reinterpret_cast<const unsigned char *>(this);
+        return storage[0] == 0xff ? m_unk_C
+                                  : reinterpret_cast<const char *>(storage + 1);
+    }
+
     tu_string(const char *); // 0x22574
     tu_string(const gameswf::tu_string &); // 0x1a29a8
     tu_string(const char *, int); // 0x3e1734

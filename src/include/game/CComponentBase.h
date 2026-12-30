@@ -10,6 +10,7 @@
 struct CComponentBase : IComponentBase {
     virtual ~CComponentBase(); // slot +0x00 0x1cd8a
 
+    CComponentBase() : m_unk_8(0.0f, 0.0f, 0.0f), m_unk_14(0.0f, 0.0f, 0.0f), m_unk_20(0.0f, 0.0f, 0.0f) {}
     void Load(CMemoryStream *); // 0x1e50e
 
     int m_unk_4; // +0x4

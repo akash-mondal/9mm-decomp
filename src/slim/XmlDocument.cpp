@@ -2,11 +2,6 @@
 
 namespace slim {
 
-XmlDocument::XmlDocument()
-    : XmlNode(NODE_TYPE_0, 0)
-{
-}
-
 bool XmlDocument::findLabel(const char *&input, unsigned long length,
                             const char *&label, unsigned long &labelLength)
 {

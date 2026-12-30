@@ -14,6 +14,15 @@ struct CTarget {
     float m_unk_C; // +0xC
     glitch::core::vector3df m_unk_10; // +0x10
     CZone *m_zone; // +0x1C
+
+    bool operator<(const CTarget &other) const
+    {
+        bool visible = (m_unk_4 & 2) != 0;
+        bool otherVisible = (other.m_unk_4 & 2) != 0;
+        if (visible != otherVisible)
+            return visible;
+        return m_unk_C < other.m_unk_C;
+    }
 };
 SIZE_IS(CTarget, 0x20);
 AT(CTarget, m_gameObject, 0x0);

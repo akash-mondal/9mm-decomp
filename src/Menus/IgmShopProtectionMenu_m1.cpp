@@ -138,7 +138,7 @@ void IgmShopProtectionMenu::ShowConfirmDialog(int buttonId)
     FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
 }
 
-void IgmShopProtectionMenu::InitButtons()
+__attribute__((optimize("O0"))) void IgmShopProtectionMenu::InitButtons()
 {
     std::string buttonName;
     ProtectionItemInfo info;
@@ -146,14 +146,13 @@ void IgmShopProtectionMenu::InitButtons()
 
     for (int i = 0; i < 3; ++i)
     {
-        info = *GetProtectionItemInfoIGM(i);
+        ProtectionItemInfo *itemInfo = GetProtectionItemInfoIGM(i);
+        info = *itemInfo;
         buttonName = "btn_" + info.name;
-        return;
         FlashEventableObject *button = new FlashButton(buttonName.c_str(), i + m_unk_C8, 0, -1, true, false);
         m_unk_5C.push_back(button);
         names.push_back(buttonName);
     }
-
     FlashArrowMenu *arrowMenu = new FlashArrowMenu(
         "btn_parrow_up", 0x73, "btn_parrow_d", 0x74, names, 0xa, 1, false, 0x72, true);
     arrowMenu->SetOffset(1, 1);

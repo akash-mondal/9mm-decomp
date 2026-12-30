@@ -25,6 +25,7 @@ static_assert(__builtin_offsetof(CZone, m_unk_98) == 0x98, "CZone::m_unk_98");
 static_assert(__builtin_offsetof(CZone, m_unk_A4) == 0xA4, "CZone::m_unk_A4");
 static_assert(__builtin_offsetof(CZone, m_unk_104) == 0x104, "CZone::m_unk_104");
 static_assert(__builtin_offsetof(CGameObject, m_unk_CC) == 0xCC, "CGameObject::m_unk_CC");
+static_assert(__builtin_offsetof(CSpawnPointObject, m_unk_CC) == 0xCC, "CSpawnPointObject::m_unk_CC");
 
 void CZone::SetInvisible()
 {
@@ -33,7 +34,6 @@ void CZone::SetInvisible()
 
     m_unk_94 = false;
     --m_unk_8C;
-    m_zoneSceneNode->setVisible(false);
     m_unk_A4.clear();
 
     for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
@@ -145,8 +145,11 @@ void CZone::AddPortal(CZonePortal *portal)
 
 void CZone::AddSpawnPoint(CSpawnPointObject *spawnPoint)
 {
-    if (spawnPoint->m_unk_CC != this)
-        m_unk_80.push_back(spawnPoint);
+    CZone *volatile zone = spawnPoint->m_unk_CC;
+    if (zone == this)
+        return;
+
+    m_unk_80.push_back(spawnPoint);
 }
 
 void CZone::Load()

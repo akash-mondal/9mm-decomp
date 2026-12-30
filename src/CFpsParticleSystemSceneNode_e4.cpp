@@ -11,9 +11,9 @@ int CFpsParticleSystemSceneNode::getStartDelay()
     return m_startDelay;
 }
 
-int CFpsParticleSystemSceneNode::getType() const
+glitch::scene::E_SCENE_NODE_TYPE CFpsParticleSystemSceneNode::getType() const
 {
-    return 0x6c637470;
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x6c637470);
 }
 
 glitch::core::stringc &CFpsParticleSystemSceneNode::GetMaterialBDAEPath()

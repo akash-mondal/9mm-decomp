@@ -5,6 +5,7 @@ MainMenuHelp::MainMenuHelp()
 {
 }
 
-MainMenuHelp::~MainMenuHelp()
+inline MainMenuHelp::~MainMenuHelp()
 {
 }
+

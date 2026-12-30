@@ -3,6 +3,8 @@
 
 extern int *g_005146a8;
 extern int *g_005146c8;
+extern char vt_005209a8[];
+extern char vt_005209e8[];
 
 void RotateJoystick::Update()
 {
@@ -49,6 +51,8 @@ RotateJoystick::RotateJoystick()
     : FlashEventableObject()
     , GyroscopeControl()
 {
+    *reinterpret_cast<void **>(this) = vt_005209a8;
+    *reinterpret_cast<void **>(static_cast<GyroscopeControl *>(this)) = vt_005209e8;
     m_unk_20 = 0;
     m_unk_24 = 0;
     m_unk_28 = 0;

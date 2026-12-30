@@ -20,10 +20,6 @@ CLensFlareComponent::~CLensFlareComponent()
         delete m_componentLensFlare;
 }
 
-CLensFlareComponent::CLensFlareComponent(CGameObject *gameObject)
-{
-}
-
 void CLensFlareComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {

@@ -7,7 +7,7 @@
 // size about 0x10 (never allocated alone)
 struct SoundStateManager {
     std::string GetInteractiveMusicState(const std::string &) const; // 0x15df58
-    static glitch::core::stringw *GetInstance(); // 0x15dfcc
+    static SoundStateManager *GetInstance(); // 0x15dfcc
     void EnableActionState(bool); // 0x15e00c
     void Reset(); // 0x15e22c
     void OnInteractiveMusicStateChange(const std::string &, const std::string &); // 0x15e2d2

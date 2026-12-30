@@ -1,16 +1,27 @@
 // Game/Progress/TrophyManager.cpp
-#include "std.h"
+#include <vector>
+
+extern "C" void _ZdlPv(void *);
 
 namespace std {
+
 template <>
-vector<int>::~vector() __attribute__((noinline, optimize("O0")));
-template <>
-void vector<int>::resize(vector<int>::size_type, int)
-    __attribute__((noinline, optimize("O0")));
-template <>
-void vector<int>::reserve(vector<int>::size_type)
-    __attribute__((noinline, optimize("O0")));
+_Vector_base<int, allocator<int> >::~_Vector_base()
+{
 }
+
+template <>
+vector<int>::~vector() __attribute__((noinline))
+{
+    std::_Destroy(
+        this->_M_impl._M_start, this->_M_impl._M_finish, _M_get_Tp_allocator());
+    if (this->_M_impl._M_start != 0)
+        _ZdlPv(this->_M_impl._M_start);
+}
+
+}
+
+#include "std.h"
 
 #include "game/CTrophyManager.h"
 #include "game/CMemoryStream.h"
@@ -93,7 +104,7 @@ void CTrophyManager::OnMpMatchStarted()
     m_unk_78 = 0;
     m_unk_7C = 0;
     m_unk_80 = 0;
-    m_achievementsThisLevel.resize(0);
+    m_achievementsThisLevel.resize(0, 0);
 }
 
 void CTrophyManager::OnSpLevelStart()
@@ -110,7 +121,7 @@ void CTrophyManager::OnSpLevelStart()
     m_unk_78 = 0;
     m_unk_7C = 0;
     m_unk_80 = 0;
-    m_achievementsThisLevel.resize(0);
+    m_achievementsThisLevel.resize(0, 0);
 }
 
 void CTrophyManager::Reset()
@@ -175,7 +186,7 @@ void CTrophyManager::Reset()
     m_unk_78 = 0;
     m_unk_7C = 0;
     m_unk_80 = 0;
-    m_achievementsThisLevel.resize(0);
+    m_achievementsThisLevel.resize(0, 0);
     m_achievementsThisLevel.reserve(0x26);
     m_unk_94 = 1;
 }

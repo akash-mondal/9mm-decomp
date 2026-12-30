@@ -140,20 +140,18 @@ FlashEventableObject *HudState::GetWeaponSwitcher()
     return 0;
 }
 
-void HudState::HideTextHint()
+__attribute__((optimize("O0"))) void HudState::HideTextHint()
 {
-    FlashEventableObject *button = 0;
     for (unsigned int index = 0; index < m_unk_5C.size(); ++index) {
-        FlashEventableObject *candidate = m_unk_5C[index];
-        if (candidate->m_unk_8 == kTextHintButtonType) {
-            button = candidate;
-            break;
+        FlashEventableObject *button = m_unk_5C[index];
+        if (button->m_unk_8 == kTextHintButtonType) {
+            button->SetVisible(false);
+            return;
         }
     }
-    button->SetEnable(false);
 }
 
-__attribute__((optnone)) void HudState::ShowAll()
+__attribute__((optimize("O0"))) void HudState::ShowAll()
 {
     m_unk_DA = false;
     m_pickableNotifier.Enable(true);
@@ -191,10 +189,10 @@ void HudState::ShowTextHint(const char *text, bool flag1, bool flag2)
     }
 
     textHint->SetText(text, flag1, flag2);
-    textHint->SetEnable(true);
+    textHint->Show();
 }
 
-void HudState::SetCrouching(bool crouching, bool animate)
+__attribute__((optimize("O0"))) void HudState::SetCrouching(bool crouching, bool animate)
 {
     if (m_isCrouching == crouching)
         return;
@@ -202,7 +200,8 @@ void HudState::SetCrouching(bool crouching, bool animate)
     m_isCrouching = crouching;
 
     StanceButton *stanceButton = 0;
-    for (unsigned int index = 0; index < m_unk_5C.size(); ++index) {
+    const unsigned int buttonCount = m_unk_5C.size();
+    for (unsigned int index = 0; index != buttonCount; ++index) {
         FlashEventableObject *candidate = m_unk_5C[index];
         if (candidate->m_unk_8 == kCrouchingButtonType) {
             stanceButton = static_cast<StanceButton *>(candidate);
@@ -212,7 +211,7 @@ void HudState::SetCrouching(bool crouching, bool animate)
 
     CLevel *level = CLevel::GetLevel();
     PlayerComponent *playerComponent = level->GetPlayerComponent();
-    bool isWatchingCinematic = playerComponent->IsWatchingCinematic();
+    unsigned char isWatchingCinematic = playerComponent->IsWatchingCinematic();
     if (isWatchingCinematic)
         animate = false;
 

@@ -24,12 +24,12 @@ void CCylinderSceneNode::ChangeTopColor(const glitch::video::SColor &color)
     UpdateVertexBuffer();
 }
 
-int CCylinderSceneNode::getType() const
+glitch::scene::E_SCENE_NODE_TYPE CCylinderSceneNode::getType() const
 {
-    return 0x7963766e;
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x7963766e);
 }
 
-float *CCylinderSceneNode::getBoundingBox() const
+const glitch::core::aabbox3df &CCylinderSceneNode::getBoundingBox() const
 {
-    return const_cast<float *>(reinterpret_cast<const float *>(&m_boundingBox));
+    return m_boundingBox;
 }

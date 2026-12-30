@@ -32,10 +32,11 @@ void MainMenuHelpScrn::DisplayHelpMessage(int page)
     }
 
     std::string message("");
-    for (unsigned int i = 0; i < m_unk_118[page].size(); ++i) {
-        int stringId = m_unk_118[page][i];
+    char text[1024];
+    const std::vector<int> &lines = m_unk_118[page];
+    for (unsigned int i = 0; i < lines.size(); ++i) {
+        int stringId = lines[i];
         CStrings *strings = Application::GetInstance()->m_unk_44;
-        char text[1024];
         GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[stringId], false);
 
         if (i == 0) {

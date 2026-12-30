@@ -1,0 +1,166 @@
+"""m9: compiles a source file with the compiler of the original (Apple GCC 4.2.1, -Os -mtune=core2) and compares every function byte for byte.
+Addresses of calls and data are compared by what they point to. Used by nine check/submit/audit and by bytematch.py."""
+import os,re,sys,struct,subprocess,tempfile,shutil,difflib
+import t9,capstone
+R=t9.R; G=R+'/gcc42/b/gcc'; D='/dev/shm/9mm/g42'; B=0x10000000; X86=capstone.x86
+PRE='''#ifndef PRE42
+#define PRE42
+#define nullptr __null
+#define override
+#define final
+#define noexcept throw()
+#define constexpr const
+#define alignas(x) __attribute__((aligned(x)))
+#define char16_t unsigned short
+#define char32_t unsigned int
+#define optnone
+#define SA_(a,b) a##b
+#define SA2_(a,b) SA_(a,b)
+#define static_assert(...) extern int SA2_(sa_,__LINE__)
+#define __builtin_unreachable() __builtin_trap()
+#endif
+'''
+FL=['-Os','-m32','-mdynamic-no-pic','-mmacosx-version-min=10.7','-msse3','-mtune=core2','-fno-strict-aliasing','-w','-fpermissive','-fno-rtti','-D_GLIBCXX_EXTERN_TEMPLATE=0','-D__MACH__','-D__APPLE__']
+def conv(s):
+    """the few newer C++ spellings in our older files, in C++98"""
+    s=re.sub(r'static_assert\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)\s*;','',s)
+    s=re.sub(r'\)(\s*(?:const)?\s*(?:noexcept)?)\s*=\s*default\s*;',r')\1 {}',s); s=re.sub(r'=\s*delete\s*;',';',s)
+    s=re.sub(r'template\s*<\s*int\s*=\s*0\s*>\s*(?=inline)','',s); s=re.sub(r'\[\[[^\]]*\]\]','',s)
+    s=re.sub(r'__attribute__\(\((?:noinline|optnone|always_inline|musttail)(?:,\s*(?:noinline|optnone|always_inline))*\)\)','',s)
+    V=r'((?:const )?(?:::)?(?:glitch::)?(?:core::)?(?:vector[23]d\w*(?:<\w+>)?|position2d\w*(?:<\w+>)?|dimension2d\w*(?:<\w+>)?|rect[if]?(?:<\w+>)?|quaternion|line[23]df?(?:<\w+>)?|triangle3df?(?:<\w+>)?|aabbox3d\w*(?:<\w+>)?))'
+    s=re.sub(r'\b'+V+r'(\s+\w+)\s*=?\s*\{\s*\}\s*;',lambda m:f'{m[1]}{m[2]} = {m[1].replace("const ","")}();',s)
+    s=re.sub(r'\b'+V+r'(\s+\w+)\s*=?\s*\{([^{};]+)\}\s*;',r'\1\2(\3);',s); s=re.sub(r'\b'+V+r'\{([^{};]*)\}',r'\1(\2)',s)
+    s=re.sub(r'\benum\s+(class\s+|struct\s+)?(\w+)\s*:\s*[\w ]+(?=[{;])',r'enum \2 ',s)
+    s=re.sub(r'^(\s*(?:template\s*<.*>)?\s*)using\s+(\w+)\s*=\s*([^;]+);',r'\1typedef \3 \2;',s,flags=re.M)
+    s=re.sub(r'template\s*<([^<>;{}()]*=[^<>;{}()]*)>(?=\s*(?!class|struct|union)[\w:<>&*, ]+\([^;{}]*\)\s*(?:const)?\s*[;{])',lambda m:'template <'+re.sub(r'\s*=\s*[^,]+','',m[1])+'>',s)
+    return s
+def put(p,s):
+    os.makedirs(os.path.dirname(p),exist_ok=True); q=f'{p}.{os.getpid()}'; open(q,'w').write(s); os.rename(q,p)
+def tree(inc):
+    """converted copy of a header folder, only what changed"""
+    o=D+'/i'+str(abs(hash_(inc))); put_=False
+    if not os.path.exists(D+'/pre.h') or open(D+'/pre.h').read()!=PRE: put(D+'/pre.h',PRE)
+    for r,_,F in os.walk(inc,followlinks=True):
+        for f in F:
+            if not f.endswith('.h'): continue
+            p=os.path.join(r,f); q=o+'/'+os.path.relpath(p,inc)
+            try:
+                a=os.stat(p).st_mtime_ns
+                if not os.path.exists(q) or os.stat(q).st_mtime_ns!=a: put(q,conv(open(p,errors='replace').read())); os.utime(q,ns=(a,a))
+            except FileNotFoundError: pass
+    return o
+def hash_(s):
+    import zlib; return zlib.crc32(s.encode())
+_I=[]
+def segs():
+    d=open(t9.R+'/game/9mm','rb').read(); o=28
+    if d[:4]==b'\xca\xfe\xba\xbe':
+        for i in range(struct.unpack_from('>I',d,4)[0]):
+            c,_,of,sz,_=struct.unpack_from('>5I',d,8+20*i)
+            if c==7: d=d[of:of+sz]
+    for _ in range(struct.unpack_from('<I',d,16)[0]):
+        c,s=struct.unpack_from('<2I',d,o)
+        if c==1: va,vs,fo,fs=struct.unpack_from('<4I',d,o+24); _I.append((va,vs,d[fo:fo+fs]))
+        o+=s
+def image(a,n):
+    if not _I: segs()
+    for va,vs,b in _I:
+        if va<=a<va+vs: return (b[a-va:a-va+n]+bytes(n))[:n]
+    return b''
+md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); md.detail=True
+def compare(a,z,bl):
+    """-> identical?, share of equal instructions, [(kind, original, ours)] around the differences"""
+    e=struct.unpack_from('<I',bl)[0]; m=bl[16:]; o=e-B; w=image(a,z)
+    X=list(md.disasm(w,a)); Y=list(md.disasm(m[o:o+z+4096],e))
+    while len(X)>1 and X[-1].mnemonic=='nop' : X.pop()
+    n=X[-1].address+len(X[-1].bytes)-a
+    def data(ao,ac,i):
+        if not B<=ac<B+len(m): return False
+        q=ac-B; M=[k.size for k in i.operands if k.type==X86.X86_OP_MEM]
+        if i.mnemonic.startswith('jmp'):
+            for k in range(2000):
+                C=struct.unpack_from('<I',m+bytes(8),q+4*k)[0]-e if q+4*k<len(m) else -1
+                if not 0<=C<n: return k>0
+                if struct.unpack('<I',image(ao+4*k,4) or bytes(4))[0]-a!=C: return False
+            return True
+        if M and i.mnemonic!='lea': return image(ao,max(M))==m[q:q+max(M)]
+        x=m.find(b'\0',q); t=m[q:x+1]; return image(ao,len(t))==t
+    def same(x,y,place=True):
+        b,c=bytes(x.bytes),bytes(y.bytes)
+        if place and x.address-a!=y.address-e or len(b)!=len(c): return False
+        if b[0] in(0xe8,0xe9) or b[0]==0x0f and b[1]&0xf0==0x80:
+            t=(x.address+len(b)+struct.unpack('<i',b[-4:])[0])&0xffffffff; u=(y.address+len(c)+struct.unpack('<i',c[-4:])[0])&0xffffffff
+            return b[:-4]==c[:-4] and (t==u or 0<=t-a<n and (not place or t-a==u-e) and 0<=u-e<n+4096 or u==t9.SELF and t==a)
+        if b==c: return True
+        if not place and len(b)==2 and (b[0]&0xf0==0x70 or b[0]==0xeb): return b[0]==c[0]
+        for f in {x.disp_offset if x.disp_size==4 else 0,x.imm_offset if x.imm_size==4 else 0}-{0}:
+            if b[:f]==c[:f] and b[f+4:]==c[f+4:] and data(struct.unpack_from('<I',b,f)[0],struct.unpack_from('<I',c,f)[0],x): return True
+        return False
+    if len(Y)>=len(X) and all(same(x,y) for x,y in zip(X,Y)): return True,1.0,[]
+    # end of our function: the first ret/jmp that no earlier branch jumps over
+    far=0; k=0
+    for k,y in enumerate(Y):
+        if y.mnemonic[0]=='j' and y.operands and y.operands[0].type==X86.X86_OP_IMM:
+            t=y.operands[0].imm-e
+            if 0<=t<n*3+400: far=max(far,t)
+        if (y.mnemonic in('ret','jmp') or y.mnemonic=='ud2') and y.address+len(y.bytes)-e>far: break
+    Y=Y[:k+1]
+    def key(i,base):
+        s=i.mnemonic
+        if s[0]=='j' or s=='call': return s
+        return s+' '+re.sub(r'0x[0-9a-f]{6,}','ADDR',i.op_str)
+    q=difflib.SequenceMatcher(None,[key(x,a) for x in X],[key(y,e) for y in Y],autojunk=False); eq=0; out=[]
+    def fx(i,b):
+        s=f'{i.mnemonic} {i.op_str}'
+        if (i.mnemonic[0]=='j' or i.mnemonic=='call') and i.operands and i.operands[0].type==X86.X86_OP_IMM:
+            t=i.operands[0].imm; s=f'{i.mnemonic} +{t-b:x}' if 0<=t-b<max(n*2,64) else f'{i.mnemonic} {t:x}'
+        return f'+{i.address-b:x} {s}'
+    for tag,i,j,k,l in q.get_opcodes():
+        if tag=='equal':
+            for x,y in zip(X[i:j],Y[k:l]):
+                if same(x,y,False): eq+=1
+                else: out.append(('other target',[fx(x,a)],[fx(y,e)]))
+        else: out.append((tag,[fx(x,a) for x in X[i:j]],[fx(y,e) for y in Y[k:l]]))
+    if not out: out.append(('position',[f'{len(X)} instructions, {n} bytes'],[f'{len(Y)} instructions; same instructions, but another encoding, jump target or placement']))
+    return False,min(.999,2*eq/max(1,len(X)+len(Y))),out
+class GccError(Exception): pass
+def compile_(path,inc,extra=()):
+    """-> work folder with x.o; the caller removes it"""
+    d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
+    try:
+        t=open(src,errors='replace').read(); open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(t))
+        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-I'+i,'-I'+os.path.dirname(src)]
+        r=subprocess.run([G+'/cc1plus','-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120)
+        if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
+        s=open(d+'/x.s').read(); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(s)
+        r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
+        if r.returncode: raise GccError('assembler: '+r.stderr[:600])
+        return d
+    except BaseException: shutil.rmtree(d,ignore_errors=True); raise
+def match(path,inc,A,extra=()):
+    """{address: (identical, score, differences or text)} for the functions A of a file"""
+    I=t9.info(); o={}
+    try: d=compile_(path,inc,extra)
+    except GccError as e: return {a:(False,0.0,'does not compile with GCC 4.2: '+str(e)) for a in A}
+    except subprocess.TimeoutExpired: return {a:(False,0.0,'GCC 4.2 took too long') for a in A}
+    try:
+        for a in A:
+            w=''
+            for n in I['F'][a]:
+                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+'/x.o',n)); break
+                except Exception as e: w=str(e)[:400]
+            else: o[a]=(False,0.0,w)
+    finally: shutil.rmtree(d,ignore_errors=True)
+    return o
+def text(r,mx=14):
+    """differences for a reader"""
+    same,s,w=r
+    if same: return 'BYTES IDENTICAL'
+    if isinstance(w,str): return 'BYTES: '+w
+    o=[f'BYTES {100*s:.0f} % the same, {len(w)} differences (original | yours):']; k=0
+    for tag,x,y in w:
+        if k>=mx: o.append(f'       ... {len(w)} in all'); break
+        for i in range(max(len(x),len(y))):
+            if k>=mx: break
+            o.append(f"       {(x[i] if i<len(x) else '-'):46.46} | {y[i] if i<len(y) else '-'}"); k+=1
+    return '\n'.join(o)

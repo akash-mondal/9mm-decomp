@@ -9,5 +9,5 @@ bool CTriggerShapeCylinder::IntersectWith(const Capsule &capsule)
     const float deltaX = m_unk_4.X - capsule.m_unk_0;
     const float deltaY = m_unk_4.Y - capsule.m_unk_4;
     const float radius = m_unk_1C + capsule.m_unk_18;
-    return deltaX * deltaX + deltaY * deltaY <= radius * radius;
+    return !(deltaX * deltaX + deltaY * deltaY > radius * radius);
 }

@@ -51,8 +51,7 @@ void MenuWidget::Enable()
             m_renderFX->FindCharacters(m_character, "btn", 1));
 
     for (int i = 0; i < buttons->m_unk_4; ++i) {
-        gameswf::character* button =
-            reinterpret_cast<gameswf::character**>(const_cast<char*>(buttons->m_unk_0))[i];
+        gameswf::character* button = buttons->m_unk_0[i];
         m_renderFX->SetEnabled(button, true);
     }
 
@@ -97,8 +96,7 @@ void MenuWidget::Disable()
             m_renderFX->FindCharacters(m_character, "btn", 2));
 
     for (int i = 0; i < buttons->m_unk_4; ++i) {
-        gameswf::character* button =
-            reinterpret_cast<gameswf::character**>(const_cast<char*>(buttons->m_unk_0))[i];
+        gameswf::character* button = buttons->m_unk_0[i];
         if (button->m_unk_9B) {
             m_renderFX->SetEnabled(button, false);
         }

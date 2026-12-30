@@ -39,9 +39,9 @@ struct MPNotifier {
     void AddKillNotification(int, int, int, bool); // 0x1384f2
     void Update(); // 0x138542
 
-    std::deque<MPNotifier::Notification> m_unk_0; // +0x0
-    std::deque<MPNotifier::Notification> m_unk_28; // +0x28
-    std::deque<MPNotifier::KillNotification> m_unk_50; // +0x50
+    std::queue<MPNotifier::Notification> m_unk_0; // +0x0
+    std::queue<MPNotifier::Notification> m_unk_28; // +0x28
+    std::queue<MPNotifier::KillNotification> m_unk_50; // +0x50
     FlashCharacter *m_unk_78; // +0x78
     FlashCharacter *m_unk_7C; // +0x7C
     FlashCharacter *m_unk_80; // +0x80

@@ -4,12 +4,10 @@
 
 extern void GetSaveFilePath(char *out, const char *filename);
 extern char vt_0051db48[];
+extern "C" void fn_00444476(void *archives, void *position);
 
 typedef std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *> >
     CustomPakReaderVector;
-
-CustomPakReaderVector::iterator (CustomPakReaderVector::*volatile g_eraseReader)(
-    CustomPakReaderVector::iterator) = &CustomPakReaderVector::erase;
 
 glitch::core::stringc CCustomFileSystem::getAbsolutePath(const glitch::core::stringc &path) const
 {
@@ -60,7 +58,7 @@ bool CCustomFileSystem::removeFileArchive(const char *filename)
             continue;
 
         m_unk_30[i]->drop();
-        m_unk_30.erase(m_unk_30.begin() + i);
+        fn_00444476(&m_unk_30, &*(m_unk_30.begin() + i));
         return true;
     }
     return glitch::io::CFileSystem::removeFileArchive(filename);

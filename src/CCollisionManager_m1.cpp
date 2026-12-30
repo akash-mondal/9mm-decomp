@@ -14,11 +14,11 @@ extern int _dbgTriangles3;
 namespace std {
 
 template <>
-void __attribute__((noinline)) vector<int>::reserve(vector<int>::size_type);
+void vector<int>::reserve(vector<int>::size_type) __attribute__((noinline));
 
 template <>
-void __attribute__((noinline)) vector<glitch::core::triangle3df>::reserve(
-    vector<glitch::core::triangle3df>::size_type);
+void vector<glitch::core::triangle3df>::reserve(
+    vector<glitch::core::triangle3df>::size_type) __attribute__((noinline));
 
 }
 
@@ -286,6 +286,7 @@ int CCollisionManager::CollideRayWithZones(
     return 0;
 }
 
+#pragma clang optimize off
 CCollisionManager::CCollisionManager()
 {
     m_zone = 0;
@@ -324,6 +325,7 @@ CCollisionManager::CCollisionManager()
     m_unk_B0.reserve(10);
     AddCollisionZone(0);
 }
+#pragma clang optimize on
 
 void CCollisionManager::CollideWithWorld(int depth, bool isSecondPass)
 {

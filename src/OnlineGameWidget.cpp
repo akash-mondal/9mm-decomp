@@ -1,7 +1,7 @@
 #include "game/OnlineGameWidget.h"
 
 OnlineGameWidget::OnlineGameWidget()
-    : MenuWidget("")
+    : MenuWidget("widgetOnline")
 {
 }
 

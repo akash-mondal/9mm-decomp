@@ -51,14 +51,16 @@ bool NPCAnimationComponent::IsCurrentAnimFinished()
 
 int NPCAnimationComponent::StateAnimStop(int duration)
 {
+    int result;
+
     m_unk_7C[17]->setWeight(0, 0.0f);
-    m_unk_7C[17]->setTransition(0, duration);
+    result = m_unk_7C[17]->setTransition(0, duration);
 
     for (int i = 1; i < 17; ++i) {
         m_unk_7C[17]->setWeight(i, 0.0f);
-        m_unk_7C[17]->setTransition(i, duration);
+        result = m_unk_7C[17]->setTransition(i, duration);
     }
-    return 0;
+    return result;
 }
 
 void NPCAnimationComponent::StateAnimStart(int index, float weight,

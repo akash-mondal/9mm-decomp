@@ -4,6 +4,8 @@ int getRand(int, int);
 
 DroppableItemsManager::DroppableItemsManager()
 {
+    void *(*volatile zero)(void *, int, size_t) = memset;
+    zero(this, 0, 12);
 }
 
 int DroppableItemsManager::GetRandomDroppableObjectID()

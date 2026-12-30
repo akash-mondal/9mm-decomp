@@ -24,9 +24,16 @@ extern glitch::IDevice **g_00514658;
 extern char vt_005211a8[];
 
 static_assert(__builtin_offsetof(CGameObject, m_healthComponent) == 0x100, "CGameObject::m_healthComponent offset");
+static_assert(__builtin_offsetof(IComponent, m_gameObject) == 0x4, "IComponent::m_gameObject offset");
+static_assert(__builtin_offsetof(IComponent, m_unk_C) == 0xC, "IComponent::m_unk_C offset");
 static_assert(__builtin_offsetof(CHealthComponent, m_unk_A0) == 0xA0, "CHealthComponent::m_unk_A0 offset");
 static_assert(__builtin_offsetof(CCollisionComponent, m_unk_50) == 0x50, "CCollisionComponent::m_unk_50 offset");
+static_assert(__builtin_offsetof(CCollisionComponent, m_componentCollision) == 0x28,
+              "CCollisionComponent::m_componentCollision offset");
 static_assert(__builtin_offsetof(CGameObject, m_unk_7C) == 0x7C, "CGameObject::m_unk_7C offset");
+static_assert(__builtin_offsetof(CGameObject, m_unk_CC) == 0xCC, "CGameObject::m_unk_CC offset");
+static_assert(__builtin_offsetof(CLevel, m_collisionManager) == 0x9C, "CLevel::m_collisionManager offset");
+static_assert(__builtin_offsetof(CZone, m_unk_C8) == 0xC8, "CZone::m_unk_C8 offset");
 
 typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial,
     glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
@@ -38,7 +45,7 @@ static bool IsSelectableCollision(const SCollisionTriangleInfo &info)
 }
 
 CCollisionComponent::CCollisionComponent(CGameObject *gameObject)
-    : m_unk_5C(glitch::core::matrix4::E_CONSTRUCTOR_0)
+    : IComponent(gameObject), m_unk_5C(glitch::core::matrix4::E_CONSTRUCTOR_0)
 {
     *reinterpret_cast<void **>(this) = vt_005211a8;
     m_gameObject = gameObject;
@@ -172,7 +179,7 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
                 ++write;
             }
         }
-        triangles.erase(write, triangles.end());
+        triangles.erase(write, read);
         return;
     }
 
@@ -194,22 +201,23 @@ void CCollisionComponent::Update(int)
 
 void CCollisionComponent::Init()
 {
-    if (false && !m_unk_C) {
+    if (!m_unk_C) {
         m_unk_A0 = 0;
         CZone *zone = m_gameObject->m_unk_CC;
         if (zone)
             m_unk_A0 = zone->m_unk_C8;
 
-        CLevel::GetLevel()->m_collisionManager->AddCollisionObject(m_unk_A0, this);
-        InitDinamicCollision();
+        const int collisionId = m_unk_A0;
+        OnEvent(collisionId, 0);
+        // InitDinamicCollision();
     }
 
-    // m_unk_50 = m_componentCollision->m_unk_5;
+    m_unk_50 = m_componentCollision->m_unk_5;
     if (m_gameObject->m_unk_7C == 0x195)
         m_unk_50 = false;
 
-    // if (m_gameObject->m_healthComponent)
-    //     m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
+    if (m_gameObject->m_healthComponent)
+        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
 
     // UpdateDinamicCollision();
     m_unk_C = true;

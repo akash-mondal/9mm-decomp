@@ -12,6 +12,7 @@ CContainerTracksAnimatedObject::CContainerTracksAnimatedObject()
 {
 }
 
+__attribute__((nothrow))
 CContainerTracksAnimatedObject::~CContainerTracksAnimatedObject()
 {
 }

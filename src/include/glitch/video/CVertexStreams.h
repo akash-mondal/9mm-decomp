@@ -27,18 +27,20 @@ struct CVertexStreams {
     static glitch::core::stringw allocate(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b7a6
     glitch::core::stringw clone() const; // 0x38b83c
     static glitch::core::stringw allocate(unsigned int); // 0x38b896
-    static glitch::core::stringw allocate(unsigned char, unsigned int); // 0x38b928
+    static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned char, unsigned int); // 0x38b928
     void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676
 
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_0; // +0x0
     unsigned int m_unk_4; // +0x4
-    glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x8
+    unsigned int m_data; // +0x8
     unsigned char m_unk_C; // +0xC
     unsigned char m_unk_D; // +0xD
     unsigned short m_unk_E; // +0xE
     glitch::video::SVertexStream *m_unk_10; // +0x10
     glitch::video::SVertexStream m_unk_14; // +0x14
+    glitch::video::SVertexStream m_unk_24; // +0x24
     glitch::video::SVertexStream m_unk_34; // +0x34
+    glitch::video::SVertexStream m_unk_44; // +0x44
 };
 }}
 SIZE_IS(glitch::video::CVertexStreams, 0x54); // estimated

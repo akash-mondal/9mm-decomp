@@ -1,8 +1,13 @@
-#define _GLIBCXX_EXPORT_TEMPLATE
 #pragma clang optimize off
 #include "game/CContainerHitProperty.h"
 #include "game/CMemoryStream.h"
 #pragma clang optimize on
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
+    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
+    __attribute__((noinline));
 
 #pragma clang optimize off
 
@@ -10,13 +15,11 @@ CContainerHitProperty::CContainerHitProperty()
 {
 }
 
-__attribute__((noinline, optnone))
+#pragma clang optimize on
 CContainerHitProperty::CContainerHitProperty(const CContainerHitProperty &other)
-    : m_unk_0(other.m_unk_0)
-    , m_unk_4(other.m_unk_4)
-    , m_unk_8(other.m_unk_8)
-{
-}
+    : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4), m_unk_8(other.m_unk_8)
+{}
+#pragma clang optimize off
 
 __attribute__((noinline, optnone))
 CContainerHitProperty::~CContainerHitProperty()
@@ -33,8 +36,8 @@ void CContainerHitProperty::Load(CMemoryStream *stream)
 CContainerHitProperty &CContainerHitProperty::operator=(const CContainerHitProperty &other)
 {
     m_unk_0 = other.m_unk_0;
-    m_unk_4 = other.m_unk_4;
-    m_unk_8 = other.m_unk_8;
+    m_unk_4.assign(other.m_unk_4);
+    m_unk_8.assign(other.m_unk_8);
     return *this;
 }
 

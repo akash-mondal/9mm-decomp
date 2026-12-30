@@ -31,10 +31,42 @@ void MinigameArea::HideAll()
 int MinigameArea::GetCurrentDialogueTextY()
 {
     const int gameState = Application::GetInstance()->m_unk_88;
-    const char *dialogueName =
-        static_cast<unsigned int>(gameState - 5) <= 2
-            ? "txt_dialogue_anisa"
-            : "txt_dialogue";
+    char dialogueName[32];
+    if (static_cast<unsigned int>(gameState - 5) <= 2) {
+        dialogueName[0] = 't';
+        dialogueName[1] = 'x';
+        dialogueName[2] = 't';
+        dialogueName[3] = '_';
+        dialogueName[4] = 'd';
+        dialogueName[5] = 'i';
+        dialogueName[6] = 'a';
+        dialogueName[7] = 'l';
+        dialogueName[8] = 'o';
+        dialogueName[9] = 'g';
+        dialogueName[10] = 'u';
+        dialogueName[11] = 'e';
+        dialogueName[12] = '_';
+        dialogueName[13] = 'a';
+        dialogueName[14] = 'n';
+        dialogueName[15] = 'i';
+        dialogueName[16] = 's';
+        dialogueName[17] = 'a';
+        dialogueName[18] = '\0';
+    } else {
+        dialogueName[0] = 't';
+        dialogueName[1] = 'x';
+        dialogueName[2] = 't';
+        dialogueName[3] = '_';
+        dialogueName[4] = 'd';
+        dialogueName[5] = 'i';
+        dialogueName[6] = 'a';
+        dialogueName[7] = 'l';
+        dialogueName[8] = 'o';
+        dialogueName[9] = 'g';
+        dialogueName[10] = 'u';
+        dialogueName[11] = 'e';
+        dialogueName[12] = '\0';
+    }
 
     glitch::core::recti rect(0, 0, 0, 0);
     FlashManager::GetInstance()->GetBounds(rect, dialogueName);

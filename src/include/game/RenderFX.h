@@ -114,7 +114,7 @@ struct RenderFX {
     gameswf::root *GetRoot() const; // 0x4305c2
     static void DestroyContext(gameswf::player_context *); // 0x4305ce
     void CollectCharacters(gameswf::character *, const char *, int); // 0x43083c
-    const char **FindCharacters(gameswf::character *, const char *, int); // 0x430952
+    gameswf::array<gameswf::character *> *FindCharacters(gameswf::character *, const char *, int); // 0x430952
     static gameswf::player_context *CreateContext(RenderFX::InitializationParameters &); // 0x430aa8
     static void Initialize(RenderFX::InitializationParameters &); // 0x430b66
     gameswf::character *GetFlashRoot() const; // 0x430c50
@@ -140,7 +140,7 @@ struct RenderFX {
     void SetEnabled(gameswf::character *, bool); // 0x431b06
     void SetText(gameswf::character *, const char *, bool); // 0x431bac
     void SetText(const char *, const char *, bool); // 0x431c42
-    static void SetText(const char *, const char *, bool, float); // 0x431c88
+    void SetText(const char *, const char *, bool, float); // 0x431c88
     static void ClearFonts(gameswf::player_context *); // 0x431eb8
     void SetTextWithCorrection(const char *, const char *, bool, float, float); // 0x431fe8
     int InvokeASCallback(gameswf::character *, const char *, const gameswf::as_value *, int); // 0x432774

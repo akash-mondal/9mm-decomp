@@ -66,12 +66,9 @@ int CWeaponComponent::GetClipSize() const
 }
 
 CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
     *reinterpret_cast<void **>(this) = &g_00520a28;
-    IComponent::m_gameObject = gameObject;
-    IComponent::m_unk_8 = 0;
-    IComponent::m_unk_C = false;
-    IComponent::m_unk_D = true;
     m_ammo = 0;
     m_premiumAmmo = 0;
     m_unk_18 = false;
@@ -93,31 +90,6 @@ CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
     m_unk_80 = -1;
     m_unk_84 = 0;
     m_unk_88 = 0;
-}
-
-void CWeaponComponent::Update(int delta)
-{
-    if (!OwnerIsRemotePlayer()) {
-        if (false) {
-            for (int i = 0; i != static_cast<int>(m_unk_44.size()); ++i)
-                m_unk_44[i] -= delta;
-        }
-        if (false) {
-            if (!m_unk_44.empty()) {
-                if (m_unk_44[0] < 0) {
-                    glitch::core::vector3df position = IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
-                    if (VoxSoundManager::Singleton == 0)
-                        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                               "../../src/IO/Audio/VoxSoundManager.h");
-                    VoxSoundManager::Singleton->PlayEvent("env_bullet_shells", position, 0);
-                    m_unk_44.pop_front();
-                }
-            }
-        }
-    }
-    m_unk_74 += delta;
-    if (m_unk_78)
-        StopPlayingShootSound(false);
 }
 
 void CWeaponComponent::ReInit()

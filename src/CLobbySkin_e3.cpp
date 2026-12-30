@@ -224,9 +224,3 @@ void CLobbySkin::OnMPPushTeamGameRoomSessionSuccess(DataPacket *packet)
     m_unk_14 = 1;
 }
 
-void CLobbySkin::OnMPLeaveTeamSessionSuccess(DataPacket *)
-{
-    m_unk_10 = LOBBY_STATE_3;
-    m_onlineState = LOBBY_STATE_3;
-    m_unk_14 = 0;
-}

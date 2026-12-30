@@ -29,7 +29,6 @@ CFpsParticleSpinAffector::CFpsParticleSpinAffector(int minSpin, int maxSpin, flo
     , m_startTimePercent(startTimePercent)
     , m_endTimePercent(endTimePercent)
 {
-    m_enabled = true;
 }
 
 void CFpsParticleSpinAffector::setMinSpin(int minSpin)

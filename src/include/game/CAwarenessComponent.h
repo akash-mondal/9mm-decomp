@@ -41,7 +41,7 @@ struct CAwarenessComponent : IComponent {
     bool m_unk_5A; // +0x5A
     float m_unk_5C; // +0x5C
     float m_unk_60; // +0x60
-    int m_unk_64; // +0x64
+    float m_unk_64; // +0x64
     glitch::core::vector3df m_unk_68; // +0x68
     CZone *m_zone; // +0x74
     CGameObject *m_unk_78; // +0x78

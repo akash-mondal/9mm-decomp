@@ -23,10 +23,7 @@ struct SViewFrustum {
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
     glitch::core::plane3df m_unk_C; // +0xC
-    float m_unk_1C; // +0x1C
-    float m_unk_20; // +0x20
-    CGameObject *m_unk_24; // +0x24
-    CGameObject *m_unk_28; // +0x28
+    glitch::core::plane3df m_unk_1C; // +0x1C
     glitch::core::plane3df m_unk_2C; // +0x2C
     glitch::core::plane3df m_unk_3C; // +0x3C
     glitch::core::plane3df m_unk_4C; // +0x4C

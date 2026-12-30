@@ -1,7 +1,7 @@
 #include "game/CrosshairManager.h"
 
 CrosshairManager::CrosshairManager()
-    : m_unk_C(ECROSSHAIR_TYPE_0), m_unk_10(true)
+    : m_unk_0(), m_unk_C(ECROSSHAIR_TYPE_0), m_unk_10(true)
 {
     m_unk_14 = "pointer";
     m_unk_3C = "pointer_aim";

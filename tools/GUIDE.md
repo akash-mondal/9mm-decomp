@@ -1,6 +1,6 @@
 # How to write 9mm functions (everything goes through the command `nine`)
 
-Goal: the game as readable C++ that provably behaves like the original machine code and later compiles for the browser. You take a unit (a few functions, mostly of one class), write them, test them, hand them in, and take the next one. `nine` alone lists its commands.
+Goal: the source of the game as readable C++ that the original compiler turns into EXACTLY the original machine code, byte for byte. You take a unit (a few functions, mostly of one class), write them, test them, hand them in, and take the next one. `nine` alone lists its commands.
 
 ## Rules that are never broken
 - Private work: no push, no uploads, no web search for this code. Never use leaked or proprietary source, not even from memory. The open-source ancestors that `nine show` prints are allowed and useful.
@@ -11,7 +11,7 @@ Goal: the game as readable C++ that provably behaves like the original machine c
 1. `nine claim --agent NAME --tier TIER`: a unit with its functions and the file to write.
 2. `nine class CLASS` shows the class with its fields and methods. `nine show ADDR ADDR ...` shows all functions of the unit at once: draft, machine code, callers, sometimes the open-source ancestor. Read them ALL before writing. The draft already uses the class layouts of the headers as they are now: `this->m_ammo`, `object->vt->Update(object)` (a virtual call: write `object->Update()`), `_M_impl._M_start[i]` (write `vector[i]`). Names like `v1`, `a1` are yours to choose. After you repair a header the draft becomes better within a minute: show it again.
 3. Write the whole file in one go. `nine check FILE` tests every function in it (about a second).
-4. Repair what fails. The message names the call, argument, field or result that differs. After about 5 failed tries on one function: `nine skip ADDR --agent NAME --why "exact reason"`, and take that function out of the file.
+4. `BYTES IDENTICAL` means finished: do not touch that function again. Otherwise first make it behave right (PASS), then bring it to identical bytes with the listed differences (see "Reaching identical bytes"). Repair what fails. The message names the call, argument, field or result that differs. After about 5 failed tries on one function: `nine skip ADDR --agent NAME --why "exact reason"`, and take that function out of the file.
 5. `nine submit FILE --agent NAME`, `nine done --agent NAME`, then claim again. Go on until `nine claim` says STOP or that no unit is left. Do not stop earlier to report.
 
 ## A file
@@ -39,9 +39,21 @@ bool HudState::IsPointIn(int x, int y) const
 
 ## Types and headers
 - The headers in `src/include` were generated from the program: offsets are right, but field types and names are often only guesses (`m_1C`). Keep the names in the code. If you know what a field means, record it: `nine name HudState::m_1C m_ammoCount --why "printed as ammo in UpdateAmmo"`. The rename is done everywhere later.
-- A wrong header is never a reason to skip: repairing it is part of the work. Three ints that are really a `std::vector`, a pointer that is a `boost::intrusive_ptr`, padding that is a field, `int` that is a `bool`, a virtual function that returns nothing (then `void` in the base class and in all overrides): correct it. Correct it in the header like this: read the file again right before editing, change only that line, keep every offset and the class size, never rename, never reformat. Many agents use these files now.
+- A wrong header is never a reason to skip: repairing it is part of the work. Three ints that are really a `std::vector`, a pointer that is a `boost::intrusive_ptr`, padding that is a field, `int` that is a `bool`, a virtual function that returns nothing (then `void` in the base class and in all overrides): correct it. Correct it in the header like this: read the file again right before editing, change only that line, keep every offset and the class size, never rename, never reformat. Many agents use these files now. Headers are C++98 too.
 - If a type has no header, declare the few things you need at the top of your .cpp, with real names if you know them.
 - Do not turn offsets into pointer arithmetic with casts: add the field instead. Such code, names from the draft (`iVar1`, `param_1`, `local_10`), `goto` and assembly are refused.
+
+## Reaching identical bytes
+`nine check` compiles your file with the original compiler (Apple GCC 4.2.1, -Os, C++98) and lists `original | yours` where the instructions differ. The compiler is deterministic: the right source gives the right bytes, and natural code is usually the right one. Change one thing, check again (about two seconds), keep what raises the percentage. What usually decides:
+- Order of statements, and which branch comes first: `je` against `jne` and swapped blocks mean the condition is written the other way round, early return against if/else, `&&` against nested `if`, `? :` against `if`.
+- Swapped registers or stack slots: the order in which variables are declared and first used, a value held in a local against read again from the field, a reference or pointer against a copy, one shared variable against two.
+- `cmp a,b` against `cmp b,a`: swap the operands. `jl`/`jb`, `movsx`/`movzx`, `sar`/`shr`: signedness and width of the type (`char`, `unsigned char`, `short`, `bool`). `movzx eax, al` before `ret`: result type `int` instead of `bool`, or the reverse.
+- Loop shape: `for`, `while`, `do while`; index against iterator or pointer; `i != n` against `i < n`; `size()` in the condition against outside.
+- A call in the original where yours has inlined code: the function is defined elsewhere, only declare it (or it belongs further down in the file). Inlined code in the original where yours has a call: it is a small inline function in the header.
+- Float: `comiss`/`ucomiss` operand order is the order in the source; `maxss`/`minss` is `a > b ? a : b` or a small inline helper; constants double or float (`0.5` or `0.5f`).
+- Constructors: members in the initialiser list or assigned in the body, base constructor called or inlined. Destructors: which members have their own.
+- A larger `sub esp` means more temporaries: objects passed by value, a temporary string or vector, a helper returning an object.
+Write C++98 only: no `auto`, lambda, `nullptr`, brace initialisation, range `for`, move, in-class member values. Never add attributes, assembly, `volatile` or pointless code just to move bytes; a function that behaves right but stays at, say, 95 % is handed in like that. About ten tries per function are worth it.
 
 ## What `nine check` says
 - PASS: behaves the same in all test inputs. A remark that the result was not compared means: look whether the function is really `void`.

@@ -101,7 +101,6 @@ void CTriggerComponent::Init()
             CBoxNodeComponent *boxComponent = static_cast<CBoxNodeComponent *>(component);
             CTriggerShapeAABB *shape = new CTriggerShapeAABB(
                 IComponent::m_gameObject, &boxComponent->m_componentBuiltinBox);
-            shape->m_unk_4.MinEdge.X = -1.0f;
             m_triggerShapeCylinder = reinterpret_cast<CTriggerShapeCylinder *>(shape);
             return;
         }
@@ -117,12 +116,11 @@ void CTriggerComponent::Init()
 
             const float height = cylinderComponent->m_componentBuiltinCylinder.m_unk_8
                 * owner->m_scale.Z;
-            shape->m_unk_10 = height + shape->m_unk_4.X;
-            shape->m_unk_14 = height + shape->m_unk_4.Y;
+            shape->m_unk_10 = shape->m_unk_4.Y + height;
+            shape->m_unk_14 = shape->m_unk_4.Y + height;
             shape->m_unk_18 = shape->m_unk_4.Z + height;
             shape->m_unk_1C = cylinderComponent->m_componentBuiltinCylinder.m_unk_4
                 * owner->m_scale.Z;
-            shape->m_unk_10 = -1.0f;
             m_triggerShapeCylinder = shape;
             return;
         }

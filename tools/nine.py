@@ -13,7 +13,7 @@
 import sys,os,re,json,time,sqlite3,subprocess,fcntl,argparse,random,bisect,collections
 from pathlib import Path
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import t9,todo,typed
+import t9,m9,todo,typed
 R=Path(t9.R); SRC=R/'src'; RAM=Path('/dev/shm/9mm'); INC=['-I',str(SRC/'include'),'-I',str(SRC)]
 LEASE=1.2*3600; TIERS=('easy','medium','hard')
 def W():
@@ -189,9 +189,14 @@ def annotate(x):
         return m[0]+(f' <{depth0(dem(v)).split("(")[0][-50:]}>' if v in I['F'] else f" <{I['stubs'][v]}>" if v in I['stubs'] else f' <{L[v]}>' if v in L else ' <virtual or pointer call>' if 0x80000000<=v<0x90000000 and 'call' in x else '')
     return re.sub(r'\b[0-9a-f]{8}\b',f,x)
 def git(*a): return subprocess.run(['git','-C',str(SRC),'-c','user.name=decomp','-c','user.email=decomp@localhost',*a],capture_output=True,text=True)
+def bytes_(path,A):
+    import m9
+    with slot(): return m9.match(path,INC[1],A)
 def check(path,fn=None):
-    o=run(path,set(addrs(fn)) if fn else None)
-    for x in o: print(line(*x))
+    o=run(path,set(addrs(fn)) if fn else None); M=bytes_(path,[x[0] for x in o])
+    for x in o:
+        m=M[x[0]]; print(f"{x[0]:x} {depth0(dem(x[0])).split('(')[0][-60:]}: BYTES IDENTICAL - finished" if m[0] else line(*x)+'\n     '+m9.text(m,16 if len(o)<4 else 10))
+    print(f"-- {sum(m[0] for m in M.values())} of {len(o)} functions are byte for byte the original")
     e=style(Path(path).read_text())
     if e: print('style, blocks a submit:\n  '+'\n  '.join(e))
 def submit(path,ag):
@@ -199,16 +204,19 @@ def submit(path,ag):
     if SRC not in p.parents or (SRC/'include') in p.parents: raise SystemExit(f'REJECTED: the file must be under {SRC}, not in include')
     e=style(t)
     if e: raise SystemExit('REJECTED, style:\n  '+'\n  '.join(e))
-    d=W(); rel=str(p.relative_to(SRC)); n=0; bad=0
-    for a,r,rt in run(p):
-        v=r['verdict']; g=r.get('gen') or {}; w=d.execute('select * from fn where addr=?',(a,)).fetchone()
+    d=W(); rel=str(p.relative_to(SRC)); n=0; bad=0; same_n=0
+    o=run(p); M=bytes_(p,[x[0] for x in o])
+    x=next((m[2] for m in M.values() if isinstance(m[2],str) and m[2].startswith('does not compile')),None)
+    if x: raise SystemExit('REJECTED, '+x+'\nThe original compiler knows C++98 only: no auto, lambdas, brace initialisation, range for, move, in-class member values.')
+    for a,r,rt in o:
+        same,q,w9=M[a]; v='PASS' if same else r['verdict']; g=r.get('gen') or {}; w=d.execute('select * from fn where addr=?',(a,)).fetchone()
         if w is None: continue
         if w['agent'] not in(None,ag) and w['state'] in('claimed','pass','partial','untested') and w['file']!=rel and time.time()-(w['at'] or 0)<LEASE and v!='FAIL': print(f"{a:x} belongs to {w['agent']}: not stored"); continue
         if v in('FAIL','ERROR'): bad+=1; print(line(a,r,rt)); d.execute('update fn set tries=tries+1 where addr=?',(a,)); continue
-        st=state(v,g)
-        d.execute('update fn set state=?,agent=?,file=?,ret=?,cov=?,why=null,at=? where addr=?',(st,ag,rel,rt,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),time.time(),a)); ev(d,ag,'submit',a,st); n+=1
+        st='pass' if same else state(v,g); same_n+=same
+        d.execute('update fn set state=?,agent=?,file=?,ret=?,cov=?,bm=?,why=null,at=? where addr=?',(st,ag,rel,rt,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),1.0 if same else min(q,.999),time.time(),a)); ev(d,ag,'submit',a,st+(' bytes' if same else '')); n+=1
     with open(R/'tools/git.lock','w') as l: fcntl.flock(l,2); git('add','-A','--',rel,'include'); git('commit','-q','-m',f'{rel}: {n} functions')
-    print(f'STORED {n} functions'+(f', {bad} NOT stored (see above): repair or skip them' if bad else ''))
+    print(f'STORED {n} functions, {same_n} of them byte for byte'+(f', {bad} NOT stored (see above): repair or skip them' if bad else ''))
 def pend(d,ag):
     u=d.execute("select * from unit where state='claimed' and agent=?",(ag,)).fetchone()
     return u,(d.execute("select * from fn where unit=? and state in('open','claimed') order by addr",(u['unit'],)).fetchall() if u else [])
@@ -248,18 +256,24 @@ def reopen(d,A,why):
         if not w or w['state'] in('open','claimed'): continue
         d.execute("update fn set state='open',agent=null,why=?,at=? where addr=?",(why[:600],time.time(),a)); d.execute("update unit set state='open',agent=null where unit=? and state='done'",(w['unit'],)); ev(d,'lead','reopen',a,why)
 def audit1(f):
-    try: return f,[(a,r['verdict'],r.get('gen') or {},(r.get('fails') or [r.get('error','')])[0][:300],rt) for a,r,rt in run(SRC/f)],''
-    except SystemExit as e: return f,[],str(e)[:1500]
+    A=[r['addr'] for r in W().execute("select addr from fn where file=? and state in('pass','partial','untested')",(f,))]
+    try: M=bytes_(SRC/f,A)
+    except Exception as e: M={}
+    try: return f,[(a,r['verdict'],r.get('gen') or {},(r.get('fails') or [r.get('error','')])[0][:300],rt) for a,r,rt in run(SRC/f)],'',M
+    except SystemExit as e: return f,[],str(e)[:1500],M
 def audit(files):
     """tests every stored function again, with the headers and inputs of now"""
     from multiprocessing import Pool
     if (RAM/'guard/src/include/all.h').exists(): INC[1]=str(RAM/'guard/src/include')      # the headers that passed the guard, not somebody's half-done edit
     d=W(); F=files or [r['file'] for r in d.execute("select distinct file from fn where state in('pass','partial','untested')")]; C=collections.Counter()
     with Pool(8) as p:
-        for f,L,err in p.imap_unordered(audit1,F):
+        for f,L,err,M in p.imap_unordered(audit1,F):
             H={a:x for a,*x in L}
             for w in d.execute("select * from fn where file=? and state in('pass','partial','untested')",(f,)).fetchall():
                 a=w['addr']; x=H.get(a,('ERROR',{},err or 'not defined in the file any more',0))
+                m=M.get(a)
+                if m: d.execute('update fn set bm=? where addr=?',(1.0 if m[0] else min(m[1],.999),a)); C['identical']+=m[0]
+                if m and m[0]: d.execute("update fn set state='pass' where addr=?",(a,)); C['pass']+=1; continue
                 if x[0] in('FAIL','ERROR'): C['broken']+=1; print(f"{f} {a:x} {depth0(dem(a)).split('(')[0]}: {x[0]} {x[2][:400]}"); reopen(d,[a],f"was stored in {f}, but fails with the headers of now: {x[2]}"); continue
                 g=x[1]; st=state(x[0],g); C[st]+=1
                 if st!=w['state']: C[w['state']+' -> '+st]+=1
@@ -269,6 +283,7 @@ def state(v,g): return 'untested' if v=='NOINPUT' else 'pass' if g['covered']==g
 def status():
     d=W(); T=d.execute('select count(*),sum(size) from fn').fetchone(); print(f'functions to write: {T[0]}, {T[1]} bytes')
     for r in d.execute("select state,count(*) n,sum(size) z from fn group by state order by 2 desc"): print(f"  {r['state']:9} {r['n']:6} {100*r['n']/T[0]:5.1f} %   {r['z']:9} bytes {100*r['z']/T[1]:5.1f} %")
+    r=d.execute("select count(*),sum(size) from fn where bm=1 and state='pass'").fetchone(); print(f'  byte for byte: {r[0]} functions, {r[1]} bytes')
     print('open units: '+', '.join(f"{r['tier']} {r['n']}" for r in d.execute("select tier,count(*) n from unit where state='open' group by tier")))
     n=time.time(); print('last hour: '+str(d.execute("select count(distinct addr) from ev where what='submit' and at>?",(n-3600,)).fetchone()[0])+' functions; last 10 min: '+str(d.execute("select count(distinct addr) from ev where what='submit' and at>?",(n-600,)).fetchone()[0])+'; agents active: '+str(d.execute("select count(distinct agent) from ev where at>?",(n-1200,)).fetchone()[0]))
 def refs(x):

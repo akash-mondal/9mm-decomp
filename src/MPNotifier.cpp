@@ -1,23 +1,6 @@
 #include "game/MPNotifier.h"
 #include "game/FlashCharacter.h"
-
-template <>
-std::deque<MPNotifier::Notification>::~deque() __attribute__((noinline));
-template <>
-std::deque<MPNotifier::KillNotification>::~deque() __attribute__((noinline));
-template <>
-void std::_Deque_base<MPNotifier::Notification,
-                      std::allocator<MPNotifier::Notification> >::_M_initialize_map(
-    std::size_t)
-    __attribute__((noinline));
-template <>
-void std::_Deque_base<MPNotifier::KillNotification,
-                      std::allocator<MPNotifier::KillNotification> >::_M_initialize_map(
-    std::size_t)
-    __attribute__((noinline));
-template <>
-void std::deque<MPNotifier::KillNotification>::push_back(
-    const MPNotifier::KillNotification &) __attribute__((noinline));
+#include <queue>
 
 void MPNotifier::Init()
 {
@@ -56,13 +39,13 @@ MPNotifier::~MPNotifier()
 }
 
 MPNotifier::MPNotifier()
-    : m_unk_78(0)
-    , m_unk_7C(0)
-    , m_unk_80(0)
-    , m_unk_84(0)
-    , m_unk_88(0)
-    , m_unk_8C(0)
+    : m_unk_8C(0)
 {
+    m_unk_78 = new FlashCharacter("txt_mpnotify", false);
+    m_unk_7C = new FlashCharacter("txt_xp", false);
+    m_unk_80 = new FlashCharacter("mp_notify", false);
+    m_unk_84 = new FlashCharacter("txt_player1", false);
+    m_unk_88 = new FlashCharacter("txt_player2", false);
 }
 
 void MPNotifier::AddKillNotification(int first, int second, int third, bool flag)
@@ -73,6 +56,6 @@ void MPNotifier::AddKillNotification(int first, int second, int third, bool flag
     notification.m_unk_8 = third;
     notification.m_unk_C = 2500;
     notification.m_unk_10 = flag;
-    m_unk_50.push_back(notification);
+    m_unk_50.push(notification);
     ShowKillNotification(m_unk_50.front());
 }

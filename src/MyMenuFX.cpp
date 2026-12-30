@@ -1,8 +1,14 @@
 #include "game/MyMenuFX.h"
 #include "gameswf/character.h"
 
+extern void *g_00514528;
+
 MyMenuFX::~MyMenuFX()
 {
+    *reinterpret_cast<volatile void **>(this) =
+        reinterpret_cast<char *>(g_00514528) + 8;
+    *reinterpret_cast<volatile void **>(static_cast<RenderFX::EventListener *>(this)) =
+        reinterpret_cast<char *>(g_00514528) + 0x44;
 }
 
 bool MyMenuFX::GetPosition(gameswf::character *character, int &x, int &y)

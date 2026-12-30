@@ -69,7 +69,7 @@ struct CZone : EventManager, IEventRecv {
     std::vector<CSpawnPointObject *> m_unk_80; // +0x80
     int m_unk_8C; // +0x8C
     int m_unk_90; // +0x90
-    bool m_unk_94; // +0x94
+    unsigned char m_unk_94; // +0x94
     std::vector<CZonePortal *> m_unk_98; // +0x98
     std::vector<glitch::scene::SViewFrustum> m_unk_A4; // +0xA4
     glitch::core::aabbox3df m_unk_B0; // +0xB0

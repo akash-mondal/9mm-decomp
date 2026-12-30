@@ -364,14 +364,17 @@ void Comms::InitServerAdress()
 
 int Comms::SendData(unsigned char *data, unsigned int length, unsigned char deviceId, bool broadcast)
 {
+    volatile unsigned char *broadcastByte = reinterpret_cast<volatile unsigned char *>(&broadcast);
+    bool broadcastSet = *broadcastByte != 0;
+
     if (deviceId == 0xff)
     {
         for (int i = 0; i < 30; ++i)
         {
             int state = m_unk_D4[i];
-            if (state == 2 || (broadcast && state > 0))
+            if (state == 2 || (broadcastSet && state > 0))
             {
-                if (SendData(data, length, static_cast<unsigned char>(i), false) == -2)
+                if (this->SendData(data, length, static_cast<unsigned char>(i), false) == -2)
                     return -2;
             }
         }
@@ -381,7 +384,7 @@ int Comms::SendData(unsigned char *data, unsigned int length, unsigned char devi
     bool connected = false;
     if (deviceId <= 29)
     {
-        if (broadcast)
+        if (broadcastSet)
             connected = m_unk_D4[deviceId] > 0;
         else
             connected = m_unk_D4[deviceId] == 2;
@@ -390,7 +393,7 @@ int Comms::SendData(unsigned char *data, unsigned int length, unsigned char devi
     if (!connected)
     {
         CommsLog(2, "Comms: SendData to not connected device id: %d, broacast: %b\n",
-                 static_cast<unsigned int>(deviceId), static_cast<unsigned int>(broadcast));
+                 static_cast<unsigned int>(deviceId), static_cast<unsigned int>(broadcastSet));
         return -1;
     }
 

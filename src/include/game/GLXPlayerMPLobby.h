@@ -56,7 +56,7 @@ struct GLXPlayerMPLobby : GLXPlayerMPBase {
     int m_unk_84; // +0x84
     int m_unk_88; // +0x88
     int m_unk_8C; // +0x8C
-    Thread *m_thread; // +0x90
+    GLXPlayerPing *m_thread; // +0x90
 };
 SIZE_IS(GLXPlayerMPLobby, 0x94);
 AT(GLXPlayerMPLobby, m_connectionLobby, 0x74);

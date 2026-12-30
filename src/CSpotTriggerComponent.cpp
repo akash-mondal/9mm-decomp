@@ -29,14 +29,6 @@ __attribute__((optnone)) CSpotTriggerComponent::~CSpotTriggerComponent()
     }
 }
 
-CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
-{
-    m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = 0;
-    m_unk_D = true;
-}
-
 void CSpotTriggerComponent::Load(CMemoryStream *stream)
 {
     if (stream != 0) {

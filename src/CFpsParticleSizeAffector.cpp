@@ -26,7 +26,8 @@ void CFpsParticleSizeAffector::Serialize(CMemoryStream &stream)
 }
 
 CFpsParticleSizeAffector::CFpsParticleSizeAffector(float targetWidth, float targetHeight, unsigned int variation, float startTimePercent, float endTimePercent)
-    : m_targetWidth(targetWidth)
+    : IFpsParticleSizeAffector()
+    , m_targetWidth(targetWidth)
     , m_targetHeight(targetHeight)
     , m_variation(variation)
     , m_startTimePercent(startTimePercent)

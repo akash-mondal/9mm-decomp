@@ -69,6 +69,3 @@ unsigned int CFpsParticleBoxEmitter::getParticleWidth() const
     return m_particleWidth;
 }
 
-CFpsParticleBoxEmitter::~CFpsParticleBoxEmitter()
-{
-}

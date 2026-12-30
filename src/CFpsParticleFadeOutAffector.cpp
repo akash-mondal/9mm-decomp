@@ -5,12 +5,17 @@ extern "C" void __cxa_pure_virtual()
 {
 }
 
+extern char g_0052619c[];
+extern char g_005261f0[];
+
 CFpsParticleFadeOutAffector::CFpsParticleFadeOutAffector(const glitch::video::SColor &targetColor, float startTimePercent, float endTimePercent)
-    : m_targetColor(targetColor)
+    : IFpsParticleFadeOutAffector()
+    , m_targetColor(targetColor)
     , m_startTimePercent(startTimePercent)
     , m_endTimePercent(endTimePercent)
 {
-    m_enabled = true;
+    *reinterpret_cast<void **>(this) = g_0052619c;
+    *reinterpret_cast<void **>(static_cast<glitch::io::IAttributeExchangingObject *>(this)) = g_005261f0;
 }
 
 int CFpsParticleFadeOutAffector::Deserialize(CMemoryStream &stream)
@@ -72,4 +77,5 @@ float CFpsParticleFadeOutAffector::getEndTimePercent() const
 
 CFpsParticleFadeOutAffector::~CFpsParticleFadeOutAffector()
 {
+    *reinterpret_cast<void **>(this) = g_0052619c;
 }

@@ -6,6 +6,8 @@
 
 // size 0xC
 struct CContainerTrackAnimatedScriptEvent {
+    CContainerTrackAnimatedScriptEvent() {}
+
     void Load(CMemoryStream *); // 0x8ae5e
 
     int m_unk_0; // +0x0

@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 
 namespace glitch { namespace video {
-// size about 0x20 (never allocated alone)
+// size about 0x10 (never allocated alone)
 struct SVertexStream {
     template<typename T0> struct SMapBuffer;
     // size about 0x8 (never allocated alone), from glitch::video::SVertexStream::SMapBuffer<void>
@@ -20,15 +20,13 @@ struct SVertexStream {
     void copyStream(const glitch::video::SVertexStream &, unsigned int, unsigned int, int); // 0x3af028
 
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_0; // +0x0
-    glitch::video::IBuffer *m_unk_4; // +0x4
-    float m_unk_8; // +0x8
-    glitch::video::IBuffer *m_unk_C; // +0xC
-    glitch::video::IBuffer *m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    char pad_18[8]; // +0x18
+    int m_unk_4; // +0x4
+    unsigned short m_unk_8; // +0x8
+    unsigned short m_unk_A; // +0xA
+    unsigned short m_unk_C; // +0xC
+    unsigned short m_unk_E; // +0xE
 };
 }}
-SIZE_IS(glitch::video::SVertexStream, 0x20); // estimated
+SIZE_IS(glitch::video::SVertexStream, 0x10); // estimated
 AT(glitch::video::SVertexStream, m_unk_0, 0x0);
 AT(glitch::video::SVertexStream, m_unk_C, 0xC);
-AT(glitch::video::SVertexStream, m_unk_14, 0x14);

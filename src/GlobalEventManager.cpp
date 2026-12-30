@@ -11,7 +11,7 @@ GlobalEventManager::~GlobalEventManager()
     Singleton = NULL;
 }
 
-GlobalEventManager::GlobalEventManager()
+GlobalEventManager::GlobalEventManager() : EventManager(), IUpdatable()
 {
     if (Singleton)
         printf("assert %s failed(%d) %s\n", "0 == Singleton", 25,

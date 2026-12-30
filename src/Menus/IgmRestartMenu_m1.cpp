@@ -6,6 +6,7 @@
 #include "glitch/core/vector3d.h"
 
 void FLASH_DBG(int, char *, ...);
+void fn_00443bc4(int, char *, ...);
 extern VoxSoundManager **g_00514678;
 
 namespace Menus {
@@ -23,7 +24,7 @@ IgmRestartMenu::IgmRestartMenu()
 void IgmRestartMenu::HandleEvent(const SEventInfo &event)
 {
     if (!m_eventInfo.m_unk_4 && event.m_unk_C == 2)
-        __builtin_memcpy(&m_eventInfo, &event, sizeof(SEventInfo));
+        m_eventInfo = event;
     m_eventInfo.m_unk_4 = 0;
 
     if (event.m_unk_C != 2)
@@ -31,9 +32,7 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
 
     switch (event.m_unk_20) {
     case 0x16: {
-        return;
-        FLASH_DBG(8, "IGM_RESTART_LV");
-
+        fn_00443bc4(8, "IGM_RESTART_LV");
         FlashManager *flashManager = FlashManager::GetInstance();
         flashManager->PushMenu("ConfrimForActionMenuState", false);
         ConfrimForActionMenuState *confirmMenu = FlashManager::GetInstance()->ConfrimForActionMenu();
@@ -45,12 +44,10 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
         if (!*g_00514678)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
         (*g_00514678)->Play("sfx_menu_confirm", soundPos, 0, false);
-        return;
+        break;
     }
     case 0x17: {
-        return;
-        FLASH_DBG(8, "IGM_RESTART_CHECK_PNT");
-
+        fn_00443bc4(8, "IGM_RESTART_CHECK_PNT");
         FlashManager *flashManager = FlashManager::GetInstance();
         flashManager->PushMenu("ConfrimForActionMenuState", false);
         ConfrimForActionMenuState *confirmMenu = FlashManager::GetInstance()->ConfrimForActionMenu();
@@ -62,10 +59,10 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
         if (!*g_00514678)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
         (*g_00514678)->Play("sfx_menu_confirm", soundPos, 0, false);
-        return;
+        break;
     }
     case 0x14: {
-        FLASH_DBG(8, "IGM_BACK");
+        fn_00443bc4(8, "IGM_BACK");
 
         glitch::core::vector3df soundPos = { 0.0f, 0.0f, 0.0f };
         if (!*g_00514678)

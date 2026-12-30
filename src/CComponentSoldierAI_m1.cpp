@@ -38,3 +38,7 @@ void CComponentSoldierAI::Load(CMemoryStream *stream)
     m_unk_64 = stream->ReadInt();
     m_unk_68 = stream->ReadChar() != '\0';
 }
+
+CComponentSoldierAI::~CComponentSoldierAI()
+{
+}

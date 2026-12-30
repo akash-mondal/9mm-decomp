@@ -11,10 +11,7 @@
 
 extern void GXCharToChar(char*, const char*, bool);
 
-static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
-{
-    return FlashManager::GetInstance()->GetEvManager();
-}
+extern "C" FlashEventManager *fn_00171673();
 
 namespace Menus {
 
@@ -80,7 +77,7 @@ void IgmOptionsSound::GotFocus()
     m_unk_D8->UpdateSliderPosition();
 
     m_unk_C1 = false;
-    GetFlashEventManager()->SetHandler(this);
+    fn_00171673()->SetHandler(this);
 }
 
 void IgmOptionsSound::UpdateFocusedSlider(int id, int arg2, int arg3)

@@ -14,7 +14,7 @@ void FLASH_DBG(int, char *, ...);
 template <typename T>
 static __attribute__((always_inline)) inline void PushBack(std::vector<T> &vector, const T &value)
 {
-    void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
+    static void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
     (vector.*pushBack)(value);
 }
 
@@ -45,22 +45,8 @@ OnlineLogin::OnlineLogin()
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_forgotpass", 0x1ce, "txt_forgotpass", 0xbf, true, false));
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_register", 0x1d1, "txt_register", 0xc0, false, false));
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_back", 0x104, "txt_back", 0x2fc, false, false));
-    {
-        unsigned char storage[sizeof(FlashCharacter)] __attribute__((aligned(4)));
-        for (unsigned i = 0; i < sizeof(storage); ++i)
-            storage[i] = 0xd5;
-        FlashCharacter *userCharacter = new (storage) FlashCharacter("txt_user_login", false);
-        m_unk_CC = *userCharacter;
-        userCharacter->~FlashCharacter();
-    }
-    {
-        unsigned char storage[sizeof(FlashCharacter)] __attribute__((aligned(4)));
-        for (unsigned i = 0; i < sizeof(storage); ++i)
-            storage[i] = 0xd5;
-        FlashCharacter *passwordCharacter = new (storage) FlashCharacter("txt_pass_login", false);
-        m_unk_F4 = *passwordCharacter;
-        passwordCharacter->~FlashCharacter();
-    }
+    m_unk_CC = FlashCharacter("txt_user_login", false);
+    m_unk_F4 = FlashCharacter("txt_pass_login", false);
     m_unk_11C = LOGIN_FIELD_NONE;
 }
 
@@ -138,7 +124,6 @@ void OnlineLogin::GotFocus()
         }
         shouldLogin = !MpManager::Singleton->IsOnline();
     }
-
     if (shouldLogin || Application::GetInstance()->m_unk_7C == 2) {
         if (!XPlayerManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 201,
@@ -165,7 +150,7 @@ void OnlineLogin::GotFocus()
             MpManager::Singleton->m_unk_0 = 1;
             FlashManager::GetInstance()->PushMenu("OnlineLoggingInScrn", false);
         }
-        FLASH_DBG(8, "LOGIN");
+        FLASH_DBG(8, const_cast<char *>("LOGIN"));
     }
 
     if (!CGameSettings::Singleton) {

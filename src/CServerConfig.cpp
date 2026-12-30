@@ -44,7 +44,7 @@ void CServerConfig::OnRequestFailure(int funcId, int errorCode)
     }
 }
 
-CServerConfig::~CServerConfig()
+__attribute__((optnone)) CServerConfig::~CServerConfig()
 {
     if (m_unk_8) {
         delete m_unk_8;

@@ -51,10 +51,9 @@ struct EnemySoundsManager {
     glitch::core::vector3df m_unk_740; // +0x740
     int m_unk_74C; // +0x74C
     int m_unk_750; // +0x750
-    CGameObject *m_unk_754; // +0x754
+    int m_unk_754; // +0x754
     CGameObject *m_unk_758; // +0x758
-    int m_unk_75C; // +0x75C
-    int m_unk_760; // +0x760
+    long long m_unk_75C; // +0x75C
     std::string m_unk_764; // +0x764
 };
 SIZE_IS(EnemySoundsManager, 0x768);

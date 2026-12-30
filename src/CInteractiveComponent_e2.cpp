@@ -159,9 +159,18 @@ void CInteractiveComponent::Activate()
 void CInteractiveComponent::Interact(CGameObject *object)
 {
     int lastInteraction = m_unk_5C;
-    if (lastInteraction != 0 &&
-        Application::GetInstance()->m_unk_70 <= lastInteraction + 200)
-        return;
+    if (lastInteraction != 0)
+    {
+        int gameTime = Application::GetInstance()->m_unk_70;
+        long long interactionDeadline = static_cast<long long>(lastInteraction) + 200;
+        if (interactionDeadline > 0x7fffffffLL)
+            interactionDeadline -= 0x100000000LL;
+        else if (interactionDeadline < -0x80000000LL)
+            interactionDeadline += 0x100000000LL;
+        if (static_cast<unsigned int>(interactionDeadline) >=
+            static_cast<unsigned int>(gameTime))
+            return;
+    }
 
     printf("last = %d || GameTime %d\n", m_unk_5C, Application::GetInstance()->m_unk_70);
     m_unk_5C = Application::GetInstance()->m_unk_70;

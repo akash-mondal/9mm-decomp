@@ -26,7 +26,7 @@ struct CBulletComponent : IComponent, CBullet, IEventRecv {
     int GetSenderTeam() const; // 0x739a4
     void Remove(); // 0x739dc
     void TriggerExplosion(CGameObject *); // 0x73f50
-    static void Launch(const glitch::core::vector3df &, const glitch::core::vector3df &, bool, int, CGameObject *, glitch::core::vector3df, int, float, bool, int, bool); // 0x740ac
+    void Launch(const glitch::core::vector3df &, const glitch::core::vector3df &, bool, int, CGameObject *, glitch::core::vector3df, int, float, bool, int, bool); // 0x740ac
     void DamageSingleObject(CGameObject *); // 0x74850
     void ApplySplashDamage(); // 0x74c56
     void OnEnemyHit(); // 0x74e0c

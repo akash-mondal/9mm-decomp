@@ -6,7 +6,7 @@
 extern FlashEventManager *fn_0004874f();
 
 namespace Menus {
-extern int resChangetimer;
+int resChangetimer;
 }
 
 namespace Menus {

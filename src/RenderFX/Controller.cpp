@@ -11,19 +11,4 @@ void RenderFX::Controller::Reset()
 
 RenderFX::Controller::~Controller()
 {
-    if (m_unk_20.m_traits_info) {
-        m_unk_20.m_traits_info->drop_ref();
-    }
-    if (m_unk_1C.m_traits_info) {
-        m_unk_1C.m_traits_info->drop_ref();
-    }
-    if (m_unk_18.m_traits_info) {
-        m_unk_18.m_traits_info->drop_ref();
-    }
-    if (m_unk_14.m_traits_info) {
-        m_unk_14.m_traits_info->drop_ref();
-    }
-    if (m_unk_10.m_traits_info) {
-        m_unk_10.m_traits_info->drop_ref();
-    }
 }

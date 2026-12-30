@@ -160,11 +160,8 @@ void CPickableComponent::PlayPickUpAmmoSound() const
 }
 
 CPickableComponent::CPickableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = 0;
-    m_unk_D = 1;
 }
 
 void CPickableComponent::Init()

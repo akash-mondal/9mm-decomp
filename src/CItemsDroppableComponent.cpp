@@ -15,14 +15,6 @@ int getRand(int, int);
 
 extern char g_00521ca8[];
 
-CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
-{
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
-}
-
 CItemsDroppableComponent::~CItemsDroppableComponent()
 {
     *reinterpret_cast<void **>(this) = &g_00521ca8;

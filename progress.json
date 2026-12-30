@@ -1,9 +1,11 @@
 {
+ "byte_identical": 976,
+ "byte_identical_bytes": 43779,
  "functions": 12764,
  "bytes": 2753582,
- "tested": 2352,
- "tested_bytes": 368160,
- "fully_covered": 1888,
- "partly_covered": 464,
- "written_not_tested": 86
+ "tested": 2796,
+ "tested_bytes": 477087,
+ "fully_covered": 2235,
+ "partly_covered": 561,
+ "written_not_tested": 107
 }

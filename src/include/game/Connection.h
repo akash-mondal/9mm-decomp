@@ -30,7 +30,7 @@ struct Connection {
     unsigned char m_unk_10; // +0x10
     unsigned char m_unk_11; // +0x11
     char pad_12[4094]; // +0x12
-    bool m_unk_1010; // +0x1010
+    unsigned char m_unk_1010; // +0x1010
     char pad_1011[4099]; // +0x1011
     CIPhoneSocket *m_ciPhoneSocket; // +0x2014
     DataPacket *m_unk_2018; // +0x2018

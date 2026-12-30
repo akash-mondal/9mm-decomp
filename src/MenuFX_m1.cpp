@@ -4,7 +4,7 @@
 
 static inline MenuFX::State *StateAt(const gameswf::array<MenuFX::State *> &states, int index)
 {
-    return reinterpret_cast<MenuFX::State **>(const_cast<char *>(states.m_unk_0))[index];
+    return states.m_unk_0[index];
 }
 
 void MenuFX::SetMenu(const char *name, bool push)

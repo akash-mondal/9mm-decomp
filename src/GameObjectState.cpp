@@ -11,7 +11,6 @@ GameObjectState::~GameObjectState()
 }
 
 GameObjectState::GameObjectState(StateAutomat& automat, const Structs::GameObjectState& state, CGameObject* gameObject)
-    : StateAutomat::State(automat, state)
+    : StateAutomat::State(automat, state), m_gameObject(gameObject)
 {
-    m_gameObject = gameObject;
 }

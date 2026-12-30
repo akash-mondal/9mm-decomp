@@ -79,24 +79,6 @@ void FingerSlideTrace::Draw()
     }
 }
 
-void FingerSlideTrace::Update(int)
-{
-    if (!m_fadingOut)
-        return;
-
-    PositionDequeAccess &deque = static_cast<PositionDequeAccess &>(m_unk_C);
-    glitch::core::position2d<int> *current = deque._M_impl._M_start._M_cur;
-    if (deque._M_impl._M_finish._M_cur == current)
-        return;
-
-    if (current == deque._M_impl._M_start._M_last - 1) {
-        DequePopFrontAuxRaw(&m_unk_C);
-        return;
-    }
-
-    deque._M_impl._M_start._M_cur = current + 1;
-}
-
 FingerSlideTrace::FingerSlideTrace()
     : m_unk_0(10)
     , m_fadingOut(false)

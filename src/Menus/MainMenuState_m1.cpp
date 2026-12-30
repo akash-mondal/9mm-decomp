@@ -38,10 +38,8 @@ static __attribute__((noinline)) int *HideGlobalButtons()
     return flashManager->SetVisible("btn_lok_exit_first", false, false);
 }
 
-static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
-{
-    return FlashManager::GetInstance()->GetEvManager();
-}
+extern FlashEventManager *fn_0004874f();
+#define GetFlashEventManager fn_0004874f
 
 namespace Menus {
 

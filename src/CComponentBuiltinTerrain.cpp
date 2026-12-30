@@ -4,16 +4,27 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 
-template <>
-__attribute__((noinline))
-void std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char> >::_Rep::_M_destroy(
-    const glitch::core::SAllocator<char, glitch::memory::E_MEMORY_HINT(0)> &) throw();
-
+#pragma clang attribute push(__attribute__((noinline)), apply_to = function)
 #include <bits/basic_string.tcc>
+#pragma clang attribute pop
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_destroy(
+    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&) throw()
+    __attribute__((noinline));
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
+        const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
+    __attribute__((noinline));
+
 #include "game/CComponentBuiltinTerrain.h"
 #include "game/CMemoryStream.h"
 
 extern void *g_0051480c;
+void GlitchFree(void *) __attribute__((noinline));
 CComponentBuiltinTerrain::CComponentBuiltinTerrain()
     : m_unk_4(0)
     , m_unk_8(0)
@@ -33,6 +44,9 @@ void CComponentBuiltinTerrain::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_18);
 }
 
+#pragma GCC push_options
+#pragma GCC optimize ("O0")
 CComponentBuiltinTerrain::~CComponentBuiltinTerrain()
 {
 }
+#pragma GCC pop_options

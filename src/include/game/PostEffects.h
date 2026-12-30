@@ -238,7 +238,7 @@ struct PostEffects {
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x4
     PostEffects::EPostEffects m_unk_8; // +0x8
-    PostEffects::EffectParamNull *m_unk_C[20]; // +0xC
+    PostEffects::EffectParam *m_unk_C[20]; // +0xC
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_5C; // +0x5C
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_60; // +0x60
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_64; // +0x64

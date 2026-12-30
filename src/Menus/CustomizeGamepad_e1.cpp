@@ -76,21 +76,6 @@ void CustomizeGamepad::HandleKeyboardEvent(EvKeyboard *event)
         MenuState::HandleKeyboardEvent(event);
 }
 
-void CustomizeGamepad::UpdateButtonImage(int button)
-{
-    if (button == -1)
-        return;
-
-    int horizontal;
-    int vertical;
-    m_unk_D8[button]->GetPosition(vertical, horizontal);
-
-    int target = m_unk_F8[button];
-    if (target != -1) {
-        m_unk_E4[target]->SetPosition(vertical, horizontal);
-    }
-}
-
 void CustomizeGamepad::UpdateButtonsImages()
 {
     for (int index = 0; index < 16; ++index) {

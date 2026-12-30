@@ -94,8 +94,8 @@ void CPlayerControl::PitchTo(float target, int speed)
 void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int speed)
 {
     const glitch::core::vector3df &position = m_unk_4->m_unk_58;
-    float deltaX = target.X - position.X;
     float deltaY = target.Y - position.Y;
+    float deltaX = target.X - position.X;
     float horizontalDistance = __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY);
     float verticalDistance = target.Z - position.Z;
     float angle = static_cast<float>(
@@ -121,7 +121,6 @@ void CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
 int CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
 {
     RotateTo(target, speed);
-    return m_unk_120;
 }
 
 float CPlayerControl::GetSensitivityY()

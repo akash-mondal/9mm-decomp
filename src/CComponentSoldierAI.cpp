@@ -4,7 +4,3 @@
 CComponentSoldierAI::CComponentSoldierAI()
 {
 }
-
-CComponentSoldierAI::~CComponentSoldierAI()
-{
-}

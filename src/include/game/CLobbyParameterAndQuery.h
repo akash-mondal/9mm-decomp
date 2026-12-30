@@ -17,7 +17,7 @@ struct CLobbyParameterAndQuery {
 
     int m_unk_4; // +0x4
     unsigned char m_unk_8[12]; // +0x8
-    glitch::core::stringw *m_unk_14; // +0x14
+    char **m_unk_14; // +0x14
     int m_unk_18[10]; // +0x18
     compareOptT m_unk_40; // +0x40
     int m_unk_44; // +0x44

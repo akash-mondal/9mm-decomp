@@ -22,7 +22,7 @@ void IFpsParticleEmitter::Reset()
 {
 }
 
-__attribute__((optnone)) IFpsParticleEmitter::~IFpsParticleEmitter()
+IFpsParticleEmitter::~IFpsParticleEmitter()
 {
 }
 

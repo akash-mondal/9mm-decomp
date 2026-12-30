@@ -20,6 +20,7 @@ struct LevelInfoSP
 
 extern void GXCharToChar(char *, const char *, bool);
 extern LevelInfoSP *GetLevelInfoSP(int);
+extern FlashEventManager *fn_0005468d();
 void FLASH_DBG(int, char *, ...);
 
 static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
@@ -89,10 +90,9 @@ __attribute__((optnone)) void InGameMenuState::GotFocus()
 
     FlashManager::GetInstance()->SetVisible("txt_objective", showObjective, false);
 
-    GetFlashEventManager();
-    return;
-    m_flashEventableObject = GetFlashEventManager()->GetObject(0xfa);
-    GetFlashEventManager()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
+    fn_0005468d()->SetHandler(this);
+    m_flashEventableObject = fn_0005468d()->GetObject(0xfa);
+    fn_0005468d()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
 }
 
 __attribute__((optnone))

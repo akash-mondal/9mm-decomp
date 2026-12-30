@@ -41,7 +41,7 @@ struct PlayerComponent : IComponent, CPlayerControl {
     bool IsAiming(); // 0xc1e1e
     void ResetAiming(); // 0xc1e34
     bool IsAimingRequested(); // 0xc1e46
-    bool IsWatchingCinematic(); // 0xc1e5c
+    unsigned char IsWatchingCinematic(); // 0xc1e5c
     void RequestAiming(int); // 0xc1e80
     void RequestReloadAnimation(bool); // 0xc1ea8
     bool IsHeadButtTarget(CGameObject *); // 0xc1ec2

@@ -2,13 +2,19 @@
 #include "game/MainMenuFirstStartWidget.h"
 #include "gameswf/edit_text_character.h"
 
+__attribute__((always_inline)) inline MenuWidget::~MenuWidget()
+{
+}
+
 void MainMenuFirstStartWidget::OnEvent(RenderFX::Event &)
 {
 }
 
-MainMenuFirstStartWidget::~MainMenuFirstStartWidget()
+static const char kWidgetName[] = "widgetMMfirst";
+
+__attribute__((flatten)) MainMenuFirstStartWidget::~MainMenuFirstStartWidget()
 {
-    *reinterpret_cast<void**>(this) = reinterpret_cast<void*>(0x51f908);
+    *reinterpret_cast<volatile unsigned int *>(this) = 0x51f908;
 }
 
 void MainMenuFirstStartWidget::Show()
@@ -23,8 +29,6 @@ void MainMenuFirstStartWidget::Show()
 }
 
 MainMenuFirstStartWidget::MainMenuFirstStartWidget()
-    : MenuWidget("widgetMMfirst")
+    : MenuWidget(kWidgetName)
 {
-    *reinterpret_cast<void**>(this) = reinterpret_cast<void*>(0x51f908);
-    m_unk_12 = true;
 }

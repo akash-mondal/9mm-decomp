@@ -11,6 +11,20 @@ extern void *g_00529010;
 
 QuickTapMinigame *QuickTapMinigame::Singleton;
 
+QuickTapMinigame::QuickTapMinigame(QuickTapButton *leftButton, QuickTapButton *rightButton)
+    : m_unk_4(leftButton), m_unk_8(rightButton), m_unk_C(false), m_unk_10(0), m_unk_14(0), m_unk_18(true)
+{
+    if (Singleton != NULL)
+        printf("assert %s failed(%d) %s\n", "0 == Singleton", 23,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Gameplay/QuickTapMinigame.cpp");
+    Singleton = this;
+
+    m_unk_4->SetEnable(false);
+    m_unk_8->SetEnable(false);
+    m_unk_4->SetVisible(false);
+    m_unk_8->SetVisible(false);
+}
+
 QuickTapMinigame::~QuickTapMinigame()
 {
     *reinterpret_cast<void **>(this) = &g_00529010;

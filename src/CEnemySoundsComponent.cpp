@@ -5,6 +5,8 @@
 #include "glitch/core/vector3d.h"
 #include <stdio.h>
 
+extern char g_00529348[];
+
 void CEnemySoundsComponent::Init()
 {
 }
@@ -44,16 +46,15 @@ void CEnemySoundsComponent::PlayTalkSound() const
     EnemySoundsManager::GetInstance()->PlayTalkSound(soundId, position, -1, gameObject, playTaunt);
 }
 
-CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)
+__attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = false;
-    m_unk_D = true;
+    *reinterpret_cast<void **>(this) = g_00529348;
 }
 
 CEnemySoundsComponent::~CEnemySoundsComponent()
 {
+    *reinterpret_cast<void **>(this) = g_00529348;
     if (m_componentEnemySounds != 0 && m_componentEnemySounds != m_unk_8) {
         delete m_componentEnemySounds;
         m_componentEnemySounds = 0;

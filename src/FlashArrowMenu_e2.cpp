@@ -4,9 +4,11 @@
 #include "game/Application.h"
 #include "glitch/core/position2d.h"
 
-static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
+extern FlashEventManager *fn_0014bdbc();
+
+static inline bool IsTrue(const bool &value)
 {
-    return FlashManager::GetInstance()->GetEvManager();
+    return *reinterpret_cast<const volatile unsigned char *>(&value) != 0;
 }
 
 void FlashArrowMenu::RefreshMenuButtons()
@@ -70,21 +72,21 @@ void FlashArrowMenu::UpdateMenu(bool a1)
 
 void FlashArrowMenu::AddMenuBtnsForEvents()
 {
-    if (!m_unk_160)
+    if (!IsTrue(m_unk_160))
     {
-        GetFlashEventManager()->Remove(this);
+        fn_0014bdbc()->Remove(this);
     }
 
-    GetFlashEventManager()->Add(&m_unk_A4);
-    GetFlashEventManager()->Add(&m_unk_28);
+    fn_0014bdbc()->Add(&m_unk_A4);
+    fn_0014bdbc()->Add(&m_unk_28);
 
-    if (!m_unk_160)
+    if (!IsTrue(m_unk_160))
     {
-        GetFlashEventManager()->Add(this);
+        fn_0014bdbc()->Add(this);
     }
 }
 
-glitch::core::position2d<int> FlashArrowMenu::GetPos() const
+__attribute__((noinline)) glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 {
     glitch::core::position2d<int> pos;
 
@@ -102,12 +104,13 @@ glitch::core::position2d<int> FlashArrowMenu::GetPos() const
     return pos;
 }
 
+#pragma clang optimize off
 bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 {
     if (m_unk_10.empty())
         return false;
 
-    if (m_currentMenuIndex < 0 || (unsigned int)m_currentMenuIndex >= m_unk_10.size() || a3)
+    if (m_currentMenuIndex < 0 || (unsigned int)m_currentMenuIndex >= m_unk_10.size() || IsTrue(a3))
     {
         m_unk_12C = 0;
         m_currentMenuIndex = 0;
@@ -115,7 +118,7 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 
     FlashManager::GetInstance()->GetBounds(m_unk_138, m_unk_10[m_currentMenuIndex].c_str());
 
-    if (a2)
+    if (IsTrue(a2))
     {
         m_unk_148 = m_unk_138;
         m_unk_158 = (m_unk_138.m_unk_0 + m_unk_138.m_unk_8) / 2;
@@ -123,13 +126,14 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
     }
 
     m_unk_1C.clear();
-    glitch::core::position2d<int> origin = { 0, 0 };
+    glitch::core::position2d<int> origin;
     m_unk_1C.resize(m_unk_10.size(), origin);
 
     SetContentPositions(m_currentMenuIndex, true, a1);
     UpdateMenu(true);
     return true;
 }
+#pragma clang optimize on
 
 void FlashArrowMenu::SetWantedContent(int a1)
 {
@@ -191,11 +195,14 @@ void FlashArrowMenu::InterpolateToPos(int a1)
     }
 }
 
+#pragma clang optimize off
 void FlashArrowMenu::Update()
 {
-    if (m_unk_160 && m_unk_162)
+    if (IsTrue(m_unk_160) && IsTrue(m_unk_162))
     {
-        m_unk_174 += Application::GetInstance()->m_unk_74;
+        m_unk_174 = static_cast<int>(
+            static_cast<unsigned int>(m_unk_174) +
+            static_cast<unsigned int>(Application::GetInstance()->m_unk_74));
         if (m_unk_174 >= 250)
         {
             m_isSlideingNow = false;
@@ -206,13 +213,14 @@ void FlashArrowMenu::Update()
         }
     }
 
-    if (m_unk_163)
+    if (IsTrue(m_unk_163))
     {
         int elapsed = Application::GetInstance()->m_unk_74;
         m_unk_168 = elapsed;
         InterpolateToPos((int)((float)m_unk_164 * ((float)elapsed / (float)m_unk_16C)));
     }
 }
+#pragma clang optimize on
 
 void FlashArrowMenu::GoBackward(int a1)
 {
@@ -326,27 +334,26 @@ void FlashArrowMenu::ProcessSlide(int a1, bool a2)
     GoBackward(DetermineActiveIndexAfterSlide());
 }
 
+#pragma clang optimize off
 void FlashArrowMenu::EndSlide(bool a1)
 {
-    if (m_isSlideingNow)
+    if (IsTrue(m_isSlideingNow))
     {
         int offset = 0;
 
-        if (!m_unk_184)
+        if (!IsTrue(m_unk_184))
         {
-            if (!a1)
+            if (!IsTrue(a1))
             {
-                const FlashEventableObject *menu = this;
-                glitch::core::position2d<int> pos = menu->GetPos();
+                glitch::core::position2d<int> pos = FlashArrowMenu::GetPos();
                 offset = m_unk_158 - pos.X;
             }
         }
         else
         {
-            if (!a1)
+            if (!IsTrue(a1))
             {
-                const FlashEventableObject *menu = this;
-                glitch::core::position2d<int> pos = menu->GetPos();
+                glitch::core::position2d<int> pos = FlashArrowMenu::GetPos();
                 offset = m_unk_15C - pos.Y;
             }
         }
@@ -358,6 +365,7 @@ void FlashArrowMenu::EndSlide(bool a1)
 
     RefreshMenuButtons();
 }
+#pragma clang optimize on
 
 FlashArrowMenu::~FlashArrowMenu()
 {

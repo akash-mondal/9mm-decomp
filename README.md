@@ -1,6 +1,6 @@
 # 9mm decompilation
 
-A rewrite of the Mac version of 9mm (Gameloft, 2011) as readable C++. Every function is tested against the original machine code. The goal is a version that runs in the browser as WebAssembly.
+A rewrite of the Mac version of 9mm (Gameloft, 2011) as readable C++ that compiles back to the original machine code. A later goal is a version that runs in the browser as WebAssembly.
 
 **It is work in progress. Nothing playable yet.**
 
@@ -10,12 +10,13 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| Rewritten, every branch tested | 1,888 | 156 KB |
-| Rewritten, some branches not reached by the test | 464 | 204 KB |
-| Rewritten, cannot be run by the test yet | 86 | 38 KB |
+| **Byte for byte the original** | **976** | **43 KB** |
+| Rewritten, every branch tested or bytes identical | 2,235 | 195 KB |
+| Rewritten, some branches not reached by the test | 561 | 271 KB |
+| Rewritten, cannot be run by the test yet | 107 | 55 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **18.4 %** of the functions, **13.4 %** of the code.
+Tested so far: **21.9 %** of the functions, **17.3 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -23,33 +24,37 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `PlayerAnimationComponent` | 53 | 61 |
-| `CGameObject` | 47 | 81 |
-| `CFpsParticleSystemSceneNode` | 45 | 56 |
+| `CGameObject` | 57 | 81 |
+| `PlayerAnimationComponent` | 55 | 61 |
+| `CFpsParticleSystemSceneNode` | 47 | 56 |
 | `CMemoryStream` | 41 | 43 |
-| `CWeaponManager` | 32 | 71 |
-| `NPCAnimationComponent` | 31 | 33 |
+| `CWeaponManager` | 38 | 71 |
+| `RemotePlayerComponent` | 34 | 38 |
+| `CLobbySkin` | 33 | 76 |
+| `NPCAnimationComponent` | 32 | 33 |
 | `DataPacketLobby` | 30 | 46 |
-| `RemotePlayerComponent` | 28 | 38 |
-| `CLevel` | 26 | 117 |
+| `CLevel` | 27 | 117 |
+| `MpManager` | 27 | 98 |
+| `CWeaponComponent` | 27 | 34 |
+| `FlashArrowMenu` | 26 | 33 |
+| `GLXPlayerUser` | 26 | 31 |
+| `CDestroyableComponent` | 26 | 28 |
 | `CIPhoneSocket` | 25 | 31 |
 | `CMotionComponent` | 24 | 55 |
+| `WeaponSwitcher` | 23 | 24 |
+| `CPlayerBaseComponent` | 23 | 23 |
 | `GLXPlayerHttp` | 23 | 23 |
 | `CHealthComponent` | 22 | 24 |
-| `RenderFX` | 20 | 45 |
+| `RenderFX` | 21 | 45 |
+| `DefaultDataPacket` | 21 | 39 |
+| `CCylinderSceneNode` | 21 | 24 |
 | `CFpsParticleBoxEmitter` | 20 | 39 |
-| `CLobbySkin` | 19 | 76 |
-| `CCylinderSceneNode` | 19 | 24 |
-| `CAnimationComponent` | 19 | 23 |
-| `Menus::MainMenuCustomizeControls` | 19 | 22 |
-| `MpManager` | 18 | 98 |
-| `CLuaScriptManager` | 18 | 19 |
-| `Menus::JoinGameMenu` | 17 | 22 |
-| `CustomSceneNodeAnimatorSet` | 17 | 21 |
-| `Menus::OnlineInviteFriendsMenu` | 17 | 20 |
-| `Menus::IgmCustomizeControls` | 16 | 22 |
 
-Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp). Its main number counts code that compiles back to identical bytes, and that is not what this project aims for: the original was built with GCC 4.2, this code with Clang. What is finished here appears there as "functional C": it does what the original does, with different bytes.
+Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
+
+## Identical bytes
+
+The original was built with Apple GCC 4.2.1 (build 5666.3, official open-source release) and `-Os -mtune=core2`. The rewritten code is compiled with the same compiler and compared byte for byte; addresses of calls and data are compared by what they point to. A function that gives identical bytes is finished. The others behave like the original in the test below, but the compiler still makes different instructions from them. `tools/m9.py` does the comparison.
 
 ## How a function is tested
 

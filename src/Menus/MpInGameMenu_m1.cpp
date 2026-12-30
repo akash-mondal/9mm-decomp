@@ -10,14 +10,11 @@
 #include "game/MpManager.h"
 
 void GXCharToChar(char *dst, const char *src, bool flag);
+extern FlashEventManager *fn_0015ca18();
+#define GetFlashEventManager fn_0015ca18
 
 namespace Menus {
 void MakeMultiplayerSummary(int level, bool online);
-}
-
-static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
-{
-    return FlashManager::GetInstance()->GetEvManager();
 }
 
 static __attribute__((always_inline)) inline bool CheckAlreadyFriend(const std::string &name)
@@ -112,10 +109,11 @@ __attribute__((optnone)) void MpInGameMenu::Update()
     }
 
     if (m_flashDeathMatchTable && m_flashDeathMatchTable->m_unk_C8) {
-        m_flashDeathMatchTable->m_unk_C8 = false;
+        FlashDeathMatchTable *table = m_flashDeathMatchTable;
+        table->m_unk_C8 = false;
         FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
 
-        bool alreadyFriend = CheckAlreadyFriend(m_flashDeathMatchTable->GetAddFriendName());
+        bool alreadyFriend = CheckAlreadyFriend(table->GetAddFriendName());
 
         if (alreadyFriend) {
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0x12);
@@ -123,7 +121,10 @@ __attribute__((optnone)) void MpInGameMenu::Update()
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0x13);
         }
 
-        SetFriendName(m_flashDeathMatchTable->GetAddFriendName());
+        {
+            std::string friendName = table->GetAddFriendName();
+            FlashManager::GetInstance()->ConfrimForActionMenu()->SetAddFriendName(friendName);
+        }
 
         FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
     }
@@ -162,7 +163,6 @@ __attribute__((optnone)) void MpInGameMenu::GotFocus()
     if (!m_flashDeathMatchTable->m_unk_C4 || m_flashDeathMatchTable->GetMode() != mode) {
         m_flashDeathMatchTable->SetMode(mode);
     }
-
     int screen = Application::GetInstance()->m_unk_88;
     if (screen == 5 || screen == 6 || screen == 9) {
         m_flashDeathMatchTable->SetScaleRatio(0.7f);

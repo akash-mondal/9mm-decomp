@@ -23,6 +23,13 @@ def pch(inc):
         PCH[inc]=(b,os.stat(inc+'/std.h').st_mtime_ns)
     return ['-include-pch',q]
 def cc(inc,*a): return subprocess.run(['./cc.sh',*pch(inc),'-fsyntax-only','-w','-ferror-limit=8','-x','c++',*a],cwd=LAY,env=dict(os.environ,INC=inc),capture_output=True,text=True).stderr
+def old_gcc(inc):
+    """'' when all headers compile with the original compiler too"""
+    import sys; sys.path.insert(0,R+'/tools'); import m9
+    f=S+'/all42.cpp'; open(f,'w').write('#include "all.h"\n')
+    try: d=m9.compile_(f,inc); shutil.rmtree(d,ignore_errors=True); return ''
+    except m9.GccError as e: return str(e)[:300]
+OLD=[None]
 def tables(inc):
     w=S+'/vt'; os.makedirs(w,exist_ok=True); f=w+'/vt.txt'
     if os.path.exists(f): os.remove(f)
@@ -53,6 +60,10 @@ def trial(C,base,own):
     try:
         e=cc(T,T+'/all.h')
         if 'error:' in e: return 'the headers together no longer compile: '+first(e)
+        if OLD[0] is None: OLD[0]=old_gcc(GOOD); log('old compiler on the good headers: '+(OLD[0] or 'fine'))
+        e=old_gcc(T)
+        if e and not OLD[0]: return 'the original compiler (C++98) does not accept it: '+e
+        if not e: OLD[0]=''
         pch(GOOD); F=users(C)
         with ThreadPoolExecutor(12) as p:
             bad=[f for f,e in zip(F,p.map(lambda f:cc(T,f),F)) if 'error:' in e]; bad=[f for f,e in zip(bad,p.map(lambda f:cc(GOOD,f),bad)) if 'error:' not in e]

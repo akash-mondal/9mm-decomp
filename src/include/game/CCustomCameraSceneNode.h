@@ -12,6 +12,7 @@ struct CCustomCameraSceneNode : glitch::collada::CCameraSceneNode {
 
     CCustomCameraSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SCamera &); // 0x119fa8
 
-    char pad_380[4]; // +0x380
+    bool m_unk_380; // +0x380
+    char pad_381[3]; // +0x381
 };
 SIZE_IS(CCustomCameraSceneNode, 0x38C);

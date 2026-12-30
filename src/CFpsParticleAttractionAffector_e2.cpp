@@ -9,7 +9,5 @@ bool CFpsParticleAttractionAffector::getAffectZ() const
     return m_affectZ;
 }
 
-CFpsParticleAttractionAffector::~CFpsParticleAttractionAffector()
-{
-}
+CFpsParticleAttractionAffector::~CFpsParticleAttractionAffector() = default;
 

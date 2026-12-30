@@ -9,6 +9,4 @@ int IFpsParticleGravityAffector::getType() const
     return 3;
 }
 
-IFpsParticleGravityAffector::~IFpsParticleGravityAffector()
-{
-}
+IFpsParticleGravityAffector::~IFpsParticleGravityAffector() = default;

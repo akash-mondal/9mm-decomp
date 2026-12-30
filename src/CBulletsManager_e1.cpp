@@ -122,12 +122,6 @@ void CBulletsManager::Save(CMemoryStream& stream)
     stream.WriteData(&m_unk_0[5], 0x28);
 }
 
-CBulletsManager::CBulletsManager()
-{
-    void (CBulletsManager::*volatile reset)() = &CBulletsManager::Reset;
-    (this->*reset)();
-}
-
 void CBulletsManager::Reset()
 {
     m_unk_0[0] = 0;

@@ -57,9 +57,9 @@ void MenuState::DoClickOnButton(FlashEventableObject *button)
 
     HandleEvent(event);
 
-    event.m_unk_4 = 2;
+    event.m_unk_4 = 5;
     event.m_unk_8 = false;
-    event.m_unk_C = 5;
+    event.m_unk_C = 2;
     HandleEvent(event);
 }
 

@@ -165,24 +165,25 @@ bool GenericDataPacket::addFloat16(float value)
 
     unsigned int sign = input.bits & 0x80000000U;
     unsigned int magnitudeBits = input.bits ^ sign;
-    unsigned int encoded = magnitudeBits;
+    FloatBits magnitude;
+    magnitude.bits = magnitudeBits;
+    unsigned int smallMask = -static_cast<unsigned int>(magnitudeBits <= 0x387fffffU);
+    unsigned int converted = static_cast<unsigned int>(magnitude.value * 137438953472.0f);
+    unsigned int encoded = (smallMask & (converted ^ magnitudeBits)) ^ magnitudeBits;
 
-    if (magnitudeBits <= 0x387fffffU) {
-        FloatBits magnitude;
-        magnitude.bits = magnitudeBits;
-        encoded = static_cast<unsigned int>(magnitude.value * 137438953472.0f);
-    }
+    unsigned int firstRangeMask = -static_cast<unsigned int>(
+        encoded >= 0x477fe001U && encoded <= 0x7f7fffffU);
+    encoded = (firstRangeMask & (encoded ^ 0x7f800000U)) ^ encoded;
 
-    if (encoded >= 0x477fe001U && encoded <= 0x7f7fffffU)
-        encoded ^= 0x7f800000U;
-    if (encoded >= 0x7f800001U && encoded <= 0x7f801fffU)
-        encoded ^= 0x7f802000U;
+    unsigned int secondRangeMask = -static_cast<unsigned int>(
+        encoded >= 0x7f800001U && encoded <= 0x7f801fffU);
+    encoded = (secondRangeMask & (encoded ^ 0x7f802000U)) ^ encoded;
 
     encoded >>= 13;
-    if (encoded > 0x23bffU)
-        encoded -= 0x1c000U;
-    if (encoded > 0x3ffU)
-        encoded -= 0x1c000U;
+    unsigned int firstShiftMask = -static_cast<unsigned int>(encoded > 0x23bffU);
+    encoded = (firstShiftMask & ((encoded - 0x1c000U) ^ encoded)) ^ encoded;
+    unsigned int secondShiftMask = -static_cast<unsigned int>(encoded > 0x3ffU);
+    encoded = (secondShiftMask & ((encoded - 0x1c000U) ^ encoded)) ^ encoded;
 
     unsigned short half = static_cast<unsigned short>((sign >> 16) | encoded);
     return addShort(half);

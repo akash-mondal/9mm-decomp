@@ -23,7 +23,7 @@ struct CreateGameMenu : MenuState {
 
     CreateGameMenu(); // 0x13c65e
     void SetEnabledOtherObjects(int, bool); // 0x13b6d0
-    int SetLevelNameField(int); // 0x13bb50
+    void SetLevelNameField(int); // 0x13bb50
     void SetDefaults(); // 0x13df88
     void UpdateInternalState(); // 0x13f2c6
 

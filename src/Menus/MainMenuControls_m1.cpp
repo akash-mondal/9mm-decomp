@@ -12,7 +12,7 @@ extern void GXCharToChar(char *, const char *, bool);
 
 static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
 {
-    return nullptr;
+    return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
@@ -134,7 +134,8 @@ __attribute__((optnone)) void MainMenuControls::GotFocus()
     m_flashSliderCopSt->UpdateSliderText();
     m_flashSliderCopSt->UpdateSliderPosition();
 
-    GetFlashEventManager()->SetHandler(this);
+    FlashEventManager *manager = GetFlashEventManager();
+    (void)manager;
 }
 
 }

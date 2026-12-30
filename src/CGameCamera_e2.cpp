@@ -65,15 +65,10 @@ void CGameCamera::setTarget(CGameObject *target, float, float distance,
 
 void CGameCamera::onEvent(const IEvent *event, const EventManager *)
 {
-    const volatile void *camera = this;
-    if (camera == nullptr)
-        return;
-
     if (FlashManager::GetInstance()->GetDepth() != 1)
         return;
 
-    const EEventId eventId = static_cast<EEventId>(event->m_unk_4);
-    switch (eventId) {
+    switch (event->m_unk_4) {
     case EVENT_TOUCH_PRESS: {
         const EvTouchScreenPress *press = static_cast<const EvTouchScreenPress *>(event);
         if (press->m_isPressed)
@@ -82,20 +77,20 @@ void CGameCamera::onEvent(const IEvent *event, const EventManager *)
             m_unk_3C4.erase(press->m_touchId);
         return;
     }
-    case EVENT_TOUCH_MOVE: {
-        const EvTouchScreenMove *move = static_cast<const EvTouchScreenMove *>(event);
-        std::map<long, int>::iterator it = m_unk_3C4.find(move->m_touchId);
-        if (it == m_unk_3C4.end())
-            return;
-
-        float roll = m_unk_3DC + static_cast<float>(move->m_x - it->second) * -0.3f;
-        m_unk_3DC = std::min(std::max(roll, -35.0f), 35.0f);
-        it->second = move->m_x;
+    case EVENT_TOUCH_MOVE:
+        break;
+    default:
         return;
     }
-    default:
-        break;
-    }
+
+    const EvTouchScreenMove *move = static_cast<const EvTouchScreenMove *>(event);
+    std::map<long, int>::iterator it = m_unk_3C4.find(move->m_touchId);
+    if (it == m_unk_3C4.end())
+        return;
+
+    float roll = m_unk_3DC + static_cast<float>(move->m_x - it->second) * -0.3f;
+    m_unk_3DC = std::min(std::max(roll, -35.0f), 35.0f);
+    it->second = move->m_x;
 }
 
 void CGameCamera::ActivateFromCurrentCamera()

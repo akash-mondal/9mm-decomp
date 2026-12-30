@@ -9,9 +9,9 @@ namespace glitch { namespace video {
 struct SVertexStreamData {
     glitch::video::SVertexStreamData &operator=(glitch::video::SVertexStream &); // 0x2dbb3a
 
-    glitch::IReferenceCounted *m_referenceCounted; // +0x0
-    glitch::video::IBuffer *m_buffer; // +0x4
-    int m_unk_8; // +0x8
+    boost::intrusive_ptr<glitch::video::IBuffer> m_referenceCounted; // +0x0
+    unsigned int m_buffer; // +0x4
+    glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE m_unk_8; // +0x8
     unsigned short m_unk_C; // +0xC
     unsigned short m_unk_E; // +0xE
 };

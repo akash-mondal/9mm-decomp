@@ -5,6 +5,3 @@ MpCreateGameAdvancedWidget::MpCreateGameAdvancedWidget()
 {
 }
 
-MpCreateGameAdvancedWidget::~MpCreateGameAdvancedWidget()
-{
-}

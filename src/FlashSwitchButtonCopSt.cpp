@@ -2,6 +2,8 @@
 #include "game/FlashManager.h"
 #include "glitch/core/rect.h"
 
+extern char g_00528dc8[];
+
 void FlashSwitchButtonCopSt::SetVisible(bool visible, bool setState)
 {
     FlashManager::GetInstance()->SetVisible(m_unk_2C.c_str(), visible, false);
@@ -108,6 +110,7 @@ FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
                                                bool flag)
     : FlashSwitchButton(on, state, firstCharacter, firstBackground)
 {
+    *reinterpret_cast<void **>(this) = &g_00528dc8;
     m_unk_2C.assign(firstString);
     m_unk_30.assign(secondString);
 

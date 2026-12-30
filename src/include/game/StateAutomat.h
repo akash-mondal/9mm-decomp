@@ -15,7 +15,7 @@ struct StateAutomat {
         Data(glitch::core::stringc &, StateAutomat::Interface &); // 0x7b0c6
 
         int m_unk_0; // +0x0
-        glitch::core::stringw *m_unk_4; // +0x4
+        Structs::GameObjectState **m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
     // size about 0xC (never allocated alone)
@@ -66,19 +66,22 @@ struct StateAutomat {
     void Load(glitch::core::stringc *, int); // 0x7b282
     StateAutomat *GetSubAutomat(glitch::core::stringc *, int); // 0x7b3b2
 
-    static unsigned char s_datas[28]; // 0x58dc04
+    static std::map<glitch::core::stringc, StateAutomat::Data *> s_datas; // 0x58dc04
 
     std::vector<glitch::core::stringc> m_unk_4; // +0x4
     StateAutomat::Interface *m_interface; // +0x10
     StateAutomat::Data *m_data; // +0x14
     int m_unk_18; // +0x18
-    glitch::core::stringw *m_unk_1C; // +0x1C
+    StateAutomat::State **m_unk_1C; // +0x1C
     StateAutomat::State *m_state; // +0x20
     bool m_unk_24; // +0x24
-    wchar_t *m_unk_28; // +0x28
+    StateAutomat::State *m_unk_28; // +0x28
     StateAutomat *m_stateAutomat; // +0x2C
     int m_unk_30; // +0x30
-    StateAutomat *m_unk_34[35]; // +0x34
+    StateAutomat *m_unk_34[32]; // +0x34
+    int m_unk_B4; // +0xB4
+    int m_unk_B8; // +0xB8
+    int m_unk_BC; // +0xBC
 };
 SIZE_IS(StateAutomat, 0xC0);
 AT(StateAutomat, m_unk_4, 0x4);

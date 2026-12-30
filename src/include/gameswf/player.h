@@ -40,7 +40,7 @@ struct player : gameswf::ref_counted {
     void clear_garbage(); // 0x40e868
     void clear_library(); // 0x40e962
     gameswf::movie_def_impl *create_movie(const char *); // 0x40ec08
-    boost::intrusive_ptr<gameswf::root> load_file(const char *); // 0x40ee40
+    gameswf::smart_ptr<gameswf::root> load_file(const char *); // 0x40ee40
     void action_init(); // 0x40ef0e
     void notify_unused_instance(gameswf::character *); // 0x40fff4
 

@@ -17,7 +17,7 @@ struct CComponentCinematic : IComponentBase {
     float m_unk_C; // +0xC
     bool m_unk_10; // +0x10
     bool m_unk_11; // +0x11
-    bool m_unk_12; // +0x12
+    unsigned char m_unk_12; // +0x12
     std::vector<CContainerTracksGame> m_unk_14; // +0x14
     std::vector<CContainerTrackCinematicSound> m_unk_20; // +0x20
     std::vector<CContainerTrackCinematicScript> m_unk_2C; // +0x2C

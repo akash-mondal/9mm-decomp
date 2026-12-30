@@ -26,24 +26,35 @@ namespace Menus {
 
 void OnlineJoinFriendsMenu::SelectOne(int id)
 {
-    unsigned int slot = static_cast<unsigned int>(id) - 0x1b7u;
-    if (slot > 5u)
+    int slot;
+    switch (id) {
+    case 0x1b7: slot = 0; break;
+    case 0x1b8: slot = 1; break;
+    case 0x1b9: slot = 2; break;
+    case 0x1ba: slot = 3; break;
+    case 0x1bb: slot = 4; break;
+    case 0x1bc: slot = 5; break;
+    default:
         return;
+    }
 
-    unsigned int selected =
-        static_cast<unsigned int>(m_unk_EC) * 6u + slot;
-    const std::vector<sFriendData> *friends =
-        selected <= 0x7fffffffu ? &m_unk_C4 : 0;
-    if (friends == 0)
+    unsigned int wrappedSelected =
+        static_cast<unsigned int>(m_unk_EC) * 6u +
+        static_cast<unsigned int>(slot);
+    if (wrappedSelected >= 0x80000000u)
         return;
-    if (selected >= friends->size())
+    unsigned int friendCount =
+        static_cast<unsigned int>(m_unk_C4.end() - m_unk_C4.begin());
+    if (wrappedSelected >= friendCount)
         return;
-    int selectedIndex = static_cast<int>(selected);
-    int selectedNumber = static_cast<int>(selected + 1u);
+    int selectedIndex = static_cast<int>(wrappedSelected);
+    int selectedNumber = static_cast<int>(wrappedSelected + 1u);
 
     int selectedFieldIndex = m_unk_C4[selectedIndex].m_unk_8;
     if (selectedIndex == m_unk_E8) {
         FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", selectedNumber);
+        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
+            return;
         FlashManager::GetInstance()->SetVisible(
             m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), false, false);
         m_unk_E8 = -1;
@@ -53,6 +64,8 @@ void OnlineJoinFriendsMenu::SelectOne(int id)
 
     if (m_unk_E8 == -1) {
         FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
+        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
+            return;
         FlashManager::GetInstance()->SetVisible(
             m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
         m_unk_E8 = selectedIndex;
@@ -62,6 +75,8 @@ void OnlineJoinFriendsMenu::SelectOne(int id)
         int previousFieldIndex = m_unk_C4[previous].m_unk_8;
         FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", previousNumber);
         FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
+        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
+            return;
         FlashManager::GetInstance()->SetVisible(
             m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
         FlashManager::GetInstance()->SetVisible(

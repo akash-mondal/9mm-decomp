@@ -14,7 +14,7 @@ struct TouchScreenMacOSX : TouchScreenBase, glitch::IEventReceiver {
     TouchScreenMacOSX(glitch::core::rect<short>); // 0x1ca278
     void OnInterrupt(); // 0x1ca15c
 
-    static int isDown; // 0x5191e0
+    static bool isDown; // 0x5191e0
     static TouchScreenMacOSX *Singleton[7]; // 0x5191e4
 };
 SIZE_IS(TouchScreenMacOSX, 0x18);

@@ -6,6 +6,7 @@
 
 // size about 0x4 (never allocated alone)
 struct IEventRecv {
+    IEventRecv() __attribute__((always_inline)) {}
     virtual ~IEventRecv(); // slot +0x00 0x25f98
     virtual void onEvent(const IEvent *, const EventManager *) = 0; // slot +0x08
 };

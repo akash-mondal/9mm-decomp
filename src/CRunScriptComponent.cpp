@@ -87,16 +87,6 @@ void CRunScriptComponent::ReInit()
     }
 }
 
-CRunScriptComponent::CRunScriptComponent(CGameObject *gameObject)
-{
-    m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = false;
-    m_unk_D = true;
-    *reinterpret_cast<void **>(this) = &g_00522428;
-    m_unk_14 = -1;
-}
-
 int CRunScriptComponent::GetType() const
 {
     return 20;

@@ -3,8 +3,17 @@
 #include "gameswf/edit_text_character.h"
 #include "gameswf/weak_proxy.h"
 
+extern char g_00557ac8[];
+extern char g_00557b04[];
+
 MenuFX::MenuFX()
 {
+    void *primaryVTable = g_00557ac8;
+    void *secondaryVTable = g_00557b04;
+    __builtin_memcpy(static_cast<RenderFX *>(this), &primaryVTable,
+                     sizeof(primaryVTable));
+    __builtin_memcpy(static_cast<RenderFX::EventListener *>(this),
+                     &secondaryVTable, sizeof(secondaryVTable));
     m_unk_FC = static_cast<RenderFX::EventListener *>(this);
 }
 
@@ -67,6 +76,12 @@ void MenuFX::PopAll()
 
 MenuFX::~MenuFX()
 {
+    void *primaryVTable = g_00557ac8;
+    void *secondaryVTable = g_00557b04;
+    __builtin_memcpy(static_cast<RenderFX *>(this), &primaryVTable,
+                     sizeof(primaryVTable));
+    __builtin_memcpy(static_cast<RenderFX::EventListener *>(this),
+                     &secondaryVTable, sizeof(secondaryVTable));
     m_unk_114.release_buffer();
     m_unk_104.release_buffer();
 }
@@ -83,26 +98,18 @@ void MenuFX::PushMenu(const char *name)
 
 MenuFX::State *MenuFX::GetStateHandler(gameswf::character *character)
 {
-    int index = m_unk_114.m_unk_4 - 1;
+    int index = m_unk_114.m_unk_4;
 
-    while (index >= 0) {
-        for (gameswf::character *current = character; current;
-             current = current->m_smart_ptr_proxy.m_player) {
-            MenuFX::State *state = m_unk_114.m_unk_0[index];
-            if (state->m_unk_48.m_player != NULL) {
-                if (!state->m_unk_48.m_unk_0->m_unk_4) {
-                    state->m_unk_48 = NULL;
-                } else if (current == state->m_unk_48.m_player) {
-                    return state;
-                }
-            }
+    while (index > 0) {
+        MenuFX::State *state = m_unk_114.m_unk_0[--index];
+        for (gameswf::character *current = character; current;) {
+            state->m_unk_48.check_proxy();
+            if (current == state->m_unk_48.m_player)
+                return state;
 
-            if (current->m_smart_ptr_proxy.m_player != NULL &&
-                !current->m_smart_ptr_proxy.m_unk_0->m_unk_4) {
-                current->m_smart_ptr_proxy = NULL;
-            }
+            current->m_smart_ptr_proxy.check_proxy();
+            current = current->m_smart_ptr_proxy.m_player;
         }
-        --index;
     }
 
     return GetCurrentState();

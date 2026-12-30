@@ -28,14 +28,14 @@ struct GLXPlayerSereverConfig : GLXPlayerWebComponent {
     int SendGetServerConfig(int &); // 0x2130e2
 
     static unsigned char s_emptyUrl[30]; // 0x51a6e2
-    static unsigned char s_GameVersion[52]; // 0x51a700
+    static char s_GameVersion[52]; // 0x51a700
     static bool m_isConfigured; // 0x51a6e1
     static bool s_isLoadConfig; // 0x51a6e0
     static unsigned long m_webConfig_ggi; // 0x51a734
-    static unsigned char s_urlMap[24]; // 0x598700
+    static std::map<std::string, std::string> s_urlMap; // 0x598700
 
-    glitch::core::stringw *m_unk_3C; // +0x3C
-    glitch::core::stringw *m_unk_40; // +0x40
+    GameDate *m_unk_3C; // +0x3C
+    GameDate *m_unk_40; // +0x40
 };
 SIZE_IS(GLXPlayerSereverConfig, 0x44);
 AT(GLXPlayerSereverConfig, m_glxPlayerHttp, 0x20);

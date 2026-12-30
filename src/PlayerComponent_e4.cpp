@@ -28,6 +28,9 @@ extern MpManager **g_00514668;
 extern VoxSoundManager **g_00514678;
 extern WeaponAnimationGroup *g_0051498c;
 
+static_assert(__builtin_offsetof(PlayerComponent, m_unk_3BC) == 0x3BC, "deque offset");
+static_assert(__builtin_offsetof(PlayerComponent, m_unk_3F0) == 0x3F0, "set offset");
+
 int getRand(int, int);
 
 static inline float AbsFloat(float value)
@@ -78,7 +81,7 @@ __attribute__((optnone)) void PlayerComponent::UpdateRollIntensity(glitch::core:
     }
 }
 
-__attribute__((optnone)) void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
+void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
 {
     if (CLevel::GetLevel()->m_unk_70)
         return;
@@ -97,14 +100,8 @@ __attribute__((optnone)) void PlayerComponent::SetTargetedBy(CGameObject *object
     }
 }
 
-__attribute__((optnone)) PlayerComponent::~PlayerComponent()
+PlayerComponent::~PlayerComponent()
 {
-    CPlayerControl::EnablePlayerControl(false);
-    if (m_wayPointObject) {
-        delete m_wayPointObject;
-        m_wayPointObject = 0;
-    }
-    m_unk_D = false;
 }
 
 void PlayerComponent::UpdateDelayedSMTurnOff(int delta)
@@ -158,7 +155,7 @@ void PlayerComponent::UpdateAutoStandUp(int delta)
     }
 }
 
-__attribute__((optnone)) void PlayerComponent::PlayDeathSound() const
+void PlayerComponent::PlayDeathSound() const
 {
     std::string sounds[2] = {"sfx_mc_death_1", "sfx_mc_death_2"};
     int soundIndex = getRand(0, 1);
@@ -204,17 +201,11 @@ void PlayerComponent::StartReloadAnim()
     UpdateReloadAnim();
 }
 
-__attribute__((optnone)) void PlayerComponent::BeforeReload()
+void PlayerComponent::BeforeReload()
 {
     CheckInteract(false);
     m_unk_3F0.clear();
     m_unk_408 = 0;
-
-    if (FlashManager::GetInstance()) {
-        if (FlashManager::GetInstance()->GetHud()) {
-            static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ClearRadarTargets();
-        }
-    }
 }
 
 void PlayerComponent::EnableMinigame(bool enable)
