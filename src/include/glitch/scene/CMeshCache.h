@@ -21,12 +21,12 @@ struct CMeshCache : glitch::IReferenceCounted {
     virtual void addMesh(const char *, const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &); // slot +0x0C 0x340b0a
     virtual void removeMesh(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &); // slot +0x10 0x34082a
     virtual void removeMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &); // slot +0x14 0x340db2
-    virtual int getMeshCount() const; // slot +0x18 0x3406d2
+    virtual unsigned int getMeshCount() const; // slot +0x18 0x3406d2
     virtual int getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &) const; // slot +0x1C 0x340740
     virtual int getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IMesh> &) const; // slot +0x20 0x340d24
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshByIndex(unsigned int); // slot +0x24 0x340708
     virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMeshByFilename(const char *); // slot +0x28 0x34086e
-    virtual int getMeshFilename(unsigned int) const; // slot +0x2C 0x3406e4
+    virtual const char *getMeshFilename(unsigned int) const; // slot +0x2C 0x3406e4
     virtual const char *getMeshFilename(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &) const; // slot +0x30 0x340774
     virtual const char *getMeshFilename(const boost::intrusive_ptr<const glitch::scene::IMesh> &) const; // slot +0x34 0x340c92
     virtual bool setMeshFilename(unsigned int, const char *); // slot +0x38 0x340a56

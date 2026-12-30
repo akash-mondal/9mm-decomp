@@ -9,14 +9,14 @@ namespace glitch { namespace io {
 // size 0x24
 struct CLimitReadFile : glitch::io::IReadFile {
     virtual ~CLimitReadFile(); // slot +0x00 0x32a9c8
-    virtual unsigned int read(void *, unsigned int); // slot +0x0C 0x32a788
+    virtual int read(void *, unsigned int); // slot +0x0C 0x32a788
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x10 0x32a804
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x14 0x32a84a
     virtual bool seek(long, bool); // slot +0x18 0x32a8b6
     virtual glitch::io::IReadFile *clone(bool) const; // slot +0x1C 0x32ab6c
-    virtual unsigned int getSize() const; // slot +0x20 0x32a936
+    virtual long getSize() const; // slot +0x20 0x32a936
     virtual long getPos() const; // slot +0x24 0x32a944
-    virtual char *getFileName() const; // slot +0x28 0x32a95e
+    virtual const char *getFileName() const; // slot +0x28 0x32a95e
     virtual char *getFullPath() const; // slot +0x2C 0x32a952
 
     CLimitReadFile(glitch::io::IReadFile *, long, const char *, const char *, bool); // 0x32aadc

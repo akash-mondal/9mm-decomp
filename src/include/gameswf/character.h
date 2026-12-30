@@ -132,7 +132,7 @@ struct character : gameswf::as_object {
     void set_effect(const gameswf::effect &); // 0x435428
 
     int m_unk_38; // +0x38
-    gameswf::smart_ptr_proxy m_smart_ptr_proxy; // +0x3C
+    gameswf::weak_ptr<gameswf::character> m_smart_ptr_proxy; // +0x3C
     const gameswf::tu_string *m_tu_string; // +0x44
     const gameswf::cxform *m_unk_48; // +0x48
     gameswf::matrix *m_matrix; // +0x4C

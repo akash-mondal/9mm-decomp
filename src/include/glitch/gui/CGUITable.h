@@ -49,7 +49,7 @@ struct CGUITable : glitch::gui::IGUITable {
     virtual void setResizableColumns(bool); // slot +0x98 0x315306
     virtual bool hasResizableColumns() const; // slot +0x9C 0x315318
     virtual void setColumnOrdering(unsigned int, glitch::gui::EGUI_COLUMN_ORDERING); // slot +0xA0 0x315cfa
-    virtual unsigned int getSelected() const; // slot +0xA4 0x315328
+    virtual int getSelected() const; // slot +0xA4 0x315328
     virtual int getSelectedColumn() const; // slot +0xA8 0x315336
     virtual int getRowCount() const; // slot +0xAC 0x3158cc
     virtual void addRow(unsigned int); // slot +0xB0 0x317eb0
@@ -62,8 +62,8 @@ struct CGUITable : glitch::gui::IGUITable {
     virtual void setCellText(unsigned int, unsigned int, const wchar_t *, glitch::video::SColor); // slot +0xCC 0x3176ec
     virtual void setCellData(unsigned int, unsigned int, void *); // slot +0xD0 0x315d24
     virtual void setCellColor(unsigned int, unsigned int, glitch::video::SColor); // slot +0xD4 0x315d82
-    virtual bool getCellText(unsigned int, unsigned int) const; // slot +0xD8 0x315f94
-    virtual bool getCellData(unsigned int, unsigned int) const; // slot +0xDC 0x315f44
+    virtual const wchar_t *getCellText(unsigned int, unsigned int) const; // slot +0xD8 0x315f94
+    virtual void *getCellData(unsigned int, unsigned int) const; // slot +0xDC 0x315f44
     virtual void clear(); // slot +0xE0 0x3179d6
     virtual void setDrawFlags(int); // slot +0xE4 0x3158ac
     virtual int getDrawFlags() const; // slot +0xE8 0x3158be

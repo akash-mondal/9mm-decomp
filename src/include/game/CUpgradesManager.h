@@ -8,7 +8,7 @@
 struct CUpgradesManager {
     ~CUpgradesManager(); // 0x181bb6
     CUpgradesManager(); // 0x181c14
-    static bool SyncValues(bool, bool, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &); // 0x1813f6
+    bool SyncValues(bool, bool, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &); // 0x1813f6
     int GetFakeMoneyGainFromRealMoneyPack(int) const; // 0x1813fe
     bool CanAffordItem(int) const; // 0x18140e
     int GetItemCost(int) const; // 0x181428

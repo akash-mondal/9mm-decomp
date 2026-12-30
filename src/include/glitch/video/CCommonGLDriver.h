@@ -70,7 +70,7 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     virtual bool beginScene2D(); // slot +0x14 0x383062
     virtual bool endScene2D(); // slot +0x18 0x382fcc
     virtual void draw2DRectangle(const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *); // slot +0x34 0x384f48
-    virtual int getMaximalPrimitiveCount() const; // slot +0x40 0x38144c
+    virtual unsigned int getMaximalPrimitiveCount() const; // slot +0x40 0x38144c
     virtual boost::intrusive_ptr<glitch::video::IBuffer> createBuffer(glitch::video::E_BUFFER_TYPE, glitch::video::E_BUFFER_USAGE, unsigned int, void *, bool); // slot +0x58 0x3833ce
     virtual boost::intrusive_ptr<glitch::video::IRenderBuffer> createRenderBuffer(const glitch::core::dimension2di &, glitch::video::E_PIXEL_FORMAT); // slot +0x60 0x387a8e
     virtual boost::intrusive_ptr<glitch::video::IRenderTarget> createRenderTarget(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned int); // slot +0x64 0x38793a

@@ -21,7 +21,7 @@ struct CCollisionComponent : IComponent {
 
     CCollisionComponent(CGameObject *); // 0x92b8c
     bool IsCollisionEnabled() const; // 0x9251c
-    bool IsStatic(); // 0x92578
+    unsigned char IsStatic(); // 0x92578
     void InitDinamicCollision(); // 0x92588
     void SelectColTris(const glitch::core::line3df &, std::vector<int> &, bool); // 0x928de
     void SelectColTris(const glitch::core::aabbox3df &, std::vector<int> &, bool); // 0x92a14

@@ -2,6 +2,7 @@
 #include "game/PickableNotifier.h"
 int itoa(int, char *);
 
+
 void PickableNotifier::Enable(bool enable)
 {
     FlashManager::GetInstance()->SetVisible("ammo_anim1", enable, false);
@@ -19,12 +20,14 @@ int PickableNotifier::PickNotify(int item, int amount)
     return 0;
 }
 
+#pragma clang optimize off
 PickableNotifier::PickableNotifier()
 {
     FlashManager::GetInstance()->GotoFrame("ammo_anim1", 60, false);
     FlashManager::GetInstance()->GotoFrame("ammo_anim2", 60, false);
     FlashManager::GetInstance()->GotoFrame("ammo_anim3", 60, false);
 }
+#pragma clang optimize on
 
 PickableNotifier::~PickableNotifier()
 {

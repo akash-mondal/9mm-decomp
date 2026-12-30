@@ -9,12 +9,12 @@ namespace glitch { namespace io {
 // size about 0x8 (never allocated alone)
 struct IAttributes : glitch::IReferenceCounted {
     virtual ~IAttributes(); // slot +0x00 0x32228c
-    virtual int getAttributeCount() const = 0; // slot +0x0C
-    virtual char *getAttributeName(int) = 0; // slot +0x10
-    virtual int getAttributeType(const char *) = 0; // slot +0x14
-    virtual int getAttributeType(int) = 0; // slot +0x18
-    virtual int getAttributeTypeString(const char *) = 0; // slot +0x1C
-    virtual int getAttributeTypeString(int) = 0; // slot +0x20
+    virtual unsigned int getAttributeCount() const = 0; // slot +0x0C
+    virtual const char *getAttributeName(int) = 0; // slot +0x10
+    virtual glitch::io::E_ATTRIBUTE_TYPE getAttributeType(const char *) = 0; // slot +0x14
+    virtual glitch::io::E_ATTRIBUTE_TYPE getAttributeType(int) = 0; // slot +0x18
+    virtual const wchar_t *getAttributeTypeString(const char *) = 0; // slot +0x1C
+    virtual const wchar_t *getAttributeTypeString(int) = 0; // slot +0x20
     virtual bool existsAttribute(const char *) = 0; // slot +0x24
     virtual int findAttribute(const char *) = 0; // slot +0x28
     virtual void clear() = 0; // slot +0x2C

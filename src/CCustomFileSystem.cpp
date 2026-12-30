@@ -3,6 +3,13 @@
 #include "glitch/io/IReadFile.h"
 
 extern void GetSaveFilePath(char *out, const char *filename);
+extern char vt_0051db48[];
+
+typedef std::vector<CCustomPakReader *, glitch::core::SAllocator<CCustomPakReader *> >
+    CustomPakReaderVector;
+
+CustomPakReaderVector::iterator (CustomPakReaderVector::*volatile g_eraseReader)(
+    CustomPakReaderVector::iterator) = &CustomPakReaderVector::erase;
 
 glitch::core::stringc CCustomFileSystem::getAbsolutePath(const glitch::core::stringc &path) const
 {
@@ -11,12 +18,12 @@ glitch::core::stringc CCustomFileSystem::getAbsolutePath(const glitch::core::str
 
 bool CCustomFileSystem::addCustomPakArchive(const char *filename, bool addToPack, bool addToServer)
 {
-    CCustomPakReader *reader = 0;
+    CCustomPakReader *volatile reader = 0;
     glitch::io::IReadFile *file = createAndOpenFile(filename);
     if (file) {
         reader = new CCustomPakReader(file, addToPack, addToServer);
         if (reader)
-            m_unk_30.push_back(reader);
+            m_unk_30.push_back(static_cast<CCustomPakReader *>(reader));
         file->drop();
     }
     return reader != 0;
@@ -41,6 +48,7 @@ CCustomFileSystem::~CCustomFileSystem()
 
 CCustomFileSystem::CCustomFileSystem() : m_unk_2D(false)
 {
+    *reinterpret_cast<void **>(this) = vt_0051db48;
 }
 
 bool CCustomFileSystem::removeFileArchive(const char *filename)

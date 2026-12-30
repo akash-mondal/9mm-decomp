@@ -34,7 +34,7 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
     };
     virtual ~CModularSkinnedMesh(); // slot +0x00 0x2da242
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2d9cea
-    virtual int getMeshBufferCount() const; // slot +0x10 0x2d9d18
+    virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x2d9d18
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2d9e7a
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2d9d4e
     virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2d9d2a

@@ -8,6 +8,7 @@ void MainMenuFirstStartWidget::OnEvent(RenderFX::Event &)
 
 MainMenuFirstStartWidget::~MainMenuFirstStartWidget()
 {
+    *reinterpret_cast<void**>(this) = reinterpret_cast<void*>(0x51f908);
 }
 
 void MainMenuFirstStartWidget::Show()
@@ -24,5 +25,6 @@ void MainMenuFirstStartWidget::Show()
 MainMenuFirstStartWidget::MainMenuFirstStartWidget()
     : MenuWidget("widgetMMfirst")
 {
+    *reinterpret_cast<void**>(this) = reinterpret_cast<void*>(0x51f908);
     m_unk_12 = true;
 }

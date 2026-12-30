@@ -11,7 +11,7 @@ namespace glitch { namespace collada {
 struct CSkinnedMesh : glitch::collada::ISkinnedMesh {
     virtual ~CSkinnedMesh(); // slot +0x00 0x2ef44a
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2eeafc
-    virtual int getMeshBufferCount() const; // slot +0x10 0x2eec58
+    virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x2eec58
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2eeb60
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2eee04
     virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2eede0

@@ -39,21 +39,21 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     virtual ~CTerrainSceneNode(); // slot +0x08 0x3605b0
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35fab0
     virtual void render(void *); // slot +0x1C 0x35faec
-    virtual float *getBoundingBox() const; // slot +0x30 0x35f37a
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35f37a
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x362db6
-    virtual int getMaterialCount() const; // slot +0x88 0x362646
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x362646
     virtual const glitch::core::vector3df &getScale() const; // slot +0x90 0x36253a
     virtual void setScale(const glitch::core::vector3df &); // slot +0x94 0x360490
     virtual const glitch::core::quaternion &getRotation() const; // slot +0x98 0x362548
     virtual void setRotation(const glitch::core::quaternion &); // slot +0x9C 0x36044a
     virtual const glitch::core::vector3df &getPosition() const; // slot +0xA0 0x362556
     virtual void setPosition(const glitch::core::vector3df &); // slot +0xA4 0x36040e
-    virtual int getType() const; // slot +0xBC 0x362564
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x362564
     virtual glitch::scene::CTerrainSceneNode *clone(glitch::scene::ISceneNode *); // slot +0xF4 0x3620d2
     virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getRenderBuffer() const; // slot +0xF8 0x362628
 
     CTerrainSceneNode(const boost::intrusive_ptr<glitch::io::IFileSystem> &, int, unsigned int, int, glitch::scene::E_TERRAIN_PATCH_SIZE, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x360668
-    int getIndex(int, int, int, unsigned int, unsigned int) const; // 0x35f388
+    unsigned int getIndex(int, int, int, unsigned int, unsigned int) const; // 0x35f388
     void createPatches(); // 0x35f474
     void preRenderIndicesCalculations(); // 0x35f538
     void calculateDistanceThresholds(bool); // 0x35f65c
@@ -63,7 +63,7 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     void applyTransformation(); // 0x360184
     void calculateNormals(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &); // 0x36093c
     void smoothTerrain(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, int); // 0x3612ba
-    int loadHeightMap(glitch::io::IReadFile *, glitch::video::SColor, int); // 0x3613c2
+    bool loadHeightMap(glitch::io::IReadFile *, glitch::video::SColor, int); // 0x3613c2
     template<typename M0> void preRenderIndicesCalculationsDirect(M0 *); // 0x36265e
 
     glitch::scene::CTerrainSceneNode::STerrainData m_terrainData; // +0x118

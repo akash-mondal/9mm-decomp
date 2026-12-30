@@ -1,6 +1,8 @@
+#pragma clang optimize off
 #include "game/CContainerTracksAnimatedScale.h"
 #include "game/CContainerTrackAnimatedScaleEvent.h"
 #include "game/CMemoryStream.h"
+#pragma clang optimize on
 
 template <>
 std::basic_string<char, std::char_traits<char>,
@@ -15,13 +17,18 @@ void std::basic_string<char, std::char_traits<char>,
     const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
     __attribute__((noinline));
 
+template <>
+std::vector<CContainerTrackAnimatedScaleEvent>::vector(
+    const std::vector<CContainerTrackAnimatedScaleEvent>&)
+    __attribute__((noinline));
+
 CContainerTracksAnimatedScale::CContainerTracksAnimatedScale()
 {
 }
 
 CContainerTracksAnimatedScale::CContainerTracksAnimatedScale(
     const CContainerTracksAnimatedScale& other)
-    : glitch::core::stringc(other), m_unk_4(other.m_unk_4)
+    : m_unk_0(other.m_unk_0)
 {
 }
 
@@ -32,14 +39,14 @@ CContainerTracksAnimatedScale::~CContainerTracksAnimatedScale()
 CContainerTracksAnimatedScale& CContainerTracksAnimatedScale::operator=(
     const CContainerTracksAnimatedScale& other)
 {
-    glitch::core::stringc::operator=(other);
+    m_unk_0 = other.m_unk_0;
     m_unk_4 = other.m_unk_4;
     return *this;
 }
 
 void CContainerTracksAnimatedScale::Load(CMemoryStream* stream)
 {
-    stream->ReadString(*this);
+    stream->ReadString(m_unk_0);
     int eventCount = stream->ReadInt();
     m_unk_4.clear();
 

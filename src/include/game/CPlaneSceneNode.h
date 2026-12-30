@@ -12,9 +12,9 @@ struct CPlaneSceneNode : glitch::scene::ISceneNode {
     virtual ~CPlaneSceneNode(); // slot +0x08 0x129272
     virtual bool onRegisterSceneNode(); // slot +0x10 0x12859c
     virtual void render(void *); // slot +0x1C 0x12865c
-    virtual float *getBoundingBox() const; // slot +0x30 0x129528
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x129528
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x128422
-    virtual int getType() const; // slot +0xBC 0x12951e
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x12951e
     virtual bool getMaterialCount(); // slot +0xF4 0x128418
     virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0xF8 0x129536
 

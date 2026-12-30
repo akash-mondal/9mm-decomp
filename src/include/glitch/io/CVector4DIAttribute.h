@@ -10,8 +10,8 @@ namespace glitch { namespace io {
 struct CVector4DIAttribute : glitch::io::CNumbersAttribute {
     virtual ~CVector4DIAttribute(); // slot +0x00 0x326f20
     virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x32788c
-    virtual int getType() const; // slot +0x104 0x321bf6
-    virtual int getTypeString() const; // slot +0x108 0x321c00
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321bf6
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321c00
 };
 }}
 SIZE_IS(glitch::io::CVector4DIAttribute, 0x30);

@@ -46,6 +46,8 @@ bool RotateJoystick::IsPointIn(int x, int y) const
 }
 
 RotateJoystick::RotateJoystick()
+    : FlashEventableObject()
+    , GyroscopeControl()
 {
     m_unk_20 = 0;
     m_unk_24 = 0;

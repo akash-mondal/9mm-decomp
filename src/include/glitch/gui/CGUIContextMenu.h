@@ -27,12 +27,12 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     virtual void setVisible(bool); // slot +0x30 0x2f958e
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f9e2e
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fa55c
-    virtual int getItemCount() const; // slot +0x7C 0x2f8ec4
-    virtual int addItem(const wchar_t *, int, bool, bool, bool); // slot +0x80 0x2fa41c
+    virtual unsigned int getItemCount() const; // slot +0x7C 0x2f8ec4
+    virtual unsigned int addItem(const wchar_t *, int, bool, bool, bool); // slot +0x80 0x2fa41c
     virtual void addSeparator(); // slot +0x84 0x2f898a
-    virtual int getItemText(unsigned int) const; // slot +0x88 0x2f9298
+    virtual const wchar_t *getItemText(unsigned int) const; // slot +0x88 0x2f9298
     virtual void setItemText(unsigned int, const wchar_t *); // slot +0x8C 0x2f9c20
-    virtual int isItemEnabled(unsigned int) const; // slot +0x90 0x2f90bc
+    virtual bool isItemEnabled(unsigned int) const; // slot +0x90 0x2f90bc
     virtual void setItemEnabled(unsigned int, bool); // slot +0x94 0x2f9056
     virtual void setItemChecked(unsigned int, bool); // slot +0x98 0x2f9024
     virtual bool isItemChecked(unsigned int) const; // slot +0x9C 0x2f9088
@@ -52,7 +52,7 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     CGUIContextMenu(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool, bool); // 0x2f8ba0
     void setEventParent(glitch::gui::IGUIElement *); // 0x2f8cf4
     void closeAllSubMenus(); // 0x2f8d5c
-    int hasOpenSubMenu() const; // 0x2f8dbe
+    bool hasOpenSubMenu() const; // 0x2f8dbe
 
     int m_unk_BC; // +0xBC
     std::vector<glitch::gui::CGUIContextMenu::SItem, glitch::core::SAllocator<glitch::gui::CGUIContextMenu::SItem> > m_unk_C0; // +0xC0

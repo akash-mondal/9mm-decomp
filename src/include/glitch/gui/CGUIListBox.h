@@ -26,10 +26,10 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     virtual void draw(); // slot +0x20 0x308682
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x309380
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x309696
-    virtual int getItemCount() const; // slot +0x7C 0x3080f0
-    virtual bool getListItem(unsigned int) const; // slot +0x80 0x308144
-    virtual void addItem(const wchar_t *); // slot +0x84 0x307bfe
-    virtual int addItem(const wchar_t *, int); // slot +0x88 0x309086
+    virtual unsigned int getItemCount() const; // slot +0x7C 0x3080f0
+    virtual const wchar_t *getListItem(unsigned int) const; // slot +0x80 0x308144
+    virtual unsigned int addItem(const wchar_t *); // slot +0x84 0x307bfe
+    virtual unsigned int addItem(const wchar_t *, int); // slot +0x88 0x309086
     virtual void removeItem(unsigned int); // slot +0x8C 0x308f10
     virtual int getIcon(unsigned int) const; // slot +0x90 0x30810e
     virtual void setSpriteBank(glitch::gui::IGUISpriteBank *); // slot +0x94 0x3082d4
@@ -43,10 +43,10 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     virtual void clearItemOverrideColor(unsigned int); // slot +0xB4 0x30800a
     virtual void clearItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR); // slot +0xB8 0x308232
     virtual bool hasItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const; // slot +0xBC 0x3081ec
-    virtual unsigned int getItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const; // slot +0xC0 0x308176
-    virtual bool getItemDefaultColor(glitch::gui::EGUI_LISTBOX_COLOR) const; // slot +0xC4 0x30830e
+    virtual glitch::video::SColor getItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const; // slot +0xC0 0x308176
+    virtual glitch::video::SColor getItemDefaultColor(glitch::gui::EGUI_LISTBOX_COLOR) const; // slot +0xC4 0x30830e
     virtual void setItem(unsigned int, const wchar_t *, int); // slot +0xC8 0x308e8c
-    virtual unsigned int insertItem(unsigned int, const wchar_t *, int); // slot +0xCC 0x3092d6
+    virtual int insertItem(unsigned int, const wchar_t *, int); // slot +0xCC 0x3092d6
     virtual void swapItems(unsigned int, unsigned int); // slot +0xD0 0x3091b4
 
     CGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool, bool, bool); // 0x3083dc

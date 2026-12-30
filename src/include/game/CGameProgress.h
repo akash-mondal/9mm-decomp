@@ -24,7 +24,7 @@ struct CGameProgress {
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
     bool m_unk_8; // +0x8
-    char pad_9[11]; // +0x9
+    bool pad_9[11]; // +0x9
     CTrophyManager m_trophyManager; // +0x14
     CUpgradesManager m_upgradesManager; // +0xAC
     int m_unk_EC; // +0xEC

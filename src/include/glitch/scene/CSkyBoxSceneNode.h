@@ -11,10 +11,10 @@ struct CSkyBoxSceneNode : glitch::scene::ISceneNode {
     virtual ~CSkyBoxSceneNode(); // slot +0x08 0x35f2ac
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35e2f8
     virtual void render(void *); // slot +0x1C 0x35e35e
-    virtual float *getBoundingBox() const; // slot +0x30 0x35e2be
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35e2be
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x35e2d6
-    virtual int getMaterialCount() const; // slot +0x88 0x35e2cc
-    virtual int getType() const; // slot +0xBC 0x35e2b4
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x35e2cc
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x35e2b4
     virtual glitch::scene::CSkyBoxSceneNode *clone(glitch::scene::ISceneNode *, glitch::scene::CSceneManager *); // slot +0xF4 0x35f030
 
     CSkyBoxSceneNode(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, int); // 0x35e748

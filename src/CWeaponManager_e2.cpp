@@ -17,6 +17,11 @@ std::_Deque_base<std::pair<glitch::core::vector2d<float>, int>, std::allocator<s
 
 extern CBulletTime **g_00514698;
 
+static inline int &GetAmmoSlot(CWeaponManager &manager, int type)
+{
+    return type == 0 ? manager.m_unk_0 : manager.m_unk_4[type - 1];
+}
+
 CWeaponManager::CWeaponManager()
     : m_unk_34(0)
     , m_unk_40(0)
@@ -50,8 +55,9 @@ CWeaponManager::CWeaponManager()
     , m_unk_230(0)
     , m_unk_234(0)
 {
-    for (int i = 0; i < 10; ++i)
-        m_unk_0[i] = 0;
+    m_unk_0 = 0;
+    for (int i = 0; i < 9; ++i)
+        m_unk_4[i] = 0;
 }
 
 CWeaponManager::~CWeaponManager()
@@ -69,9 +75,9 @@ CWeaponManager::WeaponsState CWeaponManager::GetCurrentWeaponsState()
         state.m_unk_0.push_back(weapon->GetWeaponID());
         state.m_unk_C[weapon->m_componentWeapon->m_unk_48] += weapon->m_ammo;
     }
-    state.m_unk_C[0] += m_unk_0[0];
+    state.m_unk_C[0] += m_unk_0;
     for (int i = 1; i < 10; ++i)
-        state.m_unk_C[i] += m_unk_0[i];
+        state.m_unk_C[i] += m_unk_4[i - 1];
     return state;
 }
 
@@ -83,7 +89,8 @@ void CWeaponManager::RestoreLoadedAmmo(CWeaponComponent *weapon)
     if (CGameProgress::Singleton[0]->m_upgradesManager.m_bulletsManager->HasExplosiveBullets(type))
         return;
     int index = weapon->m_componentWeapon->m_unk_48;
-    m_unk_0[index] = m_unk_0[index] + weapon->m_ammo - weapon->GetPremiumAmmo();
+    int &ammo = GetAmmoSlot(*this, index);
+    ammo = ammo + weapon->m_ammo - weapon->GetPremiumAmmo();
     int premium = weapon->GetPremiumAmmo();
     int weaponId = weapon->GetWeaponID();
     if (CGameProgress::Singleton[0] == 0)
@@ -95,8 +102,9 @@ void CWeaponManager::RestoreLoadedAmmo(CWeaponComponent *weapon)
 
 int CWeaponManager::PickupAmmo(int type, int amount)
 {
-    int total = amount + m_unk_0[type];
-    m_unk_0[type] = total;
+    int &ammo = GetAmmoSlot(*this, type);
+    int total = amount + ammo;
+    ammo = total;
     if (CGameProgress::Singleton[0] == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
     CGameProgress::Singleton[0]->m_trophyManager.OnAmmoPickup(total);
@@ -158,9 +166,9 @@ void CWeaponManager::SaveSave(CMemoryStream *stream)
         current = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
     CWeaponComponent *volatile checkedCurrent = current;
     stream->Write(checkedCurrent->m_componentWeapon->m_unk_4);
-    stream->Write(m_unk_0[0]);
+    stream->Write(m_unk_0);
     for (int i = 1; i < 10; ++i)
-        stream->Write(m_unk_0[i]);
+        stream->Write(m_unk_4[i - 1]);
 }
 
 bool CWeaponManager::CurrentWeaponIsSniper() const

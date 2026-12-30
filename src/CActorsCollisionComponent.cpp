@@ -79,11 +79,11 @@ void CActorsCollisionComponent::Load(CMemoryStream *stream)
 
 CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
 {
-    IComponent::m_gameObject = gameObject;
-    IComponent::m_unk_8 = 0;
-    IComponent::m_unk_C = false;
-    IComponent::m_unk_D = true;
+    m_gameObject = gameObject;
+    m_unk_8 = NULL;
+    m_unk_C = 0;
+    m_unk_D = 1;
     *reinterpret_cast<void **>(this) = &g_00520f48;
     *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_00520f90;
-    m_unk_18 = false;
+    m_unk_18 = 0;
 }

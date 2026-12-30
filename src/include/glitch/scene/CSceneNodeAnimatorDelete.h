@@ -11,7 +11,7 @@ struct CSceneNodeAnimatorDelete : glitch::scene::ISceneNodeAnimator {
     virtual ~CSceneNodeAnimatorDelete(); // slot +0x08 0x358d14
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x358c44
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x358dae
-    virtual int getType() const; // slot +0x24 0x358e1a
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x358e1a
 
     CSceneNodeAnimatorDelete(glitch::scene::CSceneManager *, unsigned int); // 0x358ca8
 

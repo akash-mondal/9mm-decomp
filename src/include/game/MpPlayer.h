@@ -45,9 +45,9 @@ struct MpPlayer {
     int m_unk_4C; // +0x4C
     std::vector<PlayerPosition> m_unk_50; // +0x50
     std::vector<PlayerPosition> m_unk_5C; // +0x5C
-    int m_unk_68; // +0x68
-    int m_unk_6C; // +0x6C
-    int m_unk_70; // +0x70
+    float m_unk_68; // +0x68
+    float m_unk_6C; // +0x6C
+    float m_unk_70; // +0x70
     int pad_74; // +0x74
     int m_unk_78; // +0x78
     int m_unk_7C; // +0x7C

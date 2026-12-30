@@ -29,7 +29,7 @@ enum LoginField {
 };
 
 const int kPasswordOffset = 0x40;
-const int kMaxLoginLength = 0x10;
+const int kMaxLoginLength = 0xf;
 
 }
 
@@ -45,8 +45,22 @@ OnlineLogin::OnlineLogin()
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_forgotpass", 0x1ce, "txt_forgotpass", 0xbf, true, false));
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_register", 0x1d1, "txt_register", 0xc0, false, false));
     PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_back", 0x104, "txt_back", 0x2fc, false, false));
-    m_unk_CC = FlashCharacter("txt_user_login", false);
-    m_unk_F4 = FlashCharacter("txt_pass_login", false);
+    {
+        unsigned char storage[sizeof(FlashCharacter)] __attribute__((aligned(4)));
+        for (unsigned i = 0; i < sizeof(storage); ++i)
+            storage[i] = 0xd5;
+        FlashCharacter *userCharacter = new (storage) FlashCharacter("txt_user_login", false);
+        m_unk_CC = *userCharacter;
+        userCharacter->~FlashCharacter();
+    }
+    {
+        unsigned char storage[sizeof(FlashCharacter)] __attribute__((aligned(4)));
+        for (unsigned i = 0; i < sizeof(storage); ++i)
+            storage[i] = 0xd5;
+        FlashCharacter *passwordCharacter = new (storage) FlashCharacter("txt_pass_login", false);
+        m_unk_F4 = *passwordCharacter;
+        passwordCharacter->~FlashCharacter();
+    }
     m_unk_11C = LOGIN_FIELD_NONE;
 }
 
@@ -189,7 +203,7 @@ void OnlineLogin::inputUserPassword(int key)
 
     char username[17] = "";
     char password[17] = "";
-    char appendBuffer[32] = "";
+    char appendBuffer[32];
 
     if (m_unk_11C == LOGIN_FIELD_USER) {
         if (key == 0x7f) {
@@ -198,6 +212,7 @@ void OnlineLogin::inputUserPassword(int key)
                        "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
             }
             if (XPlayerManager::Singleton->pad_12[0]) {
+                appendBuffer[0] = '\0';
                 strncat(appendBuffer, XPlayerManager::Singleton->pad_12,
                         strlen(XPlayerManager::Singleton->pad_12) - 1);
                 if (!XPlayerManager::Singleton) {
@@ -227,6 +242,7 @@ void OnlineLogin::inputUserPassword(int key)
                        "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
             }
             if (XPlayerManager::Singleton->pad_12[kPasswordOffset]) {
+                appendBuffer[0] = '\0';
                 strncat(appendBuffer, &XPlayerManager::Singleton->pad_12[kPasswordOffset],
                         strlen(&XPlayerManager::Singleton->pad_12[kPasswordOffset]) - 1);
                 if (!XPlayerManager::Singleton) {

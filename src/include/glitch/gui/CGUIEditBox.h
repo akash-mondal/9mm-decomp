@@ -35,7 +35,7 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
 
     CGUIEditBox(const wchar_t *, bool, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, const glitch::core::recti &); // 0x2fe1ac
     void setTextRect(int); // 0x2fb072
-    wchar_t getCursorPos(int, int); // 0x2fb268
+    int getCursorPos(int, int); // 0x2fb268
     int getLineFromPos(int); // 0x2fb3a0
     void calculateScrollPos(); // 0x2fb554
     bool processMouse(const glitch::SEvent &); // 0x2fb704

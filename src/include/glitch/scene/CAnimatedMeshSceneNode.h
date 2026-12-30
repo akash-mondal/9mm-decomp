@@ -14,11 +14,11 @@ struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x333f10
     virtual void onAnimate(unsigned int); // slot +0x14 0x3337e2
     virtual void render(void *); // slot +0x1C 0x33421a
-    virtual float *getBoundingBox() const; // slot +0x30 0x333932
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x333932
     virtual bool removeChild(glitch::scene::ISceneNode *); // slot +0x60 0x333818
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x3338da
-    virtual int getMaterialCount() const; // slot +0x88 0x33394a
-    virtual int getType() const; // slot +0xBC 0x334636
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x33394a
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x334636
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x3340d6
     virtual void setCurrentFrame(float); // slot +0xF4 0x333864
     virtual bool setFrameLoop(int, int); // slot +0xF8 0x33396a

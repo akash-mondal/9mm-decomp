@@ -107,7 +107,6 @@ void MainMenuState::GotFocus()
     }
 
     FlashEventManager *eventManager = GetFlashEventManager();
-    return;
     eventManager->SetHandler(this);
 
     if (!CGameSettings::Singleton) {

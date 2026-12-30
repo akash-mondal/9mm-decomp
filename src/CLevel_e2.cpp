@@ -85,19 +85,19 @@ CLightComponent *CLevel::getLight(int index)
 
 int CLevel::LoadInterface(glitch::io::IReadFile *file)
 {
-    int interfaceVersion = 0;
-    int entryCount = 0;
-    file->read(&interfaceVersion, 4);
-    entryCount = static_cast<int>(file->read(&entryCount, 4));
+    int interfaceHeader[4];
+    int entryCount;
+    file->read(interfaceHeader, 4);
+    file->read(&entryCount, 4);
 
     m_unk_324.clear();
     for (int index = 0; index < entryCount; ++index) {
-        glitch::core::position2d<int> entry;
+        glitch::core::position2d<int> entry = {0, 0};
         file->read(&entry, 8);
         m_unk_324.push_back(entry);
     }
 
-    return interfaceVersion == 0x13;
+    return interfaceHeader[0] == 0x13;
 }
 
 void CLevel::SetFogDistance(float nearDistance, float farDistance)

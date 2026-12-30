@@ -11,7 +11,7 @@ struct IGUISpriteBank : glitch::IReferenceCounted {
     virtual ~IGUISpriteBank(); // slot +0x00 0x3119e2
     virtual std::vector<glitch::core::recti, glitch::core::SAllocator<glitch::core::recti> > &getPositions() = 0; // slot +0x0C
     virtual std::vector<glitch::gui::SGUISprite, glitch::core::SAllocator<glitch::gui::SGUISprite> > &getSprites() = 0; // slot +0x10
-    virtual int getTextureCount() const = 0; // slot +0x14
+    virtual unsigned int getTextureCount() const = 0; // slot +0x14
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(unsigned int) const = 0; // slot +0x18
     virtual void addTexture(const boost::intrusive_ptr<glitch::video::ITexture> &) = 0; // slot +0x1C
     virtual void setTexture(unsigned int, const boost::intrusive_ptr<glitch::video::ITexture> &) = 0; // slot +0x20

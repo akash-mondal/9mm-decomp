@@ -29,7 +29,9 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
     if (event.m_unk_C != 2)
         return;
 
-    if (event.m_unk_20 == 0x16) {
+    switch (event.m_unk_20) {
+    case 0x16: {
+        return;
         FLASH_DBG(8, "IGM_RESTART_LV");
 
         FlashManager *flashManager = FlashManager::GetInstance();
@@ -45,7 +47,8 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
         (*g_00514678)->Play("sfx_menu_confirm", soundPos, 0, false);
         return;
     }
-    if (event.m_unk_20 == 0x17) {
+    case 0x17: {
+        return;
         FLASH_DBG(8, "IGM_RESTART_CHECK_PNT");
 
         FlashManager *flashManager = FlashManager::GetInstance();
@@ -61,7 +64,7 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
         (*g_00514678)->Play("sfx_menu_confirm", soundPos, 0, false);
         return;
     }
-    if (event.m_unk_20 == 0x14) {
+    case 0x14: {
         FLASH_DBG(8, "IGM_BACK");
 
         glitch::core::vector3df soundPos = { 0.0f, 0.0f, 0.0f };
@@ -69,6 +72,9 @@ void IgmRestartMenu::HandleEvent(const SEventInfo &event)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
         (*g_00514678)->Play("sfx_dealer_int_wrong_answer", soundPos, 0, false);
         FlashManager::GetInstance()->PopMenu(false);
+        return;
+    }
+    default:
         return;
     }
 }

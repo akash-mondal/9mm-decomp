@@ -9,8 +9,8 @@ namespace glitch { namespace io {
 // size 0x30
 struct CLine3dAttribute : glitch::io::CNumbersAttribute {
     virtual ~CLine3dAttribute(); // slot +0x00 0x327196
-    virtual int getType() const; // slot +0x104 0x321caa
-    virtual int getTypeString() const; // slot +0x108 0x321cb4
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321caa
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321cb4
 };
 }}
 SIZE_IS(glitch::io::CLine3dAttribute, 0x30);

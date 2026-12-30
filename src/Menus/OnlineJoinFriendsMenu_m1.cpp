@@ -26,56 +26,47 @@ namespace Menus {
 
 void OnlineJoinFriendsMenu::SelectOne(int id)
 {
-    int slot;
-    switch (id) {
-    case 0x1b7:
-        slot = 0;
-        break;
-    case 0x1b8:
-        slot = 1;
-        break;
-    case 0x1b9:
-        slot = 2;
-        break;
-    case 0x1ba:
-        slot = 3;
-        break;
-    case 0x1bb:
-        slot = 4;
-        break;
-    case 0x1bc:
-        slot = 5;
-        break;
-    default:
-        return;
-    }
-
-    int selected = m_unk_EC * 6 + slot;
-    if (selected < 0 || static_cast<unsigned int>(selected) >= m_unk_C4.size())
+    unsigned int slot = static_cast<unsigned int>(id) - 0x1b7u;
+    if (slot > 5u)
         return;
 
-    int fieldIndex = m_unk_C4[selected].m_unk_8;
-    if (selected == m_unk_E8) {
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", selected + 1);
-        FlashManager::GetInstance()->SetVisible(m_unk_D0[fieldIndex].m_unk_4.c_str(), false, false);
+    unsigned int selected =
+        static_cast<unsigned int>(m_unk_EC) * 6u + slot;
+    const std::vector<sFriendData> *friends =
+        selected <= 0x7fffffffu ? &m_unk_C4 : 0;
+    if (friends == 0)
+        return;
+    if (selected >= friends->size())
+        return;
+    int selectedIndex = static_cast<int>(selected);
+    int selectedNumber = static_cast<int>(selected + 1u);
+
+    int selectedFieldIndex = m_unk_C4[selectedIndex].m_unk_8;
+    if (selectedIndex == m_unk_E8) {
+        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", selectedNumber);
+        FlashManager::GetInstance()->SetVisible(
+            m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), false, false);
         m_unk_E8 = -1;
         GetFlashEventManager()->GetObject(0x1bd)->SetState(1);
         return;
     }
 
     if (m_unk_E8 == -1) {
-        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selected + 1);
-        FlashManager::GetInstance()->SetVisible(m_unk_D0[fieldIndex].m_unk_4.c_str(), true, false);
-        m_unk_E8 = selected;
+        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
+        FlashManager::GetInstance()->SetVisible(
+            m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
+        m_unk_E8 = selectedIndex;
     } else {
         int previous = m_unk_E8;
+        int previousNumber = static_cast<int>(static_cast<unsigned int>(previous) + 1u);
         int previousFieldIndex = m_unk_C4[previous].m_unk_8;
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", previous + 1);
-        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selected + 1);
-        FlashManager::GetInstance()->SetVisible(m_unk_D0[fieldIndex].m_unk_4.c_str(), true, false);
+        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", previousNumber);
+        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
+        FlashManager::GetInstance()->SetVisible(
+            m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
         FlashManager::GetInstance()->SetVisible(
             m_unk_D0[previousFieldIndex].m_unk_4.c_str(), false, false);
-        m_unk_E8 = selected;
+        m_unk_E8 = selectedIndex;
     }
 
     if (m_unk_C4[m_unk_E8].m_unk_C != -1)

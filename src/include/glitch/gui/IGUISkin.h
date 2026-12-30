@@ -9,17 +9,17 @@ namespace glitch { namespace gui {
 // size about 0xC (never allocated alone)
 struct IGUISkin : virtual glitch::io::IAttributeExchangingObject {
     virtual ~IGUISkin(); // slot +0x08 0x310646
-    virtual bool getColor(glitch::gui::EGUI_DEFAULT_COLOR) const = 0; // slot +0x10
+    virtual glitch::video::SColor getColor(glitch::gui::EGUI_DEFAULT_COLOR) const = 0; // slot +0x10
     virtual void setColor(glitch::gui::EGUI_DEFAULT_COLOR, glitch::video::SColor) = 0; // slot +0x14
     virtual int getSize(glitch::gui::EGUI_DEFAULT_SIZE) const = 0; // slot +0x18
     virtual wchar_t *getDefaultText(glitch::gui::EGUI_DEFAULT_TEXT) const = 0; // slot +0x1C
     virtual void setDefaultText(glitch::gui::EGUI_DEFAULT_TEXT, const wchar_t *) = 0; // slot +0x20
     virtual void setSize(glitch::gui::EGUI_DEFAULT_SIZE, int) = 0; // slot +0x24
-    virtual glitch::IReferenceCounted *getFont(glitch::gui::EGUI_DEFAULT_FONT) const = 0; // slot +0x28
+    virtual glitch::gui::IGUIFont *getFont(glitch::gui::EGUI_DEFAULT_FONT) const = 0; // slot +0x28
     virtual void setFont(glitch::gui::IGUIFont *, glitch::gui::EGUI_DEFAULT_FONT) = 0; // slot +0x2C
     virtual glitch::gui::CGUISpriteBank *getSpriteBank() const = 0; // slot +0x30
     virtual void setSpriteBank(glitch::gui::IGUISpriteBank *) = 0; // slot +0x34
-    virtual int getIcon(glitch::gui::EGUI_DEFAULT_ICON) const = 0; // slot +0x38
+    virtual unsigned int getIcon(glitch::gui::EGUI_DEFAULT_ICON) const = 0; // slot +0x38
     virtual void setIcon(glitch::gui::EGUI_DEFAULT_ICON, unsigned int) = 0; // slot +0x3C
     virtual void draw3DButtonPaneStandard(glitch::gui::IGUIElement *, const glitch::core::recti &, const glitch::core::recti *) = 0; // slot +0x40
     virtual void draw3DButtonPanePressed(glitch::gui::IGUIElement *, const glitch::core::recti &, const glitch::core::recti *) = 0; // slot +0x44

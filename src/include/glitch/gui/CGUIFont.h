@@ -33,8 +33,8 @@ struct CGUIFont : glitch::IReferenceCounted {
     virtual int getKerningHeight() const; // slot +0x3C 0x304d8c
     virtual void setTracking(int); // slot +0x40 0x3060c6
     virtual bool getTracking() const; // slot +0x44 0x3060cc
-    virtual glitch::IReferenceCounted *getSpriteBank() const; // slot +0x48 0x304d98
-    virtual int getSpriteNoFromChar(const wchar_t *) const; // slot +0x4C 0x304e3a
+    virtual glitch::gui::IGUISpriteBank *getSpriteBank() const; // slot +0x48 0x304d98
+    virtual unsigned int getSpriteNoFromChar(const wchar_t *) const; // slot +0x4C 0x304e3a
 
     CGUIFont(glitch::gui::IGUIEnvironment *, const char *); // 0x304c52
     void setMaxHeight(); // 0x304d12

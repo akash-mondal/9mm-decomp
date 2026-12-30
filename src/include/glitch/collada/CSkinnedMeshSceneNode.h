@@ -11,9 +11,9 @@ struct CSkinnedMeshSceneNode : glitch::collada::CMeshSceneNode {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2dc0fc
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2dc106
     virtual ~CSkinnedMeshSceneNode(); // slot +0x08 0x2dc360
-    virtual int getTransformedBoundingBox() const; // slot +0x34 0x2f0022
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x2f0022
     virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2dc28e
-    virtual int getType() const; // slot +0xBC 0x2f0018
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2f0018
 
     CSkinnedMeshSceneNode(const boost::intrusive_ptr<glitch::collada::IMesh> &, glitch::collada::SNode *, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x2f0030
 

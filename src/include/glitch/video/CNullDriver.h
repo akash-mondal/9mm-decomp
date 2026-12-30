@@ -51,7 +51,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual bool endScene2D(); // slot +0x18 0x37f37c
     virtual void draw2DLine(const glitch::core::position2d<int> &, const glitch::core::position2d<int> &, glitch::video::SColor); // slot +0x2C 0x37f63e
     virtual void draw2DRectangle(const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *); // slot +0x34 0x37f644
-    virtual int getDriverType() const; // slot +0x3C 0x37f654
+    virtual glitch::video::E_DRIVER_TYPE getDriverType() const; // slot +0x3C 0x37f654
     virtual bool checkDriverReset(); // slot +0x44 0x3aac80
     virtual int getColorFormat() const; // slot +0x48 0x37f64a
     virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE, const glitch::core::matrix4 &); // slot +0x4C 0x37f736

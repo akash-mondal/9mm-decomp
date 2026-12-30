@@ -46,9 +46,9 @@ struct CSceneCollisionManager : glitch::IReferenceCounted {
     virtual glitch::core::vector3df getCollisionResultPosition(glitch::scene::ITriangleSelector *, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::triangle3df &, bool &, float, const glitch::core::vector3df &); // slot +0x10 0x34e2d2
     virtual glitch::core::aabbox3df getRayFromScreenCoordinates(glitch::core::position2d<int>, glitch::scene::ICameraSceneNode *); // slot +0x14 0x34d36e
     virtual glitch::core::position2d<int> getScreenCoordinatesFrom3DPosition(glitch::core::vector3df, glitch::scene::ICameraSceneNode *); // slot +0x18 0x34d652
-    virtual int getSceneNodeFromScreenCoordinatesBB(glitch::core::position2d<int>, int, bool); // slot +0x1C 0x34b88c
+    virtual glitch::scene::ISceneNode *getSceneNodeFromScreenCoordinatesBB(glitch::core::position2d<int>, int, bool); // slot +0x1C 0x34b88c
     virtual int getSceneNodeFromRayBB(glitch::core::line3df, int, bool, glitch::scene::ISceneNode *); // slot +0x20 0x34c538
-    virtual int getSceneNodeFromCameraBB(glitch::scene::ICameraSceneNode *, int, bool); // slot +0x24 0x34bf86
+    virtual glitch::scene::ISceneNode *getSceneNodeFromCameraBB(glitch::scene::ICameraSceneNode *, int, bool); // slot +0x24 0x34bf86
 
     CSceneCollisionManager(glitch::scene::CSceneManager *, glitch::video::IVideoDriver *); // 0x34d824
     void getPickedNodeBB(glitch::scene::ISceneNode *, const glitch::core::line3df &, int, bool, float &, glitch::scene::ISceneNode *&); // 0x34c10c

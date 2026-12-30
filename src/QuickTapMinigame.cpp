@@ -9,39 +9,7 @@ extern int *g_005146c8;
 extern GlobalEventManager **g_005146e0;
 extern void *g_00529010;
 
-struct SetVisibleCall {
-    void hide(bool visible, QuickTapButton *extra) __attribute__((always_inline))
-    {
-        typedef void (SetVisibleCall::*SetVisibleFunction)(bool, QuickTapButton *);
-        SetVisibleFunction function =
-            reinterpret_cast<SetVisibleFunction>(&QuickTapButton::SetVisible);
-        [[clang::musttail]] return (this->*function)(visible, extra);
-    }
-};
-
 QuickTapMinigame *QuickTapMinigame::Singleton;
-
-QuickTapMinigame::QuickTapMinigame(
-    QuickTapButton *leftButton, QuickTapButton *rightButton)
-    : m_unk_4(leftButton)
-    , m_unk_8(rightButton)
-    , m_unk_C(false)
-    , m_unk_10(0)
-    , m_unk_14(0)
-    , m_unk_18(true)
-{
-    *reinterpret_cast<void **>(this) = &g_00529010;
-
-    if (Singleton != 0)
-        printf("assert %s failed(%d) %s\n", "0 == Singleton", 23,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Gameplay/QuickTapMinigame.cpp");
-    Singleton = this;
-
-    m_unk_4->FlashEventableObject::SetEnable(false);
-    m_unk_8->FlashEventableObject::SetEnable(false);
-    m_unk_4->QuickTapButton::SetVisible(false);
-    reinterpret_cast<SetVisibleCall *>(m_unk_8)->hide(false, m_unk_8);
-}
 
 QuickTapMinigame::~QuickTapMinigame()
 {

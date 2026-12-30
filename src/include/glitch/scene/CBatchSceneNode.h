@@ -14,11 +14,11 @@ struct CBatchSceneNode : glitch::scene::IMeshSceneNode {
     virtual ~CBatchSceneNode(); // slot +0x08 0x339b5c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33a3ee
     virtual void render(void *); // slot +0x1C 0x33a2d8
-    virtual float *getBoundingBox() const; // slot +0x30 0x3391e0
-    virtual int getTransformedBoundingBox() const; // slot +0x34 0x33901a
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x3391e0
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x33901a
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x339270
-    virtual int getMaterialCount() const; // slot +0x88 0x3392a2
-    virtual int getType() const; // slot +0xBC 0x33a64a
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x3392a2
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33a64a
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &); // slot +0xF4 0x339028
     virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x33902e
     virtual void setup(bool, glitch::video::IVideoDriver *); // slot +0xFC 0x3391f8

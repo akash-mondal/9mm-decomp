@@ -39,7 +39,7 @@ __attribute__((optnone)) IgmOptionsSound::IgmOptionsSound()
     m_unk_5C.push_back(m_flashButton);
 }
 
-__attribute__((optnone)) void IgmOptionsSound::GotFocus()
+void IgmOptionsSound::GotFocus()
 {
     MenuState::GotFocus();
     FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);

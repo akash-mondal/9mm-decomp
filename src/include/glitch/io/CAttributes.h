@@ -24,12 +24,12 @@ struct CAttributes : glitch::io::IAttributes {
         int m_unk_24; // +0x24
     };
     virtual ~CAttributes(); // slot +0x00 0x320fd6
-    virtual int getAttributeCount() const; // slot +0x0C 0x31c408
-    virtual char *getAttributeName(int); // slot +0x10 0x31c3e0
-    virtual int getAttributeType(const char *); // slot +0x14 0x31d8c6
-    virtual int getAttributeType(int); // slot +0x18 0x31c3ae
-    virtual int getAttributeTypeString(const char *); // slot +0x1C 0x31d892
-    virtual int getAttributeTypeString(int); // slot +0x20 0x31c37c
+    virtual unsigned int getAttributeCount() const; // slot +0x0C 0x31c408
+    virtual const char *getAttributeName(int); // slot +0x10 0x31c3e0
+    virtual glitch::io::E_ATTRIBUTE_TYPE getAttributeType(const char *); // slot +0x14 0x31d8c6
+    virtual glitch::io::E_ATTRIBUTE_TYPE getAttributeType(int); // slot +0x18 0x31c3ae
+    virtual const wchar_t *getAttributeTypeString(const char *); // slot +0x1C 0x31d892
+    virtual const wchar_t *getAttributeTypeString(int); // slot +0x20 0x31c37c
     virtual bool existsAttribute(const char *); // slot +0x24 0x31d870
     virtual int findAttribute(const char *); // slot +0x28 0x31d4fe
     virtual void clear(); // slot +0x2C 0x31d4d2

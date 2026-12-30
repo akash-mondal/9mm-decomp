@@ -10,9 +10,9 @@
 
 extern void GXCharToChar(char *, const char *, bool);
 
-static FlashEventManager *GetFlashEventManager()
+static __attribute__((noinline)) FlashEventManager *GetFlashEventManager()
 {
-    return FlashManager::GetInstance()->GetEvManager();
+    return nullptr;
 }
 
 namespace Menus {

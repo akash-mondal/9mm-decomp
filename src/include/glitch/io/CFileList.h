@@ -22,9 +22,9 @@ struct CFileList : glitch::io::IFileList {
         char pad_D[3]; // +0xD
     };
     virtual ~CFileList(); // slot +0x00 0x328474
-    virtual int getFileCount() const; // slot +0x0C 0x327f18
-    virtual int getFileName(unsigned int) const; // slot +0x10 0x327ef2
-    virtual char *getFullFileName(unsigned int); // slot +0x14 0x327f54
+    virtual unsigned int getFileCount() const; // slot +0x0C 0x327f18
+    virtual const char *getFileName(unsigned int) const; // slot +0x10 0x327ef2
+    virtual const char *getFullFileName(unsigned int); // slot +0x14 0x327f54
     virtual bool isDirectory(unsigned int) const; // slot +0x18 0x327f2a
 
     CFileList(); // 0x327fea

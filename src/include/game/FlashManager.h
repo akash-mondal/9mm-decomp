@@ -101,7 +101,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     void PopToMenu(const char *, bool) const; // 0x4521c
     float GetCurrSizeReduction() const; // 0x45e0e
 
-    static const char *s_loadingTexture; // 0x58dbd4
+    static std::string s_loadingTexture; // 0x58dbd4
 
     FlashCharacter m_unk_8; // +0x8
     FlashCharacter m_unk_30; // +0x30

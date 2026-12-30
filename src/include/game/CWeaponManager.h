@@ -99,14 +99,14 @@ struct CWeaponManager {
     bool CurrentWeaponIsShotgun() const; // 0xcbf38
     void PlayNoAmmoSound() const; // 0xcc1f6
 
-    glitch::core::stringc m_unk_0; // +0x0
+    int m_unk_0; // +0x0
     int m_unk_4[9]; // +0x4
     std::vector<CGameObject *> m_unk_28; // +0x28
     CGameObject *m_unk_34; // +0x34
     CGameObject *m_unk_38; // +0x38
     CGameObject *m_unk_3C; // +0x3C
-    int m_unk_40; // +0x40
-    int m_unk_44; // +0x44
+    glitch::scene::ISceneNode *m_unk_40; // +0x40
+    glitch::scene::ISceneNode *m_unk_44; // +0x44
     bool m_unk_48; // +0x48
     TTarget m_unk_4C; // +0x4C
     glitch::core::line3df m_unk_A8; // +0xA8

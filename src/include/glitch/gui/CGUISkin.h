@@ -11,17 +11,17 @@ struct CGUISkin : glitch::gui::IGUISkin {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x30fb76
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x30fd32
     virtual ~CGUISkin(); // slot +0x08 0x310502
-    virtual bool getColor(glitch::gui::EGUI_DEFAULT_COLOR) const; // slot +0x10 0x30fb1e
+    virtual glitch::video::SColor getColor(glitch::gui::EGUI_DEFAULT_COLOR) const; // slot +0x10 0x30fb1e
     virtual void setColor(glitch::gui::EGUI_DEFAULT_COLOR, glitch::video::SColor); // slot +0x14 0x30e5fa
     virtual int getSize(glitch::gui::EGUI_DEFAULT_SIZE) const; // slot +0x18 0x30e612
     virtual wchar_t *getDefaultText(glitch::gui::EGUI_DEFAULT_TEXT) const; // slot +0x1C 0x30fcd8
     virtual void setDefaultText(glitch::gui::EGUI_DEFAULT_TEXT, const wchar_t *); // slot +0x20 0x30fe5e
     virtual void setSize(glitch::gui::EGUI_DEFAULT_SIZE, int); // slot +0x24 0x30e628
-    virtual glitch::IReferenceCounted *getFont(glitch::gui::EGUI_DEFAULT_FONT) const; // slot +0x28 0x30e640
+    virtual glitch::gui::IGUIFont *getFont(glitch::gui::EGUI_DEFAULT_FONT) const; // slot +0x28 0x30e640
     virtual void setFont(glitch::gui::IGUIFont *, glitch::gui::EGUI_DEFAULT_FONT); // slot +0x2C 0x30e662
     virtual glitch::gui::CGUISpriteBank *getSpriteBank() const; // slot +0x30 0x30e6ac
     virtual void setSpriteBank(glitch::gui::IGUISpriteBank *); // slot +0x34 0x30fcf8
-    virtual int getIcon(glitch::gui::EGUI_DEFAULT_ICON) const; // slot +0x38 0x30e6ba
+    virtual unsigned int getIcon(glitch::gui::EGUI_DEFAULT_ICON) const; // slot +0x38 0x30e6ba
     virtual void setIcon(glitch::gui::EGUI_DEFAULT_ICON, unsigned int); // slot +0x3C 0x30e6d4
     virtual void draw3DButtonPaneStandard(glitch::gui::IGUIElement *, const glitch::core::recti &, const glitch::core::recti *); // slot +0x40 0x30ea4c
     virtual void draw3DButtonPanePressed(glitch::gui::IGUIElement *, const glitch::core::recti &, const glitch::core::recti *); // slot +0x44 0x30f9ae

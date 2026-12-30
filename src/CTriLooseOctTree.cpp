@@ -1,11 +1,6 @@
 #include "game/CTriLooseOctTree.h"
 #include "game/CTriLooseOctTreeNode.h"
 
-__attribute__((optnone)) CTriLooseOctTree::CTriLooseOctTree()
-{
-    m_triLooseOctTreeNode = 0;
-}
-
 CTriLooseOctTree::~CTriLooseOctTree()
 {
     if (m_triLooseOctTreeNode != 0) {

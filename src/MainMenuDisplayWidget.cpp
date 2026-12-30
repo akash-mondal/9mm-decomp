@@ -1,10 +1,15 @@
 #include "game/MainMenuDisplayWidget.h"
 
-MainMenuDisplayWidget::~MainMenuDisplayWidget()
-{
-}
+extern void *g_005145d0;
 
 MainMenuDisplayWidget::MainMenuDisplayWidget()
-    : MenuWidget("widgetDisplay")
+    : MenuWidget(0)
+{
+    *reinterpret_cast<void**>(this) =
+        reinterpret_cast<void*>(
+            reinterpret_cast<char*>(g_005145d0) + 8);
+}
+
+MainMenuDisplayWidget::~MainMenuDisplayWidget()
 {
 }

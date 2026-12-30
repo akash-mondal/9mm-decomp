@@ -158,7 +158,7 @@ struct RenderFX {
     gameswf::character *m_character; // +0x40
     gameswf::tu_string m_tu_string; // +0x44
     RenderFX::Controller m_controller; // +0x58
-    char pad_80[120]; // +0x80
+    RenderFX::Controller m_unk_80, m_unk_A8, m_unk_D0; // +0x80
     unsigned char m_inputBehavior; // +0xF8
     RenderFX::EventListener *m_unk_FC; // +0xFC
 };

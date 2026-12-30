@@ -9,10 +9,10 @@ namespace glitch { namespace io {
 // size about 0x30 (never allocated alone)
 struct CNumbersAttribute : glitch::io::IAttribute {
     virtual ~CNumbersAttribute(); // slot +0x00 0x326cdc
-    virtual void *getInt(); // slot +0x0C 0x3228d8
+    virtual int getInt(); // slot +0x0C 0x3228d8
     virtual float getFloat(); // slot +0x10 0x322b18
     virtual glitch::video::SColorf getColorf(); // slot +0x14 0x322e18
-    virtual unsigned int getColor(); // slot +0x18 0x321a30
+    virtual glitch::video::SColor getColor(); // slot +0x18 0x321a30
     virtual glitch::core::stringc getString(); // slot +0x1C 0x327516
     virtual glitch::core::stringw getStringW(); // slot +0x20 0x3267c6
     virtual bool getBool(); // slot +0x28 0x322ac4
@@ -45,8 +45,8 @@ struct CNumbersAttribute : glitch::io::IAttribute {
     virtual void setLine2d(glitch::core::line2d<int>); // slot +0xDC 0x323494
     virtual void setDimension2d(glitch::core::dimension2di); // slot +0xE8 0x323350
     virtual void setPlane(glitch::core::plane3df); // slot +0xF0 0x3237d8
-    virtual int getType() const; // slot +0x104 0x321ad4
-    virtual int getTypeString() const; // slot +0x108 0x321ae8
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321ad4
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321ae8
     virtual std::vector<float, glitch::core::SAllocator<float> > getFloatArray(); // slot +0x10C 0x3249f6
     virtual std::vector<int, glitch::core::SAllocator<int> > getIntArray(); // slot +0x110 0x324810
     virtual void setBoundingBox(glitch::core::aabbox3df); // slot +0x114 0x323898

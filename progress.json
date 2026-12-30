@@ -1,9 +1,9 @@
 {
  "functions": 12764,
  "bytes": 2753582,
- "tested": 1937,
- "tested_bytes": 283944,
- "fully_covered": 1571,
- "partly_covered": 366,
- "written_not_tested": 58
+ "tested": 2352,
+ "tested_bytes": 368160,
+ "fully_covered": 1888,
+ "partly_covered": 464,
+ "written_not_tested": 86
 }

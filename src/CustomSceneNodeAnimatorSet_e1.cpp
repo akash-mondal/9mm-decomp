@@ -179,12 +179,16 @@ void CustomSceneNodeAnimatorSet::syncTo(CustomSceneNodeAnimatorSet *other, int t
 
 int CustomSceneNodeAnimatorSet::getClipEnd(int animationIndex)
 {
-    for (int databaseIndex = 0; databaseIndex < m_animationSet->getAnimationCount(); ++databaseIndex)
+    glitch::collada::CAnimationSet *animationSet = m_animationSet.get();
+    for (int databaseIndex = 0; databaseIndex < animationSet->getAnimationCount(); ++databaseIndex)
     {
-        glitch::collada::CColladaDatabase *database = m_animationSet->getDatabase(databaseIndex);
+        glitch::collada::CColladaDatabase *database = animationSet->getDatabase(databaseIndex);
         const glitch::collada::SLibraryAnimationClips *library = database->getAnimationClipLibrary();
         if (animationIndex < library->m_unk_0)
-            return library->m_unk_4[animationIndex].m_unk_8;
+        {
+            const glitch::collada::SAnimationClip *clips = library->m_unk_4;
+            return clips[animationIndex].m_unk_8;
+        }
         animationIndex -= library->m_unk_0;
     }
     return -1;

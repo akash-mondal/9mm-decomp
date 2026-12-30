@@ -11,7 +11,7 @@ namespace glitch { namespace video {
 template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<T0>, glitch::video::detail::CProgrammableGLFunctionPointerSet> {
     struct SRenderState;
     virtual ~CProgrammableGLDriver(); // slot +0x00
-    virtual int getDriverType() const; // slot +0x3C 0x37fd54
+    virtual glitch::video::E_DRIVER_TYPE getDriverType() const; // slot +0x3C 0x37fd54
     virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE, const glitch::core::matrix4 &); // slot +0x4C 0x380302
     virtual void restoreShadowState(); // slot +0x54 0x380208
     virtual int getMaxUserClipPlanes() const; // slot +0x1CC 0x37fd4a

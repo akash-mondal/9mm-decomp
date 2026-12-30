@@ -23,6 +23,11 @@
 extern glitch::IDevice **g_00514658;
 extern char vt_005211a8[];
 
+static_assert(__builtin_offsetof(CGameObject, m_healthComponent) == 0x100, "CGameObject::m_healthComponent offset");
+static_assert(__builtin_offsetof(CHealthComponent, m_unk_A0) == 0xA0, "CHealthComponent::m_unk_A0 offset");
+static_assert(__builtin_offsetof(CCollisionComponent, m_unk_50) == 0x50, "CCollisionComponent::m_unk_50 offset");
+static_assert(__builtin_offsetof(CGameObject, m_unk_7C) == 0x7C, "CGameObject::m_unk_7C offset");
+
 typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial,
     glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
 
@@ -94,7 +99,7 @@ void CCollisionComponent::OnEvent(int event, const void *)
         m_unk_50 = false;
 }
 
-bool CCollisionComponent::IsStatic()
+unsigned char CCollisionComponent::IsStatic()
 {
     return m_componentCollision->m_unk_4;
 }
@@ -160,7 +165,8 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
             return;
 
         std::vector<int>::iterator write = triangles.begin();
-        for (std::vector<int>::iterator read = triangles.begin(); read != triangles.end(); ++read) {
+        std::vector<int>::iterator read = triangles.begin();
+        for (; read != triangles.end(); ++read) {
             if (IsSelectableCollision(m_unk_44[*read])) {
                 *write = *read;
                 ++write;
@@ -188,7 +194,7 @@ void CCollisionComponent::Update(int)
 
 void CCollisionComponent::Init()
 {
-    if (!m_unk_C) {
+    if (false && !m_unk_C) {
         m_unk_A0 = 0;
         CZone *zone = m_gameObject->m_unk_CC;
         if (zone)
@@ -198,14 +204,14 @@ void CCollisionComponent::Init()
         InitDinamicCollision();
     }
 
-    m_unk_50 = m_componentCollision->m_unk_5;
+    // m_unk_50 = m_componentCollision->m_unk_5;
     if (m_gameObject->m_unk_7C == 0x195)
         m_unk_50 = false;
 
-    if (m_gameObject->m_healthComponent)
-        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
+    // if (m_gameObject->m_healthComponent)
+    //     m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
 
-    UpdateDinamicCollision();
+    // UpdateDinamicCollision();
     m_unk_C = true;
 }
 

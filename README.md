@@ -10,12 +10,12 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| Rewritten, every branch tested | 1,571 | 121 KB |
-| Rewritten, some branches not reached by the test | 366 | 156 KB |
-| Rewritten, cannot be run by the test yet | 58 | 24 KB |
+| Rewritten, every branch tested | 1,888 | 156 KB |
+| Rewritten, some branches not reached by the test | 464 | 204 KB |
+| Rewritten, cannot be run by the test yet | 86 | 38 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **15.2 %** of the functions, **10.3 %** of the code.
+Tested so far: **18.4 %** of the functions, **13.4 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -23,31 +23,33 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
+| `PlayerAnimationComponent` | 53 | 61 |
+| `CGameObject` | 47 | 81 |
+| `CFpsParticleSystemSceneNode` | 45 | 56 |
 | `CMemoryStream` | 41 | 43 |
+| `CWeaponManager` | 32 | 71 |
 | `NPCAnimationComponent` | 31 | 33 |
 | `DataPacketLobby` | 30 | 46 |
-| `PlayerAnimationComponent` | 28 | 61 |
-| `CGameObject` | 26 | 81 |
+| `RemotePlayerComponent` | 28 | 38 |
+| `CLevel` | 26 | 117 |
 | `CIPhoneSocket` | 25 | 31 |
-| `CWeaponManager` | 24 | 71 |
+| `CMotionComponent` | 24 | 55 |
 | `GLXPlayerHttp` | 23 | 23 |
 | `CHealthComponent` | 22 | 24 |
-| `RemotePlayerComponent` | 21 | 38 |
-| `CMotionComponent` | 20 | 55 |
 | `RenderFX` | 20 | 45 |
 | `CFpsParticleBoxEmitter` | 20 | 39 |
-| `CLevel` | 18 | 117 |
+| `CLobbySkin` | 19 | 76 |
+| `CCylinderSceneNode` | 19 | 24 |
+| `CAnimationComponent` | 19 | 23 |
+| `Menus::MainMenuCustomizeControls` | 19 | 22 |
+| `MpManager` | 18 | 98 |
 | `CLuaScriptManager` | 18 | 19 |
 | `Menus::JoinGameMenu` | 17 | 22 |
+| `CustomSceneNodeAnimatorSet` | 17 | 21 |
+| `Menus::OnlineInviteFriendsMenu` | 17 | 20 |
 | `Menus::IgmCustomizeControls` | 16 | 22 |
-| `CStateAutomatComponent` | 16 | 19 |
-| `FlashJoystick` | 16 | 19 |
-| `Menus::MainMenuHelpScrn` | 16 | 18 |
-| `CAnimationComponent` | 15 | 23 |
-| `Menus::OnlineAdvancedMenu` | 15 | 23 |
-| `GenericDataPacket` | 15 | 16 |
-| `StanceButton` | 15 | 15 |
-| `Comms` | 14 | 69 |
+
+Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp). Its main number counts code that compiles back to identical bytes, and that is not what this project aims for: the original was built with GCC 4.2, this code with Clang. What is finished here appears there as "functional C": it does what the original does, with different bytes.
 
 ## How a function is tested
 

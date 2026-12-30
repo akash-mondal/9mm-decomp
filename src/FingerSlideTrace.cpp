@@ -13,10 +13,15 @@ extern "C" void DequePopFrontAuxRaw(void *);
 #pragma redefine_extname DequePopFrontAuxRaw __ZNSt5dequeIN6glitch4core10position2dIiEESaIS3_EE16_M_pop_front_auxEv
 
 typedef std::deque<glitch::core::position2d<int> > PositionDeque;
+static_assert(sizeof(glitch::core::position2d<int>) == 8, "position2d size");
 
 struct PositionDequeAccess : PositionDeque {
     using PositionDeque::_M_impl;
 };
+static_assert(__builtin_offsetof(FingerSlideTrace, m_unk_C) == 0xC, "deque offset");
+static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_cur) == 8, "start offset");
+static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_last) == 16, "last offset");
+static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_finish._M_cur) == 24, "finish offset");
 
 template <>
 PositionDeque::~deque() __attribute__((noinline));
@@ -76,9 +81,20 @@ void FingerSlideTrace::Draw()
 
 void FingerSlideTrace::Update(int)
 {
-    if (m_fadingOut && !m_unk_C.empty()) {
-        m_unk_C.pop_front();
+    if (!m_fadingOut)
+        return;
+
+    PositionDequeAccess &deque = static_cast<PositionDequeAccess &>(m_unk_C);
+    glitch::core::position2d<int> *current = deque._M_impl._M_start._M_cur;
+    if (deque._M_impl._M_finish._M_cur == current)
+        return;
+
+    if (current == deque._M_impl._M_start._M_last - 1) {
+        DequePopFrontAuxRaw(&m_unk_C);
+        return;
     }
+
+    deque._M_impl._M_start._M_cur = current + 1;
 }
 
 FingerSlideTrace::FingerSlideTrace()

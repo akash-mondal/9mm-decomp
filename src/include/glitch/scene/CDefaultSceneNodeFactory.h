@@ -17,14 +17,14 @@ struct CDefaultSceneNodeFactory : glitch::IReferenceCounted {
     };
     virtual ~CDefaultSceneNodeFactory(); // slot +0x00 0x3f330
     virtual glitch::scene::CCameraSceneNode *addSceneNode(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode *); // slot +0x0C 0x33dbb6
-    virtual void addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x10 0x33dae2
-    virtual int getCreatableSceneNodeTypeCount() const; // slot +0x14 0x33db6c
-    virtual int getCreateableSceneNodeType(unsigned int) const; // slot +0x18 0x33db46
-    virtual char *getCreateableSceneNodeTypeName(unsigned int) const; // slot +0x1C 0x33db22
-    virtual char *getCreateableSceneNodeTypeName(glitch::scene::E_SCENE_NODE_TYPE) const; // slot +0x20 0x33db7e
+    virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x10 0x33dae2
+    virtual unsigned int getCreatableSceneNodeTypeCount() const; // slot +0x14 0x33db6c
+    virtual glitch::scene::E_SCENE_NODE_TYPE getCreateableSceneNodeType(unsigned int) const; // slot +0x18 0x33db46
+    virtual const char *getCreateableSceneNodeTypeName(unsigned int) const; // slot +0x1C 0x33db22
+    virtual const char *getCreateableSceneNodeTypeName(glitch::scene::E_SCENE_NODE_TYPE) const; // slot +0x20 0x33db7e
 
     CDefaultSceneNodeFactory(glitch::scene::CSceneManager *, glitch::gui::ICursorControl *, const boost::intrusive_ptr<glitch::io::IFileSystem> &); // 0x33e470
-    int getTypeFromName(const char *) const; // 0x33da90
+    glitch::scene::E_SCENE_NODE_TYPE getTypeFromName(const char *) const; // 0x33da90
 
     std::vector<glitch::scene::CDefaultSceneNodeFactory::SSceneNodeTypePair, glitch::core::SAllocator<glitch::scene::CDefaultSceneNodeFactory::SSceneNodeTypePair> > m_unk_8; // +0x8
     glitch::scene::CSceneManager *m_sceneManager; // +0x14

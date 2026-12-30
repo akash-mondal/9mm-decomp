@@ -21,8 +21,8 @@ struct IGUIStaticText : glitch::gui::IGUIElement {
     virtual void setTextAlignment(glitch::gui::EGUI_ALIGNMENT, glitch::gui::EGUI_ALIGNMENT) = 0; // slot +0xA0
     virtual void setWordWrap(bool) = 0; // slot +0xA4
     virtual bool isWordWrapEnabled() const = 0; // slot +0xA8
-    virtual bool getTextHeight() const = 0; // slot +0xAC
-    virtual bool getTextWidth() const = 0; // slot +0xB0
+    virtual int getTextHeight() const = 0; // slot +0xAC
+    virtual int getTextWidth() const = 0; // slot +0xB0
 
     IGUIStaticText(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x312d06
 };

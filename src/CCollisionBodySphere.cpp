@@ -25,7 +25,6 @@ CCollisionBodySphere::CCollisionBodySphere(float radius)
 
 CCollisionBodySphere::~CCollisionBodySphere()
 {
-    *reinterpret_cast<void **>(this) = vt_00522708;
 }
 
 bool CCollisionBodySphere::CheckCollisionWithFrustum(

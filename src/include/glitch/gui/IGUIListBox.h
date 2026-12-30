@@ -9,10 +9,10 @@ namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIListBox : glitch::gui::IGUIElement {
     virtual ~IGUIListBox(); // slot +0x00 0x30a4ae
-    virtual int getItemCount() const = 0; // slot +0x7C
-    virtual bool getListItem(unsigned int) const = 0; // slot +0x80
-    virtual void addItem(const wchar_t *) = 0; // slot +0x84
-    virtual int addItem(const wchar_t *, int) = 0; // slot +0x88
+    virtual unsigned int getItemCount() const = 0; // slot +0x7C
+    virtual const wchar_t *getListItem(unsigned int) const = 0; // slot +0x80
+    virtual unsigned int addItem(const wchar_t *) = 0; // slot +0x84
+    virtual unsigned int addItem(const wchar_t *, int) = 0; // slot +0x88
     virtual void removeItem(unsigned int) = 0; // slot +0x8C
     virtual int getIcon(unsigned int) const = 0; // slot +0x90
     virtual void setSpriteBank(glitch::gui::IGUISpriteBank *) = 0; // slot +0x94
@@ -26,10 +26,10 @@ struct IGUIListBox : glitch::gui::IGUIElement {
     virtual void clearItemOverrideColor(unsigned int) = 0; // slot +0xB4
     virtual void clearItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) = 0; // slot +0xB8
     virtual bool hasItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const = 0; // slot +0xBC
-    virtual unsigned int getItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const = 0; // slot +0xC0
-    virtual bool getItemDefaultColor(glitch::gui::EGUI_LISTBOX_COLOR) const = 0; // slot +0xC4
+    virtual glitch::video::SColor getItemOverrideColor(unsigned int, glitch::gui::EGUI_LISTBOX_COLOR) const = 0; // slot +0xC0
+    virtual glitch::video::SColor getItemDefaultColor(glitch::gui::EGUI_LISTBOX_COLOR) const = 0; // slot +0xC4
     virtual void setItem(unsigned int, const wchar_t *, int) = 0; // slot +0xC8
-    virtual unsigned int insertItem(unsigned int, const wchar_t *, int) = 0; // slot +0xCC
+    virtual int insertItem(unsigned int, const wchar_t *, int) = 0; // slot +0xCC
     virtual void swapItems(unsigned int, unsigned int) = 0; // slot +0xD0
 
     IGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30a158

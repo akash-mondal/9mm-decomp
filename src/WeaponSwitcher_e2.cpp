@@ -17,7 +17,7 @@ void WeaponSwitcher::InterpolateAfterRelease()
         + static_cast<unsigned int>(CBulletTime::Singleton->GetTimeDelta()));
     const float progress = static_cast<float>(m_unk_B0) / 150.0f;
 
-    if (progress < 1.0f) {
+    if (!(progress >= 1.0f)) {
         Move(static_cast<int>(static_cast<float>(m_unk_AC) * progress), 0);
         return;
     }
@@ -27,7 +27,12 @@ void WeaponSwitcher::InterpolateAfterRelease()
     m_unk_B0 = 0;
     UpdatePositions();
     m_unk_B4 = false;
-    const int weaponID = m_unk_98.at(m_unk_A8).m_unk_30;
+    const int weaponIndex = m_unk_A8;
+    if (static_cast<unsigned long>(weaponIndex) >= m_unk_98.size()) {
+        void (*volatile throwOutOfRange)(const char *) = &std::__throw_out_of_range;
+        throwOutOfRange("vector::_M_range_check");
+    }
+    const int weaponID = m_unk_98[weaponIndex].m_unk_30;
     m_weaponManager->RequestSwitchWeapon(weaponID);
 }
 

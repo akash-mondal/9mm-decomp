@@ -3,20 +3,26 @@
 #include "game/CArmorManager.h"
 #include "game/CCameraShaker.h"
 #include "game/CGameProgress.h"
+#include "game/CGameCamera.h"
 #include "game/CLevel.h"
 #include "game/CLuaScriptManager.h"
+#include "game/CPlayerBaseComponent.h"
 #include "game/CTrophyManager.h"
 #include "game/CWeaponManager.h"
 #include "game/EventManager.h"
 #include "game/FlashEventableObject.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
+#include "game/GlobalEventManager.h"
+#include "game/GS_Test.h"
 #include "game/LoadingFX.h"
 #include "game/MpManager.h"
+#include "game/PlayerComponent.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/rect.h"
 #include "glitch/video/SColor.h"
+#include "Menus/HudState.h"
 #include <stdio.h>
 
 extern int g_ScreenW;
@@ -25,37 +31,7 @@ extern float GetDeviceScaleFactor();
 extern unsigned int GetCurrentGameResolution();
 extern bool Is1024x768Res();
 extern bool g_00514754;
-extern EventManager* g_005146e0;
-
-struct DeviceEx : glitch::IDevice {
-    char pad_24[0x10];
-    void* m_fileSystem; // +0x34
-};
-
-extern DeviceEx* g_device;
-
-struct CGameCamera {
-    void ActivateFromCurrentCamera();
-    void SwitchToPlayerCamera();
-};
-
-struct PlayerComponent {
-    void BeforeReload();
-    void ForceReleaseButtons();
-    char pad_0[0x1C];
-    CGameCamera* m_gameCamera;
-};
-
-struct CPlayerBaseComponent {
-    void ResetFootsteps();
-};
-
-namespace Menus {
-struct HudState {
-    void ShowDialog(const char*);
-    FlashEventableObject* GetButton(int);
-};
-}
+extern glitch::IDevice* g_device;
 
 static inline bool FileExists(const char* path)
 {
@@ -71,6 +47,11 @@ static inline CGameProgress* GetGameProgress()
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 27, "../../src/GameProgress.h");
     }
     return CGameProgress::Singleton[0];
+}
+
+static __attribute__((noinline)) FlashEventManager* GetFlashEventManager()
+{
+    return FlashManager::GetInstance()->GetEvManager();
 }
 
 void GS_IngameLoading::Render()
@@ -129,7 +110,7 @@ bool GS_IngameLoading::Create()
     char texName[32];
     sprintf(texName, "loading%02d.tga", imgIdx);
     FlashManager::GetInstance();
-    reinterpret_cast<std::string*>(&FlashManager::s_loadingTexture)->assign(texName);
+    FlashManager::s_loadingTexture.assign(texName);
 
     const char* swfName;
     if (Is1024x768Res() && FileExists("ingame_loading_iPad.swf")) {
@@ -198,7 +179,7 @@ bool GS_IngameLoading::Create()
 
 void GS_IngameLoading::Update()
 {
-    if (m_unk_20 >= 500 && m_loadingFX && m_loadingFX->GetRoot()) {
+    if (m_loadingFX && m_loadingFX->GetRoot()) {
         m_loadingFX->Update(Application::GetInstance()->m_unk_74, false);
     }
 
@@ -208,12 +189,11 @@ void GS_IngameLoading::Update()
         return;
     }
 
-    CLevel* level = m_level;
     if (prevTime <= 499) {
-        level->GetPlayerComponent()->BeforeReload();
+        m_level->GetPlayerComponent()->BeforeReload();
     }
 
-    if (level->IsReloading() && !level->ReloadStep()) {
+    if (m_level->IsReloading() && !m_level->ReloadStep()) {
         return;
     }
 
@@ -231,14 +211,14 @@ void GS_IngameLoading::Update()
         VoxSoundManager::Singleton->StopAllSounds(100);
 
         if (CLevel::GetLevel() && CLevel::GetLevel()->GetPlayerBaseComponent()) {
-            reinterpret_cast<CPlayerBaseComponent*>(CLevel::GetLevel()->GetPlayerBaseComponent())->ResetFootsteps();
+            static_cast<CPlayerBaseComponent*>(CLevel::GetLevel()->GetPlayerBaseComponent())->ResetFootsteps();
         }
 
-        if (!g_005146e0) {
+        if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
                 "../../src/Gameplay/Core/EventsManager/EventManager.h");
         }
-        g_005146e0->ClearEventsFromQueue();
+        GlobalEventManager::Singleton->ClearEventsFromQueue();
 
         m_level->m_weaponManager->OnLevelStart();
 
@@ -249,44 +229,44 @@ void GS_IngameLoading::Update()
             GetGameProgress()->AddLevelWeapons();
         }
 
-        reinterpret_cast<Menus::HudState*>(FlashManager::GetInstance()->GetHud())->ShowDialog("");
+        static_cast<Menus::HudState*>(FlashManager::GetInstance()->GetHud())->ShowDialog("");
         CCameraShaker::GetInstance()->Reset();
-        level->StopPostEffect(false, -1);
-        level->GetPlayerComponent()->m_gameCamera->ActivateFromCurrentCamera();
-        level->GetPlayerComponent()->m_gameCamera->SwitchToPlayerCamera();
+        m_level->StopPostEffect(false, -1);
+        m_level->GetPlayerComponent()->m_gameCamera->ActivateFromCurrentCamera();
+        m_level->GetPlayerComponent()->m_gameCamera->SwitchToPlayerCamera();
 
         m_level->m_unk_84 = m_unk_14;
         if (m_unk_14 != -1) {
             g_00514754 = true;
         }
-        level->InitRespawnStep();
+        m_level->InitRespawnStep();
 
         void* timer = g_device->m_timer;
         typedef int (*GetTimeFn)(void*);
         GetTimeFn getTime = (*reinterpret_cast<GetTimeFn**>(timer))[0xC / 4];
         Application::GetInstance()->m_unk_78 = getTime(timer);
 
-        while (!reinterpret_cast<gxGameState*>(Application::GetInstance()->m_gxStateStack.CurrentState())->isKindOf(1)) {
+        while (!Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(1)) {
             Application::GetInstance()->m_gxStateStack.PopState();
         }
 
-        gxGameState* cur = reinterpret_cast<gxGameState*>(Application::GetInstance()->m_gxStateStack.CurrentState());
-        static_cast<GS_IngameLoading*>(cur)->m_level->RespawnInit();
+        gxGameState* cur = Application::GetInstance()->m_gxStateStack.CurrentState();
+        static_cast<GS_Test*>(cur)->m_level->RespawnInit();
 
         FlashManager::GetInstance()->SetVisible(true);
         CLevel::GetLevel()->GetPlayerComponent()->ForceReleaseButtons();
-        FlashManager::GetInstance()->GetEvManager()->ClearAllEvents();
+        GetFlashEventManager()->ClearAllEvents();
         return;
     }
 
     Application::GetInstance()->m_gxStateStack.PopState();
     FlashManager::GetInstance()->SetVisible(true);
     CLevel::GetLevel()->GetPlayerComponent()->ForceReleaseButtons();
-    FlashManager::GetInstance()->GetEvManager()->ClearAllEvents();
+    GetFlashEventManager()->ClearAllEvents();
 
     if (FlashManager::GetInstance() && FlashManager::GetInstance()->GetHud()) {
         FlashEventableObject* btn =
-            reinterpret_cast<Menus::HudState*>(FlashManager::GetInstance()->GetHud())->GetButton(15);
+            static_cast<Menus::HudState*>(FlashManager::GetInstance()->GetHud())->GetButton(15);
         if (btn && btn->m_unk_4 == FlashEventableObject::E_STATE_2) {
             btn->SetState(0);
         }

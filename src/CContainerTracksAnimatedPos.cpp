@@ -1,10 +1,7 @@
 #include "std.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
-
-#include "game/CContainerTracksAnimatedPos.h"
 #include "game/CContainerTrackPosEvent.h"
-#include "game/CMemoryStream.h"
 
 template <>
 std::basic_string<char, std::char_traits<char>,
@@ -24,11 +21,13 @@ std::vector<CContainerTrackPosEvent>::vector(
     const std::vector<CContainerTrackPosEvent>&)
     __attribute__((noinline));
 
+#include "game/CContainerTracksAnimatedPos.h"
+#include "game/CMemoryStream.h"
+
 CContainerTracksAnimatedPos::CContainerTracksAnimatedPos()
 {
 }
 
-__attribute__((noinline, optnone))
 CContainerTracksAnimatedPos::CContainerTracksAnimatedPos(
     const CContainerTracksAnimatedPos& other)
     : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4)

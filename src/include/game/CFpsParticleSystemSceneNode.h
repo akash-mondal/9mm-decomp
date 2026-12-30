@@ -14,10 +14,10 @@ struct CFpsParticleSystemSceneNode : IFpsParticleSystemSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x12438c
     virtual void onAnimate(unsigned int); // slot +0x14 0x124b9e
     virtual void render(void *); // slot +0x1C 0x1261a6
-    virtual float *getBoundingBox() const; // slot +0x30 0x123da4
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x123da4
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x123df8
-    virtual int getMaterialCount() const; // slot +0x88 0x123d88
-    virtual int getType() const; // slot +0xBC 0x128006
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x123d88
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x128006
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x127672
     virtual bool getParticlesAreGlobal(); // slot +0xF4 0x123db2
     virtual void setParticlesAreGlobal(bool); // slot +0xF8 0x123dc2
@@ -99,8 +99,7 @@ struct CFpsParticleSystemSceneNode : IFpsParticleSystemSceneNode {
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x180
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_184; // +0x184
     int m_unk_188; // +0x188
-    glitch::core::vector3df m_boundingBox; // +0x18C
-    glitch::core::vector3df m_unk_198; // +0x198
+    glitch::core::aabbox3df m_boundingBox; // +0x18C
     int m_unk_1A4; // +0x1A4
     E_FPS_PARTICLE_BILLBOARD_TYPE m_billboardType; // +0x1A8
     bool m_particlesAreGlobal; // +0x1AC

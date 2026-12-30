@@ -91,8 +91,8 @@ struct Comms {
     unsigned char m_unk_26; // +0x26
     unsigned short m_unk_28; // +0x28
     unsigned char m_unk_2A; // +0x2A
-    glitch::core::stringw *m_unk_2C; // +0x2C
-    glitch::core::stringw *m_unk_30; // +0x30
+    char *m_unk_2C; // +0x2C
+    char *m_unk_30; // +0x30
     int m_unk_34; // +0x34
     int m_unk_38; // +0x38
     bool m_unk_3C; // +0x3C

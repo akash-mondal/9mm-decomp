@@ -29,12 +29,11 @@ __attribute__((optnone)) CSpotTriggerComponent::~CSpotTriggerComponent()
     }
 }
 
-__attribute__((optimize("O0"))) CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
-    : IComponent()
+CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
 {
     m_gameObject = gameObject;
     m_unk_8 = 0;
-    m_unk_C = false;
+    m_unk_C = 0;
     m_unk_D = true;
 }
 

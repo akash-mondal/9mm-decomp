@@ -14,7 +14,7 @@ struct CSceneNodeAnimatorFlyCircle : glitch::scene::ISceneNodeAnimator {
     virtual ~CSceneNodeAnimatorFlyCircle(); // slot +0x08 0x359412
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x359290
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x359122
-    virtual int getType() const; // slot +0x24 0x35938e
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x35938e
 
     CSceneNodeAnimatorFlyCircle(unsigned int, const glitch::core::vector3df &, float, float, const glitch::core::vector3df &); // 0x35905c
     void init(); // 0x358ef4

@@ -16,9 +16,9 @@ struct CParticleSystemSceneNode : glitch::scene::IParticleSystemSceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x349bc0
     virtual void onAnimate(unsigned int); // slot +0x14 0x34a222
     virtual void render(void *); // slot +0x1C 0x348f54
-    virtual float *getBoundingBox() const; // slot +0x30 0x348f5a
-    virtual int getMaterialCount() const; // slot +0x88 0x348f38
-    virtual int getType() const; // slot +0xBC 0x34ae1a
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x348f5a
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x348f38
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x34ae1a
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x34a260
     virtual void setParticleSize(const glitch::core::dimension2df &); // slot +0xF4 0x348f7a
     virtual void setParticlesAreGlobal(bool); // slot +0xF8 0x348f68

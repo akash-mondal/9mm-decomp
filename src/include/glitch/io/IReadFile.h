@@ -9,14 +9,14 @@ namespace glitch { namespace io {
 // size about 0xC (never allocated alone)
 struct IReadFile : glitch::IReferenceCounted {
     virtual ~IReadFile(); // slot +0x00 0x29130
-    virtual unsigned int read(void *, unsigned int) = 0; // slot +0x0C
+    virtual int read(void *, unsigned int) = 0; // slot +0x0C
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x10
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x14
     virtual bool seek(long, bool) = 0; // slot +0x18
     virtual glitch::io::IReadFile *clone(bool) const = 0; // slot +0x1C
-    virtual unsigned int getSize() const = 0; // slot +0x20
+    virtual long getSize() const = 0; // slot +0x20
     virtual long getPos() const = 0; // slot +0x24
-    virtual char *getFileName() const = 0; // slot +0x28
+    virtual const char *getFileName() const = 0; // slot +0x28
     virtual char *getFullPath() const = 0; // slot +0x2C
     virtual void *getBuffer(long *); // slot +0x30 0x290e6
     virtual int getExternalBuffer(const char *, long *); // slot +0x34 0x290ee

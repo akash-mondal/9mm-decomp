@@ -31,8 +31,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
     virtual void draw2DLines(glitch::core::position2d<int> *, unsigned short *, glitch::video::SColor *, unsigned int, unsigned int); // slot +0x30 0x396c94
     virtual void draw2DRectangle(const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *) = 0; // slot +0x34
     virtual void draw(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **, const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // slot +0x38 0x3969fe
-    virtual int getDriverType() const = 0; // slot +0x3C
-    virtual int getMaximalPrimitiveCount() const; // slot +0x40 0x394d3e
+    virtual glitch::video::E_DRIVER_TYPE getDriverType() const = 0; // slot +0x3C
+    virtual unsigned int getMaximalPrimitiveCount() const; // slot +0x40 0x394d3e
     virtual bool checkDriverReset(); // slot +0x44 0x394c52
     virtual int getColorFormat() const = 0; // slot +0x48
     virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE, const glitch::core::matrix4 &) = 0; // slot +0x4C
@@ -157,7 +157,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     int getTextureBindingCount() const; // 0x395010
     int getDrawCall2DCount() const; // 0x39501e
     int getDrawCallCount() const; // 0x39502c
-    int getPrimitiveCountDrawn(unsigned int) const; // 0x39503a
+    unsigned int getPrimitiveCountDrawn(unsigned int) const; // 0x39503a
     int getFPS() const; // 0x39506e
     int getDynamicLight(unsigned short) const; // 0x39562c
     void addDynamicLight(const boost::intrusive_ptr<glitch::video::CLight> &); // 0x3956e6

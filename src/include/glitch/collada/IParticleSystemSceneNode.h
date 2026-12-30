@@ -14,11 +14,11 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     virtual ~IParticleSystemSceneNode(); // slot +0x08 0x3d1b56
     virtual bool onRegisterSceneNode() = 0; // slot +0x10
     virtual void onAnimate(unsigned int) = 0; // slot +0x14
-    virtual int getTransformedBoundingBox() const = 0; // slot +0x34
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const = 0; // slot +0x34
     virtual char *getUID() const = 0; // slot +0x54
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x3d1880
-    virtual int getMaterialCount() const; // slot +0x88 0x3d18a4
-    virtual int getType() const = 0; // slot +0xBC
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x3d18a4
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const = 0; // slot +0xBC
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x3d1878
     virtual void initParticleSystem(glitch::video::IVideoDriver *, bool) = 0; // slot +0xF4
     virtual int getParticleCount() const = 0; // slot +0xF8

@@ -14,7 +14,7 @@ struct CSceneNodeAnimatorCameraMaya : glitch::scene::ISceneNodeAnimatorCameraMay
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x3578ae
     virtual bool isEventReceiverEnabled() const; // slot +0x1C 0x358162
     virtual bool onEvent(const glitch::SEvent &); // slot +0x20 0x357722
-    virtual int getType() const; // slot +0x24 0x35816c
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x35816c
     virtual float getMoveSpeed() const; // slot +0x54 0x357700
     virtual void setMoveSpeed(float); // slot +0x58 0x3576d8
     virtual float getRotateSpeed() const; // slot +0x5C 0x3576f4

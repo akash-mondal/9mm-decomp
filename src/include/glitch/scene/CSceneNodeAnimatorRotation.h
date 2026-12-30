@@ -14,7 +14,7 @@ struct CSceneNodeAnimatorRotation : glitch::scene::ISceneNodeAnimator {
     virtual ~CSceneNodeAnimatorRotation(); // slot +0x08 0x35a3d6
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x35a288
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x35a24a
-    virtual int getType() const; // slot +0x24 0x35a412
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x35a412
 
     CSceneNodeAnimatorRotation(unsigned int, const glitch::core::quaternion &); // 0x35a1e0
 

@@ -11,8 +11,8 @@ namespace glitch { namespace collada { namespace particle_system {
 struct CForceSceneNode : glitch::scene::ISceneNode {
     virtual ~CForceSceneNode(); // slot +0x08 0x2d63dc
     virtual void render(void *); // slot +0x1C 0x2d3ee8
-    virtual float *getBoundingBox() const; // slot +0x30 0x2d4858
-    virtual int getType() const; // slot +0xBC 0x2d3ede
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x2d4858
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2d3ede
     virtual void bind(glitch::collada::CParticleSystemSceneNode *); // slot +0xF4 0x2d3ed2
     virtual void bind(glitch::collada::CGlitchNewParticleSystemSceneNode *); // slot +0xF8 0x2d3ed8
 

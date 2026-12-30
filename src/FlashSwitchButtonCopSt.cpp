@@ -61,7 +61,10 @@ void FlashSwitchButtonCopSt::Update()
 void FlashSwitchButtonCopSt::PrepSwitcher()
 {
     if (m_unk_4 != E_STATE_4) {
-        SetSwitcherText(m_unk_10 ^ 1);
+        unsigned char value = *reinterpret_cast<const unsigned char *>(&m_unk_10);
+        volatile bool switched;
+        *reinterpret_cast<volatile unsigned char *>(&switched) = value ^ 1;
+        SetSwitcherText(switched);
         FlashManager::GetInstance()->SetVisible(m_unk_2C.c_str(), true, false);
         FlashManager::GetInstance()->SetVisible(m_unk_30.c_str(), true, true);
     }

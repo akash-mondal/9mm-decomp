@@ -16,9 +16,9 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
     virtual void draw(); // slot +0x20 0x313a16
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3145fe
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3147c2
-    virtual bool addTab(const wchar_t *, int); // slot +0x7C 0x314472
+    virtual glitch::gui::IGUITab *addTab(const wchar_t *, int); // slot +0x7C 0x314472
     virtual int getTabCount() const; // slot +0x80 0x3136ca
-    virtual bool getTab(int) const; // slot +0x84 0x3136a0
+    virtual glitch::gui::IGUITab *getTab(int) const; // slot +0x84 0x3136a0
     virtual bool setActiveTab(int); // slot +0x88 0x31395a
     virtual bool setActiveTab(glitch::gui::IGUIElement *); // slot +0x8C 0x313910
     virtual int getActiveTab() const; // slot +0x90 0x313672

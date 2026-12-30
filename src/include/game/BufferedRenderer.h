@@ -7,6 +7,7 @@
 #include "gameswf/array.h"
 #include "gameswf/blend_mode.h"
 #include "gameswf/render_handler.h"
+#include "game/MaterialData.h"
 #include "glitch/video/CPrimitiveStream.h"
 
 // size about 0x138 (never allocated alone)
@@ -14,7 +15,7 @@ struct BufferedRenderer {
     struct Batch;
     ~BufferedRenderer(); // 0x43cc14
     BufferedRenderer(glitch::video::IVideoDriver *); // 0x43ce02
-    int getWireMaterial(); // 0x439798
+    MaterialData *getWireMaterial(); // 0x439798
     void applyMaskState(int); // 0x439860
     void ensureBufferCapacity(int); // 0x439d6e
     void reset(); // 0x439f80
@@ -36,11 +37,7 @@ struct BufferedRenderer {
     gameswf::array<unsigned short> m_unk_4C; // +0x4C
     glitch::video::IVideoDriver *m_videoDriver; // +0x5C
     gameswf::player_context *m_player_context; // +0x60
-    char pad_64[4]; // +0x64
-    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_68; // +0x68
-    char pad_6C[188]; // +0x6C
-    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_128; // +0x128
-    char pad_12C[4]; // +0x12C
+    MaterialData m_materials[17]; // +0x64
     boost::intrusive_ptr<glitch::video::ITexture> m_unk_130; // +0x130
     gameswf::blend_mode::id m_unk_134; // +0x134
 };

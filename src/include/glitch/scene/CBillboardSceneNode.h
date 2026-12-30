@@ -17,12 +17,12 @@ struct CBillboardSceneNode : glitch::scene::IBillboardSceneNode {
     virtual void getColor(glitch::video::SColor &, glitch::video::SColor &) const; // slot +0x18 0x33aeae
     virtual bool onRegisterSceneNode(); // slot +0x1C 0x33ad1e
     virtual void render(void *); // slot +0x20 0x33b06c
-    virtual float *getBoundingBox() const; // slot +0x24 0x33ad7c
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x33ad7c
     virtual boost::intrusive_ptr<glitch::video::CMaterial> *getMaterial(unsigned int); // slot +0x28 0x33ae22
-    virtual int getMaterialCount() const; // slot +0x2C 0x33ae3a
+    virtual unsigned int getMaterialCount() const; // slot +0x2C 0x33ae3a
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x30 0x33aed6
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x34 0x33af9a
-    virtual int getType() const; // slot +0x38 0x33bb38
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0x38 0x33bb38
     virtual glitch::scene::ISceneNode *clone(); // slot +0x3C 0x33ba86
 
     CBillboardSceneNode(glitch::video::IVideoDriver *, int, const glitch::core::vector3df &, const glitch::core::dimension2df &, glitch::video::SColor, glitch::video::SColor); // 0x33b832

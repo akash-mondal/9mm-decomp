@@ -13,9 +13,9 @@ struct IGUITab : glitch::gui::IGUIElement {
     virtual void setDrawBackground(bool) = 0; // slot +0x80
     virtual void setBackgroundColor(glitch::video::SColor) = 0; // slot +0x84
     virtual bool isDrawingBackground() const = 0; // slot +0x88
-    virtual CGameObject *getBackgroundColor() const = 0; // slot +0x8C
+    virtual glitch::video::SColor getBackgroundColor() const = 0; // slot +0x8C
     virtual void setTextColor(glitch::video::SColor) = 0; // slot +0x90
-    virtual CGameObject *getTextColor() const = 0; // slot +0x94
+    virtual glitch::video::SColor getTextColor() const = 0; // slot +0x94
 
     IGUITab(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x314c64
 };

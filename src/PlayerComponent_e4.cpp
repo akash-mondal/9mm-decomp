@@ -78,7 +78,7 @@ __attribute__((optnone)) void PlayerComponent::UpdateRollIntensity(glitch::core:
     }
 }
 
-void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
+__attribute__((optnone)) void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
 {
     if (CLevel::GetLevel()->m_unk_70)
         return;
@@ -97,7 +97,7 @@ void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
     }
 }
 
-PlayerComponent::~PlayerComponent()
+__attribute__((optnone)) PlayerComponent::~PlayerComponent()
 {
     CPlayerControl::EnablePlayerControl(false);
     if (m_wayPointObject) {
@@ -158,7 +158,7 @@ void PlayerComponent::UpdateAutoStandUp(int delta)
     }
 }
 
-void PlayerComponent::PlayDeathSound() const
+__attribute__((optnone)) void PlayerComponent::PlayDeathSound() const
 {
     std::string sounds[2] = {"sfx_mc_death_1", "sfx_mc_death_2"};
     int soundIndex = getRand(0, 1);
@@ -204,7 +204,7 @@ void PlayerComponent::StartReloadAnim()
     UpdateReloadAnim();
 }
 
-void PlayerComponent::BeforeReload()
+__attribute__((optnone)) void PlayerComponent::BeforeReload()
 {
     CheckInteract(false);
     m_unk_3F0.clear();

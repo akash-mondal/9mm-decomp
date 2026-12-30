@@ -15,8 +15,8 @@ struct CTextureAttribute : glitch::io::IAttribute {
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(); // slot +0x78 0x321df6
     virtual void setString(const char *); // slot +0x90 0x3276da
     virtual void setTexture(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0xFC 0x324ee4
-    virtual int getType() const; // slot +0x104 0x321d50
-    virtual int getTypeString() const; // slot +0x108 0x321d5a
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321d50
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321d5a
     virtual void getString(char *); // slot +0x10C 0x3277c6
 
     CTextureAttribute(const char *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::IVideoDriver *, bool); // 0x3254bc

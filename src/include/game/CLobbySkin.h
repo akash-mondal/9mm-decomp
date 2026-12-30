@@ -6,6 +6,8 @@
 #include "game/GLXPlayerMPBaseObserver.h"
 #include "game/_SPECTATOR_LIST.h"
 
+struct CLobbyRoomEntry;
+
 // size 0x238
 struct CLobbySkin : GLXPlayerMPBaseObserver {
     virtual void OnMPNetworkError(int); // slot +0x00 0x12e950
@@ -90,8 +92,8 @@ struct CLobbySkin : GLXPlayerMPBaseObserver {
     int m_unk_158; // +0x158
     char *m_unk_15C; // +0x15C
     char *m_unk_160; // +0x160
-    glitch::core::stringw *m_unk_164; // +0x164
-    glitch::core::stringw *m_unk_168; // +0x168
+    CLobbyRoomEntry **m_unk_164; // +0x164
+    CLobbyRoomEntry *m_unk_168; // +0x168
     int m_unk_16C; // +0x16C
     _PLAYER_INFO **m_unk_170; // +0x170
     int m_unk_174; // +0x174

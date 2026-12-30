@@ -14,7 +14,7 @@ struct CSceneNodeAnimatorCollisionResponse : glitch::scene::ISceneNodeAnimatorCo
     virtual ~CSceneNodeAnimatorCollisionResponse(); // slot +0x08 0x358ad2
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x358562
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x3589be
-    virtual int getType() const; // slot +0x24 0x358b1c
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x358b1c
     virtual bool isFalling() const; // slot +0x54 0x358292
     virtual void setEllipsoidRadius(const glitch::core::vector3df &); // slot +0x58 0x3583d6
     virtual glitch::core::vector3df getEllipsoidRadius() const; // slot +0x5C 0x358502

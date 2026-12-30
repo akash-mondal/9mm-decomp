@@ -80,9 +80,7 @@ void BlendController::init(CustomSceneNodeAnimatorBlender *rootAnimator, ICompon
     m_rootAnimator = rootAnimator;
     m_playerAnimationComponent = static_cast<PlayerAnimationComponent *>(component);
     m_unk_8 = m_rootAnimator->m_unk_28.size();
-
-    volatile unsigned long count = m_unk_8;
-    m_unk_C.resize(count, NULL);
+    m_unk_C.resize(m_unk_8, NULL);
     m_unk_18.resize(m_unk_8, 0.0f);
     m_unk_24.resize(m_unk_8, 0.0f);
 

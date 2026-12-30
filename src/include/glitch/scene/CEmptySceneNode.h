@@ -11,8 +11,8 @@ namespace glitch { namespace scene {
 struct CEmptySceneNode : glitch::scene::ISceneNode {
     virtual ~CEmptySceneNode(); // slot +0x08 0x2cf98
     virtual void render(void *); // slot +0x1C 0x33f0be
-    virtual float *getBoundingBox() const; // slot +0x30 0x33f0c4
-    virtual int getType() const; // slot +0xBC 0x2c8da
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x33f0c4
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2c8da
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x33f1a4
 
     CEmptySceneNode(int); // 0x33f0d2

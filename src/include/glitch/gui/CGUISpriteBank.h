@@ -11,7 +11,7 @@ struct CGUISpriteBank : glitch::gui::IGUISpriteBank {
     virtual ~CGUISpriteBank(); // slot +0x00 0x311632
     virtual std::vector<glitch::core::recti, glitch::core::SAllocator<glitch::core::recti> > &getPositions(); // slot +0x0C 0x3115d0
     virtual std::vector<glitch::gui::SGUISprite, glitch::core::SAllocator<glitch::gui::SGUISprite> > &getSprites(); // slot +0x10 0x3115dc
-    virtual int getTextureCount() const; // slot +0x14 0x3115e8
+    virtual unsigned int getTextureCount() const; // slot +0x14 0x3115e8
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(unsigned int) const; // slot +0x18 0x3115fa
     virtual void addTexture(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x1C 0x311958
     virtual void setTexture(unsigned int, const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x20 0x3118e8

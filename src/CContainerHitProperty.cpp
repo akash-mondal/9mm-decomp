@@ -1,26 +1,8 @@
+#define _GLIBCXX_EXPORT_TEMPLATE
 #pragma clang optimize off
 #include "game/CContainerHitProperty.h"
 #include "game/CMemoryStream.h"
 #pragma clang optimize on
-
-extern "C" void CopyString(glitch::core::stringc *, const glitch::core::stringc *);
-#pragma redefine_extname CopyString __ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC2ERKS7_
-
-template <>
-std::basic_string<char, std::char_traits<char>,
-    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::basic_string(
-    const std::basic_string<char, std::char_traits<char>,
-        glitch::core::SAllocator<char, glitch::memory::EMH_0> > &other)
-    : basic_string()
-{
-    CopyString(this, &other);
-}
-
-template <>
-void std::basic_string<char, std::char_traits<char>,
-    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
-    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
-    __attribute__((noinline));
 
 #pragma clang optimize off
 

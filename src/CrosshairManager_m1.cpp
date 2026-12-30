@@ -1,6 +1,5 @@
 #include "game/CrosshairManager.h"
 
-#pragma clang optimize off
 CrosshairManager::CrosshairManager()
     : m_unk_C(ECROSSHAIR_TYPE_0), m_unk_10(true)
 {
@@ -16,4 +15,3 @@ CrosshairManager::CrosshairManager()
     m_unk_0.push_back(HitIndicator("pointer_multi5", false));
     m_unk_0.push_back(HitIndicator("pointer_multi6", false));
 }
-#pragma clang optimize on

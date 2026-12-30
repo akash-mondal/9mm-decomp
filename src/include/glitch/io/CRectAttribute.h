@@ -9,8 +9,8 @@ namespace glitch { namespace io {
 // size 0x30
 struct CRectAttribute : glitch::io::CNumbersAttribute {
     virtual ~CRectAttribute(); // slot +0x00 0x326fac
-    virtual int getType() const; // slot +0x104 0x321c1e
-    virtual int getTypeString() const; // slot +0x108 0x321c28
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321c1e
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321c28
 };
 }}
 SIZE_IS(glitch::io::CRectAttribute, 0x30);

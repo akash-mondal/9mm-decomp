@@ -12,10 +12,10 @@ struct CGlitchNewParticleSystemSceneNode : glitch::collada::IParticleSystemScene
     virtual bool onRegisterSceneNode(); // slot +0x10 0x3c798a
     virtual void onAnimate(unsigned int); // slot +0x14 0x3c7ca8
     virtual void render(void *); // slot +0x1C 0x3c83a8
-    virtual float *getBoundingBox() const; // slot +0x30 0x3c7a56
-    virtual int getTransformedBoundingBox() const; // slot +0x34 0x3c78ac
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x3c7a56
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x3c78ac
     virtual char *getUID() const; // slot +0x54 0x3c7892
-    virtual int getType() const; // slot +0xBC 0x3c78a2
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x3c78a2
     virtual void initParticleSystem(glitch::video::IVideoDriver *, bool); // slot +0xF4 0x3c87d0
     virtual int getParticleCount() const; // slot +0xF8 0x3c7a34
     virtual void getParticleSystemParameter(const char *); // slot +0xFC 0x3c7ba4

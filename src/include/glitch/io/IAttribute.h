@@ -9,10 +9,10 @@ namespace glitch { namespace io {
 // size about 0x10 (never allocated alone)
 struct IAttribute : glitch::IReferenceCounted {
     virtual ~IAttribute(); // slot +0x00 0x3269ac
-    virtual void *getInt(); // slot +0x0C 0x3217d4
+    virtual int getInt(); // slot +0x0C 0x3217d4
     virtual float getFloat(); // slot +0x10 0x3217dc
     virtual glitch::video::SColorf getColorf(); // slot +0x14 0x322f46
-    virtual unsigned int getColor(); // slot +0x18 0x3217e4
+    virtual glitch::video::SColor getColor(); // slot +0x18 0x3217e4
     virtual glitch::core::stringc getString(); // slot +0x1C 0x326958
     virtual glitch::core::stringw getStringW(); // slot +0x20 0x321e38
     virtual std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > getArray(); // slot +0x24 0x323e64
@@ -38,7 +38,7 @@ struct IAttribute : glitch::IReferenceCounted {
     virtual glitch::core::plane3df getPlane(); // slot +0x74 0x321f7a
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(); // slot +0x78 0x321f9e
     virtual boost::intrusive_ptr<glitch::video::CLight> getLight(); // slot +0x7C 0x321fae
-    virtual char *getEnum(); // slot +0x80 0x32181c
+    virtual const char *getEnum(); // slot +0x80 0x32181c
     virtual void *getUserPointer(); // slot +0x84 0x321824
     virtual void setInt(int); // slot +0x88 0x32182c
     virtual void setFloat(float); // slot +0x8C 0x321832
@@ -71,8 +71,8 @@ struct IAttribute : glitch::IReferenceCounted {
     virtual void setEnum(const char *, const char *const *); // slot +0xF8 0x3218ce
     virtual void setTexture(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0xFC 0x3218d4
     virtual void setLight(boost::intrusive_ptr<glitch::video::CLight>); // slot +0x100 0x3218da
-    virtual int getType() const = 0; // slot +0x104
-    virtual int getTypeString() const = 0; // slot +0x108
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const = 0; // slot +0x104
+    virtual const wchar_t *getTypeString() const = 0; // slot +0x108
 
     glitch::core::stringc m_unk_8; // +0x8
     bool m_unk_C; // +0xC

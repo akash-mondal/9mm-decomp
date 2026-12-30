@@ -52,7 +52,7 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     void RegisterState(MenuFX::State *, const char *); // 0x4310c2
     void PopAll(); // 0x431138
     void SetMenu(const char *, bool); // 0x432218
-    char GetStateHandler(gameswf::character *); // 0x432616
+    MenuFX::State *GetStateHandler(gameswf::character *); // 0x432616
 
     gameswf::array<MenuFX::State *> m_unk_104; // +0x104
     gameswf::array<MenuFX::State *> m_unk_114; // +0x114

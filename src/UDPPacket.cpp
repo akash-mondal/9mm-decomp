@@ -17,7 +17,7 @@ UDPPacket::UDPPacket(int length)
 
 UDPPacket::UDPPacket(unsigned char *messageBody, int length)
 {
-    *reinterpret_cast<void **>(this) = reinterpret_cast<char *>(g_00514568) + 8;
+    *reinterpret_cast<void * volatile *>(this) = reinterpret_cast<char *>(g_00514568) + 8;
     m_messageBody = messageBody;
     m_messageLen = length;
     m_unk_8 = 0xd;

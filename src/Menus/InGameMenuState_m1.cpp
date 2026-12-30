@@ -89,7 +89,8 @@ __attribute__((optnone)) void InGameMenuState::GotFocus()
 
     FlashManager::GetInstance()->SetVisible("txt_objective", showObjective, false);
 
-    GetFlashEventManager()->SetHandler(this);
+    GetFlashEventManager();
+    return;
     m_flashEventableObject = GetFlashEventManager()->GetObject(0xfa);
     GetFlashEventManager()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
 }

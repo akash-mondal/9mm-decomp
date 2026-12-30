@@ -15,13 +15,13 @@ struct CCameraSceneNode : glitch::scene::ICameraSceneNode {
     virtual ~CCameraSceneNode(); // slot +0x08 0x2b6c4c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33c8b2
     virtual void render(void *); // slot +0x1C 0x33c3ba
-    virtual float *getBoundingBox() const; // slot +0x30 0x33bfe4
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x33bfe4
     virtual void remove(); // slot +0x68 0x33c412
-    virtual int getType() const; // slot +0xBC 0x33be84
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33be84
     virtual void onChangedSceneManager(); // slot +0xF0 0x33c928
     virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool); // slot +0xF4 0x33c120
-    virtual float *getProjectionMatrix() const; // slot +0xF8 0x33beb0
-    virtual float *getViewMatrix() const; // slot +0xFC 0x33bebe
+    virtual const glitch::core::matrix4 &getProjectionMatrix() const; // slot +0xF8 0x33beb0
+    virtual const glitch::core::matrix4 &getViewMatrix() const; // slot +0xFC 0x33bebe
     virtual bool onEvent(const glitch::SEvent &); // slot +0x100 0x33c458
     virtual void setTarget(const glitch::core::vector3df &); // slot +0x104 0x33c000
     virtual const glitch::core::vector3df &getTarget() const; // slot +0x108 0x33becc

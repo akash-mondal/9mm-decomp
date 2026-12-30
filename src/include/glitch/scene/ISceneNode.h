@@ -23,11 +23,11 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void onUpdateTime(unsigned int); // slot +0x18 0x364070
     virtual void render(void *) = 0; // slot +0x1C
     virtual int getRenderVertexCount(void *) const; // slot +0x20 0x3638e8
-    virtual char *getName() const; // slot +0x24 0x363b50
+    virtual const char *getName() const; // slot +0x24 0x363b50
     virtual void setName(const char *); // slot +0x28 0x364c2a
     virtual void setName(const glitch::core::stringc &); // slot +0x2C 0x363cbe
-    virtual float *getBoundingBox() const = 0; // slot +0x30
-    virtual int getTransformedBoundingBox() const; // slot +0x34 0x363b6c
+    virtual const glitch::core::aabbox3df &getBoundingBox() const = 0; // slot +0x30
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x363b6c
     virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2bb44
     virtual void setAbsoluteTransformation(glitch::core::matrix4 &); // slot +0x3C 0x364dec
     virtual const glitch::core::matrix4 &getRelativeTransformation() const; // slot +0x40 0x364180
@@ -48,7 +48,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void removeBindedAnimator(glitch::scene::ISceneNodeAnimator *); // slot +0x7C 0x36463c
     virtual void removeBindedAnimators(); // slot +0x80 0x364698
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x363b5c
-    virtual int getMaterialCount() const; // slot +0x88 0x363980
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x363980
     virtual void notifyMaterialChanged(); // slot +0x8C 0x363988
     virtual const glitch::core::vector3df &getScale() const; // slot +0x90 0x36398e
     virtual void setScale(const glitch::core::vector3df &); // slot +0x94 0x363f5a
@@ -61,7 +61,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual glitch::scene::ITriangleSelector *getTriangleSelector() const; // slot +0xB0 0x363ab6
     virtual void setTriangleSelector(glitch::scene::ITriangleSelector *); // slot +0xB4 0x363f86
     virtual void updateAbsolutePosition(bool); // slot +0xB8 0x363bea
-    virtual int getType() const; // slot +0xBC 0x363ad2
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x363ad2
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x363adc
     virtual void setGameData(void *); // slot +0xC4 0x363ae4
     virtual void *getGameData() const; // slot +0xC8 0x363af6

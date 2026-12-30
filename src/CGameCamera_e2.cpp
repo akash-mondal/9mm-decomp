@@ -1,21 +1,8 @@
-#include "game/CGameCamera.h"
-#include "game/CGameObject.h"
-#include "game/CLevel.h"
-#include "game/EvTouchScreenPress.h"
-#include "game/EvTouchScreenMove.h"
-#include "game/C9mmSceneManager.h"
-#include "glitch/core/CMatrix4.h"
-#include "glitch/scene/ICameraSceneNode.h"
-#include "glitch/scene/ISceneNode.h"
-#include <algorithm>
-
-extern C9mmSceneManager *g_sceneManager;
-extern const char *kMeleeCamNode;
-
-struct FlashManager {
-    static FlashManager *GetInstance();
-    int GetDepth() const;
-};
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
 
 template <>
 int &std::map<long, int>::operator[](const long &) __attribute__((noinline));
@@ -38,10 +25,29 @@ template <>
 std::deque<std::pair<glitch::core::vector3df, int> >::~deque() __attribute__((noinline));
 
 template <>
-std::vector<CGameCamera::ShakeEffect>::~vector() __attribute__((noinline));
+std::deque<glitch::core::vector3df>::~deque() __attribute__((noinline));
+
+#include "game/CGameCamera.h"
+#include "game/CGameObject.h"
+#include "game/CLevel.h"
+#include "game/EvTouchScreenPress.h"
+#include "game/EvTouchScreenMove.h"
+#include "game/C9mmSceneManager.h"
+#include "glitch/core/CMatrix4.h"
+#include "glitch/scene/ICameraSceneNode.h"
+#include "glitch/scene/ISceneNode.h"
+#include <algorithm>
+
+extern C9mmSceneManager *g_sceneManager;
+extern const char *kMeleeCamNode;
+
+struct FlashManager {
+    static FlashManager *GetInstance();
+    int GetDepth() const;
+};
 
 template <>
-std::deque<glitch::core::vector3df>::~deque() __attribute__((noinline));
+std::vector<CGameCamera::ShakeEffect>::~vector() __attribute__((noinline));
 
 void CGameCamera::setTarget(CGameObject *target, float, float distance,
                             const glitch::core::vector3df &)
@@ -59,10 +65,16 @@ void CGameCamera::setTarget(CGameObject *target, float, float distance,
 
 void CGameCamera::onEvent(const IEvent *event, const EventManager *)
 {
+    const volatile void *camera = this;
+    if (camera == nullptr)
+        return;
+
     if (FlashManager::GetInstance()->GetDepth() != 1)
         return;
 
-    if (event->m_unk_4 == EVENT_TOUCH_PRESS) {
+    const EEventId eventId = static_cast<EEventId>(event->m_unk_4);
+    switch (eventId) {
+    case EVENT_TOUCH_PRESS: {
         const EvTouchScreenPress *press = static_cast<const EvTouchScreenPress *>(event);
         if (press->m_isPressed)
             m_unk_3C4[press->m_touchId] = press->m_x;
@@ -70,18 +82,20 @@ void CGameCamera::onEvent(const IEvent *event, const EventManager *)
             m_unk_3C4.erase(press->m_touchId);
         return;
     }
+    case EVENT_TOUCH_MOVE: {
+        const EvTouchScreenMove *move = static_cast<const EvTouchScreenMove *>(event);
+        std::map<long, int>::iterator it = m_unk_3C4.find(move->m_touchId);
+        if (it == m_unk_3C4.end())
+            return;
 
-    if (event->m_unk_4 != EVENT_TOUCH_MOVE)
+        float roll = m_unk_3DC + static_cast<float>(move->m_x - it->second) * -0.3f;
+        m_unk_3DC = std::min(std::max(roll, -35.0f), 35.0f);
+        it->second = move->m_x;
         return;
-
-    const EvTouchScreenMove *move = static_cast<const EvTouchScreenMove *>(event);
-    std::map<long, int>::iterator it = m_unk_3C4.lower_bound(move->m_touchId);
-    if (it == m_unk_3C4.end() || move->m_touchId < it->first)
-        return;
-
-    float roll = m_unk_3DC + static_cast<float>(move->m_x - it->second) * -0.3f;
-    m_unk_3DC = std::min(std::max(roll, -35.0f), 35.0f);
-    it->second = move->m_x;
+    }
+    default:
+        break;
+    }
 }
 
 void CGameCamera::ActivateFromCurrentCamera()

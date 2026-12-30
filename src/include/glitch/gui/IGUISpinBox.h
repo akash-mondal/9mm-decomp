@@ -9,7 +9,7 @@ namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUISpinBox : glitch::gui::IGUIElement {
     virtual ~IGUISpinBox(); // slot +0x00 0x3114dc
-    virtual int getEditBox() const = 0; // slot +0x7C
+    virtual glitch::gui::IGUIEditBox *getEditBox() const = 0; // slot +0x7C
     virtual void setValue(float) = 0; // slot +0x80
     virtual float getValue() const = 0; // slot +0x84
     virtual void setRange(float, float) = 0; // slot +0x88

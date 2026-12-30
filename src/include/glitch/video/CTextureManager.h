@@ -32,7 +32,7 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     boost::intrusive_ptr<glitch::video::ITexture> addTexture(const char *, const glitch::video::STextureDesc &, bool); // 0x389488
     boost::intrusive_ptr<glitch::video::ITexture> addTexture(const glitch::core::dimension2di &, const char *, glitch::video::E_PIXEL_FORMAT, bool); // 0x3895a4
     int getPlaceHolder(glitch::video::CTextureManager::E_PLACE_HOLDER, glitch::video::E_TEXTURE_TYPE); // 0x389650
-    UnknownRet addTexture(const char *, const boost::intrusive_ptr<glitch::video::CImage> &, bool, glitch::video::E_TEXTURE_LAYOUT); // 0x389870
+    boost::intrusive_ptr<glitch::video::ITexture> addTexture(const char *, const boost::intrusive_ptr<glitch::video::CImage> &, bool, glitch::video::E_TEXTURE_LAYOUT); // 0x389870
     boost::intrusive_ptr<glitch::video::ITexture> getTextureInternal(glitch::io::IReadFile *, const glitch::core::stringc &, bool); // 0x3899a0
     boost::intrusive_ptr<glitch::video::ITexture> getTexture(glitch::io::IReadFile *, const char *, bool); // 0x389b0a
     boost::intrusive_ptr<glitch::video::ITexture> getTexture(const char *, const char *); // 0x389c2a

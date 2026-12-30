@@ -89,7 +89,7 @@ void CDecalComponent::Update(int dt)
     }
 }
 
-CDecalComponent::CDecalComponent(CGameObject *gameObject)
+__attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
 {
     m_gameObject = gameObject;
     m_unk_8 = NULL;
@@ -97,6 +97,8 @@ CDecalComponent::CDecalComponent(CGameObject *gameObject)
     m_unk_D = 1;
     m_unk_14 = 0.0f;
     m_unk_18 = 0.0f;
+    void *vtable = g_00521428;
+    __builtin_memcpy(this, &vtable, sizeof(vtable));
 }
 
 int CDecalComponent::GetType() const

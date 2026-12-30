@@ -36,36 +36,41 @@ struct MainMenuCredits : MenuState {
     int m_unk_F8; // +0xF8
     int m_unk_FC; // +0xFC
     int m_unk_100; // +0x100
-    int m_unk_104; // +0x104
-    int m_unk_108; // +0x108
-    unsigned short m_unk_10C; // +0x10C
-    bool m_unk_10E; // +0x10E
-    char pad_10F[53]; // +0x10F
-    int m_unk_144; // +0x144
-    int m_unk_148; // +0x148
-    unsigned short m_unk_14C; // +0x14C
-    bool m_unk_14E; // +0x14E
-    char pad_14F[53]; // +0x14F
-    int m_unk_184; // +0x184
-    int m_unk_188; // +0x188
-    unsigned short m_unk_18C; // +0x18C
-    bool m_unk_18E; // +0x18E
-    char pad_18F[53]; // +0x18F
-    int m_unk_1C4; // +0x1C4
-    int m_unk_1C8; // +0x1C8
-    unsigned short m_unk_1CC; // +0x1CC
-    bool m_unk_1CE; // +0x1CE
-    char pad_1CF[53]; // +0x1CF
-    int m_unk_204; // +0x204
-    int m_unk_208; // +0x208
-    unsigned short m_unk_20C; // +0x20C
-    bool m_unk_20E; // +0x20E
-    char pad_20F[53]; // +0x20F
-    int m_unk_244; // +0x244
-    int m_unk_248; // +0x248
-    unsigned short m_unk_24C; // +0x24C
-    bool m_unk_24E; // +0x24E
-    char pad_24F[53]; // +0x24F
+    union {
+        char m_fieldNames[6][64]; // +0x104
+        struct {
+            int m_unk_104; // +0x104
+            int m_unk_108; // +0x108
+            unsigned short m_unk_10C; // +0x10C
+            bool m_unk_10E; // +0x10E
+            char pad_10F[53]; // +0x10F
+            int m_unk_144; // +0x144
+            int m_unk_148; // +0x148
+            unsigned short m_unk_14C; // +0x14C
+            bool m_unk_14E; // +0x14E
+            char pad_14F[53]; // +0x14F
+            int m_unk_184; // +0x184
+            int m_unk_188; // +0x188
+            unsigned short m_unk_18C; // +0x18C
+            bool m_unk_18E; // +0x18E
+            char pad_18F[53]; // +0x18F
+            int m_unk_1C4; // +0x1C4
+            int m_unk_1C8; // +0x1C8
+            unsigned short m_unk_1CC; // +0x1CC
+            bool m_unk_1CE; // +0x1CE
+            char pad_1CF[53]; // +0x1CF
+            int m_unk_204; // +0x204
+            int m_unk_208; // +0x208
+            unsigned short m_unk_20C; // +0x20C
+            bool m_unk_20E; // +0x20E
+            char pad_20F[53]; // +0x20F
+            int m_unk_244; // +0x244
+            int m_unk_248; // +0x248
+            unsigned short m_unk_24C; // +0x24C
+            bool m_unk_24E; // +0x24E
+            char pad_24F[53]; // +0x24F
+        };
+    };
     int m_unk_284[6]; // +0x284
     bool m_unk_29C; // +0x29C
     int m_unk_2A0; // +0x2A0

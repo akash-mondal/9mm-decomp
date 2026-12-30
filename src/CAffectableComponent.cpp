@@ -65,13 +65,12 @@ void CAffectableComponent::GetHit()
     }
 }
 
-__attribute__((optnone)) CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
-    : IComponent()
+CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
 {
     m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = false;
-    m_unk_D = true;
+    m_unk_8 = NULL;
+    m_unk_C = 0;
+    m_unk_D = 1;
 }
 
 int CAffectableComponent::GetType() const

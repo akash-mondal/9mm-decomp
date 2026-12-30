@@ -15,7 +15,7 @@ struct membuf {
 
     int m_unk_0; // +0x0
     unsigned long m_unk_4; // +0x4
-    const char *m_unk_8; // +0x8
+    void *m_unk_8; // +0x8
     bool m_unk_C; // +0xC
     char pad_D[3]; // +0xD
 };

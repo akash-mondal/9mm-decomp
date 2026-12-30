@@ -12,7 +12,7 @@ namespace glitch { namespace scene {
 struct CParticleBoxEmitter : glitch::scene::IParticleBoxEmitter {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x343894
     virtual ~CParticleBoxEmitter(); // slot +0x08 0x344522
-    virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x343d70
+    virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x343d70
     virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3443a4
     virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x3442ce
     virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x3442dc
@@ -23,7 +23,7 @@ struct CParticleBoxEmitter : glitch::scene::IParticleBoxEmitter {
     virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x344350
     virtual CGameObject **getMinStartColor() const; // slot +0x34 0x34435c
     virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x344368
-    virtual bool deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x343a0e
+    virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x343a0e
     virtual void setBox(const glitch::core::aabbox3df &); // slot +0x44 0x34430a
     virtual const glitch::core::aabbox3df &getBox() const; // slot +0x48 0x344374
     virtual unsigned int getMinLifeTime() const; // slot +0x4C 0x344380

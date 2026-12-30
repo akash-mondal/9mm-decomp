@@ -39,8 +39,8 @@ struct CRootSceneNode : glitch::collada::CSceneNode {
     virtual void onAnimate(unsigned int); // slot +0x14 0x2e976c
     virtual char *getUID() const; // slot +0x54 0x2e96e6
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x2e9a5c
-    virtual int getMaterialCount() const; // slot +0x88 0x2e9742
-    virtual int getType() const; // slot +0xBC 0x2e96fe
+    virtual unsigned int getMaterialCount() const; // slot +0x88 0x2e9742
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2e96fe
 
     CRootSceneNode(const glitch::collada::CColladaDatabase &); // 0x2e9ad4
     void attachParticleSystems(); // 0x2e9708

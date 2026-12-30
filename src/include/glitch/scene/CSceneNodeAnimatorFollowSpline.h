@@ -13,7 +13,7 @@ struct CSceneNodeAnimatorFollowSpline : glitch::scene::ISceneNodeAnimator {
     virtual ~CSceneNodeAnimatorFollowSpline(); // slot +0x08 0x35a066
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x359a3a
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x3599ee
-    virtual int getType() const; // slot +0x24 0x359ff0
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x359ff0
 
     CSceneNodeAnimatorFollowSpline(unsigned int, const std::vector<glitch::core::vector3df, glitch::core::SAllocator<glitch::core::vector3df> > &, float, float); // 0x359988
 

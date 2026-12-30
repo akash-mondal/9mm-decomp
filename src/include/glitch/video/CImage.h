@@ -15,7 +15,7 @@ struct CImage : glitch::IReferenceCounted {
     CImage(glitch::video::E_PIXEL_FORMAT, const glitch::core::dimension2di &); // 0x369282
     CImage(glitch::video::E_PIXEL_FORMAT, const glitch::core::dimension2di &, void *, unsigned int, unsigned int, bool, bool); // 0x3692ee
     void initData(bool); // 0x368fc2
-    bool getPixel(unsigned int, unsigned int) const; // 0x369412
+    glitch::video::SColor getPixel(unsigned int, unsigned int) const; // 0x369412
     void setPixel(unsigned int, unsigned int, const glitch::video::SColor &); // 0x369564
     void copyToScaling(void *, unsigned int, unsigned int, glitch::video::E_PIXEL_FORMAT, unsigned int, int); // 0x369692
     void fill(const glitch::video::SColor &); // 0x369c9a

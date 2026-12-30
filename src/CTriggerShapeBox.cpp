@@ -4,8 +4,11 @@
 #include "game/Capsule.h"
 #include "glitch/core/line3d.h"
 
+extern void *g_005227d8;
+
 CTriggerShapeBox::CTriggerShapeBox(CGameObject *object, const CComponentBuiltinBox *component)
-    : m_unk_4{glitch::core::vector3df(-1.0f, -1.0f, -1.0f), glitch::core::vector3df(1.0f, 1.0f, 1.0f)},
+    : m_unk_0(&g_005227d8),
+      m_unk_4{glitch::core::vector3df(-1.0f, -1.0f, -1.0f), glitch::core::vector3df(1.0f, 1.0f, 1.0f)},
       m_unk_1C(glitch::core::matrix4::E_CONSTRUCTOR_2)
 {
     const glitch::core::vector3df &size = component->m_unk_4;
@@ -18,7 +21,7 @@ CTriggerShapeBox::CTriggerShapeBox(CGameObject *object, const CComponentBuiltinB
     transform.M[14] = object->m_unk_58.Z;
     transform.definitelyIdentityMatrix = false;
 
-    const float degreesToRadians = 0.01745329f;
+    const float degreesToRadians = 0.017453292519943295f;
     const glitch::core::vector3df rotation(
         object->m_unk_64.X * degreesToRadians,
         object->m_unk_64.Y * degreesToRadians,

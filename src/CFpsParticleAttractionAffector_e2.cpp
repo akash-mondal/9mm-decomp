@@ -12,3 +12,4 @@ bool CFpsParticleAttractionAffector::getAffectZ() const
 CFpsParticleAttractionAffector::~CFpsParticleAttractionAffector()
 {
 }
+

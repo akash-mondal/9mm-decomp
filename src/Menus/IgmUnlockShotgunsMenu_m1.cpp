@@ -145,6 +145,7 @@ void IgmUnlockShotgunsMenu::ShowConfirmDialog(int buttonId)
     FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
 }
 
+#pragma clang optimize off
 void IgmUnlockShotgunsMenu::InitButtons()
 {
     std::string buttonName;
@@ -154,7 +155,7 @@ void IgmUnlockShotgunsMenu::InitButtons()
     for (int index = 0; index < 3; ++index)
     {
         info = *GetUnlockShotgunsInfoIGM(index);
-        buttonName = "btn_" + info.name;
+        buttonName = fn_00444f14("btn_", info.name);
         FlashEventableObject *button =
             new FlashButton(buttonName.c_str(), index + m_unk_C8, 0, -1, false, false);
         fn_00047b78(&m_unk_5C, button);
@@ -173,5 +174,6 @@ void IgmUnlockShotgunsMenu::InitButtons()
         new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false);
     fn_00047b78(&m_unk_5C, backButton);
 }
+#pragma clang optimize on
 
 }

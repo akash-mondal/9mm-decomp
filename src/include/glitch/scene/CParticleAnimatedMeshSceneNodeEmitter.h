@@ -10,7 +10,7 @@ namespace glitch { namespace scene {
 // size 0x74
 struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedMeshSceneNodeEmitter {
     virtual ~CParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343338
-    virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x342c72
+    virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x342c72
     virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3431c0
     virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x3430dc
     virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x3430ea

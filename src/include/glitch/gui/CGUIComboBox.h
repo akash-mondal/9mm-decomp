@@ -14,9 +14,9 @@ struct CGUIComboBox : glitch::gui::IGUIComboBox {
     virtual wchar_t *getText() const; // slot +0x48 0x2f750c
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f7d0c
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2f842a
-    virtual int getItemCount() const; // slot +0x7C 0x2f753a
+    virtual unsigned int getItemCount() const; // slot +0x7C 0x2f753a
     virtual wchar_t *getItem(unsigned int) const; // slot +0x80 0x2f7784
-    virtual int addItem(const wchar_t *); // slot +0x84 0x2f85ae
+    virtual unsigned int addItem(const wchar_t *); // slot +0x84 0x2f85ae
     virtual void removeItem(unsigned int); // slot +0x88 0x2f8344
     virtual void clear(); // slot +0x8C 0x2f83b0
     virtual int getSelected() const; // slot +0x90 0x2f752c

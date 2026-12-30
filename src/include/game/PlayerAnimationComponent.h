@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/CAnimationSet.h"
 #include "game/CComponentListenerArray.h"
 #include "game/IComponent.h"
 

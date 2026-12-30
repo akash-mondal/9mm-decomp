@@ -43,8 +43,8 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     virtual ~CShadowVolumeSceneNode(); // slot +0x08 0x35c9b8
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35c214
     virtual void render(void *); // slot +0x1C 0x35b638
-    virtual float *getBoundingBox() const; // slot +0x30 0x35aa82
-    virtual int getType() const; // slot +0xBC 0x35dca6
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x35aa82
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x35dca6
     virtual void setShadowMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &); // slot +0xF4 0x35c7fa
     virtual void updateShadowVolumes(); // slot +0xF8 0x35d836
     virtual bool load(glitch::io::IReadFile *); // slot +0xFC 0x35aa7a

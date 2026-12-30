@@ -17,7 +17,7 @@ struct IFileSystem : glitch::IReferenceCounted {
     virtual bool addPakFileArchive(const char *, bool, bool) = 0; // slot +0x20
     virtual bool addObfuscationFileMap(const char *, unsigned char, const glitch::core::stringc &) = 0; // slot +0x24
     virtual bool removeFileArchive(const char *) = 0; // slot +0x28
-    virtual int getWorkingDirectory() = 0; // slot +0x2C
+    virtual const char *getWorkingDirectory() = 0; // slot +0x2C
     virtual bool changeWorkingDirectoryTo(const char *) = 0; // slot +0x30
     virtual glitch::core::stringc getAbsolutePath(const glitch::core::stringc &) const = 0; // slot +0x34
     virtual glitch::core::stringc getFileDir(const glitch::core::stringc &) const = 0; // slot +0x38

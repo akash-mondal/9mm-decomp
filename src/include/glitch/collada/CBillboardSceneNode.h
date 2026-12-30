@@ -9,7 +9,7 @@ namespace glitch { namespace collada {
 // size 0x148
 struct CBillboardSceneNode : glitch::collada::CSceneNode {
     virtual ~CBillboardSceneNode(); // slot +0x08 0x2b642c
-    virtual int getTransformedBoundingBox() const; // slot +0x34 0x2b52b6
+    virtual const glitch::core::aabbox3df &getTransformedBoundingBox() const; // slot +0x34 0x2b52b6
     virtual void updateAbsolutePosition(bool); // slot +0xB8 0x2b5578
     virtual void computeBoundingBox(); // slot +0xF4 0x2b5342
 

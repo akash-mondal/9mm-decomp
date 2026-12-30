@@ -14,8 +14,8 @@ struct CCoronasSceneNode : glitch::scene::ISceneNode {
     virtual ~CCoronasSceneNode(); // slot +0x08 0x3c3c24
     virtual bool onRegisterSceneNode(); // slot +0x10 0x3c3b2a
     virtual void render(void *); // slot +0x1C 0x3c3fc6
-    virtual float *getBoundingBox() const; // slot +0x30 0x3c4f50
-    virtual int getType() const; // slot +0xBC 0x3c4f46
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x3c4f50
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x3c4f46
     virtual void setSize(const glitch::core::dimension2df &); // slot +0xF4 0x3c3974
 
     CCoronasSceneNode(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SCoronas &, glitch::collada::CRootSceneNode *); // 0x3c3c92

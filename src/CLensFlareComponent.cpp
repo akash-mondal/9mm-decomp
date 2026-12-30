@@ -15,17 +15,13 @@ void CLensFlareComponent::OnEvent(int, const void *)
 
 CLensFlareComponent::~CLensFlareComponent()
 {
+    *reinterpret_cast<void **>(this) = g_00521da8;
     if (m_componentLensFlare != NULL && m_componentLensFlare != m_unk_8)
         delete m_componentLensFlare;
 }
 
 CLensFlareComponent::CLensFlareComponent(CGameObject *gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
-    m_componentLensFlare = NULL;
 }
 
 void CLensFlareComponent::Load(CMemoryStream *stream)

@@ -46,8 +46,8 @@ struct CPlayerControl : IEventRecv {
     bool m_unk_2B; // +0x2B
     bool m_unk_2C; // +0x2C
     bool m_unk_2D; // +0x2D
-    CGameObject *m_unk_30; // +0x30
-    CGameObject *m_unk_34; // +0x34
+    int m_unk_30; // +0x30
+    int m_unk_34; // +0x34
     bool m_unk_38; // +0x38
     CGameObject *m_unk_3C; // +0x3C
     CGameObject *m_unk_40; // +0x40

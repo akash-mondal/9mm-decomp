@@ -1,4 +1,5 @@
 #include "game/Comms.h"
+#include "game/CLobbySkin.h"
 #include "game/DeviceDetails.h"
 #include "game/MpManager.h"
 #include "game/XPlayerManager.h"
@@ -249,4 +250,216 @@ int Comms::UpdateDiscoverServers_WIFI()
         }
     }
     return 1;
+}
+
+enum SendErrorCode
+{
+    SEND_ERROR_SELECT = 0x15,
+    SEND_ERROR_NO_SOCKET = 0x16,
+    SEND_ERROR_SEND = 0x17
+};
+
+bool Comms::InitDiscoverOnlineServer()
+{
+    int socketFd = socket(2, 2, 0x11);
+    m_unk_B30 = static_cast<unsigned int>(socketFd);
+    if (socketFd == -1)
+    {
+        CommsLog(3, "InitDiscoverOnlineServer Error at socket(): %ld\n", *__error());
+        CleanUp(false);
+        return false;
+    }
+
+    MacSockAddrIn bindAddr = {};
+    bindAddr.sin_family = 2;
+    if (bind(socketFd, &bindAddr, sizeof(bindAddr)) == -1)
+    {
+        CommsLog(3, "InitDiscoverOnlineServer bind failed: %d\n", *__error());
+        CleanUp(false);
+        return false;
+    }
+
+    MacSockAddrIn boundAddr = {};
+    unsigned int boundAddrLen = 0x10;
+    if (getsockname(socketFd, &boundAddr, &boundAddrLen) == -1)
+    {
+        CommsLog(3, "InitDiscoverOnlineServer bind failed: %d\n", *__error());
+        CleanUp(false);
+        return false;
+    }
+
+    unsigned short port = bswap16(boundAddr.sin_port);
+    m_unk_30 = new char[0x100];
+    sprintf(m_unk_30, "%d", static_cast<unsigned int>(port));
+    CommsLog(1, "InitDiscoverOnlineServer: Socket Bind'ed %s\n", m_unk_30);
+
+    if (!ConnectToLobbyServer())
+    {
+        CommsLog(3, "CLinuxNetwork ERROR ! Failed to connect to lobby server\n");
+        CleanUp(false);
+        return false;
+    }
+
+    DeviceDetails *device = new DeviceDetails();
+    MacSockAddrIn *deviceAddr = new MacSockAddrIn;
+    *deviceAddr = bindAddr;
+    device->m_unk_1C = deviceAddr;
+
+    for (int i = 0; i < 30; ++i)
+    {
+        if (m_unk_D4[i] == 0)
+        {
+            if (m_unk_5C[i] != 0)
+                printf("assert %s failed(%d) %s\n", "m_pDevices[iDeviceID] == NULL", 0x6c0,
+                       "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Network/Comms.cpp");
+            m_unk_5C[i] = device;
+            m_unk_D4[i] = 1;
+            break;
+        }
+    }
+
+    return true;
+}
+
+void Comms::InitServerAdress()
+{
+    CommsLog(1, "Comms: InitServerAdress\n");
+    if (IsLocal())
+    {
+        m_unk_30 = new char[5];
+        strcpy(m_unk_30, "7893");
+        return;
+    }
+
+    if (XPlayerManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
+               "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+
+    if (XPlayerManager::Singleton->m_unk_4->m_unk_222 == 0)
+        return;
+
+    m_unk_30 = new char[10]();
+
+    if (XPlayerManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
+               "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+    XP_API_ITOA(static_cast<unsigned int>(XPlayerManager::Singleton->m_unk_4->m_unk_222), m_unk_30, 10);
+
+    if (XPlayerManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
+               "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+    const char *serverAddress = XPlayerManager::Singleton->m_unk_4->pad_1A0;
+    unsigned int addressLength = 0;
+    for (const char *p = serverAddress; *p != 0; ++p)
+        ++addressLength;
+    m_unk_2C = new char[addressLength + 1];
+
+    if (XPlayerManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
+               "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+    strcpy(m_unk_2C, XPlayerManager::Singleton->m_unk_4->pad_1A0);
+
+    CommsLog(1, "Dedicated server ip %s, port %s\n", m_unk_2C, m_unk_30);
+}
+
+int Comms::SendData(unsigned char *data, unsigned int length, unsigned char deviceId, bool broadcast)
+{
+    if (deviceId == 0xff)
+    {
+        for (int i = 0; i < 30; ++i)
+        {
+            int state = m_unk_D4[i];
+            if (state == 2 || (broadcast && state > 0))
+            {
+                if (SendData(data, length, static_cast<unsigned char>(i), false) == -2)
+                    return -2;
+            }
+        }
+        return 1;
+    }
+
+    bool connected = false;
+    if (deviceId <= 29)
+    {
+        if (broadcast)
+            connected = m_unk_D4[deviceId] > 0;
+        else
+            connected = m_unk_D4[deviceId] == 2;
+    }
+
+    if (!connected)
+    {
+        CommsLog(2, "Comms: SendData to not connected device id: %d, broacast: %b\n",
+                 static_cast<unsigned int>(deviceId), static_cast<unsigned int>(broadcast));
+        return -1;
+    }
+
+    if (m_unk_8 == 2)
+        return 1;
+
+    MacTimeval timeout = {1, 0};
+    MacFdSet writeFds;
+    memset(&writeFds, 0, 0x80);
+    writeFds.bits[m_unk_B30 >> 5] |= 1u << (m_unk_B30 & 0x1f);
+
+    int ready = select(static_cast<int>(m_unk_B30) + 1, 0, &writeFds, 0, &timeout);
+    if (ready == -1)
+    {
+        CommsLog(3, "Comms: Senddata select failed\n");
+        if (m_unk_14 == 0)
+            m_unk_14 = SEND_ERROR_SELECT;
+        m_unk_10 = SEND_ERROR_SELECT;
+        ++m_unk_18;
+        CommsLog(3, "ERROR code: %d, m_errorNb: %d\n", SEND_ERROR_SELECT, m_unk_18);
+        CleanUp(false);
+        return -2;
+    }
+
+    if (ready == 0)
+    {
+        CommsLog(3, "Comms: Senddata no free socket found!! client: %d\n",
+                 static_cast<unsigned int>(deviceId));
+        if (m_unk_14 == 0)
+            m_unk_14 = SEND_ERROR_NO_SOCKET;
+        m_unk_10 = SEND_ERROR_NO_SOCKET;
+        ++m_unk_18;
+        CommsLog(3, "ERROR code: %d, m_errorNb: %d\n", SEND_ERROR_NO_SOCKET, m_unk_18);
+        CleanUp(false);
+        return -2;
+    }
+
+    if (sendto(static_cast<int>(m_unk_B30), data, length, 0, m_unk_5C[deviceId]->m_unk_1C, 0x10) != -1)
+        return 1;
+
+    if (*__error() != 0x20 && *__error() != 0x36 && *__error() != 0x41 &&
+        *__error() != 0x32 && *__error() != 0x33)
+        return 1;
+
+    CommsLog(3, "Comms: Senddata sendto failed for client: %d\n", static_cast<unsigned int>(deviceId));
+    if (m_unk_3C)
+    {
+        if (m_unk_14 == 0)
+            m_unk_14 = SEND_ERROR_SEND;
+        m_unk_10 = SEND_ERROR_SEND;
+        ++m_unk_18;
+        CommsLog(3, "ERROR code: %d, m_errorNb: %d\n", SEND_ERROR_SEND, m_unk_18);
+        CommsLog(2, "Comms: Senddata error so remove client: %d\n", static_cast<unsigned int>(deviceId));
+        if (MpManager::Singleton == 0)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                   "../../src/MultiplayerManager/MpManager.h");
+        MpManager::Singleton->MP_RemovePlayer(deviceId);
+        return -1;
+    }
+
+    if (m_unk_14 == 0)
+        m_unk_14 = SEND_ERROR_SEND;
+    m_unk_10 = SEND_ERROR_SEND;
+    ++m_unk_18;
+    CommsLog(3, "ERROR code: %d, m_errorNb: %d\n", SEND_ERROR_SEND, m_unk_18);
+    if (MpManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+               "../../src/MultiplayerManager/MpManager.h");
+    MpManager::Singleton->MP_RemovePlayer(deviceId);
+    CleanUp(false);
+    return -2;
 }

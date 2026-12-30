@@ -13,6 +13,8 @@ extern char vt_0052989c[];
 GS_FlashMainMenu::GS_FlashMainMenu(bool showIntro)
     : m_level(NULL), m_unk_1C(true), m_unk_1D(showIntro)
 {
+    reinterpret_cast<void **>(this)[0] = vt_00529868;
+    reinterpret_cast<void **>(static_cast<IEventRecv *>(this))[0] = vt_0052989c;
 }
 
 void GS_FlashMainMenu::Resume()
@@ -36,12 +38,19 @@ void GS_FlashMainMenu::StartUpdateAndRender()
 void GS_FlashMainMenu::Render()
 {
     if (m_level != NULL && m_unk_1C) {
-        m_level->Render();
+        typedef void (CLevel::*LevelRender)();
+        typedef void (GS_FlashMainMenu::*RenderTailCall)();
+        LevelRender levelRender = &CLevel::Render;
+        RenderTailCall render = reinterpret_cast<RenderTailCall>(levelRender);
+        __attribute__((musttail)) return
+            (reinterpret_cast<GS_FlashMainMenu *>(m_level)->*render)();
     }
 }
 
 GS_FlashMainMenu::~GS_FlashMainMenu()
 {
+    reinterpret_cast<void **>(this)[0] = vt_00529868;
+    reinterpret_cast<void **>(static_cast<IEventRecv *>(this))[0] = vt_0052989c;
     glitch::video::IVideoDriver *driver = (*g_00514658)->m_nullDriver;
     boost::intrusive_ptr<glitch::video::CMaterial> material =
         driver->m_unk_B4->getMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(0), true);

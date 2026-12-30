@@ -99,12 +99,16 @@ struct CAnimationComponent : IComponent {
     glitch::collada::CSceneNodeAnimatorBlender *m_unk_110[4]; // +0x110
     int m_unk_120; // +0x120
     int m_unk_124; // +0x124
-    char pad_128[20]; // +0x128
+    int m_unk_128; // +0x128
+    int m_unk_12C; // +0x12C
+    glitch::collada::ISceneNodeAnimator *m_unk_130; // +0x130
+    glitch::collada::ISceneNodeAnimator *m_unk_134; // +0x134
+    glitch::collada::ISceneNodeAnimator *m_unk_138; // +0x138
     glitch::collada::CSceneNodeAnimatorBlender *m_unk_13C; // +0x13C
     int m_unk_140; // +0x140
     bool m_unk_144; // +0x144
     char pad_145[3]; // +0x145
-    bool m_unk_148; // +0x148
+    int m_unk_148; // +0x148
     float m_unk_14C; // +0x14C
     float m_unk_150; // +0x150
     float m_unk_154; // +0x154

@@ -11,7 +11,7 @@ namespace glitch { namespace scene {
 struct CParticlePointEmitter : glitch::scene::IParticleEmitter {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x345f56
     virtual ~CParticlePointEmitter(); // slot +0x08 0x346654
-    virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x346218
+    virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x346218
     virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3465b4
     virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x346518
     virtual void setMaxParticlesPerSecond(unsigned int); // slot +0x1C 0x346526
@@ -22,7 +22,7 @@ struct CParticlePointEmitter : glitch::scene::IParticleEmitter {
     virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x34656c
     virtual CGameObject **getMinStartColor() const; // slot +0x34 0x346578
     virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x346584
-    virtual bool deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x34606c
+    virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x34606c
     virtual unsigned int getMinLifeTime() const; // slot +0x44 0x346590
     virtual unsigned int getMaxLifeTime() const; // slot +0x48 0x34659c
     virtual int getMaxAngleDegrees() const; // slot +0x4C 0x3465a8

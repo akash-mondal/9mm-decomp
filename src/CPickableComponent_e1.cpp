@@ -12,6 +12,7 @@
 #include "glitch/scene/ISceneNode.h"
 
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
+extern char g_00522028[];
 
 void CPickableComponent::ReInit()
 {
@@ -164,10 +165,6 @@ CPickableComponent::CPickableComponent(CGameObject *gameObject)
     m_unk_8 = 0;
     m_unk_C = 0;
     m_unk_D = 1;
-    m_unk_14 = false;
-    m_sceneNode = 0;
-    m_unk_20 = 0;
-    m_unk_24 = 0;
 }
 
 void CPickableComponent::Init()

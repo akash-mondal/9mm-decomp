@@ -7,7 +7,7 @@
 
 // size about 0x38 (never allocated alone)
 struct CCollisionBody {
-    virtual ~CCollisionBody() {} // slot +0x00
+    virtual ~CCollisionBody() __attribute__((always_inline)) {} // slot +0x00
     virtual void Update(CGameObject *) = 0; // slot +0x08
     virtual bool GetType() = 0; // slot +0x0C
     virtual glitch::core::vector3df GetCenter() = 0; // slot +0x10

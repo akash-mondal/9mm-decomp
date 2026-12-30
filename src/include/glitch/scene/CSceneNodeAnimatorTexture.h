@@ -14,7 +14,7 @@ struct CSceneNodeAnimatorTexture : glitch::scene::ISceneNodeAnimator {
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x35a45a
     virtual void updateTime(unsigned int); // slot +0x14 0x35a454
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x35a914
-    virtual int getType() const; // slot +0x24 0x35a960
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x35a960
 
     CSceneNodeAnimatorTexture(const std::vector<boost::intrusive_ptr<glitch::video::ITexture>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::ITexture> > > &, int, bool, unsigned int); // 0x35a868
     void clearTextures(); // 0x35a644

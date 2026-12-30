@@ -48,8 +48,8 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     virtual bool removeTTFontFace(const char *); // slot +0x60 0x2fe9ce
     virtual bool removeTTFontFace(glitch::io::IReadFile *); // slot +0x64 0x2fe9e2
     virtual glitch::gui::IGUIFont *getBuiltInFont() const; // slot +0x68 0x2fec6a
-    virtual glitch::IReferenceCounted *getSpriteBank(const char *); // slot +0x6C 0x3009c0
-    virtual glitch::IReferenceCounted *addEmptySpriteBank(const char *); // slot +0x70 0x301680
+    virtual glitch::gui::IGUISpriteBank *getSpriteBank(const char *); // slot +0x6C 0x3009c0
+    virtual glitch::gui::IGUISpriteBank *addEmptySpriteBank(const char *); // slot +0x70 0x301680
     virtual glitch::gui::IGUIElement *getRootGUIElement(); // slot +0x74 0x2fe9f6
     virtual glitch::gui::CGUIButton *addButton(const glitch::core::recti &, glitch::gui::IGUIElement *, int, const wchar_t *, const wchar_t *); // slot +0x78 0x2ff0da
     virtual glitch::gui::CGUIWindow *addWindow(const glitch::core::recti &, bool, const wchar_t *, glitch::gui::IGUIElement *, int); // slot +0x7C 0x2ff9f8
@@ -74,11 +74,11 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     virtual glitch::gui::CGUIToolBar *addToolBar(glitch::gui::IGUIElement *, int); // slot +0xC8 0x2fff52
     virtual glitch::gui::CGUIComboBox *addComboBox(const glitch::core::recti &, glitch::gui::IGUIElement *, int); // slot +0xCC 0x2ff4d2
     virtual glitch::gui::CGUITable *addTable(const glitch::core::recti &, glitch::gui::IGUIElement *, int, bool); // slot +0xD0 0x2ff8c0
-    virtual void getDefaultGUIElementFactory() const; // slot +0xD4 0x2fe9a0
+    virtual glitch::gui::IGUIElementFactory *getDefaultGUIElementFactory() const; // slot +0xD4 0x2fe9a0
     virtual void registerGUIElementFactory(glitch::gui::IGUIElementFactory *); // slot +0xD8 0x2fec88
-    virtual int getRegisteredGUIElementFactoryCount() const; // slot +0xDC 0x3000de
+    virtual unsigned int getRegisteredGUIElementFactoryCount() const; // slot +0xDC 0x3000de
     virtual glitch::gui::IGUIElementFactory *getGUIElementFactory(unsigned int) const; // slot +0xE0 0x3000b4
-    virtual void addGUIElement(const char *, glitch::gui::IGUIElement *); // slot +0xE4 0x30005a
+    virtual glitch::gui::IGUIElement *addGUIElement(const char *, glitch::gui::IGUIElement *); // slot +0xE4 0x30005a
     virtual bool saveGUI(const char *, glitch::gui::IGUIElement *); // slot +0xE8 0x2feae8
     virtual bool saveGUI(glitch::io::IWriteFile *, glitch::gui::IGUIElement *); // slot +0xEC 0x2ff45c
     virtual bool loadGUI(const char *, glitch::gui::IGUIElement *); // slot +0xF0 0x2ff3e4

@@ -95,12 +95,13 @@ void CTriggerComponent::Init()
         m_gameObject = targetObject;
     }
 
-    if (!m_unk_C) {
+    if (m_unk_C == 0) {
         IComponent *component = IComponent::m_gameObject->GetComponent(0x40);
         if (component != 0) {
             CBoxNodeComponent *boxComponent = static_cast<CBoxNodeComponent *>(component);
             CTriggerShapeAABB *shape = new CTriggerShapeAABB(
                 IComponent::m_gameObject, &boxComponent->m_componentBuiltinBox);
+            shape->m_unk_4.MinEdge.X = -1.0f;
             m_triggerShapeCylinder = reinterpret_cast<CTriggerShapeCylinder *>(shape);
             return;
         }
@@ -108,23 +109,27 @@ void CTriggerComponent::Init()
         component = IComponent::m_gameObject->GetComponent(0x42);
         if (component != 0) {
             CCylinderNodeComponent *cylinderComponent = static_cast<CCylinderNodeComponent *>(component);
-            CTriggerShapeCylinder *shape = new CTriggerShapeCylinder;
-            shape->m_unk_4 = IComponent::m_gameObject->m_unk_58;
+            CTriggerShapeCylinder *shape = new CTriggerShapeCylinder();
+            CGameObject *owner = IComponent::m_gameObject;
+            shape->m_unk_4.X = owner->m_unk_58.X;
+            shape->m_unk_4.Y = owner->m_unk_58.Y;
+            shape->m_unk_4.Z = owner->m_unk_58.Z;
 
             const float height = cylinderComponent->m_componentBuiltinCylinder.m_unk_8
-                * IComponent::m_gameObject->m_scale.Z;
-            shape->m_unk_10 = shape->m_unk_4.X + height;
-            shape->m_unk_14 = shape->m_unk_4.Y + height;
+                * owner->m_scale.Z;
+            shape->m_unk_10 = height + shape->m_unk_4.X;
+            shape->m_unk_14 = height + shape->m_unk_4.Y;
             shape->m_unk_18 = shape->m_unk_4.Z + height;
             shape->m_unk_1C = cylinderComponent->m_componentBuiltinCylinder.m_unk_4
-                * IComponent::m_gameObject->m_scale.Z;
+                * owner->m_scale.Z;
+            shape->m_unk_10 = -1.0f;
             m_triggerShapeCylinder = shape;
             return;
         }
     }
 
     IComponent::m_gameObject->Enable(m_componentTrigger->m_unk_24);
-    m_unk_C = true;
+    m_unk_C = 1;
 }
 
 void CTriggerComponent::Update(int)

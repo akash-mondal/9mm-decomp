@@ -45,6 +45,7 @@ GS_GLLive::~GS_GLLive()
 }
 
 GS_GLLive::GS_GLLive(bool unk)
+    : gxGameState()
 {
     m_unk_10 = false;
     m_unk_11 = unk;

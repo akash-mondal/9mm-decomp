@@ -1,8 +1,5 @@
 #include "std.h"
 #include "fwd.h"
-#include "glitch/core/SAllocator.h"
-extern template std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char> >::basic_string(const std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char> >&);
-
 #include "game/CContainerSoundsBack.h"
 #include "game/CMemoryStream.h"
 
@@ -25,8 +22,10 @@ CContainerSoundsBack &CContainerSoundsBack::operator=(const CContainerSoundsBack
     return *this;
 }
 
+__attribute__((noinline, optnone))
 CContainerSoundsBack::CContainerSoundsBack(const CContainerSoundsBack &other)
-    : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4)
+    : m_unk_0(other.m_unk_0)
+    , m_unk_4(other.m_unk_4)
 {
 }
 

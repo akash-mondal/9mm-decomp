@@ -22,8 +22,8 @@ struct GLXPlayerSereverConfig : GLXPlayerWebComponent {
     static int GetValue(const char *); // 0x2125be
     static void GetGameMinVersion(); // 0x21265e
     static void GetGameLatestVersion(); // 0x212680
-    static int GetPhpVer(); // 0x2126a2
-    static int GetXPlayerURL(); // 0x2126c4
+    static char *GetPhpVer(); // 0x2126a2
+    static char *GetXPlayerURL(); // 0x2126c4
     bool loadConfigFromLocal(); // 0x2128b2
     int SendGetServerConfig(int &); // 0x2130e2
 

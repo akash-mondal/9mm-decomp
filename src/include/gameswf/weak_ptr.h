@@ -11,7 +11,7 @@ template<typename T0> struct weak_ptr {
     void operator=(T0 *); // 0x43518a
     operator gameswf::smart_ptr<T0>(); // 0x3fdaa4
 
-    int m_unk_0; // +0x0
+    gameswf::weak_proxy *m_unk_0; // +0x0
     T0 *m_player; // +0x4
 };
 }

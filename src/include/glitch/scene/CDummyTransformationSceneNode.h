@@ -11,8 +11,8 @@ namespace glitch { namespace scene {
 struct CDummyTransformationSceneNode : glitch::scene::IDummyTransformationSceneNode {
     virtual ~CDummyTransformationSceneNode(); // slot +0x08 0x33ef7c
     virtual void render(void *); // slot +0x1C 0x33ee46
-    virtual float *getBoundingBox() const; // slot +0x30 0x33ec26
-    virtual int getType() const; // slot +0xBC 0x33ee4c
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x33ec26
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33ee4c
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x33ecf2
     virtual glitch::core::matrix4 &getRelativeTransformationMatrix(); // slot +0xF4 0x33ec34
     virtual void setRelativeTransformationMatrix(const glitch::core::matrix4 &); // slot +0xF8 0x33ed9a

@@ -8,7 +8,7 @@
 struct CContainerTrackRotEvent {
     void Load(CMemoryStream *); // 0x8ae9a
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
     float m_unk_C; // +0xC

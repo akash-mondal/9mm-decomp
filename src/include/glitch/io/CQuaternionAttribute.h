@@ -10,8 +10,8 @@ namespace glitch { namespace io {
 struct CQuaternionAttribute : glitch::io::CNumbersAttribute {
     virtual ~CQuaternionAttribute(); // slot +0x00 0x327038
     virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x32732c
-    virtual int getType() const; // slot +0x104 0x321c46
-    virtual int getTypeString() const; // slot +0x108 0x321c50
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321c46
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321c50
 };
 }}
 SIZE_IS(glitch::io::CQuaternionAttribute, 0x30);

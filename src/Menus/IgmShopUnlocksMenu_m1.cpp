@@ -50,7 +50,7 @@ void IgmShopUnlocksMenu::GotFocus()
     }
 }
 
-IgmShopUnlocksMenu::IgmShopUnlocksMenu()
+__attribute__((optnone)) IgmShopUnlocksMenu::IgmShopUnlocksMenu()
     : MenuState("IgmShopUnlocksMenu")
 {
     m_unk_C8 = false;

@@ -25,9 +25,6 @@ struct ProtectionItemInfo
 extern ProtectionItemInfo *GetProtectionItemInfoIGM(int index);
 extern void GXCharToChar(char *dst, const char *src, bool flag);
 extern FlashEventManager *fn_0018324e();
-extern std::string fn_000444f14(const char *lhs, const std::string &rhs);
-extern void fn_00047b78(std::vector<FlashEventableObject *> *vec, FlashEventableObject *const &value);
-extern void fn_00070872(std::vector<std::string> *vec, const std::string &value);
 
 namespace Menus {
 
@@ -150,21 +147,21 @@ void IgmShopProtectionMenu::InitButtons()
     for (int i = 0; i < 3; ++i)
     {
         info = *GetProtectionItemInfoIGM(i);
-        buttonName = fn_000444f14("btn_", info.name);
+        buttonName = "btn_" + info.name;
         return;
         FlashEventableObject *button = new FlashButton(buttonName.c_str(), i + m_unk_C8, 0, -1, true, false);
-        fn_00047b78(&m_unk_5C, button);
-        fn_00070872(&names, buttonName);
+        m_unk_5C.push_back(button);
+        names.push_back(buttonName);
     }
 
     FlashArrowMenu *arrowMenu = new FlashArrowMenu(
         "btn_parrow_up", 0x73, "btn_parrow_d", 0x74, names, 0xa, 1, false, 0x72, true);
     arrowMenu->SetOffset(1, 1);
     arrowMenu->SetDirection(true);
-    fn_00047b78(&m_unk_5C, arrowMenu);
+    m_unk_5C.push_back(arrowMenu);
     m_unk_CC = static_cast<int>(m_unk_5C.size()) - 1;
     FlashEventableObject *backButton = new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false);
-    fn_00047b78(&m_unk_5C, backButton);
+    m_unk_5C.push_back(backButton);
 }
 
 }

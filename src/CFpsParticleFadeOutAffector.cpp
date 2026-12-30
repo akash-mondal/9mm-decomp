@@ -36,6 +36,10 @@ void CFpsParticleFadeOutAffector::Serialize(CMemoryStream &stream)
     stream.WriteInt(static_cast<int>(100.0f * m_endTimePercent));
 }
 
+void CFpsParticleFadeOutAffector::affect(unsigned int, unsigned int, CParticleArray &, unsigned int)
+{
+}
+
 void CFpsParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &targetColor)
 {
     m_targetColor = targetColor;

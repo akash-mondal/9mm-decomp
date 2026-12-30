@@ -13,7 +13,7 @@ struct CGUIInOutFader : glitch::gui::IGUIInOutFader {
     virtual void draw(); // slot +0x20 0x307622
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x307746
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3077ca
-    virtual CGameObject *getColor() const; // slot +0x7C 0x3074e2
+    virtual glitch::video::SColor getColor() const; // slot +0x7C 0x3074e2
     virtual void setColor(glitch::video::SColor); // slot +0x80 0x3074f0
     virtual int setColor(glitch::video::SColor, glitch::video::SColor); // slot +0x84 0x307526
     virtual void fadeIn(unsigned int); // slot +0x88 0x3075b8

@@ -93,22 +93,24 @@ glitch::core::vector3df CNavMesh::GetClosestPointOnMesh(const glitch::core::vect
 }
 
 CNavMesh::CNavMesh()
-    : m_unk_0(0.0f)
-    , m_unk_4(0.0f)
-    , m_unk_8(0.0f)
-    , m_unk_C(0.0f, 0.0f, 0.0f)
-    , m_unk_18(0.0f)
-    , m_unk_1C(1.0f)
-    , m_unk_20(0.0f)
-    , m_unk_24(-0.0f)
-    , m_unk_28(0)
-    , m_unk_30(0)
-    , m_unk_34(0)
-    , m_unk_38(0)
-    , m_unk_3C(0)
-    , m_unk_40(0)
-    , m_unk_48(0)
 {
+    m_unk_0 = 0.0f;
+    m_unk_4 = 0.0f;
+    m_unk_8 = 0.0f;
+    m_unk_C.X = 0.0f;
+    m_unk_C.Y = 0.0f;
+    m_unk_C.Z = 0.0f;
+    m_unk_18 = 0.0f;
+    m_unk_1C = 1.0f;
+    m_unk_20 = 0.0f;
+    m_unk_24 = -0.0f;
+    m_unk_28 = 0;
+    m_unk_30 = 0;
+    m_unk_34 = 0;
+    m_unk_38 = 0;
+    m_unk_3C = 0;
+    m_unk_40 = 0;
+    m_unk_48 = 0;
 }
 
 int CNavMesh::GetNextMoveNeighbor(short crtCell, short destCell)

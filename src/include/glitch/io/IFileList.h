@@ -9,9 +9,9 @@ namespace glitch { namespace io {
 // size about 0xC (never allocated alone)
 struct IFileList : glitch::IReferenceCounted {
     virtual ~IFileList(); // slot +0x00 0x328244
-    virtual int getFileCount() const = 0; // slot +0x0C
-    virtual int getFileName(unsigned int) const = 0; // slot +0x10
-    virtual char *getFullFileName(unsigned int) = 0; // slot +0x14
+    virtual unsigned int getFileCount() const = 0; // slot +0x0C
+    virtual const char *getFileName(unsigned int) const = 0; // slot +0x10
+    virtual const char *getFullFileName(unsigned int) = 0; // slot +0x14
     virtual bool isDirectory(unsigned int) const = 0; // slot +0x18
 
     glitch::core::stringc m_unk_8; // +0x8

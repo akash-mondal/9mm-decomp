@@ -13,16 +13,19 @@
 int random(int, int);
 int getRand(int, int);
 
+extern char g_00521ca8[];
+
 CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
 {
-    IComponent::m_gameObject = gameObject;
-    IComponent::m_unk_8 = NULL;
-    IComponent::m_unk_C = false;
-    IComponent::m_unk_D = true;
+    m_gameObject = gameObject;
+    m_unk_8 = NULL;
+    m_unk_C = false;
+    m_unk_D = true;
 }
 
 CItemsDroppableComponent::~CItemsDroppableComponent()
 {
+    *reinterpret_cast<void **>(this) = &g_00521ca8;
     if (m_componentItemsDroppable != NULL &&
         m_componentItemsDroppable != m_unk_8) {
         delete m_componentItemsDroppable;
@@ -67,7 +70,7 @@ void CItemsDroppableComponent::DropItem(int itemId) const
 void CItemsDroppableComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
-        m_componentItemsDroppable = new CComponentItemsDroppable();
+        m_componentItemsDroppable = new CComponentItemsDroppable;
         m_componentItemsDroppable->Load(stream);
     } else {
         m_componentItemsDroppable =

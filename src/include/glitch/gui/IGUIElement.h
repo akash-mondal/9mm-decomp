@@ -36,7 +36,7 @@ struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExcha
     virtual void setName(const char *); // slot +0x60 0x3030d8
     virtual bool bringToFront(glitch::gui::IGUIElement *); // slot +0x64 0x302da4
     virtual const std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui::IGUIElement *> > &getChildren() const; // slot +0x68 0x301ef0
-    virtual bool getElementFromId(int, bool) const; // slot +0x6C 0x30244e
+    virtual glitch::gui::IGUIElement *getElementFromId(int, bool) const; // slot +0x6C 0x30244e
     virtual const char *getTypeName() const; // slot +0x70 0x302084
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x302ac2
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3037d2

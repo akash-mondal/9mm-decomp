@@ -12,8 +12,8 @@ struct IWriteFile : glitch::IReferenceCounted {
     virtual unsigned int write(const void *, unsigned int) = 0; // slot +0x0C
     virtual void flush() = 0; // slot +0x10
     virtual bool seek(long, bool) = 0; // slot +0x14
-    virtual char *getPos() const = 0; // slot +0x18
-    virtual char *getFileName() const = 0; // slot +0x1C
+    virtual long getPos() const = 0; // slot +0x18
+    virtual const char *getFileName() const = 0; // slot +0x1C
     virtual unsigned char getFullPath() const = 0; // slot +0x20
 
     glitch::core::stringc m_pos; // +0x8

@@ -10,8 +10,8 @@ struct CFPSCounter {
     CFPSCounter(); // 0x36792e
     int getFPS() const; // 0x367966
     unsigned int getPrimitive() const; // 0x367970
-    int getPrimitiveAverage() const; // 0x36797c
-    int getPrimitiveTotal() const; // 0x367988
+    unsigned int getPrimitiveAverage() const; // 0x36797c
+    unsigned int getPrimitiveTotal() const; // 0x367988
     unsigned int getDrawCalls() const; // 0x367994
     unsigned int getDrawCalls2D() const; // 0x3679a0
     unsigned int getTextureBindings() const; // 0x3679ac

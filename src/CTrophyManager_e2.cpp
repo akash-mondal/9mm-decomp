@@ -1,4 +1,17 @@
 // Game/Progress/TrophyManager.cpp
+#include "std.h"
+
+namespace std {
+template <>
+vector<int>::~vector() __attribute__((noinline, optimize("O0")));
+template <>
+void vector<int>::resize(vector<int>::size_type, int)
+    __attribute__((noinline, optimize("O0")));
+template <>
+void vector<int>::reserve(vector<int>::size_type)
+    __attribute__((noinline, optimize("O0")));
+}
+
 #include "game/CTrophyManager.h"
 #include "game/CMemoryStream.h"
 #include "game/Application.h"
@@ -10,13 +23,6 @@
 #include <cstring>
 
 extern glitch::IDevice **g_00514658;
-
-template <>
-std::vector<int>::~vector() __attribute__((noinline));
-template <>
-void std::vector<int>::resize(std::vector<int>::size_type, int) __attribute__((noinline));
-template <>
-void std::vector<int>::reserve(std::vector<int>::size_type) __attribute__((noinline));
 
 namespace {
 const char *kAssertionFile = "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp";

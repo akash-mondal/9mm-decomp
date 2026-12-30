@@ -56,7 +56,7 @@ struct CBatchMesh : glitch::scene::IMesh {
     };
     virtual ~CBatchMesh(); // slot +0x00 0x3357ae
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x334afe
-    virtual int getMeshBufferCount() const; // slot +0x10 0x335120
+    virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x335120
     virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x334ada
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x33515c
     virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x335138

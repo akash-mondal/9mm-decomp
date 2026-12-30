@@ -9,12 +9,12 @@ namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIContextMenu : glitch::gui::IGUIElement {
     virtual ~IGUIContextMenu(); // slot +0x00 0x2faeac
-    virtual int getItemCount() const = 0; // slot +0x7C
-    virtual int addItem(const wchar_t *, int, bool, bool, bool) = 0; // slot +0x80
+    virtual unsigned int getItemCount() const = 0; // slot +0x7C
+    virtual unsigned int addItem(const wchar_t *, int, bool, bool, bool) = 0; // slot +0x80
     virtual void addSeparator() = 0; // slot +0x84
-    virtual int getItemText(unsigned int) const = 0; // slot +0x88
+    virtual const wchar_t *getItemText(unsigned int) const = 0; // slot +0x88
     virtual void setItemText(unsigned int, const wchar_t *) = 0; // slot +0x8C
-    virtual int isItemEnabled(unsigned int) const = 0; // slot +0x90
+    virtual bool isItemEnabled(unsigned int) const = 0; // slot +0x90
     virtual void setItemEnabled(unsigned int, bool) = 0; // slot +0x94
     virtual void setItemChecked(unsigned int, bool) = 0; // slot +0x98
     virtual bool isItemChecked(unsigned int) const = 0; // slot +0x9C

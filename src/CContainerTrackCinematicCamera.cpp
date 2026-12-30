@@ -1,6 +1,7 @@
-#include "game/CContainerTrackCinematicCamera.h"
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
 #include "game/CContainerTrackCinematicCameraEvent.h"
-#include "game/CMemoryStream.h"
 
 template <>
 std::basic_string<char, std::char_traits<char>,
@@ -13,6 +14,9 @@ template <>
 std::vector<CContainerTrackCinematicCameraEvent>::vector(
     const std::vector<CContainerTrackCinematicCameraEvent>&)
     __attribute__((noinline));
+
+#include "game/CContainerTrackCinematicCamera.h"
+#include "game/CMemoryStream.h"
 
 CContainerTrackCinematicCamera::CContainerTrackCinematicCamera()
 {

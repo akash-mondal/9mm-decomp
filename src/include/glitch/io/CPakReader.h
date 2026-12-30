@@ -16,7 +16,7 @@ struct CPakReader : glitch::IReferenceCounted {
     void deletePathFromFilename(glitch::core::stringc &); // 0x32b228
     void extractFilename(glitch::io::SPakFileEntry *); // 0x32b260
     int findFile(const char *); // 0x32b3c6
-    int scanLocalHeader(); // 0x32b4a8
+    bool scanLocalHeader(); // 0x32b4a8
 
     glitch::io::IReadFile *m_readFile; // +0x8
     int m_unk_C; // +0xC

@@ -11,15 +11,21 @@ extern int _dbgTriangles1;
 extern int _dbgTriangles2;
 extern int _dbgTriangles3;
 
+namespace std {
+
 template <>
-void __attribute__((noinline)) std::vector<int>::reserve(std::vector<int>::size_type);
+void __attribute__((noinline)) vector<int>::reserve(vector<int>::size_type);
+
+template <>
+void __attribute__((noinline)) vector<glitch::core::triangle3df>::reserve(
+    vector<glitch::core::triangle3df>::size_type);
+
+}
+
 template <>
 void std::vector<int>::push_back(const int&) __attribute__((noinline));
 template <>
 std::vector<int>::~vector() __attribute__((noinline));
-template <>
-void std::vector<glitch::core::triangle3df>::reserve(
-    std::vector<glitch::core::triangle3df>::size_type) __attribute__((noinline));
 template <>
 void std::vector<glitch::core::triangle3df>::resize(
     std::vector<glitch::core::triangle3df>::size_type,
@@ -242,7 +248,9 @@ int CCollisionManager::CollideRayWithZones(
 
         for (std::vector<CZone*>::iterator it = zone->m_unk_104.begin();
              it != zone->m_unk_104.end(); ++it) {
-            indices.push_back((*it)->m_unk_C8);
+            CZone* childZone = *it;
+            const int childCollisionIndex = childZone->m_unk_C8;
+            indices.push_back(childCollisionIndex);
         }
 
         glitch::core::line3df segment;

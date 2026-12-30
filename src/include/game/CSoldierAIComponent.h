@@ -82,7 +82,7 @@ struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     bool m_unk_6D; // +0x6D
     bool m_unk_6E; // +0x6E
     bool m_unk_6F; // +0x6F
-    const CCoverPoint *m_coverPoint; // +0x70
+    CCoverPoint *m_coverPoint; // +0x70
     int m_unk_74; // +0x74
     bool m_unk_78; // +0x78
     bool m_unk_79; // +0x79

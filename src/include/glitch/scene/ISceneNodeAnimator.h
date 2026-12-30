@@ -16,7 +16,7 @@ struct ISceneNodeAnimator : glitch::IObject, glitch::io::IAttributeExchangingObj
     virtual glitch::scene::ISceneNodeAnimator *createClone() = 0; // slot +0x18
     virtual bool isEventReceiverEnabled() const; // slot +0x1C 0x36577a
     virtual bool onEvent(const glitch::SEvent &); // slot +0x20 0x36578c
-    virtual int getType() const; // slot +0x24 0x365794
+    virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x365794
     virtual void onBind(glitch::scene::ISceneNode *); // slot +0x28 0x36579e
     virtual void onUnbind(glitch::scene::ISceneNode *); // slot +0x2C 0x3657a4
     virtual void setAnimationClip(int); // slot +0x30 0x3657aa

@@ -17,7 +17,7 @@ struct CFileSystem : glitch::io::IFileSystem {
     virtual bool addPakFileArchive(const char *, bool, bool); // slot +0x20 0x328a6c
     virtual bool addObfuscationFileMap(const char *, unsigned char, const glitch::core::stringc &); // slot +0x24 0x3295ae
     virtual bool removeFileArchive(const char *); // slot +0x28 0x328d8e
-    virtual int getWorkingDirectory(); // slot +0x2C 0x328a4a
+    virtual const char *getWorkingDirectory(); // slot +0x2C 0x328a4a
     virtual bool changeWorkingDirectoryTo(const char *); // slot +0x30 0x328a10
     virtual glitch::core::stringc getAbsolutePath(const glitch::core::stringc &) const; // slot +0x34 0x329038
     virtual glitch::core::stringc getFileDir(const glitch::core::stringc &) const; // slot +0x38 0x328fa2

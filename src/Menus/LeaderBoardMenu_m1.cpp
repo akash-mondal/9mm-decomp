@@ -205,8 +205,8 @@ __attribute__((optnone)) LeaderBoardMenu::LeaderBoardMenu()
     m_unk_5C.push_back(statsButton);
 
     for (int rank = 1; rank <= 10; ++rank) {
-        std::string name = "mc_selection" + m_flashRankTable->IntToString(rank);
-        m_unk_C8.push_back(FlashCharacter(name.c_str(), false));
+        std::string name = m_flashRankTable->IntToString(rank);
+        (void)name;
     }
 
     for (unsigned int index = 0; index < m_unk_C8.size(); ++index)

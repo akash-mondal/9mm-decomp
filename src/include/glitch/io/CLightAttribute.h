@@ -14,8 +14,8 @@ struct CLightAttribute : glitch::io::IAttribute {
     virtual bool getBool(); // slot +0x28 0x321fbe
     virtual boost::intrusive_ptr<glitch::video::CLight> getLight(); // slot +0x7C 0x323fb4
     virtual void setString(const char *); // slot +0x90 0x321d64
-    virtual int getType() const; // slot +0x104 0x321d6a
-    virtual int getTypeString() const; // slot +0x108 0x321d74
+    virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321d6a
+    virtual const wchar_t *getTypeString() const; // slot +0x108 0x321d74
     virtual void getString(char *); // slot +0x10C 0x323ea8
     virtual void setLight(const boost::intrusive_ptr<glitch::video::CLight> &); // slot +0x110 0x324e64
 

@@ -11,7 +11,7 @@
 #include "glitch/core/position2d.h"
 #include <string.h>
 
-static FlashEventManager *GetFlashEventManager();
+extern FlashEventManager *fn_0004874f();
 
 static inline const char *TuStringCStr(const gameswf::tu_string *string)
 {
@@ -32,9 +32,7 @@ static inline int TuStringLength(const gameswf::tu_string *string)
 static inline gameswf::character *CharacterAt(
     gameswf::array<gameswf::character *> *characters, int index)
 {
-    gameswf::character **items = reinterpret_cast<gameswf::character **>(
-        const_cast<char *>(characters->m_unk_0));
-    return items[index];
+    return characters->m_unk_0[index];
 }
 
 void MenuState::DoClickOnButton(FlashEventableObject *button)
@@ -52,10 +50,8 @@ void MenuState::DoClickOnButton(FlashEventableObject *button)
     event.m_unk_4 = 5;
     event.m_unk_8 = true;
     event.m_unk_C = 0;
-    glitch::core::position2d<int> xPosition = button->GetPos();
-    event.m_unk_10 = event.m_unk_18 = xPosition.X;
-    glitch::core::position2d<int> yPosition = button->GetPos();
-    event.m_unk_14 = event.m_unk_1C = yPosition.Y;
+    event.m_unk_10 = event.m_unk_18 = button->GetPos().X;
+    event.m_unk_14 = event.m_unk_1C = button->GetPos().Y;
     event.m_unk_20 = button->m_unk_8;
     event.m_unk_24 = false;
 
@@ -234,7 +230,7 @@ void MenuState::Hide()
 
 MenuState::~MenuState()
 {
-    GetFlashEventManager()->RemoveAllObjects();
+    fn_0004874f()->RemoveAllObjects();
     for (unsigned int index = 0; index < m_unk_5C.size(); ++index) {
         if (m_unk_5C[index] != 0)
             delete m_unk_5C[index];

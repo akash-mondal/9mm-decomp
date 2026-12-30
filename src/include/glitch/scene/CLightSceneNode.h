@@ -13,8 +13,8 @@ struct CLightSceneNode : glitch::scene::ISceneNode {
     virtual ~CLightSceneNode(); // slot +0x08 0x33fbb6
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33f41c
     virtual void render(void *); // slot +0x1C 0x33f3f4
-    virtual float *getBoundingBox() const; // slot +0x30 0x33f6be
-    virtual int getType() const; // slot +0xBC 0x33f31c
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x33f6be
+    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33f31c
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x33f5ce
 
     CLightSceneNode(glitch::scene::CLightSceneNode &); // 0x33f482

@@ -115,8 +115,7 @@ __attribute__((optnone)) void MpInGameMenu::Update()
         m_flashDeathMatchTable->m_unk_C8 = false;
         FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
 
-        std::string friendName = m_flashDeathMatchTable->GetAddFriendName();
-        bool alreadyFriend = CheckAlreadyFriend(friendName);
+        bool alreadyFriend = CheckAlreadyFriend(m_flashDeathMatchTable->GetAddFriendName());
 
         if (alreadyFriend) {
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0x12);
@@ -124,8 +123,7 @@ __attribute__((optnone)) void MpInGameMenu::Update()
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0x13);
         }
 
-        std::string addFriendName = m_flashDeathMatchTable->GetAddFriendName();
-        SetFriendName(addFriendName);
+        SetFriendName(m_flashDeathMatchTable->GetAddFriendName());
 
         FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
     }

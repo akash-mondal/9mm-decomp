@@ -11,8 +11,8 @@ namespace glitch { namespace scene {
 struct ICameraSceneNode : glitch::scene::ISceneNode, glitch::IEventReceiver {
     virtual ~ICameraSceneNode(); // slot +0x08 0x11a1fe
     virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool) = 0; // slot +0xF4
-    virtual float *getProjectionMatrix() const = 0; // slot +0xF8
-    virtual float *getViewMatrix() const = 0; // slot +0xFC
+    virtual const glitch::core::matrix4 &getProjectionMatrix() const = 0; // slot +0xF8
+    virtual const glitch::core::matrix4 &getViewMatrix() const = 0; // slot +0xFC
     virtual bool onEvent(const glitch::SEvent &) = 0; // slot +0x100
     virtual void setTarget(const glitch::core::vector3df &) = 0; // slot +0x104
     virtual const glitch::core::vector3df &getTarget() const = 0; // slot +0x108
