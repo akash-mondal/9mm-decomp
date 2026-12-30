@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CNavMesh.h"
 #include "glitch/core/line3d.h"
 

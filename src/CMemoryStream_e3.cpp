@@ -17,26 +17,10 @@ void ReportAssertFailure(const char *condition, int line, const char *source)
 glitch::core::stringc &fn_00443cde(
     glitch::core::stringc &value, const char *data, unsigned long length);
 
-void CMemoryStream::WriteShort(short value)
-{
-    if (!AssureAddSize(2))
-        return;
-
-    unsigned short bits = static_cast<unsigned short>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 8);
-    data[1] = static_cast<char>(bits);
-    m_unk_C += 2;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
 #pragma clang optimize off
 #pragma clang optimize on
-
 #pragma clang optimize off
 #pragma clang optimize on
-
 #pragma clang optimize off
 #pragma clang optimize on
 
@@ -60,6 +44,14 @@ void CMemoryStream::WriteBlockEnd()
         if (m_unk_C > m_unk_8)
             m_unk_8 = m_unk_C;
     }
+}
+
+void CMemoryStream::Read(std::vector<int> &values)
+{
+    int count = ReadInt();
+    values.resize(count, 0);
+    for (int index = 0; index < count; ++index)
+        Read(values[index]);
 }
 
 void CMemoryStream::SkipBlock()
@@ -108,14 +100,6 @@ CMemoryStream::CMemoryStream(const void *data, unsigned int length, bool ownData
     m_unk_0 = const_cast<char *>(static_cast<const char *>(data));
 }
 
-void CMemoryStream::Read(std::vector<int> &values)
-{
-    int count = ReadInt();
-    values.resize(count, 0);
-    for (int index = 0; index < count; ++index)
-        Read(values[index]);
-}
-
 void CMemoryStream::Read(bool &value)
 {
     if (m_unk_8 == m_unk_C)
@@ -124,6 +108,19 @@ void CMemoryStream::Read(bool &value)
     bool result = m_unk_0[m_unk_C] != '\0';
     ++m_unk_C;
     value = result;
+}
+
+void CMemoryStream::Write(unsigned char value)
+{
+    if (AssureAddSize(1)) {
+        int i = m_unk_C;
+        m_unk_0[i] = value;
+        i += 1;
+        m_unk_C = i;
+        if (m_unk_8 < i) {
+            m_unk_8 = i;
+        }
+    }
 }
 
 CMemoryStream::~CMemoryStream()
@@ -165,15 +162,16 @@ void CMemoryStream::Write(const std::vector<int> &values)
         Write(values[index]);
 }
 
-void CMemoryStream::Write(unsigned char value)
+void CMemoryStream::WriteShort(short value)
 {
-    if (AssureAddSize(1)) {
-        int i = m_unk_C;
-        m_unk_0[i] = value;
-        i += 1;
-        m_unk_C = i;
-        if (m_unk_8 < i) {
-            m_unk_8 = i;
-        }
-    }
+    if (!AssureAddSize(2))
+        return;
+
+    unsigned short bits = static_cast<unsigned short>(value);
+    char *data = m_unk_0 + m_unk_C;
+    data[0] = static_cast<char>(bits >> 8);
+    data[1] = static_cast<char>(bits);
+    m_unk_C += 2;
+    if (m_unk_C > m_unk_8)
+        m_unk_8 = m_unk_C;
 }

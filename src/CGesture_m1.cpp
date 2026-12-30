@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CGesture.h"
 #include "glitch/core/vector2d.h"
 #include <cstdio>

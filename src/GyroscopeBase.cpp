@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GyroscopeBase.h"
 #include "game/GyroscopeControl.h"
 

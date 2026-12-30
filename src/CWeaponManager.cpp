@@ -56,6 +56,7 @@ int random(int minimum, int maximum);
 enum
 {
     COMPONENT_COLLISION = 0xe,
+    COMPONENT_TARGETABLE = 0x12,
     COMPONENT_WEAPON = 0x1e,
     COMPONENT_SOLDIER_AI = 0x2d,
     COMPONENT_PICKABLE = 0x36,
@@ -100,6 +101,12 @@ FORCE_INLINE bool HasLimitedMpAmmo(int weaponId)
     return false;
 }
 
+inline bool IsPistol(int weaponId)
+{
+    return weaponId == WEAPON_DEFAULT || weaponId == 0x239e || weaponId == 0x23c4 || weaponId == 0x13a1
+        || weaponId == 0x238e || weaponId == 0x23c2 || weaponId == 0x238f || weaponId == 0x23c3;
+}
+
 FORCE_INLINE CWeaponComponent *GetWeaponOf(CGameObject *weapon)
 {
     return static_cast<CWeaponComponent *>(weapon->GetComponent(COMPONENT_WEAPON));
@@ -112,67 +119,38 @@ HEADER_INLINE bool CWeaponManager::HasAnyAmmo() const
 
 void CWeaponManager::DrawCrosshair(int)
 {
-    CWeaponComponent *weapon;
-    float scale;
-    int timeDelta;
-    float posY;
-    float posX;
-    PlayerComponent *playerComp;
-    unsigned int color;
-    float minScale;
-    float maxScale;
-    bool showAimCrosshair;
-    bool isMoving;
-    int crosshairType;
-    IComponent *wMinComponent;
-    CWeaponComponent *wMin;
-    CGameObject *curObj;
-    CWeaponComponent *wMax;
-    CWeaponComponent *wShrink;
-    CTargetableComponent *targetable;
-    CTargetableComponent *targetComp;
-    float lowerBound;
-
-    weapon = m_unk_34 ? static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e)) : 0;
-    if (weapon->m_componentWeapon->m_unk_4 == 5 && FlashManager::GetInstance()->GetHud()) {
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
-            ->SetCrosshairType(static_cast<CrosshairManager::ECrosshairType>(4));
+    if (GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER && HUD) {
+        HUD->SetCrosshairType(static_cast<CrosshairManager::ECrosshairType>(4));
         return;
     }
-
-    if (!CBulletTime::Singleton) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
-    }
-    timeDelta = CBulletTime::Singleton->GetTimeDelta();
-
-    posY = m_unk_1E4.m_value.Y;
-    posX = m_unk_1E4.m_value.X;
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
-        ->SetCrosshairPosition(static_cast<int>(posX), static_cast<int>(posY));
-
+    const int timeDelta = CBulletTime::GetInstance()->GetTimeDelta();
+    HUD->SetCrosshairPosition(static_cast<int>(m_unk_1E4.m_value.X), static_cast<int>(m_unk_1E4.m_value.Y));
     static_cast<glitch::scene::CCameraSceneNode *>(CLevel::GetLevel()->m_gameCamera->m_unk_20C)->getFOV();
     m_unk_214 = false;
 
-    playerComp = CLevel::GetLevel()->GetPlayerComponent();
-    showAimCrosshair = playerComp->IsAiming() && !playerComp->IsCrouching();
-    isMoving = playerComp->m_unk_1D4;
-
-    if (CLevel::GetLevel()->m_gameCamera->GetCameraState() == 3 ||
-        playerComp->m_playerAnimationComponent->m_unk_1A0 == 7) {
+    PlayerComponent *player = CLevel::GetLevel()->GetPlayerComponent();
+    const bool isAiming = player->IsAiming() && !player->IsCrouching();
+    unsigned int color;
+    int crosshairType;
+    float minScale;
+    float maxScale;
+    const bool isMoving = player->m_unk_1D4;
+    if (CLevel::GetLevel()->m_gameCamera->GetCameraState() == 3 || player->m_playerAnimationComponent->m_unk_1A0 == 7) {
         color = 0xffffffff;
         crosshairType = 4;
-    } else if (showAimCrosshair) {
+    } else if (isAiming) {
         if (m_unk_104.m_unk_0) {
             color = 0xffff0000;
-            crosshairType = (m_unk_104.m_unk_48 == 1) ? 3 : 1;
+            if (m_unk_104.m_unk_48 == 1)
+                crosshairType = 3;
+            else
+                crosshairType = 1;
         } else {
             color = 0xffffffff;
             crosshairType = 1;
             if (m_unk_4C.m_unk_0) {
-                targetable = m_unk_4C.m_unk_0->m_targetableComponent;
-                color = targetable->IsNonHumanEnemy() ? 0xffff0000 : 0xffffffff;
-                targetComp = static_cast<CTargetableComponent *>(m_unk_4C.m_unk_0->GetComponent(0x12));
-                crosshairType = targetComp->IsFriendly() ? 2 : 1;
+                color = m_unk_4C.m_unk_0->m_targetableComponent->IsNonHumanEnemy() ? 0xffff0000 : 0xffffffff;
+                crosshairType = static_cast<CTargetableComponent *>(m_unk_4C.m_unk_0->GetComponent(COMPONENT_TARGETABLE))->IsFriendly() ? 2 : 1;
             }
         }
     } else {
@@ -180,49 +158,24 @@ void CWeaponManager::DrawCrosshair(int)
         crosshairType = 0;
     }
 
-    if (m_unk_34) {
-        wMinComponent = m_unk_34->GetComponent(0x1e);
-        curObj = m_unk_34;
-    } else {
-        wMinComponent = 0;
-        curObj = 0;
-    }
-    wMin = static_cast<CWeaponComponent *>(wMinComponent);
-    minScale = wMin->m_componentWeapon->m_unk_30;
-
-    wMax = curObj ? static_cast<CWeaponComponent *>(curObj->GetComponent(0x1e)) : 0;
-    maxScale = wMax->m_componentWeapon->m_unk_34;
-
-    if (isMoving) {
+    minScale = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_30;
+    maxScale = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_34;
+    if (isMoving)
         minScale *= 1.4f;
-    }
-
-    if (!CBulletTime::Singleton) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
-    }
-    if (CBulletTime::Singleton->IsActive()) {
+    if (CBulletTime::GetInstance()->IsActive())
         minScale *= 0.8f;
-    }
 
-    scale = m_unk_220;
-    wShrink = m_unk_34 ? static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e)) : 0;
-    scale = (static_cast<float>(timeDelta) * wShrink->m_componentWeapon->m_unk_3C) / -1000.0f + scale;
-    m_unk_220 = scale;
-
-    lowerBound = (maxScale < minScale) ? maxScale : minScale;
-    if (scale > maxScale) {
+    m_unk_220 -= GetCurrentWeaponComponent()->m_componentWeapon->m_unk_3C * timeDelta / 1000.0f;
+    minScale = maxScale < minScale ? maxScale : minScale;
+    if (m_unk_220 > maxScale)
         m_unk_220 = maxScale;
-    } else if (scale < lowerBound) {
-        m_unk_220 = lowerBound;
-    }
+    else if (m_unk_220 < minScale)
+        m_unk_220 = minScale;
 
-    if (FlashManager::GetInstance()->GetHud()) {
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
-            ->SetCrosshairType(static_cast<CrosshairManager::ECrosshairType>(crosshairType));
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
-            ->SetCrosshairColorTransform(color, 0);
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
-            ->SetCrosshairScale(m_unk_220);
+    if (HUD) {
+        HUD->SetCrosshairType(static_cast<CrosshairManager::ECrosshairType>(crosshairType));
+        HUD->SetCrosshairColorTransform(color, 0);
+        HUD->SetCrosshairScale(m_unk_220);
     }
 }
 
@@ -300,9 +253,10 @@ void CWeaponManager::AcquireTarget(float radius)
     if (!isWideSearch) {
         const int screenWidth = g_ScreenW;
         const int screenHeight = g_ScreenH;
-        m_unk_C4 = g_sceneManager->m_sceneCollisionManager->getRayFromScreenCoordinates(
+        glitch::scene::ISceneCollisionManager *collisionManager = g_sceneManager->m_sceneCollisionManager;
+        m_unk_C4 = collisionManager->getRayFromScreenCoordinates(
             glitch::core::position2d<int>(screenWidth / 2, screenHeight / 2), static_cast<glitch::scene::ICameraSceneNode *>(CLevel::GetLevel()->m_gameCamera->m_unk_20C));
-        const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER ? SNIPER_RANGE : WEAPON_RANGE;
+        const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 != WEAPON_TYPE_SNIPER ? WEAPON_RANGE : SNIPER_RANGE;
         glitch::core::vector3df direction = m_unk_C4.end - m_unk_C4.start;
         direction.normalize();
         direction *= range;
@@ -317,19 +271,21 @@ void CWeaponManager::AcquireTarget(float radius)
             m_unk_DC = m_unk_DC->CheckChangedZone(m_unk_C4.start, intersection, NULL);
             m_unk_C4.start = intersection;
         }
-        GetAimRay(m_unk_A8, m_unk_C0);
     }
+    if (!isWideSearch)
+        GetAimRay(m_unk_A8, m_unk_C0);
 
     if (!MpManager::GetInstance()->IsMultiplayerGame() && !CLevel::GetLevel()->GetPlayerComponent()->IsAiming())
         m_unk_4C.Reset();
-    else if (isWideSearch)
-        AcquireTarget(m_unk_A8, m_unk_104, m_unk_160, radius, m_unk_C0);
-    else
+    else if (!isWideSearch)
         AcquireTarget(m_unk_C4, m_unk_4C, m_unk_160, radius, m_unk_DC);
+    else
+        AcquireTarget(m_unk_A8, m_unk_104, m_unk_160, radius, m_unk_C0);
 
     m_unk_1BC = m_unk_C4;
     if (m_unk_4C.m_unk_0) {
-        const glitch::core::vector3df aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
+        glitch::core::vector3df aimDirection;
+        aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
         if (aimDirection.dotProduct((m_unk_4C.m_unk_8 - m_unk_A8.start).normalize()) < 0.5f)
             m_unk_4C.Reset();
         if (m_unk_4C.m_unk_0) {
@@ -348,14 +304,13 @@ void CWeaponManager::AcquireTarget(float radius)
 
     if (m_unk_104.m_unk_0 && !CLevel::GetLevel()->GetPlayerComponent()->IsAiming() && !MpManager::GetInstance()->IsMultiplayerGame())
         ReleaseTarget();
-    if (!isWideSearch) {
-        if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0 && m_unk_104.m_unk_0->IsDead()) {
-            if (m_unk_216)
-                m_unk_215 = false;
-            ReleaseTarget();
-        }
-        m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
+    if (!isWideSearch && !m_unk_4C.m_unk_0 && m_unk_104.m_unk_0 && m_unk_104.m_unk_0->IsDead()) {
+        if (m_unk_216)
+            m_unk_215 = false;
+        ReleaseTarget();
     }
+    if (!isWideSearch)
+        m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
 
     if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0) {
         Capsule ray;
@@ -365,19 +320,22 @@ void CWeaponManager::AcquireTarget(float radius)
         m_unk_1BC.end = m_unk_104.m_unk_2C;
     }
     if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0) {
+        const float lockRadius = CBulletTime::GetInstance()->IsActive() ? LOCK_RADIUS_BULLET_TIME : LOCK_RADIUS;
         Capsule ray;
-        ray.m_unk_18 = CBulletTime::GetInstance()->IsActive() ? LOCK_RADIUS_BULLET_TIME : LOCK_RADIUS;
         ray.SetLine(m_unk_C4);
+        ray.m_unk_18 = lockRadius;
         TTarget target;
         if (!m_unk_104.m_unk_0->CheckCollisionWithRay(ray, target, false))
             ReleaseTarget();
     }
     if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0) {
-        if (CLevel::GetLevel()->VisibilityCheck(glitch::core::vector3df(m_unk_1BC.start), m_unk_DC, glitch::core::vector3df(m_unk_1BC.end), m_unk_104.m_unk_0->m_unk_CC, true, true))
+        CZone *zone = m_unk_DC;
+        if (CLevel::GetLevel()->VisibilityCheck(glitch::core::vector3df(m_unk_1BC.start), zone, glitch::core::vector3df(m_unk_1BC.end), m_unk_104.m_unk_0->m_unk_CC, true, true))
             ReleaseTarget();
     }
     if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0) {
-        const glitch::core::vector3df aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
+        glitch::core::vector3df aimDirection;
+        aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
         if (aimDirection.dotProduct((m_unk_104.m_unk_8 - m_unk_A8.start).normalize()) < 0.5f)
             ReleaseTarget();
     }
@@ -390,36 +348,49 @@ void CWeaponManager::AcquireTarget(float radius)
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
     PlayerComponent *playerComponent = CLevel::GetLevel()->GetPlayerComponent();
     if (m_unk_104.m_unk_0 && playerComponent->m_unk_11C > 1 && AimAssist()) {
-        glitch::core::vector3df offset = m_unk_104.m_unk_20 - player->m_unk_58;
-        const float distance = offset.getLength();
-        float shoulderAngle = 0.0f;
+        float shoulderAngle;
+        float yaw;
+        float pitch;
+        float offsetX;
+        float offsetY;
+        float offsetZ;
+        float height;
+        float horizontalSQ;
+        offsetZ = m_unk_104.m_unk_20.Z - player->m_unk_58.Z;
+        offsetY = m_unk_104.m_unk_20.Y - player->m_unk_58.Y;
+        offsetX = m_unk_104.m_unk_20.X - player->m_unk_58.X;
+        horizontalSQ = offsetX * offsetX + offsetY * offsetY;
+        const float distance = sqrtf(horizontalSQ + offsetZ * offsetZ);
+        shoulderAngle = 0.0f;
         if (distance > 0.0f)
             shoulderAngle = 1750.0f / distance;
-        {
-            const float limit = Application::GetInstance()->m_unk_74 * AIM_ASSIST_SPEED;
-            const float yaw = static_cast<float>(-90.0 - glitch::core::vector2df(offset.X, offset.Y).getAngle());
-            const float minimum = -limit;
-            float angle = yaw + shoulderAngle - playerComponent->GetAimYaw();
-            while (angle >= 180.0f)
-                angle -= 360.0f;
-            while (angle < -180.0f)
-                angle += 360.0f;
-            playerComponent->RotateAimYawOffset(std::min(limit, std::max(angle, minimum)));
-        }
-        {
-            const float limit = Application::GetInstance()->m_unk_74 * AIM_ASSIST_SPEED;
-            offset.Z -= player->GetHeight();
-            if (m_unk_104.m_unk_48 != 1)
-                offset.Z += 20.0f;
-            const float pitch = static_cast<float>(atan2(static_cast<double>(offset.Z), static_cast<double>(sqrtf(offset.X * offset.X + offset.Y * offset.Y))) * RADIANS_TO_DEGREES);
-            const float minimum = -limit;
-            float angle = pitch - playerComponent->GetAimPitch();
-            while (angle >= 180.0f)
-                angle -= 360.0f;
-            while (angle < -180.0f)
-                angle += 360.0f;
-            playerComponent->RotAimPitch(std::min(limit, std::max(angle, minimum)));
-        }
+        const float yawStep = Application::GetInstance()->m_unk_74 * AIM_ASSIST_SPEED;
+        const float maxYaw = yawStep;
+        yaw = static_cast<float>(-90.0 - glitch::core::vector2df(offsetX, offsetY).getAngle());
+        float yawChange;
+        const float minYaw = -yawStep;
+        yaw += shoulderAngle;
+        yawChange = yaw - playerComponent->GetAimYaw();
+        while (yawChange >= 180.0f)
+            yawChange -= 360.0f;
+        while (yawChange < -180.0f)
+            yawChange += 360.0f;
+        playerComponent->RotateAimYawOffset(std::min(maxYaw, std::max(yawChange, minYaw)));
+
+        const float maxPitch = Application::GetInstance()->m_unk_74 * AIM_ASSIST_SPEED;
+        height = player->GetHeight();
+        float aimHeight = offsetZ - height;
+        if (m_unk_104.m_unk_48 != 1)
+            aimHeight += 20.0f;
+        pitch = static_cast<float>(atan2(static_cast<double>(aimHeight), static_cast<double>(sqrtf(horizontalSQ))) * RADIANS_TO_DEGREES);
+        float pitchChange;
+        const float minPitch = -maxPitch;
+        pitchChange = pitch - playerComponent->GetAimPitch();
+        while (pitchChange >= 180.0f)
+            pitchChange -= 360.0f;
+        while (pitchChange < -180.0f)
+            pitchChange += 360.0f;
+        playerComponent->RotAimPitch(std::min(maxPitch, std::max(pitchChange, minPitch)));
     }
 
     int x;
@@ -451,17 +422,19 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
     glitch::core::vector3df targetPosition;
     int targetDistance;
-    if (m_unk_104.m_unk_0) {
-        CGameObject *target = m_unk_104.m_unk_0;
-        CSoldierAIComponent *soldier = static_cast<CSoldierAIComponent *>(target->GetComponent(COMPONENT_SOLDIER_AI));
+    CGameObject *target;
+    CGameObject *lockedTarget = m_unk_104.m_unk_0;
+    if (lockedTarget) {
+        CSoldierAIComponent *soldier = static_cast<CSoldierAIComponent *>(lockedTarget->GetComponent(COMPONENT_SOLDIER_AI));
         if (soldier)
             targetPosition = soldier->m_unk_58->getAbsolutePosition();
         else
-            targetPosition = target->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, target->GetHeight() * 0.8f);
+            targetPosition = lockedTarget->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, lockedTarget->GetHeight() * 0.8f);
+        target = lockedTarget;
         targetDistance = 10;
     } else {
         CZonesManager *zones = CZonesManager::GetInstance();
-        CGameObject *target = NULL;
+        target = NULL;
         targetDistance = INT_MAX;
         targetPosition.set(0.0f, 0.0f, 0.0f);
         for (std::vector<CZone *>::iterator it = zones->m_unk_24.begin(); it != zones->m_unk_24.end(); ++it) {
@@ -474,6 +447,7 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
                     continue;
 
                 glitch::core::vector3df position;
+                CSoldierAIComponent *soldier = NULL;
                 if (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->m_unk_1C) {
                     const MpPlayer *ownPlayer = MpManager::GetInstance()->GetMpPlayer(CLevel::GetLevel()->GetPlayer());
                     const MpPlayer *otherPlayer = MpManager::GetInstance()->GetMpPlayer(enemy);
@@ -481,14 +455,17 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
                         continue;
                     if (MpManager::GetInstance()->IsTeamGame() && ownPlayer->m_unk_18 == otherPlayer->m_unk_18)
                         continue;
-                    position = enemy->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, enemy->GetHeight() * 0.8f);
                 } else {
-                    CSoldierAIComponent *soldier = static_cast<CSoldierAIComponent *>(enemy->GetComponent(COMPONENT_SOLDIER_AI));
-                    if (!soldier || !soldier->IsEnemy(m_unk_3C->GetTeam()))
+                    soldier = static_cast<CSoldierAIComponent *>(enemy->GetComponent(COMPONENT_SOLDIER_AI));
+                    if (soldier && !soldier->IsEnemy(m_unk_3C->GetTeam()))
                         continue;
-                    position = soldier->m_unk_58->getAbsolutePosition();
                 }
-                const glitch::core::vector3df aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
+                if (soldier)
+                    position = soldier->m_unk_58->getAbsolutePosition();
+                else
+                    position = enemy->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, enemy->GetHeight() * 0.8f);
+                glitch::core::vector3df aimDirection;
+                aimDirection = (m_unk_A8.end - m_unk_A8.start).normalize();
                 if (aimDirection.dotProduct((position - m_unk_A8.start).normalize()) < 0.5f)
                     continue;
 
@@ -509,22 +486,22 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
                 }
             }
         }
-        if (!target)
-            return;
     }
 
-    PlayerComponent *playerComponent = CLevel::GetLevel()->GetPlayerComponent();
-    player = CLevel::GetLevel()->GetPlayer();
-    const glitch::core::vector3df position(targetPosition.X, targetPosition.Y, targetPosition.Z - player->GetHeight());
-    const float distance = sqrtf(static_cast<float>(targetDistance));
-    const glitch::core::vector2df direction(position.X - player->m_unk_58.X, position.Y - player->m_unk_58.Y);
-    float angle = static_cast<float>(-90.0 - direction.getAngle()) - player->m_unk_64.Z;
-    while (angle >= 180.0f)
-        angle -= 360.0f;
-    while (angle < -180.0f)
-        angle += 360.0f;
-    playerComponent->RotateCameraTo(angle, distance / 660.0f);
-    playerComponent->PitchTo(position, static_cast<int>(distance / 1.6f));
+    if (target) {
+        PlayerComponent *playerComponent = CLevel::GetLevel()->GetPlayerComponent();
+        player = CLevel::GetLevel()->GetPlayer();
+        const glitch::core::vector3df position(targetPosition.X, targetPosition.Y, targetPosition.Z - player->GetHeight());
+        const float distance = sqrtf(static_cast<float>(targetDistance));
+        const glitch::core::vector2df direction(position.X - player->m_unk_58.X, position.Y - player->m_unk_58.Y);
+        float angle = static_cast<float>(-90.0 - direction.getAngle()) - player->m_unk_64.Z;
+        while (angle >= 180.0f)
+            angle -= 360.0f;
+        while (angle < -180.0f)
+            angle += 360.0f;
+        playerComponent->RotateCameraTo(angle, distance / 660.0f);
+        playerComponent->PitchTo(position, static_cast<int>(distance / 1.6f));
+    }
 }
 
 bool CWeaponManager::AimAssist() const
@@ -559,14 +536,15 @@ void CWeaponManager::InitMPWeapons(bool fullAmmo, bool)
     m_unk_239 = false;
     ClearAllWeapons();
     for (int slot = 0; slot < 2; ++slot) {
-        const int weaponId = (&MpProfile::GetInstance()->m_unk_14)[slot];
+        MpProfile *profile = MpProfile::GetInstance();
+        const int weaponId = (&profile->m_unk_14)[slot];
         if (weaponId > 0) {
             PickUpWeapon(weaponId, false);
         } else if (slot == 0) {
-            MpProfile::GetInstance()->m_unk_14 = WEAPON_DEFAULT_PRIMARY_MP;
+            profile->m_unk_14 = WEAPON_DEFAULT_PRIMARY_MP;
             PickUpWeapon(MpProfile::GetInstance()->m_unk_14, false);
         } else {
-            MpProfile::GetInstance()->m_unk_18 = WEAPON_DEFAULT;
+            profile->m_unk_18 = WEAPON_DEFAULT;
             PickUpWeapon(MpProfile::GetInstance()->m_unk_18, false);
         }
     }
@@ -585,12 +563,12 @@ void CWeaponManager::InitMPWeapons(bool fullAmmo, bool)
         for (int i = 0; i != m_unk_28.size(); ++i) {
             CWeaponComponent *weapon = GetWeaponComponent(i);
             if (HasLimitedMpAmmo(weapon->GetWeaponID())) {
-                const int amount = std::min(30, weapon->GetClipSize());
+                const int amount = std::min(weapon->GetClipSize(), 30);
                 const int premiumAmmo = CGameProgress::GetInstance()->m_upgradesManager.m_bulletsManager->GetPremiumAmmoCountForWeapon(weapon->GetWeaponID());
-                if (premiumAmmo > amount)
-                    m_unk_0[weapon->m_componentWeapon->m_unk_48] = 0;
-                else
+                if (amount >= premiumAmmo)
                     m_unk_0[weapon->m_componentWeapon->m_unk_48] = amount - premiumAmmo;
+                else
+                    m_unk_0[weapon->m_componentWeapon->m_unk_48] = 0;
             } else {
                 m_unk_0[weapon->m_componentWeapon->m_unk_48] = weapon->GetClipSize() * 4;
             }
@@ -600,12 +578,12 @@ void CWeaponManager::InitMPWeapons(bool fullAmmo, bool)
         for (int i = 0; i != m_unk_28.size(); ++i) {
             CWeaponComponent *weapon = GetWeaponComponent(i);
             if (HasLimitedMpAmmo(weapon->GetWeaponID())) {
-                const int amount = std::min(30, weapon->GetClipSize());
+                const int amount = std::min(weapon->GetClipSize(), 30);
                 const int premiumAmmo = CGameProgress::GetInstance()->m_upgradesManager.m_bulletsManager->GetPremiumAmmoCountForWeapon(weapon->GetWeaponID());
-                if (premiumAmmo > amount)
-                    m_unk_0[weapon->m_componentWeapon->m_unk_48] = 0;
-                else
+                if (amount >= premiumAmmo)
                     m_unk_0[weapon->m_componentWeapon->m_unk_48] = amount - premiumAmmo;
+                else
+                    m_unk_0[weapon->m_componentWeapon->m_unk_48] = 0;
             } else {
                 m_unk_0[weapon->m_componentWeapon->m_unk_48] = weapon->GetClipSize() * 2;
             }
@@ -614,7 +592,8 @@ void CWeaponManager::InitMPWeapons(bool fullAmmo, bool)
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(); it != m_unk_28.end(); ++it)
         ReloadWeapon(*it);
 
-    CLevel::GetLevel()->GetPlayer()->m_playerAnimationComponent->SetCurrentWeaponAnimationGroup(
+    PlayerAnimationComponent *animation = CLevel::GetLevel()->GetPlayer()->m_playerAnimationComponent;
+    animation->SetCurrentWeaponAnimationGroup(
         CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()->m_componentWeapon->m_unk_8);
     const int weaponId = m_unk_34->m_unk_7C;
     MpManager::GetInstance()->MP_AddSwapWeaponMessage(MpManager::GetInstance()->m_unk_4, weaponId);
@@ -674,8 +653,7 @@ void CWeaponManager::SaveLoad(CMemoryStream *stream)
 
     if (HUD) {
         static_cast<WeaponSwitcher *>(HUD->GetWeaponSwitcher())->UpdateInstantly();
-        const int weaponId = GetCurrentWeaponID();
-        static_cast<WeaponSwitcher *>(HUD->GetWeaponSwitcher())->SwitchTo(weaponId);
+        static_cast<WeaponSwitcher *>(HUD->GetWeaponSwitcher())->SwitchTo(GetCurrentWeaponComponent()->GetWeaponID());
         const bool isSniper = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER;
         HUD->EnableSniperMode(isSniper);
     }
@@ -772,10 +750,10 @@ void CWeaponManager::InitWeapons(const std::vector<int> &weaponIds)
     m_unk_34 = m_unk_28.front();
     m_unk_38 = NULL;
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(); it != m_unk_28.end(); ++it) {
-        if (*it == m_unk_34)
-            (*it)->SetVisible(true);
-        else
+        if (*it != m_unk_34)
             (*it)->SetVisible(false);
+        else
+            (*it)->SetVisible(true);
     }
     if (FlashManager::GetInstance() && HUD && HUD->GetWeaponSwitcher())
         static_cast<WeaponSwitcher *>(HUD->GetWeaponSwitcher())->UpdateInstantly();
@@ -818,17 +796,17 @@ void CWeaponManager::PickUpWeapon(int weaponId, bool dropCurrent)
     if (!newWeapon)
         return;
 
-    CWeaponComponent *newComponent = GetWeaponOf(newWeapon);
-    newComponent->Init();
+    CWeaponComponent *component = GetWeaponOf(newWeapon);
+    component->Init();
     ReloadWeapon(newWeapon);
 
-    CGameObject *currentWeapon = GetWeaponObjectFromType(newComponent->m_componentWeapon->m_unk_4);
+    CGameObject *currentWeapon = GetWeaponObjectFromType(component->m_componentWeapon->m_unk_4);
     if (currentWeapon)
     {
-        CWeaponComponent *currentComponent = GetWeaponOf(currentWeapon);
+        component = GetWeaponOf(currentWeapon);
         if (dropCurrent)
         {
-            const int pickupId = currentComponent->m_componentWeapon->m_unk_60;
+            const int pickupId = component->m_componentWeapon->m_unk_60;
             CGameObject *pickup = CLevel::GetLevel()->GetElementById(pickupId, true, true);
             if (!pickup)
                 return;
@@ -837,20 +815,20 @@ void CWeaponManager::PickUpWeapon(int weaponId, bool dropCurrent)
             pickup->SetPosition(CLevel::GetLevel()->GetPlayer()->m_unk_58);
             pickup->SetRotation(glitch::core::vector3df(0.0f, 0.0f, static_cast<float>(random(0, 360))));
         }
-        RestoreLoadedAmmo(currentComponent);
+        RestoreLoadedAmmo(component);
         ReplaceWeapon(currentWeapon, newWeapon);
     }
     else if (m_unk_28.empty() ||
-             GetWeaponOf(m_unk_28.back())->m_componentWeapon->m_unk_4 < newComponent->m_componentWeapon->m_unk_4)
+             GetWeaponOf(m_unk_28.back())->m_componentWeapon->m_unk_4 < component->m_componentWeapon->m_unk_4)
     {
         m_unk_28.push_back(newWeapon);
     }
     else
     {
         // the weapons are sorted by their type
-        for (std::vector<CGameObject *>::iterator position = m_unk_28.begin(); position != m_unk_28.end(); ++position)
+        for (std::vector<CGameObject *>::iterator position = m_unk_28.begin(); position != m_unk_28.end(); position++)
         {
-            if (GetWeaponOf(*position)->m_componentWeapon->m_unk_4 > newComponent->m_componentWeapon->m_unk_4)
+            if (GetWeaponOf(*position)->m_componentWeapon->m_unk_4 > component->m_componentWeapon->m_unk_4)
             {
                 m_unk_28.insert(position, newWeapon);
                 break;
@@ -876,9 +854,7 @@ void CWeaponManager::PickUpWeaponMP(int weaponId)
         && weaponId != 0x238e && weaponId != 0x23c2 && weaponId != 0x238f && weaponId != 0x23c3;
     const int count = m_unk_28.size();
     for (int i = 0; i != count; ++i) {
-        const int type = m_unk_28[i]->m_unk_7C;
-        if ((isLargeWeapon && type != WEAPON_DEFAULT && type != 0x239e && type != 0x23c4 && type != 0x13a1 && type != 0x238e && type != 0x23c2 && type != 0x238f && type != 0x23c3)
-            || (!isLargeWeapon && (type == WEAPON_DEFAULT || type == 0x239e || type == 0x23c4 || type == 0x13a1 || type == 0x238e || type == 0x23c2 || type == 0x238f || type == 0x23c3))) {
+        if ((isLargeWeapon && !IsPistol(m_unk_28[i]->m_unk_7C)) || (!isLargeWeapon && IsPistol(m_unk_28[i]->m_unk_7C))) {
             RestoreLoadedAmmo(static_cast<CWeaponComponent *>(m_unk_28[i]->GetComponent(COMPONENT_WEAPON)));
             ReplaceWeapon(m_unk_28[i], newWeapon);
             if (GetCurrentWeaponComponent()->GetWeaponID() == weaponId) {
@@ -958,16 +934,18 @@ void CWeaponManager::ShootOnce()
 void CWeaponManager::RequestReloadWeapon()
 {
     CWeaponComponent *weapon = GetCurrentWeaponComponent();
-    if (weapon->m_ammo >= weapon->GetClipSize() || !GetNotLoadedAmmo())
+    if (weapon->m_ammo >= weapon->GetClipSize())
         return;
-    if (GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER)
-        HUD->SniperZoomOut();
-    CLevel::GetLevel()->GetPlayerComponent()->RequestReloadAnimation(true);
-    if (!m_unk_218)
-        weapon->PlayReloadSound();
-    m_unk_48 = false;
-    m_unk_218 = true;
-    StopShooting(false);
+    if (GetNotLoadedAmmo()) {
+        if (GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER)
+            HUD->SniperZoomOut();
+        CLevel::GetLevel()->GetPlayerComponent()->RequestReloadAnimation(true);
+        if (!m_unk_218)
+            weapon->PlayReloadSound();
+        m_unk_48 = false;
+        m_unk_218 = true;
+        StopShooting(false);
+    }
 }
 
 int CWeaponManager::GetNotLoadedAmmo() const
@@ -1002,34 +980,37 @@ void CWeaponManager::ShowLeftWeapon(bool isVisible)
 
 void CWeaponManager::Shoot()
 {
-    if (!m_unk_214 && GetCurrentWeaponComponent()->m_ammo) {
+    if (m_unk_214 || GetCurrentWeaponComponent()->m_ammo == 0)
+        return;
+    {
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
         CLevel::GetLevel()->GetPlayerComponent();
         glitch::core::line3df ray(m_unk_A8.start, m_unk_1BC.end);
         CZone *zone = m_unk_C0;
         if (!m_unk_4C.m_unk_0) {
-            glitch::core::vector3df position;
+            glitch::core::vector3df position(0.0f, 0.0f, 0.0f);
             glitch::core::triangle3df triangle;
             ECollisionTypes type;
             if (CLevel::GetLevel()->CollisionCheck(glitch::core::vector3df(m_unk_C4.start), CLevel::GetLevel()->GetZonesManager()->m_unk_0, glitch::core::vector3df(m_unk_C4.end), position, triangle, type, true))
                 ray.end = position;
         }
 
-        const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER ? SNIPER_RANGE : WEAPON_RANGE;
+        const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 != WEAPON_TYPE_SNIPER ? WEAPON_RANGE : SNIPER_RANGE;
         glitch::core::vector3df direction = ray.end - ray.start;
         direction.normalize();
         direction *= range;
         ray.end = ray.start + direction;
         GetCurrentWeaponComponent()->m_gameObject = player;
         GetCurrentWeaponComponent()->Shoot(ray, zone);
-        m_unk_21C %= GetCurrentWeaponComponent()->GetFireRate(CBulletTime::GetInstance()->IsActive());
+        const int fireRate = GetCurrentWeaponComponent()->GetFireRate(CBulletTime::GetInstance()->IsActive());
+        m_unk_21C %= fireRate;
         m_unk_220 += GetCurrentWeaponComponent()->m_componentWeapon->m_unk_38;
     }
 }
 
 void CWeaponManager::GetAimRay(glitch::core::line3df &ray, CZone *&zone)
 {
-    const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 == WEAPON_TYPE_SNIPER ? SNIPER_RANGE : WEAPON_RANGE;
+    const float range = GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4 != WEAPON_TYPE_SNIPER ? WEAPON_RANGE : SNIPER_RANGE;
     ray.start = GetCurrentWeaponComponent()->GetMuzzleNode()->getAbsolutePosition();
     ray.end = ray.start + CLevel::GetLevel()->GetPlayerComponent()->GetAimVector() * range;
 
@@ -1041,7 +1022,8 @@ void CWeaponManager::GetAimRay(glitch::core::line3df &ray, CZone *&zone)
     const float radius = player->GetRadius();
     const glitch::core::vector2df offset = glitch::core::vector2df(ray.start.X, ray.start.Y) - playerPosition;
     const float distance = std::max(0.0f, offset.getLength() - radius + 5.0f);
-    ray.start -= direction * distance * (1.0f / horizontal.getLength());
+    const float scale = 1.0f / horizontal.getLength();
+    ray.start -= direction * distance * scale;
 
     player = CLevel::GetLevel()->GetPlayer();
     zone = player->m_unk_CC->CheckChangedZone(player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, 10.0f), ray.start, NULL);
@@ -1232,7 +1214,7 @@ void CWeaponManager::SaveSave(CMemoryStream *stream)
             stream->Write(weapon->m_ammo);
     }
     stream->Write(GetCurrentWeaponComponent()->m_componentWeapon->m_unk_4);
-    for (int i = 0; i != AMMO_TYPE_COUNT; ++i)
+    for (int i = 0; i < AMMO_TYPE_COUNT; ++i)
         stream->Write(m_unk_0[i]);
 }
 
@@ -1255,46 +1237,42 @@ bool CWeaponManager::AcquireTarget(glitch::core::line3df &ray, TTarget &target, 
     capsule.SetLine(ray);
     capsule.m_unk_18 = radius;
     CLevel::GetLevel()->GetPlayerComponent();
-    bool isHit = false;
+    bool isHit;
     if (MpManager::GetInstance()->IsMultiplayerGame()) {
         const int team = MpManager::GetInstance()->GetMpPlayer(CLevel::GetLevel()->GetPlayer())->m_unk_18;
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        if (CLevel::GetLevel()->GetTargetHitByRay(target, friendTarget, capsule, player, true, team))
-            isHit = target.m_unk_0 != NULL;
+        isHit = CLevel::GetLevel()->GetTargetHitByRay(target, friendTarget, capsule, player, true, team) && target.m_unk_0;
     } else {
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        if (CLevel::GetLevel()->GetTargetHitByRay(target, friendTarget, capsule, player, true, 0))
-            isHit = target.m_unk_0 != NULL;
+        isHit = CLevel::GetLevel()->GetTargetHitByRay(target, friendTarget, capsule, player, true, 0) && target.m_unk_0;
     }
 
-    if (radius > 0.001f && isHit) {
-        if (target.m_unk_0->m_targetableComponent->IsFriendly() || target.m_unk_0->m_targetableComponent->IsNonHumanEnemy()) {
-            target.Reset();
-            isHit = false;
+    if (radius > 0.001f && isHit && (target.m_unk_0->m_targetableComponent->IsFriendly() || target.m_unk_0->m_targetableComponent->IsNonHumanEnemy())) {
+        target.Reset();
+        isHit = false;
+    }
+    if (isHit) {
+        ray.end = target.m_unk_8;
+        // the target must not hide itself
+        CCollisionComponent *collision = static_cast<CCollisionComponent *>(target.m_unk_0->GetComponent(COMPONENT_COLLISION));
+        if (collision) {
+            if (collision->m_unk_50)
+                collision->m_unk_50 = false;
+            else
+                collision = NULL;
         }
+        glitch::core::vector3df position;
+        glitch::core::triangle3df triangle;
+        ECollisionTypes type;
+        if (CLevel::GetLevel()->CollisionCheck(ray.start, zone, ray.end, position, triangle, type, true)
+            && (ray.start - position).getLengthSQ() < target.m_unk_4) {
+            target.m_unk_0 = NULL;
+            ray.end = position;
+        }
+        if (collision)
+            collision->m_unk_50 = true;
+        isHit = true;
     }
-    if (!isHit)
-        return isHit;
-
-    ray.end = target.m_unk_8;
-    // the target must not hide itself
-    CCollisionComponent *collision = static_cast<CCollisionComponent *>(target.m_unk_0->GetComponent(COMPONENT_COLLISION));
-    if (collision) {
-        if (collision->m_unk_50)
-            collision->m_unk_50 = false;
-        else
-            collision = NULL;
-    }
-    glitch::core::vector3df position;
-    glitch::core::triangle3df triangle;
-    ECollisionTypes type;
-    if (CLevel::GetLevel()->CollisionCheck(ray.start, zone, ray.end, position, triangle, type, true)
-        && (ray.start - position).getLengthSQ() < target.m_unk_4) {
-        target.m_unk_0 = NULL;
-        ray.end = position;
-    }
-    if (collision)
-        collision->m_unk_50 = true;
     return isHit;
 }
 
@@ -1494,6 +1472,8 @@ CWeaponComponent *CWeaponManager::GetWeaponComponent(int index) const
 
 CWeaponComponent *CWeaponManager::GetWeaponComponentFromType(int type)
 {
+    if (m_unk_28.begin() == m_unk_28.end())
+        return NULL;
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(), end = m_unk_28.end(); it != end; ++it) {
         CWeaponComponent *weapon = static_cast<CWeaponComponent *>((*it)->GetComponent(COMPONENT_WEAPON));
         if (weapon && weapon->m_componentWeapon->m_unk_4 == type)
@@ -1512,7 +1492,7 @@ CGameObject *CWeaponManager::GetWeaponObjectFromType(int type)
     return NULL;
 }
 
-void CWeaponManager::WeaponsState::Reset()
+__attribute__((__always_inline__)) void CWeaponManager::WeaponsState::Reset()
 {
     m_unk_0.clear();
     for (int i = 0; i != AMMO_TYPE_COUNT; ++i)

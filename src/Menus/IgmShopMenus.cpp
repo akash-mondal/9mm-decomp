@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // Menus/IgmShopMenus.cpp
 // The in-game shop: one overview page, seven item pages, and five weapon and skill unlock pages.
 #include "Menus/IgmShopExtendedMagsMenu.h"

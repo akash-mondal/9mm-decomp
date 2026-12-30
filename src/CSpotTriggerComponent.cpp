@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentSpotTrigger.h"
 #include "game/CMemoryStream.h"
 #include "game/CSpotTriggerComponent.h"

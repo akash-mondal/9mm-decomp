@@ -1,9 +1,9 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/InteractableText.h"
 #include "game/FlashManager.h"
 #include "glitch/core/position2d.h"
 #include "game/Application.h"
 #include "game/CStrings.h"
-
 void GXCharToChar(char *, const char *, bool);
 
 InteractableText::InteractableText(const char *name, const char *text,
@@ -47,11 +47,6 @@ void InteractableText::SetText(const char *text, bool isBottom, bool /*unused*/)
     }
 }
 
-void InteractableText::GetPos(int &x, int &y) const
-{
-    FlashManager::GetInstance()->GetPosition(m_unk_20.c_str(), x, y);
-}
-
 glitch::core::position2d<int> InteractableText::GetPos() const
 {
     glitch::core::position2d<int> pos;
@@ -59,6 +54,11 @@ glitch::core::position2d<int> InteractableText::GetPos() const
     pos.Y = 0;
     GetPos(pos.X, pos.Y);
     return pos;
+}
+
+void InteractableText::GetPos(int &x, int &y) const
+{
+    FlashManager::GetInstance()->GetPosition(m_unk_20.c_str(), x, y);
 }
 
 void InteractableText::Update()

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCollisionManager.h"
 #include "game/Application.h"
 #include "game/CCollisionComponent.h"
@@ -7,9 +8,7 @@
 #include "game/SmoothValue.h"
 #include "glitch/video/SColor.h"
 #include <cstdio>
-
 void DebugRenderTriangle2(const glitch::core::triangle3df&, const glitch::video::SColor&);
-
 extern int dbgTriangles0;
 extern int dbgTriangles1;
 extern int dbgTriangles2;
@@ -25,11 +24,6 @@ void std::vector<CCollisionComponent*>::push_back(
 
 static const char* const kCollisionManagerFile =
     "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Collisions/CollisionManager.cpp";
-
-void CCollisionManager::ForceCheckZone(CZone* zone)
-{
-    m_zone = zone;
-}
 
 bool CCollisionManager::GetLowestRoot(float a, float b, float c, float maxRoot, float* root)
 {
@@ -171,4 +165,9 @@ CCollisionManager::~CCollisionManager()
         delete m_unk_18[i];
     }
     m_unk_18.clear();
+}
+
+void CCollisionManager::ForceCheckZone(CZone* zone)
+{
+    m_zone = zone;
 }

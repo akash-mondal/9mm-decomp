@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CSprite.h"
 #include "glitch/core/rect.h"
 

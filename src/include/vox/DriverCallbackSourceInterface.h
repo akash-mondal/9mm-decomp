@@ -1,12 +1,31 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "vox/DriverBuffer.h"
+#include "vox/VoxVector3f.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "vox/DriverSourceInterface.h"
 #include "vox/Mutex.h"
 
 namespace vox {
+// size 0x30
+struct ListenerParameters {
+    vox::VoxVector3f m_position; // +0x0
+    vox::VoxVector3f m_velocity; // +0xC
+    vox::VoxVector3f m_front; // +0x18
+    vox::VoxVector3f m_up; // +0x24
+};
+
+// size 0x40
+struct General3DParameters {
+    float m_dopplerFactor; // +0x0
+    float m_speedOfSound; // +0x4
+    int m_distanceModel; // +0x8
+    int m_enable3dSimulation; // +0xC
+    vox::ListenerParameters m_listener; // +0x10
+};
+
 // size about 0xE0 (never allocated alone)
 struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     virtual ~DriverCallbackSourceInterface(); // slot +0x00 0x1de28e
@@ -47,12 +66,24 @@ struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     void FillBufferMono16NoInter(int *, int); // 0x1df0be
     void FillBufferMono16(int *, int); // 0x1df3a8
 
+    static void SetGeneral3DParameters(vox::General3DParameters parameters)
+    {
+        s_listenerParameters = parameters.m_listener;
+        s_distanceModel = parameters.m_distanceModel;
+        s_dopplerFactor = parameters.m_dopplerFactor;
+        s_enable3dSimulation = parameters.m_enable3dSimulation;
+        if (parameters.m_dopplerFactor > 0.0f)
+            s_alteredSpeedOfSound = parameters.m_speedOfSound / parameters.m_dopplerFactor;
+        else
+            s_alteredSpeedOfSound = parameters.m_speedOfSound;
+    }
+
     static bool enableNeon; // 0x51924c
     static int s_distanceModel; // 0x519238
     static float s_dopplerFactor; // 0x51923c
-    static int s_driverSampleRate[8]; // 0x5986a0
+    static int s_driverSampleRate; // 0x5986a0
     static int s_enable3dSimulation; // 0x519244
-    static float s_listenerParameters[12]; // 0x5986c0
+    static vox::ListenerParameters s_listenerParameters; // 0x5986c0
     static float s_alteredSpeedOfSound; // 0x519240
     static int s_driverCallbackPeriod; // 0x519248
 

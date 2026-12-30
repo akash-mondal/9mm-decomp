@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // MenuState.cpp
 // The base class of all menu pages, and the first pages of the main menu.
 #include "game/MenuState.h"

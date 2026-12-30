@@ -9,21 +9,21 @@ struct GLXPlayerMPBase {
     virtual ~GLXPlayerMPBase(); // slot +0x00 0x208330
     virtual void Update() = 0; // slot +0x08
     virtual void mpSendEstablishConnection(); // slot +0x0C 0x2083f4
-    HEADER_INLINE virtual bool mpPrepareGameData(); // slot +0x10 0x20bebe
+    HEADER_INLINE virtual bool mpPrepareGameData() HEADER_BODY({ return false; }) // slot +0x10 0x20bebe
     virtual void mpSendDisconnect(); // slot +0x14 0x20838e
     virtual void mpDisconnect() = 0; // slot +0x18
-    HEADER_INLINE virtual void mpSendKickOutPlayer(char *); // slot +0x1C 0x20bec6
-    HEADER_INLINE virtual void mpSendKickOutPlayer(unsigned short *); // slot +0x20 0x20becc
-    HEADER_INLINE virtual void mpSendLeaveGame(); // slot +0x24 0x20bed2
-    HEADER_INLINE virtual void mpSendStartGame(); // slot +0x28 0x20bed8
-    HEADER_INLINE virtual void mpSendFinishGame(); // slot +0x2C 0x20bede
+    HEADER_INLINE virtual void mpSendKickOutPlayer(char *) HEADER_EMPTY_BODY // slot +0x1C 0x20bec6
+    HEADER_INLINE virtual void mpSendKickOutPlayer(unsigned short *) HEADER_EMPTY_BODY // slot +0x20 0x20becc
+    HEADER_INLINE virtual void mpSendLeaveGame() HEADER_EMPTY_BODY // slot +0x24 0x20bed2
+    HEADER_INLINE virtual void mpSendStartGame() HEADER_EMPTY_BODY // slot +0x28 0x20bed8
+    HEADER_INLINE virtual void mpSendFinishGame() HEADER_EMPTY_BODY // slot +0x2C 0x20bede
     virtual bool mpIsInSession() = 0; // slot +0x30
     virtual bool mpIsInRoom() = 0; // slot +0x34
     virtual bool mpIsInGame() = 0; // slot +0x38
     virtual bool mpIsMaster() = 0; // slot +0x3C
-    HEADER_INLINE virtual void mpSendUPnPPortMapping(); // slot +0x40 0x20bee4
+    HEADER_INLINE virtual void mpSendUPnPPortMapping() HEADER_EMPTY_BODY // slot +0x40 0x20bee4
     virtual bool mpProcessIncomingMessages() = 0; // slot +0x44
-    HEADER_INLINE virtual void mpProcessPushMessages(); // slot +0x48 0x20beea
+    HEADER_INLINE virtual void mpProcessPushMessages() HEADER_EMPTY_BODY // slot +0x48 0x20beea
 
     GLXPlayerMPBase(GLXPlayerMPBaseObserver *); // 0x2084a8
     void setErrMsg(); // 0x20824a

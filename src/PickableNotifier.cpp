@@ -1,28 +1,23 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashManager.h"
 #include "game/PickableNotifier.h"
 int itoa(int, char *);
 
 template <>
 std::deque<std::pair<int, std::string> >::~deque() ;
+
 template <>
 std::_Deque_base<std::pair<int, std::string>,
                  std::allocator<std::pair<int, std::string> > >::_Deque_base(
     const std::allocator<std::pair<int, std::string> > &,
     std::size_t) ;
+
 template <>
 void std::deque<std::pair<int, std::string> >::push_back(
     const std::pair<int, std::string> &) ;
 
-void PickableNotifier::Enable(bool enable)
-{
-    FlashManager::GetInstance()->SetVisible("ammo_anim1", enable, false);
-    FlashManager::GetInstance()->SetVisible("ammo_anim2", enable, false);
-    FlashManager::GetInstance()->SetVisible("ammo_anim3", enable, false);
-}
-
 #pragma clang optimize off
 #pragma clang optimize on
-
 #pragma clang optimize off
 #pragma clang optimize on
 
@@ -46,4 +41,11 @@ int PickableNotifier::PickNotify(int item, int amount)
         itoa(amount, text);
     m_unk_0.push_back(std::make_pair(item, std::string(text)));
     return 0;
+}
+
+void PickableNotifier::Enable(bool enable)
+{
+    FlashManager::GetInstance()->SetVisible("ammo_anim1", enable, false);
+    FlashManager::GetInstance()->SetVisible("ammo_anim2", enable, false);
+    FlashManager::GetInstance()->SetVisible("ammo_anim3", enable, false);
 }

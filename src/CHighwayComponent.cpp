@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CHighwayComponent.h"
 #include "game/CComponentHighway.h"
 #include "glitch/scene/ISceneNode.h"

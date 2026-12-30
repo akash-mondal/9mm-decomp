@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CSpawnPointObject.h"
 #include "game/CLevel.h"
 #include "game/CLuaScriptManager.h"

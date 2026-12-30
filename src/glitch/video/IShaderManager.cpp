@@ -22,3 +22,8 @@ namespace glitch { namespace core { namespace detail {
 template struct SIDedCollection<boost::intrusive_ptr<video::IShader>, unsigned short, false, video::detail::shadermanager::SShaderProperties, sidedcollection::SValueTraits>;
 
 }}}
+
+int glitch::video::IShaderManager::removeUnusedShaders()
+{
+    return m_unk_4.removeAll(0) & 0xffff;
+}

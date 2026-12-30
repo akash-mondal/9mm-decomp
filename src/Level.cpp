@@ -89,25 +89,27 @@ typedef glitch::video::detail::IMaterialParameters<
     glitch::video::detail::globalmaterialparametermanager::SEmptyBase> CGlobalMaterialParameters;
 
 namespace Menus {
-void MakeSingleplayerSummary();
-}
 
+void MakeSingleplayerSummary();
+
+}
 extern glitch::IDevice *g_device;
 extern C9mmSceneManager *g_sceneManager;
 extern int g_ScreenW;
 extern int g_ScreenH;
-
 extern "C" void EnableGyroscope(bool enable);
 void GXCharToChar(char *destination, const char *source, bool flag);
 void GetStringForKeycode(char *text, int keycode);
 int S_GetTime();
 int random(int minimum, int maximum);
+
 struct LevelInfo {
     const char *m_fileName;
     int m_unk_4;
     int m_unk_8;
     int m_objectiveId;
 };
+
 LevelInfo *GetLevelInfoSP(int level);
 float GetDeviceScaleFactor();
 bool IsHighGraphicsDevice();
@@ -126,6 +128,19 @@ static const float MIN_ENEMY_SPAWN_DISTANCE[4] = { 2500.0f, 1500.0f, 700.0f, 300
 
 CLevel *CLevel::m_instance = NULL;
 bool CLevel::m_bNoSaveToDisk = false;
+
+static inline float GetVolumeRatio(float value, float range)
+{
+    float ratio = 0.5f;
+    if (range != 0.0f)
+        ratio = 0.0f + value / range;
+    return ratio;
+}
+
+const std::deque<ReplicatedObject> &CLevel::GetReplicatedObjects() const
+{
+    return m_replicatedObjects;
+}
 
 void CLevel::OpenIngameMenu()
 {
@@ -147,65 +162,6 @@ void CLevel::OpenIngameMenu()
         Application::GetInstance()->m_gxStateStack.PushState(menu);
         Application::GetInstance()->m_unk_99 = false;
     }
-}
-
-CLevel::~CLevel()
-{
-    m_weaponManager->RestoreLoadedAmmoFromAllWeapons();
-    SAFE_DELETE(m_weaponManager);
-    SAFE_DELETE(m_postEffects);
-
-    if (!m_unk_70) {
-        MpManager::GetInstance()->MP_EndCommunication();
-    } else {
-        GlobalEventManager::GetInstance()->detach(6, m_gameCamera);
-        GlobalEventManager::GetInstance()->detach(5, m_gameCamera);
-    }
-
-    SAFE_DELETE(m_memoryStream);
-    g_sceneManager->clear();
-
-    for (int i = 0; i < MpManager::GetInstance()->m_unk_4510.size(); ++i) {
-        MpPlayer *player = MpManager::GetInstance()->m_unk_4510[i];
-        if (player) {
-            CGameObject *object = player->m_gameObject;
-            if (object && object->m_unk_CC)
-                object->m_unk_CC->RemoveObject(object);
-            if (m_player == object) {
-                m_player = NULL;
-                m_playerComponent = NULL;
-            }
-            SAFE_DELETE(MpManager::GetInstance()->m_unk_4510[i]);
-        }
-    }
-    MpManager::GetInstance()->m_unk_4510.clear();
-
-    SAFE_DELETE(m_player);
-    SAFE_DELETE(m_gameCamera);
-    SAFE_DELETE(m_componentLevelProperties);
-    m_unk_140 = 0;
-    delete CLuaScriptManager::Singleton;
-    m_unk_1E8.clear();
-    SAFE_DELETE(m_zonesManager);
-    SAFE_DELETE(m_collisionManager);
-    m_instance = NULL;
-    GlobalEventManager::GetInstance()->ClearEventsFromQueue();
-    Application::GetInstance()->UnloadLevelStrings();
-    delete CAIController::Singleton;
-    Destroy();
-    SAFE_DELETE(m_gameObjectManager);
-    g_sceneManager->setActiveCamera(NULL);
-
-    {
-        glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-        boost::intrusive_ptr<glitch::video::CMaterial> material = driver->m_unk_B4->getMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(0), true);
-        driver->setMaterial(material, NULL);
-        driver->m_unk_B4->removeUnused();
-        driver->m_textureManager->removeUnused();
-    }
-
-    delete CBulletTime::Singleton;
-    UnloadPVS();
 }
 
 void CLevel::Init()
@@ -551,6 +507,65 @@ void CLevel::CreatePlayers(int noPlayers)
     m_weaponManager->SetPlayerObject(m_player);
 }
 
+CLevel::~CLevel()
+{
+    m_weaponManager->RestoreLoadedAmmoFromAllWeapons();
+    SAFE_DELETE(m_weaponManager);
+    SAFE_DELETE(m_postEffects);
+
+    if (!m_unk_70) {
+        MpManager::GetInstance()->MP_EndCommunication();
+    } else {
+        GlobalEventManager::GetInstance()->detach(6, m_gameCamera);
+        GlobalEventManager::GetInstance()->detach(5, m_gameCamera);
+    }
+
+    SAFE_DELETE(m_memoryStream);
+    g_sceneManager->clear();
+
+    for (int i = 0; i < MpManager::GetInstance()->m_unk_4510.size(); ++i) {
+        MpPlayer *player = MpManager::GetInstance()->m_unk_4510[i];
+        if (player) {
+            CGameObject *object = player->m_gameObject;
+            if (object && object->m_unk_CC)
+                object->m_unk_CC->RemoveObject(object);
+            if (m_player == object) {
+                m_player = NULL;
+                m_playerComponent = NULL;
+            }
+            SAFE_DELETE(MpManager::GetInstance()->m_unk_4510[i]);
+        }
+    }
+    MpManager::GetInstance()->m_unk_4510.clear();
+
+    SAFE_DELETE(m_player);
+    SAFE_DELETE(m_gameCamera);
+    SAFE_DELETE(m_componentLevelProperties);
+    m_unk_140 = 0;
+    delete CLuaScriptManager::Singleton;
+    m_unk_1E8.clear();
+    SAFE_DELETE(m_zonesManager);
+    SAFE_DELETE(m_collisionManager);
+    m_instance = NULL;
+    GlobalEventManager::GetInstance()->ClearEventsFromQueue();
+    Application::GetInstance()->UnloadLevelStrings();
+    delete CAIController::Singleton;
+    Destroy();
+    SAFE_DELETE(m_gameObjectManager);
+    g_sceneManager->setActiveCamera(NULL);
+
+    {
+        glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
+        boost::intrusive_ptr<glitch::video::CMaterial> material = driver->m_unk_B4->getMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(0), true);
+        driver->setMaterial(material, NULL);
+        driver->m_unk_B4->removeUnused();
+        driver->m_textureManager->removeUnused();
+    }
+
+    delete CBulletTime::Singleton;
+    UnloadPVS();
+}
+
 int CLevel::GetRandomSpawnPoint(int team, bool ignoreDistance)
 {
     std::vector<int> candidates;
@@ -796,14 +811,6 @@ int CLevel::GetNoPlayers()
     if (MpManager::GetInstance()->IsMultiplayerGame())
         return MpManager::GetInstance()->m_unk_4510.size();
     return 1;
-}
-
-static inline float GetVolumeRatio(float value, float range)
-{
-    float ratio = 0.5f;
-    if (range != 0.0f)
-        ratio = 0.0f + value / range;
-    return ratio;
 }
 
 void CLevel::UpdateAmbientSounds(int)
@@ -1598,11 +1605,6 @@ bool CLevel::IsRestarting()
 CGameObject *CLevel::GetPlayer()
 {
     return m_player;
-}
-
-const std::deque<ReplicatedObject> &CLevel::GetReplicatedObjects() const
-{
-    return m_replicatedObjects;
 }
 
 float CLevel::GetFadeFar() const

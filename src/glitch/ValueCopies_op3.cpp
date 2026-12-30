@@ -14,14 +14,14 @@ HEADER_IMPLICIT(glitch::io::SPakFileEntry &glitch::io::SPakFileEntry::operator=(
     return *this;
 })
 
-glitch::gui::CGUITable::Cell &glitch::gui::CGUITable::Cell::operator=(const Cell &other)
+HEADER_IMPLICIT(glitch::gui::CGUITable::Cell &glitch::gui::CGUITable::Cell::operator=(const Cell &other)
 {
     m_unk_0 = other.m_unk_0;
     m_unk_4 = other.m_unk_4;
     m_unk_8 = other.m_unk_8;
     m_unk_C = other.m_unk_C;
     return *this;
-}
+})
 
 glitch::res::File &glitch::res::File::operator=(const File &other)
 {

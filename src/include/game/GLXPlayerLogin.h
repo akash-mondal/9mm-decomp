@@ -15,7 +15,7 @@ struct GLXPlayerLogin : GLXPlayerWebComponent {
     GLXPlayerLogin(); // 0x218824
     bool SendGetLobbyServer(); // 0x2174f6
     bool SendKeepAlive(); // 0x2175aa
-    int processApplePushServer(char *); // 0x21765e
+    void processApplePushServer(char *); // 0x21765e
     bool sendRegister(char *, char *, char *, char *, bool, char *, bool, char *, bool); // 0x21793e
     bool SendLogin(char *, char *, char *, int, char *, char *, bool, char *); // 0x217c2e
     void clearProductInfo(); // 0x21823e
@@ -43,7 +43,7 @@ struct GLXPlayerLogin : GLXPlayerWebComponent {
     char *m_unk_84; // +0x84
     char *m_unk_88; // +0x88
     int m_unk_8C; // +0x8C
-    char pad_90[128]; // +0x90
+    char m_unk_90[128]; // +0x90
 };
 SIZE_IS(GLXPlayerLogin, 0x110);
 AT(GLXPlayerLogin, m_glxPlayerHttp, 0x20);

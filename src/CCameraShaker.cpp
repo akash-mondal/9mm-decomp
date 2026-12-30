@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCameraShaker.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/vector3d.h"

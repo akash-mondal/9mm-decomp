@@ -10,7 +10,7 @@ template<typename M0, typename M1> int binary_search(const std::vector<M0, M1> &
     if (array.empty())
         return -1;
 
-    const typename std::vector<M0, M1>::const_iterator found = std::lower_bound(array.begin(), array.end(), element);
+    typename std::vector<M0, M1>::const_iterator found = std::lower_bound(array.begin(), array.end(), element);
     if (found != array.end() && !(*found < element) && !(element < *found))
         return found - array.begin();
     return -1;

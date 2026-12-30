@@ -1072,7 +1072,7 @@ void CGUIEnvironment::serializeAttributes(glitch::io::IAttributes *out, glitch::
 	if (skin)
 	{
 		const EGUI_SKIN_TYPE type = getSkin()->getType();
-		out->addEnum("Skin", type, GUISkinTypeNames);
+		out->addEnum("Skin", static_cast<int>(type), GUISkinTypeNames);
 		skin->serializeAttributes(out, options);
 
 }
@@ -1309,8 +1309,8 @@ void CGUIEnvironment::writeGUIElement(glitch::io::IXMLWriter *writer, glitch::gu
 		else
 		{
 			name = GLITCH_XML_FORMAT_GUI_ELEMENT;
-			writer->writeElement(name, false, GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE,
-				core::stringc2stringw(node->getTypeName()).c_str());
+			const core::stringw typeName = core::stringc2stringw(node->getTypeName());
+			writer->writeElement(name, false, GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE, typeName.c_str());
 		}
 
 		writer->writeLineBreak();

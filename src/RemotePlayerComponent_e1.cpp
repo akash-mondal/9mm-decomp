@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/RemotePlayerComponent.h"
 #include "game/CComponentRemotePlayerComponent.h"
 #include "game/CComponentWeapon.h"

@@ -14,7 +14,7 @@ struct CIPhoneSocket : GLXPlayerSocket {
     virtual bool CreateSocket(); // slot +0x28 0x20fd46
     virtual int GetLastError(); // slot +0x2C 0x21026a
     virtual bool SetNonBlocking(); // slot +0x30 0x2101e2
-    virtual int Connect(); // slot +0x34 0x20fff4
+    virtual bool Connect(); // slot +0x34 0x20fff4
     virtual bool ConnectByName(char *, unsigned short); // slot +0x38 0x2104ee
     virtual bool CloseSocket(); // slot +0x3C 0x20ffa6
     virtual int Select(GLXPlayerSocket::XSocketSelectFlag); // slot +0x40 0x20fee0

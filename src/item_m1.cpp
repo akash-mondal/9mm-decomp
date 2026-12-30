@@ -19,9 +19,9 @@ item::item(const item& other)
 {
 }
 
-item::~item()
+DEFINED_IN_HEADER(item::~item()
 {
-}
+})
 
 void item::read(const slim::XmlNode *node)
 {

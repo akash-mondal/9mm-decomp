@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CWeaponComponent.h"
 #include "game/Application.h"
 #include "game/CEffectComponent.h"

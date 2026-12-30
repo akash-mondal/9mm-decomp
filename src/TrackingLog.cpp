@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // TrackingLog.cpp
 #include "game/TrackingLog.h"
 #include "glitch/IDevice.h"

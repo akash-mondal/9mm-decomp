@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/TouchScreenMacOSX.h"
 #include "glitch/SEvent.h"
 #include "glitch/core/position2d.h"

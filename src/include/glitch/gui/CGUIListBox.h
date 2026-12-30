@@ -67,7 +67,7 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     int m_selected; // +0xC8
     int m_unk_CC; // +0xCC
     int m_unk_D0; // +0xD0
-    unsigned int m_unk_D4; // +0xD4
+    int m_unk_D4; // +0xD4
     glitch::gui::IGUIFont *m_referenceCounted; // +0xD8
     glitch::gui::IGUISpriteBank *m_iguiSpriteBank; // +0xDC
     glitch::gui::IGUIScrollBar *m_cguiScrollBar; // +0xE0

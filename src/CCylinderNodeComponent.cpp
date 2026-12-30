@@ -112,3 +112,7 @@ void CCylinderNodeComponent::ReInit()
 void CCylinderNodeComponent::Update(int value)
 {
 }
+
+CCylinderNodeComponent::~CCylinderNodeComponent()
+{
+}

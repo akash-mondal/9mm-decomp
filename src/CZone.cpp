@@ -1,5 +1,6 @@
 // Gameplay/Core/Zones/Zone.cpp
 #define ZONES_MANAGER_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/ZonesManager.h"
+
 #include "glitch/ps/PSConstants.h"
 #include "functions.h"
 #include "globals.h"
@@ -36,16 +37,13 @@
 #include <algorithm>
 #include <cfloat>
 #include <cstdio>
-
 #define ZONE_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/Zone.cpp"
-
 typedef std::vector<std::pair<const CZone *, std::pair<const CZonePortal *, const CZonePortal *> > > PortalStack;
 
 enum { EVENT_OBJECT_DELETED = 0x25, EVENT_WAY_POINT_DELETED = 0x26 };
 
 extern glitch::IDevice *g_device;
 extern CCustomColladaFactory g_customColladaFactory;
-
 void DebugRenderLine(const glitch::core::line3df &, const glitch::video::SColor &, bool);
 
 static inline void SetPosition(CMemoryStream *stream, int position)
@@ -55,14 +53,14 @@ static inline void SetPosition(CMemoryStream *stream, int position)
     stream->m_unk_C = position;
 }
 
-int EvGenericParam::GetSize() const
-{
-    return 8;
-}
-
 bool CZonePortal::NotOccluded(const CZonePortal *portal)
 {
     return m_unk_6C.find(portal) == m_unk_6C.end();
+}
+
+int EvGenericParam::GetSize() const
+{
+    return 8;
 }
 
 CZone::CZone()
@@ -603,6 +601,33 @@ void CZone::Load()
     file->drop();
 }
 
+CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitch::core::vector3df &end, const CZonePortal *ignoredPortal)
+{
+    CZone *result = this;
+    for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
+        CZonePortal *portal = *it;
+        if (portal == ignoredPortal)
+            continue;
+        glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
+        if (portal->PassedTroughPortal(start, end, &point) && (start - point).getLengthSQ() < FLT_MAX)
+            result = portal->GetOtherZone(this)->CheckChangedZone(point, end, portal);
+    }
+    return result;
+}
+
+void CZone::AddSpawnPoint(CSpawnPointObject *spawnPoint)
+{
+    if (spawnPoint->m_unk_CC != this)
+        m_unk_80.push_back(spawnPoint);
+}
+
+void CZone::AddPortal(CZonePortal *portal)
+{
+    if (!(portal->GetZone1() == this || portal->GetZone2() == this))
+        printf("assert %s failed(%d) %s\n", "portal->GetZone1() == this || portal->GetZone2() == this", 0x1e9, ZONE_FILE);
+    m_unk_98.push_back(portal);
+}
+
 CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitch::core::vector3df &end, std::vector<CZone *> &zones, std::vector<glitch::core::vector3df> &points, const CZonePortal *ignoredPortal)
 {
     const unsigned int count = zones.size();
@@ -626,33 +651,6 @@ CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitc
                 result = portal->GetOtherZone(this)->CheckChangedZone(point, end, zones, points, portal);
             }
         }
-    }
-    return result;
-}
-
-void CZone::AddSpawnPoint(CSpawnPointObject *spawnPoint)
-{
-    if (spawnPoint->m_unk_CC != this)
-        m_unk_80.push_back(spawnPoint);
-}
-
-void CZone::AddPortal(CZonePortal *portal)
-{
-    if (!(portal->GetZone1() == this || portal->GetZone2() == this))
-        printf("assert %s failed(%d) %s\n", "portal->GetZone1() == this || portal->GetZone2() == this", 0x1e9, ZONE_FILE);
-    m_unk_98.push_back(portal);
-}
-
-CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitch::core::vector3df &end, const CZonePortal *ignoredPortal)
-{
-    CZone *result = this;
-    for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
-        CZonePortal *portal = *it;
-        if (portal == ignoredPortal)
-            continue;
-        glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
-        if (portal->PassedTroughPortal(start, end, &point) && (start - point).getLengthSQ() < FLT_MAX)
-            result = portal->GetOtherZone(this)->CheckChangedZone(point, end, portal);
     }
     return result;
 }

@@ -1,6 +1,8 @@
 #include "game/CComponentPlayerAnimation.h"
 #include "game/CContainerAnimFile_.h"
 #include "game/CMemoryStream.h"
+#include "functions.h"
+#include "globals.h"
 
 CComponentPlayerAnimation::CComponentPlayerAnimation() throw()
 {
@@ -17,4 +19,8 @@ void CComponentPlayerAnimation::Load(CMemoryStream *stream)
         m_unk_8.push_back(CContainerAnimFile_());
         stream->ReadString(m_unk_8.back().m_unk_0);
     }
+}
+
+CComponentPlayerAnimation::~CComponentPlayerAnimation()
+{
 }

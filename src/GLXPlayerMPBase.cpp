@@ -3,6 +3,7 @@
 #include "globals.h"
 #include "game/DataPacket.h"
 
+DEFINED_IN_HEADER(
 void GLXPlayerMPBase::mpSendUPnPPortMapping()
 {
 }
@@ -33,8 +34,9 @@ void GLXPlayerMPBase::mpSendKickOutPlayer(char *text)
 
 bool GLXPlayerMPBase::mpPrepareGameData()
 {
-    return 0;
+    return false;
 }
+)
 
 extern "C" int XP_API_MEMCPY(...);
 extern "C" int XP_API_MEMSET(...);

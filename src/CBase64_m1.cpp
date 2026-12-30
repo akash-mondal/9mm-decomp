@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CBase64.h"
 
 extern "C" void *objc_msgSend(void *receiver, const void *selector, ...);

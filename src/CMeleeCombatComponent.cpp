@@ -43,8 +43,8 @@ void CMeleeCombatComponent::Update(int deltaTime)
                 SetState(2);
             } else {
                 float health = player->GetHealth();
-                bool shouldAttack = m_unk_24 > 0 ? true : m_unk_18 > 2;
-                if (shouldAttack || health <= 10.0f)
+                const bool shouldAttack = m_unk_24 > 0 || m_unk_18 > 2;
+                if (health <= 10.0f || shouldAttack)
                     SetState(4);
                 else
                     SetState(3);
@@ -75,27 +75,14 @@ void CMeleeCombatComponent::AdjustPositions()
 {
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
     CGameObject *owner = m_gameObject;
+    glitch::core::vector3df direction = owner->GetPosition() - player->GetPosition();
+    direction /= direction.getLength();
+    owner->SetPosition(direction * 97.37848663330078f + player->GetPosition());
 
-    float diffX = owner->m_unk_58.X - player->m_unk_58.X;
-    float diffY = owner->m_unk_58.Y - player->m_unk_58.Y;
-    float diffZ = owner->m_unk_58.Z - player->m_unk_58.Z;
-    float invLength = 1.0f / __builtin_sqrtf(diffX * diffX + diffY * diffY + diffZ * diffZ);
-    float dirX = diffX * invLength;
-    float dirY = diffY * invLength;
-    float dirZ = diffZ * invLength;
-
-    glitch::core::vector3df position(
-        dirX * 97.37848663330078f + player->m_unk_58.X,
-        dirY * 97.37848663330078f + player->m_unk_58.Y,
-        dirZ * 97.37848663330078f + player->m_unk_58.Z);
-    owner->SetPosition(position);
-
-    float angleOffset = static_cast<float>(
-        atan2(23.899999618530273, 94.4000015258789) * 57.29577951308232);
-    glitch::core::vector2d<float> direction = { dirX, dirY };
-    float targetYaw = static_cast<float>(-90.0 - direction.getAngle());
-    player->RotateYaw((targetYaw - player->m_unk_64.Z) + angleOffset);
-    owner->RotateYaw((targetYaw - owner->m_unk_64.Z) + angleOffset + 180.0f);
+    const float angleOffset = static_cast<float>(atan2(23.899999618530273, 94.4000015258789) * glitch::core::RADTODEG64);
+    const float targetYaw = static_cast<float>(-90.0 - glitch::core::vector2df(direction.X, direction.Y).getAngle());
+    player->RotateYaw(targetYaw - player->m_unk_64.Z + angleOffset);
+    owner->RotateYaw(targetYaw - owner->m_unk_64.Z + angleOffset + 180.0f);
     CLevel::GetLevel()->GetPlayerComponent()->m_playerAnimationComponent->SetHeadRotationTarget(owner);
 }
 

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // FlashDeathMatchTable.cpp
 // The table with the results of a multiplayer game: everyone for himself or cops against gangs.
 #include "game/FlashDeathMatchTable.h"

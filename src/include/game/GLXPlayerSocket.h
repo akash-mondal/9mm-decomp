@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include <string>
 #include <sys/select.h>
 
 // size about 0xCE0 (never allocated alone)
@@ -20,7 +21,7 @@ struct GLXPlayerSocket {
     virtual bool CreateSocket() = 0; // slot +0x28
     virtual int GetLastError() = 0; // slot +0x2C
     virtual bool SetNonBlocking() = 0; // slot +0x30
-    virtual int Connect() = 0; // slot +0x34
+    virtual bool Connect() = 0; // slot +0x34
     virtual bool ConnectByName(char *, unsigned short) = 0; // slot +0x38
     virtual bool CloseSocket() = 0; // slot +0x3C
     virtual int Select(GLXPlayerSocket::XSocketSelectFlag) = 0; // slot +0x40
@@ -56,16 +57,19 @@ struct GLXPlayerSocket {
     unsigned int m_unk_4; // +0x4
     int m_socket; // +0x8
     int m_unk_C; // +0xC
-    unsigned short m_unk_10; // +0x10
-    int m_unk_14; // +0x14
+    int m_unk_10; // +0x10
+    char *m_unk_14; // +0x14
     GLXPlayerSocketObserver *m_glxPlayerSocketObserver; // +0x18
     char pad_1C[2048]; // +0x1C
     int m_unk_81C; // +0x81C
     int m_socketType; // +0x820
-    int m_unk_824; // +0x824
+    char *m_unk_824; // +0x824
     int m_acceptPort; // +0x828
     std::string m_unk_82C; // +0x82C
-    char pad_830[8]; // +0x830
+    bool m_unk_830; // +0x830
+    bool m_unk_831; // +0x831
+    bool m_unk_832; // +0x832
+    int m_unk_834; // +0x834
     int m_unk_838; // +0x838
     unsigned int m_unk_83C; // +0x83C
     int m_unk_840; // +0x840

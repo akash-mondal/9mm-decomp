@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FingerSlideTrace.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/position2d.h"

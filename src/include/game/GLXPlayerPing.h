@@ -5,6 +5,17 @@
 #include "vox/SAllocator.h"
 #include "game/Thread.h"
 
+extern "C" int XP_API_GET_TIME();
+
+struct GLXPlayerPingTimer {
+    GLXPlayerPingTimer(int interval) { m_interval = interval; m_startTime = 0; }
+    void Start() { m_startTime = XP_API_GET_TIME(); }
+    bool IsExpired() { return XP_API_GET_TIME() - m_startTime >= m_interval; }
+
+    int m_startTime; // +0x0
+    int m_interval; // +0x4
+};
+
 // size about 0x34 (never allocated alone)
 struct GLXPlayerPing : Thread {
     virtual ~GLXPlayerPing(); // slot +0x00 0x216dfc
@@ -24,8 +35,8 @@ struct GLXPlayerPing : Thread {
     int m_unk_1C; // +0x1C
     char pad_20[4]; // +0x20
     int m_unk_24; // +0x24
-    glitch::core::stringw *m_unk_28; // +0x28
-    glitch::core::stringw *m_unk_2C; // +0x2C
+    GLXPlayerPingTimer *m_unk_28; // +0x28
+    GLXPlayerPingTimer *m_unk_2C; // +0x2C
     int m_unk_30; // +0x30
 };
 SIZE_IS(GLXPlayerPing, 0x34); // estimated

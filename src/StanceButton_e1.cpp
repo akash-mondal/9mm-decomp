@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "std.h"
 #include "glitch/core/position2d.h"
 #include "game/StanceButton.h"
@@ -78,6 +79,12 @@ StanceButton::~StanceButton()
 {
 }
 
+void StanceButton::SetPos(int x, int y)
+{
+    m_unk_10.SetPosition(x, y);
+    m_unk_38.SetPosition(x, y);
+}
+
 void StanceButton::Hide()
 {
     m_unk_10.SetVisible(false);
@@ -89,12 +96,6 @@ void StanceButton::SetPos(int x, int y, bool updateBounds)
     SetPos(x, y);
     if (updateBounds)
         m_unk_38.GetBounds(m_bounds);
-}
-
-void StanceButton::SetPos(int x, int y)
-{
-    m_unk_10.SetPosition(x, y);
-    m_unk_38.SetPosition(x, y);
 }
 
 bool StanceButton::IsPointIn(int x, int y) const

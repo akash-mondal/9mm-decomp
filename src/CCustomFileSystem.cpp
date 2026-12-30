@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCustomFileSystem.h"
 #include "game/CCustomPakReader.h"
 #include "glitch/io/IReadFile.h"

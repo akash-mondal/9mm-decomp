@@ -13,8 +13,8 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     GLXPlayerMessage(); // 0x206b5c
     void processMsgCount(char *); // 0x205798
     void clearMessageList(); // 0x205974
-    int processMySentMsgHeaderList(char *); // 0x205b8e
-    int processMsgHeaderList(char *); // 0x20604a
+    void processMySentMsgHeaderList(char *); // 0x205b8e
+    void processMsgHeaderList(char *); // 0x20604a
     bool SendOnlineMessage(char *, int, char *, char *, int, bool); // 0x206634
 
     int *m_unk_3C; // +0x3C
@@ -24,15 +24,12 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     char **m_unk_4C; // +0x4C
     char **m_unk_50; // +0x50
     char **m_unk_54; // +0x54
-    char *m_unk_58; // +0x58
-    char *m_unk_5C; // +0x5C
+    bool *m_unk_58; // +0x58
+    int *m_unk_5C; // +0x5C
     int m_unk_60; // +0x60
     int m_unk_64; // +0x64
     char *m_unk_68; // +0x68
-    int m_unk_6C; // +0x6C
-    int m_unk_70; // +0x70
-    int m_unk_74; // +0x74
-    char pad_78[60]; // +0x78
+    int m_unk_6C[6][3]; // +0x6C
     int m_unk_B4; // +0xB4
 };
 SIZE_IS(GLXPlayerMessage, 0xB8);

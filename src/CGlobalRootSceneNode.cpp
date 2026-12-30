@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CGlobalRootSceneNode.h"
 #include "game/C9mmSceneManager.h"
 #include "glitch/scene/CCameraSceneNode.h"

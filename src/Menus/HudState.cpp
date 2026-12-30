@@ -1,6 +1,8 @@
+#include "glitch/ps/PSConstants.h"
 // Menus/HudState.cpp
 // The in-game HUD, the pause menu with its sub-pages and the confirmation box.
 #include "Menus/HudState.h"
+
 #include "Menus/ConfrimForActionMenuState.h"
 #include "Menus/IgmCheatsMenu.h"
 #include "Menus/IgmDebugMenu.h"
@@ -84,7 +86,6 @@ int GetSkillReqFromShopID(int);
 void setWindowLevelToNormal();
 extern "C" void EnableGyroscope(bool);
 extern "C" int XP_API_STRCMP(const void *, const void *);
-
 extern int g_ScreenW;
 extern int g_ScreenH;
 extern glitch::scene::CSceneManager *g_sceneManager;
@@ -306,7 +307,6 @@ static inline int GetState(const FlashEventableObject *object)
 namespace Menus {
 
 void ConcatenateArmorLostMessage(std::string &, char *, char *);
-
 static const char szIGSubtitleCharName[] = "txt_dialogue";
 
 static inline CArmorManager *GetArmorManager()
@@ -1060,10 +1060,6 @@ ConfrimForActionMenuState::ConfrimForActionMenuState()
     m_flashCharacter = new FlashCharacter("confirm_message_background", false);
 }
 
-ConfrimForActionMenuState::~ConfrimForActionMenuState()
-{
-}
-
 void HudState::UpdateMpTargetVisibility(bool visible)
 {
     CWeaponManager *weaponManager = CLevel::GetLevel()->m_weaponManager;
@@ -1293,7 +1289,6 @@ void OptionsMenu::GotFocus()
 
     difficultyButton->SetDesiredIndex(CGameSettings::GetInstance()->m_unk_58);
     difficultyButton->UpdateButton(false);
-
 
     FlashEventableObject *difficultyObject;
     if (!MpManager::GetInstance()->IsMultiplayerGame()) {
@@ -1953,6 +1948,10 @@ void HudState::SlomoButtonShouldInteract(bool shouldInteract)
 {
     m_unk_DD = shouldInteract;
     m_uiHint.ShowUIHint(5, shouldInteract);
+}
+
+ConfrimForActionMenuState::~ConfrimForActionMenuState()
+{
 }
 
 HudState::HudState()
@@ -2817,6 +2816,11 @@ void ConfrimForActionMenuState::FocusLeftControl()
     MenuState::FocusUpperControl();
 }
 
+void ConfrimForActionMenuState::SetAddFriendName(const std::string &name)
+{
+    m_unk_C8 = name;
+}
+
 bool IgmCheatsMenu::Notify(const MenuWidget *menuWidget, int value)
 {
     return 0;
@@ -2880,11 +2884,6 @@ void HudState::HandleMouseMoveEvent(const SEventInfo &)
 
 void HudState::HandleKeyboardEvent(EvKeyboard *)
 {
-}
-
-void ConfrimForActionMenuState::SetAddFriendName(const std::string &name)
-{
-    m_unk_C8 = name;
 }
 
 FlashEventableObject *HudState::GetButton(int id)

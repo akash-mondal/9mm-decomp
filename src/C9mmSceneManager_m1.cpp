@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CGlobalRootSceneNode.h"
 #include "glitch/core/aabbox3d.h"
@@ -8,68 +9,71 @@
 #include "glitch/scene/ISceneNode.h"
 #include "glitch/scene/SViewFrustum.h"
 #include "glitch/video/CMaterial.h"
-
 #include <cfloat>
 
-namespace glitch {
-namespace core {
+namespace glitch { namespace core {
+
 template <typename T>
 void heapsort(T *array, int size);
-}
-}
+
+}}
 
 extern int Stats[2];
 
-void C9mmSceneManager::renderLists(glitch::video::IVideoDriver *driver)
+bool C9mmSceneManager::registerNodeForRendering(
+    glitch::scene::ISceneNode *node,
+    const boost::intrusive_ptr<glitch::video::CMaterial> &material,
+    void *userData,
+    glitch::scene::E_SCENE_NODE_RENDER_PASS pass,
+    const glitch::core::vector3df *pos,
+    int layer)
 {
-    if (m_unk_48.size() >= 2) {
-        float maxDist = -1.0f;
-        float minDist = FLT_MAX;
-        glitch::scene::ISceneNode *closestNode = NULL;
-        float overallMin = FLT_MAX;
-
-        for (unsigned int i = 0; i < m_unk_48.size(); ++i) {
-            if (m_unk_48[i].m_unk_0->getRenderingLayer() != 20000) {
-                glitch::scene::CSceneManager::SDistanceNodeEntry &entry = m_unk_48[i];
-                double dist = entry.m_unk_8;
-                if (dist > static_cast<double>(maxDist)) {
-                    maxDist = static_cast<float>(dist);
-                }
-                if (dist < static_cast<double>(minDist)) {
-                    minDist = static_cast<float>(dist);
-                    closestNode = entry.m_unk_0;
-                }
-            }
-            if (m_unk_48[i].m_unk_8 < static_cast<double>(overallMin)) {
-                overallMin = static_cast<float>(m_unk_48[i].m_unk_8);
-            }
-        }
-
-        float negOffset = (overallMin < 0.0f) ? overallMin : 0.0f;
-        bool keptClosest = false;
-        maxDist += 1.0f;
-
-        std::vector<glitch::scene::CSceneManager::SDistanceNodeEntry,
-                    glitch::core::SAllocator<glitch::scene::CSceneManager::SDistanceNodeEntry> >::iterator it =
-            m_unk_48.begin();
-        while (it != m_unk_48.end()) {
-            if (it->m_unk_0->getRenderingLayer() == 20000) {
-                it->m_unk_8 += static_cast<double>(maxDist - negOffset);
-                ++it;
-            } else if (!keptClosest && it->m_unk_0 == closestNode) {
-                keptClosest = true;
-                ++it;
-            } else {
-                it = m_unk_48.erase(it);
-            }
-        }
-
-        if (m_unk_48.size() >= 2) {
-            glitch::core::heapsort(&m_unk_48[0], static_cast<int>(m_unk_48.size()));
-        }
+    if (!node || node->getRenderingLayer() != 10000) {
+        return glitch::scene::CSceneManager::registerNodeForRendering(
+            node, material, userData, pass, pos, layer);
     }
 
-    glitch::scene::CSceneManager::renderLists(driver);
+    if (pass == 4) {
+        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
+        m_unk_1B4.push_back(entry);
+    } else if (pass == 8) {
+        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
+        m_unk_1C0.push_back(entry);
+    } else if (pass == 3) {
+        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
+        if (m_unk_1AA) {
+            m_unk_1B4.push_back(entry);
+        } else {
+            m_unk_1C0.push_back(entry);
+        }
+    } else {
+        return glitch::scene::CSceneManager::registerNodeForRendering(
+            node, material, userData, pass, pos, layer);
+    }
+
+    ++::Stats[0];
+    ++::Stats[1];
+    return true;
+}
+
+C9mmSceneManager::C9mmSceneManager(
+    glitch::video::IVideoDriver *driver,
+    boost::intrusive_ptr<glitch::io::IFileSystem> fileSystem,
+    glitch::gui::ICursorControl *cursorControl,
+    glitch::scene::IMeshCache *meshCache,
+    glitch::gui::IGUIEnvironment *guiEnvironment)
+    : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, guiEnvironment)
+{
+    m_globalRootSceneNode = new CGlobalRootSceneNode(0);
+    m_globalRootSceneNode->setName("GlobalRoot");
+    m_name->addChild(m_globalRootSceneNode);
+
+    glitch::scene::CCustomSceneNodeFactory *factory =
+        new glitch::scene::CCustomSceneNodeFactory(this, cursorControl, fileSystem);
+    registerSceneNodeFactory(reinterpret_cast<glitch::scene::ISceneNodeFactory *>(factory));
+    factory->drop();
+
+    m_unk_1AB = false;
 }
 
 bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
@@ -139,58 +143,54 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
     return false;
 }
 
-C9mmSceneManager::C9mmSceneManager(
-    glitch::video::IVideoDriver *driver,
-    boost::intrusive_ptr<glitch::io::IFileSystem> fileSystem,
-    glitch::gui::ICursorControl *cursorControl,
-    glitch::scene::IMeshCache *meshCache,
-    glitch::gui::IGUIEnvironment *guiEnvironment)
-    : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, guiEnvironment)
+void C9mmSceneManager::renderLists(glitch::video::IVideoDriver *driver)
 {
-    m_globalRootSceneNode = new CGlobalRootSceneNode(0);
-    m_globalRootSceneNode->setName("GlobalRoot");
-    m_name->addChild(m_globalRootSceneNode);
+    if (m_unk_48.size() >= 2) {
+        float maxDist = -1.0f;
+        float minDist = FLT_MAX;
+        glitch::scene::ISceneNode *closestNode = NULL;
+        float overallMin = FLT_MAX;
 
-    glitch::scene::CCustomSceneNodeFactory *factory =
-        new glitch::scene::CCustomSceneNodeFactory(this, cursorControl, fileSystem);
-    registerSceneNodeFactory(reinterpret_cast<glitch::scene::ISceneNodeFactory *>(factory));
-    factory->drop();
-
-    m_unk_1AB = false;
-}
-
-bool C9mmSceneManager::registerNodeForRendering(
-    glitch::scene::ISceneNode *node,
-    const boost::intrusive_ptr<glitch::video::CMaterial> &material,
-    void *userData,
-    glitch::scene::E_SCENE_NODE_RENDER_PASS pass,
-    const glitch::core::vector3df *pos,
-    int layer)
-{
-    if (!node || node->getRenderingLayer() != 10000) {
-        return glitch::scene::CSceneManager::registerNodeForRendering(
-            node, material, userData, pass, pos, layer);
-    }
-
-    if (pass == 4) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        m_unk_1B4.push_back(entry);
-    } else if (pass == 8) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        m_unk_1C0.push_back(entry);
-    } else if (pass == 3) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        if (m_unk_1AA) {
-            m_unk_1B4.push_back(entry);
-        } else {
-            m_unk_1C0.push_back(entry);
+        for (unsigned int i = 0; i < m_unk_48.size(); ++i) {
+            if (m_unk_48[i].m_unk_0->getRenderingLayer() != 20000) {
+                glitch::scene::CSceneManager::SDistanceNodeEntry &entry = m_unk_48[i];
+                double dist = entry.m_unk_8;
+                if (dist > static_cast<double>(maxDist)) {
+                    maxDist = static_cast<float>(dist);
+                }
+                if (dist < static_cast<double>(minDist)) {
+                    minDist = static_cast<float>(dist);
+                    closestNode = entry.m_unk_0;
+                }
+            }
+            if (m_unk_48[i].m_unk_8 < static_cast<double>(overallMin)) {
+                overallMin = static_cast<float>(m_unk_48[i].m_unk_8);
+            }
         }
-    } else {
-        return glitch::scene::CSceneManager::registerNodeForRendering(
-            node, material, userData, pass, pos, layer);
+
+        float negOffset = (overallMin < 0.0f) ? overallMin : 0.0f;
+        bool keptClosest = false;
+        maxDist += 1.0f;
+
+        std::vector<glitch::scene::CSceneManager::SDistanceNodeEntry,
+                    glitch::core::SAllocator<glitch::scene::CSceneManager::SDistanceNodeEntry> >::iterator it =
+            m_unk_48.begin();
+        while (it != m_unk_48.end()) {
+            if (it->m_unk_0->getRenderingLayer() == 20000) {
+                it->m_unk_8 += static_cast<double>(maxDist - negOffset);
+                ++it;
+            } else if (!keptClosest && it->m_unk_0 == closestNode) {
+                keptClosest = true;
+                ++it;
+            } else {
+                it = m_unk_48.erase(it);
+            }
+        }
+
+        if (m_unk_48.size() >= 2) {
+            glitch::core::heapsort(&m_unk_48[0], static_cast<int>(m_unk_48.size()));
+        }
     }
 
-    ++::Stats[0];
-    ++::Stats[1];
-    return true;
+    glitch::scene::CSceneManager::renderLists(driver);
 }

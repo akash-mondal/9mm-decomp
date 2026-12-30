@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CTriLooseOctTree.h"
 #include "game/CTriLooseOctTreeNode.h"
 #include "glitch/core/aabbox3d.h"
@@ -63,16 +64,36 @@ void CTriLooseOctTree::SetTriangles(const std::vector<glitch::core::triangle3df>
     }
 }
 
-void CTriLooseOctTree::GetIntersTriangles(const glitch::core::aabbox3df &box,
-                                          std::vector<int> &triangles) const
-{
-    m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
-}
-
 void CTriLooseOctTree::GetIntersTriangles(const glitch::core::line3df &line,
                                           std::vector<int> &triangles) const
 {
     m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
+}
+
+void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::line3df &line,
+                                              std::vector<int> &triangles) const
+{
+    const unsigned char flags = GetLineIntersFlags(line);
+
+    if ((flags & 0x80) != 0 && m_triLooseOctTreeNode != 0)
+        m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
+
+    for (int i = 6; i >= 0; --i) {
+        if ((flags & (1 << i)) != 0 && m_unk_28[i] != 0)
+            m_unk_28[i]->GetIntersTriangles(line, triangles);
+    }
+
+    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin();
+         it != m_unk_48.end(); ++it) {
+        if ((it->second & flags) != 0)
+            triangles.push_back(it->first);
+    }
+}
+
+void CTriLooseOctTree::GetIntersTriangles(const glitch::core::aabbox3df &box,
+                                          std::vector<int> &triangles) const
+{
+    m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
 }
 
 void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box,
@@ -102,26 +123,6 @@ void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box
     for (int i = 6; i >= 0; --i) {
         if ((flags & (1 << i)) != 0 && m_unk_28[i] != 0)
             m_unk_28[i]->GetIntersTriangles(box, triangles);
-    }
-
-    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin();
-         it != m_unk_48.end(); ++it) {
-        if ((it->second & flags) != 0)
-            triangles.push_back(it->first);
-    }
-}
-
-void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::line3df &line,
-                                              std::vector<int> &triangles) const
-{
-    const unsigned char flags = GetLineIntersFlags(line);
-
-    if ((flags & 0x80) != 0 && m_triLooseOctTreeNode != 0)
-        m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
-
-    for (int i = 6; i >= 0; --i) {
-        if ((flags & (1 << i)) != 0 && m_unk_28[i] != 0)
-            m_unk_28[i]->GetIntersTriangles(line, triangles);
     }
 
     for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin();

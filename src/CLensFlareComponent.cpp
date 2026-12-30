@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CLensFlareComponent.h"
 #include "game/CComponentLensFlare.h"
 #include "game/CContainerFlare.h"

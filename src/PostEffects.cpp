@@ -29,7 +29,6 @@
 #include "glitch/video/detail/IMaterialParameters.h"
 #include "glitch/video/detail/SMapBufferBase.h"
 #include <cstdio>
-
 extern int g_ScreenW;
 extern int g_ScreenH;
 
@@ -44,7 +43,6 @@ inline void intrusive_ptr_add_ref(CMaterial *material)
 
 typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial, glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
 typedef glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)> SMapBuffer;
-
 #define PARAMETERS(material) reinterpret_cast<CMaterialParameters *>((material).get())
 #define SOURCE_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Glitch/PostEffects.cpp"
 
@@ -90,44 +88,8 @@ FORCE_INLINE void SetWrapV(glitch::video::ITexture *texture, unsigned int mode)
     }
 }
 
-HEADER_INLINE void PostEffects::EffectParam::Activate()
-{
-}
-
-HEADER_INLINE bool PostEffects::EffectParam::NeedsBufferRefresh()
-{
-    return true;
-}
-
-HEADER_INLINE bool PostEffects::EffectParam::NeedsSceneRedraw()
-{
-    return true;
-}
-
-HEADER_INLINE float PostEffects::EffectParam::GetDownScaleFactor()
-{
-    return 1.0f;
-}
-
-HEADER_INLINE float PostEffects::EffectParamDesaturate::GetDownScaleFactor()
-{
-    return 0.75f;
-}
-
-HEADER_INLINE float PostEffects::EffectParamBrightness::GetDownScaleFactor()
-{
-    return 0.75f;
-}
-
-HEADER_INLINE float PostEffects::EffectParamBulletTime::GetDownScaleFactor()
-{
-    return 0.75f;
-}
-
-HEADER_INLINE PostEffects::EffectParamBloom::EffectParamBloom()
+HEADER_INLINE PostEffects::EffectParamFlash::EffectParamFlash()
     : m_unk_10(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_20(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_30(0.0f, 0.0f, 0.0f, 0.0f)
 {
 }
 
@@ -138,8 +100,44 @@ HEADER_INLINE PostEffects::EffectParamBloomHD::EffectParamBloomHD()
 {
 }
 
-HEADER_INLINE PostEffects::EffectParamFlash::EffectParamFlash()
+HEADER_INLINE PostEffects::EffectParamBloom::EffectParamBloom()
     : m_unk_10(0.0f, 0.0f, 0.0f, 0.0f)
+    , m_unk_20(0.0f, 0.0f, 0.0f, 0.0f)
+    , m_unk_30(0.0f, 0.0f, 0.0f, 0.0f)
+{
+}
+
+HEADER_INLINE float PostEffects::EffectParamBulletTime::GetDownScaleFactor()
+{
+    return 0.75f;
+}
+
+HEADER_INLINE float PostEffects::EffectParamBrightness::GetDownScaleFactor()
+{
+    return 0.75f;
+}
+
+HEADER_INLINE float PostEffects::EffectParamDesaturate::GetDownScaleFactor()
+{
+    return 0.75f;
+}
+
+HEADER_INLINE float PostEffects::EffectParam::GetDownScaleFactor()
+{
+    return 1.0f;
+}
+
+HEADER_INLINE bool PostEffects::EffectParam::NeedsSceneRedraw()
+{
+    return true;
+}
+
+HEADER_INLINE bool PostEffects::EffectParam::NeedsBufferRefresh()
+{
+    return true;
+}
+
+HEADER_INLINE void PostEffects::EffectParam::Activate()
 {
 }
 
@@ -313,17 +311,6 @@ void PostEffects::EffectParamKillCam::Init(boost::intrusive_ptr<glitch::video::C
 
     m_unk_10 = m_material->m_unk_4->getParameterID("desaturate", 0);
     m_unk_C = 0.5f;
-}
-
-PostEffects::~PostEffects()
-{
-    for (int i = 0; i < EFFECT_COUNT; ++i)
-        delete m_unk_C[i];
-
-    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
-    driver->m_textureManager->removeTexture(m_unk_50);
-    driver->m_textureManager->removeTexture(m_unk_54);
-    m_unk_58 = NULL;
 }
 
 void PostEffects::PostDraw(bool isFirstPass)
@@ -540,6 +527,17 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
         static_cast<EffectParamShockWave *>(m_unk_C[EFFECT_SHOCK_WAVE])->m_unk_8 = m_unk_88;
     }
     driver->setOption(DRIVER_OPTION_KEEP_SIZE, keepsSize);
+}
+
+PostEffects::~PostEffects()
+{
+    for (int i = 0; i < EFFECT_COUNT; ++i)
+        delete m_unk_C[i];
+
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+    driver->m_textureManager->removeTexture(m_unk_50);
+    driver->m_textureManager->removeTexture(m_unk_54);
+    m_unk_58 = NULL;
 }
 
 void PostEffects::EffectParamBrightness::Init(boost::intrusive_ptr<glitch::video::CMaterial> material)

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CContainerZone.h"
 #include "game/CTemplateMetaZone.h"
 #include "game/CMemoryStream.h"

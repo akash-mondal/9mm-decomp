@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashArrowMenu.h"
 #include "game/FlashEventableObject.h"

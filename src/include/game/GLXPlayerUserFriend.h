@@ -15,7 +15,7 @@ struct GLXPlayerUserFriend : GLXPlayerWebComponent {
     wchar_t *GetName(int); // 0x2010a4
     int GetState(int); // 0x2010ce
     void clearFriendsList(); // 0x2010f6
-    int processFriendsList(char *); // 0x20139c
+    void processFriendsList(char *); // 0x20139c
     bool sendGetUserFriends(int, int); // 0x201c36
     bool sendAddUserFriend(char *, char *, bool); // 0x201cf0
 

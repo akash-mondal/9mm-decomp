@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentLight.h"
 #include "game/CMemoryStream.h"
 #include "game/CLightComponent.h"

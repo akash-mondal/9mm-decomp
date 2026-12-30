@@ -186,7 +186,7 @@ void PlayerComponent::Update(int time)
             SetState(PLAYER_STATE_DEAD);
             m_unk_174 = S_GetTime();
             if (MpManager::GetInstance()->IsMultiplayerGame()) {
-                glitch::core::vector3df position = m_gameObject->m_unk_58 + glitch::core::vector3df(0.0f, 10.0f, 0.0f);
+                glitch::core::vector3df position = m_gameObject->GetPosition() + glitch::core::vector3df(0.0f, 10.0f, 0.0f);
                 int zone = CLevel::GetLevel()->GetZonesManager()->FindZoneIndex(m_gameObject->m_unk_CC->m_unk_44);
                 int object = static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_60;
                 MpManager::GetInstance()->MP_AddCreateObjectMessage(object, 0, zone, position);
@@ -443,14 +443,14 @@ void PlayerComponent::Update(int time)
         break;
     }
     case PLAYER_STATE_JUMP_OVER: {
-        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->GetPosition();
         m_gameObject->SetPosition(position);
         if (m_playerAnimationComponent->CommonAnimFinished())
             SetState(PLAYER_STATE_NORMAL);
         break;
     }
     case PLAYER_STATE_COMMON_ANIM: {
-        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->GetPosition();
         if (m_unk_3B1)
             m_gameObject->SetPosition(position);
         else
@@ -462,7 +462,7 @@ void PlayerComponent::Update(int time)
         break;
     case PLAYER_STATE_MINIGAME: {
         glitch::core::vector3df step = m_unk_2A4 * (float)time;
-        glitch::core::vector3df position = step + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = step + m_gameObject->GetPosition();
         if (!m_unk_4A0) {
             glitch::scene::ISceneNode *node = m_playerAnimationComponent->m_unk_178;
             if (node) {
@@ -494,7 +494,7 @@ void PlayerComponent::Update(int time)
                 m_gameCamera->SetFovInterpolation(CGameCamera::FOV, 300.0f);
             }
         } else {
-            glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->m_unk_58;
+            glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->GetPosition();
             MoveTo(position);
             UpdateFire();
             if (m_unk_1D5)
@@ -517,8 +517,8 @@ void PlayerComponent::Update(int time)
         break;
     case PLAYER_STATE_FALL: {
         m_unk_1D4 = true;
-        if (m_gameObject->m_unk_58.Z > m_unk_2F8)
-            m_unk_2F8 = m_gameObject->m_unk_58.Z;
+        if (m_gameObject->GetPosition().Z > m_unk_2F8)
+            m_unk_2F8 = m_gameObject->GetPosition().Z;
 
         glitch::core::vector3df velocity = m_unk_2B0;
         if (m_unk_2E4.X != 0.0f || m_unk_2E4.Y != 0.0f || m_unk_2E4.Z != 0.0f) {
@@ -532,15 +532,15 @@ void PlayerComponent::Update(int time)
                 m_unk_2E4.Z = 0.0f;
         }
 
-        float oldHeight = m_gameObject->m_unk_58.Z;
-        glitch::core::vector3df position = velocity * (float)time + m_gameObject->m_unk_58;
+        float oldHeight = m_gameObject->GetPosition().Z;
+        glitch::core::vector3df position = velocity * (float)time + m_gameObject->GetPosition();
         if (velocity.Z > 0.0f) {
             MoveTo(position);
-            if (m_gameObject->m_unk_58.Z < oldHeight + 0.01f)
+            if (m_gameObject->GetPosition().Z < oldHeight + 0.01f)
                 m_unk_2B0.Z = 0.0f;
         } else if (!MoveTo(position)) {
             SetState(PLAYER_STATE_NORMAL);
-            float fallHeight = m_unk_2F8 - m_gameObject->m_unk_58.Z;
+            float fallHeight = m_unk_2F8 - m_gameObject->GetPosition().Z;
             if (fallHeight > m_componentPlayerComponent->m_unk_28) {
                 float damagePerMeter = m_componentPlayerComponent->m_unk_30;
                 if (!MpManager::GetInstance()->IsMultiplayerGame()) {
@@ -563,14 +563,14 @@ void PlayerComponent::Update(int time)
         m_playerAnimationComponent->StateAnimStop(300);
         m_playerAnimationComponent->StateAnimStart(17, 1.0f, 300);
         glitch::core::vector3df velocity = m_unk_2A4;
-        glitch::core::vector3df position = velocity * (float)time + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = velocity * (float)time + m_gameObject->GetPosition();
         m_gameObject->SetPosition(position);
         break;
     }
     case PLAYER_STATE_SPECIAL_JUMP: {
         if (m_unk_464 == 3 && m_unk_460 != JUMP_PHASE_LAND)
             m_unk_2A4.Y = 0.0f;
-        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = m_unk_2A4 * (float)time + m_gameObject->GetPosition();
         m_gameObject->SetPosition(position);
 
         bool enemiesDead = true;
@@ -655,7 +655,7 @@ void PlayerComponent::Update(int time)
 
         PlayerPosition position;
         position.m_unk_C = S_GetTime() - MpManager::GetInstance()->m_unk_4C;
-        position.m_unk_0 = m_gameObject->m_unk_58;
+        position.m_unk_0 = m_gameObject->GetPosition();
         MpManager::GetInstance()->m_unk_4510[m_unk_170]->m_unk_5C.push_back(position);
         while (MpManager::GetInstance()->m_unk_4510[m_unk_170]->m_unk_5C.size() >= MAX_POSITIONS) {
             std::vector<PlayerPosition> &positions = MpManager::GetInstance()->m_unk_4510[m_unk_170]->m_unk_5C;
@@ -664,7 +664,7 @@ void PlayerComponent::Update(int time)
     }
 
     m_wayPointObject->m_zone = m_gameObject->m_unk_CC;
-    m_wayPointObject->m_unk_C = m_gameObject->m_unk_58;
+    m_wayPointObject->m_unk_C = m_gameObject->GetPosition();
 
     if (MpManager::GetInstance()->IsMultiplayerGame()) {
         unsigned int flags = ControlMovementActive() | (m_isSprinting ? 2 : 0) | (IsCrouching() ? 4 : 0) | ((m_unk_180 == PLAYER_STATE_ROLL) << 3) |
@@ -874,7 +874,7 @@ void PlayerComponent::UpdateVelocity(int time)
 
     if (velocity.X != 0.0f || velocity.Y != 0.0f || velocity.Z != 0.0f) {
         m_unk_1D4 = true;
-        glitch::core::vector3df position = velocity * (float)time + m_gameObject->m_unk_58;
+        glitch::core::vector3df position = velocity * (float)time + m_gameObject->GetPosition();
         if (MoveTo(position)) {
             m_unk_2B0 = m_unk_2A4;
             SetState(PLAYER_STATE_FALL);
@@ -883,10 +883,10 @@ void PlayerComponent::UpdateVelocity(int time)
         float height = m_gameObject->GetHeight();
         glitch::core::vector3df size(m_gameObject->GetRadius(), m_gameObject->GetRadius(), height * 0.5f);
         bool falling = false;
-        glitch::core::vector3df target = m_gameObject->m_unk_58;
+        glitch::core::vector3df target = m_gameObject->GetPosition();
         target.Z -= 20.0f;
         glitch::core::vector3df position;
-        CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->m_unk_58), target, size, position,
+        CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->GetPosition()), target, size, position,
                                                                           m_unk_1F0, falling, true, true, false);
         if (falling) {
             m_unk_1F0.set(0.0f, 0.0f, 1.0f);
@@ -1077,7 +1077,7 @@ void PlayerComponent::SetState(int state)
         break;
     }
     case PLAYER_STATE_JUMP_OVER: {
-        RotateTo(m_gameObject->m_unk_58 + m_unk_1C0, 300);
+        RotateTo(m_gameObject->GetPosition() + m_unk_1C0, 300);
         const char *name = m_unk_1CC ? "mc_jump_over_fence_sprint" : "mc_jump_over_fence_standing";
         EnablePlayerRotate(false);
         m_playerAnimationComponent->SetCommonAnimMotionParam(3);
@@ -1326,7 +1326,7 @@ void PlayerComponent::CheckInteract(bool active)
 
         for (std::vector<CGameObject *>::iterator it = objects.begin(); it != objects.end(); ++it) {
             Capsule body;
-            body.m_unk_0 = m_gameObject->m_unk_58;
+            body.m_unk_0 = m_gameObject->GetPosition();
             body.m_unk_C = glitch::core::vector3df(0.0f, 0.0f, m_gameObject->GetHeight()) + body.m_unk_0;
             body.m_unk_18 = m_gameObject->GetRadius();
 
@@ -1638,13 +1638,13 @@ void PlayerComponent::Draw()
     glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), glitch::core::matrix4());
 
-    glitch::core::vector3df low(m_gameObject->m_unk_58.X - 30.0f, m_gameObject->m_unk_58.Y - 30.0f, m_gameObject->m_unk_58.Z);
-    glitch::core::vector3df high(m_gameObject->m_unk_58.X + 30.0f, m_gameObject->m_unk_58.Y + 30.0f,
-                                 m_gameObject->m_unk_58.Z + m_gameObject->GetHeight());
+    glitch::core::vector3df low(m_gameObject->GetPosition().X - 30.0f, m_gameObject->GetPosition().Y - 30.0f, m_gameObject->GetPosition().Z);
+    glitch::core::vector3df high(m_gameObject->GetPosition().X + 30.0f, m_gameObject->GetPosition().Y + 30.0f,
+                                 m_gameObject->GetPosition().Z + m_gameObject->GetHeight());
     driver->draw3DBox(glitch::core::aabbox3df(low, high), glitch::video::SColor(255, 0, 255, 0));
 
-    low.set(m_gameObject->m_unk_58.X - 2.0f, m_gameObject->m_unk_58.Y - 2.0f, m_gameObject->m_unk_58.Z);
-    high.set(m_gameObject->m_unk_58.X + 2.0f, m_gameObject->m_unk_58.Y + 2.0f, m_gameObject->m_unk_58.Z + 4.0f);
+    low.set(m_gameObject->GetPosition().X - 2.0f, m_gameObject->GetPosition().Y - 2.0f, m_gameObject->GetPosition().Z);
+    high.set(m_gameObject->GetPosition().X + 2.0f, m_gameObject->GetPosition().Y + 2.0f, m_gameObject->GetPosition().Z + 4.0f);
     driver->draw3DBox(glitch::core::aabbox3df(low, high), glitch::video::SColor(255, 0, 0, 255));
 }
 
@@ -1656,11 +1656,11 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
     glitch::core::vector3df size(m_gameObject->GetRadius(), m_gameObject->GetRadius(), height * 0.5f);
     bool onGround = false;
     glitch::core::vector3df position;
-    CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->m_unk_58), target, size, position, m_unk_1F0,
+    CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->GetPosition()), target, size, position, m_unk_1F0,
                                                                       onGround, true, true, false);
 
-    glitch::core::vector3df wanted = target - m_gameObject->m_unk_58;
-    glitch::core::vector3df moved = position - m_gameObject->m_unk_58;
+    glitch::core::vector3df wanted = target - m_gameObject->GetPosition();
+    glitch::core::vector3df moved = position - m_gameObject->GetPosition();
     float wantedLength = sqrtf(wanted.getLengthSQ());
     float movedLength = sqrtf(moved.getLengthSQ());
     if (wantedLength > 1.0f && movedLength > 1.0f) {
@@ -1668,16 +1668,16 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
         if (__builtin_fabsf(wantedDirection.Z) < 0.4f) {
             glitch::core::vector3df movedDirection = moved * (1.0f / movedLength);
             if (wantedDirection.dotProduct(movedDirection) < -0.01f) {
-                position = m_gameObject->m_unk_58;
+                position = m_gameObject->GetPosition();
                 moved = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
                 movedLength = 0.0f;
             }
         }
     }
 
-    glitch::core::vector3df wantedNormal = target - m_gameObject->m_unk_58;
+    glitch::core::vector3df wantedNormal = target - m_gameObject->GetPosition();
     wantedNormal.normalize();
-    glitch::core::vector3df movedNormal = position - m_gameObject->m_unk_58;
+    glitch::core::vector3df movedNormal = position - m_gameObject->GetPosition();
     movedNormal.normalize();
 
     CZone *zone = m_gameObject->m_unk_CC;
@@ -1685,9 +1685,9 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
     for (int i = 0; i < MAX_TRIES; ++i) {
         Capsule capsule;
         capsule.m_unk_18 = m_gameObject->GetRadius();
-        capsule.m_unk_0.X = m_gameObject->m_unk_58.X;
-        capsule.m_unk_0.Y = m_gameObject->m_unk_58.Y;
-        capsule.m_unk_0.Z = m_gameObject->m_unk_58.Z;
+        capsule.m_unk_0.X = m_gameObject->GetPosition().X;
+        capsule.m_unk_0.Y = m_gameObject->GetPosition().Y;
+        capsule.m_unk_0.Z = m_gameObject->GetPosition().Z;
         capsule.m_unk_C = position;
 
         bool found = false;
@@ -1695,7 +1695,7 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
             if (!(*it)->HasActorsCollision() || (*it)->IsDead() || !(*it)->IsVisible() || *it == m_gameObject)
                 continue;
 
-            glitch::core::vector3df toObject = (*it)->m_unk_58 - m_gameObject->m_unk_58;
+            glitch::core::vector3df toObject = (*it)->m_unk_58 - m_gameObject->GetPosition();
             float distance = sqrtf(toObject.getLengthSQ());
             if (distance > 1.0f && movedLength > 1.0f && (moved * (1.0f / movedLength)).dotProduct(toObject * (1.0f / distance)) < 0.0f)
                 continue;
@@ -1728,7 +1728,7 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
         if (CLevel::s_bNoClip)
             position = target;
         else
-            CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->m_unk_58), position, size, position,
+            CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->GetPosition()), position, size, position,
                                                                               m_unk_1F0, onGround, true, true, false);
     }
 
@@ -2010,7 +2010,7 @@ int PlayerComponent::GetTargetedByCount()
     for (std::set<CGameObject *>::iterator it = m_unk_3F0.begin(); it != m_unk_3F0.end(); ++it) {
         CSoldierAIComponent *soldier = (*it)->m_unk_EC;
         if (soldier && soldier->GetMood() != 3 && soldier->GetMood() != 5) {
-            if ((m_gameObject->m_unk_58 - (*it)->m_unk_58).getLengthSQ() < 3800.0f * 3800.0f)
+            if ((m_gameObject->GetPosition() - (*it)->m_unk_58).getLengthSQ() < 3800.0f * 3800.0f)
                 ++count;
         }
     }
@@ -2049,7 +2049,7 @@ void PlayerComponent::CheckHitMelee(bool active)
             CSoldierAIComponent *soldier = (*it)->m_unk_F0;
             if (soldier && soldier->m_unk_D && soldier->m_unk_80 != 14 && soldier->GetMood() != 5 && (*it)->IsVisible() && !(*it)->IsDead() &&
                 (*it)->m_targetableComponent->IsTargetableForPlayer()) {
-                glitch::core::vector3df distance = (*it)->m_unk_58 - m_gameObject->m_unk_58;
+                glitch::core::vector3df distance = (*it)->m_unk_58 - m_gameObject->GetPosition();
                 if (distance.getLengthSQ() >= 14400.0f)
                     continue;
                 const float lookAngle = glitch::core::vector2df(m_gameObject->m_unk_A8.X, m_gameObject->m_unk_A8.Y).getAngle();

@@ -1,5 +1,6 @@
 // The player's controls: keyboard, gamepad, touch and the values they produce for PlayerComponent
 #include "game/CPlayerControl.h"
+
 #include "functions.h"
 #include "globals.h"
 #include "game/Application.h"
@@ -33,11 +34,12 @@
 #include "Menus/HudState.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
-
 #define PLAYER_CONTROL_PATH "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/PlayerControl.cpp"
 
 enum { KEY_ENTER = 3, KEY_RETURN = 13, KEY_ESCAPE = 27, KEY_LEFT = 37, KEY_UP = 38, KEY_RIGHT = 39, KEY_DOWN = 40 };
+
 enum { AXIS_LEFT_X = 20, AXIS_LEFT_Y = 21, AXIS_RIGHT_X = 22, AXIS_RIGHT_Y = 23 };
+
 enum { GAME_STATE_LEVEL = 1, GAME_STATE_INGAME_MENU = 2, GAME_STATE_LOADING = 7, GAME_STATE_INTRO = 35 };
 
 static const int COMPONENT_PLAYER = 33;
@@ -715,20 +717,27 @@ int CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
     return RotateTo(target, speed);
 }
 
-int CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
+int CPlayerControl::RotateTo(float target, int speed)
 {
-    if (speed <= 0)
-        printf("assert %s failed(%d) %s\n", "speed > 0", 1730, PLAYER_CONTROL_PATH);
+    if (speed <= 0) {
+        printf("assert %s failed(%d) %s\n", "speed > 0", 0x6ba,
+                    PLAYER_CONTROL_PATH);
+    }
 
-    glitch::core::vector2df direction(target.X - m_unk_4->m_unk_58.X, target.Y - m_unk_4->m_unk_58.Y);
-    return RotateTo(-90.0 - direction.getAngle(), speed);
-}
+    float rotation = target - m_unk_4->m_unk_64.Z;
+    while (rotation >= 180.0f)
+        rotation -= 360.0f;
+    while (rotation < -180.0f)
+        rotation += 360.0f;
 
-void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int duration)
-{
-    const glitch::core::vector3df offset = target - m_unk_4->m_unk_58;
-    const float distance = glitch::core::vector2df(offset.X, offset.Y).getLength();
-    PitchTo((float)(atan2(offset.Z, distance) * glitch::core::RADTODEG), duration);
+    m_unk_128 = rotation;
+    int angle = static_cast<int>(rotation);
+    angle = __builtin_abs(angle);
+    angle *= 1000;
+    int duration = angle / speed;
+    m_unk_124 = duration;
+    m_unk_120 = m_unk_124;
+    return duration;
 }
 
 void CPlayerControl::PitchTo(float target, int speed)
@@ -756,27 +765,20 @@ void CPlayerControl::PitchTo(float target, int speed)
     m_unk_12C = duration;
 }
 
-int CPlayerControl::RotateTo(float target, int speed)
+void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int duration)
 {
-    if (speed <= 0) {
-        printf("assert %s failed(%d) %s\n", "speed > 0", 0x6ba,
-                    PLAYER_CONTROL_PATH);
-    }
+    const glitch::core::vector3df offset = target - m_unk_4->m_unk_58;
+    const float distance = glitch::core::vector2df(offset.X, offset.Y).getLength();
+    PitchTo((float)(atan2(offset.Z, distance) * glitch::core::RADTODEG), duration);
+}
 
-    float rotation = target - m_unk_4->m_unk_64.Z;
-    while (rotation >= 180.0f)
-        rotation -= 360.0f;
-    while (rotation < -180.0f)
-        rotation += 360.0f;
+int CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
+{
+    if (speed <= 0)
+        printf("assert %s failed(%d) %s\n", "speed > 0", 1730, PLAYER_CONTROL_PATH);
 
-    m_unk_128 = rotation;
-    int angle = static_cast<int>(rotation);
-    angle = __builtin_abs(angle);
-    angle *= 1000;
-    int duration = angle / speed;
-    m_unk_124 = duration;
-    m_unk_120 = m_unk_124;
-    return duration;
+    glitch::core::vector2df direction(target.X - m_unk_4->m_unk_58.X, target.Y - m_unk_4->m_unk_58.Y);
+    return RotateTo(-90.0 - direction.getAngle(), speed);
 }
 
 bool CPlayerControl::CheckForLookAround(void *data)

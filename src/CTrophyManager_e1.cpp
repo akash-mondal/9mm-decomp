@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CTrophyManager.h"
 
 namespace Menus {

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GS_GLLive.h"
 #include "game/Application.h"
 #include "game/CGameSettings.h"

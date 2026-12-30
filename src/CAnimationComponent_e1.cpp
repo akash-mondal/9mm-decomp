@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CAnimationComponent.h"
 #include "game/CCollisionComponent.h"
 #include "game/CContainerFilterNode.h"
@@ -117,6 +118,51 @@ void CAnimationComponent::SaveLoad(CMemoryStream *stream)
     m_unk_3C = stream->ReadInt();
 }
 
+void CAnimationComponent::PlayAnimation(int animationId, int priority)
+{
+    if (m_unk_14 == 0 || animationId == -1)
+        return;
+
+    if (m_componentAnimated->m_unk_11) {
+        m_unk_110[3]->m_unk_34[0] = 1.0f;
+        m_unk_110[3]->m_unk_34[1] = 0.0f;
+
+        if (m_componentAnimated->m_unk_12) {
+            m_unk_110[1]->m_unk_34[0] = 1.0f;
+            m_unk_110[1]->m_unk_34[1] = 0.0f;
+        }
+    } else if (m_componentAnimated->m_unk_12) {
+        SAnimationController &activeController = m_controllers[0];
+        SAnimationController &fallbackController = m_controllers[1];
+
+        fallbackController.m_unk_20 = activeController.m_unk_20;
+        fallbackController.m_unk_24 = activeController.m_unk_24;
+        fallbackController.m_unk_28 = activeController.m_unk_28;
+        fallbackController.m_unk_2C = activeController.m_unk_2C;
+        fallbackController.m_unk_30 = activeController.m_unk_30;
+        fallbackController.m_unk_3C = activeController.m_unk_3C;
+        fallbackController.m_unk_40 = activeController.m_unk_40;
+        fallbackController.m_unk_44 = activeController.m_unk_44;
+        fallbackController.m_unk_48 = activeController.m_unk_48;
+        fallbackController.m_unk_4C = activeController.m_unk_4C;
+        fallbackController.m_unk_38 = activeController.m_unk_38;
+        fallbackController.m_unk_34 = false;
+
+        m_unk_120 = priority;
+        m_unk_124 = priority;
+
+        if (priority > 0) {
+            m_unk_110[0]->m_unk_34[0] = 0.0f;
+            m_unk_110[0]->m_unk_34[1] = 1.0f;
+        } else {
+            m_unk_110[0]->m_unk_34[0] = 1.0f;
+            m_unk_110[0]->m_unk_34[1] = 0.0f;
+        }
+    }
+
+    PlayAnimationOnController(0, animationId);
+}
+
 void CAnimationComponent::PlayAnimationOnController(int controllerIndex, int animationId)
 {
     if (m_unk_14 == 0)
@@ -205,49 +251,4 @@ void CAnimationComponent::PlayAnimation(const char *animationName, int priority)
     int animationId = GetAnimnationIdFromName(animationName);
     if (animationId >= 0)
         PlayAnimation(animationId, priority);
-}
-
-void CAnimationComponent::PlayAnimation(int animationId, int priority)
-{
-    if (m_unk_14 == 0 || animationId == -1)
-        return;
-
-    if (m_componentAnimated->m_unk_11) {
-        m_unk_110[3]->m_unk_34[0] = 1.0f;
-        m_unk_110[3]->m_unk_34[1] = 0.0f;
-
-        if (m_componentAnimated->m_unk_12) {
-            m_unk_110[1]->m_unk_34[0] = 1.0f;
-            m_unk_110[1]->m_unk_34[1] = 0.0f;
-        }
-    } else if (m_componentAnimated->m_unk_12) {
-        SAnimationController &activeController = m_controllers[0];
-        SAnimationController &fallbackController = m_controllers[1];
-
-        fallbackController.m_unk_20 = activeController.m_unk_20;
-        fallbackController.m_unk_24 = activeController.m_unk_24;
-        fallbackController.m_unk_28 = activeController.m_unk_28;
-        fallbackController.m_unk_2C = activeController.m_unk_2C;
-        fallbackController.m_unk_30 = activeController.m_unk_30;
-        fallbackController.m_unk_3C = activeController.m_unk_3C;
-        fallbackController.m_unk_40 = activeController.m_unk_40;
-        fallbackController.m_unk_44 = activeController.m_unk_44;
-        fallbackController.m_unk_48 = activeController.m_unk_48;
-        fallbackController.m_unk_4C = activeController.m_unk_4C;
-        fallbackController.m_unk_38 = activeController.m_unk_38;
-        fallbackController.m_unk_34 = false;
-
-        m_unk_120 = priority;
-        m_unk_124 = priority;
-
-        if (priority > 0) {
-            m_unk_110[0]->m_unk_34[0] = 0.0f;
-            m_unk_110[0]->m_unk_34[1] = 1.0f;
-        } else {
-            m_unk_110[0]->m_unk_34[0] = 1.0f;
-            m_unk_110[0]->m_unk_34[1] = 0.0f;
-        }
-    }
-
-    PlayAnimationOnController(0, animationId);
 }

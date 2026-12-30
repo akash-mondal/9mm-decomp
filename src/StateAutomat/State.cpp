@@ -1,6 +1,8 @@
 #include "game/StateAutomat.h"
 #include "game/CMemoryStream.h"
 #include "Structs/SA_State.h"
+#include "functions.h"
+#include "globals.h"
 
 extern void *g_00520f18;
 
@@ -52,4 +54,8 @@ void StateAutomat::State::FreeData()
 
     delete[] m_sa_State->m_unk_18;
     delete[] m_sa_State->m_unk_14;
+}
+
+StateAutomat::State::~State()
+{
 }

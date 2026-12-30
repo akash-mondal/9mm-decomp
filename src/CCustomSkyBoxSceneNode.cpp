@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCustomSkyBoxSceneNode.h"
 #include "game/SkyboxNodeEntry.h"
 #include "glitch/scene/CSceneManager.h"

@@ -784,7 +784,7 @@ void PlayerAnimationComponent::Update(int dt)
         CGameObject *object = IComponent::m_gameObject;
         glitch::core::vector3df front = object->m_unk_A8;
         glitch::core::vector3df right = object->m_unk_9C;
-        glitch::core::vector3df target = m_gameObject->m_unk_58;
+        glitch::core::vector3df target = m_gameObject->GetPosition();
         glitch::core::vector3df direction = target - m_unk_178->getAbsolutePosition();
         direction.Z = 0.0f;
         direction.normalize();
@@ -891,12 +891,12 @@ void PlayerAnimationComponent::HandleEvents(const char *eventName)
     if (strncmp(eventName, "SFX_", 4) == 0 || strncmp(eventName, "sfx_", 4) == 0) {
         glitch::core::stringc soundName(eventName);
         glitch::core::tolower(&soundName[0], &soundName[0]);
-        VoxSoundManager::GetInstance()->Play(soundName.c_str(), IComponent::m_gameObject->m_unk_58, 0, false);
+        VoxSoundManager::GetInstance()->Play(soundName.c_str(), IComponent::m_gameObject->GetPosition(), 0, false);
     }
     if (strncmp(eventName, "ENV_", 4) == 0 || strncmp(eventName, "env_", 4) == 0) {
         glitch::core::stringc soundName(eventName);
         glitch::core::tolower(&soundName[0], &soundName[0]);
-        VoxSoundManager::GetInstance()->PlayEvent(soundName.c_str(), IComponent::m_gameObject->m_unk_58, 0);
+        VoxSoundManager::GetInstance()->PlayEvent(soundName.c_str(), IComponent::m_gameObject->GetPosition(), 0);
     }
 }
 

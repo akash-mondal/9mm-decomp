@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CFootstepSoundsComponent.h"
 #include "game/CMemoryStream.h"
 #include "game/CComponentFootStepSoundsComponent.h"
@@ -5,15 +6,23 @@
 #include "game/CContainerSurfaceSoundList.h"
 #include "game/CGameObject.h"
 #include "game/VoxSoundManager.h"
-
 extern int random(int);
 extern char g_00521728[];
-
 static const int kFootstepSoundTypeCount = 18;
 
 static inline void SetFootstepVtable(CFootstepSoundsComponent* component)
 {
     *reinterpret_cast<const void**>(component) = g_00521728;
+}
+
+const char* CFootstepSoundsComponent::GetRandomSoundId(ECollisionTypes collisionType) const
+{
+    if (static_cast<int>(collisionType) > kFootstepSoundTypeCount - 1)
+        return 0;
+
+    const std::vector<const char*>& sounds = m_unk_14[collisionType];
+    int soundIndex = random(static_cast<int>(sounds.size()));
+    return sounds[soundIndex];
 }
 
 int CFootstepSoundsComponent::GetType() const
@@ -117,16 +126,6 @@ void CFootstepSoundsComponent::RegisterSounds()
                 m_unk_14[collisionType].push_back(sound.c_str());
         }
     }
-}
-
-const char* CFootstepSoundsComponent::GetRandomSoundId(ECollisionTypes collisionType) const
-{
-    if (static_cast<int>(collisionType) > kFootstepSoundTypeCount - 1)
-        return 0;
-
-    const std::vector<const char*>& sounds = m_unk_14[collisionType];
-    int soundIndex = random(static_cast<int>(sounds.size()));
-    return sounds[soundIndex];
 }
 
 void CFootstepSoundsComponent::ReInit()

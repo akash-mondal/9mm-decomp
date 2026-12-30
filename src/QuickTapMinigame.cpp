@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/QuickTapMinigame.h"
 #include "game/QuickTapButton.h"
 #include "game/EvGeneric.h"

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CTriggerShapeBox.h"
 #include "game/CComponentBuiltinBox.h"
 #include "game/CGameObject.h"

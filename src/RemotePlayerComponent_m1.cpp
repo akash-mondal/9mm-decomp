@@ -10,7 +10,6 @@
 #include "glitch/core/vector2d.h"
 #include "glitch/scene/ISceneNode.h"
 #include <stdio.h>
-
 int S_GetTime();
 int random(int, int);
 const char **GetFootstepSoundEvent(int, bool);
@@ -34,62 +33,94 @@ std::_Deque_base<std::pair<glitch::core::vector3df, int>, std::allocator<std::pa
 ::_Deque_base(const std::allocator<std::pair<glitch::core::vector3df, int> > &, size_t)
     ;
 
-void RemotePlayerComponent::UpdateMoveIntensity(glitch::core::vector2df move)
+int RemotePlayerComponent::PlayFootstepSound()
 {
-    if (move.X != 0.0f || move.Y != 0.0f) {
-        float intensity = __builtin_fabsf(move.X) + __builtin_fabsf(move.Y);
-        move.X /= intensity;
-        move.Y /= intensity;
+    glitch::core::vector3df start = IComponent::m_gameObject->GetPosition();
+    glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+    glitch::core::triangle3df triangle;
+    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 40.0f);
+    ECollisionTypes material;
+    CZone *zone = IComponent::m_gameObject->m_unk_CC;
+    CLevel::GetLevel()->CollisionCheck(start, zone, end, hit, triangle, material, true);
+    IComponent::m_gameObject->m_unk_44 = material;
 
-        if (move.Y >= 0.0f) {
-            m_unk_50 = move.Y;
-            m_unk_54 = 0.0f;
-            m_unk_40 = move.X < 0.0f ? -move.X : 0.0f;
-            m_unk_44 = move.X >= 0.0f ? move.X : 0.0f;
-            m_unk_48 = 0.0f;
-            m_unk_4C = 0.0f;
-        } else {
-            m_unk_50 = 0.0f;
-            m_unk_54 = -move.Y;
-            m_unk_40 = 0.0f;
-            m_unk_44 = 0.0f;
-            m_unk_48 = move.X < 0.0f ? -move.X : 0.0f;
-            m_unk_4C = move.X >= 0.0f ? move.X : 0.0f;
-        }
-    } else {
-        m_unk_50 = 0.0f;
-        m_unk_54 = 0.0f;
-        m_unk_40 = 0.0f;
-        m_unk_44 = 0.0f;
-        m_unk_48 = 0.0f;
-        m_unk_4C = 0.0f;
+    char sound[64];
+    snprintf(sound, sizeof(sound), "%s_mp",
+             *GetFootstepSoundEvent(material, m_unk_73));
+    if (!VoxSoundManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+               "../../src/IO/Audio/VoxSoundManager.h");
     }
+    VoxSoundManager::Singleton->PlayEvent(sound, start, 0);
 
-    m_unk_3C = 1;
+    return 0;
 }
 
-bool RemotePlayerComponent::MoveTo(const glitch::core::vector3df &position)
+int RemotePlayerComponent::PlayBodyRollSound()
 {
-    glitch::core::vector3df delta(
-        position.X - IComponent::m_gameObject->m_unk_58.X,
-        position.Y - IComponent::m_gameObject->m_unk_58.Y,
-        position.Z - IComponent::m_gameObject->m_unk_58.Z);
-    m_unk_AC.smooth(delta, S_GetTime(), 0.9f, 250);
+    glitch::core::vector3df start = IComponent::m_gameObject->GetPosition();
+    glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+    glitch::core::triangle3df triangle;
+    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 50.0f);
+    ECollisionTypes material;
+    CZone *zone = IComponent::m_gameObject->m_unk_CC;
+    CLevel::GetLevel()->CollisionCheck(start, zone, end, hit, triangle, material, true);
+    IComponent::m_gameObject->m_unk_44 = material;
 
-    glitch::core::vector2df direction(m_unk_AC.m_value.X, m_unk_AC.m_value.Y);
-    glitch::core::vector2df center(0.0f, 0.0f);
-    direction.rotateBy(-IComponent::m_gameObject->m_unk_64.Z, center);
-    direction.normalize();
+    for (int index = 0; index < 19; ++index) {
+        if (g_00559d20[index].m_material != material)
+            continue;
 
-    if (__builtin_fabsf(direction.Y) < 0.2f) {
-        direction.Y = m_unk_E0 * __builtin_fabsf(direction.Y);
-    } else {
-        m_unk_E0 = direction.Y > 0.0f ? 1.0f : -1.0f;
+        char sound[64];
+        snprintf(sound, sizeof(sound), "%s_mp", g_00559d20[index].m_rollSound);
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                   "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play(sound, start, 0, false);
     }
 
-    UpdateMoveIntensity(direction);
-    IComponent::m_gameObject->SetPosition(position);
-    return true;
+    return 0;
+}
+
+void RemotePlayerComponent::Init()
+{
+    SpawnPlayer();
+
+    m_playerAnimationComponent = IComponent::m_gameObject->m_playerAnimationComponent;
+    m_playerAnimationComponent->m_unk_108.AddComponent(this);
+    m_playerAnimationComponent->SetMoveIntensities(
+        &m_unk_40, &m_unk_44, &m_unk_48, &m_unk_4C, &m_unk_50, &m_unk_54);
+    m_playerAnimationComponent->SetRollIntensities(
+        &m_unk_58, &m_unk_5C, &m_unk_60, &m_unk_64);
+    m_playerAnimationComponent->SetupCustomEvents();
+
+    m_unk_24 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("Bip01_Prop1-node");
+    m_unk_28 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("Bip01_Prop2-node");
+
+    if (m_unk_24)
+        m_unk_24->getParent()->getUID();
+
+    if (!m_gameObject) {
+        m_gameObject = CLevel::GetLevel()->m_gameObjectManager->CreateObjectFromLibrary(
+            0x235d, NULL, NULL);
+        m_gameObject->SetVisible(true);
+        m_weaponComponent = static_cast<CWeaponComponent *>(m_gameObject->GetComponent(0x1e));
+        if (m_weaponComponent) {
+            m_weaponComponent->Init();
+            m_weaponComponent->m_gameObject = IComponent::m_gameObject;
+            m_weaponComponent->StopPlayingShootSound(true);
+        }
+        AttachWeaponNode();
+    }
+
+    m_unk_78 = random(20000, 30000);
 }
 
 RemotePlayerComponent::RemotePlayerComponent(CGameObject *gameObject)
@@ -137,92 +168,60 @@ RemotePlayerComponent::RemotePlayerComponent(CGameObject *gameObject)
     ReInit();
 }
 
-void RemotePlayerComponent::Init()
+bool RemotePlayerComponent::MoveTo(const glitch::core::vector3df &position)
 {
-    SpawnPlayer();
+    glitch::core::vector3df delta(
+        position.X - IComponent::m_gameObject->GetPosition().X,
+        position.Y - IComponent::m_gameObject->GetPosition().Y,
+        position.Z - IComponent::m_gameObject->GetPosition().Z);
+    m_unk_AC.smooth(delta, S_GetTime(), 0.9f, 250);
 
-    m_playerAnimationComponent = IComponent::m_gameObject->m_playerAnimationComponent;
-    m_playerAnimationComponent->m_unk_108.AddComponent(this);
-    m_playerAnimationComponent->SetMoveIntensities(
-        &m_unk_40, &m_unk_44, &m_unk_48, &m_unk_4C, &m_unk_50, &m_unk_54);
-    m_playerAnimationComponent->SetRollIntensities(
-        &m_unk_58, &m_unk_5C, &m_unk_60, &m_unk_64);
-    m_playerAnimationComponent->SetupCustomEvents();
+    glitch::core::vector2df direction(m_unk_AC.m_value.X, m_unk_AC.m_value.Y);
+    glitch::core::vector2df center(0.0f, 0.0f);
+    direction.rotateBy(-IComponent::m_gameObject->m_unk_64.Z, center);
+    direction.normalize();
 
-    m_unk_24 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("Bip01_Prop1-node");
-    m_unk_28 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("Bip01_Prop2-node");
-
-    if (m_unk_24)
-        m_unk_24->getParent()->getUID();
-
-    if (!m_gameObject) {
-        m_gameObject = CLevel::GetLevel()->m_gameObjectManager->CreateObjectFromLibrary(
-            0x235d, NULL, NULL);
-        m_gameObject->SetVisible(true);
-        m_weaponComponent = static_cast<CWeaponComponent *>(m_gameObject->GetComponent(0x1e));
-        if (m_weaponComponent) {
-            m_weaponComponent->Init();
-            m_weaponComponent->m_gameObject = IComponent::m_gameObject;
-            m_weaponComponent->StopPlayingShootSound(true);
-        }
-        AttachWeaponNode();
+    if (__builtin_fabsf(direction.Y) < 0.2f) {
+        direction.Y = m_unk_E0 * __builtin_fabsf(direction.Y);
+    } else {
+        m_unk_E0 = direction.Y > 0.0f ? 1.0f : -1.0f;
     }
 
-    m_unk_78 = random(20000, 30000);
+    UpdateMoveIntensity(direction);
+    IComponent::m_gameObject->SetPosition(position);
+    return true;
 }
 
-int RemotePlayerComponent::PlayBodyRollSound()
+void RemotePlayerComponent::UpdateMoveIntensity(glitch::core::vector2df move)
 {
-    glitch::core::vector3df start = IComponent::m_gameObject->m_unk_58;
-    glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
-    glitch::core::triangle3df triangle;
-    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 50.0f);
-    ECollisionTypes material;
-    CZone *zone = IComponent::m_gameObject->m_unk_CC;
-    CLevel::GetLevel()->CollisionCheck(start, zone, end, hit, triangle, material, true);
-    IComponent::m_gameObject->m_unk_44 = material;
+    if (move.X != 0.0f || move.Y != 0.0f) {
+        float intensity = __builtin_fabsf(move.X) + __builtin_fabsf(move.Y);
+        move.X /= intensity;
+        move.Y /= intensity;
 
-    for (int index = 0; index < 19; ++index) {
-        if (g_00559d20[index].m_material != material)
-            continue;
-
-        char sound[64];
-        snprintf(sound, sizeof(sound), "%s_mp", g_00559d20[index].m_rollSound);
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                   "../../src/IO/Audio/VoxSoundManager.h");
+        if (move.Y >= 0.0f) {
+            m_unk_50 = move.Y;
+            m_unk_54 = 0.0f;
+            m_unk_40 = move.X < 0.0f ? -move.X : 0.0f;
+            m_unk_44 = move.X >= 0.0f ? move.X : 0.0f;
+            m_unk_48 = 0.0f;
+            m_unk_4C = 0.0f;
+        } else {
+            m_unk_50 = 0.0f;
+            m_unk_54 = -move.Y;
+            m_unk_40 = 0.0f;
+            m_unk_44 = 0.0f;
+            m_unk_48 = move.X < 0.0f ? -move.X : 0.0f;
+            m_unk_4C = move.X >= 0.0f ? move.X : 0.0f;
         }
-        VoxSoundManager::Singleton->Play(sound, start, 0, false);
+    } else {
+        m_unk_50 = 0.0f;
+        m_unk_54 = 0.0f;
+        m_unk_40 = 0.0f;
+        m_unk_44 = 0.0f;
+        m_unk_48 = 0.0f;
+        m_unk_4C = 0.0f;
     }
 
-    return 0;
-}
-
-int RemotePlayerComponent::PlayFootstepSound()
-{
-    glitch::core::vector3df start = IComponent::m_gameObject->m_unk_58;
-    glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
-    glitch::core::triangle3df triangle;
-    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 40.0f);
-    ECollisionTypes material;
-    CZone *zone = IComponent::m_gameObject->m_unk_CC;
-    CLevel::GetLevel()->CollisionCheck(start, zone, end, hit, triangle, material, true);
-    IComponent::m_gameObject->m_unk_44 = material;
-
-    char sound[64];
-    snprintf(sound, sizeof(sound), "%s_mp",
-             *GetFootstepSoundEvent(material, m_unk_73));
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-               "../../src/IO/Audio/VoxSoundManager.h");
-    }
-    VoxSoundManager::Singleton->PlayEvent(sound, start, 0);
-
-    return 0;
+    m_unk_3C = 1;
 }

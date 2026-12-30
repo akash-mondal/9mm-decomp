@@ -1,6 +1,7 @@
 // FlashManager.cpp
 // Owns the Flash movies of the menus and the HUD: loads them, creates the pages and widgets, passes input on and draws the cursor.
 #include "game/FlashManager.h"
+
 #include "Menus/ConfrimForActionMenuState.h"
 #include "Menus/CreateGameMenu.h"
 #include "Menus/CustomizeGamepad.h"
@@ -170,15 +171,12 @@
 #include <cmath>
 #include <stdio.h>
 #include <string.h>
-
 extern int g_ScreenW;
 extern int g_ScreenH;
 extern glitch::IDevice *g_device;
-
 void FLASH_DBG(int, char *, ...);
 void GXCharToChar(char *, const char *, bool);
 float GetDeviceScaleFactor();
-
 #define COUNT_OF(array) (sizeof(array) / sizeof((array)[0]))
 
 enum {
@@ -821,14 +819,35 @@ void FlashManager::SetInterrupted(bool interrupted)
     }
 }
 
-void FlashManager::GotoFrame(const char *text, const char *text2, bool enabled) const
+void FlashManager::SetVisible(const char *name, bool visible, bool all) const
 {
-    m_myMenuFX->GotoFrame(text, text2, enabled);
+    if (!all) {
+        m_myMenuFX->SetVisible(name, visible);
+    } else {
+        gameswf::array<gameswf::character *> *characters = m_myMenuFX->FindCharacters(m_myMenuFX->GetFlashRoot(), name, 0);
+        for (int i = 0; i < characters->m_unk_4; ++i)
+            characters->m_unk_0[i]->m_unk_9B = visible;
+    }
 }
 
 void FlashManager::GotoFrame(const char *text, int value, bool enabled) const
 {
     m_myMenuFX->GotoFrame(text, value, enabled);
+}
+
+void FlashManager::GotoFrame(const char *text, const char *text2, bool enabled) const
+{
+    m_myMenuFX->GotoFrame(text, text2, enabled);
+}
+
+void FlashManager::SetText(const char *text, const char *text2, bool enabled, bool enabled2) const
+{
+    if (enabled2) {
+        float amount = GetCurrSizeReduction();
+        m_myMenuFX->SetText(text, text2, enabled, amount);
+        return;
+    }
+    m_myMenuFX->SetText(text, text2, enabled);
 }
 
 void FlashManager::SetTextScaled(const char *text, const char *text2, bool enabled, float value) const
@@ -843,16 +862,6 @@ void FlashManager::SetTextWithCorrection(const char *text, const char *text2, bo
 
 void FlashManager::SetText(const char *text, const char *text2, bool enabled) const
 {
-    m_myMenuFX->SetText(text, text2, enabled);
-}
-
-void FlashManager::SetText(const char *text, const char *text2, bool enabled, bool enabled2) const
-{
-    if (enabled2) {
-        float amount = GetCurrSizeReduction();
-        m_myMenuFX->SetText(text, text2, enabled, amount);
-        return;
-    }
     m_myMenuFX->SetText(text, text2, enabled);
 }
 
@@ -1245,17 +1254,6 @@ FlashEventManager *FlashManager::GetEvManager()
 void FlashManager::SetVisible(bool visible)
 {
     m_visible = visible;
-}
-
-void FlashManager::SetVisible(const char *name, bool visible, bool all) const
-{
-    if (!all) {
-        m_myMenuFX->SetVisible(name, visible);
-    } else {
-        gameswf::array<gameswf::character *> *characters = m_myMenuFX->FindCharacters(m_myMenuFX->GetFlashRoot(), name, 0);
-        for (int i = 0; i < characters->m_unk_4; ++i)
-            characters->m_unk_0[i]->m_unk_9B = visible;
-    }
 }
 
 void FlashManager::DestroyStates()

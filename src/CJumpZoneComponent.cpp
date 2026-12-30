@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CJumpZoneComponent.h"
 #include "game/CBoxNodeComponent.h"
 #include "game/CComponentJumpZone.h"

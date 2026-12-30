@@ -76,8 +76,8 @@ extern int dbgTriangles2; // 0x516838 size 0x4
 extern int dbgTriangles3; // 0x51683c size 0x4
 extern int g_BtnsSequence[16]; // 0x516840 size 0x40
 extern const char *g_buttonsNames[12]; // 0x516880 size 0x30
-extern const char *FALL_ANIMS[9]; // 0x5168c0 size 0x24
-extern const char *FALL_SOUNDS[7]; // 0x5168e4 size 0x1c
+extern const char *FALL_ANIMS[3][3]; // 0x5168c0 size 0x24
+extern const char *FALL_SOUNDS[4]; // 0x5168e4 size 0x10
 extern const char *MOVE_ANIM_NAMES[13][76]; // 0x516900 size 0xf80
 extern const char *NPC_SHOOT_ANIM_NAMES[13][3]; // 0x517880 size 0x9c
 extern const char *NPC_IDLE_STANDING_ANIM_NAMES[9]; // 0x51791c size 0x24

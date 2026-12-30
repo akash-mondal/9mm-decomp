@@ -1,5 +1,7 @@
+#include "glitch/ps/PSConstants.h"
 // CLobbySkin.cpp
 #include "game/CLobbySkin.h"
+
 #include "game/CLobbyParameterAndQuery.h"
 #include "game/DataPacket.h"
 #include "game/GLXPlayerMPLobby.h"
@@ -8,7 +10,6 @@
 #include "game/_PLAYER_INFO.h"
 #include "game/_ROOM_INFO.h"
 #include "game/_SPECTATOR_LIST.h"
-
 #include <cstring>
 #include <list>
 #include <map>
@@ -67,6 +68,66 @@ enum { ERROR_CONNECTION_LOST = -2, ERROR_SAME_ACCOUNT = 0x4050, ERROR_LAUNCH_FAI
 
 }
 
+const char *CLobbySkin::ShowErrorMSG()
+{
+    switch (m_unk_148) {
+    case 0x4081:
+        return "Invalid game client version.";
+    default:
+        return "unknow error message.";
+    case 0x4001:
+    case 0x4017:
+    case 0x4018:
+        return "Undefined parameter value in respone";
+    case 0x400E:
+    case 0x402E:
+        return "This room is full or locked";
+    case 0x4013:
+    case 0x4014:
+    case 0x402B:
+    case 0x402D:
+    case 0x402F:
+    case 0x4032:
+    case -2:
+        return "Lost the connect, please login again";
+    case 0x4019:
+    case 0x4023:
+        return "This function is provide for master";
+    case 0x4020:
+        return "Wait a moment, not all player ready";
+    case 0x4021:
+    case 0x4080:
+        return "Failed when launch game";
+    case 0x4022:
+    case 0x4025:
+        return "First you must join into a room";
+    case 0x4026:
+        return "This function is provide for player";
+    case 0x400F:
+    case 0x4016:
+    case 0x4028:
+    case 0x402A:
+    case 0x4030:
+        return "This room has been destroyed";
+    case 0x4029:
+        return "Failed when create room ";
+    case 0x4050:
+        return "The same account is logined, occupied by other";
+    case 0x4052:
+        return "This team not exist";
+    case 0x4053:
+        return "This team is full";
+    case 0x4054:
+        return "You are not team lead";
+    case 0x4055:
+        return "This team is offline.";
+    case 0x29:
+        return "Request Time Out";
+    case 0x4056:
+        return " Your game client version is too low.";
+    }
+}
+
 void CLobbySkin::JoinUserOnGameLanuched(_PLAYER_INFO *PLAYER_INFO)
 {
 }
@@ -90,7 +151,6 @@ void CLobbySkin::IsHandleEventCreatRoom(
 
     if (m_unk_14C == "0.0.0")
         m_unk_14C = "";
-
 
     m_glxPlayerMPLobby->mpSendCreateLobby(
         &m_unk_AC,
@@ -127,7 +187,6 @@ void CLobbySkin::IsHandleEventCreatRoomWithGameCenter(
     std::list<std::string> userNames;
     for (int i = 0; i < gameCenterUserCount; ++i)
         userNames.push_back(gameCenterUsers[i]->m_unk_0);
-
 
     m_glxPlayerMPLobby->mpSendCreateLobbyWithGameCenter(
         &m_unk_AC,
@@ -1582,66 +1641,6 @@ void CLobbySkin::SetOnlineState(LobbyState state, LobbyState returnState)
     m_unk_10 = returnState;
     m_onlineState = state;
     m_unk_14 = 0;
-}
-
-const char *CLobbySkin::ShowErrorMSG()
-{
-    switch (m_unk_148) {
-    case 0x4081:
-        return "Invalid game client version.";
-    default:
-        return "unknow error message.";
-    case 0x4001:
-    case 0x4017:
-    case 0x4018:
-        return "Undefined parameter value in respone";
-    case 0x400E:
-    case 0x402E:
-        return "This room is full or locked";
-    case 0x4013:
-    case 0x4014:
-    case 0x402B:
-    case 0x402D:
-    case 0x402F:
-    case 0x4032:
-    case -2:
-        return "Lost the connect, please login again";
-    case 0x4019:
-    case 0x4023:
-        return "This function is provide for master";
-    case 0x4020:
-        return "Wait a moment, not all player ready";
-    case 0x4021:
-    case 0x4080:
-        return "Failed when launch game";
-    case 0x4022:
-    case 0x4025:
-        return "First you must join into a room";
-    case 0x4026:
-        return "This function is provide for player";
-    case 0x400F:
-    case 0x4016:
-    case 0x4028:
-    case 0x402A:
-    case 0x4030:
-        return "This room has been destroyed";
-    case 0x4029:
-        return "Failed when create room ";
-    case 0x4050:
-        return "The same account is logined, occupied by other";
-    case 0x4052:
-        return "This team not exist";
-    case 0x4053:
-        return "This team is full";
-    case 0x4054:
-        return "You are not team lead";
-    case 0x4055:
-        return "This team is offline.";
-    case 0x29:
-        return "Request Time Out";
-    case 0x4056:
-        return " Your game client version is too low.";
-    }
 }
 
 LobbyState CLobbySkin::GetOnlineState()

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CStrings.h"
 #include "glitch/io/IReadFile.h"
 #include <new>

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCollisionComponent.h"
 #include "game/CCollisionManager.h"
 #include "game/CComponentCollision.h"

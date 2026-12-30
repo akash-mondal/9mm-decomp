@@ -39,13 +39,10 @@ extern const char *const MP_DEATH_ANIMS[16];
 
 int getRand(int, int);
 int random(int);
-
 extern "C" void RemotePlayerComponentC2(RemotePlayerComponent *, CGameObject *);
 #pragma redefine_extname RemotePlayerComponentC2 __ZN21RemotePlayerComponentC2EP11CGameObject
-
 extern "C" void RemotePlayerComponentC1(RemotePlayerComponent *, CGameObject *);
 #pragma redefine_extname RemotePlayerComponentC1 __ZN21RemotePlayerComponentC1EP11CGameObject
-
 extern "C" void RemotePlayerComponentC1(RemotePlayerComponent *self, CGameObject *gameObject)
 {
     RemotePlayerComponentC2(self, gameObject);
@@ -59,14 +56,6 @@ std::deque<std::pair<glitch::core::vector3df, int>,
 template <>
 std::deque<std::pair<float, int>, std::allocator<std::pair<float, int> > >::~deque()
     ;
-
-RemotePlayerComponent::~RemotePlayerComponent()
-{
-    if (m_gameObject) {
-        delete m_gameObject;
-        m_gameObject = 0;
-    }
-}
 
 void RemotePlayerComponent::ReceiveDamage(const CDamage &)
 {
@@ -168,6 +157,14 @@ void RemotePlayerComponent::ReloadWeapon()
         m_weaponComponent->PlayReloadSound();
         m_weaponComponent->m_gameObject = IComponent::m_gameObject;
         m_weaponComponent->StopPlayingShootSound(true);
+    }
+}
+
+RemotePlayerComponent::~RemotePlayerComponent()
+{
+    if (m_gameObject) {
+        delete m_gameObject;
+        m_gameObject = 0;
     }
 }
 

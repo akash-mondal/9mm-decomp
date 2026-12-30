@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CEffectsManager.h"
 #include "game/CMemoryStream.h"
 

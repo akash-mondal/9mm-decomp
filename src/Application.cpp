@@ -1,5 +1,6 @@
 // Application.cpp
 #define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
+
 #define APPLICATION_CPP SOURCE_ROOT "../../src/Application.cpp"
 #define MEMORY_STREAM_H "../../src/IO/Memory/MemoryStream.h"
 #include "game/Application.h"
@@ -55,7 +56,6 @@
 #include "glitch/video/CTextureManager.h"
 #include "glitch/video/IVideoDriver.h"
 #include "functions.h"
-
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -76,14 +76,12 @@ struct SLevelInfoMP {
 
 extern "C" int IOPSGetBatteryWarningLevel();
 extern "C" const unsigned char *glGetString(unsigned int name);
-
 extern glitch::IDevice *g_device;
 extern C9mmSceneManager *g_sceneManager;
 extern CCustomResFactory g_customResFactory;
 extern volatile bool g_bInterruptReceived_Pause;
 extern int g_ScreenW;
 extern int g_ScreenH;
-
 char Application::VERSION[16];
 bool g_appleUserInfoSent = false;
 int previousTime = 0;
@@ -204,14 +202,6 @@ inline void AddUpdatable(std::list<IUpdatable *> &updatables, IUpdatable *object
 
 }
 
-void Application::SetOrientation(glitch::video::E_ORIENTATION orientation)
-{
-}
-
-void Application::UpdateLeftHanded()
-{
-}
-
 const char *Application::GetLanguageCode(int value)
 {
     switch (value) {
@@ -260,553 +250,70 @@ const char *Application::GetLanguageShortName(int value)
     }
 }
 
-int S_GetTime()
+void Application::InitWin32(glitch::IDevice *device)
 {
-    timeval now;
-    gettimeofday(&now, 0);
-    static int startSeconds = now.tv_sec;
-    return (now.tv_sec - startSeconds) * 1000 + now.tv_usec / 1000;
+    glitch::os::Printer::setLogLevel(static_cast<glitch::ELOG_LEVEL>(3));
+    Init(device);
 }
 
-void Application::GetVersion(char *version)
+void Application::Init(glitch::IDevice *device)
 {
-    memcpy(version, VERSION, sizeof(VERSION));
-}
+    new TouchScreenMacOSX(glitch::core::rect<short>(0, 0, g_ScreenW, g_ScreenH));
+    new AccelerometerMacOSX;
+    new GyroscopeMacOSX;
 
-void Application::SetVersion(char *version)
-{
-    memcpy(VERSION, version, sizeof(VERSION));
-}
+    glitch::collada::CResFileManager::Inst->m_unk_2B = false;
+    glitch::collada::CResFileManager::Inst->m_unk_28 = true;
+    glitch::collada::CResFileManager::Inst->m_unk_24 = &g_customResFactory;
+    device->m_nullDriver->m_textureManager->m_unk_78 = CCustomResFactory::skipTopMipmaps;
 
-bool Application::DeleteInterfaceSave()
-{
-    char path[512];
-    GetSaveFilePath(path, "interface.sav");
-    return remove(path) == 0;
-}
+    m_gxStateStack.m_unk_34 = -1;
+    for (int i = 0; i < 12; ++i)
+        m_gxStateStack.m_states[i] = 0;
 
-int Application::GetLevelIndexMP(const char *name)
-{
-    for (int i = 0; i != MULTIPLAYER_LEVEL_COUNT; ++i) {
-        if (!strcmp(name, GetLevelInfoMP(i)->m_mapPath))
-            return i;
-    }
-    return -1;
-}
+    m_unk_48 = new CStrings;
+    m_unk_4C = new CStrings;
+    m_unk_44 = m_unk_48;
+    new CSpriteManager;
+    m_unk_78 = g_device->m_timer->getRealTime();
+    AddUpdatable(m_unk_3C, TouchScreenMacOSX::GetInstance());
+    new GlobalEventManager;
+    AddUpdatable(m_unk_3C, GlobalEventManager::GetInstance());
 
-int Application::GetLevelIndexSP(const char *name)
-{
-    for (int i = 0; i != 12; ++i) {
-        if (!strcmp(name, GetLevelInfoSP(i)->m_mapPath))
-            return i;
-    }
-    return -1;
-}
-
-void Application::_Draw()
-{
-    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-    gxGameState *state = m_gxStateStack.CurrentState();
-
-    driver->setClearColor(glitch::video::SColor(255, 0, 0, 0));
-    driver->beginScene();
-    driver->clearBuffers(3);
-    if (state)
-        state->Render();
-    FlashManager::GetInstance()->Draw();
-    driver->endScene();
-    driver->swapBuffers(0);
-}
-
-void Application::UnloadLevelStrings()
-{
-    if (m_unk_4C)
-        m_unk_4C->FreeMemory();
-}
-
-Application::Application()
-    : m_unk_44(0)
-    , m_unk_48(0)
-    , m_unk_4C(0)
-    , m_unk_58(false)
-    , m_unk_59(false)
-    , m_unk_61(false)
-    , m_unk_6C(0)
-    , m_unk_70(0)
-    , m_unk_74(0)
-    , m_unk_8C(false)
-    , m_unk_90("localhost")
-    , m_unk_94(3000)
-    , m_unk_AF(false)
-    , m_unk_B7(true)
-{
-    m_memoryStream = new CMemoryStream(MEMORY_STREAM_SIZE);
-    m_unk_60 = false;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
-    m_unk_84 = 0;
-    m_unk_88 = LANGUAGE_NOT_SET;
-}
-
-Application *Application::GetInstance()
-{
-    if (!app)
-        app = new Application;
-    return app;
-}
-
-bool Application::LoadInterfaceData()
-{
-    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("interface.sav");
-    if (!file)
-        return false;
-
-    bool loaded = CLevel::GetLevel()->LoadInterface(file);
-    file->drop();
-    if (!loaded)
-        DeleteInterfaceSave();
-    return loaded;
-}
-
-void Application::DrawRectangle(glitch::video::SColor color, const glitch::core::recti &rect)
-{
-    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-    glitch::video::SColor colors[4] = { color, color, color, color };
-    glitch::video::C2DDriver::set2DTexture(driver, 0, false);
-    glitch::core::recti area(rect.m_unk_0 * GetDeviceScaleFactor(), rect.m_unk_4 * GetDeviceScaleFactor(),
-                             rect.m_unk_8 * GetDeviceScaleFactor(), rect.m_unk_C * GetDeviceScaleFactor());
-    glitch::video::C2DDriver::draw2DRectangle(driver, area, area, colors, 0);
-}
-
-bool Application::DeleteSaveGame()
-{
-    if (CLevel::m_bNoSaveToDisk) {
-        Clear(m_memoryStream);
-        return true;
-    }
-    char path[512];
-    GetSaveFilePath(path, "game_save.sav");
-    return remove(path) == 0;
-}
-
-bool Application::ExistsCheckPointSave()
-{
-    if (!CLevel::m_bNoSaveToDisk) {
-        if (g_device->m_fileSystem->existFile("game_save.sav")) {
-            glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("game_save.sav");
-            if (file) {
-                int version;
-                file->read(&version, sizeof(version));
-                file->drop();
-                if (version == SAVE_VERSION)
-                    return true;
-                DeleteSaveGame();
-            }
-        }
-        return false;
-    }
-    return m_memoryStream->m_unk_8 > 0;
-}
-
-bool Application::LoadCheckPoint()
-{
-    m_unk_60 = true;
-    if (!CLevel::m_bNoSaveToDisk) {
-        glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("game_save.sav");
-        if (!file) {
-            m_unk_60 = false;
-            return false;
-        }
-        int size = file->getSize();
-        void *data = m_memoryStream->GetData(size);
-        file->read(data, size);
-        file->drop();
-    }
-
-    Rewind(m_memoryStream);
-    int version;
-    m_memoryStream->ReadData(&version, sizeof(version));
-    if (version != SAVE_VERSION) {
-        if (!CLevel::m_bNoSaveToDisk)
-            DeleteSaveGame();
-        m_unk_60 = false;
-        return false;
-    }
-
-    CLevel *level = CLevel::GetLevel();
-    bool loaded = true;
-    if (level)
-        loaded = level->Load(m_memoryStream);
-    m_unk_60 = false;
-    return loaded;
-}
-
-bool Application::Load()
-{
-    if (ExistsCheckPointSave())
-        return LoadCheckPoint();
-    return false;
-}
-
-bool Application::SaveCheckPoint()
-{
-    Clear(m_memoryStream);
-    int version = SAVE_VERSION;
-    m_memoryStream->WriteData(&version, sizeof(version));
-
-    CLevel *level = CLevel::GetLevel();
-    bool saved = true;
-    if (level)
-        saved = level->Save(m_memoryStream);
-
-    if (!CLevel::m_bNoSaveToDisk) {
-        glitch::io::IWriteFile *file = g_device->m_fileSystem->createAndWriteFile("game_save.sav");
-        if (!file)
-            return false;
-        file->write(m_memoryStream->m_unk_0, m_memoryStream->m_unk_8);
-        file->drop();
-    }
-    return saved;
-}
-
-bool Application::Save(const char *name)
-{
-    return SaveCheckPoint();
-}
-
-Application::~Application()
-{
-    if (m_unk_84) {
-        delete m_unk_84;
-        m_unk_84 = 0;
-    }
-}
-
-bool Application::ExistsSave()
-{
-    return CGameProgress::GetInstance()->m_unk_0 >= 0;
-}
-
-void Application::PostInit()
-{
-    CSprite::ResetClip();
-    MpProfile::GetInstance()->LoadProfile();
-    MpProfile *profile = MpProfile::GetInstance();
-    CGameProgress::GetInstance()->m_trophyManager.LoadMp(profile->m_unk_30, profile->m_unk_38, profile->m_unk_34, profile->m_unk_2C, profile->m_unk_24);
-}
-
-Application *Application::CreateInstance()
-{
-    if (!app)
-        app = new Application;
-    return app;
-}
-
-bool Application::CanUseGamepad()
-{
-    return m_unk_B0 != -1 && CGameSettings::GetInstance()->IsGamepadMapped(m_unk_B0) && CGameSettings::GetInstance()->m_unk_75;
-}
-
-void Application::SetGamepadId(long id)
-{
-    m_unk_B0 = id;
-    if (id == -1)
-        CGameSettings::GetInstance()->m_unk_78 = -1;
-    else
-        CGameSettings::GetInstance()->InitGamepad();
-}
-
-void Application::SaveOnExit()
-{
-    if (CGameSettings::Singleton)
-        CGameSettings::Singleton->Save();
-    if (CGameProgress::Singleton[0])
-        CGameProgress::Singleton[0]->Save();
-    if (TrackingLog::Singleton[0])
-        TrackingLog::Singleton[0]->SaveLog();
-}
-
-void Application::Quit()
-{
-    SaveOnExit();
-    g_device->setEventReceiver(0);
-    MpManager::GetInstance()->MP_EndCommunication();
-}
-
-void Application::SelfDestroy()
-{
-    Application *application = GetInstance();
-    application->Quit();
-    delete application;
-}
-
-void Application::LoadStrings(const char *name)
-{
-    int language = m_unk_88;
-    if (language == LANGUAGE_NOT_SET)
-        language = LANGUAGE_ENGLISH;
-    const char *suffixes[LANGUAGE_COUNT] = { "_EN", "_FR", "_DE", "_IT", "_SP", "_JP", "_KR", "_CN", "_BR", "_RU" };
-    if (language < LANGUAGE_ENGLISH || language >= LANGUAGE_COUNT)
-        printf("assert %s failed(%d) %s\n", "loadLanguage >= LANG_EN && loadLanguage < LANG_COUNT", 888, APPLICATION_CPP);
-
-    glitch::core::stringc path(name);
-    path += suffixes[language];
-    path += ".bin";
-    glitch::io::IReadFile *stringFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
-    if (!stringFile) {
-        printf("assert %s failed(%d) %s\n", "false", 900, APPLICATION_CPP);
-        return;
-    }
-
-    path = name;
-    path += suffixes[language];
-    path += ".off";
-    glitch::io::IReadFile *offsetFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
-    if (!offsetFile) {
-        printf("assert %s failed(%d) %s\n", "false", 911, APPLICATION_CPP);
-        return;
-    }
-    if (m_unk_44->LoadStringPack(stringFile, offsetFile)) {
-        printf("assert %s failed(%d) %s\n", "false", 918, APPLICATION_CPP);
-        return;
-    }
-
-    path = name;
-    path += "_VOICE.bin";
-    glitch::io::IReadFile *voiceFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
-    if (!voiceFile) {
-        printf("assert %s failed(%d) %s\n", "false", 929, APPLICATION_CPP);
-        return;
-    }
-
-    path = name;
-    path += "_VOICE.off";
-    glitch::io::IReadFile *voiceOffsetFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
-    if (m_unk_44->LoadVoicePack(voiceFile, voiceOffsetFile)) {
-        printf("assert %s failed(%d) %s\n", "false", 946, APPLICATION_CPP);
-        return;
-    }
-
-    path = name;
-    glitch::io::IReadFile *mapFile = GetFileSystem()->createAndOpenFile((path + "_map.bin").c_str());
-    if (!mapFile) {
-        (path + "_map.bin").c_str();
-        printf("assert %s failed(%d) %s\n", "false", 956, APPLICATION_CPP);
-        return;
-    }
-    if (m_unk_44->LoadStringMap(mapFile)) {
-        printf("assert %s failed(%d) %s\n", "false", 963, APPLICATION_CPP);
-        return;
-    }
-
-    stringFile->drop();
-    offsetFile->drop();
-    mapFile->drop();
-    voiceFile->drop();
-    voiceOffsetFile->drop();
-}
-
-void Application::Resume()
-{
     m_unk_50 = 60;
     m_unk_54 = 16;
-    m_unk_B4 = false;
-    TrackingLog::GetInstance()->AddEntry(TRACK_APPLICATION_RESUMED, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
-    m_gxStateStack.CurrentState();
-    FlashManager::GetInstance()->SetInterrupted(false);
-    Application::GetInstance();
-    CGameSettings::GetInstance();
-
-    if (Application::GetInstance() && VoxSoundManager::GetInstance())
-        VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
-
-    if (Application::GetInstance() && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_CUT_SCENE) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOGO)) {
-        if (VoxSoundManager::GetInstance())
-            VoxSoundManager::GetInstance()->ResumeAllSounds();
+    m_unk_B7 = true;
+    const char *renderer = reinterpret_cast<const char *>(glGetString(GL_RENDERER_NAME));
+    if (renderer) {
+        std::string name(renderer);
+        if (name.find("X1600") != std::string::npos)
+            m_unk_B7 = false;
     }
 
-    if (Application::GetInstance() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING))
-        m_unk_B6 = false;
-}
+    new CEffectsManager;
+    new MpManager;
+    new MpProfile;
+    new XPlayerManager;
 
-void Application::Suspend()
-{
-    m_unk_50 = 12;
-    m_unk_54 = 83;
-    m_unk_B4 = !m_unk_B5;
-    m_unk_58 = true;
-    FlashManager::GetInstance()->SetInterrupted(true);
-    if (TouchScreenMacOSX::GetInstance())
-        TouchScreenMacOSX::GetInstance()->OnInterrupt();
-
-    if (Application::GetInstance() && VoxSoundManager::GetInstance())
-        VoxSoundManager::GetInstance()->SetMasterVolume(0.0f, 0.0f);
-
-    if (Application::GetInstance() && (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_CUT_SCENE) || !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOGO)) {
-        if (VoxSoundManager::GetInstance())
-            VoxSoundManager::GetInstance()->PauseAllSounds();
-    }
-
-    if (Application::GetInstance() && (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MAIN_MENU) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_INGAME_MENU))) {
-        if (Application::GetInstance() && VoxSoundManager::GetInstance())
-            VoxSoundManager::GetInstance()->PauseAllSounds();
-    }
-
-    if (Application::GetInstance() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING))
-        m_unk_B6 = true;
-}
-
-void Application::InitFromLogo()
-{
-    VoxSoundManager::GetInstance()->Init();
-    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
-    VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40, 0.0f);
-    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
-    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
-
-    AddArchive("location_main_menu.gla");
-    AddArchive("location_001_latino.gla");
-    AddArchive("location_002_nightclub.gla");
-    AddArchive("location_003_poorurban.gla");
-    AddArchive("location_004_urban_street.gla");
-    AddArchive("location_005_policestation.gla");
-    AddArchive("location_006_diner.gla");
-    AddArchive("location_007_latinodistrict.gla");
-    AddArchive("location_011_mexico_jungle.gla");
-    AddArchive("location_012_final_battle.gla");
-    AddArchive("location_009_policestation_boss.gla");
-    AddArchive("weapons.gla");
-    AddArchive("levels.gla");
-    AddArchive("actors.gla");
-    AddArchive("entities.gla");
-    AddArchive("particlesystems.gla");
-    AddArchive("automat.gla");
-
-    CEffectsManager::GetInstance()->Deserialize("effects.bin");
-    InitLanguage(Application::GetInstance());
-    LoadStrings("MAIN");
-    CGameProgress::GetInstance()->m_upgradesManager.Init();
-}
-
-void Application::StopTitleMusic(int time)
-{
-    VoxSoundManager::GetInstance()->Stop("m_title", 2000);
-}
-
-void Application::PlayTitleMusic()
-{
-    if (!VoxSoundManager::GetInstance()->IsPlaying("m_title"))
-        VoxSoundManager::GetInstance()->Play("m_title", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-}
-
-void Application::GamepadCursorControlEvaluate()
-{
-    bool minigame = CMinigameControls::GetInstance() && CMinigameControls::GetInstance()->started()
-        && (CMinigameControls::GetInstance()->m_unk_4C == 0 || CMinigameControls::GetInstance()->m_unk_4C == 1);
-
-    if (Application::GetInstance()->CanUseGamepad() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)
-        && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && minigame)
-        FlashManager::GetInstance()->SetGamepadMouseControl(true);
-    else
-        FlashManager::GetInstance()->SetGamepadMouseControl(false);
-}
-
-void Application::mouseEvaluate()
-{
-    if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud"
-        && CLevel::GetLevel()->GetPlayerComponent()->m_unk_180 != PLAYER_STATE_DEAD) {
-        if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic()) {
-            Application::GetInstance()->m_unk_98 = false;
-            Application::GetInstance()->m_unk_99 = true;
-        } else if (!g_bInterruptReceived_Pause) {
-            Application::GetInstance()->m_unk_98 = true;
-        }
-    } else if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MAIN_MENU) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_INGAME_MENU)) {
-        Application::GetInstance()->m_unk_99 = true;
-    } else {
-        Application::GetInstance()->m_unk_98 = false;
-    }
-}
-
-void Application::_Update(int time)
-{
-    for (std::list<IUpdatable *>::iterator it = m_unk_3C.begin(); it != m_unk_3C.end(); ++it)
-        UpdateObject(*it, time);
-
-    if (MpManager::GetInstance()->GetComms())
-        MpManager::GetInstance()->GetComms()->update();
-
-    if (XPlayerManager::GetInstance())
-        XPlayerManager::Singleton->Update();
-
-    if (CLevel::s_bDebugInfo) {
-        glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-        const int textureBindings = driver->getTextureBindingCount();
-        const int drawCalls = driver->getDrawCallCount();
-        const int drawCalls2D = driver->getDrawCall2DCount();
-
-        float fov = 0.0f;
-        if (CLevel::GetLevel()) {
-            PlayerComponent *player = CLevel::GetLevel()->GetPlayerComponent();
-            if (player) {
-                fov = static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getFOV() * RADIANS_TO_DEGREES * 480.0f / 320.0f;
-                static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getNearValue();
-                static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getFarValue();
-            }
-        }
-
-        s_strDebugs.clear();
-        s_strDebugs2.clear();
-
-        char text[64];
-        snprintf(text, sizeof(text), " FPS:%d", driver->getFPS());
-        s_strDebugs += text;
-        snprintf(text, sizeof(text), " T:%d", driver->getPrimitiveCountDrawn(0));
-        s_strDebugs += text;
-        snprintf(text, sizeof(text), " B:%d", textureBindings);
-        s_strDebugs += text;
-        snprintf(text, sizeof(text), " D:%d/%d", drawCalls, drawCalls2D);
-        s_strDebugs += text;
-        snprintf(text, sizeof(text), " FOV:%.0f", fov);
-        s_strDebugs += text;
-        if (CLevel::GetLevel() && CLevel::GetLevel()->m_collisionManager) {
-            snprintf(text, sizeof(text), " C:%d/%d/%d", CLevel::GetLevel()->m_collisionManager->GetActiveZoneTriangleCount(),
-                     CLevel::s_iDebugInfoCollTris0, CLevel::s_iDebugInfoCollTris1);
-            s_strDebugs += text;
-        }
-
-        snprintf(text, sizeof(text), " E:%d", CLevel::s_iDebugInfoActiveEnemies);
-        s_strDebugs2 += text;
-        s_strDebugs2 += " Z: ";
-        for (int i = 0; i < CLevel::s_iDebugInfoActiveZones.size(); ++i) {
-            snprintf(text, sizeof(text), "%d ", CLevel::s_iDebugInfoActiveZones[i]);
-            s_strDebugs2 += text;
-        }
-        s_strDebugs2 += " MZ: ";
-        for (unsigned int i = 0; i < CLevel::s_iDebugInfoActiveMetaZones.size(); ++i) {
-            snprintf(text, sizeof(text), "%d ", CLevel::s_iDebugInfoActiveMetaZones[i]);
-            s_strDebugs2 += text;
-        }
-
-        FlashManager::GetInstance()->m_unk_AC = s_strDebugs;
-        FlashManager::GetInstance()->m_unk_B0 = s_strDebugs2;
-    }
-
-    if (IOPSGetBatteryWarningLevel() == BATTERY_WARNING_FINAL) {
-        // opens the menu once, only while the game is running
-        if (FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenu"
-            && FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFirstTime"
-            && FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFlashScreen"
-            && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING)
-            && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MISSION_FAILED)) {
-            if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)
-                && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && !m_unk_AD) {
-                m_unk_AD = true;
-                CLevel::GetLevel()->OpenIngameMenu();
-            }
-        }
-    } else {
-        m_unk_AD = false;
+    if (static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("sprites.gla", true, true)
+        && static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("strings.gla", true, true)) {
+        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("effects.gla", true, true);
+        device->m_c2DDriver->init();
+        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("menu_hud.gla", true, true);
+    
+        m_gxStateStack.PushState(new GS_MainMenuLoading(false));
+        new CGameSettings;
+        new CGameProgress;
+        new TrackingLog;
+        new VoxSoundManager;
+        TrackingLog::GetInstance()->AddEntry(TRACK_APPLICATION_STARTED, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+        CGameSettings::GetInstance()->Load();
+        CGameProgress::GetInstance()->Load();
+        TrackingLog::GetInstance()->LoadLog();
+        FlashManager::GetInstance()->Init();
+        AddUpdatable(m_unk_3C, FlashManager::GetInstance());
+        new CGesture;
+        new CMinigameControls;
     }
 }
 
@@ -922,69 +429,560 @@ void Application::Update()
     }
 }
 
-void Application::Init(glitch::IDevice *device)
+void Application::_Update(int time)
 {
-    new TouchScreenMacOSX(glitch::core::rect<short>(0, 0, g_ScreenW, g_ScreenH));
-    new AccelerometerMacOSX;
-    new GyroscopeMacOSX;
+    for (std::list<IUpdatable *>::iterator it = m_unk_3C.begin(); it != m_unk_3C.end(); ++it)
+        UpdateObject(*it, time);
 
-    glitch::collada::CResFileManager::Inst->m_unk_2B = false;
-    glitch::collada::CResFileManager::Inst->m_unk_28 = true;
-    glitch::collada::CResFileManager::Inst->m_unk_24 = &g_customResFactory;
-    device->m_nullDriver->m_textureManager->m_unk_78 = CCustomResFactory::skipTopMipmaps;
+    if (MpManager::GetInstance()->GetComms())
+        MpManager::GetInstance()->GetComms()->update();
 
-    m_gxStateStack.m_unk_34 = -1;
-    for (int i = 0; i < 12; ++i)
-        m_gxStateStack.m_states[i] = 0;
+    if (XPlayerManager::GetInstance())
+        XPlayerManager::Singleton->Update();
 
-    m_unk_48 = new CStrings;
-    m_unk_4C = new CStrings;
-    m_unk_44 = m_unk_48;
-    new CSpriteManager;
-    m_unk_78 = g_device->m_timer->getRealTime();
-    AddUpdatable(m_unk_3C, TouchScreenMacOSX::GetInstance());
-    new GlobalEventManager;
-    AddUpdatable(m_unk_3C, GlobalEventManager::GetInstance());
+    if (CLevel::s_bDebugInfo) {
+        glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
+        const int textureBindings = driver->getTextureBindingCount();
+        const int drawCalls = driver->getDrawCallCount();
+        const int drawCalls2D = driver->getDrawCall2DCount();
 
-    m_unk_50 = 60;
-    m_unk_54 = 16;
-    m_unk_B7 = true;
-    const char *renderer = reinterpret_cast<const char *>(glGetString(GL_RENDERER_NAME));
-    if (renderer) {
-        std::string name(renderer);
-        if (name.find("X1600") != std::string::npos)
-            m_unk_B7 = false;
+        float fov = 0.0f;
+        if (CLevel::GetLevel()) {
+            PlayerComponent *player = CLevel::GetLevel()->GetPlayerComponent();
+            if (player) {
+                fov = static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getFOV() * RADIANS_TO_DEGREES * 480.0f / 320.0f;
+                static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getNearValue();
+                static_cast<glitch::scene::ICameraSceneNode *>(player->m_gameCamera->m_unk_20C)->getFarValue();
+            }
+        }
+
+        s_strDebugs.clear();
+        s_strDebugs2.clear();
+
+        char text[64];
+        snprintf(text, sizeof(text), " FPS:%d", driver->getFPS());
+        s_strDebugs += text;
+        snprintf(text, sizeof(text), " T:%d", driver->getPrimitiveCountDrawn(0));
+        s_strDebugs += text;
+        snprintf(text, sizeof(text), " B:%d", textureBindings);
+        s_strDebugs += text;
+        snprintf(text, sizeof(text), " D:%d/%d", drawCalls, drawCalls2D);
+        s_strDebugs += text;
+        snprintf(text, sizeof(text), " FOV:%.0f", fov);
+        s_strDebugs += text;
+        if (CLevel::GetLevel() && CLevel::GetLevel()->m_collisionManager) {
+            snprintf(text, sizeof(text), " C:%d/%d/%d", CLevel::GetLevel()->m_collisionManager->GetActiveZoneTriangleCount(),
+                     CLevel::s_iDebugInfoCollTris0, CLevel::s_iDebugInfoCollTris1);
+            s_strDebugs += text;
+        }
+
+        snprintf(text, sizeof(text), " E:%d", CLevel::s_iDebugInfoActiveEnemies);
+        s_strDebugs2 += text;
+        s_strDebugs2 += " Z: ";
+        for (int i = 0; i < CLevel::s_iDebugInfoActiveZones.size(); ++i) {
+            snprintf(text, sizeof(text), "%d ", CLevel::s_iDebugInfoActiveZones[i]);
+            s_strDebugs2 += text;
+        }
+        s_strDebugs2 += " MZ: ";
+        for (unsigned int i = 0; i < CLevel::s_iDebugInfoActiveMetaZones.size(); ++i) {
+            snprintf(text, sizeof(text), "%d ", CLevel::s_iDebugInfoActiveMetaZones[i]);
+            s_strDebugs2 += text;
+        }
+
+        FlashManager::GetInstance()->m_unk_AC = s_strDebugs;
+        FlashManager::GetInstance()->m_unk_B0 = s_strDebugs2;
     }
 
-    new CEffectsManager;
-    new MpManager;
-    new MpProfile;
-    new XPlayerManager;
-
-    if (static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("sprites.gla", true, true)
-        && static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("strings.gla", true, true)) {
-        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("effects.gla", true, true);
-        device->m_c2DDriver->init();
-        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("menu_hud.gla", true, true);
-    
-        m_gxStateStack.PushState(new GS_MainMenuLoading(false));
-        new CGameSettings;
-        new CGameProgress;
-        new TrackingLog;
-        new VoxSoundManager;
-        TrackingLog::GetInstance()->AddEntry(TRACK_APPLICATION_STARTED, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
-        CGameSettings::GetInstance()->Load();
-        CGameProgress::GetInstance()->Load();
-        TrackingLog::GetInstance()->LoadLog();
-        FlashManager::GetInstance()->Init();
-        AddUpdatable(m_unk_3C, FlashManager::GetInstance());
-        new CGesture;
-        new CMinigameControls;
+    if (IOPSGetBatteryWarningLevel() == BATTERY_WARNING_FINAL) {
+        // opens the menu once, only while the game is running
+        if (FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenu"
+            && FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFirstTime"
+            && FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFlashScreen"
+            && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING)
+            && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MISSION_FAILED)) {
+            if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)
+                && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && !m_unk_AD) {
+                m_unk_AD = true;
+                CLevel::GetLevel()->OpenIngameMenu();
+            }
+        }
+    } else {
+        m_unk_AD = false;
     }
 }
 
-void Application::InitWin32(glitch::IDevice *device)
+void Application::mouseEvaluate()
 {
-    glitch::os::Printer::setLogLevel(static_cast<glitch::ELOG_LEVEL>(3));
-    Init(device);
+    if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud"
+        && CLevel::GetLevel()->GetPlayerComponent()->m_unk_180 != PLAYER_STATE_DEAD) {
+        if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic()) {
+            Application::GetInstance()->m_unk_98 = false;
+            Application::GetInstance()->m_unk_99 = true;
+        } else if (!g_bInterruptReceived_Pause) {
+            Application::GetInstance()->m_unk_98 = true;
+        }
+    } else if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MAIN_MENU) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_INGAME_MENU)) {
+        Application::GetInstance()->m_unk_99 = true;
+    } else {
+        Application::GetInstance()->m_unk_98 = false;
+    }
+}
+
+void Application::GamepadCursorControlEvaluate()
+{
+    bool minigame = CMinigameControls::GetInstance() && CMinigameControls::GetInstance()->started()
+        && (CMinigameControls::GetInstance()->m_unk_4C == 0 || CMinigameControls::GetInstance()->m_unk_4C == 1);
+
+    if (Application::GetInstance()->CanUseGamepad() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)
+        && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && minigame)
+        FlashManager::GetInstance()->SetGamepadMouseControl(true);
+    else
+        FlashManager::GetInstance()->SetGamepadMouseControl(false);
+}
+
+void Application::PlayTitleMusic()
+{
+    if (!VoxSoundManager::GetInstance()->IsPlaying("m_title"))
+        VoxSoundManager::GetInstance()->Play("m_title", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+}
+
+void Application::StopTitleMusic(int time)
+{
+    VoxSoundManager::GetInstance()->Stop("m_title", 2000);
+}
+
+void Application::InitFromLogo()
+{
+    VoxSoundManager::GetInstance()->Init();
+    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
+    VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40, 0.0f);
+    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
+    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
+
+    AddArchive("location_main_menu.gla");
+    AddArchive("location_001_latino.gla");
+    AddArchive("location_002_nightclub.gla");
+    AddArchive("location_003_poorurban.gla");
+    AddArchive("location_004_urban_street.gla");
+    AddArchive("location_005_policestation.gla");
+    AddArchive("location_006_diner.gla");
+    AddArchive("location_007_latinodistrict.gla");
+    AddArchive("location_011_mexico_jungle.gla");
+    AddArchive("location_012_final_battle.gla");
+    AddArchive("location_009_policestation_boss.gla");
+    AddArchive("weapons.gla");
+    AddArchive("levels.gla");
+    AddArchive("actors.gla");
+    AddArchive("entities.gla");
+    AddArchive("particlesystems.gla");
+    AddArchive("automat.gla");
+
+    CEffectsManager::GetInstance()->Deserialize("effects.bin");
+    InitLanguage(Application::GetInstance());
+    LoadStrings("MAIN");
+    CGameProgress::GetInstance()->m_upgradesManager.Init();
+}
+
+void Application::Suspend()
+{
+    m_unk_50 = 12;
+    m_unk_54 = 83;
+    m_unk_B4 = !m_unk_B5;
+    m_unk_58 = true;
+    FlashManager::GetInstance()->SetInterrupted(true);
+    if (TouchScreenMacOSX::GetInstance())
+        TouchScreenMacOSX::GetInstance()->OnInterrupt();
+
+    if (Application::GetInstance() && VoxSoundManager::GetInstance())
+        VoxSoundManager::GetInstance()->SetMasterVolume(0.0f, 0.0f);
+
+    if (Application::GetInstance() && (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_CUT_SCENE) || !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING)) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOGO)) {
+        if (VoxSoundManager::GetInstance())
+            VoxSoundManager::GetInstance()->PauseAllSounds();
+    }
+
+    if (Application::GetInstance() && (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_MAIN_MENU) || Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_INGAME_MENU))) {
+        if (Application::GetInstance() && VoxSoundManager::GetInstance())
+            VoxSoundManager::GetInstance()->PauseAllSounds();
+    }
+
+    if (Application::GetInstance() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING))
+        m_unk_B6 = true;
+}
+
+void Application::Resume()
+{
+    m_unk_50 = 60;
+    m_unk_54 = 16;
+    m_unk_B4 = false;
+    TrackingLog::GetInstance()->AddEntry(TRACK_APPLICATION_RESUMED, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
+    m_gxStateStack.CurrentState();
+    FlashManager::GetInstance()->SetInterrupted(false);
+    Application::GetInstance();
+    CGameSettings::GetInstance();
+
+    if (Application::GetInstance() && VoxSoundManager::GetInstance())
+        VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
+
+    if (Application::GetInstance() && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_CUT_SCENE) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_PLAYING) && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOGO)) {
+        if (VoxSoundManager::GetInstance())
+            VoxSoundManager::GetInstance()->ResumeAllSounds();
+    }
+
+    if (Application::GetInstance() && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(STATE_LOADING))
+        m_unk_B6 = false;
+}
+
+void Application::LoadStrings(const char *name)
+{
+    int language = m_unk_88;
+    if (language == LANGUAGE_NOT_SET)
+        language = LANGUAGE_ENGLISH;
+    const char *suffixes[LANGUAGE_COUNT] = { "_EN", "_FR", "_DE", "_IT", "_SP", "_JP", "_KR", "_CN", "_BR", "_RU" };
+    if (language < LANGUAGE_ENGLISH || language >= LANGUAGE_COUNT)
+        printf("assert %s failed(%d) %s\n", "loadLanguage >= LANG_EN && loadLanguage < LANG_COUNT", 888, APPLICATION_CPP);
+
+    glitch::core::stringc path(name);
+    path += suffixes[language];
+    path += ".bin";
+    glitch::io::IReadFile *stringFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
+    if (!stringFile) {
+        printf("assert %s failed(%d) %s\n", "false", 900, APPLICATION_CPP);
+        return;
+    }
+
+    path = name;
+    path += suffixes[language];
+    path += ".off";
+    glitch::io::IReadFile *offsetFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
+    if (!offsetFile) {
+        printf("assert %s failed(%d) %s\n", "false", 911, APPLICATION_CPP);
+        return;
+    }
+    if (m_unk_44->LoadStringPack(stringFile, offsetFile)) {
+        printf("assert %s failed(%d) %s\n", "false", 918, APPLICATION_CPP);
+        return;
+    }
+
+    path = name;
+    path += "_VOICE.bin";
+    glitch::io::IReadFile *voiceFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
+    if (!voiceFile) {
+        printf("assert %s failed(%d) %s\n", "false", 929, APPLICATION_CPP);
+        return;
+    }
+
+    path = name;
+    path += "_VOICE.off";
+    glitch::io::IReadFile *voiceOffsetFile = g_device->m_fileSystem->createAndOpenFile(path.c_str());
+    if (m_unk_44->LoadVoicePack(voiceFile, voiceOffsetFile)) {
+        printf("assert %s failed(%d) %s\n", "false", 946, APPLICATION_CPP);
+        return;
+    }
+
+    path = name;
+    glitch::io::IReadFile *mapFile = GetFileSystem()->createAndOpenFile((path + "_map.bin").c_str());
+    if (!mapFile) {
+        (path + "_map.bin").c_str();
+        printf("assert %s failed(%d) %s\n", "false", 956, APPLICATION_CPP);
+        return;
+    }
+    if (m_unk_44->LoadStringMap(mapFile)) {
+        printf("assert %s failed(%d) %s\n", "false", 963, APPLICATION_CPP);
+        return;
+    }
+
+    stringFile->drop();
+    offsetFile->drop();
+    mapFile->drop();
+    voiceFile->drop();
+    voiceOffsetFile->drop();
+}
+
+void Application::SelfDestroy()
+{
+    Application *application = GetInstance();
+    application->Quit();
+    delete application;
+}
+
+void Application::Quit()
+{
+    SaveOnExit();
+    g_device->setEventReceiver(0);
+    MpManager::GetInstance()->MP_EndCommunication();
+}
+
+void Application::SaveOnExit()
+{
+    if (CGameSettings::Singleton)
+        CGameSettings::Singleton->Save();
+    if (CGameProgress::Singleton[0])
+        CGameProgress::Singleton[0]->Save();
+    if (TrackingLog::Singleton[0])
+        TrackingLog::Singleton[0]->SaveLog();
+}
+
+void Application::SetGamepadId(long id)
+{
+    m_unk_B0 = id;
+    if (id == -1)
+        CGameSettings::GetInstance()->m_unk_78 = -1;
+    else
+        CGameSettings::GetInstance()->InitGamepad();
+}
+
+bool Application::CanUseGamepad()
+{
+    return m_unk_B0 != -1 && CGameSettings::GetInstance()->IsGamepadMapped(m_unk_B0) && CGameSettings::GetInstance()->m_unk_75;
+}
+
+Application *Application::CreateInstance()
+{
+    if (!app)
+        app = new Application;
+    return app;
+}
+
+void Application::PostInit()
+{
+    CSprite::ResetClip();
+    MpProfile::GetInstance()->LoadProfile();
+    MpProfile *profile = MpProfile::GetInstance();
+    CGameProgress::GetInstance()->m_trophyManager.LoadMp(profile->m_unk_30, profile->m_unk_38, profile->m_unk_34, profile->m_unk_2C, profile->m_unk_24);
+}
+
+bool Application::ExistsSave()
+{
+    return CGameProgress::GetInstance()->m_unk_0 >= 0;
+}
+
+Application::~Application()
+{
+    if (m_unk_84) {
+        delete m_unk_84;
+        m_unk_84 = 0;
+    }
+}
+
+bool Application::Save(const char *name)
+{
+    return SaveCheckPoint();
+}
+
+bool Application::SaveCheckPoint()
+{
+    Clear(m_memoryStream);
+    int version = SAVE_VERSION;
+    m_memoryStream->WriteData(&version, sizeof(version));
+
+    CLevel *level = CLevel::GetLevel();
+    bool saved = true;
+    if (level)
+        saved = level->Save(m_memoryStream);
+
+    if (!CLevel::m_bNoSaveToDisk) {
+        glitch::io::IWriteFile *file = g_device->m_fileSystem->createAndWriteFile("game_save.sav");
+        if (!file)
+            return false;
+        file->write(m_memoryStream->m_unk_0, m_memoryStream->m_unk_8);
+        file->drop();
+    }
+    return saved;
+}
+
+bool Application::Load()
+{
+    if (ExistsCheckPointSave())
+        return LoadCheckPoint();
+    return false;
+}
+
+bool Application::LoadCheckPoint()
+{
+    m_unk_60 = true;
+    if (!CLevel::m_bNoSaveToDisk) {
+        glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("game_save.sav");
+        if (!file) {
+            m_unk_60 = false;
+            return false;
+        }
+        int size = file->getSize();
+        void *data = m_memoryStream->GetData(size);
+        file->read(data, size);
+        file->drop();
+    }
+
+    Rewind(m_memoryStream);
+    int version;
+    m_memoryStream->ReadData(&version, sizeof(version));
+    if (version != SAVE_VERSION) {
+        if (!CLevel::m_bNoSaveToDisk)
+            DeleteSaveGame();
+        m_unk_60 = false;
+        return false;
+    }
+
+    CLevel *level = CLevel::GetLevel();
+    bool loaded = true;
+    if (level)
+        loaded = level->Load(m_memoryStream);
+    m_unk_60 = false;
+    return loaded;
+}
+
+bool Application::ExistsCheckPointSave()
+{
+    if (!CLevel::m_bNoSaveToDisk) {
+        if (g_device->m_fileSystem->existFile("game_save.sav")) {
+            glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("game_save.sav");
+            if (file) {
+                int version;
+                file->read(&version, sizeof(version));
+                file->drop();
+                if (version == SAVE_VERSION)
+                    return true;
+                DeleteSaveGame();
+            }
+        }
+        return false;
+    }
+    return m_memoryStream->m_unk_8 > 0;
+}
+
+bool Application::DeleteSaveGame()
+{
+    if (CLevel::m_bNoSaveToDisk) {
+        Clear(m_memoryStream);
+        return true;
+    }
+    char path[512];
+    GetSaveFilePath(path, "game_save.sav");
+    return remove(path) == 0;
+}
+
+void Application::DrawRectangle(glitch::video::SColor color, const glitch::core::recti &rect)
+{
+    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
+    glitch::video::SColor colors[4] = { color, color, color, color };
+    glitch::video::C2DDriver::set2DTexture(driver, 0, false);
+    glitch::core::recti area(rect.m_unk_0 * GetDeviceScaleFactor(), rect.m_unk_4 * GetDeviceScaleFactor(),
+                             rect.m_unk_8 * GetDeviceScaleFactor(), rect.m_unk_C * GetDeviceScaleFactor());
+    glitch::video::C2DDriver::draw2DRectangle(driver, area, area, colors, 0);
+}
+
+bool Application::LoadInterfaceData()
+{
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("interface.sav");
+    if (!file)
+        return false;
+
+    bool loaded = CLevel::GetLevel()->LoadInterface(file);
+    file->drop();
+    if (!loaded)
+        DeleteInterfaceSave();
+    return loaded;
+}
+
+Application *Application::GetInstance()
+{
+    if (!app)
+        app = new Application;
+    return app;
+}
+
+Application::Application()
+    : m_unk_44(0)
+    , m_unk_48(0)
+    , m_unk_4C(0)
+    , m_unk_58(false)
+    , m_unk_59(false)
+    , m_unk_61(false)
+    , m_unk_6C(0)
+    , m_unk_70(0)
+    , m_unk_74(0)
+    , m_unk_8C(false)
+    , m_unk_90("localhost")
+    , m_unk_94(3000)
+    , m_unk_AF(false)
+    , m_unk_B7(true)
+{
+    m_memoryStream = new CMemoryStream(MEMORY_STREAM_SIZE);
+    m_unk_60 = false;
+    m_unk_7C = 0;
+    m_unk_80 = 0;
+    m_unk_84 = 0;
+    m_unk_88 = LANGUAGE_NOT_SET;
+}
+
+void Application::UnloadLevelStrings()
+{
+    if (m_unk_4C)
+        m_unk_4C->FreeMemory();
+}
+
+void Application::_Draw()
+{
+    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
+    gxGameState *state = m_gxStateStack.CurrentState();
+
+    driver->setClearColor(glitch::video::SColor(255, 0, 0, 0));
+    driver->beginScene();
+    driver->clearBuffers(3);
+    if (state)
+        state->Render();
+    FlashManager::GetInstance()->Draw();
+    driver->endScene();
+    driver->swapBuffers(0);
+}
+
+int Application::GetLevelIndexSP(const char *name)
+{
+    for (int i = 0; i != 12; ++i) {
+        if (!strcmp(name, GetLevelInfoSP(i)->m_mapPath))
+            return i;
+    }
+    return -1;
+}
+
+int Application::GetLevelIndexMP(const char *name)
+{
+    for (int i = 0; i != MULTIPLAYER_LEVEL_COUNT; ++i) {
+        if (!strcmp(name, GetLevelInfoMP(i)->m_mapPath))
+            return i;
+    }
+    return -1;
+}
+
+bool Application::DeleteInterfaceSave()
+{
+    char path[512];
+    GetSaveFilePath(path, "interface.sav");
+    return remove(path) == 0;
+}
+
+void Application::SetVersion(char *version)
+{
+    memcpy(VERSION, version, sizeof(VERSION));
+}
+
+void Application::GetVersion(char *version)
+{
+    memcpy(version, VERSION, sizeof(VERSION));
+}
+
+int S_GetTime()
+{
+    timeval now;
+    gettimeofday(&now, 0);
+    static int startSeconds = now.tv_sec;
+    return (now.tv_sec - startSeconds) * 1000 + now.tv_usec / 1000;
+}
+
+void Application::UpdateLeftHanded()
+{
+}
+
+void Application::SetOrientation(glitch::video::E_ORIENTATION orientation)
+{
 }

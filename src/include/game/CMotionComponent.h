@@ -30,6 +30,7 @@ struct CMotionComponent : IComponent {
     bool IsOneHandAiming(); // 0xab780
     void UpdateDinamicCollision(); // 0xabe10
     void StopMotion(bool); // 0xabe3c
+    bool IsRotating() const;
     void LookInDirection(const glitch::core::vector3df &); // 0xabf9e
     void UnpauseRotation(); // 0xabff2
     void UnpauseMotion(); // 0xac062
@@ -91,9 +92,7 @@ struct CMotionComponent : IComponent {
     float m_unk_B0; // +0xB0
     float m_unk_B4; // +0xB4
     glitch::core::vector3df m_unk_B8; // +0xB8
-    int m_unk_C4; // +0xC4
-    int m_unk_C8; // +0xC8
-    float m_unk_CC; // +0xCC
+    glitch::core::vector3df m_unk_C4; // +0xC4
     bool m_unk_D0; // +0xD0
     CComponentListenerArray m_componentListenerArray; // +0xD4
     CNavPath *m_navPath; // +0x108

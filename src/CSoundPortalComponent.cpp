@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CSoundPortalComponent.h"
 #include "game/CComponentSoundPortal.h"
 #include "game/CContainerSoundsFront.h"

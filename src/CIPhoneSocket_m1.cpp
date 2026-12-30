@@ -49,7 +49,7 @@ static inline in_port_t SwapPort(in_port_t port)
     return static_cast<in_port_t>((port << 8) | (port >> 8));
 }
 
-int CIPhoneSocket::Connect()
+bool CIPhoneSocket::Connect()
 {
     if (m_unk_848 == 0)
     {

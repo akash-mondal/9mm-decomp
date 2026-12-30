@@ -15,7 +15,7 @@ struct CWeaponManager {
     struct WeaponsState;
     // size 0x34
     struct WeaponsState {
-        WeaponsState() { Reset(); }
+        __attribute__((__always_inline__)) WeaponsState() { Reset(); }
         WeaponsState(const WeaponsState &);
         WeaponsState &operator=(const WeaponsState &other)
         {

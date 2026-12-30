@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // The original file was compiled with its absolute path, which only reaches the header next to it.
 #define SOURCE_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Network/Comms.cpp"
 #include "game/Comms.h"

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/WeaponSwitcher.h"
 #include "game/CBulletTime.h"
 #include "game/CWeaponManager.h"

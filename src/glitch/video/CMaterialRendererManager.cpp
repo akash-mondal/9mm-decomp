@@ -22,6 +22,9 @@
 #include "glitch/video/detail/SShaderParameterTypeInspection.h"
 #include "glitch/video/detail/material_renderer_manager.h"
 #include "glitch/video/detail/renderpass/SRenderState.h"
+#include "glitch/core/detail/SIDedCollection.h"
+#include "glitch/video/SShaderParameterDef.h"
+#include "glitch/video/detail/globalmaterialparametermanager.h"
 
 template struct glitch::core::detail::SIDedCollection<boost::intrusive_ptr<glitch::video::CMaterialRenderer>, unsigned short, false, glitch::video::detail::materialrenderermanager::SProperties, glitch::core::detail::sidedcollection::SValueTraits>;
 
@@ -953,3 +956,7 @@ boost::intrusive_ptr<CMaterial> CMaterialRendererManager::getMaterialInstance(E_
 }
 
 }}
+
+template<> glitch::core::detail::SIDedCollection<glitch::video::SShaderParameterDef, unsigned short, false, glitch::video::detail::globalmaterialparametermanager::SPropeties, glitch::video::detail::globalmaterialparametermanager::SValueTraits>::~SIDedCollection()
+{
+}

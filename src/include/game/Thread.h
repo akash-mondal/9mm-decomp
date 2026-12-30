@@ -11,6 +11,7 @@ struct Thread {
     virtual bool Kernel() = 0; // slot +0x0C
     virtual bool Finish() = 0; // slot +0x10
 
+    Thread() : m_unk_8(true) {} // always inlined
     void Run(); // 0x216cc0
     int Start(); // 0x216d00
     int Stop(); // 0x216d7a

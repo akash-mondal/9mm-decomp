@@ -81,9 +81,27 @@ def image(a,n):
         if va<=a<va+vs: return bytes(b[a-va:a-va+n]+bytes(n))[:n]
     return b''
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); md.detail=True
+def text_table(c,base):
+    """position independent switch: (start, end) of the jump table that stands in the code behind its jmp, or None; c = code of one function"""
+    L=[]; pb=0
+    for i in md.disasm(c,base):
+        L.append(i)
+        if i.mnemonic=='pop' and len(L)>1 and L[-2].bytes==b'\xe8\0\0\0\0': pb=i.address
+        if i.mnemonic=='jmp' and i.operands[0].type==X86.X86_OP_REG and pb:
+            m=next((k for x in L[-4:] for k in x.operands if k.type==X86.X86_OP_MEM and k.mem.scale==4 and k.mem.base),None); q=next((x for x in L[:-12:-1] if x.mnemonic=='cmp' and x.operands[1].type==X86.X86_OP_IMM),None)
+            if m and q:
+                t=(pb+m.mem.disp-base)&0xffffffff; n=4*(q.operands[1].imm+1)
+                if i.address+len(i.bytes)-base<=t<=i.address+len(i.bytes)-base+3 and t+n<len(c): return t,t+n
+            return None
 def compare(a,z,bl):
     """-> identical?, share of equal instructions, [(kind, original, ours)] around the differences"""
-    e=struct.unpack_from('<I',bl)[0]; m=bl[16:]; o=e-B; w=image(a,z)
+    e=struct.unpack_from('<I',bl)[0]; m=bl[16:]; o=e-B; w=image(a,z); tables=True
+    if b'\xe8\0\0\0\0' in w[:40]:
+        T=text_table(w,a); U=text_table(m[o:o+z*2+4096],e) if T else None
+        if T:
+            tables=T==U and w[T[0]:T[1]]==m[o+U[0]:o+U[1]] # the entries count from the same place in both
+            if T: w=w[:T[0]]+b'\x90'*(T[1]-T[0])+w[T[1]:]
+            if U: m=m[:o+U[0]]+b'\x90'*(U[1]-U[0])+m[o+U[1]:]
     X=list(md.disasm(w,a)); Y=list(md.disasm(m[o:o+z+4096],e))
     while len(X)>1 and X[-1].mnemonic=='nop' : X.pop()
     n=X[-1].address+len(X[-1].bytes)-a
@@ -115,14 +133,14 @@ def compare(a,z,bl):
         for f in {x.disp_offset if x.disp_size==4 else 0,x.imm_offset if x.imm_size==4 else 0}-{0}:
             if b[:f]==c[:f] and b[f+4:]==c[f+4:] and data(struct.unpack_from('<I',b,f)[0],struct.unpack_from('<I',c,f)[0],x,f==x.imm_offset and x.imm_size==4): return True
         return False
-    if len(Y)>=len(X) and all(same(x,y) for x,y in zip(X,Y)): return True,1.0,[]
+    if tables and len(Y)>=len(X) and all(same(x,y) for x,y in zip(X,Y)): return True,1.0,[]
     # end of our function: the first ret/jmp that no earlier branch jumps over
     far=0; k=0
     for k,y in enumerate(Y):
         if y.mnemonic[0]=='j' and y.operands and y.operands[0].type==X86.X86_OP_IMM:
             t=y.operands[0].imm-e
             if 0<=t<n*3+400: far=max(far,t)
-        if (y.mnemonic in('ret','jmp') or y.mnemonic=='ud2') and y.address+len(y.bytes)-e>far: break
+        if (y.mnemonic in('ret','jmp') and not (y.mnemonic=='jmp' and k+1<len(Y) and Y[k+1].mnemonic=='nop' and len(y.bytes)==2 and y.operands[0].type==X86.X86_OP_REG) or y.mnemonic=='ud2') and y.address+len(y.bytes)-e>far: break
     Y=Y[:k+1]
     def key(i,base):
         s=i.mnemonic
@@ -144,6 +162,20 @@ def compare(a,z,bl):
     return False,min(.999,2*eq/max(1,len(X)+len(Y))),out
 class GccError(Exception): pass
 CC=G+'/cc1plus' # patched: PEEP_START sets the state of the scratch register search at the start of every function (TESTER_ISSUES 15)
+def tables_in_text(s):
+    """position independent code: the original compiler had HAVE_AS_GOTOFF_IN_DATA 0, so the jump tables stand in the code behind their jmp; ours writes them to .const"""
+    if '@GOTOFF' not in s: return s
+    def one(m):
+        q=re.findall(r'"L\d+\$pb"',s[max(0,m.start()-400):m.start()])
+        return m[0] if not q else '\t.align 2,0x90\n'+m[1]+':\n'+re.sub(r'(L\d+)@GOTOFF',lambda x:x[1]+'-'+q[-1],m[2])
+    x=re.sub(r'\t\.const\n\t\.align 2\n(L\d+):\n((?:\t\.long\tL\d+@GOTOFF\n)+)',one,s)
+    # the table is aligned by 4, functions only by 2: let such a function start as in the original
+    N=t9.info()['N2A']; out=[]
+    for p in re.split(r'(?m)^(?=_\w+:$)',x):
+        n=p.split(':',1)[0]
+        if n in N and re.search(r'\.align 2,0x90\nL\d+:\n\t\.long',p): out.append('\t.align 2,0x90\n'+('\t.byte 0x90,0x90\n' if N[n]%4==2 else ''))
+        out.append(p)
+    return ''.join(out)
 def compile_(path,inc,extra=(),start=None):
     """-> work folder with x.o; the caller removes it"""
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
@@ -152,7 +184,7 @@ def compile_(path,inc,extra=(),start=None):
         I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(os.path.abspath(src))]
         r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
-        s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(s))
+        s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(tables_in_text(s)))
         r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
         if r.returncode: raise GccError('assembler: '+r.stderr[:600])
         return d

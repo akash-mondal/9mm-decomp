@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CPlayerBaseComponent.h"
 #include "game/CComponentPlayerBaseComponent.h"
 #include "game/CDamage.h"

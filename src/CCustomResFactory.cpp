@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CCustomResFactory.h"
 #include "glitch/IDevice.h"
 #include "glitch/video/CNullDriver.h"

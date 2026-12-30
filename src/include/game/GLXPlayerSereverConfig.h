@@ -17,18 +17,18 @@ struct GLXPlayerSereverConfig : GLXPlayerWebComponent {
     static unsigned long GetGgi(); // 0x21192e
     static char *GetGameVersion(); // 0x211940
     void GetCurTimeDate(GameDate *); // 0x211952
-    int VerNumber2Int(int &, std::string); // 0x21216a
+    char VerNumber2Int(int &, std::string); // 0x21216a
     int SaveServerConfig(); // 0x21238a
-    static int GetValue(const char *); // 0x2125be
-    static void GetGameMinVersion(); // 0x21265e
-    static void GetGameLatestVersion(); // 0x212680
-    static char *GetPhpVer(); // 0x2126a2
-    static char *GetXPlayerURL(); // 0x2126c4
+    static const char *GetValue(const char *); // 0x2125be
+    static const char *GetGameMinVersion(); // 0x21265e
+    static const char *GetGameLatestVersion(); // 0x212680
+    static const char *GetPhpVer(); // 0x2126a2
+    static const char *GetXPlayerURL(); // 0x2126c4
     bool loadConfigFromLocal(); // 0x2128b2
-    int SendGetServerConfig(int &); // 0x2130e2
+    bool SendGetServerConfig(int &); // 0x2130e2
 
-    static unsigned char s_emptyUrl[30]; // 0x51a6e2
-    static char s_GameVersion[52]; // 0x51a700
+    static char s_emptyUrl[30]; // 0x51a6e2
+    static char s_GameVersion[50]; // 0x51a700
     static bool m_isConfigured; // 0x51a6e1
     static bool s_isLoadConfig; // 0x51a6e0
     static unsigned long m_webConfig_ggi; // 0x51a734

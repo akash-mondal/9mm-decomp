@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/DroppableItemsManager.h"
 
 int getRand(int, int);

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/StateAutomat.h"
 #include "game/CMemoryStream.h"
 #include "Structs/SA_State.h"

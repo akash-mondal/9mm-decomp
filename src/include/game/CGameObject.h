@@ -53,6 +53,7 @@ struct CGameObject : EventManager, IEventRecv {
     void SetScale(const glitch::core::vector3df &); // 0xe8452
     void SetSceneNode(glitch::scene::ISceneNode *); // 0xe848a
     glitch::scene::ISceneNode *GetSceneNode(); // 0xe849c
+    const glitch::core::vector3df &GetPosition() const { return m_unk_58; }
     bool IsTargetable() const; // 0xe84aa
     bool IsTargetVisible() const; // 0xe84c8
     float GetHealth() const; // 0xe84e6

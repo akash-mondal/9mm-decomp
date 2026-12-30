@@ -49,6 +49,14 @@ void CComponentDoor::Load(CMemoryStream *memoryStream)
     m_unk_28 = memoryStream->ReadInt();
 }
 
+CDoorComponent::~CDoorComponent()
+{
+    if (m_componentDoor != NULL && m_componentDoor != m_unk_8)
+        delete m_componentDoor;
+
+    GlobalEventManager::GetInstance()->detach(0x25, this);
+}
+
 CDoorComponent::CDoorComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
@@ -346,13 +354,4 @@ void CDoorComponent::ResetComponent()
     m_isEnabled = 1;
     m_isOpened = 0;
     m_isLocked = 0;
-}
-
-
-CDoorComponent::~CDoorComponent()
-{
-    if (m_componentDoor != NULL && m_componentDoor != m_unk_8)
-        delete m_componentDoor;
-
-    GlobalEventManager::GetInstance()->detach(0x25, this);
 }

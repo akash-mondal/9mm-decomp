@@ -1,5 +1,6 @@
 // The original file was compiled with its absolute path, which only reaches the header next to it.
 #define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
+
 #include "game/MpManager.h"
 #undef SOURCE_ROOT
 #define SOURCE_ROOT ""
@@ -192,6 +193,11 @@ MpManager *MpManager::Singleton;
 static inline bool IsInactive(MpPlayer *player)
 {
     return !player->m_gameObject->m_unk_13C || player->m_unk_1C;
+}
+
+const char *MpManager::MP_GetOutroMusic() const
+{
+    return MP_MUSIC[m_unk_8 * 10 + 9];
 }
 
 bool MpManager::MP_ClientSync()
@@ -2655,11 +2661,6 @@ void MpManager::MP_AddStartMatchMessage(bool started)
 void MpManager::MP_ResumeMusic()
 {
     m_unk_40 = MP_MUSIC_RESUMED;
-}
-
-const char *MpManager::MP_GetOutroMusic() const
-{
-    return MP_MUSIC[m_unk_8 * 10 + 9];
 }
 
 bool MpManager::MP_MatchStarted()

@@ -2,14 +2,51 @@
 #include "glitch/core/vector3d.h"
 #include "functions.h"
 #include "globals.h"
-
 #pragma clang optimize off
 #pragma clang optimize on
+
+const char *CMemoryStream::ReadString()
+{
+    int number = m_unk_C;
+    char *text = m_unk_0;
+    m_unk_C = number + 1 + strlen(&text[number]);
+    return &text[number];
+}
 
 void CMemoryStream::WriteBlockStart()
 {
     m_unk_10.push_back(m_unk_C);
     Write(static_cast<short>(-1));
+}
+
+void CMemoryStream::Write(int value)
+{
+    if (!AssureAddSize(4))
+        return;
+
+    unsigned int bits = static_cast<unsigned int>(value);
+    char *data = m_unk_0 + m_unk_C;
+    data[0] = static_cast<char>(bits >> 24);
+    data[1] = static_cast<char>(bits >> 16);
+    data[2] = static_cast<char>(bits >> 8);
+    data[3] = static_cast<char>(bits);
+    m_unk_C += 4;
+    if (m_unk_C > m_unk_8)
+        m_unk_8 = m_unk_C;
+}
+
+void CMemoryStream::Write(short value)
+{
+    if (!AssureAddSize(2))
+        return;
+
+    unsigned short bits = static_cast<unsigned short>(value);
+    char *data = m_unk_0 + m_unk_C;
+    data[0] = static_cast<char>(bits >> 8);
+    data[1] = static_cast<char>(bits);
+    m_unk_C += 2;
+    if (m_unk_C > m_unk_8)
+        m_unk_8 = m_unk_C;
 }
 
 void CMemoryStream::WriteInt(int value)
@@ -26,6 +63,28 @@ void CMemoryStream::WriteInt(int value)
     m_unk_C += 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
+}
+
+void CMemoryStream::Write(const glitch::core::vector3df &value)
+{
+    WriteFloat(value.X);
+    WriteFloat(value.Y);
+    WriteFloat(value.Z);
+}
+
+void CMemoryStream::Write(unsigned short value)
+{
+    if (!AssureAddSize(2)) {
+        return;
+    }
+    int number = m_unk_C;
+    m_unk_0[number] = static_cast<char>(value >> 8);
+    m_unk_0[number + 1] = static_cast<char>(value);
+    number += 2;
+    m_unk_C = number;
+    if (number > m_unk_8) {
+        m_unk_8 = number;
+    }
 }
 
 void CMemoryStream::WriteFloat(float value)
@@ -74,58 +133,6 @@ void CMemoryStream::Write(float value)
     m_unk_C += 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::Write(const glitch::core::vector3df &value)
-{
-    WriteFloat(value.X);
-    WriteFloat(value.Y);
-    WriteFloat(value.Z);
-}
-
-void CMemoryStream::Write(int value)
-{
-    if (!AssureAddSize(4))
-        return;
-
-    unsigned int bits = static_cast<unsigned int>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 24);
-    data[1] = static_cast<char>(bits >> 16);
-    data[2] = static_cast<char>(bits >> 8);
-    data[3] = static_cast<char>(bits);
-    m_unk_C += 4;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::Write(short value)
-{
-    if (!AssureAddSize(2))
-        return;
-
-    unsigned short bits = static_cast<unsigned short>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 8);
-    data[1] = static_cast<char>(bits);
-    m_unk_C += 2;
-    if (m_unk_C > m_unk_8)
-        m_unk_8 = m_unk_C;
-}
-
-void CMemoryStream::Write(unsigned short value)
-{
-    if (!AssureAddSize(2)) {
-        return;
-    }
-    int number = m_unk_C;
-    m_unk_0[number] = static_cast<char>(value >> 8);
-    m_unk_0[number + 1] = static_cast<char>(value);
-    number += 2;
-    m_unk_C = number;
-    if (number > m_unk_8) {
-        m_unk_8 = number;
-    }
 }
 
 void CMemoryStream::WriteString(const char *string)
@@ -182,12 +189,4 @@ CMemoryStream::CMemoryStream(int size)
     m_unk_8 = 0;
     m_unk_C = 0;
     m_unk_0 = new char[size];
-}
-
-const char *CMemoryStream::ReadString()
-{
-    int number = m_unk_C;
-    char *text = m_unk_0;
-    m_unk_C = number + 1 + strlen(&text[number]);
-    return &text[number];
 }

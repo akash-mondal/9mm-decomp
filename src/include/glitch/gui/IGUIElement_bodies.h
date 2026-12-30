@@ -41,13 +41,7 @@ HEADER_INLINE IGUIElement::IGUIElement(EGUI_ELEMENT_TYPE type, IGUIEnvironment* 
 
 HEADER_INLINE IGUIElement::~IGUIElement()
 {
-	// delete all children
-	ElementList::iterator it = m_children.begin();
-	for (; it != m_children.end(); ++it)
-	{
-		(*it)->m_iguiElement = 0;
-		(*it)->drop();
-	}
+	removeAllChildren();
 }
 
 HEADER_INLINE void IGUIElement::setRelativePosition(const core::rect<int>& r)

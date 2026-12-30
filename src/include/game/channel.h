@@ -8,7 +8,7 @@
 struct channel {
     HEADER_INLINE channel(); // 0x1fc2d0
     HEADER_INLINE channel(const channel &); // 0x1fc974
-    HEADER_INLINE ~channel(); // 0x20f728
+    HEADER_IMPLICIT(HEADER_INLINE ~channel();) // 0x20f728
     void read(const slim::XmlNode *); // 0x1fc044
     HEADER_INLINE channel &operator=(const channel &); // 0x1fccc6
 

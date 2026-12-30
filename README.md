@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **8,439** | **1,193 KB** |
-| Rewritten, every branch tested or bytes identical | 8,998 | 1,306 KB |
-| Rewritten, some branches not reached by the test | 609 | 450 KB |
-| Rewritten, cannot be run by the test yet | 161 | 142 KB |
-| **To write in all** | **13,054** | **2,764 KB** |
+| **Byte for byte the original** | **8,659** | **1,270 KB** |
+| Rewritten, every branch tested or bytes identical | 9,143 | 1,368 KB |
+| Rewritten, some branches not reached by the test | 571 | 430 KB |
+| Rewritten, cannot be run by the test yet | 158 | 142 KB |
+| **To write in all** | **13,055** | **2,764 KB** |
 
-Of the original's 716 source files, **233 are fully linked**: 84 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,150 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **233 are fully linked**: 84 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,106 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **73.6 %** of the functions, **63.5 %** of the code.
+Tested so far: **74.4 %** of the functions, **65.1 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -36,21 +36,21 @@ Classes with the most finished functions:
 | `CLobbySkin` | 76 | 76 |
 | `CGameObject` | 75 | 81 |
 | `CWeaponManager` | 67 | 71 |
+| `glitch::gui::CGUIEnvironment` | 67 | 70 |
 | `Comms` | 66 | 69 |
 | `glitch::video::CCommonGLDriver` | 65 | 68 |
 | `gameswf::character` | 64 | 85 |
 | `FlashManager` | 64 | 66 |
-| `glitch::gui::CGUIEnvironment` | 63 | 70 |
 | `glitch::io::IAttribute` | 63 | 64 |
 | `Menus::HudState` | 62 | 63 |
 | `glitch::collada::CColladaDatabase` | 61 | 63 |
 | `PlayerAnimationComponent` | 60 | 61 |
 | `vox::VoxEngineInternal` | 59 | 65 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
+| `CMotionComponent` | 55 | 55 |
 | `CSoldierAIComponent` | 54 | 58 |
 | `glitch::scene::CSceneManager` | 52 | 54 |
 | `vox::VoxEngine` | 52 | 52 |
-| `glitch::video::IVideoDriver` | 48 | 54 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 

@@ -15,7 +15,6 @@
 #include "game/GLXPlayerSereverConfig.h"
 #include "game/GLXPlayerWebComponent.h"
 #include "game/XPlayerManager.h"
-
 extern "C" int XP_API_STRLEN(const char *string);
 extern "C" void XP_API_MEMCPY(void *destination, const void *source, unsigned int size);
 extern "C" void XP_API_MEMSET(void *memory, int value, unsigned int size);
@@ -26,6 +25,11 @@ extern "C" char *XP_API_STRCPY(char *dst, const char *src);
 extern "C" int XP_API_STRCMP(const char *s1, const char *s2);
 extern "C" int XP_API_ATOI(const char *str);
 extern "C" void XP_DEBUG_OUT(const char *fmt, ...);
+
+const char *XPlayerManager::GetGameVersion()
+{
+    return GLXPlayerSereverConfig::GetGameVersion();
+}
 
 void CGLLive::StartLobbyConnect()
 {
@@ -373,11 +377,6 @@ COnline::~COnline()
     m_unk_4 = 0;
     delete m_unk_8;
     m_unk_8 = 0;
-}
-
-const char *XPlayerManager::GetGameVersion()
-{
-    return GLXPlayerSereverConfig::GetGameVersion();
 }
 
 bool XPlayerManager::IsLessThanMinVersion()

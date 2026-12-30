@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CDestroyableComponent.h"
 #include "game/CAnimationComponent.h"
 #include "game/CComponentDestroyable.h"

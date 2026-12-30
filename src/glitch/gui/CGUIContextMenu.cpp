@@ -5,7 +5,7 @@
 #include "glitch/gui/CGUIContextMenu.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIContextMenu.h"
-#include "glitch/gui/IGUIElement.h"
+#include "glitch/gui/IGUIElement_bodies.h"
 #include "glitch/gui/IGUIEnvironment.h"
 #include "glitch/gui/IGUIFont.h"
 #include "glitch/gui/IGUISkin.h"
@@ -402,7 +402,7 @@ bool CGUIContextMenu::highlight(const glitch::core::position2d<int> &p, bool can
 				for (int j=0; j<(int)m_unk_C0.size(); ++j)
 					if (m_unk_C0[j].m_cguiContextMenu)
 					{
-						if ( j == i && canOpenSubMenu && m_unk_C0[j].m_unk_5 )
+						if ( j == i && canOpenSubMenu )
 							m_unk_C0[j].m_cguiContextMenu->setVisible(true);
 						else if ( j != i )
 							m_unk_C0[j].m_cguiContextMenu->setVisible(false);
@@ -613,7 +613,8 @@ CGUIContextMenu::CGUIContextMenu(glitch::gui::IGUIEnvironment *environment, glit
 		m_unk_D4(0), m_iguiElement(0), m_unk_DC(allowFocus), m_referenceCounted(0)
 {
 
-	m_position = core::position2d<int>(rectangle.m_unk_0, rectangle.m_unk_4);
+	m_position.X = rectangle.m_unk_0;
+	m_position.Y = rectangle.m_unk_4;
 	recalculateSize();
 
 	if (getFocus)
@@ -631,7 +632,8 @@ void CGUIContextMenu::recalculateSize()
 		return;
 
 	core::recti rect;
-	core::position2d<int>(rect.m_unk_0, rect.m_unk_4) = core::position2d<int>(m_unk_14.m_unk_0, m_unk_14.m_unk_4);
+	rect.m_unk_0 = m_unk_14.m_unk_0;
+	rect.m_unk_4 = m_unk_14.m_unk_4;
 	int width = 100;
 	int height = 3;
 

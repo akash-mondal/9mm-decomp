@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/Circle.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/vector3d.h"

@@ -7,9 +7,7 @@
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
-
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
-
 extern "C" unsigned char IsXMagUnlockedRaw(const CUpgradesManager *, int);
 extern "C" int DequeDistanceRaw(const void *, const void *);
 extern "C" int *DequeIndexRaw(const void *, int);
@@ -19,21 +17,10 @@ extern "C" int *DequeIndexRaw(const void *, int);
 
 template <>
 std::deque<int>::~deque() ;
+
 template <>
 std::_Deque_base<int, std::allocator<int> >::_Deque_base(
     const std::allocator<int> &, std::size_t) ;
-
-CWeaponComponent::~CWeaponComponent()
-{
-    if (m_componentWeapon != 0 && m_componentWeapon != m_unk_8) {
-        delete m_componentWeapon;
-        m_componentWeapon = 0;
-    }
-    if (m_unk_38 != 0) {
-        m_unk_38->remove();
-        m_unk_38->drop();
-    }
-}
 
 void CWeaponComponent::Enable(bool enable)
 {
@@ -169,4 +156,16 @@ bool CWeaponComponent::OwnerIsRemotePlayer() const
     if (MpManager::Singleton->IsMultiplayerGame())
         return m_gameObject->m_unk_175 == 0;
     return false;
+}
+
+CWeaponComponent::~CWeaponComponent()
+{
+    if (m_componentWeapon != 0 && m_componentWeapon != m_unk_8) {
+        delete m_componentWeapon;
+        m_componentWeapon = 0;
+    }
+    if (m_unk_38 != 0) {
+        m_unk_38->remove();
+        m_unk_38->drop();
+    }
 }

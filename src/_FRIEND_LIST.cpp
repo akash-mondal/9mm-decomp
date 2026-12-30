@@ -16,29 +16,6 @@ int XP_API_STRLEN(const char *);
 
 enum { MAX_PACKED_FRIENDS = 20 };
 
-_FRIEND_LIST &_FRIEND_LIST::operator=(const _FRIEND_LIST &other)
-{
-    Reset(0);
-    m_unk_0 = other.m_unk_0;
-    m_unk_4 = other.m_unk_4;
-    m_unk_14 = other.m_unk_14;
-    m_unk_8 = new char *[m_unk_0];
-    for (int i = 0; i < m_unk_0; ++i) {
-        if (i >= m_unk_4) {
-            m_unk_8[i] = 0;
-        } else {
-            int length = XP_API_STRLEN(other.m_unk_8[i]);
-            m_unk_8[i] = new char[length + 1];
-            XP_API_MEMSET(m_unk_8[i], 0, length + 1);
-            XP_API_STRCPY(m_unk_8[i], other.m_unk_8[i]);
-        }
-    }
-    m_unk_10 = other.m_unk_10;
-    m_unk_C = new char[m_unk_10];
-    XP_API_MEMCPY(m_unk_C, other.m_unk_C, m_unk_10);
-    return *this;
-}
-
 // all names one after the other, each with its length in two bytes in front
 void _FRIEND_LIST::PackFriendList()
 {
@@ -87,6 +64,29 @@ char *_FRIEND_LIST::SetFriendName(char *name)
     XP_API_STRCPY(m_unk_8[m_unk_4], name);
     ++m_unk_4;
     return m_unk_8[m_unk_4 - 1];
+}
+
+_FRIEND_LIST &_FRIEND_LIST::operator=(const _FRIEND_LIST &other)
+{
+    Reset(0);
+    m_unk_0 = other.m_unk_0;
+    m_unk_4 = other.m_unk_4;
+    m_unk_14 = other.m_unk_14;
+    m_unk_8 = new char *[m_unk_0];
+    for (int i = 0; i < m_unk_0; ++i) {
+        if (i >= m_unk_4) {
+            m_unk_8[i] = 0;
+        } else {
+            int length = XP_API_STRLEN(other.m_unk_8[i]);
+            m_unk_8[i] = new char[length + 1];
+            XP_API_MEMSET(m_unk_8[i], 0, length + 1);
+            XP_API_STRCPY(m_unk_8[i], other.m_unk_8[i]);
+        }
+    }
+    m_unk_10 = other.m_unk_10;
+    m_unk_C = new char[m_unk_10];
+    XP_API_MEMCPY(m_unk_C, other.m_unk_C, m_unk_10);
+    return *this;
 }
 
 void _FRIEND_LIST::Reset(int capacity)

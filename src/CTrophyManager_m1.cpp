@@ -1,5 +1,6 @@
 // CTrophyManager_m1.cpp
 #include "game/CTrophyManager.h"
+
 #include "game/CGameProgress.h"
 #include "game/CUpgradesManager.h"
 #include "game/TrackingLog.h"
@@ -12,8 +13,8 @@
 
 namespace Menus {
 void OnAchievementEarned(int);
-}
 
+}
 extern "C" void fn_0017ffe3(const std::vector<int> &);
 
 static inline void AssertSingleton(const void *ptr, int line, const char *file)
@@ -38,29 +39,84 @@ static inline int GetCurrentPlayerLevel()
     return MpManager::Singleton->MP_GetPlayerLevel(xp);
 }
 
-void CTrophyManager::UnlockTrophy(int trophyID)
+void CTrophyManager::OnSpLevelSuccess()
 {
-    if (static_cast<unsigned int>(trophyID) >= 0x26u) {
-        std::printf("assert %s failed(%d) %s\n",
-            "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT",
-            0x213,
-            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp");
+    if (!m_unk_0[2] && m_levelStatistics >= 1 && m_levelStatistics <= m_unk_78) {
+        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
+        if (CGameProgress::Singleton[0]->m_unk_0 != 3)
+            UnlockTrophy(2);
     }
 
-    if (m_unk_0[trophyID])
-        return;
+    if (!m_unk_0[7] && m_unk_38 && m_unk_6C >= 1) {
+        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
+        if (CGameProgress::Singleton[0]->m_unk_0 != 3)
+            UnlockTrophy(7);
+    }
 
-    m_unk_0[trophyID] = true;
-    m_achievementsThisLevel.push_back(trophyID);
-    fn_0017ffe3(m_achievementsThisLevel);
+    if (!m_unk_0[8] && !m_unk_39)
+        UnlockTrophy(8);
 
+    if (!m_unk_39) {
+        if (!m_unk_0[10]) {
+            int streak = ++m_unk_3C;
+            if (!m_unk_0[9] && streak >= 5)
+                UnlockTrophy(9);
+            else if (streak >= 12)
+                UnlockTrophy(10);
+        }
+    } else {
+        m_unk_3C = 0;
+    }
+
+    if (!m_unk_0[0x10]) {
+        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
+        if (CGameProgress::Singleton[0]->m_unk_0 == 3 && m_unk_49)
+            UnlockTrophy(0x10);
+    }
+
+    int stat80 = m_unk_80;
+    int level = GetCurrentPlayerLevel();
+    int stat64 = m_levelStatistics;
     AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-    CGameProgress::Singleton[0]->m_upgradesManager.GiveRewardAchievement();
-    Menus::OnAchievementEarned(trophyID);
-    int reward = CUpgradesManager::GetAchievementReward();
-
+    int difficulty = CGameProgress::Singleton[0]->m_unk_0;
     AssertSingleton(TrackingLog::Singleton[0], 0x43, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.h");
-    TrackingLog::Singleton[0]->AddEntry(0x7a3, -1, -1, -1, -1, -1, -1, -1, trophyID, -1, -1, reward, -1);
+    TrackingLog::Singleton[0]->AddEntry(0x79d, difficulty, -1, -1, stat64, level, -1, -1, -1, -1, -1, stat80, -1);
+}
+
+void CTrophyManager::OnSpKill(bool headshot, bool melee, int weaponID)
+{
+    if (!m_unk_0[0] && melee && ++m_unk_28 >= 10)
+        UnlockTrophy(0);
+
+    if (!m_unk_0[1] && headshot && ++m_unk_2C >= 50)
+        UnlockTrophy(1);
+
+    if (!m_unk_0[5]) {
+        AssertSingleton(CBulletTime::Singleton, 0x10, "../../src/Game/Gameplay/BulletTime.h");
+        if (CBulletTime::Singleton->IsActive()) {
+            int kills = ++m_unk_44;
+            if (!m_unk_0[4] && kills >= 3)
+                UnlockTrophy(4);
+            else if (kills >= 5)
+                UnlockTrophy(5);
+        }
+    }
+
+    if (!m_unk_0[7]
+        && weaponID != 0x235d && weaponID != 0x239e && weaponID != 0x23c3
+        && weaponID != 0x238e && weaponID != 0x23c2 && weaponID != 0x13a1 && weaponID != 0x23c4) {
+        m_unk_38 = false;
+    }
+
+    ++m_levelStatistics;
+    if (headshot)
+        ++m_unk_78;
+
+    int level = GetCurrentPlayerLevel();
+    AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
+    int difficulty = CGameProgress::Singleton[0]->m_unk_0;
+    AssertSingleton(TrackingLog::Singleton[0], 0x43, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.h");
+    TrackingLog::Singleton[0]->AddEntry(0x79f, difficulty, -1, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }
 
 void CTrophyManager::OnMpKill(bool headshot)
@@ -113,82 +169,27 @@ void CTrophyManager::OnMpKill(bool headshot)
     TrackingLog::Singleton[0]->AddEntry(0x7a0, -1, mapID, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }
 
-void CTrophyManager::OnSpKill(bool headshot, bool melee, int weaponID)
+void CTrophyManager::UnlockTrophy(int trophyID)
 {
-    if (!m_unk_0[0] && melee && ++m_unk_28 >= 10)
-        UnlockTrophy(0);
-
-    if (!m_unk_0[1] && headshot && ++m_unk_2C >= 50)
-        UnlockTrophy(1);
-
-    if (!m_unk_0[5]) {
-        AssertSingleton(CBulletTime::Singleton, 0x10, "../../src/Game/Gameplay/BulletTime.h");
-        if (CBulletTime::Singleton->IsActive()) {
-            int kills = ++m_unk_44;
-            if (!m_unk_0[4] && kills >= 3)
-                UnlockTrophy(4);
-            else if (kills >= 5)
-                UnlockTrophy(5);
-        }
+    if (static_cast<unsigned int>(trophyID) >= 0x26u) {
+        std::printf("assert %s failed(%d) %s\n",
+            "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT",
+            0x213,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp");
     }
 
-    if (!m_unk_0[7]
-        && weaponID != 0x235d && weaponID != 0x239e && weaponID != 0x23c3
-        && weaponID != 0x238e && weaponID != 0x23c2 && weaponID != 0x13a1 && weaponID != 0x23c4) {
-        m_unk_38 = false;
-    }
+    if (m_unk_0[trophyID])
+        return;
 
-    ++m_levelStatistics;
-    if (headshot)
-        ++m_unk_78;
+    m_unk_0[trophyID] = true;
+    m_achievementsThisLevel.push_back(trophyID);
+    fn_0017ffe3(m_achievementsThisLevel);
 
-    int level = GetCurrentPlayerLevel();
     AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-    int difficulty = CGameProgress::Singleton[0]->m_unk_0;
+    CGameProgress::Singleton[0]->m_upgradesManager.GiveRewardAchievement();
+    Menus::OnAchievementEarned(trophyID);
+    int reward = CUpgradesManager::GetAchievementReward();
+
     AssertSingleton(TrackingLog::Singleton[0], 0x43, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.h");
-    TrackingLog::Singleton[0]->AddEntry(0x79f, difficulty, -1, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
-}
-
-void CTrophyManager::OnSpLevelSuccess()
-{
-    if (!m_unk_0[2] && m_levelStatistics >= 1 && m_levelStatistics <= m_unk_78) {
-        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-        if (CGameProgress::Singleton[0]->m_unk_0 != 3)
-            UnlockTrophy(2);
-    }
-
-    if (!m_unk_0[7] && m_unk_38 && m_unk_6C >= 1) {
-        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-        if (CGameProgress::Singleton[0]->m_unk_0 != 3)
-            UnlockTrophy(7);
-    }
-
-    if (!m_unk_0[8] && !m_unk_39)
-        UnlockTrophy(8);
-
-    if (!m_unk_39) {
-        if (!m_unk_0[10]) {
-            int streak = ++m_unk_3C;
-            if (!m_unk_0[9] && streak >= 5)
-                UnlockTrophy(9);
-            else if (streak >= 12)
-                UnlockTrophy(10);
-        }
-    } else {
-        m_unk_3C = 0;
-    }
-
-    if (!m_unk_0[0x10]) {
-        AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-        if (CGameProgress::Singleton[0]->m_unk_0 == 3 && m_unk_49)
-            UnlockTrophy(0x10);
-    }
-
-    int stat80 = m_unk_80;
-    int level = GetCurrentPlayerLevel();
-    int stat64 = m_levelStatistics;
-    AssertSingleton(CGameProgress::Singleton[0], 0x1b, "../../src/GameProgress.h");
-    int difficulty = CGameProgress::Singleton[0]->m_unk_0;
-    AssertSingleton(TrackingLog::Singleton[0], 0x43, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.h");
-    TrackingLog::Singleton[0]->AddEntry(0x79d, difficulty, -1, -1, stat64, level, -1, -1, -1, -1, -1, stat80, -1);
+    TrackingLog::Singleton[0]->AddEntry(0x7a3, -1, -1, -1, -1, -1, -1, -1, trophyID, -1, -1, reward, -1);
 }

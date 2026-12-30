@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CGameObjectManager.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CComponentBase.h"

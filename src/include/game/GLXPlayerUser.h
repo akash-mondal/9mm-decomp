@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/GLXPlayerWebComponent.h"
+#include "game/rss.h"
 
 // size 0x124
 struct GLXPlayerUser : GLXPlayerWebComponent {
@@ -13,7 +14,7 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     GLXPlayerUser(); // 0x20ef66
     int getNumberUserGameList(); // 0x20c04c
     wchar_t *getUserGameName(int); // 0x20c05a
-    int getUserAvatarData(); // 0x20c078
+    char *getUserAvatarData(); // 0x20c078
     void clearUserInformation(); // 0x20c088
     void clearAvatarList(); // 0x20c19c
     void clearUserState(); // 0x20c28e
@@ -25,23 +26,23 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     void processGetADV_RSS(char *); // 0x20c582
     void processUserTrophyIcon(char *); // 0x20c60e
     void processUserGameIcon(char *); // 0x20c742
-    int processUserAvatarList(char *); // 0x20c874
+    void processUserAvatarList(char *); // 0x20c874
     void processUserData(char *); // 0x20cb58
     void processDownloadAvatar(char *); // 0x20ccb6
     void processUserAvatar(char *); // 0x20ce2e
     void processUserBestScore(char *); // 0x20d1ec
     void processUserInformation(char *); // 0x20d312
-    int processUserState(char *); // 0x20d896
+    void processUserState(char *); // 0x20d896
     void processUserGameList(char *); // 0x20ddf8
     void processUserReputation(char *); // 0x20e180
     bool sendSetUserState(int); // 0x20e3b6
     bool sendDownloadUserAvatar(char *); // 0x20e4ae
     bool sendGetUserAvatar(char *, bool); // 0x20e56e
 
-    int m_unk_3C; // +0x3C
+    char *m_unk_3C; // +0x3C
     char *m_unk_40; // +0x40
     char *m_unk_44; // +0x44
-    int m_unk_48; // +0x48
+    char *m_unk_48; // +0x48
     char *m_unk_4C; // +0x4C
     bool m_unk_50; // +0x50
     char *m_unk_54; // +0x54
@@ -51,9 +52,9 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     char *m_unk_64; // +0x64
     int m_unk_68; // +0x68
     int m_unk_6C; // +0x6C
-    wchar_t **m_unk_70; // +0x70
-    wchar_t **m_unk_74; // +0x74
-    char *m_unk_78; // +0x78
+    char **m_unk_70; // +0x70
+    char **m_unk_74; // +0x74
+    int *m_unk_78; // +0x78
     int m_numberUserGameList; // +0x7C
     int m_unk_80; // +0x80
     int m_unk_84; // +0x84
@@ -66,29 +67,30 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     char *m_unk_A4; // +0xA4
     char *m_unk_A8; // +0xA8
     char *m_unk_AC; // +0xAC
-    glitch::core::stringw *m_unk_B0; // +0xB0
-    int m_userAvatarData; // +0xB4
-    glitch::core::stringw *m_unk_B8; // +0xB8
-    glitch::core::stringw *m_unk_BC; // +0xBC
+    char *m_unk_B0; // +0xB0
+    char *m_userAvatarData; // +0xB4
+    char *m_unk_B8; // +0xB8
+    char *m_unk_BC; // +0xBC
     char *m_unk_C0; // +0xC0
     char *m_unk_C4; // +0xC4
     char *m_unk_C8; // +0xC8
     char *m_unk_CC; // +0xCC
     int m_unk_D0; // +0xD0
-    char pad_D4[12]; // +0xD4
+    char pad_D4[4]; // +0xD4
+    char m_unk_D8[8]; // +0xD8
     int m_unk_E0; // +0xE0
-    std::vector<channel> m_unk_E4; // +0xE4
+    rss m_unk_E4; // +0xE4
     char *m_unk_F0; // +0xF0
-    std::vector<channel> m_unk_F4; // +0xF4
+    rss m_unk_F4; // +0xF4
     char *m_unk_100; // +0x100
     char **m_unk_104; // +0x104
     char **m_unk_108; // +0x108
-    char *m_unk_10C; // +0x10C
+    int *m_unk_10C; // +0x10C
     int m_unk_110; // +0x110
     char *m_unk_114; // +0x114
-    int m_unk_118; // +0x118
-    int m_unk_11C; // +0x11C
-    char pad_120[4]; // +0x120
+    char *m_unk_118; // +0x118
+    char *m_unk_11C; // +0x11C
+    int m_unk_120; // +0x120
 };
 SIZE_IS(GLXPlayerUser, 0x124);
 AT(GLXPlayerUser, m_glxPlayerHttp, 0x20);

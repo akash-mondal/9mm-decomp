@@ -218,7 +218,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_8C; // +0x8C
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_90; // +0x90
     std::vector<boost::intrusive_ptr<glitch::video::IBuffer>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IBuffer> > > m_unk_94; // +0x94
-    FORCE_INLINE glitch::core::dimension2di getScreenSize() const { return m_unk_A0.back()->m_unk_C; }
+    FORCE_INLINE bool getOption(unsigned int option) const { return (m_unk_60 & option) != 0; }
+    FORCE_INLINE const glitch::core::dimension2di &getScreenSize() const { return m_unk_A0.back()->m_unk_C; }
 
     std::vector<boost::intrusive_ptr<glitch::video::IRenderTarget>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IRenderTarget> > > m_unk_A0; // +0xA0
     glitch::IDevice *m_device; // +0xAC

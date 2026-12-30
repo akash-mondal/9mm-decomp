@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CBulletTime.h"
 #include "game/CGameProgress.h"
 #include "game/CLevel.h"

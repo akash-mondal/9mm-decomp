@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CArmorManager.h"
 #include <cstring>
 #include <cstdio>

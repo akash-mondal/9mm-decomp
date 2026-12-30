@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/CTextureManager.h"
 #include "glitch/video/CNullDriver.h"
 #include "glitch/IDevice.h"

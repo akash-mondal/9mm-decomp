@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/SlomoButton.h"
 #include "game/CBulletTime.h"
 #include "game/MpManager.h"
@@ -11,6 +12,7 @@ static CBulletTime *GetBulletTime()
     }
     return CBulletTime::Singleton;
 }
+
 static MpManager *GetMpManager()
 {
     if (MpManager::Singleton == 0) {
@@ -169,11 +171,6 @@ void SlomoButton::Drag(int x, int y)
     m_unk_50.SetPosition(moveX + startX, startY);
 }
 
-void SlomoButton::ResetDrag()
-{
-    m_unk_50.SetPosition(m_unk_20, m_unk_24);
-}
-
 void SlomoButton::SetPos(int x, int y)
 {
     m_unk_28.SetPosition(x, y);
@@ -184,6 +181,11 @@ void SlomoButton::SetPos(int x, int y)
     m_unk_118.SetPosition(x, y);
     m_unk_140.SetPosition(x, y);
     m_unk_168.SetPosition(x, y);
+}
+
+void SlomoButton::ResetDrag()
+{
+    m_unk_50.SetPosition(m_unk_20, m_unk_24);
 }
 
 void SlomoButton::SetPos(int x, int y, bool updateBounds)

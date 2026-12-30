@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // Menus/OnlineJoinFriendsMenu.cpp
 // The page of the main menu that joins the online game of a friend.
 #include "Menus/OnlineJoinFriendsMenu.h"

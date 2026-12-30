@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CDogFightComponent.h"
 #include "game/CComponentDogFight.h"
 #include "game/CComponentListenerArray.h"

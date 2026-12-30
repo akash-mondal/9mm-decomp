@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CustomSceneNodeAnimatorSet.h"
 #include "glitch/collada/CAnimationSet.h"
 #include "glitch/collada/CColladaDatabase.h"

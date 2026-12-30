@@ -21,3 +21,7 @@ void glitch::scene::CMesh::setBoundingBox(const glitch::core::aabbox3df &value)
     m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
     m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
 }
+
+glitch::scene::CMesh::~CMesh()
+{
+}
