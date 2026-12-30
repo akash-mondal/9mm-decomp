@@ -8,6 +8,8 @@ namespace glitch { namespace video {
 // size about 0x34 (never allocated alone)
 struct SRenderPass {
 
+    // the first eight fields are a detail::renderpass::SRenderState
+    const glitch::video::detail::renderpass::SRenderState &getRenderState() const { return *reinterpret_cast<const glitch::video::detail::renderpass::SRenderState *>(this); }
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
@@ -18,7 +20,7 @@ struct SRenderPass {
     int m_unk_1C; // +0x1C
     glitch::video::IShader *m_shader; // +0x20
     int m_unk_24; // +0x24
-    glitch::video::IBuffer *m_buffer; // +0x28
+    glitch::video::SShaderParameterBinding *m_buffer; // +0x28
     unsigned short m_unk_2C; // +0x2C
     unsigned short m_unk_2E; // +0x2E
     bool m_unk_30; // +0x30

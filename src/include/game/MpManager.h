@@ -8,14 +8,23 @@
 
 // size 0x1A
 struct MpPlayerInfo {
-    unsigned char m_unk_0; // +0x0
+    char m_unk_0; // +0x0
     unsigned char m_name[20]; // +0x1
-    unsigned char m_unk_15; // +0x15
-    unsigned char m_unk_16; // +0x16
-    unsigned char m_unk_17; // +0x17
+    char m_unk_15; // +0x15
+    char m_unk_16; // +0x16
+    char m_unk_17; // +0x17
     char m_unk_18; // +0x18
-    unsigned char m_unk_19; // +0x19
+    char m_unk_19; // +0x19
 };
+SIZE_IS(MpPlayerInfo, 0x1A);
+
+// size 0x1C
+struct MpConnectionMsg {
+    char m_name[20]; // +0x0
+    int m_unk_14; // +0x14
+    int m_unk_18; // +0x18
+};
+SIZE_IS(MpConnectionMsg, 0x1C);
 
 // size 0x4544
 struct MpManager {
@@ -37,15 +46,15 @@ struct MpManager {
     void MP_AddEnablePlayer(int); // 0x2e696
     void InitPostEffect(); // 0x2e6da
     void MP_UpdatePlayerVisibility(); // 0x2e70c
-    unsigned char *MP_GetPlayerDetailsForPlayerId(int); // 0x2e752
+    MpPlayerInfo *MP_GetPlayerDetailsForPlayerId(int); // 0x2e752
     bool MP_IsPlayerAssigned(int); // 0x2e7d8
-    int *MP_GetPlayerNameForDevice(int); // 0x2e7fc
+    char *MP_GetPlayerNameForDevice(int); // 0x2e7fc
     unsigned char MP_GetPlayerIndexForDevice(int); // 0x2e85a
     void MP_ClientSendHelpTauntMessage(int, int, int); // 0x2e8bc
     void MP_AddActivateArmorMessage(int, int); // 0x2e9e2
     void MP_AddActivatePerkMessage(int, int); // 0x2eb04
     void MP_SendReqClock(int, int); // 0x2ec26
-    int MP_QuitMultiplayerGame(); // 0x2ed32
+    void MP_QuitMultiplayerGame(); // 0x2ed32
     void MP_AddSwapWeaponMessage(int, int); // 0x2edfc
     void MP_ServerSyncReplicatedObjects(int); // 0x2ee6e
     void MP_AddStartJumpMessage(const glitch::core::vector2df &, int); // 0x2f0e6
@@ -64,13 +73,13 @@ struct MpManager {
     void MP_EndCommunication(); // 0x2fe12
     void MP_UpdateHealthRegeneration(); // 0x2fe56
     void MP_ClientAddRequestRespawnMessage(); // 0x2ff6a
-    int *MP_GetPlayerNameForIndex(int); // 0x30092
+    char *MP_GetPlayerNameForIndex(int); // 0x30092
     void MP_AddPlayerDetails(char *, int, int, int, int); // 0x300f0
     void MP_SendCommandsMessage(); // 0x301e2
     void MP_GetLevelCap(int, int &, int &); // 0x30344
     bool MP_CheckLevelUp(int, int) const; // 0x30396
     void MP_ClientSendPositionsMessage(); // 0x303d8
-    static bool insertSorted(std::vector<PlayerPosition> &, PlayerPosition, int); // 0x3065a
+    int insertSorted(std::vector<PlayerPosition> &, PlayerPosition, int); // 0x3065a
     void MP_ServerSendPings(int); // 0x3071a
     void MP_ResetGameDetails(); // 0x3089e
     glitch::core::vector3df MP_GetVelocity(int, unsigned int); // 0x30b06
@@ -117,7 +126,7 @@ struct MpManager {
     void MP_HandleIncomingMessages(); // 0x35c1c
     bool MP_ClientSync(); // 0x384a8
 
-    static unsigned char POSITION_SYNC_INTERVAL[80]; // 0x4753b0
+    static const int POSITION_SYNC_INTERVAL = 66; // 0x4753b0
     static MpManager *Singleton; // 0x51669c
     static MpManager *GetInstance()
     {
@@ -148,31 +157,8 @@ struct MpManager {
     int m_unk_44; // +0x44
     int m_unk_48; // +0x48
     int m_unk_4C; // +0x4C
-    int m_unk_50; // +0x50
-    int m_unk_54; // +0x54
-    int m_unk_58; // +0x58
-    int m_unk_5C; // +0x5C
-    int m_unk_60; // +0x60
-    int m_unk_64; // +0x64
-    int m_unk_68; // +0x68
-    char pad_6C[812]; // +0x6C
-    union {
-        struct {
-            unsigned char m_unk_398; // +0x398
-            unsigned char m_unk_399[4]; // +0x399
-            unsigned char m_unk_39D[4]; // +0x39D
-            unsigned char m_unk_3A1[4]; // +0x3A1
-            unsigned char m_unk_3A5[4]; // +0x3A5
-            unsigned char m_unk_3A9[4]; // +0x3A9
-            unsigned char m_unk_3AD; // +0x3AD
-            unsigned char m_unk_3AE; // +0x3AE
-            unsigned char m_unk_3AF; // +0x3AF
-            char m_unk_3B0; // +0x3B0
-            unsigned char m_unk_3B1; // +0x3B1
-            char pad_3B2[286]; // +0x3B2
-        };
-        MpPlayerInfo m_playerInfos[12]; // +0x398, the same bytes per player
-    };
+    MpConnectionMsg m_unk_50[30]; // +0x50
+    MpPlayerInfo m_playerInfos[12]; // +0x398
     Comms *m_comms; // +0x4D0
     int m_unk_4D4; // +0x4D4
     bool m_unk_4D8; // +0x4D8
@@ -185,19 +171,18 @@ struct MpManager {
     int m_unk_51C; // +0x51C
     int m_unk_520; // +0x520
     char pad_524[4]; // +0x524
-    int m_unk_528[3000]; // +0x528
+    int m_unk_528[30][50]; // +0x528
+    int m_unk_1C98[30][50]; // +0x1C98
     int m_unk_3408[30]; // +0x3408
     int m_unk_3480[30]; // +0x3480
     bool m_unk_34F8; // +0x34F8
     int m_unk_34FC; // +0x34FC
     bool m_unk_3500; // +0x3500
     UDPPacket *m_unk_3504; // +0x3504
-    unsigned char m_unk_3508; // +0x3508
-    char pad_3509[2047]; // +0x3509
+    unsigned char m_unk_3508[2048]; // +0x3508
     int m_unk_3D08; // +0x3D08
     UDPPacket *m_unk_3D0C; // +0x3D0C
-    unsigned char m_unk_3D10; // +0x3D10
-    char pad_3D11[2047]; // +0x3D11
+    unsigned char m_unk_3D10[2048]; // +0x3D10
     std::vector<MpPlayer *> m_unk_4510; // +0x4510
     bool m_unk_451C; // +0x451C
     int m_unk_4520; // +0x4520
@@ -211,5 +196,5 @@ struct MpManager {
 };
 SIZE_IS(MpManager, 0x4544);
 AT(MpManager, m_unk_0, 0x0);
-AT(MpManager, m_unk_3AE, 0x3AE);
+AT(MpManager, m_playerInfos, 0x398);
 AT(MpManager, m_unk_453C, 0x453C);

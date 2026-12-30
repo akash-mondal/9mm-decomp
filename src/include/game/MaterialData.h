@@ -6,6 +6,7 @@
 
 // size about 0xC (never allocated alone)
 struct MaterialData {
+    MaterialData() : m_unk_8(0xffff), m_unk_A(0xffff) {}
     HEADER_INLINE ~MaterialData(); // 0x43b5f2
     HEADER_INLINE void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &); // 0x43b624
 

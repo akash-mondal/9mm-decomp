@@ -59,6 +59,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <float.h>
 
 // from lua.h of Lua 5.1
 extern "C" {
@@ -1142,7 +1143,7 @@ int TeleportPlayerToZone(lua_State *state)
         CLevel *level = CLevel::GetLevel();
         level->GetPlayerComponent()->m_gameCamera->ResetInterpolation();
         CLevel *level2 = CLevel::GetLevel();
-        level2->GetPlayerComponent()->m_unk_2F8 = reinterpret_cast<CGameObject *>(0xff7fffff);
+        level2->GetPlayerComponent()->m_unk_2F8 = -FLT_MAX;
         CLevel::GetLevel()->RunSpawnScript(number);
     }
     return 0;

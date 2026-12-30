@@ -33,7 +33,7 @@ extern MaterialJumpEvent g_00559d20[19];
 
 namespace {
 
-extern const char *MP_DEATH_ANIMS[16];
+extern const char *const MP_DEATH_ANIMS[16];
 
 }
 

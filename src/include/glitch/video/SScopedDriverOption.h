@@ -8,6 +8,11 @@ namespace glitch { namespace video {
 // size about 0xC (never allocated alone)
 struct SScopedDriverOption {
     HEADER_INLINE SScopedDriverOption(glitch::video::IVideoDriver *, glitch::video::E_VIDEO_DRIVER_OPTION, bool); // 0x398858
+    FORCE_INLINE ~SScopedDriverOption()
+    {
+        if (m_videoDriver && m_unk_8 != ((m_videoDriver->m_unk_60 & m_unk_4) != 0))
+            m_videoDriver->setOption(m_unk_4, m_unk_8);
+    }
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x0
     glitch::video::E_VIDEO_DRIVER_OPTION m_unk_4; // +0x4

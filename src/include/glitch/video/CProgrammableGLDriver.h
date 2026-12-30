@@ -9,7 +9,7 @@
 namespace glitch { namespace video {
 // size about 0xD30 (never allocated alone), from glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>
 template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<T0>, glitch::video::detail::CProgrammableGLFunctionPointerSet> {
-    struct SRenderState;
+    typedef glitch::video::detail::driver::SRenderState SRenderState;
     virtual ~CProgrammableGLDriver(); // slot +0x00
     virtual glitch::video::E_DRIVER_TYPE getDriverType() const; // slot +0x3C 0x37fd54
     virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE, const glitch::core::matrix4 &); // slot +0x4C 0x380302
@@ -30,29 +30,8 @@ template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDri
 
     T0 m_cglslShaderHandler; // +0x790
     int m_unk_794; // +0x794
-    glitch::core::matrix4 m_unk_798; // +0x798
-    glitch::core::matrix4 m_unk_7DC; // +0x7DC
-    glitch::core::matrix4 m_unk_820; // +0x820
-    char pad_864[64]; // +0x864
-    bool m_unk_8A4; // +0x8A4
-    char pad_8A5[67]; // +0x8A5
-    bool m_unk_8E8; // +0x8E8
-    glitch::core::matrix4 m_unk_8EC; // +0x8EC
-    glitch::core::matrix4 m_unk_930; // +0x930
-    glitch::core::matrix4 m_unk_974; // +0x974
-    glitch::core::matrix4 m_unk_9B8; // +0x9B8
-    glitch::core::matrix4 m_unk_9FC; // +0x9FC
-    glitch::core::matrix4 m_unk_A40; // +0xA40
-    glitch::core::matrix4 m_unk_A84; // +0xA84
-    glitch::core::matrix4 m_unk_AC8; // +0xAC8
-    glitch::core::matrix4 m_unk_B0C; // +0xB0C
-    glitch::core::matrix4 m_unk_B50; // +0xB50
-    glitch::core::matrix4 m_unk_B94; // +0xB94
-    glitch::core::matrix4 m_unk_BD8; // +0xBD8
-    glitch::core::matrix4 m_unk_C1C; // +0xC1C
-    glitch::core::matrix4 m_unk_C60; // +0xC60
-    glitch::core::matrix4 m_unk_CA4; // +0xCA4
-    glitch::core::matrix4 m_unk_CE8; // +0xCE8
-    char pad_D2C[4]; // +0xD2C
+    glitch::core::matrix4 m_unk_798[3]; // +0x798, by E_TRANSFORMATION_STATE
+    glitch::core::matrix4 m_unk_864[18]; // +0x864, products, inverse and transposed matrices of the three
+    unsigned int m_unk_D2C; // +0xD2C, mask of the ones in m_unk_864 that are out of date
 };
 }}

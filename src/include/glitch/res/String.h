@@ -8,7 +8,7 @@ namespace glitch { namespace res {
 // size about 0x4 (never allocated alone)
 struct String {
 
-    int m_unk_0; // +0x0
+    const char *m_unk_0; // +0x0
 };
 }}
 SIZE_IS(glitch::res::String, 0x4); // estimated

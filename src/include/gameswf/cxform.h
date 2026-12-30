@@ -3,12 +3,13 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "gameswf/rgba.h"
 
 namespace gameswf {
 // size about 0x20 (never allocated alone)
 struct cxform {
     HEADER_INLINE cxform(); // 0x45b30
-    int transform(gameswf::rgba) const; // 0x42da58
+    gameswf::rgba transform(gameswf::rgba) const; // 0x42da58
     void clamp(); // 0x42dbde
     void read_rgba(gameswf::stream *); // 0x42deb0
     void read_rgb(gameswf::stream *); // 0x42e0dc

@@ -5,20 +5,34 @@
 #include "vox/SAllocator.h"
 #include "game/CGameObject.h"
 #include "game/CPVSCellSpace.h"
+#include "game/DroppableItemsManager.h"
 #include "game/FingerSlideTrace.h"
 #include "game/ILevelPool.h"
 #include "game/PickupManager.h"
+#include "game/ReplicatedObject.h"
+#include "game/SReloadTask.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/video/SColor.h"
+#include "glitch/video/SColorf.h"
+#include <queue>
 
 // size 0x39C
 struct CLevel : ILevelPool {
+    struct Constants {
+        float m_unk_0[19]; // +0x0
+        float m_cinematicLineHeight; // +0x4C
+        float m_unk_50; // +0x50
+        int m_cinematicTime; // +0x54
+        float m_unk_58[16]; // +0x58
+    };
+
     virtual ~CLevel(); // slot +0x00 0xd3c4
 
     CLevel(bool); // 0xb646
     static CLevel *GetLevel(); // 0x91a0
     void UpdateFadeAlpha(int); // 0x91aa
     void RequestEndLevel(bool); // 0x9236
+    void StartCinematicEffect(int time) { m_unk_94 = 1.0f; m_unk_98 = time; }
     void EndCinematicEffect(int); // 0x924e
     int GetCinematicLineHeight(); // 0x926a
     int GetCinematicAlpha(); // 0x9288
@@ -147,7 +161,7 @@ struct CLevel : ILevelPool {
     static std::vector<int> s_iDebugInfoActiveZones; // 0x58dba8
     static int s_iDebugInfoActiveEnemies; // 0x5165fc
     static std::vector<int> s_iDebugInfoActiveMetaZones; // 0x58dbb4
-    static float consts[38]; // 0x516600
+    static Constants consts; // 0x516600
     static bool s_bNoClip; // 0x5165e5
 
     int m_unk_30; // +0x30
@@ -197,7 +211,15 @@ struct CLevel : ILevelPool {
     int m_unk_120; // +0x120
     int m_unk_124; // +0x124
     int m_unk_128; // +0x128
-    int m_unk_12C[15]; // +0x12C
+    const char *m_unk_12C; // +0x12C
+    int m_unk_130[4]; // +0x130
+    int m_unk_140; // +0x140
+    int m_unk_144; // +0x144
+    int m_unk_148; // +0x148
+    int m_unk_14C; // +0x14C
+    glitch::video::SColorf m_unk_150; // +0x150
+    float m_unk_160; // +0x160
+    int m_unk_164; // +0x164
     bool m_unk_168; // +0x168
     bool m_unk_169; // +0x169
     bool m_unk_16A; // +0x16A
@@ -225,8 +247,7 @@ struct CLevel : ILevelPool {
     bool m_unk_1F4; // +0x1F4
     FingerSlideTrace m_fingerSlideTrace; // +0x1F8
     std::list<CGameObject *> m_unk_22C; // +0x22C
-    std::vector<std::pair<int, int> > m_unk_234; // +0x234
-    char pad_240[4]; // +0x240
+    DroppableItemsManager m_unk_234; // +0x234
     std::vector<CLightComponent *> m_unk_244; // +0x244
     int m_unk_250; // +0x250
     int m_unk_254; // +0x254
@@ -246,7 +267,7 @@ struct CLevel : ILevelPool {
     std::vector<int> m_unk_348; // +0x348
     std::vector<int> m_unk_354; // +0x354
     std::vector<std::vector<int> > m_unk_360; // +0x360
-    std::deque<SReloadTask> m_unk_36C; // +0x36C
+    std::queue<SReloadTask> m_unk_36C; // +0x36C
     int m_unk_394; // +0x394
     int m_unk_398; // +0x398
 };

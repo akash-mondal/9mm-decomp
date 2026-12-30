@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/IBuffer.h"
 
 namespace glitch { namespace video {
 // size about 0x10 (never allocated alone)
@@ -10,11 +11,24 @@ struct SVertexStream {
     template<typename T0> struct SMapBuffer;
     // size about 0x8 (never allocated alone), from glitch::video::SVertexStream::SMapBuffer<void>
     template<typename T0> struct SMapBuffer {
+        SMapBuffer() : m_vertexStream(0), m_unk_4(0) {}
+        SMapBuffer(glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_MAP_ACCESS access)
+            : m_vertexStream(&stream), m_unk_4(reinterpret_cast<unsigned char *>(const_cast<Vertex *>(stream.m_unk_0->map(access))) + stream.m_unk_4) {}
+        ~SMapBuffer() { release(); }
+        void release()
+        {
+            if (m_unk_4) {
+                m_vertexStream->m_unk_0->unmap();
+                m_vertexStream = 0;
+                m_unk_4 = 0;
+            }
+        }
+        T0 &operator[](unsigned int index) const { return *reinterpret_cast<T0 *>(m_unk_4 + m_vertexStream->m_unk_E * index); }
         HEADER_INLINE void reset(glitch::video::SVertexStream &, glitch::video::E_BUFFER_MAP_ACCESS); // 0x3ae2a8
         HEADER_INLINE void reset(const glitch::video::SVertexStream &, glitch::video::E_BUFFER_READ_MAP_ACCESS); // 0x2dd620
 
         glitch::video::SVertexStream *m_vertexStream; // +0x0
-        int m_unk_4; // +0x4
+        unsigned char *m_unk_4; // +0x4, the first element
     };
     HEADER_INLINE glitch::video::SVertexStream &operator=(const glitch::video::SVertexStreamData &); // 0x38b9ea
     void copyStream(const glitch::video::SVertexStream &, unsigned int, unsigned int, int); // 0x3af028

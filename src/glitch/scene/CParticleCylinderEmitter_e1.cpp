@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleCylinderEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColor.h"
 
 const glitch::core::vector3df &glitch::scene::CParticleCylinderEmitter::getDirection() const
 {
@@ -76,4 +77,14 @@ void glitch::scene::CParticleCylinderEmitter::setDirection(const glitch::core::v
     m_direction.X = value.X;
     m_direction.Y = value.Y;
     m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

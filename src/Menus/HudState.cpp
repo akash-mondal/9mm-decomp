@@ -204,7 +204,6 @@ enum
     WEAPON_REWARD = 9121,
     WEAPON_CLASS_SNIPER = 5,
     CAMERA_CINEMATIC = 3,
-    CONSTANT_CINEMATIC_LINE = 19,
 
     NUMBER_LENGTH = 32
 };
@@ -1499,7 +1498,7 @@ void HudState::GotFocus()
     m_unk_B30.SetVisible(false);
 
     float scale = FlashManager::GetInstance()->m_unk_B8;
-    int lineHeight = static_cast<int>(CLevel::consts[CONSTANT_CINEMATIC_LINE]);
+    int lineHeight = static_cast<int>(CLevel::consts.m_cinematicLineHeight);
     int buttonX, buttonY;
     FlashManager::GetInstance()->GetPosition("btn_skip", buttonX, buttonY);
     glitch::core::recti bounds(0, 0, 0, 0);
@@ -2239,7 +2238,7 @@ void HudState::ShowDialog(const char *text)
         int textHeight = FlashManager::GetInstance()->GetTextHeight(SUBTITLES_ASIAN_FIELD);
         int x, y;
         m_unk_B08.GetPosition(x, y);
-        m_unk_B08.SetPosition(x, static_cast<int>(g_ScreenH - static_cast<int>(textHeight * 2 / scale) - static_cast<int>(CLevel::consts[CONSTANT_CINEMATIC_LINE] / scale) + scale * -10.0f));
+        m_unk_B08.SetPosition(x, static_cast<int>(g_ScreenH - static_cast<int>(textHeight * 2 / scale) - static_cast<int>(CLevel::consts.m_cinematicLineHeight / scale) + scale * -10.0f));
         if (text[0]) {
             m_unk_B08.GetPosition(x, y);
             glitch::core::recti backgroundBounds(0, 0, 0, 0);
@@ -2257,7 +2256,7 @@ void HudState::ShowDialog(const char *text)
         int textHeight = FlashManager::GetInstance()->GetTextHeight(szIGSubtitleCharName);
         int x, y;
         m_unk_AE0.GetPosition(x, y);
-        m_unk_AE0.SetPosition(x, static_cast<int>(g_ScreenH - static_cast<int>(textHeight * 2 / scale) - static_cast<int>(CLevel::consts[CONSTANT_CINEMATIC_LINE] / scale) + scale * -10.0f));
+        m_unk_AE0.SetPosition(x, static_cast<int>(g_ScreenH - static_cast<int>(textHeight * 2 / scale) - static_cast<int>(CLevel::consts.m_cinematicLineHeight / scale) + scale * -10.0f));
     }
 }
 

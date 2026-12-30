@@ -48,7 +48,7 @@ template<typename T0> struct vector3d {
     FORCE_INLINE T0 dotProduct(const vector3d<T0>& other) const { return X*other.X + Y*other.Y + Z*other.Z; }
     FORCE_INLINE T0 getDistanceFrom(const vector3d<T0>& other) const { return vector3d<T0>(X - other.X, Y - other.Y, Z - other.Z).getLength(); }
     FORCE_INLINE T0 getDistanceFromSQ(const vector3d<T0>& other) const { return vector3d<T0>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ(); }
-    FORCE_INLINE vector3d<T0> crossProduct(const vector3d<T0>& p) const { return vector3d<T0>(Y * p.Z - Z * p.Y, Z * p.X - X * p.Z, X * p.Y - Y * p.X); }
+    FORCE_INLINE vector3d<T0> crossProduct(const vector3d<T0>& p) const { return vector3d<T0>((-p.Y) * Z + p.Z * Y, (-p.Z) * X + p.X * Z, (-p.X) * Y + p.Y * X); }
     FORCE_INLINE vector3d<T0>& setLength(T0 newlength) { normalize(); return (*this *= newlength); }
     FORCE_INLINE vector3d<T0>& invert() { X *= -1.0f; Y *= -1.0f; Z *= -1.0f; return *this; }
     FORCE_INLINE vector3d<T0> getInterpolated(const vector3d<T0>& other, double d) const

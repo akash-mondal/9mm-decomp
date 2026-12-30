@@ -5,8 +5,8 @@
 glitch::SCreationParameters::SCreationParameters()
 {
     m_unk_0 = 1;
-    m_unk_4 = 800;
-    m_unk_8 = 600;
+    m_unk_4.Width = 800;
+    m_unk_4.Height = 600;
     m_unk_C = 0x10;
     m_unk_D = 0x18;
     m_unk_E = 0;

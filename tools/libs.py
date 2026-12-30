@@ -9,7 +9,7 @@ Q=os.environ.get("QS",""); G40=t9.R+"/gcc40/b/gcc/cc1.q"; G42=t9.R+"/gcc42v/goff
 if Q: G42=libm.m9.G+"/cc1"+Q
 FO=["-I"+t9.R+"/stl/cfortify"]; C=[*FO,"-mdynamic-no-pic","-mtune=core2","-msse3"]
 RECIPE={'freetype':(G40,[*FO,'-std=c99','-O3','-mdynamic-no-pic','-msse3','-U__APPLE__']),   # GCC 4.0.1, without the Carbon part (ftmac.c)
- 'lua514':(G42,['-O3','-fno-regmove',*C]),'libpng':(G42,['-Os',*C]),'zlib':(G42,['-Os',*FO,'-fPIC','-mtune=core2','-msse3']),'mpc':(G42,['-Os',*C])}
+ 'lua514':(G42,['-O3','-fno-regmove',*C]),'libpng':(G42,['-Os',*C]),'zlib':(G42,['-Os',*FO,'-fPIC','-mtune=core2','-msse3']),'mpc':(G42,['-Os',*C[:-1]])}
 _res=t9.resolve
 def resolve(n): # functions that only removed functions call: an address that nothing in the original has, so a function that really uses one never counts
     r=_res(n); return r if r is not None else 0x7f000000+16*(hash(n)&0xfffff)

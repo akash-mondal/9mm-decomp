@@ -45,7 +45,7 @@ void MPNotifier::AddNotification(int playerIndex, int notificationType)
         GetLocalizedString(message, g_004778c8[notificationType]);
         MpManager *mp = GetMpManager();
         const char *playerName =
-            reinterpret_cast<const char *>(mp->m_unk_399 + playerIndex * 0x1a);
+            reinterpret_cast<const char *>(mp->m_playerInfos[playerIndex].m_name);
         snprintf(text, 256, "%s %s %s", prefix, playerName, message);
     }
 
@@ -76,7 +76,7 @@ void MPNotifier::ShowKillerInfo()
     int playerSlot = killer->m_unk_C;
     MpManager *mp2 = GetMpManager();
     const char *killerName =
-        reinterpret_cast<const char *>(mp2->m_unk_399 + playerSlot * 0x1a);
+        reinterpret_cast<const char *>(mp2->m_playerInfos[playerSlot].m_name);
     sprintf(buffer, "%s %s %s%d%s %s",
             parts[0], killerName, parts[1], level, parts[2], parts[3]);
 

@@ -7,6 +7,7 @@
 
 // size 0x14
 struct IgmBuyMoreCoinsWidget : MenuWidget {
+    IgmBuyMoreCoinsWidget() : MenuWidget("widgetGetmorecoins") {}
     HEADER_INLINE virtual ~IgmBuyMoreCoinsWidget(); // slot +0x00 0x468b6
 };
 SIZE_IS(IgmBuyMoreCoinsWidget, 0x14);

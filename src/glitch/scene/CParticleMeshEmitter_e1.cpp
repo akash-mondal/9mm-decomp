@@ -2,6 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/scene/SParticle.h"
+#include "glitch/video/SColor.h"
 
 bool glitch::scene::CParticleMeshEmitter::getEveryMeshVertex() const
 {
@@ -62,4 +63,14 @@ void glitch::scene::CParticleMeshEmitter::setDirection(const glitch::core::vecto
     m_direction.X = value.X;
     m_direction.Y = value.Y;
     m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleMeshEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleMeshEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

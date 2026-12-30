@@ -16,6 +16,12 @@ struct matrix {
         m_unk_10 = 1.0f;
     }
 
+    template<typename Point> FORCE_INLINE void transform(Point *result, const Point &p) const
+    {
+        result->m_unk_0 = m_unk_0 * p.m_unk_0 + m_unk_4 * p.m_unk_4 + m_unk_8;
+        result->m_unk_4 = m_unk_C * p.m_unk_0 + m_unk_10 * p.m_unk_4 + m_unk_14;
+    }
+
     HEADER_INLINE void concatenate(const gameswf::matrix &); // 0x6cb92
     HEADER_INLINE void transform_by_inverse(gameswf::point *, const gameswf::point &) const; // 0x40338e
     HEADER_INLINE float get_max_scale() const; // 0x42b822

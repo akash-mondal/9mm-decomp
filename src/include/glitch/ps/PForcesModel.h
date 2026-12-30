@@ -13,9 +13,10 @@ template<typename T0> struct PForcesModel : virtual glitch::ps::IParticleContext
     virtual void removePForce(glitch::ps::PForce<T0> *); // slot +0x0C 0x2e09ca
     HEADER_INLINE virtual void removePForce(int); // slot +0x10 0x2e0ca8
     HEADER_INLINE virtual void initPForcesModel(); // slot +0x14 0x2e0208
-    HEADER_INLINE virtual void initPForces(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x18 0x2dfa5c
-    virtual void applyPForces(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x1C 0x2e0964
+    HEADER_INLINE virtual void initPForces(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x18 0x2dfa5c
+    virtual void applyPForces(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x1C 0x2e0964
 
+    PForcesModel() : m_unk_10(false) {}
     HEADER_INLINE void sortForces(); // 0x2e01c6
 
     std::vector<glitch::ps::PForce<T0> *, glitch::core::SAllocator<glitch::ps::PForce<T0> *> > m_unk_4; // +0x4

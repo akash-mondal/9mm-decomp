@@ -21,16 +21,17 @@ struct IShader : glitch::IReferenceCounted {
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
     glitch::core::stringc m_name; // +0xC
-    glitch::core::stringw *m_unk_10; // +0x10
-    glitch::core::stringw *m_name_14; // +0x14
-    unsigned short m_unk_18; // +0x18
-    unsigned short m_unk_1A; // +0x1A
-    int m_unk_1C; // +0x1C
-    unsigned short m_unk_20; // +0x20
-    unsigned short m_unk_22; // +0x22
+    // the parameters of one stage (vertex shader, fragment shader): first the automatic ones, then the ones bound to a material
+    struct SParameterList {
+        glitch::video::SShaderParameterDef *m_parameters; // +0x0
+        unsigned short m_automaticCount; // +0x4
+        unsigned short m_count; // +0x6
+    };
+    glitch::video::SShaderVertexAttributeDef *m_unk_10; // +0x10
+    glitch::video::IShader::SParameterList m_parameterLists[2]; // +0x14
 };
 }}
 SIZE_IS(glitch::video::IShader, 0x24); // estimated
 AT(glitch::video::IShader, m_videoDriver, 0x8);
-AT(glitch::video::IShader, m_unk_18, 0x18);
-AT(glitch::video::IShader, m_unk_22, 0x22);
+AT(glitch::video::IShader, m_unk_10, 0x10);
+AT(glitch::video::IShader, m_parameterLists, 0x14);

@@ -18,7 +18,7 @@ struct GenericDataPacket {
     bool isPacketError(); // 0x38940
     bool getBytes(unsigned char *, unsigned char); // 0x3894c
     bool addBytes(unsigned char *, unsigned char); // 0x38996
-    int getShort(); // 0x389e6
+    unsigned short getShort(); // 0x389e6
     float getFloat16(); // 0x38a56
     bool addShort(unsigned short); // 0x38aea
     bool addFloat16(float); // 0x38b64

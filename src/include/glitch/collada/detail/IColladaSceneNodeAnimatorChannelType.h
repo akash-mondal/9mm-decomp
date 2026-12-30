@@ -8,6 +8,6 @@ namespace glitch { namespace collada { namespace detail {
 // size not seen
 struct IColladaSceneNodeAnimatorChannelType {
 
-    static int CompatibilityTable; // 0x598c58
+    static std::bitset<92> *CompatibilityTable; // 0x598c58
 };
 }}}

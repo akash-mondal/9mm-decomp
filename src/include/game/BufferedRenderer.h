@@ -12,7 +12,17 @@
 
 // size about 0x138 (never allocated alone)
 struct BufferedRenderer {
-    struct Batch;
+    // size 0x24
+    struct Batch {
+        Batch() : m_unk_10(4), m_unk_14(0), m_unk_18(0), m_unk_1C(0), m_unk_20(0) {}
+
+        gameswf::array<gameswf::character *> m_unk_0; // +0x0, type not known
+        int m_unk_10; // +0x10 primitive type
+        int m_unk_14; // +0x14 first vertex
+        int m_unk_18; // +0x18 first index
+        int m_unk_1C; // +0x1C number of vertices
+        int m_unk_20; // +0x20 number of indices
+    };
     HEADER_INLINE ~BufferedRenderer(); // 0x43cc14
     HEADER_INLINE BufferedRenderer(glitch::video::IVideoDriver *); // 0x43ce02
     HEADER_INLINE MaterialData *getWireMaterial(); // 0x439798
@@ -25,6 +35,15 @@ struct BufferedRenderer {
     HEADER_INLINE void createBlendModeMaterial(boost::intrusive_ptr<glitch::video::CMaterialRenderer>, int, const char *); // 0x43b6aa
     HEADER_INLINE void setTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x43b8d4
     HEADER_INLINE void clearTextures(); // 0x43c730
+
+    // the first material is used for blend modes without one of their own
+    FORCE_INLINE MaterialData *getMaterial() { return m_materials[m_unk_134].m_material ? &m_materials[m_unk_134] : m_materials; }
+    FORCE_INLINE void setBlendMode(gameswf::blend_mode::id mode)
+    {
+        if (m_unk_134 != mode)
+            flush();
+        m_unk_134 = mode;
+    }
 
     gameswf::render_handler::buffer_mode m_unk_0; // +0x0
     bool m_unk_4; // +0x4

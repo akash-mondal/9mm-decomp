@@ -6,6 +6,9 @@
 #include "glitch/video/detail/material_renderer_manager.h"
 #include "glitch/video/SShaderParameterDef.h"
 
+#include "glitch/video/SRenderPass.h"
+#include "glitch/video/STechnique.h"
+
 namespace glitch { namespace video {
 // size about 0x28 (never allocated alone)
 struct CMaterialRenderer {
@@ -20,6 +23,7 @@ struct CMaterialRenderer {
 
     // used by IMaterialParameters
     const glitch::video::SShaderParameterDef *getParameterDef(unsigned short id) const { return id < getParameterCount() ? &m_unk_20[id] : 0; }
+    glitch::video::SRenderPass &getRenderPass(unsigned char technique, unsigned char pass) const { return m_unk_18[technique].m_renderPass[pass]; }
     unsigned short getParameterCount() const { return m_unk_E; }
     char *getParameterBlock() const { return reinterpret_cast<char *>(const_cast<unsigned char *>(m_unk_24)); }
     enum { TracksParameterChanges = false };
@@ -33,7 +37,7 @@ struct CMaterialRenderer {
     bool m_unk_10; // +0x10
     bool m_unk_11; // +0x11
     unsigned int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
+    glitch::video::STechnique *m_unk_18; // +0x18
     int m_unk_1C; // +0x1C
     glitch::video::SShaderParameterDef *m_unk_20; // +0x20
     const unsigned char *m_unk_24; // +0x24

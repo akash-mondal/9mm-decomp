@@ -14,7 +14,7 @@ struct CMaterial {
     // size about 0x4 (never allocated alone)
     struct SStateWithoutRenderState {
 
-        bool m_unk_0; // +0x0
+        unsigned char m_unk_0; // +0x0
         unsigned char m_unk_1; // +0x1
         unsigned char m_unk_2; // +0x2
         bool m_unk_3; // +0x3

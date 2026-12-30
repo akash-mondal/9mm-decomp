@@ -112,7 +112,7 @@ bool GenericDataPacket::addShort(unsigned short value)
 
 float GenericDataPacket::getFloat16()
 {
-    unsigned short encoded = static_cast<unsigned short>(getShort());
+    unsigned short encoded = getShort();
     unsigned int sign = (encoded & 0x8000U) << 16;
     unsigned int half = encoded & 0x7fffU;
 
@@ -135,7 +135,7 @@ float GenericDataPacket::getFloat16()
     return result.value;
 }
 
-int GenericDataPacket::getShort()
+unsigned short GenericDataPacket::getShort()
 {
     int offset = m_unk_8;
     if (offset > m_messageLen - 2) {

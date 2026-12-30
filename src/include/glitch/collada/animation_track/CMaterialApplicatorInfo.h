@@ -10,7 +10,9 @@ struct CMaterialApplicatorInfo {
     HEADER_INLINE virtual ~CMaterialApplicatorInfo(); // slot +0x00 0x2f2352
     HEADER_INLINE virtual glitch::collada::animation_track::CMaterialApplicatorInfo *clone() const; // slot +0x08 0x2f2360
 
-    int m_unk_4; // +0x4
+    CMaterialApplicatorInfo() : m_unk_4(0), m_unk_8(-1) {}
+
+    const char *m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };
 }}}

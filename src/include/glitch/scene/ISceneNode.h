@@ -15,8 +15,8 @@ namespace glitch { namespace scene {
 // base classes checked against the original vtables: do not change them
 struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObject, boost::intrusive::list_base_hook<boost::intrusive::tag<glitch::scene::ISceneNode> > {
     struct SSceneNodeDisposer;
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x364704
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x3648e4
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x364704
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3648e4
     virtual ~ISceneNode(); // slot +0x08 0x365026
     virtual bool onRegisterSceneNode(); // slot +0x10 0x3638de
     virtual void onAnimate(unsigned int); // slot +0x14 0x3640e6
@@ -96,10 +96,6 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     glitch::scene::ISceneNode *getSceneNodeFromUID(const char *); // 0x363dac
     glitch::core::vector3df getAbsolutePosition() const; // 0x364050
     void cloneMembers(glitch::scene::ISceneNode *); // 0x36428e
-
-    // inlined everywhere in the original (from Irrlicht 1.5)
-    FORCE_INLINE glitch::scene::E_CULLING_TYPE getAutomaticCulling() const { return m_automaticCulling; }
-    FORCE_INLINE int isDebugDataVisible() const { return m_renderingLayer; }
 
     glitch::core::stringc m_name; // +0xC
     glitch::core::matrix4 m_absoluteTransformation; // +0x10

@@ -13,8 +13,8 @@ template<typename T0> struct GNPSSpinModel : virtual glitch::ps::IParticleContex
     enum PSpinType { PSPIN_TYPE_0 = 0 }; // values seen in the code, names unknown
     virtual ~GNPSSpinModel(); // slot +0x00
     HEADER_INLINE virtual void initPSpinModel(); // slot +0x08 0x3c99d4
-    virtual void initPSpin(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x3cf6d8
-    HEADER_INLINE virtual void applyPSpin(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x3d00ca
+    virtual void initPSpin(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cf6d8
+    HEADER_INLINE virtual void applyPSpin(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x10 0x3d00ca
 
     HEADER_INLINE GNPSSpinModel(); // 0x3d0bd2
 

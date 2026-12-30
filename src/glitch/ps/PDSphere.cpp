@@ -2,7 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 
-bool glitch::ps::PDSphere::getType() const
+int glitch::ps::PDSphere::getType() const
 {
     return 1;
 }

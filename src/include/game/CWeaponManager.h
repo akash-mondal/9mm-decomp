@@ -6,6 +6,7 @@
 #include "game/SmoothValue.h"
 #include "game/TTarget.h"
 #include "glitch/core/line3d.h"
+#include "glitch/core/triangle3d.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
 
@@ -14,7 +15,7 @@ struct CWeaponManager {
     struct WeaponsState;
     // size 0x34
     struct WeaponsState {
-        WeaponsState() {}
+        WeaponsState() { Reset(); }
         WeaponsState(const WeaponsState &);
         WeaponsState &operator=(const WeaponsState &other)
         {
@@ -36,9 +37,9 @@ struct CWeaponManager {
     int GetNotLoadedAmmo(int) const; // 0x13074
     void SetNotLoadedAmmo(int, int); // 0x13082
     CGameObject *GetWeaponObjectFromType(int); // 0x130bc
-    IComponent *GetWeaponComponentFromType(int); // 0x1310a
+    CWeaponComponent *GetWeaponComponentFromType(int); // 0x1310a
     CWeaponComponent *GetWeaponComponent(int) const; // 0x1315e
-    IComponent *GetCurrentWeaponComponent() const; // 0x1317e
+    CWeaponComponent *GetCurrentWeaponComponent() const; // 0x1317e
     void StopAllWeaponSounds(); // 0x131a2
     CGameObject *GetWeaponObjectFromID(int); // 0x131f8
     int GetWeaponCount() const; // 0x1324c
@@ -100,6 +101,12 @@ struct CWeaponManager {
     HEADER_INLINE bool CurrentWeaponIsShotgun() const; // 0xcbf38
     HEADER_INLINE void PlayNoAmmoSound() const; // 0xcc1f6
 
+    void ReleaseTarget()
+    {
+        m_unk_104.Reset();
+        m_unk_1D8 = m_unk_C4.end;
+    }
+
     int m_unk_0[10]; // +0x0
     std::vector<CGameObject *> m_unk_28; // +0x28
     CGameObject *m_unk_34; // +0x34
@@ -111,22 +118,12 @@ struct CWeaponManager {
     TTarget m_unk_4C; // +0x4C
     glitch::core::line3df m_unk_A8; // +0xA8
     CZone *m_unk_C0; // +0xC0
-    glitch::core::vector3df m_unk_C4; // +0xC4
-    glitch::core::vector3df m_unk_D0; // +0xD0
+    glitch::core::line3df m_unk_C4; // +0xC4
     CZone *m_unk_DC; // +0xDC
-    int m_unk_E0; // +0xE0
-    int m_unk_E4; // +0xE4
-    int m_unk_E8; // +0xE8
-    int m_unk_EC; // +0xEC
-    int m_unk_F0; // +0xF0
-    int m_unk_F4; // +0xF4
-    int m_unk_F8; // +0xF8
-    int m_unk_FC; // +0xFC
-    int m_unk_100; // +0x100
+    glitch::core::triangle3df m_unk_E0; // +0xE0
     TTarget m_unk_104; // +0x104
     TTarget m_unk_160; // +0x160
-    glitch::core::vector3df m_unk_1BC; // +0x1BC
-    glitch::core::vector3df m_unk_1C8; // +0x1C8
+    glitch::core::line3df m_unk_1BC; // +0x1BC
     bool m_unk_1D4; // +0x1D4
     glitch::core::vector3df m_unk_1D8; // +0x1D8
     SmoothValue<glitch::core::vector2df> m_unk_1E4; // +0x1E4

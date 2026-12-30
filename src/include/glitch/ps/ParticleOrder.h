@@ -11,7 +11,7 @@ inline float sortDepth(const GNPSParticle &particle) { return particle.m_unk_98;
 
 // far particles first
 template<typename T0> struct AlphaSort {
-    bool operator()(const T0 &a, const T0 &b) const { return sortDepth(a) > sortDepth(b); }
+    bool operator()(const T0 &a, const T0 &b) const { return sortDepth(b) < sortDepth(a); }
 };
 
 template<typename T0> struct SortPriorityForce {

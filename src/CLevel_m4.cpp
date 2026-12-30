@@ -60,15 +60,15 @@ static inline Menus::HudState *getHud()
 
 void CLevel::Render2D()
 {
-    float flashA = *reinterpret_cast<float *>(&m_unk_12C[12]);
+    float flashA = m_unk_150.m_unk_C;
     if (flashA > 0.0f)
     {
         glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
         glitch::video::SColor col;
         col.Alpha = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
-        col.Blue = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[11]) * 255.0f));
-        col.Green = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[10]) * 255.0f));
-        col.Red = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[9]) * 255.0f));
+        col.Blue = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_8 * 255.0f));
+        col.Green = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_4 * 255.0f));
+        col.Red = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_0 * 255.0f));
         Application::GetInstance()->DrawRectangle(col, full);
     }
 
@@ -99,18 +99,18 @@ void CLevel::Render2D()
         Application::GetInstance()->DrawRectangle(col, full);
     }
 
-    if (m_unk_12C[7] >= 1)
+    if (m_unk_148 >= 1)
     {
         glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
         glitch::video::SColor white = makeSColor(0xffffffffu);
         Application::GetInstance()->DrawRectangle(white, full);
-        m_unk_12C[7] -= Application::GetInstance()->m_unk_74;
+        m_unk_148 -= Application::GetInstance()->m_unk_74;
     }
-    else if (m_unk_12C[8] >= 1)
+    else if (m_unk_14C >= 1)
     {
-        m_unk_12C[8] -= 10;
+        m_unk_14C -= 10;
         glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col = makeSColor((static_cast<unsigned int>(m_unk_12C[8]) << 24) | 0x00ffffffu);
+        glitch::video::SColor col = makeSColor((static_cast<unsigned int>(m_unk_14C) << 24) | 0x00ffffffu);
         Application::GetInstance()->DrawRectangle(col, full);
     }
 

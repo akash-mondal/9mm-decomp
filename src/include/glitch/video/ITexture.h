@@ -18,6 +18,21 @@ struct ITexture : glitch::IReferenceCounted {
     virtual void generateMipmapsImpl() = 0; // slot +0x20
 
     ITexture(const char *, glitch::video::IVideoDriver *, const glitch::video::STextureDesc &); // 0x3c7002
+    // inlined everywhere in the original; a filter with mipmaps (2 and up) needs a texture that has some
+    FORCE_INLINE void setMinFilter(int filter)
+    {
+        if (filter != ((m_unk_24 >> 12) & 7) && (m_unk_2A > 1 || filter <= 1)) {
+            m_unk_24 = (m_unk_24 & ~0x7000u) | ((filter & 7) << 12);
+            m_unk_2C |= 4;
+        }
+    }
+    FORCE_INLINE void setMagFilter(int filter)
+    {
+        if (filter != ((m_unk_24 >> 15) & 7)) {
+            m_unk_24 = (m_unk_24 & ~0x38000u) | ((filter & 7) << 15);
+            m_unk_2C |= 8;
+        }
+    }
     HEADER_INLINE void setWrap(glitch::video::E_TEXTURE_CLAMP); // 0x35f172
     HEADER_INLINE int getSizeInBytes() const; // 0x389d72
     HEADER_INLINE int getPitch(unsigned char) const; // 0x389e66
@@ -33,18 +48,18 @@ struct ITexture : glitch::IReferenceCounted {
     glitch::core::dimension2di m_unk_C; // +0xC
     unsigned int m_unk_14; // +0x14
     void *m_unk_18; // +0x18
-    glitch::core::stringw *m_unk_1C; // +0x1C
+    int *m_unk_1C; // +0x1C
     glitch::video::IVideoDriver *m_videoDriver; // +0x20
     unsigned int m_unk_24; // +0x24
     unsigned short m_unk_28; // +0x28
     unsigned char m_unk_2A; // +0x2A
-    bool m_unk_2B; // +0x2B
-    unsigned short m_unk_2C; // +0x2C
+    mutable unsigned char m_unk_2B; // +0x2B
+    mutable unsigned short m_unk_2C; // +0x2C
     bool m_unk_2E; // +0x2E
     bool m_unk_2F; // +0x2F
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
-    int m_unk_38; // +0x38
+    float m_unk_38; // +0x38
     float m_unk_3C; // +0x3C
 };
 }}

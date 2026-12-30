@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **7,236** | **840 KB** |
-| Rewritten, every branch tested or bytes identical | 7,856 | 970 KB |
-| Rewritten, some branches not reached by the test | 475 | 311 KB |
-| Rewritten, cannot be run by the test yet | 101 | 60 KB |
-| **To write in all** | **12,924** | **2,738 KB** |
+| **Byte for byte the original** | **7,612** | **959 KB** |
+| Rewritten, every branch tested or bytes identical | 8,222 | 1,078 KB |
+| Rewritten, some branches not reached by the test | 564 | 376 KB |
+| Rewritten, cannot be run by the test yet | 104 | 86 KB |
+| **To write in all** | **13,052** | **2,764 KB** |
 
-Of the original's 707 source files, **205 are fully linked**: 66 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 79 of the open-source C libraries and 26 of gameswf. Another 3,804 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **219 are fully linked**: 70 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 3,998 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **64.5 %** of the functions, **46.8 %** of the code.
+Tested so far: **67.3 %** of the functions, **52.6 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,31 +26,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 285 | 717 |
+| `(free functions)` | 290 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 188 | 193 |
 | `glitch::io::CAttributes` | 188 | 192 |
 | `glitch::video::CNullDriver` | 103 | 115 |
+| `CLevel` | 94 | 117 |
+| `MpManager` | 94 | 98 |
+| `PlayerComponent` | 83 | 87 |
 | `CGameObject` | 75 | 81 |
+| `glitch::video::CCommonGLDriver` | 68 | 68 |
+| `CWeaponManager` | 67 | 71 |
+| `Comms` | 66 | 69 |
 | `gameswf::character` | 64 | 85 |
+| `FlashManager` | 63 | 66 |
 | `glitch::io::IAttribute` | 63 | 64 |
-| `CLevel` | 62 | 117 |
 | `Menus::HudState` | 62 | 63 |
 | `PlayerAnimationComponent` | 60 | 61 |
 | `vox::VoxEngineInternal` | 59 | 65 |
 | `glitch::gui::CGUIEnvironment` | 55 | 70 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
 | `vox::VoxEngine` | 52 | 52 |
-| `CWeaponManager` | 48 | 71 |
-| `PlayerComponent` | 46 | 87 |
 | `CLobbySkin` | 44 | 76 |
 | `glitch::scene::ISceneNode` | 44 | 73 |
-| `MpManager` | 43 | 98 |
 | `CMemoryStream` | 43 | 43 |
 | `CZone` | 39 | 49 |
 | `CTrophyManager` | 39 | 41 |
-| `CFpsParticleBoxEmitter` | 39 | 39 |
-| `DataPacketLobby` | 37 | 46 |
-| `glitch::gui::CGUITable` | 37 | 46 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 
@@ -64,8 +64,8 @@ These are not rewritten. The official releases, compiled as whole files with the
 | Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 454 | 160 KB |
 | libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 123 | 51 KB |
 | TinyXML 2.5.3, altered | GCC 4.2.1 | `-O3 -fPIC -fno-exceptions -fno-rtti -msse3 -mtune=core2` | 107 | 21 KB |
+| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 30 | 20 KB |
 | DDHidLib 1.1 (Objective-C) | GCC 4.2.1 | `-Os -fno-regmove -fnext-runtime -fobjc-exceptions -mdynamic-no-pic -mtune=core2 -msse3` | 198 | 19 KB |
-| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 18 | 13 KB |
 | zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 12 | 13 KB |
 
 FreeType was built with the older GCC 4.0.1, which still reorders instructions for the processor; Apple switched that off in the 4.2.1 build used for the rest. The assembler of the original writes `test REG,REG` with its operands the other way round, and fills gaps with long no-operations. GCC sorts with the qsort of the system it runs on, and equal elements end in another order on Linux, so our GCC 4.0.1 is linked with the qsort of Mac OS X (Apple Libc 763.13, BSD licence). The other libraries use the checked string functions of the Mac headers (_FORTIFY_SOURCE). A few functions of FreeType count only with another start of the scratch register search than the one the file gives.

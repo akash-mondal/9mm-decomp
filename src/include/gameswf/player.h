@@ -61,7 +61,8 @@ struct player : gameswf::ref_counted {
     bool m_unk_94; // +0x94
     bool m_unk_95; // +0x95
     gameswf::array<gameswf::blend_mode::id> m_unk_98; // +0x98
-    gameswf::display_list m_display_list; // +0xA8
+    gameswf::player_context *m_context; // +0xA8
+    gameswf::array<gameswf::smart_ptr<gameswf::character> > m_unk_AC; // +0xAC
     gameswf::array<gameswf::smart_ptr<gameswf::character> > m_unk_BC; // +0xBC
     gameswf::array<gameswf::smart_ptr<gameswf::character> > m_unk_CC; // +0xCC
 };

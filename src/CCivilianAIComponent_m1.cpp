@@ -17,9 +17,9 @@ void CCivilianAIComponent::CheckJumpDir()
         return;
 
     float speed = __builtin_sqrtf(
-        playerComponent->m_unk_2A4 * playerComponent->m_unk_2A4 +
-        playerComponent->m_unk_2A8 * playerComponent->m_unk_2A8 +
-        playerComponent->m_unk_2AC * playerComponent->m_unk_2AC);
+        playerComponent->m_unk_2A4.X * playerComponent->m_unk_2A4.X +
+        playerComponent->m_unk_2A4.Y * playerComponent->m_unk_2A4.Y +
+        playerComponent->m_unk_2A4.Z * playerComponent->m_unk_2A4.Z);
     if (speed * 1000.0f < 200.0f)
         return;
 
@@ -31,8 +31,8 @@ void CCivilianAIComponent::CheckJumpDir()
     aimDir.normalize();
 
     glitch::core::vector2df velocityDir = {
-        playerComponent->m_unk_2A4,
-        playerComponent->m_unk_2A8
+        playerComponent->m_unk_2A4.X,
+        playerComponent->m_unk_2A4.Y
     };
     velocityDir.normalize();
 

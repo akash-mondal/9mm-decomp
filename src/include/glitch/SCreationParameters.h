@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/dimension2d.h"
 
 namespace glitch {
 // size about 0x58 (never allocated alone)
@@ -10,8 +11,7 @@ struct SCreationParameters {
     HEADER_INLINE SCreationParameters(); // 0x2f370c
 
     int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    glitch::core::dimension2di m_unk_4; // +0x4, the size of the screen
     unsigned char m_unk_C; // +0xC
     unsigned char m_unk_D; // +0xD
     bool m_unk_E; // +0xE

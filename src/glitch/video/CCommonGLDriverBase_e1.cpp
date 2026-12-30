@@ -15,7 +15,7 @@ int glitch::video::CCommonGLDriverBase::getBlendColor() const
 
 int glitch::video::CCommonGLDriverBase::getColorFormat() const
 {
-    return m_unk_22C[0xc];
+    return m_unk_24C[4];
 }
 
 unsigned char glitch::video::CCommonGLDriverBase::getStencilMask(bool *enabled) const

@@ -14,6 +14,12 @@ struct CDamage {
     {
     }
 
+    CDamage(float amount, int type, int weapon, int unk, const glitch::core::vector3df &direction, int source)
+        : m_unk_0(amount), m_unk_4(type), m_unk_8(weapon), m_unk_C(unk), m_unk_10(direction), m_unk_1C(source), m_unk_20(-1), m_unk_24(1),
+          m_gameObject(0), m_unk_2C(false), m_unk_2D(false), m_unk_2E(false)
+    {
+    }
+
     float m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

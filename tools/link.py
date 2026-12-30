@@ -493,7 +493,9 @@ def own_labels(x):
         O_.append(l)
     x='\n'.join(O_)
     return re.sub(r'(?<![\w$])L\d+\b',lambda m:'lT'+m[0][1:] if m[0] in N else m[0],x) if N else x
+MORE=[0] # so many declarations more in front: the original files read more headers, and the number of declarations decides some choices of registers
 def build(F,u,text,start=''):
+    if MORE[0]: L=text.split('\n'); i=max([k for k,l in enumerate(L) if l.startswith('#include')],default=-1)+1; text='\n'.join(L[:i]+[f'extern int more_declarations_{k};' for k in range(MORE[0])]+L[i:])
     k=fast.okey(u['start']); e,x=asm(F,text,k,start)
     if e: return None,e
     x=own_labels(x)
@@ -607,9 +609,14 @@ def one(u,F=None):
                 if better(r,best): best=r
             best=(left+best[0],*best[1:]) if best else (left,{},{},'')
             best[2]['repair']=log
+        elif 0<len(best[0])<=2:
+            h=best[2]['how']
+            for n in (1,2,3,5,8,13):
+                MORE[0]=n; r=result(best[3],h['own'],h['ascending']); MORE[0]=0
+                if r and not r[0]: r[2]['how']['more']=n; best=r; break
         return (u['id'],*best)
     except Exception as z:
-        OWN[0]=False; F.A=A0
+        OWN[0]=False; MORE[0]=0; F.A=A0
         import traceback; return u['id'],['bug: '+traceback.format_exc()[-500:]],{},{},''
 def files(d,u):
     R=collections.defaultdict(list)
@@ -638,11 +645,11 @@ def commit():
         if any(not all(S<=a<E for a in A) for A in own.values()): continue # shared with another original file: later
         p=re.sub(r'_[emh]\d+(?=\.cpp$)','',f0); 
         if p!=f0 and (g.SRC/p).exists() and p not in R: p=f0
-        how=st.get('how',{}); A0=F.A; OWN[0]=how.get('own',False); F.A=A0+[REORDER] if how.get('ascending') else A0
+        how=st.get('how',{}); A0=F.A; OWN[0]=how.get('own',False); MORE[0]=how.get('more',0); F.A=A0+[REORDER] if how.get('ascending') else A0
         try:
             b,e=build(F,u,text)
             if e or link(u,b)[0]: continue
-        finally: OWN[0]=False; F.A=A0
+        finally: OWN[0]=False; MORE[0]=0; F.A=A0
         with open(g.R/'tools/git.lock','w') as l:
             fcntl.flock(l,2); open(g.SRC/(p+'.tmp'),'w').write(text.rstrip()+'\n'); os.rename(g.SRC/(p+'.tmp'),g.SRC/p)
             for f in R:

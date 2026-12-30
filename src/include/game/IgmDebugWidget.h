@@ -7,6 +7,7 @@
 
 // size 0x14
 struct IgmDebugWidget : MenuWidget {
+    IgmDebugWidget() : MenuWidget("widgetDebug") {}
     HEADER_INLINE virtual ~IgmDebugWidget(); // slot +0x00 0x46d48
 };
 SIZE_IS(IgmDebugWidget, 0x14);

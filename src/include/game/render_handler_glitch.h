@@ -29,22 +29,25 @@ struct render_handler_glitch : gameswf::render_handler {
         glitch::core::matrix4 m_unk_88; // +0x88
         glitch::core::recti m_unk_CC; // +0xCC
     };
-    // size about 0x48 (never allocated alone)
+    // size about 0x4C (never allocated alone)
     struct fill_style {
         HEADER_INLINE fill_style(); // 0x43d1be
         HEADER_INLINE void set_bitmap(gameswf::bitmap_info *, const gameswf::matrix &, gameswf::render_handler::bitmap_wrap_mode, const gameswf::cxform &); // 0x43a3e0
         HEADER_INLINE void apply(glitch::video::IVideoDriver *, BufferedRenderer &, const gameswf::matrix &, float, const gameswf::point *, Vertex *, int) const; // 0x43c30c
+        FORCE_INLINE void set_color(gameswf::rgba color)
+        {
+            m_unk_0 = 1;
+            m_unk_4 = color;
+        }
 
         int m_unk_0; // +0x0
-        unsigned char m_unk_4; // +0x4
-        unsigned char m_unk_5; // +0x5
-        unsigned char m_unk_6; // +0x6
-        unsigned char m_unk_7; // +0x7
+        gameswf::rgba m_unk_4; // +0x4
         gameswf::bitmap_info *m_bitmap_info; // +0x8
         gameswf::matrix m_matrix; // +0xC
         gameswf::cxform m_cxform; // +0x24
         bool m_unk_44; // +0x44
         char pad_45[3]; // +0x45
+        float m_unk_48; // +0x48 line width
     };
     HEADER_INLINE virtual ~render_handler_glitch(); // slot +0x00 0x43cc9c
     HEADER_INLINE virtual bitmap_info_ogl *create_bitmap_info_empty(); // slot +0x08 0x43b468
@@ -116,21 +119,16 @@ struct render_handler_glitch : gameswf::render_handler {
     Vertex *m_unk_398; // +0x398
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_39C; // +0x39C
     bitmap_info_ogl m_bitmap_info_ogl; // +0x3A0
-    render_handler_glitch::fill_style m_fill_style; // +0x3D4
-    char pad_41C[80]; // +0x41C
-    int m_unk_46C; // +0x46C
-    gameswf::rgba m_unk_470; // +0x470
-    char pad_474[64]; // +0x474
-    float m_unk_4B4; // +0x4B4
+    render_handler_glitch::fill_style m_fill_style[3]; // +0x3D4 left, right, line
 };
 SIZE_IS(render_handler_glitch, 0x4B8);
 AT(render_handler_glitch, m_renderState, 0x10);
 AT(render_handler_glitch, m_unk_36C, 0x36C);
-AT(render_handler_glitch, m_unk_4B4, 0x4B4);
+AT(render_handler_glitch, m_fill_style, 0x3D4);
 SIZE_IS(render_handler_glitch::TransformState, 0xDC); // estimated
 AT(render_handler_glitch::TransformState, m_unk_44, 0x44);
 AT(render_handler_glitch::TransformState, m_unk_CC, 0xCC);
-SIZE_IS(render_handler_glitch::fill_style, 0x48); // estimated
+SIZE_IS(render_handler_glitch::fill_style, 0x4C); // estimated
 AT(render_handler_glitch::fill_style, m_unk_0, 0x0);
-AT(render_handler_glitch::fill_style, m_unk_7, 0x7);
+AT(render_handler_glitch::fill_style, m_unk_4, 0x4);
 AT(render_handler_glitch::fill_style, m_unk_44, 0x44);

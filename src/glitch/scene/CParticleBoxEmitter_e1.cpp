@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleBoxEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColor.h"
 
 const glitch::core::aabbox3df &glitch::scene::CParticleBoxEmitter::getBox() const
 {
@@ -72,4 +73,14 @@ void glitch::scene::CParticleBoxEmitter::setBox(const glitch::core::aabbox3df &v
     m_box.MaxEdge.X = value.MaxEdge.X;
     m_box.MaxEdge.Y = value.MaxEdge.Y;
     m_box.MaxEdge.Z = value.MaxEdge.Z;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

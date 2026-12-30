@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "gameswf/rect.h"
 #include "gameswf/movie_def_impl.h"
+#include "gameswf/tu_stringi.h"
 
 void gameswf::root::set_root_movie(gameswf::character *value)
 {
@@ -72,4 +73,16 @@ int gameswf::root::get_movie_width()
 {
     gameswf::movie_def_impl *a_movie_def_impl = m_unk_C.m_traits_info;
     return static_cast<int>(a_movie_def_impl->get_width_pixels());
+}
+
+bool gameswf::root::goto_labeled_frame(const gameswf::tu_stringi &a_tu_stringi)
+{
+    int number = -1;
+    gameswf::movie_def_impl *a_movie_def_impl = m_unk_C.m_traits_info;
+    if (!a_movie_def_impl->get_labeled_frame(a_tu_stringi, &number)) {
+        return 0;
+    }
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    a_character->goto_frame(number);
+    return 1;
 }

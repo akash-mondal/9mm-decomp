@@ -11,6 +11,7 @@ struct render_handler {
     enum bitmap_wrap_mode { BITMAP_WRAP_MODE_0 = 0 }; // values seen in the code, names unknown
     enum buffer_mode { BUFFER_MODE_0 = 0, BUFFER_MODE_1 = 1 }; // values seen in the code, names unknown
     enum cursor_type { CURSOR_TYPE_0 = 0 }; // values seen in the code, names unknown
+    render_handler() : m_unk_4(true), m_player_context(NULL) {}
     virtual ~render_handler() {} // slot +0x00
     virtual bitmap_info_ogl *create_bitmap_info_empty() = 0; // slot +0x08
     virtual bitmap_info_ogl *create_bitmap_info_alpha(int, int, unsigned char *) = 0; // slot +0x0C

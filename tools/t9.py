@@ -309,23 +309,53 @@ def as_apple(x):
     x=re.sub(r'\t(add|or|adc|sbb|and|sub|xor|cmp|test)l\t\$([^\s,]*[A-Za-z_][^\s,]*), ?%eax$',lambda m:m[0] if re.fullmatch(r'-?0x[0-9a-fA-F]+',m[2]) else '\t.byte\t0x%02x\n\t.long\t%s'%(_AX[m[1]],m[2]),x,flags=re.M)
     return re.sub(r'(\ttest[bwl]?\t)(%\w+), ?(%\w+)$',r'\1\3, \2',x,flags=re.M)
 _TW={}
-def twin(n,want):
+def twin(n,want,at=None):
     """a static function that several original files have under one name: the copy in the source file of the function `want`"""
     if not _TW:
         F=info()['F']; c={}; w={}
         for k,l in F.items():
             for x in l: c.setdefault(x,[]).append(k)
         for i,u in enumerate(json.load(open(R+'/notes/tu.json'))):
-            for k in u['strong']+u['weak']: w[k]=i
+            for k in u['strong']+u['weak']+u.get('init',[]): w[k]=i
         _TW['c']={x:l for x,l in c.items() if len(l)>1}; _TW['w']=w
-    l=_TW['c'].get(n); w=_TW['w']; f=w.get(info()['N2A'].get(want))
+    l=_TW['c'].get(n); w=_TW['w']; f=w.get(at or info()['N2A'].get(want))
     if not l or f is None: return None
     l=[k for k in l if w.get(k)==f]
     return l[0] if len(l)==1 else None
-def link(objf,want):
+_DT={}
+def data_twin(n,want,at=None):
+    """a static table that several original files have under one name: the copy that the original function `want` itself uses (it can only reach that of its own file)"""
+    if not _DT:
+        d=open(R+'/game/9mm','rb').read(); o=28
+        if d[:4]==b'\xca\xfe\xba\xbe':
+            for i in range(struct.unpack_from('>I',d,4)[0]):
+                c,_,of,sz,_=struct.unpack_from('>5I',d,8+20*i)
+                if c==7: d=d[of:of+sz]
+        o=28; S={}
+        for _ in range(struct.unpack_from('<I',d,16)[0]):
+            c,z=struct.unpack_from('<2I',d,o)
+            if c==2:
+                so,ns,st,_=struct.unpack_from('<4I',d,o+8)
+                for i in range(ns):
+                    x,t,se,_,v=struct.unpack_from('<IBBHI',d,so+12*i)
+                    if t&0xe0==0 and t&0xe==0xe: S.setdefault(d[st+x:d.index(b'\0',st+x)].decode('latin1'),set()).add(v)
+            o+=z
+        _DT['all']=sorted({v for l in S.values() for v in l}); _DT['twins']={x:l for x,l in S.items() if len(l)>1}
+    l=_DT['twins'].get(n)
+    if not l: return None
+    I=info(); a=at or I['N2A'].get(want)
+    if a is None: return None
+    w=I['real'][a-0x1000:I['NEXT'][a]-0x1000]
+    A=_DT['all']; f=set()
+    for i in range(len(w)-3):
+        k=bisect.bisect_right(A,struct.unpack_from('<I',w,i)[0])-1
+        if k>=0 and A[k] in l: f.add(A[k])
+    return f.pop() if len(f)==1 else None
+def link(objf,want,at=None):
+    """at: address of the original function, for names that many files have (start-up routines, ___tcf_N)"""
     weak=lambda n:info()['A2S'][n] if n in info()['A2S'] and n in info()['N2A'] and info()['A2S'][n] in stubs_of(info()['N2A'][want]) else None
     ky=(objf,os.stat(objf).st_mtime_ns,os.stat(objf).st_ino,os.stat(objf).st_size); hit=_LK.get(ky)
-    if hit: d,secs,so,ns,st,ind,sy,img,rel=hit; m=bytearray(img); B=0x10000000; return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B)
+    if hit: d,secs,so,ns,st,ind,sy,img,rel=hit; m=bytearray(img); B=0x10000000; return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at)
     d=open(objf,'rb').read(); nc=struct.unpack_from('<I',d,16)[0]; o=28; secs=[]; so=ns=st=0; ind=0
     for _ in range(nc):
         c,s=struct.unpack_from('<2I',d,o)
@@ -343,9 +373,9 @@ def link(objf,want):
         sx,t,se,de,v=struct.unpack_from('<IBBHI',d,so+12*i); sy.append((d[st+sx:d.index(b'\0',st+sx)].decode('latin1'),t,se,de,v))
     rel=[struct.unpack_from('<%dI'%(2*x[6]),d,x[5]) if x[6] else () for x in secs]
     if len(_LK)>3: _LK.clear()
-    _LK[ky]=(d,secs,so,ns,st,ind,sy,bytes(m),rel); return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B)
+    _LK[ky]=(d,secs,so,ns,st,ind,sy,bytes(m),rel); return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at)
 _LK={}
-def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B):
+def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
     I=info(); addr=[]; miss=[]; entry=None
     for n,t,se,de,v in sy:
         und=(t&0xe)==0
@@ -358,13 +388,13 @@ def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B):
             if n==want: entry=v; addr.append(SELF); continue
             r=None
             if not isdata:
-                r=weak(n) or twin(n,want) or I['N2A'].get(n)
+                r=weak(n) or twin(n,want,at) or I['N2A'].get(n)
                 if r is None:
                     q=re.match(r'(.*)([CD])([12])(E.*)$',n)
                     if q: r=I['N2A'].get(q[1]+q[2]+'21'[int(q[3])-1]+q[4])
                 if r is not None and r==I['N2A'].get(want): r=SELF if n in I['N2A'] else None # the other variant of a constructor that the original has only once: our own code
                 if r is None: r=I['A2S'].get(n)
-            if isdata: r=I['D'].get(n,I['ext'].get(n))
+            if isdata: r=data_twin(n,want,at) or I['D'].get(n,I['ext'].get(n))
             addr.append(r if r is not None else B+v)
     if entry is None: raise LinkError(f'the file does not define {want}; it defines: '+', '.join(n for n,t,se,de,v in sy if se and secs[se-1][0]=="__text")[:600])
     if miss: raise LinkError('unknown names (not in the original program): '+', '.join(miss[:12]))
@@ -469,6 +499,11 @@ def objs(src,inc,opts=('-O1','-O2')):
         if n<=0: return m[0]
         return f'  {m[1]} = ashr i32 {m[3]}, {k}' if q==1 else f'  {t} = ashr i32 {m[3]}, {k}\n  {m[1]} = mul i32 {t}, {pow(q,-1,2**32)}'
     ir=re.sub(r'^  (%\S+) = (sdiv exact) i32 (\S+), (\d+)',exact,ir,flags=re.M)
+    # square roots are one instruction (sqrtss, sqrtsd) in the original: Darwin's GCC has no errno for mathematics, and the program imports no such function
+    for f,t,k in(('sqrtf','float','f32'),('sqrt','double','f64')):
+        if '_'+f in S: continue
+        q=re.sub(rf'(call (?:\w+ )*?{t} )@{f}\(',rf'\1@llvm.sqrt.{k}(',ir)
+        if q!=ir: ir=q; decl.append(f'declare {t} @llvm.sqrt.{k}({t})')
     # variables that exist in the original stay, even if they are only written
     D=info()['D']; ir=re.sub(r'^(@"?([^\s"]+)"? = )internal (?=(?:unnamed_addr |local_unnamed_addr )?global )',lambda m:m[1] if '_'+m[2] in D else m[0],ir,flags=re.M)
     ir=re.sub(r'^define (.*?)@"?([^\s"(]+)"?\([^\n]*\n.*?^\}',ni,ir,flags=re.M|re.S); open(d+'/x.ll','w').write(ir+'\n'+'\n'.join(sorted(set(decl)))+'\n')

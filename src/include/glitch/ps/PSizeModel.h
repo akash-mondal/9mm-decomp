@@ -10,8 +10,8 @@ namespace glitch { namespace ps {
 template<typename T0> struct PSizeModel : virtual glitch::ps::IParticleContext<T0> {
     virtual ~PSizeModel(); // slot +0x00
     HEADER_INLINE virtual void initPSizeModel(); // slot +0x08 0x2df9ee
-    virtual void initPSize(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x2e071c
-    HEADER_INLINE virtual void applyPSize(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x2e069e
+    virtual void initPSize(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x2e071c
+    HEADER_INLINE virtual void applyPSize(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x10 0x2e069e
 
     HEADER_INLINE PSizeModel(); // 0x2e5546
 

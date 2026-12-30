@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/collada/CColladaDatabase.h"
+#include "glitch/scene/CMeshBuffer.h"
 #include "glitch/scene/ISceneNode.h"
 
 namespace glitch { namespace collada {
@@ -22,7 +23,7 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     virtual glitch::scene::ISceneNode *clone(); // slot +0xC0 0x3d1878
     virtual void initParticleSystem(glitch::video::IVideoDriver *, bool) = 0; // slot +0xF4
     virtual int getParticleCount() const = 0; // slot +0xF8
-    virtual void getParticleSystemParameter(const char *) = 0; // slot +0xFC
+    virtual void *getParticleSystemParameter(const char *) = 0; // slot +0xFC
     virtual void setParticleMesh(boost::intrusive_ptr<glitch::scene::CMeshBuffer>) = 0; // slot +0x100
     virtual void init() = 0; // slot +0x104
     virtual void attach(glitch::scene::ISceneNode *) = 0; // slot +0x108
@@ -36,10 +37,10 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     bool m_unk_125; // +0x125
     bool m_unk_126; // +0x126
     bool m_unk_127; // +0x127
-    glitch::IReferenceCounted *m_referenceCounted; // +0x128
+    boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_referenceCounted; // +0x128
     unsigned int m_unk_12C; // +0x12C
-    int m_unk_130; // +0x130
-    int m_transformedBoundingBox; // +0x134
+    glitch::core::matrix4 *m_unk_130; // +0x130
+    glitch::core::aabbox3df *m_transformedBoundingBox; // +0x134
     glitch::res::vector<glitch::res::String> *m_unk_138; // +0x138
     glitch::collada::CRootSceneNode *m_rootSceneNode; // +0x13C
     std::vector<boost::intrusive_ptr<glitch::video::CMaterial>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::CMaterial> > > m_unk_140; // +0x140

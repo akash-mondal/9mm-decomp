@@ -15,7 +15,7 @@ struct CGameProgress {
     void SetUid(const char *); // 0x15363c
     void Reset(); // 0x153674
     bool Save(); // 0x15381a
-    int SyncValues(const char *, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &); // 0x153978
+    bool SyncValues(const char *, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &, int &); // 0x153978
     bool Load(); // 0x153b7c
     void AddLevelWeapons(); // 0x153d0c
     void UpdateNextLevelStartingWeapons(); // 0x153db8

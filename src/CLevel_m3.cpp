@@ -201,7 +201,7 @@ void CLevel::ReloadInit()
         if (zone)
         {
             SReloadTask task = {0, zone};
-            m_unk_36C.push_back(task);
+            m_unk_36C.push(task);
         }
     }
 
@@ -220,42 +220,42 @@ void CLevel::ReloadInit()
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {
         SReloadTask task = {1, zonesToLoad[i]};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     int objCount = LoadRawLvl(m_unk_6C.c_str());
     for (int i = 0; i < objCount; ++i)
     {
         SReloadTask task = {2, 0};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {
         SReloadTask task = {3, zonesToLoad[i]};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {
         SReloadTask task = {3, zonesToLoad[i]};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {
         SReloadTask task = {5, zonesToLoad[i]};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     for (unsigned int i = 0; i < zonesToLoad.size(); ++i)
     {
         SReloadTask task = {6, zonesToLoad[i]};
-        m_unk_36C.push_back(task);
+        m_unk_36C.push(task);
     }
 
     SReloadTask doneTask = {7, 0};
-    m_unk_36C.push_back(doneTask);
+    m_unk_36C.push(doneTask);
 }
 
 void CLevel::Init()
@@ -274,7 +274,7 @@ void CLevel::Init()
     m_unk_394 = 0;
     m_unk_16A = true;
     m_unk_19C = false;
-    m_unk_12C[7] = 0;
+    m_unk_148 = 0;
 
     if (!CLevel::m_instance->m_unk_70)
     {
@@ -336,7 +336,7 @@ void CLevel::Init()
         if (!MpManager::Singleton->IsMultiplayerGame())
         {
             int lvlIdx = Application::GetInstance()->GetLevelIndexSP(m_unk_6C.c_str());
-            reinterpret_cast<DroppableItemsManager *>(&m_unk_234)->Init(lvlIdx);
+            m_unk_234.Init(lvlIdx);
         }
     }
 

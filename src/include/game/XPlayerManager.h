@@ -5,8 +5,9 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
-#ifndef XPLAYERMANAGER_PATH // one file of the original spells the path differently
-#define XPLAYERMANAGER_PATH "../../src/IO/Network/XPlayerManager/XPlayerManager.h"
+// The spelling of the path in the assertion follows the #include of the original file.
+#ifndef XPLAYER_MANAGER_H
+#define XPLAYER_MANAGER_H "../../src/IO/Network/XPlayerManager/XPlayerManager.h"
 #endif
 
 // size 0xF8
@@ -26,7 +27,7 @@ struct XPlayerManager {
     static XPlayerManager *GetInstance()
     {
         if (!Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 201, SOURCE_ROOT XPLAYERMANAGER_PATH);
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 201, SOURCE_ROOT XPLAYER_MANAGER_H);
         return Singleton;
     }
 

@@ -7,6 +7,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "game/IComponent.h"
+#include "game/RemotePlayerComponent.h"
 
 
 
@@ -132,11 +133,11 @@ glitch::core::vector3df MpPlayer::GetPositionInTime(std::vector<PlayerPosition> 
         delta * (second.m_unk_0.Z - first.m_unk_0.Z) * factor + first.m_unk_0.Z);
 }
 
-IComponent *MpPlayer::GetRemotePlayerComponent()
+RemotePlayerComponent *MpPlayer::GetRemotePlayerComponent()
 {
     CGameObject *gameObject = m_gameObject;
     if (gameObject) {
-        return gameObject->GetComponent(0x22);
+        return static_cast<RemotePlayerComponent *>(gameObject->GetComponent(0x22));
     }
     return 0;
 }

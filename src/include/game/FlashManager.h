@@ -12,7 +12,7 @@
 // size about 0x28C (never allocated alone)
 struct FlashManager : IUpdatable, IEventRecv {
     struct LetterSpacingData;
-    // size about 0x108 (never allocated alone)
+    // size 0xF4
     struct LetterSpacingData {
         struct MyLess;
         // size not seen
@@ -22,18 +22,8 @@ struct FlashManager : IUpdatable, IEventRecv {
         LetterSpacingData(); // 0x43002
         bool GetLetterSpacing(const char *, float &) const; // 0x4063c
 
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_0; // +0x0
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_18; // +0x18
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_30; // +0x30
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_48; // +0x48
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_60; // +0x60
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_78; // +0x78
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_90; // +0x90
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_A8; // +0xA8
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_C0; // +0xC0
-        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_D8; // +0xD8
-        mutable const std::_Rb_tree_node_base *m_unk_F0; // +0xF0
-        char pad_F4[20]; // +0xF4
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_0[10]; // +0x0
+        mutable std::map<const char *, float, FlashManager::LetterSpacingData::MyLess>::const_iterator m_unk_F0; // +0xF0
     };
     virtual ~FlashManager(); // slot +0x00 0x44f52
     virtual void update(float); // slot +0x08 0x43e28
@@ -76,15 +66,15 @@ struct FlashManager : IUpdatable, IEventRecv {
     void SetText(const char *, const char *, bool, bool) const; // 0x429da
     void GotoFrame(const char *, const char *, bool) const; // 0x42a58
     void GotoFrame(const char *, int, bool) const; // 0x42a74
-    int *SetVisible(const char *, bool, bool) const; // 0x42a90
+    void SetVisible(const char *, bool, bool) const; // 0x42a90
     void SetInterrupted(bool); // 0x42b10
     void SetInternalState(int); // 0x42b66
-    int SubstituteTexture(const char *, boost::intrusive_ptr<glitch::video::ITexture>); // 0x42eec
+    void SubstituteTexture(const char *, boost::intrusive_ptr<glitch::video::ITexture>); // 0x42eec
     void SetGamepadMouseControl(bool); // 0x43760
     void AddSavedBtnToSetList(FlashEventableObject *, bool); // 0x43852
-    static int TextureLoaderCallback(const char *, int &, int &); // 0x43920
+    static glitch::video::ITexture *TextureLoaderCallback(const char *, int &, int &); // 0x43920
     void UpdateMouseWithGamepad(float); // 0x43ad4
-    int ShowGamepadNotification(); // 0x43c60
+    void ShowGamepadNotification(); // 0x43c60
     void CorrectTextFieldSpillOut(const char *, std::string, std::string, int); // 0x43d3c
     bool UpdateWidgetVisibility(); // 0x43dae
     void SetJoystickPosition(bool); // 0x43f72
@@ -95,9 +85,9 @@ struct FlashManager : IUpdatable, IEventRecv {
     void PopAll() const; // 0x447c4
     void PushMenu(const char *, bool); // 0x447f4
     std::string GetCurrentMenuName() const; // 0x44870
-    int DrawMouseCursor(); // 0x448e8
+    void DrawMouseCursor(); // 0x448e8
     void Draw(); // 0x44c5a
-    int GetPosition(const char *, int &, int &) const; // 0x44d3c
+    bool GetPosition(const char *, int &, int &) const; // 0x44d3c
     void SetButtonInitialPos(int); // 0x44e00
     void PopToMenu(const char *, bool) const; // 0x4521c
     HEADER_INLINE float GetCurrSizeReduction() const; // 0x45e0e
@@ -121,10 +111,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     FlashEventManager *m_evManager; // +0xC4
     std::vector<MenuWidget *> m_unk_C8; // +0xC8
     FlashManager::LetterSpacingData m_letterSpacingData; // +0xD4
-    float m_unk_1DC; // +0x1DC
-    float m_unk_1E0; // +0x1E0
-    char pad_1E4[8]; // +0x1E4
-    float m_unk_1EC; // +0x1EC
+    float m_unk_1C8[10]; // +0x1C8 size reduction of the text for each resolution
     int m_unk_1F0; // +0x1F0
     std::vector<MenuFX::State *> m_unk_1F4; // +0x1F4
     std::vector<glitch::core::position2d<int> > m_unk_200; // +0x200
@@ -144,7 +131,5 @@ SIZE_IS(FlashManager, 0x28C); // estimated
 AT(FlashManager, m_unk_8, 0x8);
 AT(FlashManager, m_letterSpacingData, 0xD4);
 AT(FlashManager, m_unk_288, 0x288);
-SIZE_IS(FlashManager::LetterSpacingData, 0x108); // estimated
-AT(FlashManager::LetterSpacingData, m_unk_18, 0x18);
-AT(FlashManager::LetterSpacingData, m_unk_78, 0x78);
+SIZE_IS(FlashManager::LetterSpacingData, 0xF4);
 AT(FlashManager::LetterSpacingData, m_unk_F0, 0xF0);

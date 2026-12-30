@@ -9,7 +9,7 @@ namespace glitch { namespace video {
 struct STechnique {
 
     int m_unk_0; // +0x0
-    bool m_unk_4; // +0x4
+    unsigned char m_unk_4; // +0x4
     bool m_unk_5; // +0x5
     glitch::video::SRenderPass *m_renderPass; // +0x8
 };

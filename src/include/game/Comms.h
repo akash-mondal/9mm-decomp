@@ -3,6 +3,9 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/DeviceDetails.h"
+#include "game/PacketData.h"
+#include "game/PacketInfo.h"
 
 // size 0x43FF4
 struct Comms {
@@ -75,8 +78,14 @@ struct Comms {
     bool StartClient_WiFi(bool); // 0x3d8e0
     bool StartServer_WiFi(bool); // 0x3d982
 
-    static unsigned short LOBBY_PORT; // 0x5166a4
-    static int LOBBY_IP; // 0x5166a0
+    static int LOBBY_PORT; // 0x5166a4
+    static const char *LOBBY_IP; // 0x5166a0
+
+    // these have no copy of their own in the program
+    int AddDevice(DeviceDetails *);
+    int FindDevice(const sockaddr_in &);
+    bool IsDeviceKnown(int);
+    void SetError(int);
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
@@ -86,11 +95,16 @@ struct Comms {
     int m_unk_18; // +0x18
     int m_unk_1C; // +0x1C
     int m_unk_20; // +0x20
-    unsigned char m_unk_24; // +0x24
-    unsigned char m_unk_25; // +0x25
-    unsigned char m_unk_26; // +0x26
-    unsigned short m_unk_28; // +0x28
-    unsigned char m_unk_2A; // +0x2A
+    union {
+        DeviceDetails::SAddress m_info; // +0x24
+        struct {
+            unsigned char m_unk_24; // +0x24
+            unsigned char m_unk_25; // +0x25
+            unsigned char m_unk_26; // +0x26
+            unsigned short m_unk_28; // +0x28
+            unsigned char m_unk_2A; // +0x2A
+        };
+    };
     char *m_unk_2C; // +0x2C
     char *m_unk_30; // +0x30
     int m_unk_34; // +0x34
@@ -103,21 +117,28 @@ struct Comms {
     bool m_unk_50; // +0x50
     int m_unk_54; // +0x54
     char *m_unk_58; // +0x58
-    const DeviceDetails *m_unk_5C[30]; // +0x5C
+    DeviceDetails *m_unk_5C[30]; // +0x5C
     int m_unk_D4[30]; // +0xD4
     int m_unk_14C[30]; // +0x14C
-    int m_unk_1C4[31]; // +0x1C4
-    int m_unk_240[572]; // +0x240
-    unsigned int m_unk_B30; // +0xB30
-    unsigned char m_unk_B34; // +0xB34
-    char pad_B35[12]; // +0xB35
-    bool m_unk_B41; // +0xB41
-    char pad_B42[272882]; // +0xB42
-    unsigned char m_unk_43534[1548]; // +0x43534
+    int m_unk_1C4[30]; // +0x1C4
+    int m_unk_23C; // +0x23C
+    int m_unk_240[30]; // +0x240
+    unsigned char m_unk_2B8[2048]; // +0x2B8
+    int m_unk_AB8[30]; // +0xAB8
+    int m_unk_B30; // +0xB30
+    unsigned char m_unk_B34[10240]; // +0xB34
+    unsigned char m_unk_3334[256][1026]; // +0x3334
+    unsigned char m_unk_43534[256]; // +0x43534
+    int m_unk_43634[256]; // +0x43634
+    char pad_43A34[256]; // +0x43A34
+    unsigned int m_unk_43B34; // +0x43B34
+    unsigned int m_unk_43B38; // +0x43B38
+    unsigned int m_unk_43B3C; // +0x43B3C
     int m_unk_43B40[30]; // +0x43B40
-    int m_unk_43BB8[30]; // +0x43BB8
-    int m_unk_43C30[30]; // +0x43C30
-    int m_unk_43CA8[31]; // +0x43CA8
+    unsigned int m_unk_43BB8[30]; // +0x43BB8
+    unsigned int m_unk_43C30[30]; // +0x43C30
+    int m_unk_43CA8[30]; // +0x43CA8
+    int m_unk_43D20; // +0x43D20
     std::vector<PacketData> m_unk_43D24[30]; // +0x43D24
     std::vector<PacketInfo> m_unk_43E8C[30]; // +0x43E8C
 };

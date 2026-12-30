@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleSphereEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColor.h"
 
 float glitch::scene::CParticleSphereEmitter::getRadius() const
 {
@@ -69,4 +70,14 @@ void glitch::scene::CParticleSphereEmitter::setCenter(const glitch::core::vector
     m_center.X = value.X;
     m_center.Y = value.Y;
     m_center.Z = value.Z;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

@@ -6,22 +6,24 @@
 #include "vox/SAllocator.h"
 #include "game/IComponent.h"
 #include "glitch/core/vector2d.h"
+#include "glitch/core/vector3d.h"
+#include "glitch/core/position2d.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/rect.h"
 
 // size 0x154
 struct CMinigameControls : IComponent {
-    enum EIconType { EICON_TYPE_0 = 0 }; // values seen in the code, names unknown
-    struct SWordSlot;
+    enum EIconType { ICON_NONE = 0, ICON_RIGHT = 1, ICON_WRONG = 2 }; // names chosen here
     // size 0x54
     struct SWordSlot {
-        HEADER_INLINE static bool active(const CMinigameControls::SWordSlot &); // 0x6c160
+        static bool active(const SWordSlot &slot) { return slot.m_unk_0 != 0; } // 0x6c160
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
         glitch::core::vector2df m_unk_8; // +0x8
         float m_unk_10; // +0x10
-        int m_unk_14; // +0x14
-        int m_unk_18; // +0x18
+        float m_unk_14; // +0x14
+        glitch::video::SColor m_unk_18; // +0x18
         glitch::core::recti m_unk_1C; // +0x1C
         bool m_unk_2C; // +0x2C
         bool m_unk_2D; // +0x2D
@@ -50,8 +52,8 @@ struct CMinigameControls : IComponent {
     void stopWords(); // 0x67a26
     void reset(); // 0x67bda
     void stop(); // 0x67c9a
-    int startWords(int, int, int, int, int, int, int, const char *); // 0x67e02
-    static int SetWordIcon(CMinigameControls::SWordSlot, CMinigameControls::EIconType); // 0x683a4
+    void startWords(int, int, int, int, int, int, int, const char *); // 0x67e02
+    void SetWordIcon(CMinigameControls::SWordSlot, CMinigameControls::EIconType); // 0x683a4
     void setupHud(); // 0x6876c
     void startButton(int, int, int); // 0x68b18
     void startCrane(int, int, const char *, const char *, const char *); // 0x68c56
@@ -73,16 +75,11 @@ struct CMinigameControls : IComponent {
     std::string m_unk_18; // +0x18
     int m_unk_1C; // +0x1C
     int m_unk_20; // +0x20
-    int m_unk_24; // +0x24
-    int m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
-    std::string m_unk_30; // +0x30
-    std::string m_unk_34; // +0x34
-    std::string m_unk_38; // +0x38
+    int m_unk_24[3]; // +0x24
+    std::string m_unk_30[3]; // +0x30
     bool m_unk_3C; // +0x3C
     int m_unk_40; // +0x40
-    int m_unk_44; // +0x44
-    int m_unk_48; // +0x48
+    glitch::core::position2d<int> m_unk_44; // +0x44
     int m_unk_4C; // +0x4C
     float m_unk_50; // +0x50
     float m_unk_54; // +0x54
@@ -93,18 +90,13 @@ struct CMinigameControls : IComponent {
     glitch::scene::ISceneNode *m_unk_68; // +0x68
     int m_unk_6C; // +0x6C
     bool m_unk_70; // +0x70
-    float m_unk_74; // +0x74
-    float m_unk_78; // +0x78
-    float m_unk_7C; // +0x7C
+    glitch::core::vector3df m_unk_74; // +0x74
     bool m_unk_80; // +0x80
     float *m_unk_84; // +0x84
-    float m_unk_88; // +0x88
-    float m_unk_8C; // +0x8C
-    float m_unk_90; // +0x90
-    float m_unk_94; // +0x94
+    float m_unk_88[4]; // +0x88
     bool m_unk_98; // +0x98
     int m_unk_9C; // +0x9C
-    int m_unk_A0[3]; // +0xA0
+    std::vector<SWordSlot> m_unk_A0; // +0xA0
     int m_unk_AC; // +0xAC
     int m_unk_B0; // +0xB0
     int m_unk_B4; // +0xB4
@@ -113,27 +105,26 @@ struct CMinigameControls : IComponent {
     int m_unk_C0; // +0xC0
     int m_unk_C4; // +0xC4
     int m_usefulWordsCount; // +0xC8
-    int m_unk_CC; // +0xCC
+    unsigned int m_unk_CC; // +0xCC
     int m_unk_D0; // +0xD0
     int m_unk_D4; // +0xD4
     float m_unk_D8; // +0xD8
     int m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
-    int m_unk_E4[10]; // +0xE4
-    int m_unk_10C[10]; // +0x10C
+    std::deque<int> m_unk_E4; // +0xE4
+    std::deque<int> m_unk_10C; // +0x10C
     CGameObject *m_unk_134; // +0x134
     CGameObject *m_unk_138; // +0x138
     CGameObject *m_unk_13C; // +0x13C
     std::string m_unk_140; // +0x140
     std::string m_unk_144; // +0x144
     std::string m_unk_148; // +0x148
-    int m_unk_14C; // +0x14C
-    int m_unk_150; // +0x150
+    glitch::core::position2d<int> m_unk_14C; // +0x14C
 };
 SIZE_IS(CMinigameControls, 0x154);
 AT(CMinigameControls, m_unk_10, 0x10);
-AT(CMinigameControls, m_unk_90, 0x90);
-AT(CMinigameControls, m_unk_150, 0x150);
+AT(CMinigameControls, m_unk_88, 0x88);
+AT(CMinigameControls, m_unk_14C, 0x14C);
 SIZE_IS(CMinigameControls::SWordSlot, 0x54);
 AT(CMinigameControls::SWordSlot, m_unk_0, 0x0);
 AT(CMinigameControls::SWordSlot, m_unk_2C, 0x2C);

@@ -16,7 +16,7 @@ struct render_cache {
 
         gameswf::bitmap_info *m_unk_0; // +0x0
         gameswf::rgba m_unk_4; // +0x4
-        int m_unk_8; // +0x8
+        gameswf::rgba m_unk_8; // +0x8
         int m_unk_C; // +0xC
         int m_unk_10; // +0x10
         int m_unk_14; // +0x14

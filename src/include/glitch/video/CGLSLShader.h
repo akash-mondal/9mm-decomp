@@ -20,7 +20,7 @@ struct CGLSLShader : glitch::video::IShader {
     void releaseShaderCode(); // 0x3682dc
 
     int m_unk_24; // +0x24
-    bool m_unk_28; // +0x28
+    unsigned char m_unk_28; // +0x28
     unsigned char m_unk_29; // +0x29
     bool m_unk_2A; // +0x2A
     unsigned short m_unk_2C; // +0x2C

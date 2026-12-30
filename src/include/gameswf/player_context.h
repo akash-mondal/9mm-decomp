@@ -17,7 +17,7 @@ struct player_context : gameswf::ref_counted {
     gameswf::default_bitmap_glyph_provider *m_default_bitmap_glyph_provider; // +0x10
     gameswf::array<gameswf::player *> m_unk_14; // +0x14
     int m_unk_24; // +0x24
-    int m_unk_28; // +0x28
+    void *m_unk_28; // +0x28, the video driver
 };
 }
 SIZE_IS(gameswf::player_context, 0x2C);

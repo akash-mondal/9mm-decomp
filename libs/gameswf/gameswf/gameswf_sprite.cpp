@@ -239,7 +239,6 @@ namespace gameswf
 			}
 		}
 		m_play_state = s;
-		notify_need_advance();
 	}
 
 	sprite_instance::play_state	sprite_instance::get_play_state() const
@@ -1305,10 +1304,6 @@ namespace gameswf
 	void	sprite_instance::set_drag_state(const drag_state& st)
 	{
 		m_root->m_drag_state = st;
-		if (st.m_character)
-		{
-			st.m_character->notify_need_advance();
-		}
 	}
 
 	void	sprite_instance::stop_drag()

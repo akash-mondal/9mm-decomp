@@ -185,7 +185,7 @@ def match1(path,inc,A,extra=(),start=None):  # A None: every original function t
         for a in A:
             w=''
             for n in I['F'][a]:
-                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+'/x.o',n)); break
+                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+"/x.o",n,a)); break
                 except Exception as e: w=str(e)[:400]
             else: o[a]=(False,0.0,w)
     finally: shutil.rmtree(d,ignore_errors=True)

@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticleRingEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColor.h"
 
 const glitch::core::vector3df &glitch::scene::CParticleRingEmitter::getDirection() const
 {
@@ -69,4 +70,14 @@ void glitch::scene::CParticleRingEmitter::setCenter(const glitch::core::vector3d
     m_center.X = value.X;
     m_center.Y = value.Y;
     m_center.Z = value.Z;
+}
+
+void glitch::scene::CParticleRingEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleRingEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

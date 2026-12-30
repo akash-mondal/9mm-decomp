@@ -37,7 +37,7 @@ struct bitmap_info_ogl : gameswf::bitmap_info {
     bool m_unk_C; // +0xC
     bool m_unk_D; // +0xD
     boost::intrusive_ptr<glitch::video::ITexture> m_unk_10; // +0x10
-    glitch::IReferenceCounted *m_referenceCounted; // +0x14
+    boost::intrusive_ptr<glitch::video::IRenderTarget> m_referenceCounted; // +0x14
     boost::intrusive_ptr<glitch::video::CImage> m_unk_18; // +0x18
     const gameswf::membuf *m_membuf; // +0x1C
     glitch::core::dimension2di m_width; // +0x20

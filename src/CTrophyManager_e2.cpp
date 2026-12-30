@@ -1,28 +1,6 @@
 // Game/Progress/TrophyManager.cpp
 #include <vector>
 
-extern "C" void _ZdlPv(void *);
-
-namespace std {
-
-template <>
-_Vector_base<int, allocator<int> >::~_Vector_base()
-{
-}
-
-template <>
-vector<int>::~vector() {
-    std::_Destroy(
-        this->_M_impl._M_start, this->_M_impl._M_finish, _M_get_Tp_allocator());
-    if (this->_M_impl._M_start != 0)
-        _ZdlPv(this->_M_impl._M_start);
-}
-
-template <>
-void vector<int>::resize(size_type, int) ;
-
-}
-
 #include "std.h"
 
 #include "game/CTrophyManager.h"
@@ -34,21 +12,13 @@ void vector<int>::resize(size_type, int) ;
 #include "glitch/io/IReadFile.h"
 #include <cstdio>
 #include <cstring>
+#include "functions.h"
+#include "globals.h"
 
 extern glitch::IDevice **g_00514658;
 
 namespace {
 const char *kAssertionFile = "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp";
-}
-
-bool CTrophyManager::IsTrophyUnlocked(int eTrophyID) const
-{
-    if (static_cast<unsigned int>(eTrophyID) >= 0x26)
-        printf("assert %s failed(%d) %s\n",
-               "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT",
-               0x213,
-               kAssertionFile);
-    return m_unk_0[eTrophyID];
 }
 
 void CTrophyManager::OnBulletTimeStart()
@@ -226,4 +196,12 @@ void CTrophyManager::OnSpLevelRestart()
     OnSpLevelStart();
     m_unk_39 = 1;
     m_unk_49 = 0;
+}
+
+bool CTrophyManager::IsTrophyUnlocked(int value) const
+{
+    if (static_cast<unsigned int>(value) >= 0x26) {
+        printf("assert %s failed(%d) %s\n", "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT", 0x213, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp");
+    }
+    return m_unk_0[value];
 }

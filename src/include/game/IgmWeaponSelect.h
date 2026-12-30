@@ -7,6 +7,7 @@
 
 // size 0x14
 struct IgmWeaponSelect : MenuWidget {
+    IgmWeaponSelect() : MenuWidget("widgetWeaponSelect") {}
     HEADER_INLINE virtual ~IgmWeaponSelect(); // slot +0x00 0x469ee
 };
 SIZE_IS(IgmWeaponSelect, 0x14);

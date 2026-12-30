@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "std.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
@@ -36,31 +37,10 @@ typedef std::map<const char *, E_SHADER_PARAMETER_TYPE, core::SStringLess, core:
 
 static const int ParameterTypeCount = 62;
 
-namespace {
-
-core::SSharedString LowerParameterTypeNames[ParameterTypeCount];
-
-void init(bool start)
+// The characters of a temporary buffer; the original reads the pointer as an untyped one.
+static inline char *getText(const core::SScopedProcessArray<char> &buffer)
 {
-    if (start)
-        return;
-    for (int i = 0; i != ParameterTypeCount; ++i)
-        LowerParameterTypeNames[i] = core::SSharedString();
-}
-
-int registerNextTypeStringsBankInit()
-{
-    core::detail::registerSharedStringHeapInit();
-    static bool registered = false;
-    if (!registered) {
-        registerInitStep(init);
-        registered = true;
-    }
-    return 0;
-}
-
-int registation = registerNextTypeStringsBankInit();
-
+    return static_cast<char *>(*reinterpret_cast<void *const *>(&buffer.m_data));
 }
 
 static inline const char *getString(unsigned short type)
@@ -76,167 +56,197 @@ static inline void copyLowerCase(const char *text, int length, char *destination
     destination[length] = '\0';
 }
 
-static inline const char *storeLowerCaseName(int type)
+namespace {
+
+// Hands out the names of all parameter types in small letters, one after the other.
+struct SNextType {
+    SNextType() : m_type(0) {}
+    std::pair<const char *, E_SHADER_PARAMETER_TYPE> operator()()
+    {
+        const int type = m_type++;
+        return std::pair<const char *, E_SHADER_PARAMETER_TYPE>(store(type), static_cast<E_SHADER_PARAMETER_TYPE>(type));
+    }
+    static const char *store(int type)
+    {
+        const char *name = getString(type);
+        const int length = strlen(name);
+        core::SScopedProcessArray<char> buffer(length + 1);
+        copyLowerCase(name, length, getText(buffer));
+        buffer[length] = '\0';
+        StringsBank[type] = core::SSharedString(buffer.get());
+        return StringsBank[type].c_str();
+    }
+
+    int m_type;
+    static core::SSharedString StringsBank[ParameterTypeCount];
+};
+
+void init(bool start)
 {
-    const char *name = getString(type);
-    const int length = strlen(name);
-    core::SScopedProcessArray<char> buffer(length + 1);
-    copyLowerCase(name, length, buffer.get());
-    buffer[length] = '\0';
-    LowerParameterTypeNames[type] = core::SSharedString(buffer.get());
-    return LowerParameterTypeNames[type].c_str();
+    if (start)
+        return;
+    for (int i = 0; i != ParameterTypeCount; ++i)
+        SNextType::StringsBank[i] = core::SSharedString();
 }
 
-// The names of the parameter types themselves are accepted too.
-template<typename List> static inline List &addParameterTypeNames(List &list)
+int registerNextTypeStringsBankInit()
 {
-    for (int i = 0; i != ParameterTypeCount; ++i)
-        list(storeLowerCaseName(i), static_cast<E_SHADER_PARAMETER_TYPE>(i));
-    return list;
+    core::detail::registerSharedStringHeapInit();
+    static bool isRegistered = false;
+    if (!isRegistered) {
+        registerInitStep(init);
+        isRegistered = true;
+    }
+    return 0;
+}
+
+int registation = registerNextTypeStringsBankInit();
+
+core::SSharedString SNextType::StringsBank[ParameterTypeCount];
+
 }
 
 E_SHADER_PARAMETER_TYPE guessShaderParameterType(const char *name)
 {
     using boost::assign::map_list_of;
-    static const ParameterTypeMap ParameterTypeDictionary = addParameterTypeNames(
-        map_list_of("matmodelt", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("matmodeltrans", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("matworldt", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("matworldtrans", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("modelt", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("modeltrans", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("modeltransposed", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("worldt", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("worldtrans", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("worldtransposed", ESPT_VIEW_MATRIX_TRANSPOSE)
-            ("wvp", ESPT_MODEL_MATRIX_INVERSE)
-            ("matwvp", ESPT_MODEL_MATRIX_INVERSE)
-            ("matmodelviewprojection", ESPT_MODEL_MATRIX_INVERSE)
-            ("matworldviewprojection", ESPT_MODEL_MATRIX_INVERSE)
-            ("worldviewprojectionmatrix", ESPT_MODEL_MATRIX_INVERSE)
-            ("modelviewprojection", ESPT_MODEL_MATRIX_INVERSE)
-            ("worldviewprojection", ESPT_MODEL_MATRIX_INVERSE)
-            ("matmodelviewprojectionit", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("matworldviewprojectionit", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("modelviewprojectionit", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("modelviewprojectioninversetransposed", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("worldviewprojectionit", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("worldviewprojectioninversetransposed", ESPT_MODEL_MATRIX_TRANSPOSE)
-            ("matmodelviewi", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("matmodelviewinv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("matworldviewi", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("matworldviewinv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("modelviewi", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("modelviewinv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("modelviewinverse", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("worldviewi", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("worldviewinv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("worldviewinverse", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
-            ("wvpt", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("matmodelviewprojectiont", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("matmodelviewprojectiontrans", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("matworldviewprojectiont", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("matworldviewprojectiontrans", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("modelviewprojectiont", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("modelviewprojectiontrans", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("modelviewprojectiontransposed", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("worldviewprojectiont", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("worldviewprojectiontrans", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("worldviewprojectiontransposed", ESPT_PROJECTION_MATRIX_INVERSE)
-            ("matviewprojectionit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("viewprojectionit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("viewprojectioninversetransposed ", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("matprojectioni", ESPT_PROJECTION_MATRIX_TRANSPOSE)
-            ("matprojectioninv", ESPT_PROJECTION_MATRIX_TRANSPOSE)
-            ("projectioni", ESPT_PROJECTION_MATRIX_TRANSPOSE)
-            ("projectioninv", ESPT_PROJECTION_MATRIX_TRANSPOSE)
-            ("projectioninverse", ESPT_PROJECTION_MATRIX_TRANSPOSE)
-            ("matviewprojectioni", ESPT_MODEL_VIEW_INVERSE)
-            ("matviewprojectioninv", ESPT_MODEL_VIEW_INVERSE)
-            ("viewprojectioni", ESPT_MODEL_VIEW_INVERSE)
-            ("viewprojectioninv", ESPT_MODEL_VIEW_INVERSE)
-            ("viewprojectioninverse", ESPT_MODEL_VIEW_INVERSE)
-            ("matviewit", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("viewit", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("viewinversetransposed ", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("matmodelit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("matworldit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("worldit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("modelinversetransposed", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("worldit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("worldinversetransposed", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
-            ("matmodelview", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("matworldview", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("worldviewmatrix", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("worldview", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("modelviewmatrix", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("modelview", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
-            ("viewmatrix", ESPT_PROJECTION_MATRIX)
-            ("matview", ESPT_PROJECTION_MATRIX)
-            ("view", ESPT_PROJECTION_MATRIX)
-            ("matworldi", ESPT_VIEW_MATRIX_INVERSE)
-            ("matworldinv", ESPT_VIEW_MATRIX_INVERSE)
-            ("matmodeli", ESPT_VIEW_MATRIX_INVERSE)
-            ("matmodelinv", ESPT_VIEW_MATRIX_INVERSE)
-            ("worldi", ESPT_VIEW_MATRIX_INVERSE)
-            ("worldinv", ESPT_VIEW_MATRIX_INVERSE)
-            ("worldinverse", ESPT_VIEW_MATRIX_INVERSE)
-            ("modeli", ESPT_VIEW_MATRIX_INVERSE)
-            ("modelinv", ESPT_VIEW_MATRIX_INVERSE)
-            ("modelinverse", ESPT_VIEW_MATRIX_INVERSE)
-            ("matprojection", ESPT_MODEL_VIEW_MATRIX)
-            ("projectionmatrix", ESPT_MODEL_VIEW_MATRIX)
-            ("projection", ESPT_MODEL_VIEW_MATRIX)
-            ("matviewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
-            ("matviewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
-            ("viewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
-            ("viewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
-            ("matmodelviewprojectioni", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("matmodelviewprojectioninv", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("matworldviewprojectioni", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("matworldviewprojectioninv", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("modelviewprojectioni", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("modelviewprojectioninv", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("modelviewprojectioninverse", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("worldviewprojectioni", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("worldviewprojectioninv", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("worldviewprojectioninverse", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
-            ("matprojectiont", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("matprojectiontrans", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("projectiont", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("projectiontrans", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("projectiontransposed", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
-            ("matmodelviewit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("matworldviewit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("modelviewit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("modelviewinversetransposed", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("worldviewit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("worldviewinversetransposed", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
-            ("matmodel", ESPT_VIEW_MATRIX)
-            ("matworld", ESPT_VIEW_MATRIX)
-            ("worldmatrix", ESPT_VIEW_MATRIX)
-            ("world", ESPT_VIEW_MATRIX)
-            ("matviewi", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
-            ("matviewinv", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
-            ("viewi", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
-            ("viewinv", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
-            ("viewinverse", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
-            ("matmodelviewt", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("matmodelviewtrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("matworldviewt", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("matworldviewtrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("modelviewt", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("modelviewtrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("modelviewtransposed", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("worldviewt", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("worldviewtrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("worldviewtransposed", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
-            ("matprojectionit", ESPT_TEXTURE_BIAS)
-            ("projectionit", ESPT_TEXTURE_BIAS)
-            ("projectioninversetransposed", ESPT_TEXTURE_BIAS)
-            ("texture_bias", ESPT_POINT_SIZE)
-            ("sampler_bias", ESPT_POINT_SIZE)
-            ("pointsize", ESPT_MODEL_MATRIX)
+    static const ParameterTypeMap ParameterTypeDictionary = map_list_of("matmodelt", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("matmodeltrans", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("matworldt", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("matworldtrans", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("modelt", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("modeltrans", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("modeltransposed", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("worldt", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("worldtrans", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("worldtransposed", ESPT_MODEL_MATRIX_TRANSPOSE)
+            ("wvp", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("matwvp", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("matmodelviewprojection", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("matworldviewprojection", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("worldviewprojectionmatrix", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("modelviewprojection", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("worldviewprojection", ESPT_MODEL_VIEW_PROJECTION_MATRIX)
+            ("matmodelviewprojectionit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("matworldviewprojectionit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("modelviewprojectionit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("modelviewprojectioninversetransposed", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("worldviewprojectionit", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("worldviewprojectioninversetransposed", ESPT_MODEL_VIEW_PROJECTION_INVERSE_TRANSPOSE)
+            ("matmodelviewi", ESPT_MODEL_VIEW_INVERSE)
+            ("matmodelviewinv", ESPT_MODEL_VIEW_INVERSE)
+            ("matworldviewi", ESPT_MODEL_VIEW_INVERSE)
+            ("matworldviewinv", ESPT_MODEL_VIEW_INVERSE)
+            ("modelviewi", ESPT_MODEL_VIEW_INVERSE)
+            ("modelviewinv", ESPT_MODEL_VIEW_INVERSE)
+            ("modelviewinverse", ESPT_MODEL_VIEW_INVERSE)
+            ("worldviewi", ESPT_MODEL_VIEW_INVERSE)
+            ("worldviewinv", ESPT_MODEL_VIEW_INVERSE)
+            ("worldviewinverse", ESPT_MODEL_VIEW_INVERSE)
+            ("wvpt", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("matmodelviewprojectiont", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("matmodelviewprojectiontrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("matworldviewprojectiont", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("matworldviewprojectiontrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("modelviewprojectiont", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("modelviewprojectiontrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("modelviewprojectiontransposed", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("worldviewprojectiont", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("worldviewprojectiontrans", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("worldviewprojectiontransposed", ESPT_MODEL_VIEW_PROJECTION_MATRIX_TRANSPOSE)
+            ("matviewprojectionit", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("viewprojectionit", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("viewprojectioninversetransposed ", ESPT_VIEW_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("matprojectioni", ESPT_PROJECTION_MATRIX_INVERSE)
+            ("matprojectioninv", ESPT_PROJECTION_MATRIX_INVERSE)
+            ("projectioni", ESPT_PROJECTION_MATRIX_INVERSE)
+            ("projectioninv", ESPT_PROJECTION_MATRIX_INVERSE)
+            ("projectioninverse", ESPT_PROJECTION_MATRIX_INVERSE)
+            ("matviewprojectioni", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
+            ("matviewprojectioninv", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
+            ("viewprojectioni", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
+            ("viewprojectioninv", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
+            ("viewprojectioninverse", ESPT_VIEW_PROJECTION_MATRIX_INVERSE)
+            ("matviewit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("viewit", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("viewinversetransposed ", ESPT_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("matmodelit", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("matworldit", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("worldit", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("modelinversetransposed", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("worldit", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("worldinversetransposed", ESPT_MODEL_MATRIX_INVERSE_TRANSPOSE)
+            ("matmodelview", ESPT_MODEL_VIEW_MATRIX)
+            ("matworldview", ESPT_MODEL_VIEW_MATRIX)
+            ("worldviewmatrix", ESPT_MODEL_VIEW_MATRIX)
+            ("worldview", ESPT_MODEL_VIEW_MATRIX)
+            ("modelviewmatrix", ESPT_MODEL_VIEW_MATRIX)
+            ("modelview", ESPT_MODEL_VIEW_MATRIX)
+            ("viewmatrix", ESPT_VIEW_MATRIX)
+            ("matview", ESPT_VIEW_MATRIX)
+            ("view", ESPT_VIEW_MATRIX)
+            ("matworldi", ESPT_MODEL_MATRIX_INVERSE)
+            ("matworldinv", ESPT_MODEL_MATRIX_INVERSE)
+            ("matmodeli", ESPT_MODEL_MATRIX_INVERSE)
+            ("matmodelinv", ESPT_MODEL_MATRIX_INVERSE)
+            ("worldi", ESPT_MODEL_MATRIX_INVERSE)
+            ("worldinv", ESPT_MODEL_MATRIX_INVERSE)
+            ("worldinverse", ESPT_MODEL_MATRIX_INVERSE)
+            ("modeli", ESPT_MODEL_MATRIX_INVERSE)
+            ("modelinv", ESPT_MODEL_MATRIX_INVERSE)
+            ("modelinverse", ESPT_MODEL_MATRIX_INVERSE)
+            ("matprojection", ESPT_PROJECTION_MATRIX)
+            ("projectionmatrix", ESPT_PROJECTION_MATRIX)
+            ("projection", ESPT_PROJECTION_MATRIX)
+            ("matviewt", ESPT_VIEW_MATRIX_TRANSPOSE)
+            ("matviewtrans", ESPT_VIEW_MATRIX_TRANSPOSE)
+            ("viewt", ESPT_VIEW_MATRIX_TRANSPOSE)
+            ("viewtrans", ESPT_VIEW_MATRIX_TRANSPOSE)
+            ("matmodelviewprojectioni", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("matmodelviewprojectioninv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("matworldviewprojectioni", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("matworldviewprojectioninv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("modelviewprojectioni", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("modelviewprojectioninv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("modelviewprojectioninverse", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("worldviewprojectioni", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("worldviewprojectioninv", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("worldviewprojectioninverse", ESPT_MODEL_VIEW_PROJECTION_INVERSE)
+            ("matprojectiont", ESPT_PROJECTION_MATRIX_TRANSPOSE)
+            ("matprojectiontrans", ESPT_PROJECTION_MATRIX_TRANSPOSE)
+            ("projectiont", ESPT_PROJECTION_MATRIX_TRANSPOSE)
+            ("projectiontrans", ESPT_PROJECTION_MATRIX_TRANSPOSE)
+            ("projectiontransposed", ESPT_PROJECTION_MATRIX_TRANSPOSE)
+            ("matmodelviewit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("matworldviewit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("modelviewit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("modelviewinversetransposed", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("worldviewit", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("worldviewinversetransposed", ESPT_MODEL_VIEW_MATRIX_INVERSE_TRANSPOSE)
+            ("matmodel", ESPT_MODEL_MATRIX)
+            ("matworld", ESPT_MODEL_MATRIX)
+            ("worldmatrix", ESPT_MODEL_MATRIX)
+            ("world", ESPT_MODEL_MATRIX)
+            ("matviewi", ESPT_VIEW_MATRIX_INVERSE)
+            ("matviewinv", ESPT_VIEW_MATRIX_INVERSE)
+            ("viewi", ESPT_VIEW_MATRIX_INVERSE)
+            ("viewinv", ESPT_VIEW_MATRIX_INVERSE)
+            ("viewinverse", ESPT_VIEW_MATRIX_INVERSE)
+            ("matmodelviewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("matmodelviewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("matworldviewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("matworldviewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("modelviewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("modelviewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("modelviewtransposed", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("worldviewt", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("worldviewtrans", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("worldviewtransposed", ESPT_MODEL_VIEW_MATRIX_TRANSPOSE)
+            ("matprojectionit", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("projectionit", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("projectioninversetransposed", ESPT_PROJECTION_MATRIX_INVERSE_TRANSPOSE)
+            ("texture_bias", ESPT_TEXTURE_BIAS)
+            ("sampler_bias", ESPT_TEXTURE_BIAS)
+            ("pointsize", ESPT_POINT_SIZE)
             ("viewportdimension", ESPT_VIEWPORT_DIMENSIONS)
             ("viewportsize", ESPT_VIEWPORT_DIMENSIONS)
             ("eyepos", ESPT_EYE_POSITION)
@@ -338,13 +348,14 @@ E_SHADER_PARAMETER_TYPE guessShaderParameterType(const char *name)
             ("ambient_light", ESPT_SCENE_AMBIENT_LIGHT)
             ("alpharef", ESPT_ALPHA_REF)
             ("alpha_ref", ESPT_ALPHA_REF)
-            ("colorgencolor", ESPT_COLOR_GEN_CONSTANT_COLOR));
+            ("colorgencolor", ESPT_COLOR_GEN_CONSTANT_COLOR)
+            .repeat_fun(ParameterTypeCount, SNextType()); // the names of the parameter types themselves are accepted too
 
     // Indices in brackets and digits do not count.
     const int length = strlen(name);
     core::SScopedEnableProcessBufferHeapExcess enableHeapExcess(true);
     core::SScopedProcessArray<char> key(length + 1);
-    char *out = key.get();
+    char *out = getText(key);
     int depth = 0;
     const char *const end = name + length;
     for (const char *in = name; in != end; ++in) {

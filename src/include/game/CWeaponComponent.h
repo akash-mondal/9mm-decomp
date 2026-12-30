@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CComponentWeapon.h"
 #include "game/IComponent.h"
 
 // size 0x8C
@@ -20,6 +21,12 @@ struct CWeaponComponent : IComponent {
     CWeaponComponent(CGameObject *); // 0x63de4
     void ShowLeftWeapon(bool); // 0x6365e
     int GetWeaponID() const; // 0x6368e
+    FORCE_INLINE glitch::scene::ISceneNode *GetMuzzleNode() const
+    {
+        if (m_unk_79 || !m_componentWeapon->m_unk_C || m_unk_7A)
+            return m_unk_20;
+        return m_unk_28;
+    }
     int GetFireRate(bool) const; // 0x6369e
     void SetPremiumAmmo(int); // 0x636ba
     int GetPremiumAmmo() const; // 0x636c8

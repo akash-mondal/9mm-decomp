@@ -6,7 +6,20 @@
 
 namespace glitch { namespace collada {
 // size about 0xC (never allocated alone)
+// where the last search in a track ended
+struct SAnimationCache {
+    SAnimationCache() : m_block(-1), m_unk_D(false) {}
+
+    int m_unk_0; // +0x0
+    int m_block; // +0x4
+    int m_unk_8; // +0x8
+    bool m_unk_C; // +0xC
+    bool m_unk_D; // +0xD
+};
 struct SAnimationAccessor {
+    SAnimationAccessor() {}
+    SAnimationAccessor(glitch::collada::SAnimation *animation, glitch::collada::SAnimationData *data, glitch::collada::SAnimationCache *cache)
+        : m_unk_0(reinterpret_cast<int>(animation)), m_unk_4(reinterpret_cast<int>(data)), m_unk_8(reinterpret_cast<float *>(cache)) {}
     struct SOutput {
         int m_count; // +0x0
         const void *m_data; // +0x4

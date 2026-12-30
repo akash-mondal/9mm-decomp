@@ -3,25 +3,58 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
+
+extern int g_ScreenW;
+extern int g_ScreenH;
 
 // size about 0x5C (never allocated alone)
 struct TTarget {
-    HEADER_INLINE TTarget(); // 0x102a0
+    HEADER_INLINE TTarget() // 0x102a0
+    {
+        m_unk_4C = g_ScreenW / 2;
+        m_unk_50 = g_ScreenH / 2;
+        m_unk_54 = 0;
+        Reset();
+    }
+    TTarget &operator=(const TTarget &other)
+    {
+        m_unk_0 = other.m_unk_0;
+        m_unk_4 = other.m_unk_4;
+        m_unk_8 = other.m_unk_8;
+        m_unk_14 = other.m_unk_14;
+        m_unk_20 = other.m_unk_20;
+        m_unk_2C = other.m_unk_2C;
+        m_unk_40 = other.m_unk_40;
+        m_unk_38 = other.m_unk_38;
+        m_unk_3C = other.m_unk_3C;
+        m_collisionBody = other.m_collisionBody;
+        m_unk_44 = other.m_unk_44;
+        m_unk_48 = other.m_unk_48;
+        m_unk_4C = other.m_unk_4C;
+        m_unk_50 = other.m_unk_50;
+        m_unk_54 = other.m_unk_54;
+        return *this;
+    }
+    void Reset()
+    {
+        m_unk_0 = NULL;
+        m_unk_4 = 3.4028235e+38f;
+        m_unk_8.set(0.0f, 0.0f, 0.0f);
+        m_unk_14.set(0.0f, 0.0f, 0.0f);
+        m_unk_38 = 1.0f;
+        m_unk_3C = 1.0f;
+        m_unk_44 = -1.0f;
+        m_unk_48 = 0;
+        m_collisionBody = NULL;
+    }
 
     CGameObject *m_unk_0; // +0x0
     float m_unk_4; // +0x4
-    CGameObject *m_unk_8; // +0x8
-    CGameObject *m_unk_C; // +0xC
-    CGameObject *m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    float m_unk_18; // +0x18
-    float m_unk_1C; // +0x1C
-    float m_unk_20; // +0x20
-    float m_unk_24; // +0x24
-    float m_unk_28; // +0x28
-    CGameObject *m_unk_2C; // +0x2C
-    CGameObject *m_unk_30; // +0x30
-    CGameObject *m_unk_34; // +0x34
+    glitch::core::vector3df m_unk_8; // +0x8
+    glitch::core::vector3df m_unk_14; // +0x14
+    glitch::core::vector3df m_unk_20; // +0x20
+    glitch::core::vector3df m_unk_2C; // +0x2C
     float m_unk_38; // +0x38
     float m_unk_3C; // +0x3C
     int m_unk_40; // +0x40

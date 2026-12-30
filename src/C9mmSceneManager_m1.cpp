@@ -190,7 +190,7 @@ bool C9mmSceneManager::registerNodeForRendering(
             node, material, userData, pass, pos, layer);
     }
 
-    ++Stats[0];
-    ++Stats[1];
+    ++::Stats[0];
+    ++::Stats[1];
     return true;
 }

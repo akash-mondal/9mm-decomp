@@ -7,6 +7,7 @@
 
 // size 0x14
 struct IgmControlsWidget : MenuWidget {
+    IgmControlsWidget() : MenuWidget("widgetControls") {}
     HEADER_INLINE virtual ~IgmControlsWidget(); // slot +0x00 0x46c5e
 };
 SIZE_IS(IgmControlsWidget, 0x14);

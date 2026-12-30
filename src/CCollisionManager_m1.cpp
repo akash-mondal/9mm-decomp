@@ -22,15 +22,6 @@ void vector<glitch::core::triangle3df>::reserve(
 
 }
 
-template <>
-void std::vector<int>::push_back(const int&) ;
-template <>
-std::vector<int>::~vector() ;
-template <>
-void std::vector<glitch::core::triangle3df>::resize(
-    std::vector<glitch::core::triangle3df>::size_type,
-    glitch::core::triangle3df) ;
-
 bool CCollisionManager::CollideRayWithZone(
     const glitch::core::vector3df& start,
     const glitch::core::vector3df& end,

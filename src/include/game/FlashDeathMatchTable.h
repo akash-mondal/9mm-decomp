@@ -25,7 +25,7 @@ struct FlashDeathMatchTable : FlashRankTable {
     void DetectSelection(int, int, bool); // 0x160162
     void SetMode(int); // 0x1602d8
     void UpdateTimeLeft(); // 0x1603c8
-    int FillInTableRows(); // 0x160a02
+    void FillInTableRows(); // 0x160a02
 
     std::vector<std::string> m_unk_24; // +0x24
     int m_mode; // +0x30

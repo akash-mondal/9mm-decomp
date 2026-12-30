@@ -1,38 +1,5 @@
 #include <vector>
 
-namespace std {
-
-template <>
-vector<int> &vector<int>::operator=(const vector<int> &other)
-{
-    if (this != &other) {
-        const size_type otherLength = other.size();
-        if (otherLength > capacity()) {
-            pointer tmp = _M_allocate_and_copy(otherLength, other.begin(), other.end());
-            std::_Destroy(_M_impl._M_start, _M_impl._M_finish, _M_get_Tp_allocator());
-            _M_deallocate(_M_impl._M_start,
-                          _M_impl._M_end_of_storage - _M_impl._M_start);
-            _M_impl._M_start = tmp;
-            _M_impl._M_end_of_storage = _M_impl._M_start + otherLength;
-        } else if (size() >= otherLength) {
-            std::_Destroy(std::copy(other.begin(), other.end(), begin()),
-                          end(), _M_get_Tp_allocator());
-        } else {
-            std::copy(other._M_impl._M_start,
-                      other._M_impl._M_start + size(),
-                      _M_impl._M_start);
-            std::__uninitialized_copy_a(other._M_impl._M_start + size(),
-                                        other._M_impl._M_finish,
-                                        _M_impl._M_finish,
-                                        _M_get_Tp_allocator());
-        }
-        _M_impl._M_finish = _M_impl._M_start + otherLength;
-    }
-    return *this;
-}
-
-}
-
 #include "game/CGameProgress.h"
 #include "game/CMemoryStream.h"
 #include "game/CLevel.h"
@@ -76,7 +43,7 @@ bool CGameProgress::Save()
     return saved;
 }
 
-int CGameProgress::SyncValues(const char *uid,
+bool CGameProgress::SyncValues(const char *uid,
                               int &value0, int &value1, int &value2, int &value3,
                               int &value4, int &value5, int &value6, int &value7,
                               int &value8, int &value9, int &value10, int &value11,

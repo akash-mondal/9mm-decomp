@@ -96,9 +96,14 @@ namespace gameswf
 
 	weak_proxy* ref_counted::get_weak_proxy() const
 	{
+		// By rights, somebody should be holding a ref to us.
+		// Vitaly: Sometimes it not so, for example in the constructor of character
+		// where this->ref_counted == 0
+		//		assert(m_ref_count > 0);
+
 		if (m_weak_proxy == NULL)
 		{
-			m_weak_proxy = new (swf::MEM_HINT_0) weak_proxy;
+			m_weak_proxy = new weak_proxy;
 			m_weak_proxy->add_ref();
 		}
 
@@ -2184,7 +2189,7 @@ namespace gameswf
 		int	sample_rate = in->read_uint(2);	// multiples of 5512.5
 		bool sample_16bit = in->read_uint(1) ? true : false;
 		bool stereo = in->read_uint(1) ? true : false;
-		Uint16	sample_count = in->read_u16();
+		int	sample_count = in->read_u16();
 		int  latency_seek = 0;
 		if (format == sound_handler::FORMAT_MP3)
 		{

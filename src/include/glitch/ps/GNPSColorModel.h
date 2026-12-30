@@ -12,9 +12,9 @@ template<typename T0> struct GNPSColorModel : virtual glitch::ps::IParticleConte
     enum PAnimKeyMapping { PANIM_KEY_MAPPING_0 = 0 }; // values seen in the code, names unknown
     virtual ~GNPSColorModel(); // slot +0x00
     HEADER_INLINE virtual void initPColorModel(); // slot +0x08 0x3c9966
-    virtual void initPColor(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x3cc700
+    virtual void initPColor(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cc700
     HEADER_INLINE virtual bool hasColorAnimationTrack(); // slot +0x10 0x3c997e
-    HEADER_INLINE virtual void applyPColor(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x14 0x3cb640
+    HEADER_INLINE virtual void applyPColor(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x14 0x3cb640
 
     HEADER_INLINE GNPSColorModel(); // 0x3d105a
 

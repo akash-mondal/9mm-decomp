@@ -11,9 +11,16 @@ struct CPrimitiveStream {
     template<typename T0> struct SMapBuffer;
     // size about 0x8 (never allocated alone), from glitch::video::CPrimitiveStream::SMapBuffer<const unsigned short>
     template<typename T0> struct SMapBuffer {
+        FORCE_INLINE SMapBuffer(const CPrimitiveStream &stream, glitch::video::E_BUFFER_READ_MAP_ACCESS access)
+            : m_primitiveStream(&stream), m_unk_4(reinterpret_cast<T0 *>(reinterpret_cast<const char *>(static_cast<const IBuffer *>(stream.m_buffer.get())->map(access)) + stream.m_unk_4)) {}
+        FORCE_INLINE ~SMapBuffer()
+        {
+            if (m_unk_4)
+                m_primitiveStream->m_buffer->unmap();
+        }
 
-        char pad_0[4]; // +0x0
-        int m_unk_4; // +0x4
+        const CPrimitiveStream *m_primitiveStream; // +0x0
+        T0 *m_unk_4; // +0x4, the first index
     };
     CPrimitiveStream() {}
     CPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &indexBuffer, int offset, unsigned long indexCount, int minVertex, unsigned long vertexCount, unsigned short indexType, unsigned short primitiveType)

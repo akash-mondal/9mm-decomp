@@ -25,8 +25,7 @@ boost::intrusive_ptr<CMaterial> CGenericBaker::getBatchMaterial(const boost::int
 
     if (m_unk_10 == 0xffff) {
         core::stringc name = core::randomString(20);
-        const detail::renderpass::SRenderState *renderState =
-            *reinterpret_cast<const detail::renderpass::SRenderState *const *>(renderer->m_unk_18 + techniqueIndex * 0xc + 8);
+        const detail::renderpass::SRenderState *renderState = &renderer->m_unk_18[techniqueIndex].m_renderPass->getRenderState();
         manager->beginMaterialRenderer(name.c_str(), true);
         manager->beginTechnique("ZeTechnique", true);
         boost::intrusive_ptr<const IShader> shader(m_shader);
@@ -41,10 +40,8 @@ boost::intrusive_ptr<CMaterial> CGenericBaker::getBatchMaterial(const boost::int
         const_cast<CGenericBaker *>(this)->m_unk_14 = manager->getMaterialInstance(m_unk_10, false);
     } else {
         CMaterial *batchMaterial = m_unk_14.get();
-        const detail::renderpass::SRenderState *srcState =
-            *reinterpret_cast<const detail::renderpass::SRenderState *const *>(renderer->m_unk_18 + techniqueIndex * 0xc + 8);
-        const detail::renderpass::SRenderState *dstState =
-            *reinterpret_cast<const detail::renderpass::SRenderState *const *>(batchMaterial->m_unk_4->m_unk_18 + 8);
+        const detail::renderpass::SRenderState *srcState = &renderer->m_unk_18[techniqueIndex].m_renderPass->getRenderState();
+        const detail::renderpass::SRenderState *dstState = &batchMaterial->m_unk_4->m_unk_18[0].m_renderPass->getRenderState();
         if (std::memcmp(srcState, dstState, 0x20) != 0) {
             batchMaterial->m_unk_4->setRenderState(0, 0, *srcState);
         }

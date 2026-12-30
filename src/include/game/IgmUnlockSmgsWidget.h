@@ -7,6 +7,7 @@
 
 // size 0x14
 struct IgmUnlockSmgsWidget : MenuWidget {
+    IgmUnlockSmgsWidget() : MenuWidget("widgetUnlockssmgs") {}
     HEADER_INLINE virtual ~IgmUnlockSmgsWidget(); // slot +0x00 0x4677e
 };
 SIZE_IS(IgmUnlockSmgsWidget, 0x14);

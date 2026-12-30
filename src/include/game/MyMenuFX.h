@@ -13,7 +13,7 @@ struct MyMenuFX : MenuFX {
     HEADER_INLINE bool GetPosition(gameswf::character *, int &, int &); // 0x45b56
     HEADER_INLINE bool GetBounds(glitch::core::recti &, gameswf::character *); // 0x45b9c
     HEADER_INLINE bool GetBounds(glitch::core::recti &, const char *); // 0x46ef2
-    HEADER_INLINE int GetPosition(const std::string &, int &, int &); // 0x46f28
+    HEADER_INLINE bool GetPosition(const std::string &, int &, int &); // 0x46f28
 
 };
 SIZE_IS(MyMenuFX, 0x124);

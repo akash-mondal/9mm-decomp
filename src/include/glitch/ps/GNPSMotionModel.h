@@ -11,8 +11,8 @@ namespace glitch { namespace ps {
 template<typename T0> struct GNPSMotionModel : virtual glitch::ps::IParticleContext<T0> {
     virtual ~GNPSMotionModel(); // slot +0x00
     HEADER_INLINE virtual void initPMotionModel(); // slot +0x08 0x3c99a4
-    virtual void initPMotion(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x3cfc86
-    HEADER_INLINE virtual void applyPMotion(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x3cb8ea
+    virtual void initPMotion(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cfc86
+    HEADER_INLINE virtual void applyPMotion(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x10 0x3cb8ea
 
     HEADER_INLINE GNPSMotionModel(); // 0x3d0de8
 

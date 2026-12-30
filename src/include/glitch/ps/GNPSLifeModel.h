@@ -10,8 +10,8 @@ namespace glitch { namespace ps {
 template<typename T0> struct GNPSLifeModel : virtual glitch::ps::IParticleContext<T0> {
     virtual ~GNPSLifeModel(); // slot +0x00
     HEADER_INLINE virtual void initPLifeModel(); // slot +0x08 0x3c99ee
-    virtual void initPLife(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x0C 0x3cc604
-    HEADER_INLINE virtual void applyPLife(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // slot +0x10 0x3c9ff8
+    virtual void initPLife(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cc604
+    HEADER_INLINE virtual void applyPLife(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x10 0x3c9ff8
 
     HEADER_INLINE GNPSLifeModel(); // 0x3d0b6e
 

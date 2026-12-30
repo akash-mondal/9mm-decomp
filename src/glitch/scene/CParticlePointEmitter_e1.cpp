@@ -1,6 +1,7 @@
 #include "glitch/scene/CParticlePointEmitter.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/SColor.h"
 
 unsigned int glitch::scene::CParticlePointEmitter::getMinLifeTime() const
 {
@@ -57,4 +58,14 @@ void glitch::scene::CParticlePointEmitter::setDirection(const glitch::core::vect
     m_direction.X = value.X;
     m_direction.Y = value.Y;
     m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticlePointEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticlePointEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
 }

@@ -10,7 +10,7 @@ namespace glitch { namespace ps {
 template<typename T0> struct GNPSGenerationModel : virtual glitch::ps::IParticleContext<T0> {
     virtual ~GNPSGenerationModel(); // slot +0x00
     HEADER_INLINE virtual void initGenerationModel(); // slot +0x08 0x3cd6a8
-    virtual float generateParticles(); // slot +0x0C 0x3cda5a
+    virtual typename glitch::ps::IParticleContext<T0>::ParticleItt generateParticles(); // slot +0x0C 0x3cda5a
 
     HEADER_INLINE GNPSGenerationModel(); // 0x3d13b6
 

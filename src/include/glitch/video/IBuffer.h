@@ -26,7 +26,7 @@ struct IBuffer : glitch::IReferenceCounted {
 
     const Vertex *m_vertex; // +0x8
     unsigned int m_unk_C; // +0xC
-    bool m_unk_10; // +0x10
+    unsigned char m_unk_10; // +0x10
     unsigned char m_unk_11; // +0x11
     unsigned char m_unk_12; // +0x12
     unsigned char m_unk_13; // +0x13

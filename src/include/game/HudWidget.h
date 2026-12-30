@@ -8,6 +8,7 @@
 
 // size 0x14
 struct HudWidget : MenuWidget {
+    HudWidget() : MenuWidget("widgetHUD") {}
     HEADER_INLINE virtual ~HudWidget(); // slot +0x00 0x46ece
     HEADER_INLINE virtual void OnEvent(RenderFX::Event &); // slot +0x1C 0x45c1a
 };

@@ -268,9 +268,9 @@ void RemotePlayerComponent::Respawn()
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
                "../../src/MultiplayerManager/MpManager.h");
     player = MpManager::Singleton->m_unk_4510[m_unk_14];
-    player->m_unk_68 = position.X;
-    player->m_unk_6C = position.Y;
-    player->m_unk_70 = position.Z;
+    player->m_unk_68.X = position.X;
+    player->m_unk_68.Y = position.Y;
+    player->m_unk_68.Z = position.Z;
 }
 
 void RemotePlayerComponent::PlayHurtSound() const

@@ -272,7 +272,7 @@ void CLevel::RestartLevel(bool fromCheckpoint)
         m_unk_5C = -1;
     }
 
-    m_unk_12C[0] = 0;
+    m_unk_12C = NULL;
     if (CGameProgress::Singleton[0] == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
     SetZoneGroup(CGameProgress::Singleton[0]->m_unk_4, true, false);

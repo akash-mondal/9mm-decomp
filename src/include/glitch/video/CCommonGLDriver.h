@@ -17,6 +17,8 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     struct CTexture;
     // size 0x20, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
     struct CBuffer : glitch::video::CCommonGLDriverBase::CBufferBase {
+        CBuffer(glitch::video::CCommonGLDriverBase *driver, glitch::video::E_BUFFER_TYPE type, glitch::video::E_BUFFER_USAGE usage, unsigned int size, void *data, bool ownsData)
+            : glitch::video::CCommonGLDriverBase::CBufferBase(driver, type, usage, size, data, ownsData) {}
         virtual ~CBuffer(); // slot +0x00
         HEADER_INLINE virtual void bindImpl(bool); // slot +0x0C 0x383756
         HEADER_INLINE virtual void unbindImpl(); // slot +0x10 0x382240
@@ -34,27 +36,30 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
         HEADER_INLINE CFramebuffer(glitch::video::CCommonGLDriver<T0, T1> *, const glitch::core::dimension2di &); // 0x382a04
     };
     // size 0x1C, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
-    struct CRenderBuffer : glitch::IReferenceCounted {
+    struct CRenderBuffer : glitch::video::CCommonGLDriverBase::CRenderBufferBase {
+        CRenderBuffer(glitch::video::CCommonGLDriver<T0, T1> *driver, glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size)
+            : glitch::video::CCommonGLDriverBase::CRenderBufferBase(format, size), m_unk_14(driver), m_unk_18(0) {}
         virtual ~CRenderBuffer(); // slot +0x00
         HEADER_INLINE virtual void unbind(); // slot +0x0C 0x38266e
 
         HEADER_INLINE void bind(); // 0x382600
 
-        int m_unk_8; // +0x8
-        glitch::core::dimension2di m_unk_C; // +0xC
         glitch::video::CCommonGLDriver<T0, T1> *m_unk_14; // +0x14
-        int m_unk_18; // +0x18
+        unsigned int m_unk_18; // +0x18
     };
     // size 0x64, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
     struct CRenderTarget : glitch::video::CCommonGLDriverBase::CRenderTargetBase {
+        CRenderTarget(glitch::video::CCommonGLDriverBase *driver) : glitch::video::CCommonGLDriverBase::CRenderTargetBase(driver) {}
         virtual ~CRenderTarget(); // slot +0x00
         HEADER_INLINE virtual void bind(); // slot +0x10 0x3852b0
         HEADER_INLINE virtual void unbind(); // slot +0x14 0x385662
 
+        static bool isBound(const glitch::video::CCommonGLDriverBase::CRenderTargetBase::SAttachment &attachment);
         HEADER_INLINE void compileAttachment(int, const glitch::video::CCommonGLDriverBase::CRenderTargetBase::SAttachment &) const; // 0x3851f0
     };
     // size 0x44, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
     struct CTexture : glitch::video::CCommonGLDriverBase::CTextureBase {
+        CTexture(const char *name, glitch::video::CCommonGLDriverBase *driver, const glitch::video::STextureDesc &desc) : glitch::video::CCommonGLDriverBase::CTextureBase(name, driver, desc) {}
         virtual ~CTexture(); // slot +0x00
         HEADER_INLINE virtual int bindImpl(bool); // slot +0x0C 0x386212
         HEADER_INLINE virtual void unbindImpl(); // slot +0x10 0x38553e
@@ -64,6 +69,7 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
         HEADER_INLINE bool updateData(bool) const; // 0x381aca
         HEADER_INLINE int update(bool) const; // 0x382126
     };
+    CCommonGLDriver(glitch::IDevice *device, glitch::video::IShaderManager *shaderManager) : glitch::video::CCommonGLDriverBase(device, shaderManager) {}
     virtual ~CCommonGLDriver(); // slot +0x00
     HEADER_INLINE virtual bool beginScene(); // slot +0x0C 0x3829a6
     HEADER_INLINE virtual bool endScene(); // slot +0x10 0x3838ce

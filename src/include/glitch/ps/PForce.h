@@ -9,7 +9,7 @@ namespace glitch { namespace ps {
 // size about 0x10 (never allocated alone), from glitch::ps::PForce<glitch::ps::SParticle>
 template<typename T0> struct PForce {
     virtual ~PForce(); // slot +0x00
-    virtual void apply(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, glitch::ps::IParticleContext<T0> *) = 0; // slot +0x08
+    virtual void apply(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt, glitch::ps::IParticleContext<T0> *) = 0; // slot +0x08
 
     glitch::ps::PWind::parameters_type *m_parameters_type; // +0x4
     int m_unk_8; // +0x8

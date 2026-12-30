@@ -84,3 +84,13 @@ void CParticleFadeOutAffector::affect(unsigned int now, glitch::scene::SParticle
 glitch::scene::CParticleFadeOutAffector::~CParticleFadeOutAffector()
 {
 }
+
+const glitch::video::SColor &glitch::scene::CParticleFadeOutAffector::getTargetColor() const
+{
+    return m_targetColor;
+}
+
+void glitch::scene::CParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &value)
+{
+    m_targetColor = value;
+}

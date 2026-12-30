@@ -10,9 +10,9 @@ const float kHalfPi = 1.5707963705062866f;
 
 }
 
-IUpdatable::~IUpdatable()
+DEFINED_IN_HEADER(IUpdatable::~IUpdatable()
 {
-}
+})
 
 void AccelerometerBase::update(float)
 {

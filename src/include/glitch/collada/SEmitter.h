@@ -3,16 +3,22 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/res/SFixedVec.h"
 #include "glitch/collada/SParticleAnimationScaling.h"
 
 namespace glitch { namespace collada {
 // size about 0x90 (never allocated alone)
 struct SEmitter {
+    // a direction and how far it may differ
+    struct SAxis {
+        glitch::res::SFixedVec<float, 3> m_direction; // +0x0
+        float m_variation; // +0xC
+    };
 
-    int m_unk_0; // +0x0
+    const char *m_unk_0; // +0x0
     char pad_4[4]; // +0x4
     int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    const float *m_unk_C; // +0xC
     char pad_10[8]; // +0x10
     int m_unk_18; // +0x18
     char pad_1C[4]; // +0x1C
@@ -27,7 +33,7 @@ struct SEmitter {
     float m_unk_40; // +0x40
     float m_unk_44; // +0x44
     int m_unk_48; // +0x48
-    int m_unk_4C; // +0x4C
+    const SAxis *m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
     int m_unk_54; // +0x54
     char pad_58[4]; // +0x58
@@ -43,7 +49,7 @@ struct SEmitter {
     float m_unk_80; // +0x80
     float m_unk_84; // +0x84
     int m_unk_88; // +0x88
-    int m_unk_8C; // +0x8C
+    const SAxis *m_unk_8C; // +0x8C
 };
 }}
 SIZE_IS(glitch::collada::SEmitter, 0x90); // estimated

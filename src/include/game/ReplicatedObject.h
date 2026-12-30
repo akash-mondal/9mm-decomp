@@ -6,6 +6,7 @@
 
 // size 0x8
 struct ReplicatedObject {
+    ReplicatedObject(int id, int time) : m_replicatedObject(id), m_unk_4(time) {}
 
     int m_replicatedObject; // +0x0
     int m_unk_4; // +0x4

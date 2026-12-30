@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
 
 // size 0x98
 struct MpPlayer {
@@ -14,7 +15,7 @@ struct MpPlayer {
     float GetReloadAnimScale(); // 0x5322e
     float GetHealthRegenFactor(); // 0x5324c
     float GetDamageFactor(); // 0x5326a
-    IComponent *GetRemotePlayerComponent(); // 0x532b8
+    RemotePlayerComponent *GetRemotePlayerComponent(); // 0x532b8
     int GetIndexOfPositionInTime(std::vector<PlayerPosition> &, int); // 0x534aa
     glitch::core::vector3df GetPositionInTime(std::vector<PlayerPosition> &, int); // 0x534e6
     void Reset(); // 0x53696
@@ -45,10 +46,8 @@ struct MpPlayer {
     int m_unk_4C; // +0x4C
     std::vector<PlayerPosition> m_unk_50; // +0x50
     std::vector<PlayerPosition> m_unk_5C; // +0x5C
-    float m_unk_68; // +0x68
-    float m_unk_6C; // +0x6C
-    float m_unk_70; // +0x70
-    int pad_74; // +0x74
+    glitch::core::vector3df m_unk_68; // +0x68
+    unsigned int m_unk_74; // +0x74
     int m_unk_78; // +0x78
     int m_unk_7C; // +0x7C
     int m_unk_80; // +0x80
@@ -56,8 +55,7 @@ struct MpPlayer {
     int m_unk_88; // +0x88
     char pad_8C[4]; // +0x8C
     float m_unk_90; // +0x90
-    unsigned char m_unk_94; // +0x94
-    char pad_95[3]; // +0x95
+    int m_unk_94; // +0x94
 };
 SIZE_IS(MpPlayer, 0x98);
 AT(MpPlayer, m_gameObject, 0x0);

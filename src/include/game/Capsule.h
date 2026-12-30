@@ -13,6 +13,14 @@ struct Capsule {
     bool TestCapsuleIntersection(const Capsule &, glitch::core::vector3df &, glitch::core::vector3df &) const; // 0x7c724
     bool TestSphereIntersection(const Sphere &, glitch::core::vector3df &, glitch::core::vector3df &) const; // 0x7c8f2
 
+    void SetLine(const glitch::core::line3df &line)
+    {
+        m_unk_0 = line.start.X;
+        m_unk_4 = line.start.Y;
+        m_unk_8 = line.start.Z;
+        m_unk_C = line.end;
+    }
+
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

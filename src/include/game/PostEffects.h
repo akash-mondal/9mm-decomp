@@ -3,6 +3,8 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/dimension2d.h"
+#include "glitch/core/rect.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/core/vector4d.h"
@@ -126,15 +128,9 @@ struct PostEffects {
         float m_unk_C; // +0xC
         float m_unk_10; // +0x10
         int m_unk_14; // +0x14
-        float m_unk_18; // +0x18
-        float m_unk_1C; // +0x1C
-        float m_unk_20; // +0x20
-        float m_unk_24; // +0x24
-        float m_unk_28; // +0x28
-        float m_unk_2C; // +0x2C
-        float m_unk_30; // +0x30
-        float m_unk_34; // +0x34
-        float m_unk_38; // +0x38
+        glitch::core::vector3df m_unk_18; // +0x18
+        glitch::core::vector3df m_unk_24; // +0x24
+        glitch::core::vector3df m_unk_30; // +0x30
         unsigned short m_unk_3C; // +0x3C
         unsigned short m_unk_3E; // +0x3E
         unsigned short m_unk_40; // +0x40
@@ -216,7 +212,7 @@ struct PostEffects {
         virtual void Apply(); // slot +0x04 0x113d10
 
         glitch::core::vector2df m_unk_8; // +0x8
-        int m_unk_10; // +0x10
+        float m_unk_10; // +0x10
         glitch::core::vector3df m_unk_14; // +0x14
         unsigned short m_unk_20; // +0x20
         unsigned short m_unk_22; // +0x22
@@ -240,16 +236,17 @@ struct PostEffects {
     PostEffects::EPostEffects m_unk_8; // +0x8
     PostEffects::EffectParam *m_unk_C[15]; // +0xC
     boost::intrusive_ptr<glitch::video::IRenderTarget> m_unk_48; // +0x48
-    boost::intrusive_ptr<glitch::IReferenceCounted> m_unk_4C; // +0x4C
+    boost::intrusive_ptr<glitch::video::IRenderTarget> m_unk_4C; // +0x4C
     boost::intrusive_ptr<glitch::video::ITexture> m_unk_50; // +0x50
     boost::intrusive_ptr<glitch::video::ITexture> m_unk_54; // +0x54
-    boost::intrusive_ptr<glitch::IReferenceCounted> m_unk_58; // +0x58
+    boost::intrusive_ptr<glitch::video::IRenderBuffer> m_unk_58; // +0x58
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_5C; // +0x5C
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_60; // +0x60
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_64; // +0x64
-    PostEffects::EffectParamNull *m_unk_68[8]; // +0x68
+    glitch::core::recti m_unk_68; // +0x68, on the screen
+    glitch::core::recti m_unk_78; // +0x78, in the texture
     glitch::core::vector2df m_unk_88; // +0x88
-    PostEffects::EffectParamNull *m_unk_90[2]; // +0x90
+    glitch::core::dimension2di m_unk_90; // +0x90
 };
 SIZE_IS(PostEffects, 0x98);
 AT(PostEffects, m_sceneManager, 0x4);
@@ -279,7 +276,7 @@ AT(PostEffects::EffectParamDesaturate, m_unk_8, 0x8);
 AT(PostEffects::EffectParamDesaturate, m_unk_E, 0xE);
 SIZE_IS(PostEffects::EffectParamFilter, 0x48);
 AT(PostEffects::EffectParamFilter, m_unk_8, 0x8);
-AT(PostEffects::EffectParamFilter, m_unk_2C, 0x2C);
+AT(PostEffects::EffectParamFilter, m_unk_24, 0x24);
 AT(PostEffects::EffectParamFilter, m_unk_46, 0x46);
 SIZE_IS(PostEffects::EffectParamFlash, 0x28);
 AT(PostEffects::EffectParamFlash, m_unk_8, 0x8);

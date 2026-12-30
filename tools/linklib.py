@@ -17,11 +17,13 @@ def extent(N):
     while here(lo-1): lo-=1
     while here(hi+1): hi+=1
     return A[lo],I['NEXT'][A[hi]],sum(not here(k) for k in range(lo,hi+1))
+GLU=t9.R+'/src/libs/glu' # the tessellator of SGI, compiled as C++ together with gameswf
+label=lambda s:'glu/'+os.path.basename(s) if s.startswith(GLU) else 'gameswf/'+os.path.relpath(s,GW)
 GW=t9.R+'/src/libs/gameswf/port'; GWX=['-DNDEBUG','-fno-exceptions','-fvisibility=hidden','-I'+t9.R+'/libs/zlib-1.2.3/zlib-1.2.3','-I'+t9.R+'/libs/freetype-2.3.7/freetype-2.3.7/include']
 def files(lib):
     if lib=='ddhidlib': return sorted(glob.glob(HID+'/lib/*.m'))
     if lib=='tinyxml': return sorted(glob.glob(TXS+'/tiny*.cpp'))
-    if lib=='gameswf': return sorted(glob.glob(GW+'/gameswf/*.cpp')+glob.glob(GW+'/gameswf/gameswf_as_classes/*.cpp')+glob.glob(GW+'/base/*.cpp'))
+    if lib=='gameswf': return sorted(glob.glob(GW+'/gameswf/*.cpp')+glob.glob(GW+'/gameswf/gameswf_as_classes/*.cpp')+glob.glob(GW+'/base/*.cpp')+[x for x in glob.glob(GLU+'/*.c') if not x.endswith(('memalloc.c','-heap.c'))])
     return [s for s in libm.LIBS[lib][0] if os.path.basename(s) not in PROGRAMS]
 def names(s):
     """(file, original file, first own function): several files of the tree can lie in one unit of tu.json, when no template separates them"""
@@ -32,7 +34,7 @@ def names(s):
     if not c: return s,None,None
     i=c.most_common(1)[0][0]; return s,i,[a for a in A if W[a]==i]
 def run_gameswf(x):
-    s,i,S,E=x; nm='gameswf/'+os.path.relpath(s,GW); d=None
+    s,i,S,E=x; nm=label(s); d=None
     try:
         d=link.m9.compile_(s,GW,GWX); U=json.load(open(t9.R+'/notes/tu.json')); u={**U[i],'start':S,'end':E}; u['init']=[a for a in u['init'] if S<=a<E]
         return (nm,(S,E),*link.link(u,d+'/x.o'))
@@ -43,7 +45,7 @@ def run_gameswf(x):
 def gameswf(p):
     U=json.load(open(t9.R+'/notes/tu.json')); G=collections.defaultdict(list); R=[]; J=[]
     for s,i,A in p.imap_unordered(names,files('gameswf')):
-        if i is None: R+=[('gameswf/'+os.path.relpath(s,GW),None,[A],{},{})] if A else []
+        if i is None: R+=[(label(s),None,[A],{},{})] if A else []
         else: G[i].append((A[0],A[-1],s))
     for i,L in G.items():
         L.sort()
@@ -75,6 +77,11 @@ STATES=('',0,1,2,3,4,5,12,13,14,15,49,50) # where the compiler begins its search
 def altered(s):
     """the file of a release as the game has it: src/libs/LIBRARY/NAME if it was altered there"""
     q=t9.R+'/src/libs/'+os.path.relpath(s,libm.L).split('-')[0]+'/'+os.path.basename(s); return q if os.path.exists(q) else s
+def placed(q,w):
+    """a copy of the file with its path in the original, read from the program (see named)"""
+    n=os.path.basename(q); m=link.re.search(rb'/[A-Za-z0-9_./-]*/'+link.re.escape(n.encode())+rb'\x00',link.orig().d)
+    if not m: return q
+    open(w+'/'+n,'wb').write(b'#line 1 "'+m[0][:-1]+b'"\n'+open(q,'rb').read()); return w+'/'+n
 def how(lib,s):
     """(start state, additional declarations) of a file, from notes/lib_decl.json"""
     x=DECL().get(key(lib,s),0); return tuple(x) if isinstance(x,list) else ('',x)
@@ -96,7 +103,7 @@ def run(x):
         import tempfile
         with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: return run_(lib,s,*hid(s,w),link.m9.G+'/cc1obj')
     import tempfile
-    with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: k,n=how(lib,s) if n is None else n; return run_(lib,s,altered(s),[*libm.LIBS[lib][1],*libs.RECIPE[lib][1],*extra(n,w)],libs.RECIPE[lib][0],k)
+    with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: k,n=how(lib,s) if n is None else n; return run_(lib,s,placed(altered(s),w) if lib=='mpc' else altered(s),[*libm.LIBS[lib][1],*libs.RECIPE[lib][1],*extra(n,w)],libs.RECIPE[lib][0],k)
 def run_(lib,s,src,args,cc,start=''):
     nm=lib+'/'+(os.path.basename(s) if lib in('tinyxml','ddhidlib') else os.path.relpath(s,libm.L).split('/',2)[-1]); d,N=libm.comp(src,args,start,cc)
     if d is None: return nm,None,['does not compile: '+N[:200]],{},{}
@@ -112,9 +119,9 @@ def run_(lib,s,src,args,cc,start=''):
     finally: shutil.rmtree(d,ignore_errors=True)
 def scan(x): return x,run(x)
 def main():
-    v='-v' in sys.argv; A=[x for x in sys.argv[1:] if x not in('-v','-scan')]; L=A[0].split(',') if A else [*libs.RECIPE,'tinyxml','ddhidlib','gameswf']; link.orig(); R=[]
+    v='-v' in sys.argv; A=[x for x in sys.argv[1:] if x not in('-v','-scan')]; L=A[0].split(',') if A else [*libs.RECIPE,'tinyxml','ddhidlib','gameswf']; L+=['glu']*('gameswf' in L); link.orig(); R=[]
     with Pool(4) as p:
-        for r in p.imap_unordered(run,[(l,s) for l in L if l!='gameswf' for s in files(l)]):
+        for r in p.imap_unordered(run,[(l,s) for l in L if l not in('gameswf','glu') for s in files(l)]):
             if r[1] or r[2]: R.append(r)
         if '-scan' in sys.argv: # which number of additional declarations makes an open file whole
             D=DECL(); S={key(l,s):(l,s) for l in L if l in libs.RECIPE for s in files(l)}; near={r[0]:len(r[2]) for r in R if r[1] and 0<len(r[2])<=int(os.environ.get('NEAR','12'))}; best={}

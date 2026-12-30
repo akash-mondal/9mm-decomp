@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "game/CPlayerControl.h"
 #include "game/IComponent.h"
+#include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
 
 // size 0x4AC
@@ -41,7 +42,7 @@ struct PlayerComponent : IComponent, CPlayerControl {
     bool IsAiming(); // 0xc1e1e
     void ResetAiming(); // 0xc1e34
     bool IsAimingRequested(); // 0xc1e46
-    unsigned char IsWatchingCinematic(); // 0xc1e5c
+    bool IsWatchingCinematic(); // 0xc1e5c
     void RequestAiming(int); // 0xc1e80
     void RequestReloadAnimation(bool); // 0xc1ea8
     bool IsHeadButtTarget(CGameObject *); // 0xc1ec2
@@ -105,19 +106,13 @@ struct PlayerComponent : IComponent, CPlayerControl {
     int m_unk_188; // +0x188
     CGameCamera *m_gameCamera; // +0x18C
     char pad_190[8]; // +0x190
-    int m_unk_198; // +0x198
-    int m_unk_19C; // +0x19C
-    int m_unk_1A0; // +0x1A0
+    glitch::core::vector3df m_unk_198; // +0x198
     char pad_1A4[4]; // +0x1A4
-    int m_unk_1A8; // +0x1A8
-    int m_unk_1AC; // +0x1AC
-    int m_unk_1B0; // +0x1B0
-    int m_unk_1B4; // +0x1B4
+    glitch::core::vector3df m_unk_1A8; // +0x1A8
+    CGameObject *m_unk_1B4; // +0x1B4
     CGameObject *m_unk_1B8; // +0x1B8
     CGameObject *m_unk_1BC; // +0x1BC
-    float m_unk_1C0; // +0x1C0
-    float m_unk_1C4; // +0x1C4
-    float m_unk_1C8; // +0x1C8
+    glitch::core::vector3df m_unk_1C0; // +0x1C0
     bool m_unk_1CC; // +0x1CC
     int m_unk_1D0; // +0x1D0
     bool m_unk_1D4; // +0x1D4
@@ -134,19 +129,11 @@ struct PlayerComponent : IComponent, CPlayerControl {
     float m_unk_1FC; // +0x1FC
     float m_unk_200; // +0x200
     char pad_204[4]; // +0x204
-    int m_unk_208; // +0x208
-    int m_unk_20C; // +0x20C
-    int m_unk_210; // +0x210
-    int m_unk_214; // +0x214
-    int m_unk_218; // +0x218
-    int m_unk_21C; // +0x21C
+    glitch::core::vector3df m_unk_208; // +0x208
+    glitch::core::vector3df m_unk_214; // +0x214
     char pad_220[4]; // +0x220
-    int m_unk_224; // +0x224
-    int m_unk_228; // +0x228
-    int m_unk_22C; // +0x22C
-    int m_unk_230; // +0x230
-    int m_unk_234; // +0x234
-    int m_unk_238; // +0x238
+    glitch::core::vector3df m_unk_224; // +0x224
+    glitch::core::vector3df m_unk_230; // +0x230
     int m_unk_23C; // +0x23C
     int m_unk_240; // +0x240
     int m_unk_244; // +0x244
@@ -156,46 +143,27 @@ struct PlayerComponent : IComponent, CPlayerControl {
     int m_unk_254; // +0x254
     int m_unk_258; // +0x258
     int m_unk_25C; // +0x25C
-    int m_unk_260; // +0x260
-    int m_unk_264; // +0x264
-    int m_unk_268; // +0x268
-    int m_unk_26C; // +0x26C
-    int m_unk_270; // +0x270
-    int m_unk_274; // +0x274
-    float m_unk_278; // +0x278
-    float m_unk_27C; // +0x27C
-    float m_unk_280; // +0x280
+    glitch::core::vector3df m_unk_260; // +0x260
+    glitch::core::vector3df m_unk_26C; // +0x26C
+    glitch::core::vector3df m_unk_278; // +0x278
     bool m_unk_284; // +0x284
     float m_unk_288; // +0x288
     float m_aimPitch; // +0x28C
     float m_aimYawOffset; // +0x290
     float m_unk_294; // +0x294
-    float m_unk_298; // +0x298
-    float m_unk_29C; // +0x29C
-    float m_unk_2A0; // +0x2A0
-    float m_unk_2A4; // +0x2A4
-    float m_unk_2A8; // +0x2A8
-    float m_unk_2AC; // +0x2AC
-    float m_unk_2B0; // +0x2B0
-    float m_unk_2B4; // +0x2B4
-    float m_unk_2B8; // +0x2B8
+    glitch::core::vector3df m_unk_298; // +0x298
+    glitch::core::vector3df m_unk_2A4; // +0x2A4
+    glitch::core::vector3df m_unk_2B0; // +0x2B0
     float m_unk_2BC; // +0x2BC
     char pad_2C0[8]; // +0x2C0
     float m_unk_2C8; // +0x2C8
-    int m_unk_2CC; // +0x2CC
-    float m_unk_2D0; // +0x2D0
-    float m_unk_2D4; // +0x2D4
-    float m_unk_2D8; // +0x2D8
-    float m_unk_2DC; // +0x2DC
-    float m_unk_2E0; // +0x2E0
-    float m_unk_2E4; // +0x2E4
-    float m_unk_2E8; // +0x2E8
-    float m_unk_2EC; // +0x2EC
-    int m_unk_2F0; // +0x2F0
-    int m_unk_2F4; // +0x2F4
-    CGameObject *m_unk_2F8; // +0x2F8
+    glitch::core::vector3df m_unk_2CC; // +0x2CC
+    glitch::core::vector3df m_unk_2D8; // +0x2D8
+    glitch::core::vector3df m_unk_2E4; // +0x2E4
+    glitch::core::vector2df m_unk_2F0; // +0x2F0
+    float m_unk_2F8; // +0x2F8
     int m_unk_2FC; // +0x2FC
-    char pad_300[128]; // +0x300
+    char m_unk_300[128]; // +0x300
     int m_unk_380; // +0x380
     int m_unk_384; // +0x384
     int m_unk_388; // +0x388
@@ -261,14 +229,12 @@ struct PlayerComponent : IComponent, CPlayerControl {
     bool m_unk_488; // +0x488
     int m_unk_48C; // +0x48C
     bool m_unk_490; // +0x490
-    int m_unk_494; // +0x494
-    int m_unk_498; // +0x498
-    int m_unk_49C; // +0x49C
+    glitch::core::vector3df m_unk_494; // +0x494
     bool m_unk_4A0; // +0x4A0
     int m_unk_4A4; // +0x4A4
     int m_unk_4A8; // +0x4A8
 };
 SIZE_IS(PlayerComponent, 0x4AC);
 AT(PlayerComponent, m_unk_170, 0x170);
-AT(PlayerComponent, m_unk_2D0, 0x2D0);
+AT(PlayerComponent, m_unk_2D8, 0x2D8);
 AT(PlayerComponent, m_unk_4A8, 0x4A8);

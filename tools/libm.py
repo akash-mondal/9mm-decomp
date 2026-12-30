@@ -6,12 +6,12 @@ from multiprocessing import Pool
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import t9,m9
 L=t9.R+'/libs'; CC1=os.environ.get("CC1") or m9.G+"/cc1"
-FT=L+'/freetype-2.3.7/freetype-2.3.7'; PNG=L+'/libpng-1.2.16/libpng-1.2.16'; Z=L+'/zlib-1.2.3/zlib-1.2.3'; LUA=L+'/lua-5.1.4/lua-5.1.4/src'; LUA3=L+'/lua-5.1.3/lua-5.1.3/src'; MPC=L+'/musepack-r475/musepack_src_r475'; TX=L+'/tinyxml-2.5.3/tinyxml'
+FT=L+'/freetype-2.3.7/freetype-2.3.7'; PNG=L+'/libpng-1.2.16/libpng-1.2.16'; Z=L+'/zlib-1.2.3/zlib-1.2.3'; LUA=L+'/lua-5.1.4/lua-5.1.4/src'; LUA3=L+'/lua-5.1.3/lua-5.1.3/src'; MPC=L+'/musepack-r435/musepack_src_r435'; TX=L+'/tinyxml-2.5.3/tinyxml'
 FTF='base/ftsystem base/ftinit base/ftdebug base/ftbase base/ftbbox base/ftbdf base/ftbitmap base/ftgasp base/ftglyph base/ftgxval base/ftlcdfil base/ftmm base/ftotval base/ftpfr base/ftstroke base/ftsynth base/fttype1 base/ftwinfnt base/ftpatent base/ftxf86 base/ftcid autofit/autofit bdf/bdf cache/ftcache cff/cff cid/type1cid gzip/ftgzip lzw/ftlzw pcf/pcf pfr/pfr psaux/psaux pshinter/pshinter psnames/psnames raster/raster sfnt/sfnt smooth/smooth truetype/truetype type1/type1 type42/type42 winfonts/winfnt otvalid/otvalid gxvalid/gxvalid'.split()
 LIBS={'freetype':([f'{FT}/src/{x}.c' for x in FTF],['-I'+FT+'/include','-DFT2_BUILD_LIBRARY']),
  'libpng':(sorted(glob.glob(PNG+'/png*.c')),['-I'+PNG,'-I'+Z]),'zlib':(sorted(glob.glob(Z+'/*.c')),['-I'+Z]),
  'lua514':(sorted(glob.glob(LUA+'/*.c')),['-I'+LUA]),'lua513':(sorted(glob.glob(LUA3+'/*.c')),['-I'+LUA3]),
- 'mpc':(sorted(glob.glob(MPC+'/libmpcdec/*.c')),['-I'+MPC+'/include','-I'+MPC+'/libmpcdec'])}
+ 'mpc':([*sorted(glob.glob(MPC+'/libmpcdec/*.c')),MPC+'/common/crc32.c'],['-I'+MPC+'/include','-I'+MPC+'/libmpcdec'])}
 BASE=['-quiet','-m32','-mmacosx-version-min=10.7','-w','-D__MACH__','-D__APPLE__','-nostdinc','-isystem',m9.G+'/include','-isystem',t9.R+'/stl/cinclude']
 def fixasm(x):
     """what the assembler and linker of the original do differently: test REG,REG has its operands the other way round in the code; calls through stubs go straight to a function of the same program"""

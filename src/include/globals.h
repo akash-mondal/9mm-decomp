@@ -86,7 +86,7 @@ extern const char *STATE_ANIM_NAMES[14][72]; // 0x5179c0 size 0xfc0
 extern const char *SHOOT_ANIM_NAMES[88]; // 0x518980 size 0x160
 extern const char *HURT_ANIM_NAMES[28]; // 0x518ae0 size 0x70
 extern const char *SHOTGUN_RELOAD_ANIM_NAMES[4]; // 0x518b50 size 0x10
-extern const char *SPECIAL_JUMPS_ANIMS[42]; // 0x518b60 size 0xa8
+extern const char *SPECIAL_JUMPS_ANIMS[6][7]; // 0x518b60 size 0xa8
 extern const char *kDeathCamNode; // 0x518c1c size 0x4
 extern const char *kMeleeCamNode; // 0x518c20 size 0x4
 extern bool g_noCameraRoll; // 0x518c34 size 0x1
@@ -203,22 +203,8 @@ extern CCustomFileSystem *g_FileSystem; // 0x58dbcc size 0x4
 extern CCustomColladaFactory g_customColladaFactory; // 0x58dbd0 size 0x4, type not known
 extern unsigned char k_linePoints[32]; // 0x58dbe0 size 0x20, type not known
 extern CCustomResFactory g_customResFactory; // 0x58dc00 size 0x4, type not known
-extern unsigned char PrimWeaponsDataIGM[640]; // 0x597840 size 0x280, type not known
-extern unsigned char SecWeaponsDataIGM[320]; // 0x597ac0 size 0x140, type not known
-extern unsigned char SkillDataIGM[544]; // 0x597c00 size 0x220, type not known
 extern const char *SOUNDS[33]; // 0x597e20 size 0x84
 extern const char *SOUNDS_TO_TURN_OFF[7]; // 0x597ea4 size 0x1c
-extern unsigned char AmmoItemsDataIGM[64]; // 0x597ec0 size 0x40, type not known
-extern unsigned char ExplosiveAmmoItemsDataIGM[64]; // 0x597f00 size 0x40, type not known
-extern unsigned char ProtectionItemsDataIGM[64]; // 0x597f40 size 0x40, type not known
-extern unsigned char SpecialItemsDataIGM[32]; // 0x597f80 size 0x20, type not known
-extern unsigned char ExtendedMagItemsDataIGM[96]; // 0x597fa0 size 0x60, type not known
-extern unsigned char CoinItemsDataIGM[64]; // 0x598000 size 0x40, type not known
-extern unsigned char UnlockPistolsDataIGM[128]; // 0x598040 size 0x80, type not known
-extern unsigned char UnlockShotgunsDataIGM[64]; // 0x5980c0 size 0x40, type not known
-extern unsigned char UnlockSmgsDataIGM[128]; // 0x598100 size 0x80, type not known
-extern unsigned char UnlockAssaultRiflesDataIGM[96]; // 0x598180 size 0x60, type not known
-extern unsigned char UnlockSkillsDataIGM[256]; // 0x5981e0 size 0x100, type not known
 extern int requestingDisplay; // 0x598300 size 0x4, type not known
 extern int FullScreenHValue; // 0x598304 size 0x4, type not known
 extern int FullScreenWValue; // 0x598308 size 0x10
@@ -238,15 +224,13 @@ extern const char *TXT_OK[16]; // 0x5991e0 size 0x40
 extern const char *TXT_UPDATE_DESIGN[16]; // 0x599220 size 0x40
 extern unsigned char SENDINFO_GAME_CODE[256]; // 0x599260 size 0x100, type not known
 namespace Menus {
-extern unsigned char szIGSubtitleCharName[38919]; // 0x44c511 size 0x9807, type not known
 extern int g_axisDetected; // 0x5168b0 size 0x4, type not known
 extern int g_axisMove; // 0x5168b4 size 0xc
 extern int resChangetimer; // 0x58dbd8 size 0x8
 }
 namespace {
-extern unsigned char PLAYER_LEVEL_REQUIREMENT[304]; // 0x475280 size 0x130, type not known
+extern const int PLAYER_LEVEL_REQUIREMENT[72]; // 0x475280 size 0x120
 extern int itemDescriptions[69]; // 0x475e60 size 0x114
-extern unsigned char PLAYER_NAME_COLORS[2136]; // 0x475f88 size 0x858, type not known
 extern unsigned char notification_id[40]; // 0x4778c8 size 0x28, type not known
 extern int BTN_GAMET_VAL[3]; // 0x477cb0 size 0xc
 extern int BTN_LVL_VAL[5] __asm("__ZN12_GLOBAL__N_1L11BTN_LVL_VALE"); // 0x477cbc size 0x14
@@ -254,7 +238,6 @@ extern int BTN_TIME_LIMIT_VAL[5]; // 0x477cd0 size 0x14
 extern int BTN_SCORE_LIMIT_VAL[7]; // 0x477ce4 size 0x1c
 extern int BTN_PLAYERL_VAL[11]; // 0x477d00 size 0x2c
 extern int BTN_AIM_ASSIST_VAL[3]; // 0x477d2c size 0xc
-extern unsigned char BTN_FRIENDS_ONLY_VAL[296]; // 0x477d38 size 0x128, type not known
 extern int LEVEL_REQUIREMENTS_ONLINE[48]; // 0x477e60 size 0xc0
 extern int LEVEL_UP_ITEMS_ONLINE[72]; // 0x477f20 size 0x120
 extern int LEVEL_UP_AMOUNTS_ONLINE[72]; // 0x478040 size 0x120
@@ -262,10 +245,6 @@ extern int LEVEL_REQUIREMENTS_LOCAL[45]; // 0x478160 size 0xb4
 extern int ITEM_NAME_IDS[69]; // 0x478540 size 0x114
 extern int MPMAP_NAME[4]; // 0x478654 size 0x10
 extern int MPMODE_NAME[7]; // 0x478664 size 0x1c
-extern unsigned char ACHIEVEMENT_IDS[352]; // 0x478680 size 0x160, type not known
-extern unsigned char LevelInfoSP[256]; // 0x518c80 size 0x100, type not known
-extern unsigned char LevelInfoMP[96]; // 0x518d80 size 0x60, type not known
-extern unsigned char LevelIGMInfoMP[80]; // 0x518de0 size 0x50, type not known
 extern int MONEY_PACK_PRICES[5][2]; // 0x518e40 size 0x28
 extern const char *const MP_MUSIC[40]; // 0x51e8a0 size 0xa0
 extern const char *SUBTITLES_ASIAN_FIELD[6]; // 0x520508 size 0x18
@@ -279,7 +258,6 @@ extern const char *const hurt_direction[16]; // 0x522120 size 0x40
 extern const char *const MP_DEATH_ANIMS[16]; // 0x5222a0 size 0x40
 extern const char *const g_anims[16]; // 0x5286a0 size 0x40
 extern const char *MP_PROFILE_FILE_NAME; // 0x52905c size 0x4
-extern unsigned char achievementsData[480]; // 0x52a760 size 0x1e0, type not known
 extern const char *const achievementAnchors[12]; // 0x52a940 size 0x30
 extern const char *COUNTER_UP_SOUND; // 0x52a970 size 0x4
 extern const char *STAT_CONFIRM_SOUND[3]; // 0x52a974 size 0xc

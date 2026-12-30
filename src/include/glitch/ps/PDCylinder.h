@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
+#include "glitch/ps/PDomain.h"
 
 namespace glitch { namespace ps {
 // size 0x58
-struct PDCylinder {
+struct PDCylinder : glitch::ps::PDomain {
     virtual bool within(const glitch::core::vector3df &) const; // slot +0x00 0x2b2040
     virtual glitch::core::vector3df generate(glitch::ps::PSRandom &) const; // slot +0x04 0x2b22c2
     virtual void transform(const glitch::core::matrix4 &); // slot +0x08 0x2b275e
