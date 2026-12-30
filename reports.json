@@ -1,5 +1,5 @@
 {
  "default": "mac",
- "commit": "eb4ea8bfb1543cc675aa825934dc31bbc0d53a30",
+ "commit": "2f7491a2186d3e829462a79d67019bf067527f25",
  "versions": { "mac": { "report": "report.json", "functional": "functional.json" } }
 }

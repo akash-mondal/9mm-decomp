@@ -145,14 +145,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN25CComponentLevelProperties4LoadEP13CMemoryStream",
-"confidence": "low"
-},
-{
-"name": "__ZN25CComponentLevelPropertiesD2Ev",
-"confidence": "low"
-},
-{
 "name": "__ZN6CLevel8Render2DEv",
 "confidence": "medium"
 },
@@ -182,10 +174,6 @@
 },
 {
 "name": "__ZN17GS_EndMultiplayer7ReleaseEv",
-"confidence": "high"
-},
-{
-"name": "__ZN6glitch17IReferenceCountedD1Ev",
 "confidence": "high"
 },
 {
@@ -617,7 +605,19 @@
 "confidence": "low"
 },
 {
+"name": "__ZN8MpPlayer15ResetStatisticsEv",
+"confidence": "high"
+},
+{
+"name": "__ZN8MpPlayer24GetRemotePlayerComponentEv",
+"confidence": "high"
+},
+{
 "name": "__ZN8MpPlayer17GetPositionInTimeERSt6vectorI14PlayerPositionSaIS1_EEi",
+"confidence": "high"
+},
+{
+"name": "__ZN8MpPlayer14GetPlayerLevelEv",
 "confidence": "high"
 },
 {
@@ -761,10 +761,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN16CWeaponComponentD1Ev",
-"confidence": "high"
-},
-{
 "name": "__ZNK16CWeaponComponent19OwnerIsRemotePlayerEv",
 "confidence": "high"
 },
@@ -781,16 +777,8 @@
 "confidence": "high"
 },
 {
-"name": "__ZN16CWeaponComponentC1EP11CGameObject",
-"confidence": "high"
-},
-{
 "name": "__ZN16CWeaponComponent21StopPlayingShootSoundEb",
 "confidence": "low"
-},
-{
-"name": "__ZN16CWeaponComponent6ReInitEv",
-"confidence": "high"
 },
 {
 "name": "__ZN16CWeaponComponent4InitEv",
@@ -799,10 +787,6 @@
 {
 "name": "__ZN16CWeaponComponent14PlayShootSoundEv",
 "confidence": "low"
-},
-{
-"name": "__ZN16CWeaponComponent4LoadEP13CMemoryStream",
-"confidence": "medium"
 },
 {
 "name": "__ZN16CWeaponComponent13PlayPumpSoundEv",
@@ -815,14 +799,6 @@
 {
 "name": "__ZN16CWeaponComponent15PlayReloadSoundEv",
 "confidence": "low"
-},
-{
-"name": "__ZNK16CWeaponComponent7GetTypeEv",
-"confidence": "high"
-},
-{
-"name": "__ZN16CWeaponComponent6EnableEb",
-"confidence": "high"
 },
 {
 "name": "__ZNK11FlashSlider9IsPointInEii",
@@ -2049,10 +2025,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN21CComponentSoundPortalD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN11CGameCamera19StartDogFightCameraEP11CGameObjectS1_",
 "confidence": "high"
 },
@@ -2061,11 +2033,19 @@
 "confidence": "high"
 },
 {
+"name": "__ZN11CCoverPointD1Ev",
+"confidence": "high"
+},
+{
 "name": "__ZN11CCoverPoint4InitEP5CZone",
 "confidence": "high"
 },
 {
 "name": "__ZN11CCoverPoint8InitFromEPK20CContainerCoverPointRKN6glitch4core8CMatrix4IfEES8_",
+"confidence": "high"
+},
+{
+"name": "__ZN11CCoverPointC1EP11CGameObject",
 "confidence": "high"
 },
 {
@@ -2370,6 +2350,10 @@
 },
 {
 "name": "__ZN24CFpsParticleSizeAffectorC1Effjff",
+"confidence": "high"
+},
+{
+"name": "__ZN24CFpsParticleSizeAffectorD1Ev",
 "confidence": "high"
 },
 {
