@@ -41,7 +41,7 @@ struct GLXPlayerMPLobby : GLXPlayerMPBase {
     void mpSendJoinPredefinedLobby(char *, int, char *, int, int, std::map<int, std::string> &); // 0x209c4e
     void mpSendCancelAutoMatchRequest(); // 0x209dfe
     void mpSendAutoMatchRequest(char *, int, char *, int, int, int, unsigned short); // 0x209ea0
-    int VerNumber2Int(int &, std::string); // 0x20b49a
+    bool VerNumber2Int(int &, std::string); // 0x20b49a
     void mpSendLobbyLoginWithGameCenter(long, char *, int, unsigned char, unsigned char, char *, char *, std::string); // 0x20b6ba
     void mpSendLobbyLogin(long, char *, int, unsigned char, std::string); // 0x20b82c
     void mpSendCreateLobbyWithGameCenter(char *, unsigned char, unsigned char, int, char *, int, char *, int, CLobbyParameterAndQuery *, std::list<std::string> &, std::string); // 0x20b978
@@ -50,7 +50,7 @@ struct GLXPlayerMPLobby : GLXPlayerMPBase {
 
     ConnectionLobby *m_connectionLobby; // +0x74
     bool m_unk_78; // +0x78
-    glitch::core::stringw *m_unk_7C; // +0x7C
+    char *m_unk_7C; // +0x7C
     bool m_unk_80; // +0x80
     bool m_unk_81; // +0x81
     int m_unk_84; // +0x84

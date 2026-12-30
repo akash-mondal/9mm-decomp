@@ -99,7 +99,8 @@ struct CWeaponManager {
     bool CurrentWeaponIsShotgun() const; // 0xcbf38
     void PlayNoAmmoSound() const; // 0xcc1f6
 
-    int m_unk_0[10]; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
+    int m_unk_4[9]; // +0x4
     std::vector<CGameObject *> m_unk_28; // +0x28
     CGameObject *m_unk_34; // +0x34
     CGameObject *m_unk_38; // +0x38
@@ -145,7 +146,6 @@ struct CWeaponManager {
     bool m_unk_239; // +0x239
 };
 SIZE_IS(CWeaponManager, 0x23C);
-AT(CWeaponManager, m_unk_0, 0x0);
 AT(CWeaponManager, m_unk_1BC, 0x1BC);
 AT(CWeaponManager, m_unk_239, 0x239);
 SIZE_IS(CWeaponManager::WeaponsState, 0x34);

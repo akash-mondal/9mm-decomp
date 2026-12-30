@@ -28,6 +28,20 @@ struct GLXPlayerMPBaseObserver {
     virtual void OnMPStartGameFailed(int); // slot +0x48 0x131968
     virtual void OnMPGetLobbyForName(DataPacket *); // slot +0x4C 0x13196e
     virtual void OnMPGetLobbyForFriend(DataPacket *); // slot +0x50 0x131974
+    virtual void OnMPAutoMatchRequeset(int) = 0; // slot +0x54
+    virtual void OnMPAutoMatchRequesetCancel() = 0; // slot +0x58
+    virtual void OnMPGetPlayerCounterSuccess(DataPacket *) = 0; // slot +0x5C
+    virtual void OnMPJoinPreDefinedRoomSessionSuccess(DataPacket *) = 0; // slot +0x60
+    virtual void OnMPJoinRandedGameSessionSuccess(DataPacket *) = 0; // slot +0x64
+    virtual void OnMPCreateTeamSessionSuccess(DataPacket *) = 0; // slot +0x68
+    virtual void OnMPJoinTeamSessionSuccess(DataPacket *) = 0; // slot +0x6C
+    virtual void OnMPLeaveTeamSessionSuccess(DataPacket *) = 0; // slot +0x70
+    virtual void OnMPStartGameAsTeamSessionSuccess() = 0; // slot +0x74
+    virtual void OnMPStartGameAsSingleSessionSuccess() = 0; // slot +0x78
+    virtual void OnMPPushUserJoinSessionSuccess(DataPacket *) = 0; // slot +0x7C
+    virtual void OnMPPushLeaveTeamSessionSuccess(DataPacket *) = 0; // slot +0x80
+    virtual void OnMPPushDropTeamSessionSuccess(DataPacket *) = 0; // slot +0x84
+    virtual void OnMPPushTeamGameRoomSessionSuccess(DataPacket *) = 0; // slot +0x88
 
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8

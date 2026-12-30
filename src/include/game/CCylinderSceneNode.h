@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/aabbox3d.h"
+#include "glitch/video/SColor.h"
 #include "glitch/scene/ISceneNode.h"
 
 // size 0x198
@@ -35,13 +36,10 @@ struct CCylinderSceneNode : glitch::scene::ISceneNode {
     void ChangeTopColor(const glitch::video::SColor &); // 0x11e6e6
     void Init(); // 0x11e718
 
-    CGameObject *m_unk_118; // +0x118
-    CGameObject *m_unk_11C; // +0x11C
-    unsigned char m_unk_120; // +0x120
-    bool m_unk_121; // +0x121
-    unsigned char m_unk_122; // +0x122
-    unsigned char m_unk_123; // +0x123
-    CGameObject *m_unk_124; // +0x124
+    glitch::video::SColor m_unk_118; // +0x118
+    glitch::video::SColor m_unk_11C; // +0x11C
+    glitch::video::SColor m_unk_120; // +0x120
+    glitch::video::SColor m_unk_124; // +0x124
     int m_unk_128; // +0x128
     int m_unk_12C; // +0x12C
     int m_unk_130; // +0x130
@@ -51,9 +49,9 @@ struct CCylinderSceneNode : glitch::scene::ISceneNode {
     int m_unk_140; // +0x140
     int m_unk_144; // +0x144
     glitch::core::aabbox3df m_boundingBox; // +0x148
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_160; // +0x160
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_164; // +0x164
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_168; // +0x168
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_160; // +0x160
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_164; // +0x164
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_168; // +0x168
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_16C; // +0x16C
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_170; // +0x170
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_174; // +0x174

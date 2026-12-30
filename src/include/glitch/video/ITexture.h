@@ -42,7 +42,7 @@ struct ITexture : glitch::IReferenceCounted {
     bool m_unk_2E; // +0x2E
     bool m_unk_2F; // +0x2F
     float m_unk_30; // +0x30
-    int m_unk_34; // +0x34
+    float m_unk_34; // +0x34
     int m_unk_38; // +0x38
     float m_unk_3C; // +0x3C
 };

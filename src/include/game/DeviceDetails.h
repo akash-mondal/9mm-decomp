@@ -14,7 +14,7 @@ struct DeviceDetails {
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10
     int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
+    char m_unk_18[3]; // +0x18
     glitch::core::stringw *m_unk_1C; // +0x1C
     int m_unk_20; // +0x20
 };

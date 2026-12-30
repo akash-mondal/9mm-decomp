@@ -8,7 +8,7 @@
 struct CContainerAnimation__ {
     void Load(CMemoryStream *); // 0xa4e4e
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     float m_unk_4; // +0x4
 };
 SIZE_IS(CContainerAnimation__, 0x8);

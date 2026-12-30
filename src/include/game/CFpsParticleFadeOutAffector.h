@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IFpsParticleFadeOutAffector.h"
+#include "glitch/video/SColor.h"
 
 // size 0x1C
 struct CFpsParticleFadeOutAffector : IFpsParticleFadeOutAffector {
@@ -14,16 +15,16 @@ struct CFpsParticleFadeOutAffector : IFpsParticleFadeOutAffector {
     virtual void setTargetColor(const glitch::video::SColor &); // slot +0x2C 0x121ece
     virtual void setStartTimePercent(float); // slot +0x30 0x121ede
     virtual void setEndTimePercent(float); // slot +0x34 0x121eec
-    virtual CGameObject **getTargetColor() const; // slot +0x38 0x121efa
+    virtual const glitch::video::SColor &getTargetColor() const; // slot +0x38 0x121efa
     virtual float getStartTimePercent() const; // slot +0x3C 0x121f06
     virtual float getEndTimePercent() const; // slot +0x40 0x121f12
 
     CFpsParticleFadeOutAffector(const glitch::video::SColor &, float, float); // 0x121b7a
 
-    bool m_unk_8; // +0x8
+    glitch::video::SColor m_targetColor; // +0x5
     float m_startTimePercent; // +0xC
     float m_endTimePercent; // +0x10
 };
 SIZE_IS(CFpsParticleFadeOutAffector, 0x1C);
-AT(CFpsParticleFadeOutAffector, m_unk_8, 0x8);
+AT(CFpsParticleFadeOutAffector, m_targetColor, 0x5);
 AT(CFpsParticleFadeOutAffector, m_endTimePercent, 0x10);

@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/TouchScreenBase.h"
 
 // size about 0x10 (never allocated alone)
 struct gxGameState {
@@ -20,8 +21,7 @@ struct gxGameState {
     void ResetControls(); // 0x6bc4
     gxGameState *GetParent(int); // 0x6bf0
 
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::list<TouchScreenBase *> m_unk_4; // +0x4
     int m_unk_C; // +0xC
 };
 SIZE_IS(gxGameState, 0x10); // estimated

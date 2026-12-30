@@ -9,7 +9,7 @@ struct GenericDataPacket {
     virtual ~GenericDataPacket(); // slot +0x00 0x38c86
 
     void addByte(unsigned char); // 0x387ee
-    wchar_t *getByte(); // 0x38814
+    unsigned char getByte(); // 0x38814
     bool addInt(int); // 0x38834
     int getInt(); // 0x388a4
     void packMessage(); // 0x3891a
@@ -21,7 +21,7 @@ struct GenericDataPacket {
     int getShort(); // 0x389e6
     float getFloat16(); // 0x38a56
     bool addShort(unsigned short); // 0x38aea
-    int addFloat16(float); // 0x38b64
+    bool addFloat16(float); // 0x38b64
 
     unsigned char *m_messageBody; // +0x4
     int m_unk_8; // +0x8

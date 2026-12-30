@@ -12,7 +12,7 @@ struct CContainerTracksAnimatedRot {
     void Load(CMemoryStream *); // 0x8fbda
     CContainerTracksAnimatedRot &operator=(const CContainerTracksAnimatedRot &); // 0x9043c
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     std::vector<CContainerTrackRotEvent> m_unk_4; // +0x4
 };
 SIZE_IS(CContainerTracksAnimatedRot, 0x10);

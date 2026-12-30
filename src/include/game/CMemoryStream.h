@@ -9,7 +9,7 @@ struct CMemoryStream {
     CMemoryStream(int); // 0x1a9166
     ~CMemoryStream(); // 0x1a96e4
     CMemoryStream(const void *, unsigned int, bool); // 0x1a97c2
-    glitch::core::stringw *GetData(int); // 0x60ce
+    char *GetData(int); // 0x60ce
     void Read(float &); // 0x1a8c0a
     float ReadFloat(); // 0x1a8c94
     void Read(glitch::core::vector3df &); // 0x1a8d2e
@@ -20,7 +20,7 @@ struct CMemoryStream {
     int ReadBlockStart(); // 0x1a8f62
     int ReadShort(); // 0x1a8f80
     void Read(unsigned char &); // 0x1a8fe2
-    wchar_t *ReadChar(); // 0x1a9030
+    char ReadChar(); // 0x1a9030
     bool ReadBool(); // 0x1a907c
     void ReadData(void *, int); // 0x1a90cc
     const char *ReadString(); // 0x1a9130
@@ -48,10 +48,10 @@ struct CMemoryStream {
     void WriteBlockEnd(); // 0x1a99aa
     void Write(bool); // 0x1a9a6e
 
-    glitch::core::stringw *m_unk_0; // +0x0
+    char *m_unk_0; // +0x0
     unsigned int m_unk_4; // +0x4
-    unsigned int m_unk_8; // +0x8
-    wchar_t *m_unk_C; // +0xC
+    int m_unk_8; // +0x8
+    int m_unk_C; // +0xC
     std::vector<int> m_unk_10; // +0x10
 };
 SIZE_IS(CMemoryStream, 0x1C);

@@ -52,7 +52,7 @@ int OnlineGameMenu::LocalizePage()
     return 0;
 }
 
-int OnlineGameMenu::GotFocus()
+void OnlineGameMenu::GotFocus()
 {
     MenuState::GotFocus();
     LocalizePage();
@@ -79,7 +79,6 @@ int OnlineGameMenu::GotFocus()
     if (!CGameSettings::Singleton)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
     CGameSettings::Singleton->m_unk_68 = 0;
-    return 0;
 }
 
 void OnlineGameMenu::SetPlayerLevel(int level)

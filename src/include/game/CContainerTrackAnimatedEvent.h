@@ -8,7 +8,7 @@
 struct CContainerTrackAnimatedEvent {
     void Load(CMemoryStream *); // 0x8af7a
 
-    const char *m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4
     float m_unk_8; // +0x8
     int m_unk_C; // +0xC

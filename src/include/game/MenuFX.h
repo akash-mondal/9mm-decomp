@@ -8,7 +8,7 @@
 #include "gameswf/character.h"
 #include "gameswf/weak_ptr.h"
 
-// size about 0x114 (never allocated alone)
+// size about 0x124 (never allocated alone)
 struct MenuFX : RenderFX, RenderFX::EventListener {
     struct State;
     // size about 0x5C (never allocated alone)
@@ -55,9 +55,11 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     char GetStateHandler(gameswf::character *); // 0x432616
 
     gameswf::array<MenuFX::State *> m_unk_104; // +0x104
+    gameswf::array<MenuFX::State *> m_unk_114; // +0x114
 };
-SIZE_IS(MenuFX, 0x114); // estimated
+SIZE_IS(MenuFX, 0x124); // estimated
 AT(MenuFX, m_unk_104, 0x104);
+AT(MenuFX, m_unk_114, 0x114);
 SIZE_IS(MenuFX::State, 0x5C); // estimated
 AT(MenuFX::State, m_menuFX, 0x4);
 AT(MenuFX::State, m_unk_58, 0x58);

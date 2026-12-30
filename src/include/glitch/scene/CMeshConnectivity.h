@@ -21,7 +21,7 @@ struct CMeshConnectivity {
     void creatEdgeList(bool); // 0x3a4b50
     void addEdgeWithFace(glitch::scene::CMeshConnectivity::SEdge &, unsigned int); // 0x3a5406
 
-    const glitch::scene::CMeshBuffer *m_meshBuffer; // +0x0
+    boost::intrusive_ptr<const glitch::scene::CMeshBuffer> m_meshBuffer; // +0x0
     std::vector<glitch::scene::CMeshConnectivity::SEdge, glitch::core::SAllocator<glitch::scene::CMeshConnectivity::SEdge> > m_unk_4; // +0x4
     glitch::core::stringw *m_unk_10; // +0x10
     unsigned long m_unk_14; // +0x14

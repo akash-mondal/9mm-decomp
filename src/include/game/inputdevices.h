@@ -10,6 +10,6 @@ struct inputdevices : glitch::IEventReceiver {
     virtual ~inputdevices(); // slot +0x00 0x1b9f7a
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x1ba1be
 
-    static int inst(); // 0x1b9fbb
+    static inputdevices *inst(); // 0x1b9fbb
 };
 SIZE_IS(inputdevices, 0x4); // estimated

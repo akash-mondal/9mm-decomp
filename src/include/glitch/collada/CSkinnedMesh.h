@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/SSkinBuffer.h"
 #include "glitch/collada/ISkinnedMesh.h"
 
 namespace glitch { namespace collada {
@@ -40,7 +41,9 @@ struct CSkinnedMesh : glitch::collada::ISkinnedMesh {
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38
-    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_3C[20]; // +0x3C
+    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_3C[4]; // +0x3C
+    std::vector<glitch::collada::SSkinBuffer, glitch::core::SAllocator<glitch::collada::SSkinBuffer> > m_unk_4C; // +0x4C
+    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_58[13]; // +0x58
 };
 }}
 SIZE_IS(glitch::collada::CSkinnedMesh, 0x8C);

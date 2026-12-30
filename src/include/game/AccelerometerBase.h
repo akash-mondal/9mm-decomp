@@ -35,7 +35,7 @@ struct AccelerometerBase : IUpdatable {
     float m_unk_4C; // +0x4C
     float m_unk_50; // +0x50
     float m_unk_54; // +0x54
-    int m_unk_58; // +0x58
+    GyroscopeControl *m_unk_58; // +0x58
 };
 SIZE_IS(AccelerometerBase, 0x5C); // estimated
 AT(AccelerometerBase, m_unk_4, 0x4);

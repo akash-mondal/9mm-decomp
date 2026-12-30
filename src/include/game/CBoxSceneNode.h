@@ -27,7 +27,11 @@ struct CBoxSceneNode : glitch::scene::ISceneNode {
     void Init(bool); // 0x118124
 
     glitch::core::vector3df m_unk_118; // +0x118
-    int m_unk_124[26]; // +0x124
+    int m_unk_124[18]; // +0x124
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_16C; // +0x16C
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_170; // +0x170
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_174; // +0x174
+    int m_unk_178[5]; // +0x178
     bool m_unk_18C; // +0x18C
 };
 SIZE_IS(CBoxSceneNode, 0x198);

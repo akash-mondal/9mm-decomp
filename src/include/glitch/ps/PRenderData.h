@@ -10,8 +10,8 @@ struct PRenderData {
     ~PRenderData(); // 0x3ce518
     void setRenderDataInfo(glitch::scene::CMeshBuffer *, glitch::video::IVideoDriver *); // 0x3cf432
 
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x0
-    glitch::video::IBuffer *m_buffer; // +0x4
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x0
+    boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10

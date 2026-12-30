@@ -26,6 +26,7 @@ struct CGUIComboBox : glitch::gui::IGUIComboBox {
     CGUIComboBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2f7914
     void openCloseMenu(); // 0x2f7552
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIStaticText *m_cguiStaticText; // +0xC0
     glitch::gui::CGUIListBox *m_cguiListBox; // +0xC4
     std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > m_unk_C8; // +0xC8

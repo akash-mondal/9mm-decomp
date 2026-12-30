@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/HitIndicator.h"
 #include "game/FlashCharacter.h"
 
 // size about 0xB4 (never allocated alone)
@@ -18,9 +19,7 @@ struct CrosshairManager {
     void Update(); // 0x79022
     void ShowHitIndicator(const glitch::core::vector3df &); // 0x790b0
 
-    FlashCharacter *m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<HitIndicator> m_unk_0; // +0x0
     CrosshairManager::ECrosshairType m_unk_C; // +0xC
     bool m_unk_10; // +0x10
     FlashCharacter m_unk_14; // +0x14

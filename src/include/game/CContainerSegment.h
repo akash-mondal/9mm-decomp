@@ -8,7 +8,7 @@
 struct CContainerSegment {
     void Load(CMemoryStream *); // 0xf6276
 
-    const char *m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4
 };
 SIZE_IS(CContainerSegment, 0x8);

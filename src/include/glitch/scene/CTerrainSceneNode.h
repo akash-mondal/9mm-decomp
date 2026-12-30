@@ -68,7 +68,7 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
 
     glitch::scene::CTerrainSceneNode::STerrainData m_terrainData; // +0x118
     glitch::scene::CMesh *m_mesh; // +0x194
-    glitch::scene::CMeshBuffer *m_meshBuffer; // +0x198
+    boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_meshBuffer; // +0x198
     int m_unk_19C; // +0x19C
     int m_unk_1A0; // +0x1A0
     bool m_unk_1A4; // +0x1A4

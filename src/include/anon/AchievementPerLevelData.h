@@ -7,8 +7,8 @@
 namespace {
 // size not seen
 struct AchievementPerLevelData {
-    static bool Save(const std::vector<int> &); // 0x17ffe3
+    static bool Save(const std::vector<int> &) __attribute__((regparm(1))); // 0x17ffe3
 
-    static unsigned char FILE_NAME[24]; // 0x5298a8
+    static const char *FILE_NAME; // 0x5298a8
 };
 }

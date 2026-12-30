@@ -41,7 +41,7 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     glitch::core::stringc getHashName(const char *) const; // 0x38a70a
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
-    glitch::io::IFileSystem *m_fileSystem; // +0x2C
+    boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0x2C
     std::vector<boost::intrusive_ptr<glitch::video::IImageLoader>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IImageLoader> > > m_unk_30; // +0x30
     std::vector<glitch::video::IImageWriter *, glitch::core::SAllocator<glitch::video::IImageWriter *> > m_unk_3C; // +0x3C
     int m_unk_48[8]; // +0x48

@@ -11,7 +11,7 @@ struct SZipFileEntry {
     ~SZipFileEntry(); // 0x1ce6b6
     vox::SZipFileEntry &operator=(const vox::SZipFileEntry &); // 0x1ce0f4
 
-    int m_unk_0; // +0x0
+    std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_0; // +0x0
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_4; // +0x4
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_8; // +0x8
     int m_unk_C; // +0xC

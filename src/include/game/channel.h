@@ -12,7 +12,7 @@ struct channel {
     void read(const slim::XmlNode *); // 0x1fc044
     channel &operator=(const channel &); // 0x1fccc6
 
-    int m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
     std::string m_unk_8; // +0x8
     std::vector<item> m_unk_C; // +0xC

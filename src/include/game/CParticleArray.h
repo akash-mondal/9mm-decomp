@@ -19,10 +19,7 @@ struct CParticleArray {
     static int s_particlesUsed; // 0x518c4c
     static unsigned char s_particlesArray[39616]; // 0x58dd40
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<int> m_unk_0; // +0x0
 };
 SIZE_IS(CParticleArray, 0xC); // estimated
 AT(CParticleArray, m_unk_0, 0x0);
-AT(CParticleArray, m_unk_8, 0x8);

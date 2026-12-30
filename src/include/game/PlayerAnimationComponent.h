@@ -70,7 +70,7 @@ struct PlayerAnimationComponent : IComponent {
     void ConstructAnimators(); // 0xbac86
 
     glitch::scene::ISceneNode *m_unk_10; // +0x10
-    glitch::collada::CAnimationSet *m_animationSet; // +0x14
+    boost::intrusive_ptr<glitch::collada::CAnimationSet> m_animationSet; // +0x14
     CustomSceneNodeAnimatorMixer *m_customSceneNodeAnimatorMixer; // +0x18
     std::vector<CustomSceneNodeAnimatorSet *> m_unk_1C; // +0x1C
     std::vector<CustomSceneNodeAnimatorBlender *> m_unk_28; // +0x28

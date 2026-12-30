@@ -54,6 +54,7 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     void closeAllSubMenus(); // 0x2f8d5c
     int hasOpenSubMenu() const; // 0x2f8dbe
 
+    int m_unk_BC; // +0xBC
     std::vector<glitch::gui::CGUIContextMenu::SItem, glitch::core::SAllocator<glitch::gui::CGUIContextMenu::SItem> > m_unk_C0; // +0xC0
     int m_position; // +0xCC
     int m_position_D0; // +0xD0

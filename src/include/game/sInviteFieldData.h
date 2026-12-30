@@ -11,7 +11,7 @@ struct sInviteFieldData {
     ~sInviteFieldData(); // 0x17c048
     sInviteFieldData &operator=(const sInviteFieldData &); // 0x17be82
 
-    int m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
     std::string m_unk_8; // +0x8
     std::string m_unk_C; // +0xC

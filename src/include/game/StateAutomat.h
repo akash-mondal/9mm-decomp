@@ -54,7 +54,7 @@ struct StateAutomat {
     virtual void OnFocusGain(StateAutomat::State &); // slot +0x10 0x7ac00
     virtual void OnUpdate(StateAutomat::State &, int); // slot +0x14 0x7ab18
     virtual void OnFocusLost(StateAutomat::State &); // slot +0x18 0x7a396
-    virtual bool CheckConditions(StateAutomat::State &, int *&, bool); // slot +0x1C 0x7a3aa
+    virtual int CheckConditions(StateAutomat::State &, int *&, bool); // slot +0x1C 0x7a3aa
     virtual int CheckCondition(StateAutomat::State &, int); // slot +0x20 0x7a6c0
 
     StateAutomat(StateAutomat::Interface &, StateAutomat *); // 0x7ad44

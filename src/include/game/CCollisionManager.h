@@ -27,11 +27,9 @@ struct CCollisionManager {
     bool CollideEllipsoidWithWorld(const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::vector3df &, glitch::core::vector3df &, bool &, bool, bool, bool); // 0x7f19a
     bool GetLowestRoot(float, float, float, float, float *); // 0x80846
 
-    static int s_changeSlidingPlane; // 0x51682c
+    static bool s_changeSlidingPlane; // 0x51682c
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<glitch::core::triangle3df> m_unk_0; // +0x0
     std::vector<glitch::core::triangle3df> m_unk_C; // +0xC
     std::vector<CCollisionZone *> m_unk_18; // +0x18
     char pad_24[4]; // +0x24
@@ -46,9 +44,9 @@ struct CCollisionManager {
     float m_unk_50; // +0x50
     float m_unk_54; // +0x54
     float m_unk_58; // +0x58
-    CGameObject *m_unk_5C; // +0x5C
-    CGameObject *m_unk_60; // +0x60
-    CGameObject *m_unk_64; // +0x64
+    float m_unk_5C; // +0x5C
+    float m_unk_60; // +0x60
+    float m_unk_64; // +0x64
     float m_unk_68; // +0x68
     float m_unk_6C; // +0x6C
     float m_unk_70; // +0x70

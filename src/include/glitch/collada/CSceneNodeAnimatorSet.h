@@ -13,7 +13,7 @@ struct CSceneNodeAnimatorSet : glitch::collada::ISceneNodeAnimator {
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x2ec718
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x2ec980
     virtual const glitch::collada::SChannel *getAnimationTrack(int); // slot +0x54 0x2ec532
-    virtual int getAnimationTrackEx(int); // slot +0x58 0x2ec51e
+    virtual const glitch::collada::CAnimationTrackEx *getAnimationTrackEx(int); // slot +0x58 0x2ec51e
     virtual void setTarget(int, void *, const glitch::collada::animation_track::CApplicatorInfo *); // slot +0x68 0x2ec546
     virtual const char *getBindURI(int); // slot +0x6C 0x2ec960
     virtual int getTargetCount(); // slot +0x70 0x2ec510
@@ -28,7 +28,7 @@ struct CSceneNodeAnimatorSet : glitch::collada::ISceneNodeAnimator {
     int getAnimationData(int); // 0x2ec484
     void init(const boost::intrusive_ptr<glitch::collada::CAnimationSet> &); // 0x2ed0c8
 
-    glitch::collada::CAnimationSet *m_animationSet; // +0x24
+    boost::intrusive_ptr<glitch::collada::CAnimationSet> m_animationSet; // +0x24
     std::vector<void *, glitch::core::SAllocator<void *> > m_unk_28; // +0x28
     std::vector<glitch::collada::animation_track::CApplicatorInfo *, glitch::core::SAllocator<glitch::collada::animation_track::CApplicatorInfo *> > m_unk_34; // +0x34
     std::vector<int, glitch::core::SAllocator<int> > m_unk_40; // +0x40

@@ -16,7 +16,7 @@ struct CColladaBinaryFileLoader : glitch::IReferenceCounted {
     CColladaBinaryFileLoader(glitch::scene::CSceneManager *, const boost::intrusive_ptr<glitch::io::IFileSystem> &); // 0x33d4ec
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x8
-    glitch::io::IFileSystem *m_fileSystem; // +0xC
+    boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0xC
 };
 }}
 SIZE_IS(glitch::scene::CColladaBinaryFileLoader, 0x10);

@@ -3,14 +3,14 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/FlashCharacter.h"
+#include "glitch/core/vector3d.h"
 
 // size 0x38
-struct HitIndicator {
+struct HitIndicator : FlashCharacter {
+    HitIndicator(const char *name, bool flag) : FlashCharacter(name, flag), m_unk_28() {}
 
-    char pad_0[40]; // +0x0
-    int m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
-    int m_unk_30; // +0x30
+    glitch::core::vector3df m_unk_28; // +0x28
     int m_unk_34; // +0x34
 };
 SIZE_IS(HitIndicator, 0x38);

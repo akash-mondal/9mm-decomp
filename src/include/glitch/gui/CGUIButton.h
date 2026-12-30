@@ -32,6 +32,10 @@ struct CGUIButton : glitch::gui::IGUIButton {
 
     CGUIButton(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool); // 0x2f416c
 
+    bool m_unk_BC; // +0xBC
+    bool m_unk_BD; // +0xBD
+    bool m_unk_BE; // +0xBE
+    bool m_unk_BF; // +0xBF
     unsigned int m_unk_C0; // +0xC0
     glitch::gui::IGUISpriteBank *m_iguiSpriteBank; // +0xC4
     glitch::gui::IGUIFont *m_iguiFont; // +0xC8

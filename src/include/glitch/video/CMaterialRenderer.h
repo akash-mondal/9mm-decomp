@@ -17,7 +17,7 @@ struct CMaterialRenderer {
     unsigned short getParameterID(const char *, unsigned short) const; // 0x376ae0
     static boost::intrusive_ptr<glitch::video::CMaterialRenderer> allocate(glitch::video::IVideoDriver *, unsigned short, const char *, const glitch::video::detail::material_renderer_manager::STechniqueList &, unsigned short, const glitch::video::SShaderParameterDef *const *, unsigned int, unsigned short, const unsigned short *); // 0x377442
 
-    int m_unk_0; // +0x0
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_0; // +0x0
     glitch::video::IVideoDriver *m_videoDriver; // +0x4
     int m_unk_8; // +0x8
     unsigned short m_unk_C; // +0xC

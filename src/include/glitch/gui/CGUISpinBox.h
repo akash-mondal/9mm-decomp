@@ -27,6 +27,7 @@ struct CGUISpinBox : glitch::gui::IGUISpinBox {
 
     CGUISpinBox(const wchar_t *, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, const glitch::core::recti &); // 0x310906
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIButton *m_unk_C0; // +0xC0
     glitch::gui::CGUIButton *m_unk_C4; // +0xC4
     float m_stepSize; // +0xC8

@@ -10,9 +10,9 @@ struct SSkinBuffer {
     ~SSkinBuffer(); // 0x2efb04
     glitch::collada::SSkinBuffer &operator=(const glitch::collada::SSkinBuffer &); // 0x2efa42
 
-    glitch::scene::CMeshBuffer *m_meshBuffer; // +0x0
-    glitch::video::detail::IMaterialParameters<glitch::video::CMaterial, glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > *m_unk_4; // +0x4
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_8; // +0x8
+    boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_meshBuffer; // +0x0
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
+    boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
     int m_unk_C; // +0xC
     bool m_unk_10; // +0x10
     bool m_unk_11; // +0x11

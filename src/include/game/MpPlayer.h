@@ -48,7 +48,7 @@ struct MpPlayer {
     int m_unk_68; // +0x68
     int m_unk_6C; // +0x6C
     int m_unk_70; // +0x70
-    char pad_74[4]; // +0x74
+    int pad_74; // +0x74
     int m_unk_78; // +0x78
     int m_unk_7C; // +0x7C
     int m_unk_80; // +0x80

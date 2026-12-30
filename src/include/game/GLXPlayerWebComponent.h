@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 #include "game/GLXPlayerComponent.h"
 
-// size about 0x20 (never allocated alone)
+// size 0x3C
 struct GLXPlayerWebComponent : GLXPlayerComponent {
     virtual ~GLXPlayerWebComponent(); // slot +0x00 0x205468
     virtual void Update(); // slot +0x08 0x2052e2
@@ -26,7 +26,16 @@ struct GLXPlayerWebComponent : GLXPlayerComponent {
     char *m_unk_14; // +0x14
     char *m_unk_18; // +0x18
     char *m_unk_1C; // +0x1C
+    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
+    char *m_unk_24; // +0x24
+    int m_unk_28; // +0x28
+    bool m_unk_2C; // +0x2C
+    char pad_2D[7]; // +0x2D
+    int m_unk_34; // +0x34
+    int m_unk_38; // +0x38
 };
-SIZE_IS(GLXPlayerWebComponent, 0x20); // estimated
+SIZE_IS(GLXPlayerWebComponent, 0x3C);
 AT(GLXPlayerWebComponent, m_unk_10, 0x10);
 AT(GLXPlayerWebComponent, m_unk_1C, 0x1C);
+AT(GLXPlayerWebComponent, m_glxPlayerHttp, 0x20);
+AT(GLXPlayerWebComponent, m_unk_38, 0x38);

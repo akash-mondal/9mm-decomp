@@ -151,9 +151,8 @@ bool CUpgradesManager::IsItemUnlocked(int itemID, int level) const
             xp = GetMpProfile()->m_unk_20;
             mp = GetMpManager();
         } else {
-            int* players = reinterpret_cast<int*>(mp->m_unk_4510);
-            int playerPtr = players[mp->m_unk_4];
-            xp = *reinterpret_cast<int*>(playerPtr + 0x34);
+            MpPlayer* player = mp->m_unk_4510[mp->m_unk_4];
+            xp = player->m_unk_34;
         }
         level = mp->MP_GetPlayerLevel(xp);
     }

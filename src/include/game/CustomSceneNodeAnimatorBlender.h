@@ -23,5 +23,5 @@ struct CustomSceneNodeAnimatorBlender : glitch::collada::CSceneNodeAnimatorBlend
 SIZE_IS(CustomSceneNodeAnimatorBlender, 0x90);
 AT(CustomSceneNodeAnimatorBlender, m_unk_4, 0x74);
 AT(CustomSceneNodeAnimatorBlender, m_unk_8, 0x78);
-AT(CustomSceneNodeAnimatorBlender, m_unk_C, 0x7C);
+AT(CustomSceneNodeAnimatorBlender, m_blendController, 0x80);
 AT(CustomSceneNodeAnimatorBlender, m_additiveAnimator, 0x84);

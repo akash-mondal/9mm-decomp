@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xCC (never allocated alone)
+// size about 0xC8 (never allocated alone)
 struct IGUIImage : glitch::gui::IGUIElement {
     virtual ~IGUIImage(); // slot +0x00 0x307478
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &) = 0; // slot +0x7C
@@ -19,4 +19,4 @@ struct IGUIImage : glitch::gui::IGUIElement {
     IGUIImage(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3072fa
 };
 }}
-SIZE_IS(glitch::gui::IGUIImage, 0xCC); // estimated
+SIZE_IS(glitch::gui::IGUIImage, 0xC8); // estimated

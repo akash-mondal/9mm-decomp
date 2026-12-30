@@ -4,8 +4,9 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/FlashEventableObject.h"
+#include "glitch/core/rect.h"
 
-// size about 0x10 (never allocated alone)
+// size 0x2C
 struct FlashSwitchButton : FlashEventableObject {
     virtual ~FlashSwitchButton(); // slot +0x04 0x54338
     virtual void Move(int, int); // slot +0x0C 0x53e92
@@ -18,5 +19,14 @@ struct FlashSwitchButton : FlashEventableObject {
     FlashSwitchButton(bool, int, const char *, const char *); // 0x543b0
     bool IsOn() const; // 0x53e80
     void On(bool); // 0x53e98
+
+    bool m_unk_10; // +0x10
+    std::string m_unk_14; // +0x14
+    std::string m_unk_18; // +0x18
+    glitch::core::recti m_bounds; // +0x1C
 };
-SIZE_IS(FlashSwitchButton, 0x10); // estimated
+SIZE_IS(FlashSwitchButton, 0x2C);
+AT(FlashSwitchButton, m_unk_10, 0x10);
+AT(FlashSwitchButton, m_unk_14, 0x14);
+AT(FlashSwitchButton, m_unk_18, 0x18);
+AT(FlashSwitchButton, m_bounds, 0x1C);

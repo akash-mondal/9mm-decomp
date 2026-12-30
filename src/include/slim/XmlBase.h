@@ -10,7 +10,7 @@ struct XmlBase {
     XmlBase(); // 0x1fdcae
     ~XmlBase(); // 0x1fddd2
 
-    int m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
 };
 }

@@ -78,8 +78,11 @@ void SummaryScreen::ShowAchievements()
     m_unk_38C.SetText(descText, true);
 }
 
-void SummaryScreen::FocusAchievement(int index)
+__attribute__((optnone)) void SummaryScreen::FocusAchievement(int index)
 {
+    int x;
+    int y;
+
     if (index < 0 || index >= static_cast<int>(m_unk_3CC.size())) {
         return;
     }
@@ -106,8 +109,6 @@ void SummaryScreen::FocusAchievement(int index)
     }
     m_unk_3C8 = achievement;
 
-    int x = 0;
-    int y = 0;
     m_unk_3E4[m_unk_418]->GetPosition(x, y);
     m_unk_420->SetVisible(true);
     m_unk_420->SetPosition(x, y);

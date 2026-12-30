@@ -27,10 +27,10 @@ struct C2DDriver : glitch::IReferenceCounted {
     static void draw2DImage(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::ITexture> &, const glitch::core::position2d<int> &, const glitch::core::recti &, const glitch::core::recti *, glitch::video::SColor, bool); // 0x366056
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_C; // +0xC
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_10; // +0x10
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_C; // +0xC
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_10; // +0x10
     unsigned short m_unk_14; // +0x14
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_18; // +0x18
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_18; // +0x18
     unsigned short m_unk_1C; // +0x1C
     bool m_unk_1E; // +0x1E
 };

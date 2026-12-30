@@ -27,11 +27,11 @@ struct CLuaScriptManager {
     static unsigned char s_streamBuffer[12]; // 0x58dd0c
     static int m_currentObjectPtr; // 0x518c40
     static int m_currentObjectType; // 0x518c44
-    static int s_isConsumingThreads; // 0x518c3c
+    static bool s_isConsumingThreads; // 0x518c3c
     static CLuaScriptManager *Singleton; // 0x518c38
 
     lua_State *m_lua_State; // +0x0
-    glitch::core::stringw *m_unk_4; // +0x4
+    LuaThread *m_unk_4; // +0x4
     std::vector<LuaThread *> m_unk_8; // +0x8
     std::vector<LuaThread *> m_unk_14; // +0x14
     bool m_unk_20; // +0x20

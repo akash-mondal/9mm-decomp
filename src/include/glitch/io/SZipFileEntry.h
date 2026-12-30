@@ -11,7 +11,7 @@ struct SZipFileEntry {
     ~SZipFileEntry(); // 0x332c96
     glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &); // 0x332b58
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8
     int m_unk_C; // +0xC

@@ -96,7 +96,7 @@ void MainMenuInfo::ProcessInputCheats(int input)
     EnableCheats();
 }
 
-int MainMenuInfo::HandleEvent(const SEventInfo &event)
+void MainMenuInfo::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == 2) {
         m_eventInfo = event;
@@ -151,7 +151,6 @@ int MainMenuInfo::HandleEvent(const SEventInfo &event)
             }
         }
     }
-    return 1;
 }
 
 }

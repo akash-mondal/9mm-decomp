@@ -27,8 +27,8 @@ struct CGameObject : EventManager, IEventRecv {
         ~TMaterialPack(); // 0xee7d4
         CGameObject::TMaterialPack &operator=(const CGameObject::TMaterialPack &); // 0xeec2e
 
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_0; // +0x0
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_4; // +0x4
+        boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0
+        boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_4; // +0x4
     };
     virtual ~CGameObject(); // slot +0x00 0xe9c14
     virtual void OnReceiverAttached(unsigned int, bool); // slot +0x08 0xe8cfe

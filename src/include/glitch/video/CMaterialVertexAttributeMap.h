@@ -16,7 +16,7 @@ struct CMaterialVertexAttributeMap {
     static boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &); // 0x3a5c62
 
     int m_unk_0; // +0x0
-    glitch::video::CMaterialRenderer *m_materialRenderer; // +0x4
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_materialRenderer; // +0x4
 };
 }}
 SIZE_IS(glitch::video::CMaterialVertexAttributeMap, 0x8); // estimated

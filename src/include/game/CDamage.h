@@ -13,11 +13,14 @@ struct CDamage {
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC
     glitch::core::vector3df m_unk_10; // +0x10
-    char pad_1C[12]; // +0x1C
+    int m_unk_1C; // +0x1C
+    int m_unk_20; // +0x20
+    int m_unk_24; // +0x24
     CGameObject *m_gameObject; // +0x28
-    char pad_2C[1]; // +0x2C
+    bool m_unk_2C; // +0x2C
     bool m_unk_2D; // +0x2D
-    char pad_2E[2]; // +0x2E
+    bool m_unk_2E; // +0x2E
+    char pad_2F[1]; // +0x2F
 };
 SIZE_IS(CDamage, 0x30); // estimated
 AT(CDamage, m_unk_0, 0x0);

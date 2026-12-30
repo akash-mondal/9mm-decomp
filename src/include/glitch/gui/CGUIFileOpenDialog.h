@@ -16,6 +16,7 @@ struct CGUIFileOpenDialog : glitch::gui::IGUIFileOpenDialog {
     CGUIFileOpenDialog(const wchar_t *, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int); // 0x303e24
     void fillListBox(); // 0x303c4c
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIModalScreen *m_cguiModalScreen; // +0xC0
     glitch::core::stringw m_fileName; // +0xC4
     bool m_unk_C8; // +0xC8
@@ -25,7 +26,7 @@ struct CGUIFileOpenDialog : glitch::gui::IGUIFileOpenDialog {
     glitch::gui::CGUIListBox *m_cguiListBox; // +0xD8
     glitch::gui::CGUIStaticText *m_cguiStaticText; // +0xDC
     char pad_E0[4]; // +0xE0
-    glitch::io::IFileSystem *m_fileSystem; // +0xE4
+    boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0xE4
     glitch::io::CFileList *m_fileList; // +0xE8
 };
 }}

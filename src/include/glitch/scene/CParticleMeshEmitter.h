@@ -37,7 +37,7 @@ struct CParticleMeshEmitter : glitch::scene::IParticleMeshEmitter {
 
     CParticleMeshEmitter(const boost::intrusive_ptr<const glitch::scene::IMesh> &, bool, const glitch::core::vector3df &, float, int, bool, unsigned int, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, unsigned int, unsigned int, int); // 0x345a0c
 
-    const glitch::scene::IMesh *m_mesh; // +0x4
+    boost::intrusive_ptr<const glitch::scene::IMesh> m_mesh; // +0x4
     int m_unk_8; // +0x8
     unsigned int m_unk_C; // +0xC
     int m_mbNumber; // +0x10

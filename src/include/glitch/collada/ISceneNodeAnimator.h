@@ -18,7 +18,7 @@ struct ISceneNodeAnimator : glitch::scene::ISceneNodeAnimator {
     virtual void onUnbind(glitch::scene::ISceneNode *); // slot +0x2C 0x2f0a8c
     virtual int getLength() const; // slot +0x48 0x2f096c
     virtual const glitch::collada::SChannel *getAnimationTrack(int) = 0; // slot +0x54
-    virtual int getAnimationTrackEx(int) = 0; // slot +0x58
+    virtual const glitch::collada::CAnimationTrackEx *getAnimationTrackEx(int) = 0; // slot +0x58
     virtual bool hasCompatibleTarget(const glitch::collada::SChannel &); // slot +0x5C 0x2f0ab2
     virtual bool setCompatibleTarget(const glitch::collada::SChannel &, void *); // slot +0x60 0x2f0cda
     virtual void setTarget(const char *, void *); // slot +0x64 0x2f09c2

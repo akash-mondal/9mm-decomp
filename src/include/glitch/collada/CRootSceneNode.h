@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/IParticleSystemSceneNode.h"
 #include "glitch/collada/CSceneNode.h"
 
 namespace glitch { namespace collada {
@@ -64,7 +65,7 @@ struct CRootSceneNode : glitch::collada::CSceneNode {
     boost::intrusive_ptr<glitch::video::CMaterial> addMaterial(const char *, glitch::video::IVideoDriver *); // 0x2ea05c
     boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(const char *, glitch::video::IVideoDriver *); // 0x2ea0ca
 
-    char pad_140[8]; // +0x140
+    std::list<glitch::collada::IParticleSystemSceneNode *, glitch::core::SAllocator<glitch::collada::IParticleSystemSceneNode *> > m_unk_140; // +0x140
     std::list<glitch::collada::CSkinnedMesh *, glitch::core::SAllocator<glitch::collada::CSkinnedMesh *> > m_unk_148; // +0x148
     std::list<glitch::collada::CMorphingMesh *, glitch::core::SAllocator<glitch::collada::CMorphingMesh *> > m_unk_150; // +0x150
     std::list<glitch::collada::CCameraSceneNode *, glitch::core::SAllocator<glitch::collada::CCameraSceneNode *> > m_unk_158; // +0x158

@@ -29,7 +29,7 @@ struct BufferedRenderer {
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x10
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x10
     glitch::video::CPrimitiveStream m_primitiveStream; // +0x14
     gameswf::array<BufferedRenderer::Batch> m_unk_2C; // +0x2C
     gameswf::array<Vertex> m_unk_3C; // +0x3C

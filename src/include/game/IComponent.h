@@ -23,7 +23,7 @@ struct IComponent : IComponentEventListener {
 
     CGameObject *m_gameObject; // +0x4
     void *m_unk_8; // +0x8
-    bool m_unk_C; // +0xC
+    unsigned char m_unk_C; // +0xC
     bool m_unk_D; // +0xD
     bool m_immortal; // +0xE
     char pad_F[1]; // +0xF

@@ -74,7 +74,11 @@ struct CMinigameControls : IComponent {
     int m_unk_1C; // +0x1C
     int m_unk_20; // +0x20
     int m_unk_24; // +0x24
-    int m_unk_28[5]; // +0x28
+    int m_unk_28; // +0x28
+    int m_unk_2C; // +0x2C
+    std::string m_unk_30; // +0x30
+    std::string m_unk_34; // +0x34
+    std::string m_unk_38; // +0x38
     bool m_unk_3C; // +0x3C
     int m_unk_40; // +0x40
     int m_unk_44; // +0x44

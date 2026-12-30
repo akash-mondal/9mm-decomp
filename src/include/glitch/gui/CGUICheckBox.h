@@ -18,6 +18,8 @@ struct CGUICheckBox : glitch::gui::IGUICheckBox {
 
     CGUICheckBox(bool, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2f53d0
 
+    bool m_unk_BC; // +0xBC
+    bool m_unk_BD; // +0xBD
     unsigned int m_unk_C0; // +0xC0
 };
 }}

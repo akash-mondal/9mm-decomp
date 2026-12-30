@@ -12,7 +12,7 @@ struct IFpsParticleFadeOutAffector : IFpsParticleAffector {
     virtual void setTargetColor(const glitch::video::SColor &) = 0; // slot +0x2C
     virtual void setStartTimePercent(float) = 0; // slot +0x30
     virtual void setEndTimePercent(float) = 0; // slot +0x34
-    virtual CGameObject **getTargetColor() const = 0; // slot +0x38
+    virtual const glitch::video::SColor &getTargetColor() const = 0; // slot +0x38
     virtual float getStartTimePercent() const = 0; // slot +0x3C
     virtual float getEndTimePercent() const = 0; // slot +0x40
 };

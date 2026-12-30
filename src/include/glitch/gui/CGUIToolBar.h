@@ -15,6 +15,8 @@ struct CGUIToolBar : glitch::gui::IGUIToolBar {
     virtual glitch::gui::CGUIButton *addButton(int, const wchar_t *, const wchar_t *, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, bool, bool); // slot +0x7C 0x3199be
 
     CGUIToolBar(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x319afa
+
+    int m_unk_BC; // +0xBC
 };
 }}
 SIZE_IS(glitch::gui::CGUIToolBar, 0xCC);

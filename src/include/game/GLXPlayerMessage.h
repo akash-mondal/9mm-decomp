@@ -17,8 +17,6 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     int processMsgHeaderList(char *); // 0x20604a
     bool SendOnlineMessage(char *, int, char *, char *, int, bool); // 0x206634
 
-    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
-    char pad_24[24]; // +0x24
     glitch::core::stringw *m_unk_3C; // +0x3C
     glitch::core::stringw *m_unk_40; // +0x40
     glitch::core::stringw *m_unk_44; // +0x44
@@ -30,7 +28,7 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     glitch::core::stringw *m_unk_5C; // +0x5C
     unsigned long m_unk_60; // +0x60
     int m_unk_64; // +0x64
-    int m_unk_68; // +0x68
+    char *m_unk_68; // +0x68
     int m_unk_6C; // +0x6C
     int m_unk_70; // +0x70
     int m_unk_74; // +0x74

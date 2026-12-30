@@ -16,8 +16,8 @@ struct CMorphingMesh : glitch::collada::IMesh {
         glitch::collada::CMorphingMesh::SBuffer &operator=(const glitch::collada::CMorphingMesh::SBuffer &); // 0x2dda1e
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_4; // +0x4
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_8; // +0x8
+        boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
+        boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
     };
     // size about 0x8 (never allocated alone)
     struct STarget {

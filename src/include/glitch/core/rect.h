@@ -7,6 +7,10 @@
 namespace glitch { namespace core {
 // size 0x10, from glitch::core::recti
 template<typename T0> struct rect {
+    rect() = default;
+    rect(T0 x, T0 y, T0 x2, T0 y2) : m_unk_0(x), m_unk_4(y), m_unk_8(x2), m_unk_C(y2) {}
+    rect(const rect &other) : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4), m_unk_8(other.m_unk_8), m_unk_C(other.m_unk_C) {}
+
     bool constrainTo(const glitch::core::rect<T0> &); // 0x3020e0
 
     T0 m_unk_0; // +0x0

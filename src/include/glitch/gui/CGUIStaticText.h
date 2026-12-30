@@ -33,8 +33,7 @@ struct CGUIStaticText : glitch::gui::IGUIStaticText {
     CGUIStaticText(const wchar_t *, bool, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, const glitch::core::recti &, bool); // 0x311f3c
     void breakText(); // 0x312346
 
-    int m_unk_C0; // +0xC0
-    int m_unk_C4; // +0xC4
+    std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > m_unk_BC; // +0xBC
     bool m_drawBorder; // +0xC8
     glitch::gui::EGUI_ALIGNMENT m_hTextAlign; // +0xCC
     glitch::gui::EGUI_ALIGNMENT m_vTextAlign; // +0xD0
@@ -48,6 +47,5 @@ struct CGUIStaticText : glitch::gui::IGUIStaticText {
 };
 }}
 SIZE_IS(glitch::gui::CGUIStaticText, 0xF4);
-AT(glitch::gui::CGUIStaticText, m_unk_C0, 0xC0);
 AT(glitch::gui::CGUIStaticText, m_isWordWrapEnabled, 0xD5);
 AT(glitch::gui::CGUIStaticText, m_referenceCounted, 0xE4);

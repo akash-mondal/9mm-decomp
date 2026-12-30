@@ -13,7 +13,7 @@ struct WeaponSwitcher : FlashEventableObject {
     // size 0x34
     struct SWeapon {
 
-        char pad_0[40]; // +0x0
+        FlashCharacter pad_0; // +0x0
         int m_unk_28; // +0x28
         int m_unk_2C; // +0x2C
         int m_unk_30; // +0x30

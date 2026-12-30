@@ -6,5 +6,5 @@
 
 // size not seen
 struct CComponentFactory {
-    static CTriggerComponent *CreateComponent(int, CGameObject *, void *); // 0x9419e
+    static IComponent *CreateComponent(int, CGameObject *, void *); // 0x9419e
 };

@@ -18,6 +18,8 @@ struct CGUIModalScreen : glitch::gui::IGUIElement {
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30c9ec
 
     CGUIModalScreen(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int); // 0x30cb74
+
+    int m_unk_BC; // +0xBC
 };
 }}
 SIZE_IS(glitch::gui::CGUIModalScreen, 0xCC);

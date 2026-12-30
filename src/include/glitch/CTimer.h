@@ -9,8 +9,8 @@ namespace glitch {
 // size 0x8
 struct CTimer : glitch::IReferenceCounted {
     virtual ~CTimer(); // slot +0x00 0x31bebc
-    virtual void getRealTime() const; // slot +0x0C 0x31bffa
-    virtual void getTime() const; // slot +0x10 0x31bff0
+    virtual unsigned int getRealTime() const; // slot +0x0C 0x31bffa
+    virtual unsigned int getTime() const; // slot +0x10 0x31bff0
     virtual void setTime(unsigned int); // slot +0x14 0x31bfe0
     virtual void stop(); // slot +0x18 0x31bfd6
     virtual void start(); // slot +0x1C 0x31bfcc

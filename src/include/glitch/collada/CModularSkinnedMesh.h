@@ -19,8 +19,8 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
         glitch::collada::CModularSkinnedMesh::SModularBuffer &operator=(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2dbbd8
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_4; // +0x4
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_8; // +0x8
+        boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
+        boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
         std::vector<unsigned int, glitch::core::SAllocator<unsigned int> > m_unk_C; // +0xC
         boost::intrusive_ptr<glitch::video::IBuffer> m_unk_18; // +0x18
         bool m_unk_1C; // +0x1C

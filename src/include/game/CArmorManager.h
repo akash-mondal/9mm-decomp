@@ -24,7 +24,7 @@ struct CArmorManager {
     bool ActivateSpecificArmor(int, bool); // 0x1a2c9e
     bool ActivateArmor(bool); // 0x1a2d88
 
-    static unsigned char s_fArmorResistance[12]; // 0x519084
+    static float s_fArmorResistance[3]; // 0x519084
 
     bool m_isArmorDestroyed; // +0x0
     float m_armorAmount; // +0x4

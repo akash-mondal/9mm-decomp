@@ -12,12 +12,7 @@ struct PickableNotifier {
     int Update(); // 0x767fc
     int PickNotify(int, int); // 0x769be
 
-    char pad_0[8]; // +0x0
-    int m_unk_8; // +0x8
-    char pad_C[12]; // +0xC
-    int m_unk_18; // +0x18
-    char pad_1C[24]; // +0x1C
+    std::deque<std::pair<int, std::string> > m_unk_0; // +0x0
+    int m_unk_28[3]; // +0x28
 };
 SIZE_IS(PickableNotifier, 0x34); // estimated
-AT(PickableNotifier, m_unk_8, 0x8);
-AT(PickableNotifier, m_unk_18, 0x18);

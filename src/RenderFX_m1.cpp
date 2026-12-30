@@ -61,12 +61,12 @@ gameswf::character* RenderFX::DepthSearch(int level)
 
     const char* lastPath = 0;
     const char* lastDot = 0;
-    RenderFX::DepthSearchEntry* entries = reinterpret_cast<RenderFX::DepthSearchEntry*>(
-        const_cast<char*>(m_depthSearchData.m_unk_10.m_unk_0));
 
     for (int i = start; i < end; ++i) {
+        RenderFX::DepthSearchEntry* entries = reinterpret_cast<RenderFX::DepthSearchEntry*>(
+            const_cast<char*>(m_depthSearchData.m_unk_10.m_unk_0));
         RenderFX::DepthSearchEntry& entry = entries[i];
-        const char* path = reinterpret_cast<const char*>(entry.m_unk_4);
+        const char* path = entry.m_unk_4;
         if (!path) {
             return 0;
         }
@@ -78,7 +78,7 @@ gameswf::character* RenderFX::DepthSearch(int level)
             }
         }
 
-        gameswf::character* ch = reinterpret_cast<gameswf::character*>(entry.m_unk_0);
+        gameswf::character* ch = entry.m_unk_0;
         int nameLen = TuStringLength(ch->m_tu_string) - 1;
         size_t partLen = static_cast<size_t>(lastDot - path);
         const char* nextPath = path;
@@ -91,12 +91,11 @@ gameswf::character* RenderFX::DepthSearch(int level)
 
         if (ch->is(2)) {
             gameswf::sprite_instance* sprite = static_cast<gameswf::sprite_instance*>(ch);
-            int childCount = sprite->m_display_list.m_unk_4;
-            gameswf::character** children = reinterpret_cast<gameswf::character**>(sprite->m_display_list.m_unk_0);
-            for (int c = 0; c < childCount; ++c) {
+            for (int c = 0; c < sprite->m_display_list.m_unk_4; ++c) {
+                gameswf::character** children = reinterpret_cast<gameswf::character**>(sprite->m_display_list.m_unk_0);
                 RenderFX::DepthSearchEntry childEntry;
-                childEntry.m_unk_0 = reinterpret_cast<int>(children[c]);
-                childEntry.m_unk_4 = reinterpret_cast<int>(nextPath);
+                childEntry.m_unk_0 = children[c];
+                childEntry.m_unk_4 = nextPath;
                 m_depthSearchData.m_unk_10.push_back(childEntry);
             }
         }

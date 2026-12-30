@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/MpPlayer.h"
 
 // size 0x4544
 struct MpManager {
@@ -117,7 +118,7 @@ struct MpManager {
     int m_unk_1C; // +0x1C
     int m_unk_20; // +0x20
     int m_unk_24; // +0x24
-    unsigned char m_unk_28; // +0x28
+    int m_unk_28; // +0x28
     int m_unk_2C; // +0x2C
     int m_unk_30; // +0x30
     bool m_unk_34; // +0x34
@@ -174,9 +175,7 @@ struct MpManager {
     UDPPacket *m_unk_3D0C; // +0x3D0C
     unsigned char m_unk_3D10; // +0x3D10
     char pad_3D11[2047]; // +0x3D11
-    int m_unk_4510; // +0x4510
-    int m_unk_4514; // +0x4514
-    int m_unk_4518; // +0x4518
+    std::vector<MpPlayer *> m_unk_4510; // +0x4510
     bool m_unk_451C; // +0x451C
     int m_unk_4520; // +0x4520
     int m_unk_4524; // +0x4524

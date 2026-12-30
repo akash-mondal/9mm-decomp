@@ -9,7 +9,7 @@ struct CCollisionZone {
     void RemoveCollisionObject(CCollisionComponent *); // 0x7d65c
 
     std::vector<CCollisionComponent *> m_unk_0; // +0x0
-    int m_unk_C; // +0xC
+    CZone *m_unk_C; // +0xC
 };
 SIZE_IS(CCollisionZone, 0x10); // estimated
 AT(CCollisionZone, m_unk_0, 0x0);

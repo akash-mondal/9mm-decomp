@@ -46,8 +46,8 @@ struct FlashArrowMenu : FlashEventableObject {
     std::vector<glitch::core::position2d<int> > m_unk_1C; // +0x1C
     FlashButton m_unk_28; // +0x28
     FlashButton m_unk_A4; // +0xA4
-    int m_unk_120; // +0x120
-    int m_unk_124; // +0x124
+    std::string m_unk_120; // +0x120
+    std::string m_unk_124; // +0x124
     int m_currentMenuIndex; // +0x128
     int m_unk_12C; // +0x12C
     int m_unk_130; // +0x130

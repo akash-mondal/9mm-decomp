@@ -16,7 +16,7 @@ struct TrackingLog {
     static unsigned char m_szRecievedResponse[32]; // 0x5982e0
     static TrackingLog *Singleton[2]; // 0x519098
 
-    char *m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
     char pad_C[48]; // +0xC

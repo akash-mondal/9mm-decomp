@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "vox/SoundXMLDef.h"
 #include "vox/c8stringcomp.h"
 #include "vox/stringcomp.h"
 
@@ -23,9 +24,7 @@ struct VoxSoundPackXML {
     bool GetGroupMask(const char *, int &) const; // 0x1d8f22
     bool LoadXML(const char *); // 0x1d9002
 
-    vox::SoundXMLDef *m_unk_0; // +0x0
-    vox::SoundXMLDef *m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<vox::SoundXMLDef, vox::SAllocator<vox::SoundXMLDef> > m_unk_0; // +0x0
     std::vector<vox::GroupXMLDef, vox::SAllocator<vox::GroupXMLDef> > m_unk_C; // +0xC
     std::vector<vox::BankXMLDef, vox::SAllocator<vox::BankXMLDef> > m_unk_18; // +0x18
     std::vector<vox::EventXMLDef, vox::SAllocator<vox::EventXMLDef> > m_unk_24; // +0x24

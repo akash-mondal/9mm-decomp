@@ -44,12 +44,6 @@ struct CMacOSXDevice : glitch::IDevice {
     void createDriver(); // 0x399d94
     void initKeycodes(); // 0x399f42
 
-    glitch::CMacOSXDevice::CCursorControl *m_cursorControl; // +0x24
-    char pad_28[8]; // +0x28
-    glitch::COSOperator *m_cosOperator; // +0x30
-    char pad_34[8]; // +0x34
-    glitch::video::CVideoModeList m_videoModeList; // +0x3C
-    char pad_B4[40]; // +0xB4
     int m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
     int m_unk_E4; // +0xE4
@@ -63,7 +57,6 @@ struct CMacOSXDevice : glitch::IDevice {
 };
 }
 SIZE_IS(glitch::CMacOSXDevice, 0x11C);
-AT(glitch::CMacOSXDevice, m_cursorControl, 0x24);
 AT(glitch::CMacOSXDevice, m_unk_E8, 0xE8);
 AT(glitch::CMacOSXDevice, m_isWindowActive, 0x110);
 SIZE_IS(glitch::CMacOSXDevice::CCursorControl, 0x38);

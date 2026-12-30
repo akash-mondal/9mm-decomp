@@ -19,9 +19,6 @@ struct GLXPlayerUserFriend : GLXPlayerWebComponent {
     bool sendGetUserFriends(int, int); // 0x201c36
     bool sendAddUserFriend(char *, char *, bool); // 0x201cf0
 
-    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
-    char *m_unk_24; // +0x24
-    char pad_28[20]; // +0x28
     int m_friendsCount; // +0x3C
     char **m_unk_40; // +0x40
     char **m_unk_44; // +0x44

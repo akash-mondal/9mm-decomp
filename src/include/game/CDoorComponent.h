@@ -42,8 +42,8 @@ struct CDoorComponent : IComponent, IEventRecv {
     bool m_isEnabled; // +0x2E
     bool m_isAutoClosed; // +0x2F
     bool m_unk_30; // +0x30
-    IComponent *m_unk_34; // +0x34
-    IComponent *m_unk_38; // +0x38
+    CCollisionComponent *m_unk_34; // +0x34
+    CCollisionComponent *m_unk_38; // +0x38
 };
 SIZE_IS(CDoorComponent, 0x3C);
 AT(CDoorComponent, m_componentDoor, 0x14);

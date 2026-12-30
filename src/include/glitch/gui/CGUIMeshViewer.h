@@ -18,7 +18,8 @@ struct CGUIMeshViewer : glitch::gui::IGUIMeshViewer {
 
     CGUIMeshViewer(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30b248
 
-    glitch::scene::IAnimatedMesh *m_mesh; // +0xC0
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_BC; // +0xBC
+    boost::intrusive_ptr<glitch::scene::IAnimatedMesh> m_mesh; // +0xC0
 };
 }}
 SIZE_IS(glitch::gui::CGUIMeshViewer, 0xD0);

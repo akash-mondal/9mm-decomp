@@ -5,10 +5,6 @@
 #include "game/TMaterial.h"
 #include "glitch/scene/ISceneNode.h"
 
-struct CSoundInfo {
-    glitch::core::stringc m_unk_0;
-};
-
 CGameObject::CGameObject(short type)
     : m_unk_1A0(glitch::core::matrix4::E_CONSTRUCTOR_2)
 {

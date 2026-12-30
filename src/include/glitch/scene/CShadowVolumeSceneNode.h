@@ -26,7 +26,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
         glitch::video::CVertexStreams *m_unk_14; // +0x14
         int m_unk_18; // +0x18
         int m_unk_1C; // +0x1C
-        glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_20; // +0x20
+        boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_20; // +0x20
         boost::intrusive_ptr<glitch::video::IBuffer> m_unk_24; // +0x24
         glitch::IReferenceCounted *m_referenceCounted; // +0x28
         glitch::video::CPrimitiveStream m_primitiveStream; // +0x2C
@@ -60,7 +60,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     std::vector<glitch::scene::CShadowVolumeSceneNode::SShadowVolume, glitch::core::SAllocator<glitch::scene::CShadowVolumeSceneNode::SShadowVolume> > m_unk_11C; // +0x11C
     std::vector<boost::intrusive_ptr<glitch::video::CLight>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::CLight> > > m_unk_128; // +0x128
     std::vector<glitch::core::plane3df, glitch::core::SAllocator<glitch::core::plane3df> > m_unk_134; // +0x134
-    const glitch::scene::IMesh *m_mesh; // +0x140
+    boost::intrusive_ptr<const glitch::scene::IMesh> m_mesh; // +0x140
     glitch::core::stringw *m_unk_144; // +0x144
     int m_unk_148; // +0x148
     int m_unk_14C; // +0x14C

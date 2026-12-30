@@ -10,12 +10,12 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| Rewritten, every branch tested | 206 | 24 KB |
-| Rewritten, some branches not reached by the test | 107 | 60 KB |
-| Rewritten, cannot be run by the test yet | 21 | 13 KB |
+| Rewritten, every branch tested | 1,571 | 121 KB |
+| Rewritten, some branches not reached by the test | 366 | 156 KB |
+| Rewritten, cannot be run by the test yet | 58 | 24 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **2.5 %** of the functions, **3.2 %** of the code.
+Tested so far: **15.2 %** of the functions, **10.3 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -23,31 +23,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `PlayerAnimationComponent` | 38 | 61 |
+| `CMemoryStream` | 41 | 43 |
+| `NPCAnimationComponent` | 31 | 33 |
+| `DataPacketLobby` | 30 | 46 |
+| `PlayerAnimationComponent` | 28 | 61 |
 | `CGameObject` | 26 | 81 |
-| `CustomSceneNodeAnimatorSet` | 17 | 21 |
-| `CWeaponManager` | 15 | 71 |
-| `CLevel` | 12 | 117 |
-| `Comms` | 12 | 69 |
-| `VoxSoundManager` | 12 | 41 |
-| `CHighwayComponent` | 11 | 12 |
-| `Menus` | 10 | 10 |
-| `XPlayerLeaderBoard` | 9 | 31 |
-| `Menus::JoinGameMenuBT` | 9 | 11 |
-| `GS_InGameMenuFlash` | 9 | 10 |
-| `CFpsParticleBoxEmitter` | 7 | 39 |
-| `CMotionComponent` | 6 | 55 |
-| `CUpgradesManager` | 6 | 34 |
-| `CGameProgress` | 6 | 10 |
-| `RenderFX` | 5 | 45 |
-| `Menus::LeaderBoardMenu` | 5 | 10 |
-| `CTriLooseOctTreeNode` | 5 | 7 |
-| `CPlayerBaseComponent` | 4 | 23 |
-| `Menus::IgmHelp` | 4 | 18 |
-| `Menus::MainMenuInfo` | 4 | 13 |
-| `FlashManager` | 3 | 66 |
-| `GS_IngameLoading` | 3 | 10 |
-| `Menus::MultiplayerMenu` | 3 | 10 |
+| `CIPhoneSocket` | 25 | 31 |
+| `CWeaponManager` | 24 | 71 |
+| `GLXPlayerHttp` | 23 | 23 |
+| `CHealthComponent` | 22 | 24 |
+| `RemotePlayerComponent` | 21 | 38 |
+| `CMotionComponent` | 20 | 55 |
+| `RenderFX` | 20 | 45 |
+| `CFpsParticleBoxEmitter` | 20 | 39 |
+| `CLevel` | 18 | 117 |
+| `CLuaScriptManager` | 18 | 19 |
+| `Menus::JoinGameMenu` | 17 | 22 |
+| `Menus::IgmCustomizeControls` | 16 | 22 |
+| `CStateAutomatComponent` | 16 | 19 |
+| `FlashJoystick` | 16 | 19 |
+| `Menus::MainMenuHelpScrn` | 16 | 18 |
+| `CAnimationComponent` | 15 | 23 |
+| `Menus::OnlineAdvancedMenu` | 15 | 23 |
+| `GenericDataPacket` | 15 | 16 |
+| `StanceButton` | 15 | 15 |
+| `Comms` | 14 | 69 |
 
 ## How a function is tested
 

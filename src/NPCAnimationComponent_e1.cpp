@@ -1,0 +1,136 @@
+#include "game/NPCAnimationComponent.h"
+#include "game/BlendController.h"
+#include "game/CGameObject.h"
+#include "game/CLevel.h"
+#include "game/CustomSceneNodeAnimatorSet.h"
+#include "glitch/scene/ITimelineController.h"
+
+extern const char *MOVE_ANIM_NAMES[][76];
+
+int NPCAnimationComponent::GetCurrentAnimationLength()
+{
+    CustomSceneNodeAnimatorSet *animator =
+        m_unk_194 ? m_unk_190 : m_unk_18C;
+    return animator->getTimelineCtrl()->getCurrentClipLength();
+}
+
+int NPCAnimationComponent::GetType() const
+{
+    return 13;
+}
+
+const char *NPCAnimationComponent::GetLeftJumpAnim()
+{
+    return MOVE_ANIM_NAMES[m_unk_1A0][64];
+}
+
+const char *NPCAnimationComponent::GetRightJumpAnim()
+{
+    return MOVE_ANIM_NAMES[m_unk_1A0][65];
+}
+
+void NPCAnimationComponent::SetCurrentAnimationLoop(bool loop)
+{
+    CustomSceneNodeAnimatorSet *animator =
+        m_unk_194 ? m_unk_190 : m_unk_18C;
+    animator->setAnimation(m_unk_19C, loop, 1.0f);
+}
+
+bool NPCAnimationComponent::IsCurrentAnimFinished()
+{
+    if (m_unk_194) {
+        if (m_unk_199)
+            return true;
+        return m_unk_7C[17]->getWeight(16) < 0.1f;
+    }
+
+    if (m_unk_198)
+        return true;
+    return m_unk_7C[17]->getWeight(15) < 0.1f;
+}
+
+int NPCAnimationComponent::StateAnimStop(int duration)
+{
+    m_unk_7C[17]->setWeight(0, 0.0f);
+    m_unk_7C[17]->setTransition(0, duration);
+
+    for (int i = 1; i < 17; ++i) {
+        m_unk_7C[17]->setWeight(i, 0.0f);
+        m_unk_7C[17]->setTransition(i, duration);
+    }
+    return 0;
+}
+
+void NPCAnimationComponent::StateAnimStart(int index, float weight,
+                                            int duration)
+{
+    m_unk_7C[17]->setWeight(index, weight);
+    m_unk_7C[17]->setTransition(index, duration);
+}
+
+void NPCAnimationComponent::PlayAnimation(int animation, int clipIndex,
+                                           bool loop, float speed)
+{
+    ++m_unk_194;
+    if (m_unk_194 == 2)
+        m_unk_194 = 0;
+
+    m_unk_19C = animation;
+    if (m_unk_194) {
+        m_unk_199 = false;
+        m_unk_190->setAnimation(animation, loop, speed);
+    } else {
+        m_unk_18C->setAnimation(animation, loop, speed);
+        m_unk_198 = false;
+    }
+
+    StateAnimStop(clipIndex);
+    StateAnimStart(m_unk_194 ? 16 : 15, 1.0f, clipIndex);
+}
+
+void NPCAnimationComponent::CustomAnimStop(int which, int duration)
+{
+    int index = which ? 16 : 15;
+    m_unk_7C[17]->setWeight(index, 0.0f);
+    m_unk_7C[17]->setTransition(index, duration);
+}
+
+void NPCAnimationComponent::CustomAnim2FinishedCallback(
+    glitch::scene::ITimelineController *controller, void *userData)
+{
+    if (!controller->getLoop()) {
+        NPCAnimationComponent *component =
+            static_cast<NPCAnimationComponent *>(userData);
+        component->m_unk_199 = true;
+        component->CustomAnimStop(1, 400);
+    }
+}
+
+void NPCAnimationComponent::CustomAnim1FinishedCallback(
+    glitch::scene::ITimelineController *controller, void *userData)
+{
+    if (!controller->getLoop()) {
+        NPCAnimationComponent *component =
+            static_cast<NPCAnimationComponent *>(userData);
+        component->m_unk_198 = true;
+        component->CustomAnimStop(0, 400);
+    }
+}
+
+void NPCAnimationComponent::Update(int deltaTime)
+{
+    ++CLevel::s_iDebugInfoActiveEnemies;
+
+    if (IComponent::m_gameObject->IsDead() && IsCurrentAnimFinished())
+        return;
+
+    PlayerAnimationComponent::Update(deltaTime);
+}
+
+void NPCAnimationComponent::EnableCurrentAnimationMotionUpdate(bool enabled,
+                                                               int motionParam)
+{
+    int value = enabled ? motionParam : 0;
+    m_unk_18C->setMotionParam(value);
+    m_unk_190->setMotionParam(value);
+}

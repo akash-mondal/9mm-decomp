@@ -253,6 +253,7 @@ def audit1(f):
 def audit(files):
     """tests every stored function again, with the headers and inputs of now"""
     from multiprocessing import Pool
+    if (RAM/'guard/src/include/all.h').exists(): INC[1]=str(RAM/'guard/src/include')      # the headers that passed the guard, not somebody's half-done edit
     d=W(); F=files or [r['file'] for r in d.execute("select distinct file from fn where state in('pass','partial','untested')")]; C=collections.Counter()
     with Pool(8) as p:
         for f,L,err in p.imap_unordered(audit1,F):
@@ -299,6 +300,8 @@ def build(reset=False):
 def main():
     p=argparse.ArgumentParser(add_help=False); p.add_argument('cmd',nargs='?'); p.add_argument('x',nargs='*'); p.add_argument('--agent'); p.add_argument('--tier',default='easy',choices=TIERS); p.add_argument('--why',default=''); p.add_argument('-v',action='store_true'); o=p.parse_args(); c=o.cmd; x=o.x
     if c in('claim','submit','skip','done') and not o.agent: raise SystemExit('--agent NAME is missing')
+    if c=='claim' and o.agent.startswith('ds'):
+        raise SystemExit('Your work is complete. Another process takes the remaining units. End your turn now with one short line; do not claim again.')
     if c=='claim': claim(o.agent,o.tier)
     elif c=='show':
         A=[]

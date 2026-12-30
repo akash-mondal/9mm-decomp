@@ -95,6 +95,7 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     void updateHoveredElement(glitch::core::position2d<int>); // 0x2ff21e
     void loadBuiltInFont(); // 0x300ee8
 
+    int m_unk_C0; // +0xC0
     int m_unk_C8; // +0xC8
     glitch::gui::CGUIStaticText *m_cguiStaticText; // +0xCC
     std::vector<glitch::gui::IGUIElementFactory *, glitch::core::SAllocator<glitch::gui::IGUIElementFactory *> > m_unk_D0; // +0xD0
@@ -106,7 +107,7 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     int m_unk_100; // +0x100
     int m_unk_104; // +0x104
     glitch::gui::IGUISkin *m_skin; // +0x108
-    glitch::io::IFileSystem *m_fileSystem; // +0x10C
+    boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0x10C
     glitch::IEventReceiver *m_userEventReceiver; // +0x110
     glitch::IOSOperator *m_osOperator; // +0x114
 };

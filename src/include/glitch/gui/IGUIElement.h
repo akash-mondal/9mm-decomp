@@ -8,7 +8,7 @@
 #include "glitch/io/IAttributeExchangingObject.h"
 
 namespace glitch { namespace gui {
-// size about 0xCC (never allocated alone)
+// size about 0xC8 (never allocated alone)
 struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExchangingObject {
     virtual ~IGUIElement(); // slot +0x00 0x30324e
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x301eca
@@ -82,10 +82,9 @@ struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExcha
     glitch::gui::EGUI_ALIGNMENT m_bottomAlign; // +0xB0
     glitch::gui::CGUIEnvironment *m_cguiEnvironment; // +0xB4
     glitch::gui::EGUI_ELEMENT_TYPE m_unk_B8; // +0xB8
-    char pad_BC[4]; // +0xBC
 };
 }}
-SIZE_IS(glitch::gui::IGUIElement, 0xCC); // estimated
+SIZE_IS(glitch::gui::IGUIElement, 0xC8); // estimated
 AT(glitch::gui::IGUIElement, m_children, 0x4);
 AT(glitch::gui::IGUIElement, m_visible, 0x84);
 AT(glitch::gui::IGUIElement, m_unk_B8, 0xB8);

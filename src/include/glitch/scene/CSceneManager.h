@@ -82,7 +82,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     virtual void update(float, bool); // slot +0x60 0x34edc8
     virtual bool postEventFromUser(const glitch::SEvent &); // slot +0x64 0x34eaf4
     virtual void clear(); // slot +0x68 0x34f5c8
-    virtual void addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x6C 0x34f282
+    virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x6C 0x34f282
     virtual glitch::scene::CSceneManager *createNewSceneManager(bool); // slot +0x70 0x35001e
     virtual bool saveScene(const char *, glitch::scene::ISceneUserDataSerializer *); // slot +0x74 0x34efa2
     virtual bool saveScene(glitch::io::IWriteFile *, glitch::scene::ISceneUserDataSerializer *); // slot +0x78 0x3516aa
@@ -112,9 +112,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     template<typename M0> void renderList(glitch::scene::E_SCENE_NODE_RENDER_PASS, std::vector<M0, glitch::core::SAllocator<M0> > &, bool, bool); // 0x1c8d6a
 
     glitch::scene::CEmptySceneNode *m_name; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
+    boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > m_unk_8; // +0x8
     glitch::video::IVideoDriver *m_unk_14; // +0x14
     glitch::video::IVideoDriver *m_unk_18; // +0x18
     glitch::video::CBatchDriver *m_batchDriver; // +0x1C
@@ -134,9 +132,8 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     glitch::scene::CSceneManager::SUnsortedNodeEntry m_unk_9C; // +0x9C
     glitch::scene::ISceneNode *m_sceneNode; // +0xA4
     glitch::scene::CSceneManager::SUnsortedNodeEntry m_unk_A8; // +0xA8
-    glitch::scene::CSceneManager::SUnsortedNodeEntry m_unk_B0; // +0xB0
-    int m_unk_B8; // +0xB8
-    int m_unk_BC; // +0xBC
+    int m_unk_B0; // +0xB0
+    std::vector<glitch::scene::IMeshLoader *, glitch::core::SAllocator<glitch::scene::IMeshLoader *> > m_unk_B4; // +0xB4
     std::vector<glitch::scene::ISceneNode *, glitch::core::SAllocator<glitch::scene::ISceneNode *> > m_unk_C0; // +0xC0
     std::vector<glitch::scene::ISceneNodeFactory *, glitch::core::SAllocator<glitch::scene::ISceneNodeFactory *> > m_unk_CC; // +0xCC
     std::vector<glitch::scene::ISceneNodeAnimatorFactory *, glitch::core::SAllocator<glitch::scene::ISceneNodeAnimatorFactory *> > m_unk_D8; // +0xD8

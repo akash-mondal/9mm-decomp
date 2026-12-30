@@ -22,6 +22,7 @@ struct CGUIInOutFader : glitch::gui::IGUIInOutFader {
 
     CGUIInOutFader(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30782a
 
+    int m_unk_BC; // +0xBC
     int m_unk_C0; // +0xC0
     int m_unk_C4; // +0xC4
     glitch::video::SColor m_unk_C8; // +0xC8

@@ -3,6 +3,9 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/SCreationParameters.h"
+#include "glitch/SEvent.h"
+#include "glitch/video/CVideoModeList.h"
 #include "glitch/IReferenceCounted.h"
 
 namespace glitch {
@@ -38,9 +41,21 @@ struct IDevice : glitch::IReferenceCounted {
     glitch::gui::CGUIEnvironment *m_cguiEnvironment; // +0x18
     glitch::scene::CSceneManager *m_unk_1C; // +0x1C
     glitch::CTimer *m_timer; // +0x20
+    glitch::gui::ICursorControl *m_cursorControl; // +0x24
+    glitch::IEventReceiver *m_userReceiver; // +0x28
+    glitch::CLogger *m_logger; // +0x2C
+    glitch::IOSOperator *m_osOperator; // +0x30
+    glitch::io::IFileSystem *m_fileSystem; // +0x34
+    glitch::IReferenceCounted *m_unk_38; // +0x38
+    glitch::video::CVideoModeList m_videoModeList; // +0x3C
+    glitch::SCreationParameters m_creationParameters; // +0x5C
+    std::deque<glitch::SEvent, glitch::core::SAllocator<glitch::SEvent> > m_events; // +0xB4
 };
 }
-SIZE_IS(glitch::IDevice, 0x24); // estimated
+SIZE_IS(glitch::IDevice, 0xDC); // estimated
 AT(glitch::IDevice, m_resFileManager, 0x8);
 AT(glitch::IDevice, m_c2DDriver, 0x14);
 AT(glitch::IDevice, m_timer, 0x20);
+AT(glitch::IDevice, m_fileSystem, 0x34);
+AT(glitch::IDevice, m_creationParameters, 0x5C);
+AT(glitch::IDevice, m_events, 0xB4);

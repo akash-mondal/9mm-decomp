@@ -266,7 +266,8 @@ bool Wait(lua_State *); // 0x10a1fe
 void RegisterScriptFunctions(); // 0x10a262
 bool AreNodesNameEqual(const char *, const char *); // 0x11a90a
 int GetLevelInfoSP(int); // 0x153fd9
-int GetLevelInfoMP(int); // 0x153feb
+struct SLevelInfoMP;
+const SLevelInfoMP *GetLevelInfoMP(int); // 0x153feb
 int GetIGMLevelInfoMP(int); // 0x153ffd
 const SWeaponSelectData *GetWeaponPrimWeaponInfoIGM(int); // 0x159071
 const SWeaponSelectData *GetWeaponSecWeaponInfoIGM(int); // 0x159083

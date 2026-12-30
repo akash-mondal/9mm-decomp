@@ -25,18 +25,18 @@ struct GLXPlayerHttp {
     virtual bool IsSendByPost(); // slot +0x44 0x203712
     virtual void Start(); // slot +0x48 0x203722
     virtual int GetServerAddress(); // slot +0x4C 0x203736
-    virtual bool GetSendPercentage(); // slot +0x50 0x203744
+    virtual unsigned int GetSendPercentage(); // slot +0x50 0x203744
 
     GLXPlayerHttp(char *, char *, char *); // 0x203632
 
     CIPhoneSocket *m_ciPhoneSocket; // +0x4
     char pad_8[1024]; // +0x8
-    glitch::core::stringw *m_response; // +0x408
+    char *m_response; // +0x408
     int m_responseLen; // +0x40C
     int m_serverAddress; // +0x410
-    int m_unk_414; // +0x414
+    char *m_unk_414; // +0x414
     int m_unk_418; // +0x418
-    glitch::core::stringw *m_unk_41C; // +0x41C
+    char *m_unk_41C; // +0x41C
     int m_unk_420; // +0x420
     bool m_isSendByPost; // +0x424
 };

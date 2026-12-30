@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xCC (never allocated alone)
+// size about 0xC8 (never allocated alone)
 struct IGUIWindow : glitch::gui::IGUIElement {
     virtual ~IGUIWindow(); // slot +0x00 0x31b31c
     virtual glitch::gui::CGUIButton *getCloseButton() const = 0; // slot +0x7C
@@ -16,4 +16,4 @@ struct IGUIWindow : glitch::gui::IGUIElement {
     IGUIWindow(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x31b19e
 };
 }}
-SIZE_IS(glitch::gui::IGUIWindow, 0xCC); // estimated
+SIZE_IS(glitch::gui::IGUIWindow, 0xC8); // estimated

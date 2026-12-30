@@ -27,7 +27,7 @@ struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x2eb422
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x2eb246
     virtual const glitch::collada::SChannel *getAnimationTrack(int); // slot +0x54 0x2eaeea
-    virtual int getAnimationTrackEx(int); // slot +0x58 0x2eb0e6
+    virtual const glitch::collada::CAnimationTrackEx *getAnimationTrackEx(int); // slot +0x58 0x2eb0e6
     virtual void setTarget(int, void *, const glitch::collada::animation_track::CApplicatorInfo *); // slot +0x68 0x2eb118
     virtual const char *getBindURI(int); // slot +0x6C 0x2eb0fe
     virtual int getTargetCount(); // slot +0x70 0x2eb234

@@ -85,15 +85,15 @@ struct CLobbySkin : GLXPlayerMPBaseObserver {
     void SetPlayerList(DataPacket *, int); // 0x12f662
 
     std::string m_unk_14C; // +0x14C
-    glitch::core::stringw *m_unk_150; // +0x150
+    _ROOM_INFO **m_unk_150; // +0x150
     _ROOM_INFO *m__ROOM_INFO; // +0x154
     int m_unk_158; // +0x158
-    int m_unk_15C; // +0x15C
+    char *m_unk_15C; // +0x15C
     char *m_unk_160; // +0x160
     glitch::core::stringw *m_unk_164; // +0x164
     glitch::core::stringw *m_unk_168; // +0x168
     int m_unk_16C; // +0x16C
-    glitch::core::stringw *m_unk_170; // +0x170
+    _PLAYER_INFO **m_unk_170; // +0x170
     int m_unk_174; // +0x174
     _SPECTATOR_LIST m__SPECTATOR_LIST; // +0x178
     int m_unk_190; // +0x190

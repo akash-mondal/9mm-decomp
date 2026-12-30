@@ -7,7 +7,7 @@
 // size not seen
 struct UIHint {
     ~UIHint(); // 0x77784
-    UIHint(); // 0x777f4
+    __attribute__((optimize("O3", "optimize-sibling-calls"))) UIHint(); // 0x777f4
     void HideAll(); // 0x7778a
     void ShowUIHint(int, bool); // 0x777fe
 };

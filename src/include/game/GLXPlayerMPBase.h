@@ -32,10 +32,10 @@ struct GLXPlayerMPBase {
     char m_unk_8; // +0x8
     char pad_9[63]; // +0x9
     int m_unk_48; // +0x48
-    glitch::core::stringw *m_unk_4C; // +0x4C
+    char *m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
     Connection *m_connection; // +0x54
-    glitch::core::stringw *m_unk_58; // +0x58
+    char *m_unk_58; // +0x58
     int m_unk_5C; // +0x5C
     unsigned char m_unk_60; // +0x60
     unsigned char m_unk_61; // +0x61

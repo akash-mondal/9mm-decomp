@@ -54,9 +54,9 @@ struct FlashManager : IUpdatable, IEventRecv {
     Menus::ConfrimForActionMenuState *ConfrimForActionMenu(); // 0x405a8
     bool UpdateScoreBoard(); // 0x405ea
     bool GetLetterSpacing(const char *, float &) const; // 0x40692
-    int GetFlashRoot() const; // 0x406bc
+    gameswf::root *GetFlashRoot() const; // 0x406bc
     void LoadSwf(const char *); // 0x406d2
-    int FindCharacters(gameswf::character *, const char *, int) const; // 0x40850
+    gameswf::array<gameswf::character *> *FindCharacters(gameswf::character *, const char *, int) const; // 0x40850
     MenuState *GetHud(); // 0x40866
     bool IsButtonVisible(int); // 0x40888
     void SetButtonVisible(int, bool); // 0x408ce
@@ -124,7 +124,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     float m_unk_1E0; // +0x1E0
     char pad_1E4[8]; // +0x1E4
     float m_unk_1EC; // +0x1EC
-    char pad_1F0[4]; // +0x1F0
+    int m_unk_1F0; // +0x1F0
     std::vector<MenuFX::State *> m_unk_1F4; // +0x1F4
     std::vector<glitch::core::position2d<int> > m_unk_200; // +0x200
     std::vector<FlashEventableObject *> m_unk_20C; // +0x20C

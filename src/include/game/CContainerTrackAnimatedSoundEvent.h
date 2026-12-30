@@ -12,7 +12,7 @@ struct CContainerTrackAnimatedSoundEvent {
     CContainerTrackAnimatedSoundEvent &operator=(const CContainerTrackAnimatedSoundEvent &); // 0x8abf8
     void Load(CMemoryStream *); // 0x8ae0a
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
     glitch::core::stringc m_unk_C; // +0xC

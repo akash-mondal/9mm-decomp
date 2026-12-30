@@ -4,6 +4,8 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponent.h"
+#include "glitch/core/aabbox3d.h"
+#include "glitch/core/CMatrix4.h"
 #include "glitch/core/vector3d.h"
 
 // size 0xA4
@@ -25,16 +27,15 @@ struct CCollisionComponent : IComponent {
     void SelectColTris(const glitch::core::aabbox3df &, std::vector<int> &, bool); // 0x92a14
     void UpdateDinamicCollision(); // 0x92c6a
 
-    glitch::core::vector3df m_unk_10; // +0x10
-    glitch::core::vector3df m_unk_1C; // +0x1C
+    glitch::core::aabbox3df m_unk_10; // +0x10
     CComponentCollision *m_componentCollision; // +0x28
     std::vector<glitch::core::triangle3df> m_unk_2C; // +0x2C
     std::vector<glitch::core::triangle3df> m_unk_38; // +0x38
     std::vector<SCollisionTriangleInfo> m_unk_44; // +0x44
-    bool m_unk_50; // +0x50
+    unsigned char m_unk_50; // +0x50
     CTriLooseOctTree *m_triLooseOctTree; // +0x54
-    glitch::scene::ISceneNode *m_unk_58[17]; // +0x58
-    bool m_unk_9C; // +0x9C
+    glitch::scene::ISceneNode *m_unk_58; // +0x58
+    glitch::core::matrix4 m_unk_5C; // +0x5C
     int m_unk_A0; // +0xA0
 };
 SIZE_IS(CCollisionComponent, 0xA4);

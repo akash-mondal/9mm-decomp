@@ -3,11 +3,13 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CGameObject.h"
 #include "game/CPVSCellSpace.h"
 #include "game/FingerSlideTrace.h"
 #include "game/ILevelPool.h"
 #include "game/PickupManager.h"
 #include "glitch/core/vector3d.h"
+#include "glitch/video/SColor.h"
 
 // size 0x39C
 struct CLevel : ILevelPool {
@@ -150,7 +152,7 @@ struct CLevel : ILevelPool {
 
     int m_unk_30; // +0x30
     bool m_isRestarting; // +0x34
-    const char *m_unk_38; // +0x38
+    std::string m_unk_38; // +0x38
     int m_unk_3C; // +0x3C
     char pad_40[4]; // +0x40
     int m_unk_44; // +0x44
@@ -164,7 +166,7 @@ struct CLevel : ILevelPool {
     bool m_unk_5A; // +0x5A
     bool m_unk_5B; // +0x5B
     int m_unk_5C; // +0x5C
-    CGameObject *m_fogColor; // +0x60
+    glitch::video::SColor m_fogColor; // +0x60
     float m_unk_64; // +0x64
     float m_unk_68; // +0x68
     glitch::core::stringc m_unk_6C; // +0x6C
@@ -208,9 +210,9 @@ struct CLevel : ILevelPool {
     int m_unk_184; // +0x184
     int m_unk_188; // +0x188
     bool m_unk_18C; // +0x18C
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_190; // +0x190
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_194; // +0x194
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_198; // +0x198
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_190; // +0x190
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_194; // +0x194
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_198; // +0x198
     bool m_unk_19C; // +0x19C
     glitch::core::vector3df m_unk_1A0; // +0x1A0
     CGameObjectManager *m_gameObjectManager; // +0x1AC
@@ -222,8 +224,7 @@ struct CLevel : ILevelPool {
     std::vector<std::pair<int, glitch::scene::ISceneNode *> > m_unk_1E8; // +0x1E8
     bool m_unk_1F4; // +0x1F4
     FingerSlideTrace m_fingerSlideTrace; // +0x1F8
-    int m_unk_22C; // +0x22C
-    int m_unk_230; // +0x230
+    std::list<CGameObject *> m_unk_22C; // +0x22C
     std::vector<std::pair<int, int> > m_unk_234; // +0x234
     char pad_240[4]; // +0x240
     std::vector<CLightComponent *> m_unk_244; // +0x244

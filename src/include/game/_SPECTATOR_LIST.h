@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/_PLAYER_INFO.h"
 
 // size about 0x18 (never allocated alone)
 struct _SPECTATOR_LIST {
@@ -10,8 +11,7 @@ struct _SPECTATOR_LIST {
     ~_SPECTATOR_LIST(); // 0x131ce4
     void PopFront(); // 0x131c76
 
-    _SPECTATOR_LIST *m_unk_0; // +0x0
-    _SPECTATOR_LIST *m_unk_4; // +0x4
+    std::list<_PLAYER_INFO *> m_unk_0; // +0x0
     _PLAYER_INFO *m__PLAYER_INFO; // +0x8
     char pad_C[12]; // +0xC
 };

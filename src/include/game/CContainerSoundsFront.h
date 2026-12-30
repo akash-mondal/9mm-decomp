@@ -12,7 +12,7 @@ struct CContainerSoundsFront {
     void Load(CMemoryStream *); // 0xf61d4
     CContainerSoundsFront &operator=(const CContainerSoundsFront &); // 0xf6920
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4
 };
 SIZE_IS(CContainerSoundsFront, 0x8);

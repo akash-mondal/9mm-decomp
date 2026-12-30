@@ -38,8 +38,6 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     bool sendDownloadUserAvatar(char *); // 0x20e4ae
     bool sendGetUserAvatar(char *, bool); // 0x20e56e
 
-    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
-    char pad_24[24]; // +0x24
     int m_unk_3C; // +0x3C
     glitch::core::stringw *m_unk_40; // +0x40
     glitch::core::stringw *m_unk_44; // +0x44

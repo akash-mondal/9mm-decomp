@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/HudRadar.h"
 #include "game/CrosshairManager.h"
 #include "game/FlashCharacter.h"
 #include "game/MPNotifier.h"
@@ -42,7 +43,7 @@ struct HudState : MenuState {
     void AddKillNotification(int, int, int, bool); // 0x55642
     void AddXPNotification(int, int); // 0x5565e
     void AddNotification(int, int); // 0x55676
-    static void SetTargetObjective(glitch::core::vector3df); // 0x5568a
+    void SetTargetObjective(glitch::core::vector3df); // 0x5568a
     void ClearRadarTargets(); // 0x5569e
     void RemoveRadarTarget(CGameObject *); // 0x556ae
     void AddRadarTarget(CGameObject *); // 0x556c2
@@ -90,7 +91,7 @@ struct HudState : MenuState {
     int m_unk_E0; // +0xE0
     bool m_unk_E4; // +0xE4
     UIHint m_uiHint; // +0xE5
-    char pad_E9[423]; // +0xE9
+    HudRadar m_hudRadar; // +0xE8
     MPNotifier m_mpNotifier; // +0x290
     PickableNotifier m_pickableNotifier; // +0x320
     CrosshairManager m_crosshairManager; // +0x354

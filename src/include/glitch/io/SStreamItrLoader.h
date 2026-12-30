@@ -13,7 +13,7 @@ struct SStreamItrLoader {
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
-    glitch::video::IBuffer *m_buffer; // +0x8
+    boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x8
     bool m_unk_C; // +0xC
     int m_unk_10; // +0x10
     unsigned short m_unk_14; // +0x14

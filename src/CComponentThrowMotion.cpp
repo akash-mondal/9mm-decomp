@@ -1,0 +1,17 @@
+#include "game/CComponentThrowMotion.h"
+#include "game/CMemoryStream.h"
+
+void CComponentThrowMotion::Load(CMemoryStream* stream)
+{
+    m_unk_4 = stream->ReadFloat();
+    m_unk_8 = stream->ReadInt();
+    m_unk_C = stream->ReadFloat();
+    m_unk_10 = stream->ReadFloat();
+    m_unk_14 = stream->ReadFloat();
+    m_unk_18 = stream->ReadInt();
+    m_unk_1C = stream->ReadInt();
+}
+
+CComponentThrowMotion::~CComponentThrowMotion()
+{
+}

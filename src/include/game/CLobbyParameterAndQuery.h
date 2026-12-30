@@ -11,7 +11,7 @@ struct CLobbyParameterAndQuery {
     virtual void AddQueryCondition(int, compareOptT, char *); // slot +0x0C 0x2164ea
     virtual int AddQueryCondition(int, compareOptT, int); // slot +0x10 0x2162ae
     virtual void AddQueryMaxPlayerCount(compareOptT, int); // slot +0x14 0x21629a
-    virtual glitch::core::stringw *PackParameter(int &); // slot +0x18 0x21633a
+    virtual char *PackParameter(int &); // slot +0x18 0x21633a
 
     CLobbyParameterAndQuery(); // 0x2167e2
 

@@ -15,7 +15,7 @@ struct CFileList : glitch::io::IFileList {
         ~FileEntry(); // 0x328332
         glitch::io::CFileList::FileEntry &operator=(const glitch::io::CFileList::FileEntry &); // 0x32826a
 
-        int m_unk_0; // +0x0
+        glitch::core::stringc m_unk_0; // +0x0
         glitch::core::stringc m_unk_4; // +0x4
         int m_unk_8; // +0x8
         bool m_unk_C; // +0xC

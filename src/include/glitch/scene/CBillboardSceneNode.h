@@ -72,7 +72,7 @@ struct CBillboardSceneNode : glitch::scene::IBillboardSceneNode {
     float m_unk_1C4; // +0x1C4
     float m_unk_1C8; // +0x1C8
     CGameObject *m_unk_1CC; // +0x1CC
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_1D0; // +0x1D0
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_1D0; // +0x1D0
 };
 }}
 SIZE_IS(glitch::scene::CBillboardSceneNode, 0x1DC);

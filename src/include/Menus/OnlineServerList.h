@@ -25,7 +25,7 @@ struct OnlineServerList : MenuState {
     int LocalizePage(); // 0x1a4b78
     int GetSelectedGame(); // 0x1a51f2
     void DeterminePageCount(); // 0x1a5274
-    int ShowTablePage(); // 0x1a533e
+    void ShowTablePage(); // 0x1a533e
 
     FlashJoinGameTable *m_flashJoinGameTable; // +0xC4
     int m_unk_C8; // +0xC8

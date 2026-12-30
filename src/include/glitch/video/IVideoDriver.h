@@ -204,12 +204,12 @@ struct IVideoDriver : glitch::IReferenceCounted {
     int m_unk_70; // +0x70
     int m_unk_74; // +0x74
     int m_unk_78; // +0x78
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_7C; // +0x7C
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_80; // +0x80
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_84; // +0x84
-    glitch::video::IBuffer *m_unk_88; // +0x88
-    glitch::video::IBuffer *m_unk_8C; // +0x8C
-    glitch::video::IBuffer *m_unk_90; // +0x90
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_7C; // +0x7C
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_80; // +0x80
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_84; // +0x84
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_88; // +0x88
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_8C; // +0x8C
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_90; // +0x90
     std::vector<boost::intrusive_ptr<glitch::video::IBuffer>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IBuffer> > > m_unk_94; // +0x94
     std::vector<boost::intrusive_ptr<glitch::video::IRenderTarget>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IRenderTarget> > > m_unk_A0; // +0xA0
     glitch::IDevice *m_device; // +0xAC
@@ -223,7 +223,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     const glitch::video::CGLSLShader *m_cglslShader; // +0xCC
     unsigned char m_unk_D0; // +0xD0
     unsigned char m_unk_D1; // +0xD1
-    unsigned char m_unk_D2[4]; // +0xD2
+    unsigned short m_unk_D2[2]; // +0xD2
     unsigned char m_unk_D6[4]; // +0xD6
     glitch::video::CMaterialRendererManager *m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
@@ -231,7 +231,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     std::vector<boost::intrusive_ptr<glitch::scene::CAppendMeshBuffer>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::CAppendMeshBuffer> > > m_unk_E8; // +0xE8
     int m_unk_F4; // +0xF4
     glitch::scene::CAppendMeshBuffer *m_appendMeshBuffer; // +0xF8
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_FC; // +0xFC
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_FC; // +0xFC
     glitch::IReferenceCounted *m_referenceCounted; // +0x100
     glitch::collada::SMesh *m_mesh; // +0x104
     glitch::video::CMaterial *m_unk_108; // +0x108
@@ -240,9 +240,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
     unsigned short m_unk_10E; // +0x10E
     int m_unk_110; // +0x110
     glitch::video::E_ORIENTATION m_unk_114; // +0x114
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_118; // +0x118
-    glitch::video::CVertexAttributeMap *m_vertexAttributeMap; // +0x11C
-    char pad_120[12]; // +0x120
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_118; // +0x118
+    boost::intrusive_ptr<glitch::video::CVertexAttributeMap> m_vertexAttributeMap[4]; // +0x11C
     std::vector<glitch::video::IRenderBuffer *, glitch::core::SAllocator<glitch::video::IRenderBuffer *> > m_unk_12C; // +0x12C
 };
 }}

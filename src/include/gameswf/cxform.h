@@ -14,7 +14,7 @@ struct cxform {
     void read_rgb(gameswf::stream *); // 0x42e0dc
     void concatenate(const gameswf::cxform &); // 0x42e512
 
-    static unsigned char identity[32]; // 0x599100
+    static gameswf::cxform identity; // 0x599100
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

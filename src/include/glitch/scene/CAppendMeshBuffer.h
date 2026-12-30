@@ -33,8 +33,8 @@ struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
     unsigned int m_unk_40; // +0x40
     const Vertex *m_unk_44; // +0x44
     const Vertex *m_unk_48; // +0x48
-    glitch::video::IBuffer *m_unk_4C; // +0x4C
-    glitch::video::IBuffer *m_unk_50; // +0x50
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_4C; // +0x4C
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_50; // +0x50
     bool m_unk_54; // +0x54
     std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > m_unk_58; // +0x58
 };

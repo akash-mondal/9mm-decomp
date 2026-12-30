@@ -26,7 +26,7 @@ static inline VoxSoundManager* GetVoxSoundManager()
 
 namespace Menus {
 
-int IgmDisplay::GotFocus()
+void IgmDisplay::GotFocus()
 {
     MenuState::GotFocus();
     FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
@@ -63,10 +63,9 @@ int IgmDisplay::GotFocus()
 
     m_unk_D4 = S_GetTime();
     fn_0009d69b()->SetHandler(this);
-    return 0;
 }
 
-int IgmDisplay::HandleEvent(const SEventInfo& event)
+void IgmDisplay::HandleEvent(const SEventInfo& event)
 {
     if (!m_eventInfo.m_unk_4 && event.m_unk_C == 2) {
         m_eventInfo = event;
@@ -75,22 +74,22 @@ int IgmDisplay::HandleEvent(const SEventInfo& event)
 
     if (event.m_unk_C == 0) {
         if (event.m_unk_20 != 0x1b) {
-            return 0;
+            return;
         }
         if (event.m_weaponSwitcher->m_unk_C == 10) {
             SetBrightness(event.m_unk_18, event.m_unk_1C);
         }
         if (m_unk_D0) {
-            return 0;
+            return;
         }
         m_unk_D0 = true;
         m_flashButton->SetEnable(false);
         m_unk_B8 = true;
-        return 0;
+        return;
     }
 
     if (event.m_unk_C != 2) {
-        return 0;
+        return;
     }
 
     if (m_unk_D0) {
@@ -103,14 +102,14 @@ int IgmDisplay::HandleEvent(const SEventInfo& event)
             GetVoxSoundManager()->Play("sfx_menu_confirm", pos, 0, false);
             SetBrightness(event.m_unk_18, event.m_unk_1C);
         }
-        return 0;
+        return;
     }
 
     if (event.m_unk_20 == 0x14) {
         glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
         GetVoxSoundManager()->Play("sfx_dealer_int_wrong_answer", pos, 0, false);
         FlashManager::GetInstance()->PopMenu(false);
-        return 0;
+        return;
     }
 
     if (event.m_unk_20 == 0x1c) {
@@ -122,8 +121,6 @@ int IgmDisplay::HandleEvent(const SEventInfo& event)
             g_00514938 = true;
         }
     }
-
-    return 0;
 }
 
 }

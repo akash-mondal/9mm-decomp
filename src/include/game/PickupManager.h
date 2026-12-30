@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CGameObject.h"
 
 // size about 0x18 (never allocated alone)
 struct PickupManager {
@@ -17,8 +18,7 @@ struct PickupManager {
     void Update(int); // 0x137136
     void PickUpLastClosestWeapon(); // 0x137252
 
-    PickupManager *m_unk_0; // +0x0
-    PickupManager *m_unk_4; // +0x4
+    std::list<CGameObject *> m_unk_0; // +0x0
     CGameObject *m_gameObject; // +0x8
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10

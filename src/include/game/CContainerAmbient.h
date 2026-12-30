@@ -8,7 +8,7 @@
 struct CContainerAmbient {
     void Load(CMemoryStream *); // 0x1e448
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };

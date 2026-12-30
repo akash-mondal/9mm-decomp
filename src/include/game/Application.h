@@ -80,8 +80,8 @@ struct Application {
     bool m_unk_98; // +0x98
     bool m_unk_99; // +0x99
     char pad_9A[10]; // +0x9A
-    glitch::gui::IGUIElement *m_iguiElement; // +0xA4
-    glitch::gui::CGUIModalScreen *m_cguiModalScreen; // +0xA8
+    int m_iguiElement; // +0xA4
+    int m_cguiModalScreen; // +0xA8
     bool m_unk_AC; // +0xAC
     bool m_unk_AD; // +0xAD
     bool m_unk_AE; // +0xAE

@@ -48,18 +48,15 @@ struct RenderFX {
     // size about 0x8 (never allocated alone)
     struct DepthSearchEntry {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        gameswf::character *m_unk_0; // +0x0
+        const char *m_unk_4; // +0x4
     };
     // size about 0x20 (never allocated alone)
     struct DepthSearchData {
         ~DepthSearchData(); // 0x4350d2
         void Init(gameswf::character *, const char *); // 0x4350f4
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
-        bool m_unk_C; // +0xC
+        gameswf::array<int> m_unk_0; // +0x0
         gameswf::array<RenderFX::DepthSearchEntry> m_unk_10; // +0x10
     };
     // size about 0x28 (never allocated alone)
@@ -124,7 +121,7 @@ struct RenderFX {
     static void ClearGlyphTextureCaches(gameswf::player_context *); // 0x430c96
     void SetOrientation(gameswf::orientation_mode); // 0x430ce6
     gameswf::character *DepthSearch(int); // 0x430cfe
-    int Find(const char *, gameswf::character *); // 0x430e84
+    gameswf::character *Find(const char *, gameswf::character *); // 0x430e84
     gameswf::edit_text_character *Find(const char *); // 0x430ecc
     void GotoFrame(const char *, int, bool); // 0x430f56
     unsigned int GetTextWidth(const char *); // 0x430fae
@@ -178,7 +175,6 @@ AT(RenderFX::Cursor, m_unk_0, 0x0);
 AT(RenderFX::Cursor, m_unk_C, 0xC);
 SIZE_IS(RenderFX::DepthSearchData, 0x20); // estimated
 AT(RenderFX::DepthSearchData, m_unk_0, 0x0);
-AT(RenderFX::DepthSearchData, m_unk_8, 0x8);
 AT(RenderFX::DepthSearchData, m_unk_10, 0x10);
 SIZE_IS(RenderFX::DepthSearchEntry, 0x8); // estimated
 AT(RenderFX::DepthSearchEntry, m_unk_0, 0x0);

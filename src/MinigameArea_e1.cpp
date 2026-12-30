@@ -1,0 +1,110 @@
+#include "game/MinigameArea.h"
+#include "game/Application.h"
+#include "game/FlashManager.h"
+#include "glitch/core/position2d.h"
+#include "glitch/core/rect.h"
+
+extern int *g_005146a8;
+extern int *g_005146c8;
+
+void MinigameArea::Update()
+{
+}
+
+void MinigameArea::Move(int, int)
+{
+}
+
+bool MinigameArea::IsPointIn(int x, int y) const
+{
+    return x >= m_unk_10 && y >= m_unk_14 &&
+        x <= m_unk_18 && y <= m_unk_1C;
+}
+
+void MinigameArea::HideAll()
+{
+    for (std::size_t i = 0; i < m_unk_20.size(); ++i) {
+        FlashManager::GetInstance()->SetVisible(m_unk_20[i].c_str(), false, false);
+    }
+}
+
+int MinigameArea::GetCurrentDialogueTextY()
+{
+    const int gameState = Application::GetInstance()->m_unk_88;
+    const char *dialogueName =
+        static_cast<unsigned int>(gameState - 5) <= 2
+            ? "txt_dialogue_anisa"
+            : "txt_dialogue";
+
+    glitch::core::recti rect(0, 0, 0, 0);
+    FlashManager::GetInstance()->GetBounds(rect, dialogueName);
+
+    static int LINE_OFFSET = (*g_005146a8 * 25) / 320;
+    return rect.m_unk_4 - LINE_OFFSET;
+}
+
+glitch::core::recti MinigameArea::GetBadgeButtonRect()
+{
+    glitch::core::recti rect(0, 0, 0, 0);
+    const char *name = m_unk_68[0].c_str();
+    FlashManager::GetInstance()->GetBounds(rect, name);
+    return rect;
+}
+
+glitch::core::position2d<int> MinigameArea::GetPos() const
+{
+    return glitch::core::position2d<int>(
+        *g_005146c8 / 2, *g_005146a8 / 2);
+}
+
+void MinigameArea::UpdateBadgeButton(int elapsed, int duration)
+{
+    if (!m_unk_68.empty()) {
+        const char *name = m_unk_68[0].c_str();
+        FlashManager *flash = FlashManager::GetInstance();
+        flash->GotoFrame(name, (elapsed * 20) / duration, false);
+    }
+}
+
+void MinigameArea::ShowBadgeButton(int index, int x, int y)
+{
+    HideAll();
+    FlashManager::GetInstance()->SetVisible(
+        m_unk_68[index].c_str(), true, false);
+    FlashManager::GetInstance()->GotoFrame(
+        m_unk_68[index].c_str(), 0, true);
+    FlashManager::GetInstance()->SetPosition(
+        m_unk_68[index].c_str(), x, y);
+}
+
+void MinigameArea::ShowCraneButtons(std::string first, std::string second)
+{
+    HideAll();
+    for (std::map<std::string, std::string>::iterator it = m_unk_74.begin();
+         it != m_unk_74.end(); ++it) {
+        FlashManager::GetInstance()->SetVisible(
+            it->second.c_str(), true, false);
+        const char *frame = it->first == first || it->first == second
+            ? "pressed"
+            : "disabled";
+        FlashManager::GetInstance()->GotoFrame(
+            it->second.c_str(), frame, false);
+    }
+}
+
+void MinigameArea::ShowCircle(int index)
+{
+    HideAll();
+    FlashManager::GetInstance()->SetVisible(
+        m_unk_5C[index].c_str(), true, false);
+    FlashManager::GetInstance()->GotoFrame(
+        m_unk_5C[index].c_str(), 0, true);
+}
+
+MinigameArea::~MinigameArea()
+{
+}
+
+MinigameArea::MinigameArea()
+{
+}

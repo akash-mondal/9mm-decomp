@@ -11,8 +11,10 @@ struct CColladaHardwareTextureSkinTechnique : glitch::collada::detail::IColladaS
     struct SHardwareData;
     // size not seen
     struct SHardwareData {
-        int m_unk_0;
-        int m_unk_4;
+        unsigned short m_unk_0;
+        unsigned short m_unk_2;
+        unsigned short m_unk_4;
+        unsigned char m_unk_6;
     };
     virtual ~CColladaHardwareTextureSkinTechnique(); // slot +0x00 0x3a4862
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a3d30

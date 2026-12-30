@@ -38,9 +38,6 @@ struct XPlayerLeaderBoard : GLXPlayerWebComponent {
     int processRanking(char *); // 0x133636
     void setCurrentPlayerLeaderboardAvatar(boost::intrusive_ptr<glitch::video::ITexture>); // 0x133ce0
 
-    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
-    char *m_unk_24; // +0x24
-    char pad_28[20]; // +0x28
     int m_leaderboardState; // +0x3C
     int m_unk_40; // +0x40
     char **m_unk_44; // +0x44

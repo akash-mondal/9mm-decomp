@@ -31,13 +31,13 @@ struct CPlaneSceneNode : glitch::scene::ISceneNode {
     CGameObject *m_gameObject; // +0x120
     int m_unk_124; // +0x124
     glitch::core::aabbox3df m_boundingBox; // +0x128
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_140; // +0x140
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_144; // +0x144
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_148; // +0x148
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_140; // +0x140
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_144; // +0x144
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_148; // +0x148
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_14C; // +0x14C
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_150; // +0x150
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_154; // +0x154
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_158; // +0x158
+    boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_154; // +0x154
+    boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_158; // +0x158
     int m_unk_15C; // +0x15C
 };
 SIZE_IS(CPlaneSceneNode, 0x168);

@@ -7,7 +7,7 @@
 // size 0x4
 struct CContainerSounds__ {
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
 };
 SIZE_IS(CContainerSounds__, 0x4);
 AT(CContainerSounds__, m_unk_0, 0x0);

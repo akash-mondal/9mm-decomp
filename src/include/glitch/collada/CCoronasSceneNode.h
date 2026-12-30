@@ -81,7 +81,7 @@ struct CCoronasSceneNode : glitch::scene::ISceneNode {
     unsigned char m_unk_1E1; // +0x1E1
     unsigned char m_unk_1E2; // +0x1E2
     unsigned char m_unk_1E3; // +0x1E3
-    glitch::ISharedMemoryBlockHeader<glitch::video::CVertexStreams> *m_unk_1E4; // +0x1E4
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_1E4; // +0x1E4
     glitch::collada::CRootSceneNode *m_rootSceneNode; // +0x1E8
 };
 }}

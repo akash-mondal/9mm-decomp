@@ -8,9 +8,6 @@
 struct rss {
     void read(const slim::XmlNode *); // 0x1fc1d8
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+    std::vector<channel> m_channels; // +0x0
 };
-SIZE_IS(rss, 0x8); // estimated
-AT(rss, m_unk_0, 0x0);
-AT(rss, m_unk_4, 0x4);
+SIZE_IS(rss, 0xC); // estimated

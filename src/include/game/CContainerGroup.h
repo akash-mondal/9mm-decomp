@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CContainerZone_.h"
 
 // size 0x18
 struct CContainerGroup {
@@ -12,9 +13,7 @@ struct CContainerGroup {
     void Load(CMemoryStream *); // 0x1e0ee
     CContainerGroup &operator=(const CContainerGroup &); // 0x1f020
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<CContainerZone_> m_unk_0; // +0x0
     std::vector<CContainerMetaZone> m_unk_C; // +0xC
 };
 SIZE_IS(CContainerGroup, 0x18);

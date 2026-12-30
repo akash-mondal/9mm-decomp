@@ -12,7 +12,7 @@ struct CContainerTracksAnimatedPos {
     CContainerTracksAnimatedPos &operator=(const CContainerTracksAnimatedPos &); // 0x8bec2
     void Load(CMemoryStream *); // 0x8c18e
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     std::vector<CContainerTrackPosEvent> m_unk_4; // +0x4
 };
 SIZE_IS(CContainerTracksAnimatedPos, 0x10);

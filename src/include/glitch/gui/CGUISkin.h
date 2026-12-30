@@ -124,7 +124,16 @@ struct CGUISkin : glitch::gui::IGUISkin {
     int m_unk_58[9]; // +0x58
     int m_unk_7C; // +0x7C
     int m_unk_80[23]; // +0x80
-    glitch::IReferenceCounted *m_unk_DC[15]; // +0xDC
+    glitch::IReferenceCounted *m_unk_DC[6]; // +0xDC
+    glitch::core::stringw m_unk_F4; // +0xF4
+    glitch::core::stringw m_unk_F8; // +0xF8
+    glitch::core::stringw m_unk_FC; // +0xFC
+    glitch::core::stringw m_unk_100; // +0x100
+    glitch::core::stringw m_unk_104; // +0x104
+    glitch::core::stringw m_unk_108; // +0x108
+    glitch::core::stringw m_unk_10C; // +0x10C
+    glitch::core::stringw m_unk_110; // +0x110
+    glitch::IReferenceCounted *m_unk_114; // +0x114
     bool m_unk_118; // +0x118
     glitch::gui::EGUI_SKIN_TYPE m_type; // +0x11C
 };

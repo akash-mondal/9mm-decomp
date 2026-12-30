@@ -96,7 +96,7 @@ struct CFpsParticleSystemSceneNode : IFpsParticleSystemSceneNode {
     bool m_unk_174; // +0x174
     boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x178
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_17C; // +0x17C
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x180
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x180
     boost::intrusive_ptr<glitch::video::IBuffer> m_unk_184; // +0x184
     int m_unk_188; // +0x188
     glitch::core::vector3df m_boundingBox; // +0x18C

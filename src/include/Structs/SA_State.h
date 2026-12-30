@@ -16,8 +16,8 @@ struct SA_State {
     int m_unk_8; // +0x8
     glitch::core::stringc m_unk_C; // +0xC
     int m_unk_10; // +0x10
-    glitch::core::stringw *m_unk_14; // +0x14
-    glitch::core::stringw *m_unk_18; // +0x18
+    int *m_unk_14; // +0x14
+    int **m_unk_18; // +0x18
 };
 }
 SIZE_IS(Structs::SA_State, 0x1C); // estimated

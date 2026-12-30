@@ -7,7 +7,7 @@
 // size 0x10
 struct sFriendData {
 
-    int m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     bool m_unk_4; // +0x4
     bool m_unk_5[3]; // +0x5
     int m_unk_8; // +0x8

@@ -24,7 +24,7 @@ struct CMeshSceneNode : glitch::scene::IMeshSceneNode {
     CMeshSceneNode(const boost::intrusive_ptr<glitch::collada::IMesh> &, glitch::collada::SNode *, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x2d951a
 
     glitch::collada::SNode *m_node; // +0x118
-    glitch::collada::IMesh *m_mesh; // +0x11C
+    boost::intrusive_ptr<glitch::collada::IMesh> m_mesh; // +0x11C
 };
 }}
 SIZE_IS(glitch::collada::CMeshSceneNode, 0x128);

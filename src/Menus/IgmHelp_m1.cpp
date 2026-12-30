@@ -65,7 +65,7 @@ void IgmHelp::DisplayHelpMessage(int page)
     FlashManager::GetInstance()->SetText(textName, message.c_str(), false, useHtml);
 }
 
-int IgmHelp::HandleEvent(const SEventInfo &event)
+void IgmHelp::HandleEvent(const SEventInfo &event)
 {
     int previousState = m_eventInfo.m_unk_4;
     if (previousState == 0 && event.m_unk_C == 2) {
@@ -74,7 +74,7 @@ int IgmHelp::HandleEvent(const SEventInfo &event)
     m_eventInfo.m_unk_4 = 0;
 
     if (event.m_unk_C != 2) {
-        return previousState;
+        return;
     }
 
     switch (event.m_unk_20) {
@@ -86,7 +86,8 @@ int IgmHelp::HandleEvent(const SEventInfo &event)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
                    "../../src/IO/Audio/VoxSoundManager.h");
         }
-        return VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+        VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+        break;
     }
     case 0x66: {
         GoForward();
@@ -96,7 +97,8 @@ int IgmHelp::HandleEvent(const SEventInfo &event)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
                    "../../src/IO/Audio/VoxSoundManager.h");
         }
-        return VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+        VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+        break;
     }
     case 0x14: {
         FLASH_DBG(8, "BACK");
@@ -107,10 +109,10 @@ int IgmHelp::HandleEvent(const SEventInfo &event)
         }
         VoxSoundManager::Singleton->Play("sfx_dealer_int_wrong_answer", soundPos, 0, false);
         FlashManager::GetInstance()->PopMenu(false);
-        return 0;
+        break;
     }
     default:
-        return event.m_unk_20;
+        break;
     }
 }
 

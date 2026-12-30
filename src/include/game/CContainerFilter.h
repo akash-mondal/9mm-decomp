@@ -8,10 +8,7 @@
 struct CContainerFilter {
     void Load(CMemoryStream *); // 0x85a7e
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    char pad_8[4]; // +0x8
+    std::vector<CContainerFilterNode> m_unk_0; // +0x0
 };
 SIZE_IS(CContainerFilter, 0xC);
 AT(CContainerFilter, m_unk_0, 0x0);
-AT(CContainerFilter, m_unk_4, 0x4);

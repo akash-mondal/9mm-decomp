@@ -18,6 +18,7 @@ struct CGUIWindow : glitch::gui::IGUIWindow {
 
     CGUIWindow(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x319fec
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIModalScreen *m_cguiModalScreen; // +0xC0
     bool m_unk_C4; // +0xC4
     glitch::gui::CGUIButton *m_closeButton; // +0xC8

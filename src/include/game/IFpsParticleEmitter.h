@@ -6,6 +6,7 @@
 #include "glitch/io/IAttributeExchangingObject.h"
 
 // size about 0xC (never allocated alone)
+// base classes checked against the original vtables: do not change them
 struct IFpsParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x12164c
     virtual ~IFpsParticleEmitter(); // slot +0x08 0x121a0e

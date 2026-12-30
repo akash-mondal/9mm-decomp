@@ -18,7 +18,7 @@ struct OnlineLogin : MenuState {
 
     OnlineLogin(); // 0x149c02
     void enmaskUserData(char *, char *); // 0x14a0ea
-    int inputUserPassword(int); // 0x14a728
+    void inputUserPassword(int); // 0x14a728
 
     int m_unk_C4; // +0xC4
     int m_unk_C8; // +0xC8

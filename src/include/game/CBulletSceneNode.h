@@ -25,9 +25,9 @@ struct CBulletSceneNode : glitch::scene::ISceneNode {
     glitch::core::vector3df m_boundingBox; // +0x118
     glitch::core::vector3df m_unk_124; // +0x124
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_130; // +0x130
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x134
-    glitch::video::IBuffer *m_unk_138; // +0x138
-    glitch::video::IBuffer *m_unk_13C; // +0x13C
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x134
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_138; // +0x138
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_13C; // +0x13C
     glitch::scene::ISceneNode *m_sceneNode; // +0x140
     bool m_unk_144; // +0x144
     float m_unk_148; // +0x148

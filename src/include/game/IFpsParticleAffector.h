@@ -18,7 +18,6 @@ struct IFpsParticleAffector : virtual glitch::io::IAttributeExchangingObject {
     virtual int Deserialize(CMemoryStream &) = 0; // slot +0x28
 
     bool m_enabled; // +0x4
-    char pad_5[3]; // +0x5
 };
 SIZE_IS(IFpsParticleAffector, 0x10); // estimated
 AT(IFpsParticleAffector, m_enabled, 0x4);

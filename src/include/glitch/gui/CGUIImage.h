@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/gui/IGUIImage.h"
 
 namespace glitch { namespace gui {
@@ -21,6 +22,7 @@ struct CGUIImage : glitch::gui::IGUIImage {
 
     CGUIImage(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x306ee4
 
+    glitch::video::SColor m_unk_BC; // +0xBC
     boost::intrusive_ptr<glitch::video::ITexture> m_texture; // +0xC0
     bool m_useAlphaChannel; // +0xC4
     bool m_scaleImage; // +0xC5

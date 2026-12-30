@@ -43,6 +43,9 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
     void inputChar(wchar_t); // 0x2fc2da
     bool processKey(const glitch::SEvent &); // 0x2fd0b4
 
+    bool m_unk_BC; // +0xBC
+    bool m_unk_BD; // +0xBD
+    bool m_unk_BE; // +0xBE
     wchar_t m_unk_C0; // +0xC0
     wchar_t m_unk_C4; // +0xC4
     CGameObject *m_overrideColor; // +0xC8

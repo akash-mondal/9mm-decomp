@@ -26,7 +26,7 @@ struct ConfrimForActionMenuState : MenuState {
     void LevelsGained(int, int, bool); // 0x54616
     void SetAddFriendName(const std::string &); // 0x54666
     void SetConfirmActionType(int); // 0x548fc
-    int AlreadyFriend(const char *); // 0x597c6
+    bool AlreadyFriend(const char *); // 0x597c6
     int ShowConfirmText(); // 0x5dcca
     void DetermineAndDoPropperAction(int); // 0x5f07e
 

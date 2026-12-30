@@ -238,7 +238,11 @@ struct PostEffects {
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x4
     PostEffects::EPostEffects m_unk_8; // +0x8
-    PostEffects::EffectParamNull *m_unk_C[35]; // +0xC
+    PostEffects::EffectParamNull *m_unk_C[20]; // +0xC
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_5C; // +0x5C
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_60; // +0x60
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_64; // +0x64
+    PostEffects::EffectParamNull *m_unk_68[12]; // +0x68
 };
 SIZE_IS(PostEffects, 0x98);
 AT(PostEffects, m_sceneManager, 0x4);

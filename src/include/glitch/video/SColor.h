@@ -7,7 +7,7 @@
 namespace glitch { namespace video {
 // size not seen
 struct SColor {
-    CGameObject *getInterpolated(const glitch::video::SColor &, float) const; // 0x28be4
+    glitch::video::SColor getInterpolated(const glitch::video::SColor &, float) const; // 0x28be4
 
     unsigned char c[4]; // +0x0
 };

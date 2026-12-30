@@ -10,7 +10,7 @@ struct SBatchConfig {
     ~SBatchConfig(); // 0x354f3e
     glitch::scene::SBatchConfig &operator=(const glitch::scene::SBatchConfig &); // 0x354ec2
 
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_0; // +0x0
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC

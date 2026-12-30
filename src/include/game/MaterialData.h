@@ -9,8 +9,8 @@ struct MaterialData {
     ~MaterialData(); // 0x43b5f2
     void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &); // 0x43b624
 
-    glitch::video::CMaterialRenderer *m_materialRenderer; // +0x0
-    glitch::video::CMaterial *m_material; // +0x4
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_materialRenderer; // +0x0
+    boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x4
     unsigned short m_unk_8; // +0x8
     unsigned short m_unk_A; // +0xA
 };

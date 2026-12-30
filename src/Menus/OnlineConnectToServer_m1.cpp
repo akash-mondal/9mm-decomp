@@ -10,19 +10,15 @@ void FLASH_DBG(int, char *, ...);
 
 namespace Menus {
 
-int OnlineConnectToServer::HandleEvent(const SEventInfo &event)
+void OnlineConnectToServer::HandleEvent(const SEventInfo &event)
 {
-    int previousState = m_eventInfo.m_unk_4;
-    if (previousState == 0 && event.m_unk_C == 2) {
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == 2) {
         m_eventInfo = event;
     }
     m_eventInfo.m_unk_4 = 0;
 
     if (event.m_unk_C != 2 || event.m_unk_20 != 0x104) {
-        if (previousState != 0) {
-            return previousState;
-        }
-        return event.m_unk_C == 2 ? event.m_unk_24 : 0;
+        return;
     }
 
     glitch::core::vector3df soundPos = {0.0f, 0.0f, 0.0f};

@@ -11,7 +11,7 @@ struct SSkillData {
     ~SSkillData(); // 0x158f3c
     SSkillData &operator=(const SSkillData &); // 0x1586ca
 
-    const char *m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC

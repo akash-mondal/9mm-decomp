@@ -7,7 +7,7 @@
 // size 0x4
 struct CContainerSurfaceSoundList {
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
 };
 SIZE_IS(CContainerSurfaceSoundList, 0x4);
 AT(CContainerSurfaceSoundList, m_unk_0, 0x0);

@@ -8,7 +8,7 @@ enum LobbyState { // values seen in the code, names unknown
     LOBBY_STATE_18 = 18, LOBBY_STATE_19 = 19, LOBBY_STATE_20 = 20, LOBBY_STATE_21 = 21, LOBBY_STATE_23 = 23, LOBBY_STATE_24 = 24,
     LOBBY_STATE_25 = 25, LOBBY_STATE_26 = 26, LOBBY_STATE_27 = 27,
 };
-enum LobbyVersion { LOBBY_VERSION_1 = 1, LOBBY_VERSION_2 = 2 }; // values seen in the code, names unknown
+enum LobbyVersion { LOBBY_VERSION_0 = 0, LOBBY_VERSION_1 = 1, LOBBY_VERSION_2 = 2 }; // values seen in the code, names unknown
 enum RankedGameMode { RANKED_GAME_MODE_0 = 0 }; // values seen in the code, names unknown
 enum TiXmlEncoding { TI_XML_ENCODING_0 = 0 }; // values seen in the code, names unknown
 enum E_TouchPriority { ET_0 = 0 }; // values seen in the code, names unknown
@@ -30,6 +30,11 @@ enum orientation_mode { ORIENTATION_MODE_0 = 0 }; // values seen in the code, na
 namespace glitch {
 enum ELOG_LEVEL { ELOGL_1 = 1, ELOGL_2 = 2, ELOGL_3 = 3, ELOGL_4 = 4 }; // values seen in the code, names unknown
 }
+namespace glitch { namespace io {
+enum E_ATTRIBUTE_TYPE { // values from the getType functions
+    EAT_INT = 0, EAT_FLOAT = 1, EAT_STRING = 2, EAT_BOOL = 3, EAT_ENUM = 4, EAT_COLOR = 5, EAT_COLORF = 6, EAT_VECTOR2D = 7, EAT_VECTOR3D = 8, EAT_VECTOR4D = 9, EAT_VECTOR2DI = 10, EAT_VECTOR3DI = 11, EAT_VECTOR4DI = 12, EAT_POSITION2D = 13, EAT_RECT = 14, EAT_MATRIX = 15, EAT_QUATERNION = 16, EAT_BBOX = 17, EAT_PLANE = 18, EAT_TRIANGLE3D = 19, EAT_LINE2D = 20, EAT_LINE3D = 21, EAT_STRINGWARRAY = 22, EAT_BINARY = 25, EAT_TEXTURE = 26, EAT_LIGHT = 27, EAT_USER_POINTER = 28,
+};
+}}
 namespace glitch { namespace collada {
 enum E_PREPARE_BUFFER_STEP { EPBS_0 = 0 }; // values seen in the code, names unknown
 }}
@@ -80,7 +85,40 @@ enum E_SCENE_NODE_ANIMATOR_TYPE { // names from the string table in the binary
     ESNAT_FLY_CIRCLE = 0, ESNAT_FLY_STRAIGHT = 1, ESNAT_FOLLOW_SPLINE = 2, ESNAT_ROTATION = 3, ESNAT_TEXTURE = 4, ESNAT_DELETION = 5,
     ESNAT_COLLISION_RESPONSE = 6, ESNAT_CAMERA_FPS = 7, ESNAT_CAMERA_MAYA = 8, ESNAT_10 = 10,
 };
-enum E_SCENE_NODE_TYPE { ESNT_0 = 0 }; // values seen in the code, names unknown
+enum E_SCENE_NODE_TYPE { // four letters each; values from the getType functions
+    ESNT_0 = 0,
+    ESNT_SKY_BOX = 0x5f796b73, // 'sky_'
+    ESNT_EMPTY = 0x79746d65, // 'emty'
+    ESNT_PARTICLE_SYSTEM = 0x6c637470, // 'ptcl'
+    ESNT_ANIMATED_MESH = 0x68736d61, // 'amsh'
+    ESNT_BILLBOARD = 0x6c6c6962, // 'bill'
+    ESNT_CAMERA = 0x5f6d6163, // 'cam_'
+    ESNT_DUMMY_TRANSFORMATION = 0x796d6d64, // 'dmmy'
+    ESNT_LIGHT = 0x7468676c, // 'lght'
+    ESNT_MESH = 0x6873656d, // 'mesh'
+    ESNT_SHADOW_VOLUME = 0x77646873, // 'shdw'
+    ESNT_TERRAIN = 0x72726574, // 'terr'
+    ESNT_TEXT = 0x74786574, // 'text'
+    ESNT_UNKNOWN = 0x6e6b6e75, // 'unkn'
+    // glitch and game additions, names chosen by us
+    ESNT_BATCH = 0x6e736162, // 'basn'
+    ESNT_SCENE_MANAGER_ROOT = 0x72676d73, // 'smgr'
+    ESNT_BOX = 0x7862766e, // 'nvbx'
+    ESNT_BULLET = 0x6c62766e, // 'nvbl'
+    ESNT_CYLINDER = 0x7963766e, // 'nvcy'
+    ESNT_LENS_FLARE = 0x666c766e, // 'nvlf'
+    ESNT_PLANE = 0x6c70766e, // 'nvpl'
+    ESNT_COLLADA_CAMERA = 0x63656164, // 'daec'
+    ESNT_COLLADA_FORCE = 0x66656164, // 'daef'
+    ESNT_COLLADA_MESH = 0x6d656164, // 'daem'
+    ESNT_COLLADA_MODULAR_SKINNED_MESH = 0x4d656164, // 'daeM'
+    ESNT_COLLADA_PARTICLE_SYSTEM = 0x70656164, // 'daep'
+    ESNT_COLLADA_ROOT = 0x72656164, // 'daer'
+    ESNT_COLLADA_SCENE = 0x6e656164, // 'daen'
+    ESNT_COLLADA_SKINNED_MESH = 0x73656164, // 'daes'
+    ESNT_CORONAS = 0x736e7263, // 'crns'
+    ESNT_GLITCH_NEW_PARTICLE_SYSTEM = 0x67656164, // 'daeg'
+};
 enum E_ANIMATED_MESH_TYPE { EAMT_0 = 0 }; // values seen in the code, names unknown
 enum E_PARTICLE_BILLBOARD_TYPE { EPBT_0 = 0 }; // values seen in the code, names unknown
 enum EMESH_WRITER_TYPE { EMESHWT_0 = 0 }; // values seen in the code, names unknown

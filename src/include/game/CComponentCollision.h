@@ -12,8 +12,8 @@ struct CComponentCollision : IComponentBase {
     CComponentCollision(); // 0x937ba
     void Load(CMemoryStream *); // 0x9404c
 
-    bool m_unk_4; // +0x4
-    bool m_unk_5; // +0x5
+    unsigned char m_unk_4; // +0x4
+    unsigned char m_unk_5; // +0x5
     bool m_unk_6; // +0x6
     glitch::core::stringc m_unk_8; // +0x8
     std::vector<CContainerCollisionLink> m_unk_C; // +0xC

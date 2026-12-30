@@ -14,7 +14,7 @@ struct CMeshCache : glitch::IReferenceCounted {
         ~MeshEntry(); // 0x341914
         glitch::scene::CMeshCache::MeshEntry &operator=(const glitch::scene::CMeshCache::MeshEntry &); // 0x34185c
 
-        int m_unk_0; // +0x0
+        glitch::core::stringc m_unk_0; // +0x0
         glitch::IReferenceCounted *m_referenceCounted; // +0x4
     };
     virtual ~CMeshCache(); // slot +0x00 0x34091c

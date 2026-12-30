@@ -22,6 +22,7 @@ struct CGUIColorSelectDialog : glitch::gui::IGUIColorSelectDialog {
     CGUIColorSelectDialog(const wchar_t *, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int); // 0x2f6154
     void buildColorRing(const glitch::core::dimension2di &, int, glitch::video::SColor); // 0x2f5d70
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIModalScreen *m_cguiModalScreen; // +0xC0
     bool m_unk_C4; // +0xC4
     glitch::gui::CGUIButton *m_unk_C8; // +0xC8

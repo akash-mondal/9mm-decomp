@@ -3,10 +3,11 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include <sys/select.h>
 
 // size about 0xCE0 (never allocated alone)
 struct GLXPlayerSocket {
-    enum XSocketSelectFlag { XSOCKET_SELECT_FLAG_0 = 0 }; // values seen in the code, names unknown
+    enum XSocketSelectFlag { XSOCKET_SELECT_FLAG_0 = 0, XSOCKET_SELECT_FLAG_1 = 1 };
     virtual ~GLXPlayerSocket(); // slot +0x00 0x20381c
     virtual int GetLocalIP(char *) = 0; // slot +0x08
     virtual void Start(); // slot +0x0C 0x2038a2
@@ -73,7 +74,8 @@ struct GLXPlayerSocket {
     int m_unk_84C; // +0x84C
     int m_unk_850; // +0x850
     int m_unk_854; // +0x854
-    char pad_858[1160]; // +0x858
+    fd_set m_fdSet; // +0x858
+    char pad_8D8[1032]; // +0x8D8
 };
 SIZE_IS(GLXPlayerSocket, 0xCE0); // estimated
 AT(GLXPlayerSocket, m_unk_4, 0x4);

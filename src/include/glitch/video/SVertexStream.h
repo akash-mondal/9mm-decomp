@@ -19,7 +19,7 @@ struct SVertexStream {
     glitch::video::SVertexStream &operator=(const glitch::video::SVertexStreamData &); // 0x38b9ea
     void copyStream(const glitch::video::SVertexStream &, unsigned int, unsigned int, int); // 0x3af028
 
-    glitch::video::IBuffer *m_unk_0; // +0x0
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_0; // +0x0
     glitch::video::IBuffer *m_unk_4; // +0x4
     float m_unk_8; // +0x8
     glitch::video::IBuffer *m_unk_C; // +0xC

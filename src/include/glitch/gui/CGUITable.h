@@ -17,7 +17,7 @@ struct CGUITable : glitch::gui::IGUITable {
         ~Cell(); // 0x318de0
         glitch::gui::CGUITable::Cell &operator=(const glitch::gui::CGUITable::Cell &); // 0x318abe
 
-        int m_unk_0; // +0x0
+        glitch::core::stringw m_unk_0; // +0x0
         glitch::core::stringw m_unk_4; // +0x4
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC
@@ -82,8 +82,7 @@ struct CGUITable : glitch::gui::IGUITable {
     void selectColumn(int, bool); // 0x3157d4
     void breakText(const glitch::core::stringw &, glitch::core::stringw &, unsigned int); // 0x31751a
 
-    int m_unk_C0; // +0xC0
-    int m_unk_C4; // +0xC4
+    std::vector<glitch::gui::CGUITable::Column, glitch::core::SAllocator<glitch::gui::CGUITable::Column> > m_unk_BC; // +0xBC
     std::vector<glitch::gui::CGUITable::Row, glitch::core::SAllocator<glitch::gui::CGUITable::Row> > m_unk_C8; // +0xC8
     glitch::IReferenceCounted *m_referenceCounted; // +0xD4
     glitch::gui::CGUIScrollBar *m_unk_D8; // +0xD8
@@ -109,7 +108,6 @@ struct CGUITable : glitch::gui::IGUITable {
 };
 }}
 SIZE_IS(glitch::gui::CGUITable, 0x124);
-AT(glitch::gui::CGUITable, m_unk_C0, 0xC0);
 AT(glitch::gui::CGUITable, m_resizableColumns, 0xEC);
 AT(glitch::gui::CGUITable, m_drawFlags, 0x114);
 SIZE_IS(glitch::gui::CGUITable::Cell, 0x10); // estimated

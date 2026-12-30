@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xCC (never allocated alone)
+// size about 0xC8 (never allocated alone)
 struct IGUISpinBox : glitch::gui::IGUIElement {
     virtual ~IGUISpinBox(); // slot +0x00 0x3114dc
     virtual int getEditBox() const = 0; // slot +0x7C
@@ -22,4 +22,4 @@ struct IGUISpinBox : glitch::gui::IGUIElement {
     IGUISpinBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x31135e
 };
 }}
-SIZE_IS(glitch::gui::IGUISpinBox, 0xCC); // estimated
+SIZE_IS(glitch::gui::IGUISpinBox, 0xC8); // estimated

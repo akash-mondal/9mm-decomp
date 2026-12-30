@@ -6,6 +6,6 @@
 
 namespace vox {
 // size not seen
-struct StringComp {
+struct stringcomp {
 };
 }

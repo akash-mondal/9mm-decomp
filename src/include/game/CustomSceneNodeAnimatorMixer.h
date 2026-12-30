@@ -16,11 +16,9 @@ struct CustomSceneNodeAnimatorMixer : CustomSceneNodeAnimatorBlender {
     CustomSceneNodeAnimatorMixer(); // 0x8500a
     void AddFilter(int, const std::vector<CContainerFilterNode> &); // 0x11b45c
 
-    char pad_88[8]; // +0x88
-    int m_unk_90; // +0x90
+    std::vector<std::vector<float> > m_unk_88; // +0x88
     std::vector<std::vector<float> > m_unk_94; // +0x94
     bool m_unk_A0; // +0xA0
 };
 SIZE_IS(CustomSceneNodeAnimatorMixer, 0xAC);
-AT(CustomSceneNodeAnimatorMixer, m_unk_90, 0x90);
 AT(CustomSceneNodeAnimatorMixer, m_unk_A0, 0xA0);

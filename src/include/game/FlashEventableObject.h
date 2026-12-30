@@ -7,6 +7,7 @@
 // size about 0x10 (never allocated alone)
 struct FlashEventableObject {
     enum eState { E_STATE_N1 = -1, E_STATE_0 = 0, E_STATE_1 = 1, E_STATE_2 = 2, E_STATE_3 = 3, E_STATE_4 = 4, E_STATE_5 = 5, E_STATE_8 = 8 }; // values seen in the code, names unknown
+    FlashEventableObject() : m_unk_4(E_STATE_N1) {}
     virtual bool IsFlashButtonInstance() const; // slot +0x00 0x40056
     virtual ~FlashEventableObject(); // slot +0x04 0x40152
     virtual void Move(int, int) = 0; // slot +0x0C

@@ -25,8 +25,9 @@ struct CSkyBoxSceneNode : glitch::scene::ISceneNode {
     float m_unk_124; // +0x124
     float m_unk_128; // +0x128
     float m_unk_12C; // +0x12C
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x130
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_134[7]; // +0x134
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x130
+    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_134[6]; // +0x134
+    boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_14C; // +0x14C
     unsigned short m_unk_150; // +0x150
 };
 }}

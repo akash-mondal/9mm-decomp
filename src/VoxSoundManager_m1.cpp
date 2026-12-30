@@ -45,6 +45,7 @@ bool VoxSoundManager::IsPlayingByHandleId(const char* soundName, long long handl
 
 float VoxSoundManager::GetPlayCursorByHandleId(const char* soundName, long long handleId)
 {
+    float result = -1.0f;
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
@@ -52,11 +53,12 @@ float VoxSoundManager::GetPlayCursorByHandleId(const char* soundName, long long 
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
             if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                return m_voxEngine->GetPlayCursor(emitters[i]);
+                result = m_voxEngine->GetPlayCursor(emitters[i]);
+                break;
             }
         }
     }
-    return -1.0f;
+    return result;
 }
 
 void VoxSoundManager::SetPlayCursorByHandleId(const char* soundName, long long handleId, float cursor)

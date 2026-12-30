@@ -11,7 +11,7 @@ namespace Menus {
 
 void SetAlternativeTouchZone(FlashButton *button, const char *screen)
 {
-    glitch::core::recti bounds = {0, 0, 0, 0};
+    glitch::core::recti bounds = {};
     FlashManager::GetInstance()->GetBounds(bounds, screen);
 
     int width = bounds.m_unk_8 - bounds.m_unk_0;

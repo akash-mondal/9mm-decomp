@@ -24,6 +24,7 @@ struct CGUITab : glitch::gui::IGUITab {
 
     CGUITab(int, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, const glitch::core::recti &, int); // 0x312f00
 
+    int m_unk_BC; // +0xBC
     bool m_drawBackground; // +0xC0
     glitch::video::SColor m_backgroundColor; // +0xC1
     glitch::video::SColor m_textColor; // +0xC5

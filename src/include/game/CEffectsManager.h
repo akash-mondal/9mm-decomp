@@ -8,12 +8,12 @@
 struct CEffectsManager {
     CEffectsManager(); // 0xe694c
     CMemoryStream *GetEffectStream(const char *); // 0xe68d8
-    int Deserialize(const char *); // 0xe69da
+    void Deserialize(const char *); // 0xe69da
 
     static CEffectsManager *Singleton; // 0x518c0c
 
     int m_unk_0; // +0x0
-    glitch::core::stringw *m_unk_4; // +0x4
+    int *m_unk_4; // +0x4
     std::vector<char *> m_unk_8; // +0x8
     CMemoryStream *m_memoryStream; // +0x14
 };

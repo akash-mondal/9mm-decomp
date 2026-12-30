@@ -6,7 +6,7 @@ void CComponentWeapon::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadInt();
     m_unk_8 = stream->ReadInt();
-    m_unk_C = static_cast<char>(reinterpret_cast<unsigned long>(stream->ReadChar())) != '\0';
+    m_unk_C = stream->ReadChar() != '\0';
     m_unk_10 = stream->ReadFloat();
     m_unk_14 = stream->ReadFloat();
     m_unk_18 = stream->ReadInt();

@@ -39,15 +39,7 @@ struct MPNotifier {
     void AddKillNotification(int, int, int, bool); // 0x1384f2
     void Update(); // 0x138542
 
-    char pad_0[8]; // +0x0
-    const MPNotifier::Notification *m_notification; // +0x8
-    char pad_C[4]; // +0xC
-    int m_unk_10; // +0x10
-    char pad_14[4]; // +0x14
-    int m_unk_18; // +0x18
-    char pad_1C[4]; // +0x1C
-    int m_unk_20; // +0x20
-    char pad_24[4]; // +0x24
+    std::deque<MPNotifier::Notification> m_unk_0; // +0x0
     std::deque<MPNotifier::Notification> m_unk_28; // +0x28
     std::deque<MPNotifier::KillNotification> m_unk_50; // +0x50
     FlashCharacter *m_unk_78; // +0x78
@@ -58,7 +50,7 @@ struct MPNotifier {
     int m_unk_8C; // +0x8C
 };
 SIZE_IS(MPNotifier, 0x90); // estimated
-AT(MPNotifier, m_notification, 0x8);
+AT(MPNotifier, m_unk_0, 0x0);
 AT(MPNotifier, m_unk_78, 0x78);
 AT(MPNotifier, m_unk_8C, 0x8C);
 SIZE_IS(MPNotifier::KillNotification, 0x14);

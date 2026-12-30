@@ -12,8 +12,9 @@ struct IReferenceCounted {
     virtual void onDelete(); // slot +0x08 0x290e0
 
     bool drop() const; // 0x5f0e
+    void grab() const { ++m_refCounter; }
 
-    int m_refCounter; // +0x4
+    mutable int m_refCounter; // +0x4
 };
 }
 SIZE_IS(glitch::IReferenceCounted, 0x8); // estimated

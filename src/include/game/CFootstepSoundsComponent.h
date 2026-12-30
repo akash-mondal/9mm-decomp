@@ -22,9 +22,7 @@ struct CFootstepSoundsComponent : IComponent {
     void PlayRandomSound(ECollisionTypes); // 0x9c710
 
     CComponentFootStepSoundsComponent *m_componentFootStepSoundsComponent; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    char pad_1C[208]; // +0x1C
+    std::vector<const char *> m_unk_14[18]; // +0x14
     ECollisionTypes m_unk_EC; // +0xEC
     bool m_unk_F0; // +0xF0
     bool m_unk_F1; // +0xF1

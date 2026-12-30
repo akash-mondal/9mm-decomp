@@ -17,9 +17,8 @@ bool JoinGameMenuBT::Notify(const MenuWidget *, int)
     return true;
 }
 
-int JoinGameMenuBT::HandleEvent(const SEventInfo &)
+void JoinGameMenuBT::HandleEvent(const SEventInfo &)
 {
-    return 0;
 }
 
 void JoinGameMenuBT::LostFocus()
@@ -43,7 +42,7 @@ __attribute__((optnone)) JoinGameMenuBT::JoinGameMenuBT()
     m_unk_90.push_back(28);
 }
 
-__attribute__((optnone)) int JoinGameMenuBT::GotFocus()
+__attribute__((optnone)) void JoinGameMenuBT::GotFocus()
 {
     MenuState::GotFocus();
     FlashManager *flash = FlashManager::GetInstance();
@@ -62,13 +61,12 @@ __attribute__((optnone)) int JoinGameMenuBT::GotFocus()
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 53,
                "../../src/GameSettings.h");
     CGameSettings::Singleton->m_unk_4 = false;
-    return g_005146dc;
 }
 
-int JoinGameMenuBT::Update()
+void JoinGameMenuBT::Update()
 {
     MenuState::Update();
-    return UpdateInternalState();
+    UpdateInternalState();
 }
 
 }

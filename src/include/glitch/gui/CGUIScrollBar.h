@@ -28,6 +28,7 @@ struct CGUIScrollBar : glitch::gui::IGUIScrollBar {
     int getPosFromMousePos(int, int) const; // 0x30cee8
     void refreshControls(); // 0x30d13c
 
+    int m_unk_BC; // +0xBC
     glitch::gui::CGUIButton *m_cguiButton; // +0xC0
     glitch::core::recti m_unk_C4; // +0xC4
     bool m_unk_D4; // +0xD4

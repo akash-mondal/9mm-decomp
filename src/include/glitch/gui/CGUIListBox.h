@@ -56,8 +56,7 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     void selectNew(int, bool); // 0x307f02
     bool getSerializationLabels(glitch::gui::EGUI_LISTBOX_COLOR, glitch::core::stringc &, glitch::core::stringc &) const; // 0x308de0
 
-    int m_unk_C0; // +0xC0
-    int m_unk_C4; // +0xC4
+    std::vector<glitch::gui::CGUIListBox::ListItem, glitch::core::SAllocator<glitch::gui::CGUIListBox::ListItem> > m_unk_BC; // +0xBC
     int m_selected; // +0xC8
     int m_unk_CC; // +0xCC
     int m_unk_D0; // +0xD0
@@ -76,7 +75,6 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
 };
 }}
 SIZE_IS(glitch::gui::CGUIListBox, 0x108);
-AT(glitch::gui::CGUIListBox, m_unk_C0, 0xC0);
 AT(glitch::gui::CGUIListBox, m_cguiScrollBar, 0xE0);
 AT(glitch::gui::CGUIListBox, m_unk_F8, 0xF8);
 SIZE_IS(glitch::gui::CGUIListBox::ListItem, 0x1C); // estimated

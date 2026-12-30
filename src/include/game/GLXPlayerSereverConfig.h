@@ -15,7 +15,7 @@ struct GLXPlayerSereverConfig : GLXPlayerWebComponent {
 
     GLXPlayerSereverConfig(const char *, unsigned long); // 0x212066
     static unsigned long GetGgi(); // 0x21192e
-    static int GetGameVersion(); // 0x211940
+    static char *GetGameVersion(); // 0x211940
     void GetCurTimeDate(GameDate *); // 0x211952
     int VerNumber2Int(int &, std::string); // 0x21216a
     int SaveServerConfig(); // 0x21238a
@@ -34,13 +34,6 @@ struct GLXPlayerSereverConfig : GLXPlayerWebComponent {
     static unsigned long m_webConfig_ggi; // 0x51a734
     static unsigned char s_urlMap[24]; // 0x598700
 
-    GLXPlayerHttp *m_glxPlayerHttp; // +0x20
-    int m_unk_24; // +0x24
-    char pad_28[4]; // +0x28
-    bool m_unk_2C; // +0x2C
-    char pad_2D[7]; // +0x2D
-    int m_unk_34; // +0x34
-    int m_unk_38; // +0x38
     glitch::core::stringw *m_unk_3C; // +0x3C
     glitch::core::stringw *m_unk_40; // +0x40
 };

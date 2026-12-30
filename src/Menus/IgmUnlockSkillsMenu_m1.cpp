@@ -78,28 +78,6 @@ void IgmUnlockSkillsMenu::GotFocus()
 
 }
 
-void IgmUnlockSkillsMenu::InitButtons()
-{
-    std::vector<std::string> names;
-    UnlockSkillItemInfo info;
-    std::string buttonName;
-    for (int i = 0; i < 0xf; ++i)
-    {
-        info = *GetUnlockSkillsInfoIGM(i);
-        buttonName = "btn_" + info.name;
-        m_unk_5C.push_back(new FlashButton(buttonName.c_str(), i + m_unk_C8, 0, -1, false, false));
-        names.push_back(buttonName);
-    }
-
-    FlashArrowMenu *arrowMenu = new FlashArrowMenu(
-        "btn_uskills_arrow_up", 0xe2, "btn_uskills_arrow_down", 0xe3, names, 7, 1, false, 0xe1, true);
-    arrowMenu->SetOffset(1, 1);
-    arrowMenu->SetDirection(true);
-    m_unk_5C.push_back(arrowMenu);
-    m_unk_CC = static_cast<int>(m_unk_5C.size()) - 1;
-    m_unk_5C.push_back(new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false));
-}
-
 void IgmUnlockSkillsMenu::UpdateButtonPositions()
 {
     m_unk_C1 = false;

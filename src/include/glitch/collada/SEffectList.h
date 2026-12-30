@@ -17,8 +17,7 @@ struct SEffectList {
     };
     SEffectList(const glitch::collada::CColladaDatabase &, glitch::collada::SEffect *); // 0x2d4ce4
 
-    glitch::collada::SEffectList *m_unk_0; // +0x0
-    glitch::collada::SEffectList *m_unk_4; // +0x4
+    std::list<glitch::collada::SEffectList::SEntry, glitch::core::SProcessBufferAllocator<glitch::collada::SEffectList::SEntry> > m_unk_0; // +0x0
     char pad_8[8]; // +0x8
     int m_unk_10; // +0x10
 };

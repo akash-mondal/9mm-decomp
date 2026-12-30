@@ -23,7 +23,7 @@ struct CMeshSceneNode : glitch::scene::IMeshSceneNode {
 
     CMeshSceneNode(const boost::intrusive_ptr<glitch::scene::IMesh> &, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x342ac4
 
-    glitch::scene::IMesh *m_mesh; // +0x118
+    boost::intrusive_ptr<glitch::scene::IMesh> m_mesh; // +0x118
     int m_unk_11C; // +0x11C
 };
 }}

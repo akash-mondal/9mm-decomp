@@ -6,6 +6,7 @@
 #include "game/IFpsParticleBoxEmitter.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/vector3d.h"
+#include "glitch/video/SColor.h"
 
 // size 0x74
 struct CFpsParticleBoxEmitter : IFpsParticleBoxEmitter {
@@ -60,11 +61,8 @@ struct CFpsParticleBoxEmitter : IFpsParticleBoxEmitter {
     unsigned int m_particleWidth; // +0x34
     unsigned int m_particleHeight; // +0x38
     int m_sizeVariation; // +0x3C
-    bool m_minStartColor; // +0x40
-    bool m_unk_41; // +0x41
-    bool m_unk_42; // +0x42
-    bool m_unk_43; // +0x43
-    CGameObject *m_maxStartColor; // +0x44
+    glitch::video::SColor m_minStartColor; // +0x40
+    glitch::video::SColor m_maxStartColor; // +0x44
     unsigned int m_minLifeTime; // +0x48
     unsigned int m_maxLifeTime; // +0x4C
     int m_unk_50; // +0x50
@@ -77,5 +75,5 @@ struct CFpsParticleBoxEmitter : IFpsParticleBoxEmitter {
 };
 SIZE_IS(CFpsParticleBoxEmitter, 0x74);
 AT(CFpsParticleBoxEmitter, m_box, 0x4);
-AT(CFpsParticleBoxEmitter, m_unk_43, 0x43);
+AT(CFpsParticleBoxEmitter, m_maxStartColor, 0x44);
 AT(CFpsParticleBoxEmitter, m_initialRotMax, 0x68);

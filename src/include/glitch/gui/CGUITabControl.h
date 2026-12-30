@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/gui/CGUITab.h"
 #include "glitch/gui/IGUITabControl.h"
 
 namespace glitch { namespace gui {
@@ -35,8 +36,7 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
     void recalculateScrollBar(); // 0x31334c
     void scrollRight(); // 0x313450
 
-    int m_unk_C0; // +0xC0
-    int m_unk_C4; // +0xC4
+    std::vector<glitch::gui::CGUITab *, glitch::core::SAllocator<glitch::gui::CGUITab *> > m_unk_BC; // +0xBC
     int m_activeTab; // +0xC8
     bool m_border; // +0xCC
     bool m_fillBackground; // +0xCD
@@ -51,6 +51,5 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
 };
 }}
 SIZE_IS(glitch::gui::CGUITabControl, 0xF8);
-AT(glitch::gui::CGUITabControl, m_unk_C0, 0xC0);
 AT(glitch::gui::CGUITabControl, m_tabHeight, 0xD0);
 AT(glitch::gui::CGUITabControl, m_tabExtraWidth, 0xE8);

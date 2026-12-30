@@ -12,6 +12,7 @@
 
 namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
+// base classes checked against the original vtables: do not change them
 struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObject, boost::intrusive::list_base_hook<boost::intrusive::tag<glitch::scene::ISceneNode> > {
     struct SSceneNodeDisposer;
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x364704

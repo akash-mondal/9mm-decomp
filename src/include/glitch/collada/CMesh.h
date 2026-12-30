@@ -16,8 +16,8 @@ struct CMesh : glitch::collada::IMesh {
         glitch::collada::CMesh::SBuffer &operator=(const glitch::collada::CMesh::SBuffer &); // 0x2d91b8
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_4; // +0x4
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> *m_unk_8; // +0x8
+        boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
+        boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
     };
     virtual ~CMesh(); // slot +0x00 0x2d8ad6
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2d8f12

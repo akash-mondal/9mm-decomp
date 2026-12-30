@@ -11,7 +11,7 @@ struct SMapTextureWrite {
     ~SMapTextureWrite(); // 0x38a7fa
     void reset(const boost::intrusive_ptr<glitch::video::ITexture> &, unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, glitch::video::E_BUFFER_MAP_ACCESS); // 0x3c6d8a
 
-    glitch::video::ITexture *m_texture; // +0x0
+    boost::intrusive_ptr<glitch::video::ITexture> m_texture; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };

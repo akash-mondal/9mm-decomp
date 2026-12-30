@@ -8,7 +8,7 @@
 struct _PLAYER_INFO {
     ~_PLAYER_INFO(); // 0x131980
 
-    int m_unk_0; // +0x0
+    char *m_unk_0; // +0x0
     int m_unk_4; // +0x4
     bool m_unk_8; // +0x8
     int m_unk_C; // +0xC

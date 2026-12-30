@@ -24,7 +24,7 @@ __attribute__((optnone)) MultiplayerMenu::MultiplayerMenu()
     FlashManager::GetInstance();
 }
 
-void MultiplayerMenu::HandleEvent(const SEventInfo &event)
+__attribute__((optnone)) void MultiplayerMenu::HandleEvent(const SEventInfo &event)
 {
     if (!m_eventInfo.m_unk_4 && event.m_unk_C == 2)
         m_eventInfo = event;

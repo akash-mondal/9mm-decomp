@@ -31,9 +31,6 @@ struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, Cust
     void setRotationNode(const char *); // 0x11bc20
     void setMotionNode(const char *); // 0x11bc8a
 
-    bool m_unk_5C; // +0x5C
-    int *m_unk_60; // +0x60
-    int m_unk_64; // +0x64
     int m_unk_68; // +0x68
     int m_motionParam; // +0x6C
     float m_unk_70; // +0x70
@@ -67,6 +64,5 @@ struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, Cust
     int m_unk_E0; // +0xE0
 };
 SIZE_IS(CustomSceneNodeAnimatorSet, 0xEC);
-AT(CustomSceneNodeAnimatorSet, m_unk_5C, 0x5C);
 AT(CustomSceneNodeAnimatorSet, m_unk_A0, 0xA0);
 AT(CustomSceneNodeAnimatorSet, m_unk_E0, 0xE0);
