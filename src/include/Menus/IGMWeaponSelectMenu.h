@@ -29,7 +29,7 @@ struct IGMWeaponSelectMenu : MenuState {
     void SetStaticTexts(); // 0x15447c
     void OnFirstRun(bool); // 0x154bd0
     void TryToBuyItem(int); // 0x154cf4
-    int IsItemUnlocked(int, int); // 0x154ea4
+    bool IsItemUnlocked(int, int); // 0x154ea4
     void ProcessContinueButton(); // 0x154f78
     void PrepLockIcons(); // 0x155186
     void FillItemUnlockStatus(bool); // 0x1552d4

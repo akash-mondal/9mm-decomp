@@ -15,7 +15,7 @@ struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
 
         int m_unk_0; // +0x0
         void *m_unk_4; // +0x4
-        int m_unk_8; // +0x8
+        glitch::collada::animation_track::CApplicatorInfo *m_unk_8; // +0x8
         int m_unk_C; // +0xC
     };
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2eaf3a

@@ -41,7 +41,7 @@ struct CFileSystem : glitch::io::IFileSystem {
     static boost::intrusive_ptr<glitch::io::CFile> open(const char *, const char *); // 0x32927a
 
     static unsigned char ObfuscationMap[32]; // 0x598ba0
-    static unsigned char WorkingDirectory[1024]; // 0x5987a0
+    static char WorkingDirectory[1024]; // 0x5987a0
 
     std::vector<glitch::io::CZipReader *, glitch::core::SAllocator<glitch::io::CZipReader *> > m_unk_8; // +0x8
     std::vector<glitch::io::CPakReader *, glitch::core::SAllocator<glitch::io::CPakReader *> > m_unk_14; // +0x14

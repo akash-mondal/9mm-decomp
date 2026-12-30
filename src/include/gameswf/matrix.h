@@ -26,7 +26,7 @@ struct matrix {
     void set_inverse(const gameswf::matrix &); // 0x42e7c6
     void read(gameswf::stream *); // 0x42e98a
 
-    static unsigned char identity[32]; // 0x5990e0
+    static gameswf::matrix identity; // 0x5990e0
 
     float m_unk_0; // +0x0
     float m_unk_4; // +0x4

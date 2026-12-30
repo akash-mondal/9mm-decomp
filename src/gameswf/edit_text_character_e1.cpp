@@ -38,3 +38,13 @@ gameswf::root *gameswf::edit_text_character::get_root()
     gameswf::character *a_character = m_smart_ptr_proxy.m_player;
     return a_character->get_root();
 }
+
+void gameswf::edit_text_character::preload_glyphs()
+{
+    int i = 0;
+    while (m_effect->m_unk_4.m_unk_4 > i) {
+        preload_glyphs(&m_effect->m_unk_4.m_unk_0[i]);
+        i += 1;
+    }
+    preload_glyphs(0);
+}

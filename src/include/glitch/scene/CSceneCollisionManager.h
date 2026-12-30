@@ -4,12 +4,13 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
+#include "glitch/scene/ISceneCollisionManager.h"
 #include "glitch/core/triangle3d.h"
 #include "glitch/core/vector3d.h"
 
 namespace glitch { namespace scene {
 // size 0x1C
-struct CSceneCollisionManager : glitch::IReferenceCounted {
+struct CSceneCollisionManager : glitch::scene::ISceneCollisionManager {
     struct SCollisionData;
     // size about 0x8C (never allocated alone)
     struct SCollisionData {

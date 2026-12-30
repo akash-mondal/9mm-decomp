@@ -105,7 +105,7 @@ float CWeaponComponent::GetWeaponDamage()
     return getRand(m_componentWeapon->m_unk_10, m_componentWeapon->m_unk_14);
 }
 
-int CWeaponComponent::IsBenelli() const
+bool CWeaponComponent::IsBenelli() const
 {
     return IComponent::m_gameObject->m_unk_7C == 0x2391;
 }

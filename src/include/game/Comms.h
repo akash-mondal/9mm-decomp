@@ -64,7 +64,7 @@ struct Comms {
     void InitServerAdress(); // 0x3b750
     int OnDataRecv(unsigned char *, unsigned int, int, const sockaddr *); // 0x3b980
     bool HandleConnectServerMessages(); // 0x3bee8
-    int UpdateDiscoverServers_WIFI(); // 0x3c22e
+    bool UpdateDiscoverServers_WIFI(); // 0x3c22e
     int SendDeviceDetails(int); // 0x3c9cc
     int UpdateAcceptConnection(const sockaddr_in &, unsigned char *, int, int); // 0x3cb40
     bool UpdateInGameCommunication(); // 0x3ce36
@@ -75,7 +75,7 @@ struct Comms {
     bool StartClient_WiFi(bool); // 0x3d8e0
     bool StartServer_WiFi(bool); // 0x3d982
 
-    static unsigned char LOBBY_PORT[76]; // 0x5166a4
+    static unsigned short LOBBY_PORT; // 0x5166a4
     static int LOBBY_IP; // 0x5166a0
 
     int m_unk_4; // +0x4

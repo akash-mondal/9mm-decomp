@@ -15,7 +15,7 @@ struct stream {
     double read_double(); // 0x42087c
     void align(); // 0x4208a8
     int get_position(); // 0x4208b8
-    bool read_s8(); // 0x420934
+    signed char read_s8(); // 0x420934
     void set_position(int); // 0x420966
     int get_tag_end_position(); // 0x420988
     float read_float16(); // 0x42099a

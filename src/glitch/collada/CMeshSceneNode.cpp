@@ -2,6 +2,8 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/scene/IMesh.h"
+#include "glitch/collada/IMesh.h"
+#include "glitch/scene/ISceneNode.h"
 
 char *glitch::collada::CMeshSceneNode::getUID() const
 {
@@ -28,4 +30,13 @@ boost::intrusive_ptr<glitch::scene::IMesh> glitch::collada::CMeshSceneNode::getM
 
 glitch::collada::CMeshSceneNode::~CMeshSceneNode()
 {
+}
+
+void glitch::collada::CMeshSceneNode::onAnimate(unsigned int value)
+{
+    if (m_unk_108 & 1) {
+        glitch::scene::ISceneNode::onAnimate(value);
+        glitch::collada::IMesh *a_mesh = m_mesh.get();
+        a_mesh->onAnimate(value);
+    }
 }

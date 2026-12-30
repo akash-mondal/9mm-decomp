@@ -16,7 +16,7 @@ struct CCollisionManager {
     int GetActiveZoneTriangleCount(); // 0x7cfda
     bool CollideRayWithWorld(const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::vector3df &, glitch::core::triangle3df &, ECollisionTypes &, bool, bool); // 0x7d060
     void DrawActiveZoneTriangles(); // 0x7d236
-    int CollideRayWithZones(const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::vector3df &, glitch::core::triangle3df &, ECollisionTypes &, bool, std::vector<CZone *> &, std::vector<glitch::core::vector3df> &, bool); // 0x7d2de
+    bool CollideRayWithZones(const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::vector3df &, glitch::core::triangle3df &, ECollisionTypes &, bool, std::vector<CZone *> &, std::vector<glitch::core::vector3df> &, bool); // 0x7d2de
     void RemoveCollisionObject(int, CCollisionComponent *); // 0x7d694
     void Debug(); // 0x7d762
     void AddCollisionObject(int, CCollisionComponent *); // 0x7d892

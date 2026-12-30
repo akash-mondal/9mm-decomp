@@ -19,7 +19,7 @@ struct SColorf {
         m_unk_8 = c.getBlue() * inv;
         m_unk_C = c.getAlpha() * inv;
     }
-    FORCE_INLINE SColor toSColor() const { return SColor((unsigned int)(m_unk_C * 255.0f), (unsigned int)(m_unk_0 * 255.0f), (unsigned int)(m_unk_4 * 255.0f), (unsigned int)(m_unk_8 * 255.0f)); }
+    FORCE_INLINE SColor toSColor() const { return SColor((int)(m_unk_C * 255.0f), (int)(m_unk_0 * 255.0f), (int)(m_unk_4 * 255.0f), (int)(m_unk_8 * 255.0f)); }
     FORCE_INLINE void set(float r, float g, float b) { m_unk_0 = r; m_unk_4 = g; m_unk_8 = b; }
     FORCE_INLINE void set(float a, float r, float g, float b) { m_unk_C = a; m_unk_0 = r; m_unk_4 = g; m_unk_8 = b; }
     FORCE_INLINE SColorf getInterpolated(const SColorf &other, float d) const

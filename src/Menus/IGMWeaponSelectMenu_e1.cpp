@@ -47,7 +47,7 @@ void IGMWeaponSelectMenu::PrepLockIcons()
     FlashManager::GetInstance()->SetVisible(m_unk_110[2].c_str(), !m_unk_100[2][m_unk_D0] && m_unk_D0 != 0, false);
 }
 
-int IGMWeaponSelectMenu::IsItemUnlocked(int type, int item)
+bool IGMWeaponSelectMenu::IsItemUnlocked(int type, int item)
 {
     if (type == -1) {
         type = m_unk_C4;

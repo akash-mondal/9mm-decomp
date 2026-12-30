@@ -93,7 +93,7 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
     HEADER_INLINE std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *addParameterInternal(const char *, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE, unsigned int, bool); // 0x37f074
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
-    char pad_2C[84]; // +0x2C
+    unsigned short m_unk_2C[42]; // +0x2C
     int m_unk_80; // +0x80
     int m_unk_84; // +0x84
     int m_unk_88; // +0x88

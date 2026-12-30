@@ -28,7 +28,8 @@ struct ITimelineController : glitch::scene::ITimeController {
     HEADER_INLINE virtual float getScale() const; // slot +0x4C 0x2f05ba
     virtual void setRange(int, int, bool) = 0; // slot +0x50
 
-    char pad_8[8]; // +0x8
+    int m_unk_8; // +0x8
+    int m_unk_C; // +0xC
     int m_unk_10; // +0x10
     int m_unk_14; // +0x14
 };

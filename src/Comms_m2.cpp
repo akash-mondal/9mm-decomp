@@ -184,7 +184,7 @@ bool Comms::HandleConnectServerMessages()
     return true;
 }
 
-int Comms::UpdateDiscoverServers_WIFI()
+bool Comms::UpdateDiscoverServers_WIFI()
 {
     bool shouldSend = false;
     if (!IsLocal())

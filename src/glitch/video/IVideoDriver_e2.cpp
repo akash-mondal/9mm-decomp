@@ -2,6 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/os/Timer.h"
+#include "glitch/video/CMaterial.h"
 
 int glitch::video::IVideoDriver::getFPS() const
 {
@@ -50,4 +51,18 @@ bool glitch::video::IVideoDriver::endScene()
     unsigned int number4 = m_unk_50;
     m_cfpsCounter.registerFrame(glitch::os::Timer::getRealTime(), number4, number3, number2, number);
     return 1;
+}
+
+void glitch::video::IVideoDriver::onMaterialDestroyed(glitch::video::CMaterial *material)
+{
+    if (m_unk_C4 == material) {
+        m_unk_C4 = 0;
+        m_unk_D0 = 0xff;
+        m_unk_C0 = 0;
+    }
+    glitch::video::CMaterial* tmp0 = material;
+    if (m_unk_C8 == tmp0) {
+        m_unk_C8 = 0;
+        m_unk_D1 = 0xff;
+    }
 }

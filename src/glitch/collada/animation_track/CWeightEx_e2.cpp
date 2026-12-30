@@ -20,3 +20,7 @@ void glitch::collada::animation_track::CWeightEx::getAddedValue(void *data, floa
         *static_cast<float *>(data2) = static_cast<float *>(data)[i] * value[i] + *static_cast<float *>(data2);
     }
 }
+
+glitch::collada::animation_track::CWeightEx::~CWeightEx()
+{
+}

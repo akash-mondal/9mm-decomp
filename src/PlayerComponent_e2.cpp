@@ -7,6 +7,7 @@
 #include "game/FlashManager.h"
 #include "Menus/HudState.h"
 #include "game/FlashJoystick.h"
+#include "game/CGameObject.h"
 
 void PlayerComponent::SetAutoSprint(bool value)
 {
@@ -79,4 +80,9 @@ void PlayerComponent::ForceReleaseButtons()
     static_cast<FlashJoystick *>(hudState->GetButton(0))->ReturnToInitPos();
     m_unk_18 = 0.0f;
     m_unk_14 = 0.0f;
+}
+
+bool PlayerComponent::IsHeadButtTarget(CGameObject *gameObject)
+{
+    return !(m_unk_180 == 1) ? 0 : m_unk_1BC == gameObject;
 }

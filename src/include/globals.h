@@ -55,91 +55,91 @@ extern unsigned char pcf_accel_msb_header[72]; // 0x492520 size 0x48, type not k
 extern unsigned char onebppswaptable[256]; // 0x492860 size 0x100, type not known
 extern unsigned char twobppswaptable[256]; // 0x492960 size 0x100, type not known
 extern unsigned char fourbppswaptable[1504]; // 0x492a60 size 0x5e0, type not known
-extern unsigned char g_appleUserInfoSent[2]; // 0x5165ca size 0x2, type not known
+extern bool g_appleUserInfoSent; // 0x5165ca size 0x2
 extern int previousTime; // 0x5165cc size 0x4
-extern int g_ScreenW; // 0x5165dc size 0x4, type not known
-extern int g_ScreenH; // 0x5165e0 size 0x4, type not known
+extern int g_ScreenW; // 0x5165dc size 0x4
+extern int g_ScreenH; // 0x5165e0 size 0x4
 extern int g_WLanEnabled; // 0x5166f0 size 0x4, type not known
 extern int g_WLanLastCheckTime; // 0x5166f4 size 0x4, type not known
 extern const char *beginSound; // 0x516740 size 0x4
 extern const char *successSound; // 0x516744 size 0x4
 extern const char *failureSound; // 0x516748 size 0x4
-extern unsigned char kCraneBounds[20]; // 0x51674c size 0x14, type not known
-extern unsigned char kCraneCrateBounds[32]; // 0x516760 size 0x20, type not known
-extern int kCraneCratesCount; // 0x516780 size 0x4, type not known
-extern unsigned char SOUNDS_NOT_TO_SAVE[8]; // 0x5167a0 size 0x8, type not known
-extern unsigned char SOUNDS_TO_SAVE[24]; // 0x5167a8 size 0x18, type not known
-extern unsigned char SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC[100]; // 0x5167c0 size 0x64, type not known
-extern int dbgTriangles0; // 0x516830 size 0x4, type not known
-extern int dbgTriangles1; // 0x516834 size 0x4, type not known
-extern int dbgTriangles2; // 0x516838 size 0x4, type not known
-extern int dbgTriangles3; // 0x51683c size 0x4, type not known
-extern unsigned char g_BtnsSequence[64]; // 0x516840 size 0x40, type not known
+extern float kCraneBounds[5]; // 0x51674c size 0x14
+extern float kCraneCrateBounds[8]; // 0x516760 size 0x20
+extern float kCraneCratesCount; // 0x516780 size 0x4
+extern const char *SOUNDS_NOT_TO_SAVE[2]; // 0x5167a0 size 0x8
+extern const char *SOUNDS_TO_SAVE[6]; // 0x5167a8 size 0x18
+extern const char *SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC[25]; // 0x5167c0 size 0x64
+extern int dbgTriangles0; // 0x516830 size 0x4
+extern int dbgTriangles1; // 0x516834 size 0x4
+extern int dbgTriangles2; // 0x516838 size 0x4
+extern int dbgTriangles3; // 0x51683c size 0x4
+extern int g_BtnsSequence[16]; // 0x516840 size 0x40
 extern const char *g_buttonsNames[12]; // 0x516880 size 0x30
-extern unsigned char FALL_ANIMS[36]; // 0x5168c0 size 0x24, type not known
-extern unsigned char FALL_SOUNDS[28]; // 0x5168e4 size 0x1c, type not known
-extern unsigned char MOVE_ANIM_NAMES[3968]; // 0x516900 size 0xf80, type not known
-extern unsigned char NPC_SHOOT_ANIM_NAMES[156]; // 0x517880 size 0x9c, type not known
-extern unsigned char NPC_IDLE_STANDING_ANIM_NAMES[36]; // 0x51791c size 0x24, type not known
-extern unsigned char NPC_HURT_ANIM_NAMES[128]; // 0x517940 size 0x80, type not known
-extern unsigned char STATE_ANIM_NAMES[4032]; // 0x5179c0 size 0xfc0, type not known
-extern unsigned char SHOOT_ANIM_NAMES[352]; // 0x518980 size 0x160, type not known
-extern unsigned char HURT_ANIM_NAMES[112]; // 0x518ae0 size 0x70, type not known
-extern unsigned char SHOTGUN_RELOAD_ANIM_NAMES[16]; // 0x518b50 size 0x10, type not known
-extern unsigned char SPECIAL_JUMPS_ANIMS[168]; // 0x518b60 size 0xa8, type not known
+extern const char *FALL_ANIMS[9]; // 0x5168c0 size 0x24
+extern const char *FALL_SOUNDS[7]; // 0x5168e4 size 0x1c
+extern const char *MOVE_ANIM_NAMES[992]; // 0x516900 size 0xf80
+extern const char *NPC_SHOOT_ANIM_NAMES[39]; // 0x517880 size 0x9c
+extern const char *NPC_IDLE_STANDING_ANIM_NAMES[9]; // 0x51791c size 0x24
+extern const char *NPC_HURT_ANIM_NAMES[32]; // 0x517940 size 0x80
+extern const char *STATE_ANIM_NAMES[1008]; // 0x5179c0 size 0xfc0
+extern const char *SHOOT_ANIM_NAMES[88]; // 0x518980 size 0x160
+extern const char *HURT_ANIM_NAMES[28]; // 0x518ae0 size 0x70
+extern const char *SHOTGUN_RELOAD_ANIM_NAMES[4]; // 0x518b50 size 0x10
+extern const char *SPECIAL_JUMPS_ANIMS[42]; // 0x518b60 size 0xa8
 extern const char *kDeathCamNode; // 0x518c1c size 0x4
 extern const char *kMeleeCamNode; // 0x518c20 size 0x4
-extern bool g_noCameraRoll; // 0x518c34 size 0x1, type not known
-extern unsigned char g_bFailedMinigame[3]; // 0x518c5d size 0x3, type not known
-extern unsigned char cheatButton1Name[11]; // 0x518e68 size 0xb, type not known
-extern unsigned char cheatButton2Name[11]; // 0x518e73 size 0xb, type not known
-extern unsigned char cheatButton3Name[11]; // 0x518e7e size 0xb, type not known
-extern unsigned char UnlockPistolsDescriptions[160]; // 0x518ea0 size 0xa0, type not known
-extern unsigned char UnlockShotgunsDescriptions[64]; // 0x518f40 size 0x40, type not known
-extern unsigned char UnlockSmgsDescriptions[160]; // 0x518f80 size 0xa0, type not known
-extern unsigned char UnlockAssaultRiflesDescriptions[100]; // 0x519020 size 0x64, type not known
+extern bool g_noCameraRoll; // 0x518c34 size 0x1
+extern bool g_bFailedMinigame; // 0x518c5d size 0x3
+extern const char cheatButton1Name[11]; // 0x518e68 size 0xb
+extern const char cheatButton2Name[11]; // 0x518e73 size 0xb
+extern const char cheatButton3Name[11]; // 0x518e7e size 0xb
+extern int UnlockPistolsDescriptions[40]; // 0x518ea0 size 0xa0
+extern int UnlockShotgunsDescriptions[16]; // 0x518f40 size 0x40
+extern int UnlockSmgsDescriptions[40]; // 0x518f80 size 0xa0
+extern int UnlockAssaultRiflesDescriptions[25]; // 0x519020 size 0x64
 extern int g_GameDelegate; // 0x5190c0 size 0x4, type not known
-extern int g_device; // 0x5190c4 size 0x4, type not known
+extern glitch::IDevice *g_device; // 0x5190c4 size 0x4
 extern C9mmSceneManager *g_sceneManager; // 0x5190c8 size 0x4
-extern bool needUpdateFullscreen; // 0x5190cc size 0x1, type not known
-extern bool storeFullScreenValue; // 0x5190cd size 0x1, type not known
-extern bool storeActive; // 0x5190ce size 0x1, type not known
-extern bool storeResolutionValue; // 0x5190cf size 0x1, type not known
-extern bool IgpOpen; // 0x5190d0 size 0x1, type not known
-extern unsigned char GlLiveOpen[3]; // 0x5190d1 size 0x3, type not known
-extern unsigned char requestingMode[12]; // 0x5190d4 size 0xc, type not known
-extern unsigned char realFullScreenResolutions[40]; // 0x5190e0 size 0x28, type not known
-extern unsigned char is9mmFullscreen[2]; // 0x519108 size 0x2, type not known
-extern bool mustApplyChangeScreenParameters; // 0x519110 size 0x1, type not known
-extern unsigned char hidedOtherApplications[15]; // 0x519111 size 0xf, type not known
+extern bool needUpdateFullscreen; // 0x5190cc size 0x1
+extern bool storeFullScreenValue; // 0x5190cd size 0x1
+extern bool storeActive; // 0x5190ce size 0x1
+extern bool storeResolutionValue; // 0x5190cf size 0x1
+extern bool IgpOpen; // 0x5190d0 size 0x1
+extern bool GlLiveOpen; // 0x5190d1 size 0x3
+extern int requestingMode; // 0x5190d4 size 0xc
+extern unsigned short realFullScreenResolutions[20]; // 0x5190e0 size 0x28
+extern bool is9mmFullscreen; // 0x519108 size 0x2
+extern bool mustApplyChangeScreenParameters; // 0x519110 size 0x1
+extern bool hidedOtherApplications; // 0x519111 size 0xf
 extern int timeIdleUser; // 0x519120 size 0x4, type not known
-extern unsigned char timeSleep[5]; // 0x519124 size 0x5, type not known
-extern bool g_endAndCloseApp; // 0x519129 size 0x1, type not known
-extern unsigned char needToggleFullscreen[2]; // 0x51912a size 0x2, type not known
-extern unsigned char m_MACScaleFactor[8]; // 0x51912c size 0x8, type not known
-extern int m_scaleFactor; // 0x519134 size 0x4, type not known
+extern int timeSleep; // 0x519124 size 0x5
+extern bool g_endAndCloseApp; // 0x519129 size 0x1
+extern bool needToggleFullscreen; // 0x51912a size 0x2
+extern float m_MACScaleFactor[2]; // 0x51912c size 0x8
+extern float m_scaleFactor; // 0x519134 size 0x4
 extern int g_dPad; // 0x519138 size 0x4, type not known
 extern int g_dPadLast; // 0x51913c size 0x4, type not known
-extern unsigned char g_dPadStates[36]; // 0x519140 size 0x24, type not known
+extern int g_dPadStates[9]; // 0x519140 size 0x24
 extern unsigned char g_dPadIds[16]; // 0x519164 size 0x10, type not known
-extern bool mDownProcessed; // 0x519174 size 0x1, type not known
-extern unsigned char mUpProcessed[3]; // 0x519175 size 0x3, type not known
+extern bool mDownProcessed; // 0x519174 size 0x1
+extern bool mUpProcessed; // 0x519175 size 0x3
 extern int timeLastJoystickUpdate; // 0x519178 size 0x4, type not known
-extern unsigned char iHighGraphicsDevice[20]; // 0x51917c size 0x14, type not known
-extern bool b_init_was_made; // 0x519190 size 0x1, type not known
-extern unsigned char b_must_recreate_mm_buttons_when_quit[3]; // 0x519191 size 0x3, type not known
-extern int IGP_VERSION; // 0x519194 size 0x4, type not known
-extern unsigned char LANG_LIST[24]; // 0x519198 size 0x18, type not known
+extern int iHighGraphicsDevice; // 0x51917c size 0x14
+extern bool b_init_was_made; // 0x519190 size 0x1
+extern bool b_must_recreate_mm_buttons_when_quit; // 0x519191 size 0x3
+extern const char *IGP_VERSION; // 0x519194 size 0x4
+extern const char *LANG_LIST[6]; // 0x519198 size 0x18
 extern int g_sendDelegate; // 0x5191b0 size 0x4, type not known
-extern bool b_gllive_init_was_made; // 0x5191b4 size 0x1, type not known
-extern unsigned char b_gllive_must_recreate_mm_buttons_when_quit[35]; // 0x5191b5 size 0x23, type not known
-extern unsigned char base64EncodeTable[36]; // 0x519200 size 0x24, type not known
+extern bool b_gllive_init_was_made; // 0x5191b4 size 0x1
+extern bool b_gllive_must_recreate_mm_buttons_when_quit; // 0x5191b5 size 0x23
+extern const char *base64EncodeTable; // 0x519200 size 0x24
 extern unsigned char l_file_list[32]; // 0x51a6c0 size 0x20, type not known
 extern int kLinkLocalAddressKey; // 0x51e980 size 0x4, type not known
 extern unsigned char kDefaultRouteKey[28]; // 0x51e984 size 0x1c, type not known
-extern unsigned char versionNames[64]; // 0x52b8e0 size 0x40, type not known
+extern const char *const versionNames[16]; // 0x52b8e0 size 0x40
 extern unsigned char co_funcs[56]; // 0x52c4c0 size 0x38, type not known
-extern unsigned char statnames[40]; // 0x52c4f8 size 0x28, type not known
+extern const char *const statnames[10]; // 0x52c4f8 size 0x28
 extern unsigned char base_funcs[224]; // 0x52c520 size 0xe0, type not known
 extern unsigned char dblib[120]; // 0x52c620 size 0x78, type not known
 extern unsigned char lualibs[96]; // 0x52c6c0 size 0x60, type not known
@@ -176,7 +176,7 @@ extern unsigned char sfnt_service_glyph_dict[8]; // 0x52f23c size 0x8, type not 
 extern int sfnt_service_ps_name; // 0x52f244 size 0x4, type not known
 extern unsigned char sfnt_service_sfnt_table[24]; // 0x52f248 size 0x18, type not known
 extern unsigned char afm_parser_funcs[12]; // 0x52f450 size 0xc, type not known
-extern unsigned char afm_key_table[320]; // 0x52f500 size 0x140, type not known
+extern const char *const afm_key_table[80]; // 0x52f500 size 0x140
 extern unsigned char winfnt_driver_class[128]; // 0x52f700 size 0x80, type not known
 extern unsigned char fnt_cmap_class_rec[40]; // 0x52f780 size 0x28, type not known
 extern unsigned char winfnt_services[24]; // 0x52f7a8 size 0x18, type not known
@@ -193,9 +193,9 @@ extern unsigned char pcf_service_bdf[32]; // 0x52f9a0 size 0x20, type not known
 extern unsigned char sStandardUsageTables[16]; // 0x55b138 size 0x10, type not known
 extern unsigned char igp_html_webView[12]; // 0x55b194 size 0xc, type not known
 extern unsigned char crc_table_computed[32]; // 0x55baa0 size 0x20, type not known
-extern unsigned char crc_table[1024]; // 0x55bac0 size 0x400, type not known
-extern int s_strDebugs; // 0x58db90 size 0x4, type not known
-extern int s_strDebugs2; // 0x58db94 size 0x4, type not known
+extern unsigned int crc_table[256]; // 0x55bac0 size 0x400
+extern std::string s_strDebugs; // 0x58db90 size 0x4
+extern std::string s_strDebugs2; // 0x58db94 size 0x4
 extern unsigned int g_nRandomSeed; // 0x58dbc0 size 0x4
 extern int s_config; // 0x58dbc4 size 0x4, type not known
 extern int g_CustomGlitchFactory; // 0x58dbc8 size 0x4, type not known
@@ -221,66 +221,66 @@ extern unsigned char UnlockAssaultRiflesDataIGM[96]; // 0x598180 size 0x60, type
 extern unsigned char UnlockSkillsDataIGM[256]; // 0x5981e0 size 0x100, type not known
 extern int requestingDisplay; // 0x598300 size 0x4, type not known
 extern int FullScreenHValue; // 0x598304 size 0x4, type not known
-extern unsigned char FullScreenWValue[16]; // 0x598308 size 0x10, type not known
+extern int FullScreenWValue; // 0x598308 size 0x10
 extern unsigned char m_NetworkInterfaceName[8]; // 0x598318 size 0x8, type not known
-extern unsigned char g_moudlePath[512]; // 0x598320 size 0x200, type not known
+extern char g_moudlePath[512]; // 0x598320 size 0x200
 extern unsigned char g_bInterruptReceived_Pause[32]; // 0x598520 size 0x20, type not known
-extern unsigned char GLLIVE_TXT_LANGUAGE_LIST[64]; // 0x598540 size 0x40, type not known
-extern unsigned char GLLIVE_TXT_UPDATE_DESIGN[64]; // 0x598580 size 0x40, type not known
-extern unsigned char GLLIVE_TXT_NET_ERROR[64]; // 0x5985c0 size 0x40, type not known
-extern unsigned char GLLIVE_TXT_OK[64]; // 0x598600 size 0x40, type not known
-extern unsigned char GLLIVE_TXT_LOADING[40]; // 0x598640 size 0x28, type not known
-extern unsigned char Stats[8]; // 0x598668 size 0x8, type not known
-extern unsigned char TXT_LANGUAGE_LIST[64]; // 0x599120 size 0x40, type not known
-extern unsigned char TXT_LOADING[64]; // 0x599160 size 0x40, type not known
-extern unsigned char TXT_NET_ERROR[64]; // 0x5991a0 size 0x40, type not known
-extern unsigned char TXT_OK[64]; // 0x5991e0 size 0x40, type not known
-extern unsigned char TXT_UPDATE_DESIGN[64]; // 0x599220 size 0x40, type not known
+extern const char *GLLIVE_TXT_LANGUAGE_LIST[16]; // 0x598540 size 0x40
+extern const char *GLLIVE_TXT_UPDATE_DESIGN[16]; // 0x598580 size 0x40
+extern const char *GLLIVE_TXT_NET_ERROR[16]; // 0x5985c0 size 0x40
+extern const char *GLLIVE_TXT_OK[16]; // 0x598600 size 0x40
+extern const char *GLLIVE_TXT_LOADING[10]; // 0x598640 size 0x28
+extern int Stats[2]; // 0x598668 size 0x8
+extern const char *TXT_LANGUAGE_LIST[16]; // 0x599120 size 0x40
+extern const char *TXT_LOADING[16]; // 0x599160 size 0x40
+extern const char *TXT_NET_ERROR[16]; // 0x5991a0 size 0x40
+extern const char *TXT_OK[16]; // 0x5991e0 size 0x40
+extern const char *TXT_UPDATE_DESIGN[16]; // 0x599220 size 0x40
 extern unsigned char SENDINFO_GAME_CODE[256]; // 0x599260 size 0x100, type not known
 namespace Menus {
 extern unsigned char szIGSubtitleCharName[38919]; // 0x44c511 size 0x9807, type not known
 extern int g_axisDetected; // 0x5168b0 size 0x4, type not known
-extern unsigned char g_axisMove[12]; // 0x5168b4 size 0xc, type not known
-extern unsigned char resChangetimer[8]; // 0x58dbd8 size 0x8, type not known
+extern int g_axisMove; // 0x5168b4 size 0xc
+extern int resChangetimer; // 0x58dbd8 size 0x8
 }
 namespace {
 extern unsigned char PLAYER_LEVEL_REQUIREMENT[304]; // 0x475280 size 0x130, type not known
-extern unsigned char itemDescriptions[276]; // 0x475e60 size 0x114, type not known
+extern int itemDescriptions[69]; // 0x475e60 size 0x114
 extern unsigned char PLAYER_NAME_COLORS[2136]; // 0x475f88 size 0x858, type not known
 extern unsigned char notification_id[40]; // 0x4778c8 size 0x28, type not known
-extern unsigned char BTN_GAMET_VAL[12]; // 0x477cb0 size 0xc, type not known
+extern int BTN_GAMET_VAL[3]; // 0x477cb0 size 0xc
 extern int BTN_LVL_VAL[5] __asm("__ZN12_GLOBAL__N_1L11BTN_LVL_VALE"); // 0x477cbc size 0x14
-extern unsigned char BTN_TIME_LIMIT_VAL[20]; // 0x477cd0 size 0x14, type not known
-extern unsigned char BTN_SCORE_LIMIT_VAL[28]; // 0x477ce4 size 0x1c, type not known
-extern unsigned char BTN_PLAYERL_VAL[44]; // 0x477d00 size 0x2c, type not known
-extern unsigned char BTN_AIM_ASSIST_VAL[12]; // 0x477d2c size 0xc, type not known
+extern int BTN_TIME_LIMIT_VAL[5]; // 0x477cd0 size 0x14
+extern int BTN_SCORE_LIMIT_VAL[7]; // 0x477ce4 size 0x1c
+extern int BTN_PLAYERL_VAL[11]; // 0x477d00 size 0x2c
+extern int BTN_AIM_ASSIST_VAL[3]; // 0x477d2c size 0xc
 extern unsigned char BTN_FRIENDS_ONLY_VAL[296]; // 0x477d38 size 0x128, type not known
-extern unsigned char LEVEL_REQUIREMENTS_ONLINE[192]; // 0x477e60 size 0xc0, type not known
-extern unsigned char LEVEL_UP_ITEMS_ONLINE[288]; // 0x477f20 size 0x120, type not known
-extern unsigned char LEVEL_UP_AMOUNTS_ONLINE[288]; // 0x478040 size 0x120, type not known
-extern unsigned char LEVEL_REQUIREMENTS_LOCAL[180]; // 0x478160 size 0xb4, type not known
-extern unsigned char ITEM_NAME_IDS[276]; // 0x478540 size 0x114, type not known
-extern unsigned char MPMAP_NAME[16]; // 0x478654 size 0x10, type not known
-extern unsigned char MPMODE_NAME[28]; // 0x478664 size 0x1c, type not known
+extern int LEVEL_REQUIREMENTS_ONLINE[48]; // 0x477e60 size 0xc0
+extern int LEVEL_UP_ITEMS_ONLINE[72]; // 0x477f20 size 0x120
+extern int LEVEL_UP_AMOUNTS_ONLINE[72]; // 0x478040 size 0x120
+extern int LEVEL_REQUIREMENTS_LOCAL[45]; // 0x478160 size 0xb4
+extern int ITEM_NAME_IDS[69]; // 0x478540 size 0x114
+extern int MPMAP_NAME[4]; // 0x478654 size 0x10
+extern int MPMODE_NAME[7]; // 0x478664 size 0x1c
 extern unsigned char ACHIEVEMENT_IDS[352]; // 0x478680 size 0x160, type not known
 extern unsigned char LevelInfoSP[256]; // 0x518c80 size 0x100, type not known
 extern unsigned char LevelInfoMP[96]; // 0x518d80 size 0x60, type not known
 extern unsigned char LevelIGMInfoMP[80]; // 0x518de0 size 0x50, type not known
-extern unsigned char MONEY_PACK_PRICES[40]; // 0x518e40 size 0x28, type not known
-extern unsigned char MP_MUSIC[160]; // 0x51e8a0 size 0xa0, type not known
+extern int MONEY_PACK_PRICES[10]; // 0x518e40 size 0x28
+extern const char *const MP_MUSIC[40]; // 0x51e8a0 size 0xa0
 extern const char *SUBTITLES_ASIAN_FIELD[6]; // 0x520508 size 0x18
 extern const char *bullet_time_begin; // 0x52098c size 0x4
 extern const char *bullet_time_end[4]; // 0x520990 size 0x10
-extern unsigned char pickable_anim[12]; // 0x520da0 size 0xc, type not known
-extern unsigned char pickable_text[20]; // 0x520dac size 0x14, type not known
-extern unsigned char pickable_item[96]; // 0x520dc0 size 0x60, type not known
+extern const char *const pickable_anim[3]; // 0x520da0 size 0xc
+extern const char *const pickable_text[5]; // 0x520dac size 0x14
+extern const char *const pickable_item[24]; // 0x520dc0 size 0x60
 extern const char *HintButtons[16]; // 0x520e20 size 0x40
-extern unsigned char hurt_direction[64]; // 0x522120 size 0x40, type not known
-extern unsigned char MP_DEATH_ANIMS[64]; // 0x5222a0 size 0x40, type not known
-extern unsigned char g_anims[64]; // 0x5286a0 size 0x40, type not known
+extern const char *const hurt_direction[16]; // 0x522120 size 0x40
+extern const char *const MP_DEATH_ANIMS[16]; // 0x5222a0 size 0x40
+extern const char *const g_anims[16]; // 0x5286a0 size 0x40
 extern const char *MP_PROFILE_FILE_NAME; // 0x52905c size 0x4
 extern unsigned char achievementsData[480]; // 0x52a760 size 0x1e0, type not known
-extern unsigned char achievementAnchors[48]; // 0x52a940 size 0x30, type not known
+extern const char *const achievementAnchors[12]; // 0x52a940 size 0x30
 extern const char *COUNTER_UP_SOUND; // 0x52a970 size 0x4
 extern const char *STAT_CONFIRM_SOUND[3]; // 0x52a974 size 0xc
 extern char *POST_URL; // 0x52aac0 size 0x4
@@ -291,32 +291,32 @@ extern unsigned char BASE_POST_REQUEST[20]; // 0x52afec size 0x14, type not know
 extern unsigned char LEVEL_UP_AWARDS_ONLINE[1152]; // 0x55a360 size 0x480, type not known
 extern unsigned char LEVEL_UP_AWARDS_LOCAL[1152]; // 0x55a7e0 size 0x480, type not known
 extern unsigned char ITEM_COST[276]; // 0x55ac80 size 0x114, type not known
-extern int percentStr; // 0x55aea8 size 0x4, type not known
+extern char percentStr[4]; // 0x55aea8 size 0x4
 extern int dict; // 0x55b60c size 0x4, type not known
-extern unsigned char Stats[8]; // 0x55c528 size 0x8, type not known
+extern int Stats[2]; // 0x55c528 size 0x8
 }
 namespace gameswf {
-extern unsigned char s_stepsize[356]; // 0x496bc0 size 0x164, type not known
+extern int s_stepsize[89]; // 0x496bc0 size 0x164
 extern unsigned char s_sample_rate_table[508]; // 0x496d24 size 0x1fc, type not known
 extern unsigned char s_function_names[136]; // 0x51d300 size 0x88, type not known
 extern unsigned char sqrt_table[256]; // 0x51d4c0 size 0x100, type not known
 extern unsigned char s_verbose_parse[2]; // 0x51d615 size 0x2, type not known
-extern bool s_use_cached_movie_instance; // 0x51d617 size 0x1, type not known
+extern bool s_use_cached_movie_instance; // 0x51d617 size 0x1
 extern glitch::video::ITexture *(*s_texture_loader_callback)(const char *, int &, int &); // 0x51d618 size 0x4
 extern void (*s_log_callback)(bool, const char *); // 0x51d61c size 0x4
-extern int s_use_cached_movie_def; // 0x51d620 size 0x4, type not known
-extern unsigned char s_curve_max_pixel_error[28]; // 0x51d624 size 0x1c, type not known
-extern unsigned char s_index_update_table_2bits[8]; // 0x51d640 size 0x8, type not known
-extern unsigned char s_index_update_table_3bits[24]; // 0x51d648 size 0x18, type not known
-extern unsigned char s_index_update_table_4bits[32]; // 0x51d660 size 0x20, type not known
-extern unsigned char s_index_update_table_5bits[64]; // 0x51d680 size 0x40, type not known
+extern bool s_use_cached_movie_def; // 0x51d620 size 0x4
+extern float s_curve_max_pixel_error; // 0x51d624 size 0x1c
+extern int s_index_update_table_2bits[2]; // 0x51d640 size 0x8
+extern int s_index_update_table_3bits[6]; // 0x51d648 size 0x18
+extern int s_index_update_table_4bits[8]; // 0x51d660 size 0x20
+extern int s_index_update_table_5bits[16]; // 0x51d680 size 0x40
 extern const char *FN_NAMES[8]; // 0x557740 size 0x20
 extern unsigned char s_color_transform_member_map[12]; // 0x55d3f4 size 0xc, type not known
 extern unsigned char as_global_textformat_ctor_paramnames[264]; // 0x55d400 size 0x108, type not known
 extern unsigned char s_fnames_string[16]; // 0x55d508 size 0x10, type not known
 extern unsigned char s_instr[12]; // 0x55d554 size 0xc, type not known
 extern unsigned char s_empty_name[20]; // 0x55d56c size 0x14, type not known
-extern unsigned char s_buffer[500]; // 0x55d640 size 0x1f4, type not known
+extern char s_buffer[500]; // 0x55d640 size 0x1f4
 extern unsigned char s_tag_loaders[12]; // 0x55d834 size 0xc, type not known
 extern int s_static_strings; // 0x55d840 size 0x4, type not known
 extern int s_standard_property_map; // 0x55d844 size 0x4, type not known
@@ -324,16 +324,16 @@ extern unsigned char s_gameswf_version[20]; // 0x55d848 size 0x14, type not know
 extern int s_shared_libs; // 0x55d85c size 0x4, type not known
 extern unsigned char s_property_names[440]; // 0x55d860 size 0x1b8, type not known
 extern gameswf::tu_file *(*s_opener_function)(const char *); // 0x55da18 size 0x4
-extern int s_use_cache_files; // 0x55da1c size 0x4, type not known
+extern bool s_use_cache_files; // 0x55da1c size 0x4
 extern void (*s_fscommand_handler[8])(gameswf::character *, const char *, const char *); // 0x55da20 size 0x20
 extern gameswf::hash<gameswf::tu_stringi, gameswf::as_value, gameswf::stringi_hash_functor<gameswf::tu_stringi> > *s_standard_method_map[8]; // 0x55da40 size 0x20
 extern int s_gameswf_engine; // 0x55da6c size 0x4, type not known
-extern unsigned char s_sound_handler[8]; // 0x55da70 size 0x8, type not known
+extern gameswf::sound_handler *s_sound_handler; // 0x55da70 size 0x8
 extern unsigned char s_tesselator_accepter_allocator[196612]; // 0x55dae0 size 0x30004, type not known
 extern gameswf::render_handler *s_render_handler; // 0x599094
 }
 namespace gameswf { namespace tesselate {
-extern unsigned char s_tolerance[28]; // 0x51d6c4 size 0x1c, type not known
+extern float s_tolerance; // 0x51d6c4 size 0x1c
 extern unsigned char s_current_path[16]; // 0x55dab0 size 0x10, type not known
 extern unsigned char s_current_segments[32]; // 0x55dac0 size 0x20, type not known
 extern int s_current_line_style; // 0x58daf0 size 0x4
@@ -341,11 +341,11 @@ extern gameswf::tesselate::trapezoid_accepter *s_accepter; // 0x58daf4 size 0x4
 extern float s_last_point[2]; // 0x58daf8 size 0x8
 extern int s_current_right_style; // 0x58db00 size 0x4
 extern int s_current_left_style; // 0x58db04 size 0x4
-extern bool s_shape_has_fill; // 0x58db08 size 0x1, type not known
+extern bool s_shape_has_fill; // 0x58db08 size 0x1
 extern unsigned char s_shape_has_line[3]; // 0x58db09 size 0x3, type not known
 }}
 namespace gameswf { namespace tesselate_new {
-extern int s_tolerance; // 0x51d6c0 size 0x4, type not known
+extern float s_tolerance; // 0x51d6c0 size 0x4
 extern unsigned char s_path_parts[16]; // 0x55daa0 size 0x10, type not known
 extern gameswf::tesselate_new::mesh_accepter *s_accepter; // 0x58dae4 size 0x4
 extern float s_last_point[2]; // 0x58dae8 size 0x8
@@ -358,11 +358,11 @@ extern int InitializationCount; // 0x51ce7c size 0x4, type not known
 extern std::map<unsigned int, glitch::video::IBatchBaker *, std::less<unsigned int>, glitch::core::SAllocator<std::pair<const unsigned int, glitch::video::IBatchBaker *> > > BakerMap; // 0x598c78 size 0x28
 }
 namespace glitch { namespace collada { namespace {
-extern unsigned char ShaderParameterValueTypeMap[96]; // 0x493040 size 0x60, type not known
+extern int ShaderParameterValueTypeMap[24]; // 0x493040 size 0x60
 }}}
 namespace glitch { namespace core {
 extern unsigned char fast_atof_table[1312]; // 0x4940a0 size 0x520, type not known
-extern unsigned char IdentityMatrix[96]; // 0x598740 size 0x60, type not known
+extern glitch::core::matrix4 IdentityMatrix; // 0x598740 size 0x60
 }}
 namespace glitch { namespace core { namespace {
 extern void *ProcessBufferHeap[5]; // 0x55c18c size 0x14
@@ -373,63 +373,63 @@ extern glitch::core::stringw *SharedStringHeap; // 0x55c16c size 0x4
 extern int initSharedStringHeapDummy; // 0x55c170 size 0x4, type not known
 }}}}
 namespace glitch { namespace gui {
-extern unsigned char BuiltInFontData[8268]; // 0x51ab20 size 0x204c, type not known
+extern unsigned char BuiltInFontData[8268]; // 0x51ab20 size 0x204c
 extern int BuiltInFontDataSize; // 0x51cb6c size 0x4, type not known
-extern int GLITCH_XML_FORMAT_GUI_ENV; // 0x51cb70 size 0x4, type not known
-extern int GLITCH_XML_FORMAT_GUI_ELEMENT; // 0x51cb74 size 0x4, type not known
+extern const char *GLITCH_XML_FORMAT_GUI_ENV; // 0x51cb70 size 0x4
+extern const char *GLITCH_XML_FORMAT_GUI_ELEMENT; // 0x51cb74 size 0x4
 extern const wchar_t *GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE; // 0x51cb78 size 0x4
 extern const wchar_t *Template[56]; // 0x53afc0 size 0xe0
-extern unsigned char GUIElementTypeNames[92]; // 0x53c8e0 size 0x5c, type not known
-extern unsigned char GUISkinTypeNames[36]; // 0x53c93c size 0x24, type not known
+extern const char *const GUIElementTypeNames[23]; // 0x53c8e0 size 0x5c
+extern const char *const GUISkinTypeNames[9]; // 0x53c93c size 0x24
 extern const char *GUISkinColorNames[24]; // 0x53fd60 size 0x60
 extern const char *GUISkinSizeNames[16]; // 0x53fdc0 size 0x40
 extern const char *GUISkinTextNames[16]; // 0x53fe00 size 0x40
 extern const char *GUISkinIconNames[24]; // 0x53fe40 size 0x60
-extern unsigned char GUIAlignmentNames[28]; // 0x541364 size 0x1c, type not known
-extern unsigned char GUIColumnOrderingNames[24]; // 0x541c7c size 0x18, type not known
-extern unsigned char GUIOrderingModeNames[12]; // 0x541c94 size 0xc, type not known
+extern const char *const GUIAlignmentNames[7]; // 0x541364 size 0x1c
+extern const char *const GUIColumnOrderingNames[6]; // 0x541c7c size 0x18
+extern const char *const GUIOrderingModeNames[3]; // 0x541c94 size 0xc
 }}
 namespace glitch { namespace io {
 extern wchar_t XMLWSChar[10]; // 0x545960 size 0x28
 }}
 namespace glitch { namespace memory {
-extern unsigned char Matrix4Pool[24]; // 0x599038 size 0x18, type not known
+// Matrix4Pool: see glitch/core/SAlignedMalloc.h // 0x599038 size 0x18
 extern unsigned char Aabbox3dfPool[24]; // 0x599050 size 0x18, type not known
 }}
 namespace glitch { namespace ps {
 }}
 namespace glitch { namespace scene {
-extern unsigned char SceneNodeAnimatorTypeNames[64]; // 0x547500 size 0x40, type not known
-extern unsigned char ParticleEmitterTypeNames[32]; // 0x54bea0 size 0x20, type not known
-extern unsigned char ParticleAffectorTypeNames[32]; // 0x54bec0 size 0x20, type not known
-extern unsigned char AutomaticCullingNames[28]; // 0x54f404 size 0x1c, type not known
+extern const char *const SceneNodeAnimatorTypeNames[16]; // 0x547500 size 0x40
+extern const char *const ParticleEmitterTypeNames[8]; // 0x54bea0 size 0x20
+extern const char *const ParticleAffectorTypeNames[8]; // 0x54bec0 size 0x20
+extern const char *const AutomaticCullingNames[7]; // 0x54f404 size 0x1c
 }}
 namespace glitch { namespace scene { namespace {
-extern unsigned char ColladaPrimitiveMap[32]; // 0x495a40 size 0x20, type not known
+extern int ColladaPrimitiveMap[8]; // 0x495a40 size 0x20
 }}}
 namespace glitch { namespace video { namespace {
-extern unsigned char BlendEquationMap[28]; // 0x495544 size 0x1c, type not known
-extern unsigned char BlendFactorMap[60]; // 0x495560 size 0x3c, type not known
-extern unsigned char FaceCullingMap[36]; // 0x49559c size 0x24, type not known
-extern unsigned char CompareFuncMap[32]; // 0x4955c0 size 0x20, type not known
-extern unsigned char StencilOpMap[32]; // 0x4955e0 size 0x20, type not known
-extern unsigned char FaceWindingMap[8]; // 0x495600 size 0x8, type not known
-extern unsigned char PolygonModeMap[12]; // 0x495608 size 0xc, type not known
-extern unsigned char TextureTypeMap[16]; // 0x495614 size 0x10, type not known
-extern unsigned char TextureFilterMap[24]; // 0x495624 size 0x18, type not known
-extern unsigned char TextureWrapModeMap[20]; // 0x49563c size 0x14, type not known
-extern unsigned char BufferUsageMap[20]; // 0x495650 size 0x14, type not known
-extern unsigned char BufferTypeMap[20]; // 0x495664 size 0x14, type not known
-extern unsigned char IndexTypeMap[40]; // 0x495678 size 0x28, type not known
-extern unsigned char PrimitiveTypeMap[36]; // 0x4956a0 size 0x24, type not known
-extern unsigned char BufferAccessMap[24]; // 0x4956c4 size 0x18, type not known
-extern unsigned char VertexAttributeTypeMap[36]; // 0x4956dc size 0x24, type not known
+extern int BlendEquationMap[7]; // 0x495544 size 0x1c
+extern int BlendFactorMap[15]; // 0x495560 size 0x3c
+extern int FaceCullingMap[9]; // 0x49559c size 0x24
+extern int CompareFuncMap[8]; // 0x4955c0 size 0x20
+extern int StencilOpMap[8]; // 0x4955e0 size 0x20
+extern int FaceWindingMap[2]; // 0x495600 size 0x8
+extern int PolygonModeMap[3]; // 0x495608 size 0xc
+extern int TextureTypeMap[4]; // 0x495614 size 0x10
+extern int TextureFilterMap[6]; // 0x495624 size 0x18
+extern int TextureWrapModeMap[5]; // 0x49563c size 0x14
+extern int BufferUsageMap[5]; // 0x495650 size 0x14
+extern int BufferTypeMap[5]; // 0x495664 size 0x14
+extern int IndexTypeMap[10]; // 0x495678 size 0x28
+extern int PrimitiveTypeMap[9]; // 0x4956a0 size 0x24
+extern int BufferAccessMap[6]; // 0x4956c4 size 0x18
+extern int VertexAttributeTypeMap[9]; // 0x4956dc size 0x24
 extern unsigned char DefaultAttributeValue[512]; // 0x495700 size 0x200, type not known
-extern unsigned char PlaceHolderBasename[32]; // 0x5505a0 size 0x20, type not known
+extern const char *const PlaceHolderBasename[8]; // 0x5505a0 size 0x20
 extern int NullLightPtr; // 0x55c6c8 size 0x4, type not known
 extern unsigned char PlaceHolderColor[11]; // 0x55c6fd size 0xb, type not known
 extern int registation; // 0x55c760 size 0x4
 }}}
 namespace vox {
-extern unsigned char adaptive[64]; // 0x47c340 size 0x40, type not known
+extern int adaptive[16]; // 0x47c340 size 0x40
 }

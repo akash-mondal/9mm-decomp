@@ -31,3 +31,9 @@ void gameswf::root::set_variable(const char *text, const char *text2)
     gameswf::character *a_character = m_root_movie.m_traits_info;
     a_character->set_variable(text, text2);
 }
+
+gameswf::character::play_state gameswf::root::get_play_state() const
+{
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    return static_cast<gameswf::character::play_state>(a_character->get_play_state());
+}

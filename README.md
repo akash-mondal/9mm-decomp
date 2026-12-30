@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **5,473** | **288 KB** |
-| Rewritten, every branch tested or bytes identical | 6,030 | 396 KB |
-| Rewritten, some branches not reached by the test | 474 | 257 KB |
-| Rewritten, cannot be run by the test yet | 95 | 50 KB |
+| **Byte for byte the original** | **5,694** | **335 KB** |
+| Rewritten, every branch tested or bytes identical | 6,263 | 444 KB |
+| Rewritten, some branches not reached by the test | 529 | 277 KB |
+| Rewritten, cannot be run by the test yet | 98 | 52 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Of the original's 617 source files, **46 are fully linked** (12 with code of their own, 34 of which only the start-up routine is left). Another 1,655 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 617 source files, **49 are fully linked** (15 with code of their own, 34 of which only the start-up routine is left). Another 1,789 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **51.0 %** of the functions, **24.3 %** of the code.
+Tested so far: **53.2 %** of the functions, **26.8 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,7 +26,8 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 136 | 717 |
+| `glitch::video::detail::IMaterialParameters` | 188 | 193 |
+| `(free functions)` | 140 | 717 |
 | `glitch::video::CNullDriver` | 102 | 114 |
 | `gameswf::character` | 64 | 85 |
 | `CGameObject` | 60 | 81 |
@@ -34,11 +35,12 @@ Classes with the most finished functions:
 | `PlayerAnimationComponent` | 56 | 61 |
 | `CWeaponManager` | 48 | 71 |
 | `CFpsParticleSystemSceneNode` | 48 | 56 |
+| `PlayerComponent` | 44 | 87 |
 | `CLobbySkin` | 44 | 76 |
-| `PlayerComponent` | 43 | 87 |
+| `MpManager` | 43 | 98 |
 | `glitch::scene::ISceneNode` | 43 | 73 |
 | `CMemoryStream` | 43 | 43 |
-| `MpManager` | 41 | 98 |
+| `CTrophyManager` | 39 | 41 |
 | `DataPacketLobby` | 37 | 46 |
 | `vox::VoxEngineInternal` | 36 | 65 |
 | `FlashManager` | 35 | 66 |
@@ -46,13 +48,25 @@ Classes with the most finished functions:
 | `RemotePlayerComponent` | 35 | 38 |
 | `Menus::HudState` | 34 | 63 |
 | `glitch::video::CCommonGLDriverBase` | 34 | 49 |
-| `CTrophyManager` | 34 | 41 |
+| `RenderFX` | 33 | 45 |
 | `MenuState` | 33 | 36 |
-| `RenderFX` | 32 | 45 |
-| `NPCAnimationComponent` | 32 | 33 |
-| `Comms` | 31 | 69 |
+| `Comms` | 32 | 69 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
+
+## Open-source libraries
+
+These are not rewritten. The official releases, compiled as whole files with the right compiler and switches, give the bytes of the original (`tools/libs.py`, `tools/libm.py`):
+
+| Library | Compiler | Switches | Identical functions | Machine code |
+|---|---|---|---:|---:|
+| FreeType 2.3.7 | GCC 4.0.1 | `-O3 -mdynamic-no-pic -msse3` | 547 | 180 KB |
+| Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 434 | 137 KB |
+| libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 109 | 39 KB |
+| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 12 | 11 KB |
+| zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 9 | 4 KB |
+
+FreeType was built with the older GCC 4.0.1, which still reorders instructions for the processor; Apple switched that off in the 4.2.1 build used for the rest. The assembler of the original writes `test REG,REG` with its operands the other way round, and fills gaps with long no-operations. For a few functions the start of the scratch register search has to be set by hand, because the original file had functions that the linker removed.
 
 ## Identical bytes
 

@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size about 0x4 (never allocated alone)
 struct CAnimationTrackEx : glitch::collada::IAnimationTrackEx {
-    HEADER_INLINE virtual ~CAnimationTrackEx() HEADER_EMPTY_BODY // slot +0x00 0x2b3552
+    HEADER_IMPLICIT(virtual ~CAnimationTrackEx();) // slot +0x00 0x2b3552
     virtual void getValue(const glitch::collada::SAnimationAccessor &, int, void *, bool) const; // slot +0x60 0x2b346e
     virtual void applyValue(const glitch::collada::SAnimationAccessor &, int, void *, glitch::collada::animation_track::CApplicatorInfo *, bool) const; // slot +0x64 0x2b3312
     virtual void getValue(const glitch::collada::SAnimationAccessor &, int, void *, int &, bool) const; // slot +0x68 0x2b2fe2

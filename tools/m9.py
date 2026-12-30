@@ -151,7 +151,7 @@ def compile_(path,inc,extra=(),start=None):
         I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-I'+i,'-I'+os.path.dirname(src)]
         r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
-        s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(s)
+        s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(s))
         r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
         if r.returncode: raise GccError('assembler: '+r.stderr[:600])
         return d

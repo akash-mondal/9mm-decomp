@@ -11,5 +11,5 @@ struct StoreKitConnector {
     static void Create(); // 0x1cb88a
     static void RetryRequestingProductData(); // 0x1cb8c8
 
-    static unsigned char pInstance[16]; // 0x55b634
+    static StoreKitConnector *pInstance; // 0x55b634
 };

@@ -7,10 +7,14 @@
 namespace glitch { namespace collada {
 // size about 0xC (never allocated alone)
 struct SAnimationAccessor {
+    struct SOutput {
+        int m_count; // +0x0
+        const void *m_data; // +0x4
+    };
     bool hasDefaultValue() const; // 0x3c2824
     int getOffsets() const; // 0x3c283a
     int getScales() const; // 0x3c284a
-    int getOutput(int) const; // 0x3c285a
+    const SOutput &getOutput(int) const; // 0x3c285a
     int getDefaultValue() const; // 0x3c2878
     int getChannelsCount() const; // 0x3c2888
     void getValue(int, void *, int &, bool) const; // 0x3c2896
@@ -18,12 +22,12 @@ struct SAnimationAccessor {
     void applyValue(int, void *, glitch::collada::animation_track::CApplicatorInfo *, int &, bool) const; // 0x3c2924
     void getValue(int, int, void *, int &, bool) const; // 0x3c296a
     int getType(int) const; // 0x3c29b0
-    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &, int) const; // 0x3c29c8
-    float findKeyFrameNo(int, int, int &, float &, int) const; // 0x3c2b74
-    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &) const; // 0x3c2bcc
+    bool findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &, int) const; // 0x3c29c8
+    bool findKeyFrameNo(int, int, int &, float &, int) const; // 0x3c2b74
+    bool findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &) const; // 0x3c2bcc
     float findKeyFrameNo(int, int, int &) const; // 0x3c2d2a
-    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &) const; // 0x3c2d74
-    float findKeyFrameNo(int, int, int &, float &) const; // 0x3c2eee
+    bool findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &) const; // 0x3c2d74
+    bool findKeyFrameNo(int, int, int &, float &) const; // 0x3c2eee
     int getLength(int) const; // 0x3c2f3e
     template<typename M0, int M1> bool findKeyFrameNo(const glitch::res::vector<int> &, int, int &) const; // 0x3c2fea
     template<typename M0, int M1> bool findKeyFrameNo(const glitch::res::vector<int> &, int, int &, int) const; // 0x3c305e

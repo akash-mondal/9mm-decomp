@@ -134,9 +134,9 @@ struct CLevel : ILevelPool {
     static bool s_bDebugCol; // 0x5165e9
     static bool s_bDebugInfo; // 0x5165e8
     static unsigned char s_bDebugPlayer[295]; // 0x475159
-    static int m_bNoSaveToDisk; // 0x5165d8
+    static bool m_bNoSaveToDisk; // 0x5165d8
     static bool s_bDebugNavMesh; // 0x5165e7
-    static unsigned char s_bDebugTrigger[2]; // 0x5165ea
+    static bool s_bDebugTrigger; // 0x5165ea
     static bool s_bDebugEntities; // 0x5165e4
     static bool s_bHideInterface; // 0x5165e6
     static bool s_bThirdPersonCamera; // 0x475158
@@ -147,7 +147,7 @@ struct CLevel : ILevelPool {
     static std::vector<int> s_iDebugInfoActiveZones; // 0x58dba8
     static int s_iDebugInfoActiveEnemies; // 0x5165fc
     static std::vector<int> s_iDebugInfoActiveMetaZones; // 0x58dbb4
-    static unsigned char consts[152]; // 0x516600
+    static float consts[38]; // 0x516600
     static bool s_bNoClip; // 0x5165e5
 
     int m_unk_30; // +0x30

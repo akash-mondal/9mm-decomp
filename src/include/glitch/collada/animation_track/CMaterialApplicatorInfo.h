@@ -8,7 +8,7 @@ namespace glitch { namespace collada { namespace animation_track {
 // size 0xC
 struct CMaterialApplicatorInfo {
     HEADER_INLINE virtual ~CMaterialApplicatorInfo(); // slot +0x00 0x2f2352
-    HEADER_INLINE virtual void clone() const; // slot +0x08 0x2f2360
+    HEADER_INLINE virtual glitch::collada::animation_track::CMaterialApplicatorInfo *clone() const; // slot +0x08 0x2f2360
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

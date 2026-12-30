@@ -233,8 +233,8 @@ struct PostEffects {
     void PreDraw(); // 0x113f92
     void PostDraw(bool); // 0x116252
 
-    static unsigned char k_dstSize[32]; // 0x58dd20
-    static unsigned char k_srcSize[8]; // 0x58dd18
+    static glitch::core::dimension2di k_dstSize; // 0x58dd20
+    static glitch::core::dimension2di k_srcSize; // 0x58dd18
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x4
     PostEffects::EPostEffects m_unk_8; // +0x8

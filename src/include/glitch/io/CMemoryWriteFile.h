@@ -20,8 +20,8 @@ struct CMemoryWriteFile : glitch::io::IWriteFile {
     unsigned char *getBuffer() const; // 0x3af9fc
     int getBufferSize() const; // 0x3afa08
 
-    int m_unk_14; // +0x14
+    int m_pos; // +0x8
+    std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > m_data; // +0xC
 };
 }}
 SIZE_IS(glitch::io::CMemoryWriteFile, 0x18); // estimated
-AT(glitch::io::CMemoryWriteFile, m_unk_14, 0x14);

@@ -22,3 +22,7 @@ void glitch::collada::animation_track::CVector3dEx::getKeyBasedValue(const glitc
 {
     getKeyBasedValueEx(animationAccessor, value, value2, value3, data);
 }
+
+glitch::collada::animation_track::CVector3dEx::~CVector3dEx()
+{
+}

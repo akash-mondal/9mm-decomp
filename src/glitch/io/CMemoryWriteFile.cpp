@@ -9,7 +9,7 @@ char *glitch::io::CMemoryWriteFile::getFileName() const
 
 long glitch::io::CMemoryWriteFile::getPos() const
 {
-    return reinterpret_cast<int>(const_cast<char *>(m_pos.c_str()));
+    return m_pos;
 }
 
 void glitch::io::CMemoryWriteFile::flush()

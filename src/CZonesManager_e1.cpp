@@ -21,3 +21,9 @@ void CZonesManager::Reset()
     m_unk_20 = 0;
     m_unk_11 = 0;
 }
+
+void CZonesManager::AddZone(CZone *zone)
+{
+    m_unk_24.push_back(zone);
+    g_sceneManager->m_name->addChild(zone->m_zoneSceneNode);
+}

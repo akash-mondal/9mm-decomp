@@ -57,6 +57,6 @@ void glitch::scene::CSceneNodeAnimatorCollisionResponse::setWorld(glitch::scene:
     }
     m_world = value;
     if (value) {
-        value->m_unk_4 = value->m_unk_4 + 1;
+        value->grab();
     }
 }

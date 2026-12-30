@@ -3,15 +3,19 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/IReferenceCounted.h"
 
 namespace glitch { namespace io {
 // size about 0x8 (never allocated alone)
-struct IXMLWriter {
-
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+struct IXMLWriter : glitch::IReferenceCounted {
+    virtual ~IXMLWriter() {} // slot +0x00
+    virtual void writeXMLHeader() = 0; // slot +0x0C
+    virtual void writeElement(const wchar_t *, bool, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *) = 0; // slot +0x10
+    virtual void writeElement(const wchar_t *, bool, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &) = 0; // slot +0x14
+    virtual void writeComment(const wchar_t *) = 0; // slot +0x18
+    virtual void writeClosingTag(const wchar_t *) = 0; // slot +0x1C
+    virtual void writeText(const wchar_t *) = 0; // slot +0x20
+    virtual void writeLineBreak() = 0; // slot +0x24
 };
 }}
 SIZE_IS(glitch::io::IXMLWriter, 0x8); // estimated
-AT(glitch::io::IXMLWriter, m_unk_0, 0x0);
-AT(glitch::io::IXMLWriter, m_unk_4, 0x4);

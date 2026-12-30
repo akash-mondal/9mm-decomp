@@ -9,6 +9,6 @@ namespace glitch { namespace ps {
 template<typename T0> struct PSBillboardTexCoordsBaker {
     static void getPerParticleTexCoords(const glitch::ps::IParticleContext<T0> *, __gnu_cxx::__normal_iterator<const T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // 0x3c1cc6
 
-    static unsigned char TexCoords[32]; // 0x598cc0
+    static glitch::core::vector2df TexCoords[4]; // 0x598cc0
 };
 }}

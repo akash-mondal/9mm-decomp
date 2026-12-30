@@ -7,9 +7,9 @@
 namespace gameswf { namespace tesselate {
 // size about 0x4 (never allocated alone)
 struct tesselating_shape {
-
-    int m_unk_0; // +0x0
+    virtual ~tesselating_shape() {} // slot +0x00
+    virtual void tesselate(float, gameswf::tesselate::trapezoid_accepter *) const = 0; // slot +0x08
+    virtual void tesselate_new(float, gameswf::tesselate_new::mesh_accepter *) const = 0; // slot +0x0C
 };
 }}
 SIZE_IS(gameswf::tesselate::tesselating_shape, 0x4); // estimated
-AT(gameswf::tesselate::tesselating_shape, m_unk_0, 0x0);

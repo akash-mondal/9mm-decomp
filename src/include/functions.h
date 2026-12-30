@@ -347,7 +347,7 @@ glitch::core::aabbox3df stb_vorbis_get_info(stb_vorbis *); // 0x1e9fa9
 void stb_vorbis_close(stb_vorbis *); // 0x1ec6bb
 int stb_vorbis_stream_length_in_samples(stb_vorbis *); // 0x1ecaed
 int stb_vorbis_get_frame_float(stb_vorbis *, int *, float ***); // 0x1f163c
-bool stb_vorbis_get_samples_float_interleaved(stb_vorbis *, int, float *, int); // 0x1f16e3
+int stb_vorbis_get_samples_float_interleaved(stb_vorbis *, int, float *, int); // 0x1f16e3
 int stb_vorbis_get_samples_short_interleaved(stb_vorbis *, int, short *, int); // 0x1f17bb
 stb_vorbis *stb_vorbis_open_file_section(vox::StreamCursorInterface *, int, int *, stb_vorbis_alloc *, unsigned int); // 0x1f18b9
 stb_vorbis *stb_vorbis_open_file(vox::StreamCursorInterface *, int, int *, stb_vorbis_alloc *); // 0x1f197f
@@ -691,7 +691,7 @@ gameswf::hash<gameswf::tu_string, gameswf::tu_loadlib *, gameswf::string_hash_fu
 void (*get_fscommand_callback())(gameswf::character *, const char *, const char *); // 0x40e394
 void register_fscommand_callback(void (*)(gameswf::character *, const char *, const char *)); // 0x40e39e
 bool get_builtin(gameswf::builtin_object, const gameswf::tu_stringi &, gameswf::as_value *); // 0x40e3e3
-void get_static_string(const gameswf::tu_string &); // 0x40e5aa
+gameswf::tu_string *get_static_string(const gameswf::tu_string &); // 0x40e5aa
 void set_property(gameswf::as_object *, int, const gameswf::as_value &); // 0x410153
 gameswf::as_value get_property(gameswf::as_object *, int); // 0x41039d
 unsigned int get_standard_member(const gameswf::tu_stringi &); // 0x410447
@@ -931,7 +931,7 @@ unsigned char *makeDefaultAttributeMap(const glitch::video::CVertexStreams *, un
 template<typename M0> boost::intrusive_ptr<glitch::video::IBuffer> releaseProcessBuffer(unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, M0); // 0x39937c
 template<typename M0> boost::intrusive_ptr<glitch::video::IBuffer> allocateProcessBuffer(unsigned int, unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, M0, unsigned short &); // 0x3993fa
 const char *const *getStringsInternal(glitch::video::E_MATERIAL_TYPE *); // 0x39b72e
-int sortParameters(glitch::video::SShaderParameterDef *, unsigned short); // 0x3a6144
+unsigned short sortParameters(glitch::video::SShaderParameterDef *, unsigned short); // 0x3a6144
 glitch::core::SSharedString getLightParameterName(const char *); // 0x3a627b
 int guessSubIdFromName(const char *, const char *); // 0x3a63cc
 bool guessSubIdFromName(const char *, glitch::video::E_SHADER_PARAMETER_TYPE); // 0x3a64d9
@@ -969,7 +969,7 @@ template<bool M0, typename M1, typename M2> void apply(const M1 &, M2 *); // 0x3
 template<typename M0> void applyRenderStates(glitch::video::CMaterial *, unsigned char, unsigned char, M0 *); // 0x384dbf
 boost::intrusive_ptr<glitch::video::ITexture> getTextureParameter(const unsigned char *, const glitch::video::SShaderParameterDef &, const glitch::video::IVideoDriver *); // 0x384eca
 void setArrayParameter(const glitch::video::SShaderParameterDef *, boost::intrusive_ptr<glitch::video::ITexture> *, const boost::intrusive_ptr<glitch::video::ITexture> *, int); // 0x3a7f06
-int getStrides(unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &); // 0x3ad3a4
+unsigned short getStrides(unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &); // 0x3ad3a4
 void assignBuffer(const boost::intrusive_ptr<glitch::video::IBuffer> &, unsigned int, int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &); // 0x3ad3f5
 boost::intrusive_ptr<glitch::video::IBuffer> clearBuffer(unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &); // 0x3ad55b
 }}}

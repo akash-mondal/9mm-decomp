@@ -23,6 +23,8 @@ def main(out):
     with Pool(12) as p: [Q.update({a:(100 if x[0] else min(99.9,100*x[1])) for a,x in o.items()}) for o in p.imap_unordered(one,L.items())]
     try: same=set(json.load(open(t9.R+'/notes/same.json')))
     except OSError: same=set()
+    try: same|={int(a) for a in json.load(open(t9.R+'/notes/libs_same.json'))}   # open-source libraries, see libs.py
+    except OSError: pass
     for a in same: Q[a]=100
     M={a for a,x in Q.items() if x==100}
     TU=json.load(open(t9.R+'/notes/tu.json')); LK={int(a):x for a,x in json.load(open(t9.R+'/notes/linked.json')).items()}; OF={}; seen=collections.Counter(); NM={}

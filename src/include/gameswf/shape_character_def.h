@@ -9,11 +9,11 @@
 #include "gameswf/line_style.h"
 #include "gameswf/path.h"
 #include "gameswf/rect.h"
-#include "gameswf/tesselating_shape.h"
+#include "gameswf/tesselate/tesselating_shape.h"
 
 namespace gameswf {
 // size 0x88
-struct shape_character_def : gameswf::character_def, gameswf::tesselating_shape {
+struct shape_character_def : gameswf::character_def, gameswf::tesselate::tesselating_shape {
     virtual ~shape_character_def(); // slot +0x00 0x418d96
     virtual void display(gameswf::character *); // slot +0x0C 0x418ca8
     virtual bool point_test_local(float, float); // slot +0x10 0x417d72

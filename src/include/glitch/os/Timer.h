@@ -21,7 +21,7 @@ struct Timer {
     static unsigned int StaticTime; // 0x51cc30
     static unsigned int StartRealTime; // 0x51cc2c
     static unsigned int LastVirtualTime; // 0x51cc28
-    static int VirtualTimerSpeed; // 0x51cc20
+    static float VirtualTimerSpeed; // 0x51cc20
     static int VirtualTimerStopCounter; // 0x51cc24
     static int TickCount; // 0x51cc34
 };

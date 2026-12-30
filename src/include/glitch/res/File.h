@@ -14,10 +14,10 @@ struct File {
     int Init(glitch::res::FileReader *); // 0x39b01a
 
     static int SizeOfHeader; // 0x51ce5c
-    static unsigned char ExternalFilePtr[8]; // 0x51ce60
-    static int ExtractStringTable; // 0x51ce78
-    static unsigned char ExternalFileOffsetTableSize[8]; // 0x51ce68
-    static unsigned char ExternalFileStringTableSize[8]; // 0x51ce70
+    static unsigned int ExternalFilePtr[2]; // 0x51ce60
+    static bool ExtractStringTable; // 0x51ce78
+    static unsigned int ExternalFileOffsetTableSize[2]; // 0x51ce68
+    static unsigned int ExternalFileStringTableSize[2]; // 0x51ce70
 
     void *m_unk_0; // +0x0
     bool m_unk_4; // +0x4

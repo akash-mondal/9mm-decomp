@@ -15,7 +15,7 @@ struct CParticleArray {
     int addNew(); // 0x1200f6
     HEADER_INLINE glitch::core::vector3df &operator[](unsigned int); // 0x120674
 
-    static unsigned char s_particlesMap[40]; // 0x597800
+    static unsigned int s_particlesMap[10]; // 0x597800
     static int s_particlesUsed; // 0x518c4c
     static unsigned char s_particlesArray[39616]; // 0x58dd40
 

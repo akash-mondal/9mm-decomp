@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 
 namespace glitch { namespace video {
-// size not seen
+#pragma pack(push, 1) // stands at odd offsets in several classes
 struct SColor {
     // inlined everywhere in the original (from Irrlicht 1.5.1, but the four bytes are stored as red, green, blue, alpha)
     FORCE_INLINE SColor() {} // leaves the colour unset
@@ -21,14 +21,14 @@ struct SColor {
     FORCE_INLINE void setBlue(unsigned int b) { c[2] = (unsigned char)b; }
     FORCE_INLINE void set(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
     {
-        c[0] = (unsigned char)r;
-        c[1] = (unsigned char)g;
-        c[2] = (unsigned char)b;
         c[3] = (unsigned char)a;
+        c[2] = (unsigned char)b;
+        c[1] = (unsigned char)g;
+        c[0] = (unsigned char)r;
     }
     FORCE_INLINE float getLuminance() const { return 0.3f * getRed() + 0.59f * getGreen() + 0.11f * getBlue(); }
     FORCE_INLINE unsigned int getAverage() const { return (getRed() + getGreen() + getBlue()) / 3; }
-    FORCE_INLINE unsigned int raw() const { unsigned int v; __builtin_memcpy(&v, c, 4); return v; } // the four bytes as stored
+    FORCE_INLINE unsigned int raw() const { return *reinterpret_cast<const unsigned int *>(c); } // the four bytes as stored
     FORCE_INLINE bool operator==(const SColor &other) const { return raw() == other.raw(); }
     FORCE_INLINE bool operator!=(const SColor &other) const { return raw() != other.raw(); }
     FORCE_INLINE bool operator<(const SColor &other) const { return raw() < other.raw(); }
@@ -36,7 +36,11 @@ struct SColor {
     // real functions of the program
     HEADER_INLINE glitch::video::SColor getInterpolated(const glitch::video::SColor &, float) const; // 0x28be4
 
-    unsigned char c[4]; // +0x0
+    union {
+        unsigned char c[4]; // +0x0
+        unsigned int color;
+    };
 };
+#pragma pack(pop)
 }}
 AT(glitch::video::SColor, c, 0x0);

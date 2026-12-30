@@ -3,10 +3,11 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/res/onDemandReader.h"
 
 namespace glitch { namespace collada {
 // size about 0x8 (never allocated alone)
-struct COnDemandReader {
+struct COnDemandReader : glitch::res::onDemandReader {
     HEADER_INLINE virtual ~COnDemandReader(); // slot +0x00 0x3c57e4
     virtual void read(int, int, void *); // slot +0x08 0x3c5002
     virtual void read(int, int, void *, void (*)(int, int, void *, void *), void *); // slot +0x0C 0x3c5052

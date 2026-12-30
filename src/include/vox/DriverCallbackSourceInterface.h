@@ -47,7 +47,7 @@ struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     void FillBufferMono16NoInter(int *, int); // 0x1df0be
     void FillBufferMono16(int *, int); // 0x1df3a8
 
-    static int enableNeon; // 0x51924c
+    static bool enableNeon; // 0x51924c
     static int s_distanceModel; // 0x519238
     static float s_dopplerFactor; // 0x51923c
     static int s_driverSampleRate[8]; // 0x5986a0

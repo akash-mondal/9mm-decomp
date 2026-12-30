@@ -53,3 +53,8 @@ void glitch::scene::CAppendMeshBuffer::copyIndexData(void *data) const
     memcpy(data, src, m_unk_38);
     m_unk_50.get()->unmap();
 }
+
+bool glitch::scene::CAppendMeshBuffer::hasEnoughSpace(unsigned int value, unsigned int value2) const
+{
+    return !(((m_unk_2C - m_unk_30) / m_unk_3C) >= (value) && ((m_unk_34 - m_unk_38) / m_unk_40) >= value2) ? 0 : ((value) + m_unk_30 / m_unk_3C) <= 0xffff;
+}

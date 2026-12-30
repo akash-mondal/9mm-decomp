@@ -8,6 +8,7 @@
 #include "game/CMemoryStream.h"
 #include "Structs/GameObjectState.h"
 #include "game/CEffectComponent.h"
+#include "game/CWeaponComponent.h"
 
 void CSoldierAIComponent::SA_OnUpdate(StateAutomat::State &state, int value)
 {
@@ -81,4 +82,31 @@ void CSoldierAIComponent::ResetComponent()
     m_unk_96 = 0;
     m_isAutomatEnabled = reinterpret_cast<bool *>(m_componentSoldierAI)[8];
     m_unk_C8 = 0;
+}
+
+void CSoldierAIComponent::ReinitWeapons()
+{
+    int number;
+    CWeaponComponent *weaponComponent;
+    if (m_unk_11C) {
+        weaponComponent = static_cast<CWeaponComponent *>(m_unk_11C->GetComponent(0x1e));
+        m_weaponComponent = weaponComponent;
+        if (weaponComponent) {
+            weaponComponent->Init();
+            number = m_weaponComponent->GetClipSize();
+            m_weaponComponent->SetAmmo(number);
+        }
+        m_unk_11C->SetVisible(0);
+    }
+    if (m_unk_118) {
+        weaponComponent = static_cast<CWeaponComponent *>(m_unk_118->GetComponent(0x1e));
+        m_weaponComponent = weaponComponent;
+        if (weaponComponent) {
+            weaponComponent->Init();
+            number = m_weaponComponent->GetClipSize();
+            m_weaponComponent->SetAmmo(number);
+        }
+        m_unk_118->SetVisible(1);
+    }
+    m_gameObject->m_npcAnimationComponent->SetMoveAnimations(m_weaponComponent->m_componentWeapon->m_unk_8);
 }

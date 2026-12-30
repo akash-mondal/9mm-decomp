@@ -3,11 +3,12 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/CColladaDatabase.h"
 #include "glitch/scene/CEmptySceneNode.h"
 
 namespace glitch { namespace collada {
 // size 0x148
-struct CSceneNode : glitch::scene::CEmptySceneNode {
+struct CSceneNode : glitch::scene::CEmptySceneNode, glitch::collada::IObject {
     HEADER_INLINE virtual ~CSceneNode(); // slot +0x08 0x2ea898
     virtual char *getUID() const; // slot +0x54 0x2ea958
     virtual int getScopeID() const; // slot +0x58 0x2ea926
@@ -19,11 +20,8 @@ struct CSceneNode : glitch::scene::CEmptySceneNode {
 
     CSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SNode *); // 0x2ea972
 
-    char pad_130[8]; // +0x130
-    glitch::collada::CColladaFactory *m_colladaFactory; // +0x138
     glitch::collada::SNode *m_node; // +0x13C
 };
 }}
 SIZE_IS(glitch::collada::CSceneNode, 0x148);
-AT(glitch::collada::CSceneNode, m_colladaFactory, 0x138);
 AT(glitch::collada::CSceneNode, m_node, 0x13C);

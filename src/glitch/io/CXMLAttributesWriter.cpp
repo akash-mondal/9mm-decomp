@@ -9,7 +9,7 @@ glitch::io::CXMLAttributesWriter::CXMLAttributesWriter(glitch::io::IXMLWriter *x
     m_ixmlWriter = xmlWriter;
     m_unk_8 = enabled;
     m_unk_C = text;
-    xmlWriter->m_unk_4 = xmlWriter->m_unk_4 + 1;
+    xmlWriter->grab();
 }
 
 glitch::io::CXMLAttributesWriter::~CXMLAttributesWriter()

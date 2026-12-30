@@ -219,7 +219,7 @@ bool CCollisionManager::CollideRayWithWorld(
     return found;
 }
 
-int CCollisionManager::CollideRayWithZones(
+bool CCollisionManager::CollideRayWithZones(
     const glitch::core::vector3df& start,
     const glitch::core::vector3df& end,
     glitch::core::vector3df& hitPoint,

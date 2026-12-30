@@ -9,3 +9,8 @@ bool glitch::video::CImageLoaderBMP::isALoadableFileFormat(glitch::io::IReadFile
     readFile->read(&number, 2);
     return number == 0x4d42;
 }
+
+bool glitch::video::CImageLoaderBMP::isALoadableFileExtension(const char *text) const
+{
+    return !strstr(text, ".bmp") ? strstr(text, ".BMP") != 0 : 1;
+}

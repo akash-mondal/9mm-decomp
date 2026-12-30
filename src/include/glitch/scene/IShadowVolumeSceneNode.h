@@ -19,7 +19,7 @@ struct IShadowVolumeSceneNode : glitch::scene::ISceneNode {
     void setupMaterials(glitch::video::IVideoDriver *); // 0x3a55b0
 
     static int MaterialCount; // 0x51ce80
-    static int TechniqueDraw; // 0x51ce88
+    static unsigned char TechniqueDraw; // 0x51ce88
     static unsigned char TechniqueZFail[2]; // 0x51ce86
     static unsigned char TechniqueZPass[2]; // 0x51ce84
     static glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *Material; // 0x598c5c

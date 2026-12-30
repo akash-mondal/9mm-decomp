@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/detail/SSharedStringHeapEntry.h"
 #include "glitch/video/detail/material.h"
+#include "glitch/video/CMaterialRenderer.h"
 
 namespace glitch { namespace video {
 // size about 0x18 (never allocated alone)
@@ -14,8 +15,8 @@ struct CMaterial {
     struct SStateWithoutRenderState {
 
         bool m_unk_0; // +0x0
-        bool m_unk_1; // +0x1
-        bool m_unk_2; // +0x2
+        unsigned char m_unk_1; // +0x1
+        unsigned char m_unk_2; // +0x2
         bool m_unk_3; // +0x3
     };
     ~CMaterial(); // 0x36fed0
@@ -23,7 +24,7 @@ struct CMaterial {
     HEADER_INLINE bool equals(unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x1c8fc6
     HEADER_INLINE bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
     HEADER_INLINE bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
-    HEADER_INLINE int getBlendEnable() const; // 0x3538b8
+    HEADER_INLINE bool getBlendEnable() const; // 0x3538b8
     bool getTechnique() const; // 0x36c104
     void updateParametersHashCode(unsigned char) const; // 0x36c168
     bool compare(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f4a4
@@ -38,6 +39,13 @@ struct CMaterial {
     glitch::core::stringw clone(const char *) const; // 0x37092c
     HEADER_INLINE void unsetParametersDirty(unsigned char); // 0x398aaa
     HEADER_INLINE unsigned int getHashCode() const; // 0x3a46d6
+
+    // used by IMaterialParameters; the values of the parameters stand behind the object
+    const glitch::video::SShaderParameterDef *getParameterDef(unsigned short id) const { return m_unk_4->getParameterDef(id); }
+    unsigned short getParameterCount() const { return m_unk_4->getParameterCount(); }
+    char *getParameterBlock() const { return reinterpret_cast<char *>(const_cast<unsigned char *>(&m_unk_14)); }
+    enum { TracksParameterChanges = true };
+    void setParametersDirty() { m_stateWithoutRenderState.m_unk_2 = 0xff; m_stateWithoutRenderState.m_unk_1 = 0xff; }
 
     int m_unk_0; // +0x0
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_4; // +0x4

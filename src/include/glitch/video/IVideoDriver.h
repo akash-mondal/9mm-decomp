@@ -181,7 +181,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     template<typename M0> typename boost::enable_if<glitch::video::IVideoDriver::SIdValidScreenPosCoordType<M0>, void>::type device2Screen(glitch::core::rect<M0> &) const; // 0x396378
 
     static unsigned char DefaultAttribMap[32]; // 0x598c38
-    static unsigned char DynamicLightParameterNamePrefix[32]; // 0x5506a0
+    static const char *DynamicLightParameterNamePrefix; // 0x5506a0
 
     glitch::core::stringc m_unk_8; // +0x8
     glitch::core::stringc m_unk_C; // +0xC

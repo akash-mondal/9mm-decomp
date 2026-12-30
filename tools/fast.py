@@ -57,7 +57,7 @@ class Fast:
         if e: return e
         k=hash(re.sub(r'(?m)^\s*\.file.*$','',x)),tuple(A)
         if k in s.c: return s.c[k]
-        p=s.w+'/x'; open(p+'.s','w').write(x)
+        p=s.w+'/x'; open(p+'.s','w').write(t9.as_apple(x))
         r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',p+'.s','-o',p+'.o'],capture_output=True,text=True,timeout=60)
         if r.returncode: return 'assembler: '+r.stderr[:300]
         o={}

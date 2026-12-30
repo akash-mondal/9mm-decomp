@@ -72,3 +72,8 @@ void MpManager::MP_AddStartMatchMessage(bool enabled)
     m_unk_3504->addByte(0x25);
     m_unk_3504->addByte(enabled);
 }
+
+bool MpManager::MP_MatchStarted()
+{
+    return !m_unk_36 ? m_unk_38 <= 999 : 0;
+}

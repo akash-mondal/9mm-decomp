@@ -16,7 +16,7 @@ void glitch::collada::animation_track::CTextureTransformEx::getValue(const glitc
 
 void glitch::collada::animation_track::CTextureTransformEx::getKeyBasedValueEx(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, int value3, void *data)
 {
-    int number = *reinterpret_cast<int *>(animationAccessor.getOutput(value) + 4);
+    int number = reinterpret_cast<int>(animationAccessor.getOutput(value).m_data);
     *static_cast<float *>(data) = *reinterpret_cast<float *>(number + value3 * 4) - *reinterpret_cast<float *>(number + value2 * 4);
 }
 
@@ -28,4 +28,8 @@ void glitch::collada::animation_track::CTextureTransformEx::applyValue(const gli
 void glitch::collada::animation_track::CTextureTransformEx::getValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, void *data, int &value3, bool enabled) const
 {
     getValueEx(animationAccessor, value, value2, data, value3, enabled);
+}
+
+glitch::collada::animation_track::CTextureTransformEx::~CTextureTransformEx()
+{
 }

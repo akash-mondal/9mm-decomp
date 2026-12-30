@@ -3,15 +3,16 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/res/FileReader.h"
 
 namespace glitch { namespace collada {
 // size about 0x8 (never allocated alone)
-struct CResFileReader {
+struct CResFileReader : glitch::res::FileReader {
     HEADER_INLINE virtual ~CResFileReader(); // slot +0x00 0x2e8e1e
-    virtual void tell(); // slot +0x08 0x2e74a0
-    virtual void read(void *, unsigned int); // slot +0x0C 0x2e74b4
+    virtual int tell(); // slot +0x08 0x2e74a0
+    virtual int read(void *, unsigned int); // slot +0x0C 0x2e74b4
     virtual int seek(long, bool); // slot +0x10 0x2e74c8
-    virtual void getSize(); // slot +0x14 0x2e74f0
+    virtual int getSize(); // slot +0x14 0x2e74f0
 
     int m_unk_4; // +0x4
 };

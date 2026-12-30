@@ -3,12 +3,13 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "gameswf/base_line_style.h"
 #include "gameswf/fill_style.h"
 #include "gameswf/rgba.h"
 
 namespace gameswf {
 // size about 0x6C (never allocated alone)
-struct line_style {
+struct line_style : gameswf::base_line_style {
     HEADER_INLINE virtual ~line_style(); // slot +0x00 0x42b804
     virtual void apply(float) const; // slot +0x08 0x4211a2
 

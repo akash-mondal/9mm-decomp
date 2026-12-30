@@ -277,6 +277,7 @@ def resolve(n):
     I=info()
     if n.endswith('$self'): return SELF
     if n=='___cxa_pure_virtual': return PURE
+    if n=='___dso_handle': return 0x1000 # the image itself: only passed on to __cxa_atexit
     if n in I['N2A']: return I['N2A'][n]
     if n in I['A2S']: return I['A2S'][n]
     if n in I['D']: return I['D'][n]
@@ -302,6 +303,9 @@ def stubs_of(a):
             elif t in W and t not in seen: seen.add(t); q.append(t)
     _ST[a]=o; return o
 _ST={}
+def as_apple(x):
+    """the assembler of the original encodes test REG,REG with the operands the other way round"""
+    return re.sub(r'(\ttest[bwl]?\t)(%\w+), ?(%\w+)$',r'\1\3, \2',x,flags=re.M)
 def link(objf,want):
     weak=lambda n:info()['A2S'][n] if n in info()['A2S'] and n in info()['N2A'] and info()['A2S'][n] in stubs_of(info()['N2A'][want]) else None
     d=open(objf,'rb').read(); nc=struct.unpack_from('<I',d,16)[0]; o=28; secs=[]; so=ns=st=0; ind=0

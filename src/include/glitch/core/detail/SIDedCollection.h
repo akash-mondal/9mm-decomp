@@ -29,16 +29,22 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> struct SID
         char pad_5[3]; // +0x5
     };
     ~SIDedCollection();
-    unsigned int getId(const char *) const; // 0x388396
+    unsigned short getId(const char *) const; // 0x388396
     bool remove(T1, bool); // 0x3890aa
     int removeAll(bool); // 0x3891a6
     T1 insert(const char *, const T0 &, bool); // 0x3892a4
 
-    static unsigned char Invalid[8]; // 0x599070
+    const T0 &get(T1 id) const { return id < m_entries.size() ? m_entries[id].m_value : Invalid; } // inlined everywhere
+
+    typedef std::map<SName, SIdValue, std::less<SName>, glitch::core::SAllocator<std::pair<const SName, SIdValue> > > Names;
+
+    static T0 Invalid; // 0x599070
 
     std::map<typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SName, typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SIdValue, std::less<typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SName>, glitch::core::SAllocator<std::pair<const typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SName, typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SIdValue> > > m_names; // +0x0
     std::vector<typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SEntry, glitch::core::SAllocator<typename glitch::core::detail::SIDedCollection<T0, T1, T2, T3, T4>::SEntry> > m_entries; // +0x18
     T1 m_firstFree; // +0x24
     unsigned char m_count[2]; // +0x26
 };
+
+template<typename T0, typename T1, bool T2, typename T3, typename T4> T0 SIDedCollection<T0, T1, T2, T3, T4>::Invalid;
 }}}

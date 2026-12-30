@@ -8,6 +8,6 @@ namespace glitch { namespace ps {
 // size not seen, from glitch::ps::PSBillboardNormalBaker<glitch::ps::SParticle>
 template<typename T0> struct PSBillboardNormalBaker {
 
-    static unsigned char Normal[20]; // 0x598d0c
+    static glitch::core::vector3df Normal; // 0x598d0c
 };
 }}

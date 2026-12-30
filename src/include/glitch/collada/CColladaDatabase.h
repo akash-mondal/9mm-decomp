@@ -3,12 +3,14 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/CResFile.h"
 #include "glitch/collada/SChannel.h"
 
 namespace glitch { namespace collada {
 // size 0x8
 struct CColladaDatabase {
     ~CColladaDatabase(); // 0x2b71b6
+    FORCE_INLINE CColladaDatabase(const glitch::collada::CColladaDatabase &other) : m_resFile(other.m_resFile), m_colladaFactory(other.m_colladaFactory) { if (m_resFile && m_resFile->m_refCounter) m_resFile->grab(); }
     CColladaDatabase(const char *, glitch::collada::CColladaFactory *); // 0x2b8210
     CColladaDatabase(glitch::io::IReadFile *, glitch::collada::CColladaFactory *); // 0x2b8258
     void linkInstanceMaterial(glitch::collada::SInstanceMaterial *) const; // 0x2b6cc6
@@ -75,6 +77,15 @@ struct CColladaDatabase {
 
     glitch::collada::CResFile *m_resFile; // +0x0
     glitch::collada::CColladaFactory *m_colladaFactory; // +0x4
+};
+
+// base of everything that is made from a COLLADA file: its id in the file and the file
+// size 0xC
+struct IObject {
+    FORCE_INLINE IObject(const glitch::collada::CColladaDatabase &database) : m_colladaDatabase(database) { static const char nullId[12] = ""; m_id = nullId + 4; }
+
+    const char *m_id; // +0x0
+    glitch::collada::CColladaDatabase m_colladaDatabase; // +0x4
 };
 }}
 SIZE_IS(glitch::collada::CColladaDatabase, 0x8);

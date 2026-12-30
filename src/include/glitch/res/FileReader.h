@@ -7,9 +7,11 @@
 namespace glitch { namespace res {
 // size about 0x4 (never allocated alone)
 struct FileReader {
-
-    int m_unk_0; // +0x0
+    virtual ~FileReader() {} // slot +0x00
+    virtual int tell() = 0; // slot +0x08
+    virtual int read(void *, unsigned int) = 0; // slot +0x0C
+    virtual int seek(long, bool) = 0; // slot +0x10
+    virtual int getSize() = 0; // slot +0x14
 };
 }}
 SIZE_IS(glitch::res::FileReader, 0x4); // estimated
-AT(glitch::res::FileReader, m_unk_0, 0x0);

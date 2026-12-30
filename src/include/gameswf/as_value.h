@@ -52,7 +52,7 @@ struct as_value {
     void operator=(const gameswf::as_value &) throw(); // 0x42f7c4
     void set_property(const gameswf::as_value &); // 0x42f9fc
     bool to_bool() const; // 0x42fa20
-    int get_member(const gameswf::tu_string &, gameswf::as_value *); // 0x42fad8
+    bool get_member(const gameswf::tu_string &, gameswf::as_value *); // 0x42fad8
     bool operator==(const gameswf::as_value &) const; // 0x42fbfe
     bool operator!=(const gameswf::as_value &) const; // 0x43001c
 

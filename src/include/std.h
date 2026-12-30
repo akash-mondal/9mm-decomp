@@ -26,6 +26,7 @@
 #include <math.h>
 #include <time.h>
 #include <pthread.h>
+#define BOOST_DISABLE_ASSERTS // the program has no text of a boost assertion
 #include <boost/intrusive_ptr.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
@@ -51,4 +52,10 @@
 #define HEADER_EMPTY_BODY ;
 #else
 #define HEADER_EMPTY_BODY {}
+#endif
+// a destructor that the original class did not declare: GCC makes it by itself (and then it stores the class's own vtable, an empty {} does not)
+#ifdef __clang__
+#define HEADER_IMPLICIT(declaration) declaration
+#else
+#define HEADER_IMPLICIT(declaration)
 #endif

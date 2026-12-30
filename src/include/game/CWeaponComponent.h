@@ -30,7 +30,7 @@ struct CWeaponComponent : IComponent {
     void PlayMuzzleEffect(); // 0x63746
     void PlayShellEffect(); // 0x638b2
     float GetWeaponDamage(); // 0x639ac
-    int IsBenelli() const; // 0x639cc
+    bool IsBenelli() const; // 0x639cc
     bool OwnerIsRemotePlayer() const; // 0x63ade
     int GetClipSize() const; // 0x63b6e
     void LaunchBullet(const glitch::core::vector3df &, const glitch::core::triangle3df &, ECollisionTypes, const glitch::core::line3df &, int, bool, bool); // 0x63be8

@@ -25,7 +25,7 @@ struct GS_FlashMainMenu : gxGameState, IEventRecv {
     static bool s_showIntro; // 0x518e39
     static bool s_showSplash; // 0x518e38
     static bool s_showCredits; // 0x518e3a
-    static unsigned char s_showDisplay[5]; // 0x518e3b
+    static bool s_showDisplay; // 0x518e3b
 
     CLevel *m_level; // +0x14
     int m_unk_18; // +0x18

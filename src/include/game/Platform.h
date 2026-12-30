@@ -7,5 +7,5 @@
 // size not seen
 struct Platform {
 
-    static unsigned char s_isOpenGLES2[6]; // 0x51910a
+    static bool s_isOpenGLES2; // 0x51910a
 };

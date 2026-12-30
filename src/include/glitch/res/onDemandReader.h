@@ -7,9 +7,9 @@
 namespace glitch { namespace res {
 // size about 0x4 (never allocated alone)
 struct onDemandReader {
-
-    int m_unk_0; // +0x0
+    virtual ~onDemandReader() {} // slot +0x00
+    virtual void read(int, int, void *) = 0; // slot +0x08
+    virtual void read(int, int, void *, void (*)(int, int, void *, void *), void *) = 0; // slot +0x0C
 };
 }}
 SIZE_IS(glitch::res::onDemandReader, 0x4); // estimated
-AT(glitch::res::onDemandReader, m_unk_0, 0x0);

@@ -35,6 +35,9 @@ template<typename T0, typename T1> struct IMaterialParameters {
     template<typename M0> typename boost::enable_if<glitch::video::detail::SIsValidSetMaterialParamaterOverload<M0>, bool>::type setParameter(unsigned short, const M0 *, int); // 0x36ee0c
     template<typename M0> typename boost::enable_if<glitch::video::detail::SIsValidColorSourceCvt<M0>, void>::type setParameterAt(M0 *, const glitch::video::SColor &); // 0x373230
 
+    T0 *self() { return reinterpret_cast<T0 *>(this); } // T0 is derived from this class in the original
+    const T0 *self() const { return reinterpret_cast<const T0 *>(this); }
+
     int m_unk_0; // +0x0
     glitch::video::CMaterialRenderer *m_materialRenderer; // +0x4
     char pad_8[1]; // +0x8

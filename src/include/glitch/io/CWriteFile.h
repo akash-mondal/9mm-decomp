@@ -18,6 +18,10 @@ struct CWriteFile : glitch::io::IWriteFile {
 
     CWriteFile(const char *, bool); // 0x32cf42
     void openFile(bool); // 0x32ce64
+
+    glitch::core::stringc m_pos; // +0x8
+    boost::intrusive_ptr<glitch::io::CFile> m_file; // +0xC
+    int m_size; // +0x10
 };
 }}
 SIZE_IS(glitch::io::CWriteFile, 0x14);

@@ -25,7 +25,7 @@ void glitch::collada::animation_track::CVector3dEx::getAddedValue(void *data, fl
 
 void glitch::collada::animation_track::CVector3dEx::getKeyBasedValueEx(const glitch::collada::SAnimationAccessor &animationAccessor, int value, void *data)
 {
-    unsigned int *items = reinterpret_cast<unsigned int *>(value * 0xc + *reinterpret_cast<int *>(animationAccessor.getOutput(0) + 4));
+    unsigned int *items = reinterpret_cast<unsigned int *>(value * 0xc + reinterpret_cast<int>(animationAccessor.getOutput(0).m_data));
     *static_cast<unsigned int *>(data) = *items;
     static_cast<unsigned int *>(data)[1] = items[1];
     static_cast<unsigned int *>(data)[2] = items[2];

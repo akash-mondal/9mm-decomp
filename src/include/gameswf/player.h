@@ -33,7 +33,7 @@ struct player : gameswf::ref_counted {
     gameswf::sprite_instance *create_sprite_instance(gameswf::movie_definition_sub *, gameswf::root *, gameswf::character *, int); // 0x40e4cc
     void clear_unused_instances(); // 0x40e5c6
     gameswf::edit_text_character *create_edit_text_character(gameswf::edit_text_character_def *, gameswf::character *, int); // 0x40e618
-    char create_generic_character(gameswf::character_def *, gameswf::character *, int); // 0x40e6e6
+    gameswf::character *create_generic_character(gameswf::character_def *, gameswf::character *, int); // 0x40e6e6
     void set_root(gameswf::root *); // 0x40e7b4
     gameswf::root *get_root(); // 0x40e7c6
     void clear_heap(); // 0x40e804

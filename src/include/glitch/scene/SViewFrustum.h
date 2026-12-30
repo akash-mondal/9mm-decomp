@@ -14,7 +14,7 @@ struct SViewFrustum {
     HEADER_INLINE SViewFrustum(); // 0x2ca5e
     HEADER_INLINE bool intersectsWithoutBoxTest3(const glitch::core::aabbox3df &) const; // 0x1c8484
     HEADER_INLINE bool intersects(const glitch::core::aabbox3df &) const; // 0x1c863c
-    HEADER_INLINE int intersects3(const glitch::core::aabbox3df &) const; // 0x1c8f14
+    HEADER_INLINE bool intersects3(const glitch::core::aabbox3df &) const; // 0x1c8f14
     HEADER_INLINE void setTransformState(glitch::video::E_TRANSFORMATION_STATE); // 0x33ca78
     HEADER_INLINE void recalculateBoundingBox(); // 0x33cd36
     HEADER_INLINE void setFrom(const glitch::core::matrix4 &); // 0x33d1a8

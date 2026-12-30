@@ -17,7 +17,7 @@ struct TiXmlBase {
     static const char *ReadText(const char *, TiXmlString *, bool, const char *, bool, TiXmlEncoding); // 0x21d0e0
     static const char *ReadName(const char *, TiXmlString *, TiXmlEncoding); // 0x21d6c0
 
-    static unsigned char errorString[96]; // 0x51a760
+    static const char *errorString[24]; // 0x51a760
     static unsigned char utf8ByteTable[1024]; // 0x47ed80
     static unsigned char condenseWhiteSpace[24]; // 0x51a748
     static unsigned char entity[60]; // 0x51a7c0

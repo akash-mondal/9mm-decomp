@@ -50,7 +50,7 @@ struct CGameCamera : CGameObject {
 
     static unsigned char DEFAULT_FOV[1424]; // 0x477310
     static CGameObject *s_animObject; // 0x518c30
-    static int FOV; // 0x518c24
+    static float FOV; // 0x518c24
     static float ZFAR; // 0x518c2c
     static float ZNEAR; // 0x518c28
 

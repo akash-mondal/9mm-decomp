@@ -1,14 +1,14 @@
 {
  "files": 617,
- "files_linked": 46,
- "startup_and_templates_identical": 1655,
- "byte_identical": 5473,
- "byte_identical_bytes": 295392,
+ "files_linked": 49,
+ "startup_and_templates_identical": 1789,
+ "byte_identical": 5694,
+ "byte_identical_bytes": 342718,
  "functions": 12764,
  "bytes": 2753582,
- "tested": 6504,
- "tested_bytes": 667890,
- "fully_covered": 6030,
- "partly_covered": 474,
- "written_not_tested": 95
+ "tested": 6792,
+ "tested_bytes": 738098,
+ "fully_covered": 6263,
+ "partly_covered": 529,
+ "written_not_tested": 98
 }

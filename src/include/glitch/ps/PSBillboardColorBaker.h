@@ -8,6 +8,6 @@ namespace glitch { namespace ps {
 // size not seen, from glitch::ps::PSBillboardColorBaker<glitch::ps::SParticle>
 template<typename T0> struct PSBillboardColorBaker {
 
-    static unsigned char Color[28]; // 0x598ca4
+    static glitch::video::SColor Color; // 0x598ca4
 };
 }}

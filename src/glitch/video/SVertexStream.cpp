@@ -1,9 +1,10 @@
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/SVertexStream.h"
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/detail/SVertexAttributeTypeInspection.h"
 
-namespace glitch { namespace video {
-
+namespace glitch {
+namespace video {
 namespace {
 template<typename Stream, typename Byte>
 struct StreamMapping {
@@ -24,7 +25,14 @@ struct StreamMapping {
     Byte *data;
 };
 }
+}
+}
 
+
+
+// place unknown
+namespace glitch {
+namespace video {
 void SVertexStream::copyStream(const SVertexStream &other, unsigned int first, unsigned int last, int destFirst)
 {
     StreamMapping<const SVertexStream, const char> source(other, EBRMA_1);
@@ -38,5 +46,5 @@ void SVertexStream::copyStream(const SVertexStream &other, unsigned int first, u
         memcpy(to, from, size);
     }
 }
-
-}}
+}
+}

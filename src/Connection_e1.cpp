@@ -4,6 +4,8 @@
 #include "game/DataPacketLobby.h"
 #include "game/DefaultDataPacket.h"
 #include "game/GLXPlayerSocketFactory.h"
+#include "functions.h"
+#include "globals.h"
 
 extern "C" {
 void XP_API_MEMCPY(void *, const void *, unsigned int);
@@ -18,20 +20,6 @@ extern char g_00467f20[];
 extern char g_00467efc[];
 extern char g_00467f5c[];
 extern char g_00467f76[];
-
-DataPacket *Connection::getNextIncomingPacket()
-{
-    DataPacket *packet = m_unk_202C;
-    if (!packet)
-        return nullptr;
-
-    DataPacket *next = packet->getNextPacket();
-    m_unk_202C = next;
-    if (packet == m_unk_2030)
-        m_unk_2030 = next;
-    packet->setNextPacket(nullptr);
-    return packet;
-}
 
 bool Connection::isConnected()
 {
@@ -284,4 +272,17 @@ Connection::~Connection()
     }
     delete m_unk_2040;
     m_unk_2040 = nullptr;
+}
+
+DataPacket *Connection::getNextIncomingPacket()
+{
+    int tmp1 = (((DataPacket*)m_unk_202C) != 0) != 0;
+    DataPacket *dataPacket = m_unk_202C;
+    if (!((char)((char)(tmp1 != 0)))) return 0; else {
+    }
+    DataPacket *dataPacket2 = dataPacket->getNextPacket();
+    m_unk_202C = dataPacket2;
+    if (dataPacket == m_unk_2030) m_unk_2030 = dataPacket2;
+    dataPacket->setNextPacket(0);
+    return dataPacket;
 }

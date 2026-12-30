@@ -1086,6 +1086,7 @@ struct ref_counted;
 struct remove_object_2;
 struct render_cache;
 struct render_handler;
+struct sound_handler;
 struct render_state;
 struct rgba;
 struct root;
@@ -1892,7 +1893,7 @@ typedef glitch::core::line3d<float> line3df;
 typedef glitch::core::line2d<float> line2df;
 typedef glitch::core::triangle3d<float> triangle3df;
 }}
-namespace glitch { namespace video { namespace detail { template<typename T> struct SIsValidSetMaterialParamaterOverload { enum { value = 1 }; }; }}} // for enable_if
+namespace glitch { namespace video { namespace detail { template<typename T> struct SIsValidSetMaterialParamaterOverload { enum { value = 1 }; }; template<> struct SIsValidSetMaterialParamaterOverload<core::matrix4> { enum { value = 0 }; }; }}} // for enable_if
 
 // Reference counting for boost::intrusive_ptr. The original had these inline; the drop functions are the original members, called like plain functions.
 namespace glitch {
@@ -1921,6 +1922,11 @@ inline void intrusive_ptr_release(const CVertexAttributeMap* p) { if (--*(int*)p
 namespace scene { // derives from IReferenceCounted
 inline void intrusive_ptr_add_ref(const IShadowReceiverTarget* p) { ++((int*)p)[1]; }
 inline void intrusive_ptr_release(const IShadowReceiverTarget* p) { IReferenceCounted_drop((const IReferenceCounted*)p); }
+}
+namespace io {
+void CFile_drop(const CFile*) __asm("__ZNK6glitch13ISharedObjectINS_2io5CFileEE4dropEv");
+inline void intrusive_ptr_add_ref(const CFile* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CFile* p) { CFile_drop(p); }
 }
 namespace collada {
 inline void intrusive_ptr_add_ref(CAnimationBlock* p) { ++*(int*)p; }

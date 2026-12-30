@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
+#include "glitch/io/IXMLWriter.h"
 
 namespace glitch { namespace io {
 // size 0x14
-struct CXMLWriter : glitch::IReferenceCounted {
+struct CXMLWriter : glitch::io::IXMLWriter {
     virtual ~CXMLWriter(); // slot +0x00 0x33174a
     virtual void writeXMLHeader(); // slot +0x0C 0x3316ac
     virtual void writeElement(const wchar_t *, bool, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *); // slot +0x10 0x331560

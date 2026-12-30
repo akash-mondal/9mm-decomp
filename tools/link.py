@@ -387,7 +387,7 @@ IOS='''static std::ios_base::Init __ioinit;\n'''
 def build(F,u,text,start=0):
     k=fast.okey(u['start']); e,x=asm(F,text,k,start)
     if e: return None,e
-    x=re.sub(r'(?<!\w)LC(\d+)\b',r'lC\1',x).replace('___stack_chk_fail_local','___stack_chk_fail'); p=F.w+f'/tu{u["id"]}'; open(p+'.s','w').write(x)
+    x=re.sub(r'(?<!\w)LC(\d+)\b',r'lC\1',x).replace('___stack_chk_fail_local','___stack_chk_fail'); p=F.w+f'/tu{u["id"]}'; open(p+'.s','w').write(t9.as_apple(x))
     r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',p+'.s','-o',p+'.o'],capture_output=True,text=True,timeout=120)
     return (p+'.o',None) if not r.returncode else (None,'assembler: '+r.stderr[:400])
 def one(u,F=None):

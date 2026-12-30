@@ -70,7 +70,7 @@ struct CFpsParticleSystemSceneNode : IFpsParticleSystemSceneNode {
     void Init(); // 0x12732c
 
     static unsigned char m_savePath[24]; // 0x597828
-    static int m_bInterrupt; // 0x518c50
+    static bool m_bInterrupt; // 0x518c50
 
     std::list<IFpsParticleAffector *> m_affectors; // +0x118
     CFpsParticleBoxEmitter *m_emitter; // +0x120

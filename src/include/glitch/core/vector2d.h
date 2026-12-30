@@ -36,7 +36,7 @@ template<typename T0> struct vector2d {
     FORCE_INLINE bool operator<(const vector2d<T0>&other) const { return X<other.X && Y<other.Y; }
     FORCE_INLINE bool operator>(const vector2d<T0>&other) const { return X>other.X && Y>other.Y; }
     FORCE_INLINE bool operator==(const vector2d<T0>& other) const { return equals(other); }
-    FORCE_INLINE bool operator!=(const vector2d<T0>& other) const { return !equals(other); }
+    FORCE_INLINE bool operator!=(const vector2d<T0>& other) const { return other.X != X || other.Y != Y; }
     FORCE_INLINE bool equals(const vector2d<T0>& other) const { return core::equals(X, other.X) && core::equals(Y, other.Y); }
     FORCE_INLINE vector2d<T0>& set(T0 nx, T0 ny) {X=nx; Y=ny; return *this; }
     FORCE_INLINE vector2d<T0>& set(const vector2d<T0>& p) { X=p.X; Y=p.Y; return *this; }

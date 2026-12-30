@@ -16,9 +16,6 @@ struct IWriteFile : glitch::IReferenceCounted {
     virtual const char *getFileName() const = 0; // slot +0x1C
     virtual unsigned char getFullPath() const = 0; // slot +0x20
 
-    glitch::core::stringc m_pos; // +0x8
-    char pad_C[8]; // +0xC
 };
 }}
-SIZE_IS(glitch::io::IWriteFile, 0x14); // estimated
-AT(glitch::io::IWriteFile, m_pos, 0x8);
+SIZE_IS(glitch::io::IWriteFile, 0x8); // estimated
