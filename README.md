@@ -60,13 +60,13 @@ These are not rewritten. The official releases, compiled as whole files with the
 
 | Library | Compiler | Switches | Identical functions | Machine code |
 |---|---|---|---:|---:|
-| FreeType 2.3.7 | GCC 4.0.1 | `-O3 -mdynamic-no-pic -msse3` | 547 | 180 KB |
-| Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 434 | 137 KB |
-| libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 109 | 39 KB |
-| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 12 | 11 KB |
-| zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 9 | 4 KB |
+| FreeType 2.3.7 | GCC 4.0.1 | `-O3 -mdynamic-no-pic -msse3` | 565 | 204 KB |
+| Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 438 | 138 KB |
+| libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 122 | 50 KB |
+| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 18 | 13 KB |
+| zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 10 | 4 KB |
 
-FreeType was built with the older GCC 4.0.1, which still reorders instructions for the processor; Apple switched that off in the 4.2.1 build used for the rest. The assembler of the original writes `test REG,REG` with its operands the other way round, and fills gaps with long no-operations. For a few functions the start of the scratch register search has to be set by hand, because the original file had functions that the linker removed.
+FreeType was built with the older GCC 4.0.1, which still reorders instructions for the processor; Apple switched that off in the 4.2.1 build used for the rest. The assembler of the original writes `test REG,REG` with its operands the other way round, and fills gaps with long no-operations. GCC sorts with the qsort of the system it runs on, and equal elements end in another order on Linux, so our GCC 4.0.1 is linked with the qsort of Mac OS X (Apple Libc 763.13, BSD licence). The other libraries use the checked string functions of the Mac headers (_FORTIFY_SOURCE). A few functions of FreeType count only with another start of the scratch register search than the one the file gives.
 
 ## Identical bytes
 
