@@ -7,15 +7,6 @@
 
 static const float kDegToRad = 0.017453292519943295f;
 
-static __attribute__((always_inline)) inline void InitIdentity(glitch::core::matrix4 &mat)
-{
-    mat.M[0] = 1.0f;  mat.M[1] = 0.0f;  mat.M[2] = 0.0f;  mat.M[3] = 0.0f;
-    mat.M[4] = 0.0f;  mat.M[5] = 1.0f;  mat.M[6] = 0.0f;  mat.M[7] = 0.0f;
-    mat.M[8] = 0.0f;  mat.M[9] = 0.0f;  mat.M[10] = 1.0f; mat.M[11] = 0.0f;
-    mat.M[12] = 0.0f; mat.M[13] = 0.0f; mat.M[14] = 0.0f; mat.M[15] = 1.0f;
-    mat.definitelyIdentityMatrix = true;
-}
-
 void CBoxNodeComponent::Init()
 {
     if (!m_gameObject) {
@@ -49,14 +40,11 @@ void CBoxNodeComponent::Init()
     m_gameObject->GetSceneNode()->setScale(m_gameObject->m_scale);
 
     glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
-    glitch::core::vector3df rad;
-    rad.X = m_gameObject->m_unk_64.X * kDegToRad;
-    rad.Y = m_gameObject->m_unk_64.Y * kDegToRad;
-    rad.Z = m_gameObject->m_unk_64.Z * kDegToRad;
+    const glitch::core::vector3df rad(
+        m_gameObject->m_unk_64.X * kDegToRad,
+        m_gameObject->m_unk_64.Y * kDegToRad,
+        m_gameObject->m_unk_64.Z * kDegToRad);
     mat.setRotationRadians(rad);
 
-    glitch::core::quaternion quat;
-    quat = mat;
-    m_gameObject->GetSceneNode()->setRotation(quat);
+    m_gameObject->GetSceneNode()->setRotation(glitch::core::quaternion(mat));
 }

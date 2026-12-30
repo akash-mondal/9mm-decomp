@@ -11,7 +11,7 @@ struct EvTouchScreenMove : IEvent {
 
     short m_x; // +0x8
     short m_y; // +0xA
-    int m_touchId; // +0xC
+    long m_touchId; // +0xC
 };
 SIZE_IS(EvTouchScreenMove, 0x10);
 AT(EvTouchScreenMove, m_touchId, 0xC);

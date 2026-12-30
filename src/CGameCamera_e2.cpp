@@ -1,22 +1,22 @@
 #include "std.h"
+
+template <>
+__attribute__((weak, noinline))
+void std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
+                   std::less<long>, std::allocator<std::pair<const long, int> > >::_M_erase(
+    std::_Rb_tree_node<std::pair<const long, int> > *);
+
+template <>
+__attribute__((weak, noinline))
+std::map<long, int>::size_type
+std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
+              std::less<long>, std::allocator<std::pair<const long, int> > >::erase(
+    const long &);
+
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
-
-template <>
-int &std::map<long, int>::operator[](const long &) __attribute__((noinline));
-
-template <>
-std::map<long, int>::size_type
-std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
-              std::less<long>, std::allocator<std::pair<const long, int> > >::erase(
-    const long &) __attribute__((noinline));
-
-template <>
-void std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
-                   std::less<long>, std::allocator<std::pair<const long, int> > >::_M_erase(
-    std::_Rb_tree_node<std::pair<const long, int> > *) __attribute__((noinline));
 
 template <>
 std::deque<std::pair<float, int> >::~deque() __attribute__((noinline));
@@ -68,8 +68,7 @@ void CGameCamera::onEvent(const IEvent *event, const EventManager *)
     if (FlashManager::GetInstance()->GetDepth() != 1)
         return;
 
-    switch (event->m_unk_4) {
-    case EVENT_TOUCH_PRESS: {
+    if (event->m_unk_4 == EVENT_TOUCH_PRESS) {
         const EvTouchScreenPress *press = static_cast<const EvTouchScreenPress *>(event);
         if (press->m_isPressed)
             m_unk_3C4[press->m_touchId] = press->m_x;
@@ -77,11 +76,9 @@ void CGameCamera::onEvent(const IEvent *event, const EventManager *)
             m_unk_3C4.erase(press->m_touchId);
         return;
     }
-    case EVENT_TOUCH_MOVE:
-        break;
-    default:
+
+    if (event->m_unk_4 != EVENT_TOUCH_MOVE)
         return;
-    }
 
     const EvTouchScreenMove *move = static_cast<const EvTouchScreenMove *>(event);
     std::map<long, int>::iterator it = m_unk_3C4.find(move->m_touchId);

@@ -1,17 +1,16 @@
-#if defined(__clang__)
-#pragma clang attribute push (__attribute__((optnone)), apply_to = function)
-#endif
-
 #include "std.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "game/CContainerTrackAnimatedScaleEvent.h"
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
+    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
+    __attribute__((noinline));
+
 #include "game/CContainerTracksAnimatedScale.h"
 #include "game/CMemoryStream.h"
-
-#if defined(__clang__)
-#pragma clang attribute pop
-#endif
 
 CContainerTracksAnimatedScale::CContainerTracksAnimatedScale()
 {
@@ -40,14 +39,16 @@ CContainerTracksAnimatedScale& CContainerTracksAnimatedScale::operator=(
 void CContainerTracksAnimatedScale::Load(CMemoryStream* stream)
 {
     stream->ReadString(static_cast<glitch::core::stringc&>(*this));
-    std::vector<CContainerTrackAnimatedScaleEvent>& events =
-        static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this);
     int eventCount = stream->ReadInt();
-    events.clear();
+    static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this).clear();
 
     for (int i = 0; i < eventCount; ++i)
     {
-        events.push_back(CContainerTrackAnimatedScaleEvent());
-        events.back().Load(stream);
+        CContainerTrackAnimatedScaleEvent event;
+        event.m_unk_0 = 0.0f;
+        event.m_unk_4 = 0.0f;
+        event.m_unk_8 = 0.0f;
+        static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this).push_back(event);
+        static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this).back().Load(stream);
     }
 }

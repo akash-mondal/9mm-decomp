@@ -110,46 +110,70 @@ void GLXPlayerMPLobby::Update()
 
 bool GLXPlayerMPLobby::VerNumber2Int(int &result, std::string version)
 {
-    const char *s = version.c_str();
-    size_t len = version.size();
-    
+    const char *text = version.c_str();
+    unsigned int length = static_cast<unsigned int>(strlen(text));
+    if (length < 5 || length > 9)
+        return false;
 
     int value = 0;
-    int groupCount = 0;
-    size_t pos = 0;
-    while (pos < len && groupCount <= 1) {
-        if (!IsDigit(s[pos]))
+    unsigned int pos = 0;
+    int segments = 0;
+
+    while (pos < length && segments <= 1) {
+        char first = text[pos];
+        if (first < '0' || first > '9')
             return false;
-        int group = 0;
-        while (pos < len && IsDigit(s[pos])) {
-            group = group * 10 + (s[pos] - '0');
-            ++pos;
+
+        if (text[pos + 1] == '.') {
+            value = value * 100 + (first - '0');
+            pos += 2;
+        } else {
+            char second = text[pos + 1];
+            if (second < '0' || second > '9')
+                return false;
+            if (text[pos + 2] != '.')
+                return false;
+            value = value * 100 + (first - '0') * 10 + (second - '0');
+            pos += 3;
         }
-        if (pos == len || s[pos] != '.')
-            return false;
-        value = value * 100 + group;
-        ++pos;
-        ++groupCount;
+        ++segments;
     }
 
-    if (pos == len)
+    if (pos == length)
         return false;
 
-    if (!IsDigit(s[pos]))
+    char first = text[pos];
+    if (first < '0' || first > '9')
         return false;
-    int group = 0;
-    while (pos < len && IsDigit(s[pos])) {
-        group = group * 10 + (s[pos] - '0');
-        ++pos;
+
+    int parsedValue;
+    if (text[pos + 1] == '\0') {
+        parsedValue = (value * 100 + (first - '0')) * 100;
+    } else {
+        char second = text[pos + 1];
+        if (second >= '0' && second <= '9') {
+            int twoDigitValue = value * 100 + (first - '0') * 10 + (second - '0');
+            if (text[pos + 2] == '\0') {
+                parsedValue = twoDigitValue * 100;
+            } else {
+                char suffix = text[pos + 2];
+                if (suffix < 'a' || suffix > 'z')
+                    return false;
+                if (text[pos + 3] != '\0')
+                    return false;
+                parsedValue = twoDigitValue * 100 + (suffix - 0x60);
+            }
+        } else {
+            if (second < 'a' || second > 'z')
+                return false;
+            if (text[pos + 2] != '\0')
+                return false;
+            parsedValue = (value * 100 + (first - '0')) * 100 + (second - 0x60);
+        }
     }
-    if (pos == len) {
-        result = (value * 100 + group) * 100;
-        return false;
-    }
-    if (!IsAlpha(s[pos]) || pos + 1 != len)
-        return false;
-    result = (value * 100 + group) * 100 + (s[pos] - 0x60);
-    return false;
+
+    result = parsedValue;
+    return true;
 }
 
 void GLXPlayerMPLobby::mpSendLobbyLoginWithGameCenter(
@@ -200,8 +224,9 @@ void GLXPlayerMPLobby::mpSendCreateLobbyWithGameCenter(
     }
 
     XP_DEBUG_OUT("Game client version:%s, %d\n", versionString.c_str(), version);
+    std::list<std::string> temp;
     m_connectionLobby->sendCreateLobbyPackageWithGameCenter(
-        m_unk_48, a1, a2, a3, a4, a5, a6, a7, a8, a9, friendNames, version);
+        m_unk_48, a1, a2, a3, a4, a5, a6, a7, a8, a9, temp, version);
     m_connectionLobby->m_unk_2050 = XP_API_GET_TIME();
     m_unk_80 = true;
     m_unk_84 = 5;

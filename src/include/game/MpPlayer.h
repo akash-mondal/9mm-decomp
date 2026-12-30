@@ -54,7 +54,9 @@ struct MpPlayer {
     int m_unk_80; // +0x80
     int m_unk_84; // +0x84
     int m_unk_88; // +0x88
-    char pad_8C[12]; // +0x8C
+    char pad_8C[8]; // +0x8C
+    unsigned char m_unk_94; // +0x94
+    char pad_95[3]; // +0x95
 };
 SIZE_IS(MpPlayer, 0x98);
 AT(MpPlayer, m_gameObject, 0x0);

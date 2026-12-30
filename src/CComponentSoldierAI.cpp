@@ -4,3 +4,7 @@
 CComponentSoldierAI::CComponentSoldierAI()
 {
 }
+
+inline CComponentSoldierAI::~CComponentSoldierAI()
+{
+}

@@ -62,7 +62,7 @@ struct character : gameswf::as_object {
     virtual int call_method_args(const char *, const char *, char *); // slot +0x8C 0x401fd4
     virtual gameswf::tu_string call_method(const char *, gameswf::as_value *, int); // slot +0x90 0x403492
     virtual void set_play_state(gameswf::character::play_state); // slot +0x94 0x401fdc
-    virtual char get_play_state() const; // slot +0x98 0x401fe2
+    virtual gameswf::character::play_state get_play_state() const; // slot +0x98 0x401fe2
     virtual bool goto_labeled_frame(const gameswf::tu_stringi &); // slot +0x9C 0x401fec
     virtual int find_previous_replace_or_add_tag(int, int, int); // slot +0xA0 0x401ff4
     virtual void clear_display_objects(); // slot +0xA4 0x401ffc
@@ -132,7 +132,7 @@ struct character : gameswf::as_object {
     void set_effect(const gameswf::effect &); // 0x435428
 
     int m_unk_38; // +0x38
-    gameswf::smart_ptr_proxy m_smart_ptr_proxy; // +0x3C
+    gameswf::weak_ptr<gameswf::character> m_smart_ptr_proxy; // +0x3C
     const gameswf::tu_string *m_tu_string; // +0x44
     const gameswf::cxform *m_unk_48; // +0x48
     gameswf::matrix *m_matrix; // +0x4C

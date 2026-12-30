@@ -15,12 +15,8 @@
 #include "glitch/scene/ISceneNode.h"
 
 CDestroyableComponent::CDestroyableComponent(CGameObject *gameObject)
-    : IComponent()
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = 0;
-    m_unk_D = true;
     m_unk_20 = NULL;
     m_unk_38 = NULL;
     m_unk_48 = NULL;
@@ -53,9 +49,9 @@ void CDestroyableComponent::DamageSingleObject(CGameObject *target) const
     if (object == target)
         return;
 
-    float offsetX = object->m_unk_58.X - target->m_unk_58.X;
-    float offsetY = object->m_unk_58.Y - target->m_unk_58.Y;
     float offsetZ = object->m_unk_58.Z - target->m_unk_58.Z;
+    float offsetY = object->m_unk_58.Y - target->m_unk_58.Y;
+    float offsetX = object->m_unk_58.X - target->m_unk_58.X;
     float distance = __builtin_sqrtf(offsetX * offsetX +
                                      offsetY * offsetY +
                                      offsetZ * offsetZ);
@@ -180,13 +176,13 @@ void CDestroyableComponent::PlayHitAnimation()
         animation->m_unk_34 = false;
 
     ++m_unk_38;
-    if (m_unk_38 == &m_unk_2C[0] + m_unk_2C.size())
-        m_unk_38 = &m_unk_2C[0];
+    if (m_unk_38 == m_unk_2C.end())
+        m_unk_38 = m_unk_2C.begin();
 }
 
 void CDestroyableComponent::PlayHitSound()
 {
-    if (m_unk_48 == &m_unk_3C[0] + m_unk_3C.size())
+    if (m_unk_48 == m_unk_3C.end())
         return;
 
     glitch::core::vector3df position =
@@ -199,8 +195,8 @@ void CDestroyableComponent::PlayHitSound()
     VoxSoundManager::Singleton->Play(sound, position, 0, false);
 
     ++m_unk_48;
-    if (m_unk_48 == &m_unk_3C[0] + m_unk_3C.size())
-        m_unk_48 = &m_unk_3C[0];
+    if (m_unk_48 == m_unk_3C.end())
+        m_unk_48 = m_unk_3C.begin();
 }
 
 void CDestroyableComponent::DropAnyItems()
@@ -215,20 +211,18 @@ void CDestroyableComponent::DropAnyItems()
 void CDestroyableComponent::InitSounds()
 {
     m_unk_3C.clear();
-    for (unsigned int i = 0; i < m_componentDestroyable->m_unk_20.size();
-         ++i) {
-        const glitch::core::stringc &sound =
-            m_componentDestroyable->m_unk_20[i].m_unk_8;
-        if (!sound.empty())
-            m_unk_3C.push_back(sound.c_str());
+    for (std::vector<CContainerHitProperty>::iterator it =
+             m_componentDestroyable->m_unk_20.begin();
+         it != m_componentDestroyable->m_unk_20.end(); ++it) {
+        if (!it->m_unk_8.empty())
+            m_unk_3C.push_back(it->m_unk_8.c_str());
     }
-    m_unk_48 = &m_unk_3C[0];
+    m_unk_48 = m_unk_3C.begin();
 
-    for (unsigned int i = 0; i < m_componentDestroyable->m_unk_3C.size();
-         ++i) {
-        const glitch::core::stringc &sound =
-            m_componentDestroyable->m_unk_3C[i].m_unk_0;
-        if (!sound.empty())
-            m_unk_4C.push_back(sound.c_str());
+    for (std::vector<CContainerDestroySound>::iterator it =
+             m_componentDestroyable->m_unk_3C.begin();
+         it != m_componentDestroyable->m_unk_3C.end(); ++it) {
+        if (!it->m_unk_0.empty())
+            m_unk_4C.push_back(it->m_unk_0.c_str());
     }
 }

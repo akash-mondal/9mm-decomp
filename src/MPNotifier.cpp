@@ -20,22 +20,14 @@ void MPNotifier::ShowXPNotification(const MPNotifier::Notification &notification
     m_unk_7C->SetText(reinterpret_cast<const char *>(&notification), false);
 }
 
+void PushKillNotification(std::queue<MPNotifier::KillNotification> &queue,
+                          const MPNotifier::KillNotification &notification)
+{
+    queue.push(notification);
+}
+
 MPNotifier::~MPNotifier()
 {
-    delete m_unk_78;
-    m_unk_78 = 0;
-
-    delete m_unk_7C;
-    m_unk_7C = 0;
-
-    delete m_unk_80;
-    m_unk_80 = 0;
-
-    delete m_unk_84;
-    m_unk_84 = 0;
-
-    delete m_unk_88;
-    m_unk_88 = 0;
 }
 
 MPNotifier::MPNotifier()
@@ -51,11 +43,11 @@ MPNotifier::MPNotifier()
 void MPNotifier::AddKillNotification(int first, int second, int third, bool flag)
 {
     KillNotification notification;
+    notification.m_unk_C = 2500;
     notification.m_unk_0 = first;
     notification.m_unk_4 = second;
     notification.m_unk_8 = third;
-    notification.m_unk_C = 2500;
     notification.m_unk_10 = flag;
-    m_unk_50.push(notification);
+    PushKillNotification(m_unk_50, notification);
     ShowKillNotification(m_unk_50.front());
 }

@@ -53,7 +53,7 @@ struct CAnimationComponent : IComponent {
     glitch::scene::ISceneNode *m_unk_10; // +0x10
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
-    boost::intrusive_ptr<glitch::collada::CAnimationSet> m_animationSet; // +0x1C
+    glitch::collada::CAnimationSet *m_animationSet; // +0x1C
     union {
         SAnimationController m_controllers[4]; // +0x20
         struct {

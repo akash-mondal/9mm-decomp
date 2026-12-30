@@ -4,32 +4,18 @@
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
 
-extern char g_00521ec8[];
-
-static inline void SetLightComponentVtable(CLightComponent *component)
-{
-    void *vtable = g_00521ec8;
-    __builtin_memcpy(component, &vtable, sizeof(vtable));
-}
-
 CLightComponent::CLightComponent(CGameObject *gameObject)
+    : IComponent(gameObject),
+      m_customLightSceneNode(NULL),
+      m_color(0.0f),
+      m_unk_1C(0.0f),
+      m_unk_20(0.0f)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
-    m_customLightSceneNode = NULL;
-    m_color = 0.0f;
-    m_unk_1C = 0.0f;
-    m_unk_20 = 0.0f;
-    SetLightComponentVtable(this);
     CLevel::GetLevel()->addLight(this);
 }
 
 CLightComponent::~CLightComponent()
 {
-    SetLightComponentVtable(this);
-
     if (m_componentLight != NULL && m_componentLight != m_unk_8)
         delete m_componentLight;
 

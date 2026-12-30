@@ -11,7 +11,7 @@ struct EvTouchScreenPress : IEvent {
 
     short m_x; // +0x8
     short m_y; // +0xA
-    int m_touchId; // +0xC
+    long m_touchId; // +0xC
     bool m_isPressed; // +0x10
 };
 SIZE_IS(EvTouchScreenPress, 0x14);

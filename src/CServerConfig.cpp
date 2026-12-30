@@ -30,21 +30,25 @@ void CServerConfig::OnRequestTimeout(int requestId)
 
 void CServerConfig::OnRequestSuccess(int funcId, char *response, int length)
 {
-    if (funcId == 1) {
+    switch (funcId) {
+    case 1:
         m_unk_C = 0;
         m_unk_4 = 2;
+        break;
     }
 }
 
 void CServerConfig::OnRequestFailure(int funcId, int errorCode)
 {
-    if (funcId == 1) {
+    switch (funcId) {
+    case 1:
         m_unk_C = errorCode;
         m_unk_4 = 0;
+        break;
     }
 }
 
-__attribute__((optnone)) CServerConfig::~CServerConfig()
+CServerConfig::~CServerConfig()
 {
     if (m_unk_8) {
         delete m_unk_8;

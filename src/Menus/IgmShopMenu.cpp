@@ -33,7 +33,7 @@ void IgmShopMenu::LostFocus()
     fn_0018324e()->SetHandler(0);
 }
 
-int IgmShopMenu::ShowMoney()
+void IgmShopMenu::ShowMoney()
 {
     char text[32];
     if (CGameProgress::Singleton[0] == 0)
@@ -41,7 +41,6 @@ int IgmShopMenu::ShowMoney()
 
     FormatNumber(text, CGameProgress::Singleton[0]->m_upgradesManager.m_unk_0, 0x1f, true);
     FlashManager::GetInstance()->SetText("txt_credits", text, false);
-    return 0;
 }
 
 IgmShopMenu::IgmShopMenu()

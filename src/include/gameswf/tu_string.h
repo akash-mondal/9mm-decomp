@@ -19,7 +19,7 @@ struct tu_string {
     ~tu_string()
     {
         if (reinterpret_cast<const unsigned char *>(this)[0] == 0xff) {
-            free_internal(const_cast<char *>(m_unk_C), static_cast<unsigned long>(m_unk_10));
+            free_internal(const_cast<char *>(m_unk_C), static_cast<unsigned long>(reinterpret_cast<const unsigned int &>(m_unk_0.Z)));
         }
     }
 

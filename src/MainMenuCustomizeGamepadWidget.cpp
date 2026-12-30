@@ -4,7 +4,3 @@ MainMenuCustomizeGamepadWidget::MainMenuCustomizeGamepadWidget()
     : MenuWidget("widgetMMCustomizeGamepad")
 {
 }
-
-MainMenuCustomizeGamepadWidget::~MainMenuCustomizeGamepadWidget()
-{
-}

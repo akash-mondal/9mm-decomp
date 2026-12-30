@@ -28,50 +28,54 @@ typedef glitch::video::detail::IMaterialParameters<
 
 void BufferedRenderer::flush()
 {
-    Batch *batch = &m_unk_2C.m_unk_0[m_unk_8];
-    if (batch->m_unk_1C <= 0)
+    Batch &batch = m_unk_2C.m_unk_0[m_unk_8];
+    if (batch.m_unk_1C <= 0)
         return;
 
     gameswf::texture_cache::unlock_all(m_player_context);
-    m_vertexStreams.get()->m_data = batch->m_unk_1C;
-    m_vertexStreams.get()->addOffset(batch->m_unk_14 * 0x18);
+    m_vertexStreams.get()->m_data = batch.m_unk_1C;
+    m_vertexStreams.get()->addOffset(batch.m_unk_14 * 0x18);
     m_primitiveStream.m_buffer->reset(
-        batch->m_unk_20 * 2,
-        &m_unk_4C.m_unk_0[batch->m_unk_18],
+        batch.m_unk_20 * 2,
+        &m_unk_4C.m_unk_0[batch.m_unk_18],
         false);
 
-    m_primitiveStream.m_unk_8 = batch->m_unk_20;
+    unsigned int vertexCount = batch.m_unk_1C;
+    m_primitiveStream.m_unk_8 = batch.m_unk_20;
     m_primitiveStream.m_unk_C = 0;
-    m_primitiveStream.m_unk_10 = batch->m_unk_1C;
-    m_primitiveStream.m_unk_16 = static_cast<unsigned short>(batch->m_unk_10);
+    m_primitiveStream.m_unk_10 = vertexCount;
+    m_primitiveStream.m_unk_16 = static_cast<unsigned short>(batch.m_unk_10);
 
     MaterialData *material;
     if (m_unk_4) {
         material = getWireMaterial();
     } else {
         material = &m_materials[m_unk_134];
-        if (!material->m_material)
+        if (!material->m_material.get())
             material = &m_materials[0];
     }
 
-    CMaterialParameters *parameters =
-        reinterpret_cast<CMaterialParameters *>(material->m_material.get());
-    parameters->setParameter(material->m_unk_8, 0, m_unk_130);
-    if (material->m_unk_A != 0xffff && m_unk_130) {
+    reinterpret_cast<CMaterialParameters *>(material->m_material.get())
+        ->setParameter(material->m_unk_8, 0, m_unk_130);
+    if (material->m_unk_A != 0xffff && m_unk_130.get()) {
         glitch::video::SColorf white = {1.0f, 1.0f, 1.0f, 0.0f};
         glitch::video::SColorf black = {0.0f, 0.0f, 0.0f, 0.0f};
-        glitch::video::SColorf *color =
-            ((m_unk_130.get()->m_unk_24 >> 4) & 0x3f) == 2 ? &white : &black;
-        parameters->setParameterCvt(material->m_unk_A, 0, *color);
+        const glitch::video::SColorf &color =
+            ((m_unk_130.get()->m_unk_24 >> 4) & 0x3f) == 2 ? white : black;
+        reinterpret_cast<CMaterialParameters *>(material->m_material.get())
+            ->setParameterCvt(material->m_unk_A, 0, color);
     }
 
     m_videoDriver->setMaterial(
         material->m_material,
         static_cast<const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *>(0));
 
-    m_videoDriver->draw(m_vertexStreams, m_primitiveStream, NULL);
+    {
+        boost::intrusive_ptr<const glitch::video::CVertexStreams> streams = m_vertexStreams;
+        m_videoDriver->draw(streams, m_primitiveStream, NULL);
+    }
 
-    m_vertexStreams.get()->addOffset(batch->m_unk_14 * -0x18);
+    m_vertexStreams.get()->addOffset(batch.m_unk_14 * -0x18);
 
     if (static_cast<int>(m_unk_0) == 1) {
         int previousIndex = m_unk_8;

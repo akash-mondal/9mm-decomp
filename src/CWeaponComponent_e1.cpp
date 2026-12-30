@@ -8,6 +8,16 @@
 
 float getRand(float, float);
 
+static inline bool BothNonEmpty(const glitch::core::stringc &first, const glitch::core::stringc &second)
+{
+    return !first.empty() && !second.empty();
+}
+
+static inline bool UseDefaultShell(const CWeaponComponent *component)
+{
+    return component->m_unk_79 || !component->m_componentWeapon->m_unk_C || component->m_unk_7A;
+}
+
 void CWeaponComponent::ResetComponent()
 {
     Init();
@@ -57,7 +67,7 @@ void CWeaponComponent::SetAmmo(int ammo)
 
 bool CWeaponComponent::ShootSoundLoops() const
 {
-    return !m_componentWeapon->m_unk_90.empty() && !m_componentWeapon->m_unk_94.empty();
+    return BothNonEmpty(m_componentWeapon->m_unk_90, m_componentWeapon->m_unk_94);
 }
 
 bool CWeaponComponent::IsShooting() const
@@ -67,9 +77,7 @@ bool CWeaponComponent::IsShooting() const
 
 bool CWeaponComponent::IsShotgun() const
 {
-    if (!m_componentWeapon->m_unk_8C.empty())
-        return true;
-    return IComponent::m_gameObject->m_unk_7C == 0x2391;
+    return !m_componentWeapon->m_unk_8C.empty() || IComponent::m_gameObject->m_unk_7C == 0x2391;
 }
 
 void CWeaponComponent::PlayShellEffect()
@@ -81,16 +89,15 @@ void CWeaponComponent::PlayShellEffect()
     if (!effectObject)
         return;
 
-    glitch::scene::ISceneNode *shellNode;
-    if (m_unk_79 || !m_componentWeapon->m_unk_C || m_unk_7A)
-        shellNode = m_unk_24;
+    if (UseDefaultShell(this))
+        m_unk_24->addChild(effectObject->GetSceneNode());
     else
-        shellNode = m_unk_2C;
+        m_unk_2C->addChild(effectObject->GetSceneNode());
 
-    shellNode->addChild(effectObject->GetSceneNode());
     CEffectComponent *effect = static_cast<CEffectComponent *>(effectObject->GetComponent(0x47));
     effect->SetVisible(true);
     effect->Restart(false);
+    return;
 }
 
 float CWeaponComponent::GetWeaponDamage()

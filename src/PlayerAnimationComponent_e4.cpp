@@ -37,8 +37,7 @@ void PlayerAnimationComponent::HurtAnimStart(const char *animationName, bool loo
     if (animator->getType() == 0xB) {
         set = static_cast<CustomSceneNodeAnimatorSet *>(blend->m_rootAnimator->m_unk_28[1]);
     }
-    CustomSceneNodeAnimatorSet *volatile callSet = set;
-    callSet->setAnimation(animationName, loop, speed);
+    set->setAnimation(animationName, loop, speed);
     blend = m_unk_7C[24];
     blend->m_unk_18[1] = weight;
     blend->m_unk_C[1] = 0;
@@ -52,8 +51,7 @@ void PlayerAnimationComponent::ShootAnimStart(const char *animationName, bool lo
     if (animator->getType() == 0xB) {
         set = static_cast<CustomSceneNodeAnimatorSet *>(blend->m_rootAnimator->m_unk_28[1]);
     }
-    CustomSceneNodeAnimatorSet *volatile callSet = set;
-    callSet->setAnimation(animationName, loop, speed);
+    set->setAnimation(animationName, loop, speed);
     blend = m_unk_7C[23];
     blend->m_unk_18[1] = weight;
     blend->m_unk_C[1] = 0;
@@ -93,15 +91,13 @@ void PlayerAnimationComponent::StateAnimSetSpeed(int index, float speed)
 
 void PlayerAnimationComponent::AnimationEventCallback(const glitch::collada::STriggeredEvent &event, void *user)
 {
-    std::vector<std::string> &strings = static_cast<PlayerAnimationComponent *>(user)->m_unk_15C;
     std::string value(event.m_unk_4);
-    void (std::vector<std::string>::*volatile pushBack)(const std::string &) =
-        &std::vector<std::string>::push_back;
-    (strings.*pushBack)(value);
+    static_cast<PlayerAnimationComponent *>(user)->m_unk_15C.push_back(value);
 }
 
 PlayerAnimationComponent::PlayerAnimationComponent(CGameObject *gameObject)
-    : m_unk_10(0),
+    : IComponent(gameObject),
+      m_unk_10(0),
       m_animationSet(0),
       m_customSceneNodeAnimatorMixer(0),
       m_unk_13C(0),
@@ -129,10 +125,6 @@ PlayerAnimationComponent::PlayerAnimationComponent(CGameObject *gameObject)
       m_unk_1A4(false),
       m_componentPlayerAnimation(0)
 {
-    IComponent::m_gameObject = gameObject;
-    IComponent::m_unk_8 = 0;
-    IComponent::m_unk_C = false;
-    IComponent::m_unk_D = true;
 }
 
 void PlayerAnimationComponent::Load(CMemoryStream *stream)

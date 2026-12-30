@@ -6,11 +6,6 @@
 
 #include <stdio.h>
 
-static FlashEventManager *GetFlashEventManager()
-{
-    return FlashManager::GetInstance()->GetEvManager();
-}
-
 namespace Menus {
 
 bool IgmControlsMenu::Notify(const MenuWidget*, int)
@@ -22,6 +17,12 @@ void IgmControlsMenu::Update()
 {
     MenuState::Update();
 }
+
+}
+
+extern "C" FlashEventManager *fn_00165c01();
+
+namespace Menus {
 
 IgmControlsMenu::~IgmControlsMenu()
 {
@@ -37,10 +38,10 @@ void IgmControlsMenu::LostFocus()
     MenuState::LostFocus();
     FlashManager *manager = FlashManager::GetInstance();
     manager->SetVisible("widgetIGM", false, false);
-    FlashEventManager *eventManager = GetFlashEventManager();
+    FlashEventManager *eventManager = fn_00165c01();
     eventManager->RemoveAllObjects();
 
-    eventManager = GetFlashEventManager();
+    eventManager = fn_00165c01();
     eventManager->SetHandler(NULL);
 }
 

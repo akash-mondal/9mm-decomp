@@ -10,13 +10,13 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **976** | **43 KB** |
-| Rewritten, every branch tested or bytes identical | 2,235 | 195 KB |
-| Rewritten, some branches not reached by the test | 561 | 271 KB |
-| Rewritten, cannot be run by the test yet | 107 | 55 KB |
+| **Byte for byte the original** | **1,578** | **85 KB** |
+| Rewritten, every branch tested or bytes identical | 2,460 | 227 KB |
+| Rewritten, some branches not reached by the test | 543 | 284 KB |
+| Rewritten, cannot be run by the test yet | 103 | 57 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **21.9 %** of the functions, **17.3 %** of the code.
+Tested so far: **23.5 %** of the functions, **19.0 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -24,31 +24,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `CGameObject` | 57 | 81 |
-| `PlayerAnimationComponent` | 55 | 61 |
-| `CFpsParticleSystemSceneNode` | 47 | 56 |
+| `CGameObject` | 71 | 81 |
+| `PlayerAnimationComponent` | 56 | 61 |
+| `CFpsParticleSystemSceneNode` | 49 | 56 |
 | `CMemoryStream` | 41 | 43 |
 | `CWeaponManager` | 38 | 71 |
-| `RemotePlayerComponent` | 34 | 38 |
+| `CTrophyManager` | 34 | 41 |
 | `CLobbySkin` | 33 | 76 |
+| `MpManager` | 32 | 98 |
+| `RemotePlayerComponent` | 32 | 38 |
 | `NPCAnimationComponent` | 32 | 33 |
 | `DataPacketLobby` | 30 | 46 |
-| `CLevel` | 27 | 117 |
-| `MpManager` | 27 | 98 |
+| `MenuState` | 29 | 36 |
 | `CWeaponComponent` | 27 | 34 |
-| `FlashArrowMenu` | 26 | 33 |
+| `FlashArrowMenu` | 27 | 33 |
+| `CLevel` | 26 | 117 |
 | `GLXPlayerUser` | 26 | 31 |
 | `CDestroyableComponent` | 26 | 28 |
-| `CIPhoneSocket` | 25 | 31 |
 | `CMotionComponent` | 24 | 55 |
+| `CZone` | 23 | 49 |
 | `WeaponSwitcher` | 23 | 24 |
 | `CPlayerBaseComponent` | 23 | 23 |
 | `GLXPlayerHttp` | 23 | 23 |
+| `RenderFX` | 22 | 45 |
 | `CHealthComponent` | 22 | 24 |
-| `RenderFX` | 21 | 45 |
 | `DefaultDataPacket` | 21 | 39 |
-| `CCylinderSceneNode` | 21 | 24 |
-| `CFpsParticleBoxEmitter` | 20 | 39 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 

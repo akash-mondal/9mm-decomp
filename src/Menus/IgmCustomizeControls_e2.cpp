@@ -52,8 +52,7 @@ void IgmCustomizeControls::SetDefaultControls()
 
     CGameSettings::Singleton->SetDefaultKeyboardControls();
     Load();
-    UpdateButtonText(0, NULL);
-    for (int index = 1; index < 14; ++index)
+    for (int index = 0; index < 14; ++index)
         UpdateButtonText(index, NULL);
 
     m_unk_145 = false;

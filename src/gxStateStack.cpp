@@ -65,16 +65,16 @@ void gxStateStack::PushState(gxGameState *state)
 
     gxGameState *parent = NULL;
     if (m_unk_34 >= 0) {
-        parent = m_states[m_unk_34];
-        if (parent) {
-            parent->Pause();
+        gxGameState *pausedState = m_states[m_unk_34];
+        if (pausedState) {
+            pausedState->Pause();
         }
         if (m_unk_34 >= 0) {
             parent = m_states[m_unk_34];
         }
     }
 
-    state->m_unk_C = reinterpret_cast<int>(parent);
+    state->m_unk_C = parent;
     ++m_unk_34;
     m_states[m_unk_34] = state;
 

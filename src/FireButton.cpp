@@ -5,13 +5,16 @@ extern void *g_0052a4a8;
 void FireButton::OnStateChange(FlashEventableObject::eState)
 {
     switch (m_unk_4) {
-    case FlashEventableObject::E_STATE_0:
-        m_unk_14.SetVisible(true);
-        m_unk_14.GotoFrame("activated", false);
+    case FlashEventableObject::E_STATE_4:
+        m_unk_14.SetVisible(false);
         break;
     case FlashEventableObject::E_STATE_1:
         m_unk_14.SetVisible(true);
         m_unk_14.GotoFrame("disabled", false);
+        break;
+    case FlashEventableObject::E_STATE_0:
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("activated", false);
         break;
     case FlashEventableObject::E_STATE_2:
         m_unk_14.SetVisible(true);
@@ -19,9 +22,6 @@ void FireButton::OnStateChange(FlashEventableObject::eState)
         break;
     case FlashEventableObject::E_STATE_3:
         SetState(0);
-        break;
-    case FlashEventableObject::E_STATE_4:
-        m_unk_14.SetVisible(false);
         break;
     }
 }
@@ -36,7 +36,6 @@ FireButton::FireButton(const char *name, int id)
     : FlashButton(name, id, 0, -1, false, false)
     , m_flashCharacter("hint_primary", false)
 {
-    *reinterpret_cast<void **>(this) = &g_0052a4a8;
 }
 
 FireButton::~FireButton()

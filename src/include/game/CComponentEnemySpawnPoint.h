@@ -6,7 +6,7 @@
 #include "game/IComponentBase.h"
 
 // size 0x30
-struct CComponentEnemySpawnPoint : IComponentBase {
+struct CComponentEnemySpawnPoint {
     virtual ~CComponentEnemySpawnPoint(); // slot +0x00 0x9bcea
 
     CComponentEnemySpawnPoint(); // 0x9bb0e

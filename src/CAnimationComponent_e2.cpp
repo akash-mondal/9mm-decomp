@@ -4,6 +4,7 @@
 #include "glitch/collada/CSceneNodeAnimatorBlender.h"
 #include <stdio.h>
 
+
 extern "C" void CAnimationComponentC2(CAnimationComponent *, CGameObject *);
 #pragma redefine_extname CAnimationComponentC2 __ZN19CAnimationComponentC2EP11CGameObject
 

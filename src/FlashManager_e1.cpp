@@ -27,7 +27,9 @@ bool FlashManager::AreAnimsEnabled() const
 
 MenuWidget *FlashManager::GetWidget(int index)
 {
-    if (index < 0 || static_cast<unsigned int>(index) >= m_unk_C8.size())
+    if (index < 0)
+        return 0;
+    if (static_cast<unsigned int>(index) >= m_unk_C8.size())
         return 0;
     return m_unk_C8[index];
 }
@@ -75,7 +77,7 @@ FlashEventManager *FlashManager::GetEvManager()
 
 void FlashManager::ResetButtonPositions()
 {
-    for (unsigned int index = 0; index < m_unk_20C.size(); ++index)
+    for (int index = 0; index < m_unk_20C.size(); ++index)
     {
         FlashEventableObject *object = m_unk_20C[index];
         if (object == 0)
@@ -85,9 +87,6 @@ void FlashManager::ResetButtonPositions()
         {
         case 1:
             static_cast<FlashButton *>(object)->SetPos(m_unk_200[0].X, m_unk_200[0].Y, true);
-            break;
-        case 0xb:
-            static_cast<FlashButton *>(object)->SetPos(m_unk_200[4].X, m_unk_200[4].Y, true);
             break;
         case 0xc:
             static_cast<SlomoButton *>(object)->SetPos(m_unk_200[1].X, m_unk_200[1].Y, true);
@@ -100,6 +99,9 @@ void FlashManager::ResetButtonPositions()
         case 0xf:
             static_cast<FlashButton *>(object)->SetPos(m_unk_200[3].X, m_unk_200[3].Y, true);
             break;
+        case 0xb:
+            static_cast<FlashButton *>(object)->SetPos(m_unk_200[4].X, m_unk_200[4].Y, true);
+            break;
         default:
             break;
         }
@@ -108,21 +110,29 @@ void FlashManager::ResetButtonPositions()
 
 void FlashManager::SetCustomButtonPosition(int x, int y, int buttonId)
 {
-    for (unsigned int index = 0; index < m_unk_20C.size(); ++index)
+    for (int index = 0; index < m_unk_20C.size(); ++index)
     {
         FlashEventableObject *object = m_unk_20C[index];
-        if (object->m_unk_8 != buttonId || object == 0)
+        if (object == 0 || object->m_unk_8 != buttonId)
             continue;
 
-        if (buttonId == 1 || buttonId == 0xb || buttonId == 0xf)
+        switch (buttonId)
         {
-            m_unk_218 = buttonId;
-        }
-        else if (buttonId == 0xc)
-        {
-        }
-        else if (buttonId == 0xd)
-        {
+        case 0xc:
+            static_cast<SlomoButton *>(object)->SetPos(x, y, true);
+            static_cast<FlashButton *>(m_unk_20C[5])->SetPos(x, y, true);
+            static_cast<FlashButton *>(m_unk_20C[6])->SetPos(x, y, true);
+            break;
+        case 0xd:
+            static_cast<StanceButton *>(object)->SetPos(x, y, true);
+            break;
+        case 1:
+        case 0xb:
+        case 0xf:
+            static_cast<FlashButton *>(object)->SetPos(x, y, true);
+            break;
+        default:
+            break;
         }
     }
 }

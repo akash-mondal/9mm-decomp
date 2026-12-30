@@ -17,6 +17,8 @@ struct LevelInfoMP
 extern void GXCharToChar(char *, const char *, bool);
 extern LevelInfoMP *GetIGMLevelInfoMP(int);
 extern FlashEventManager *fn_00172c50();
+extern int g_005146dc;
+extern "C" void __stack_chk_fail();
 
 namespace Menus {
 
@@ -28,38 +30,42 @@ bool OnlineAdvancedMenu::Notify(const MenuWidget *, int)
 void OnlineAdvancedMenu::FocusUpperControl()
 {
     int current = m_unk_A4;
-    int target = current - 1;
+    int target;
 
     if (m_unk_108 == 1) {
+        target = current - 1;
         if (target < 0)
             target = 6;
     } else if (m_unk_108 == 0) {
+        target = current - 1;
         if (target <= 7)
             target = 9;
     } else {
         return;
     }
 
-    if (target != current)
+    if (m_unk_A4 != target)
         FocusButton(target);
 }
 
 void OnlineAdvancedMenu::FocusLowerControl()
 {
     int current = m_unk_A4;
-    int target = current + 1;
+    int target;
 
     if (m_unk_108 == 1) {
+        target = current + 1;
         if (target > 6)
             target = 0;
     } else if (m_unk_108 == 0) {
+        target = current + 1;
         if (target >= 10)
             target = 8;
     } else {
         return;
     }
 
-    if (target != current)
+    if (m_unk_A4 != target)
         FocusButton(target);
 }
 
@@ -158,8 +164,11 @@ void OnlineAdvancedMenu::ShowGameTypeIcons(int gameType)
     }
 }
 
+__attribute__((optimize("no-stack-protector")))
 void OnlineAdvancedMenu::ShowUnrankedGamesStr(bool show)
 {
+    int guard = *reinterpret_cast<int *>(0x5146dc);
+
     if (m_unk_D0) {
         if (!show) {
             m_unk_D4.SetVisible(false);
@@ -173,9 +182,12 @@ void OnlineAdvancedMenu::ShowUnrankedGamesStr(bool show)
         m_unk_D4.SetVisible(true);
         m_unk_D0 = true;
     }
+
+    if (guard != *reinterpret_cast<int *>(0x5146dc))
+        __stack_chk_fail();
 }
 
-int OnlineAdvancedMenu::SetLevelNameField(int level)
+void OnlineAdvancedMenu::SetLevelNameField(int level)
 {
     int stringId = 0x51d;
     if (level != -1)
@@ -185,12 +197,11 @@ int OnlineAdvancedMenu::SetLevelNameField(int level)
     char text[1024];
     GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[stringId], false);
     FlashManager::GetInstance()->SetText("txt_mapname_online", text, false);
-    return 0;
 }
 
 void OnlineAdvancedMenu::ResetScreen()
 {
-    for (unsigned int index = 0; index < m_unk_5C.size(); ++index) {
+    for (int index = 0; index < m_unk_5C.size(); ++index) {
         FlashEventableObject *object = m_unk_5C[index];
         if (object->m_unk_C == 0xc) {
             FlashArrowMenu *menu = static_cast<FlashArrowMenu *>(object);
@@ -207,7 +218,7 @@ void OnlineAdvancedMenu::ResetScreen()
     ShowGameTypeIcons(0);
 }
 
-int OnlineAdvancedMenu::ShowTexts()
+void OnlineAdvancedMenu::ShowTexts()
 {
     FlashManager *manager = FlashManager::GetInstance();
     manager->SetVisible("btn_next", false, false);
@@ -222,7 +233,6 @@ int OnlineAdvancedMenu::ShowTexts()
     GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0xcc8 / 4], false);
     manager->SetText("txt_join", text, false);
     manager->SetVisible("btn_online_join", true, false);
-    return 0;
 }
 
 void OnlineAdvancedMenu::LostFocus()

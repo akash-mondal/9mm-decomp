@@ -26,7 +26,7 @@ void MainMenuIntroState::GotFocus()
     flash->SetVisible("mc_lines", true, false);
     flash->SetVisible("mc_eagle", true, false);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (int i = 0; i < m_unk_5C.size(); ++i) {
         GetFlashEventManager()->Add(m_unk_5C[i]);
     }
 

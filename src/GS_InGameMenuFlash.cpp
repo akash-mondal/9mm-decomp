@@ -6,32 +6,9 @@
 
 extern "C" void ActivateStatusBar(int activate);
 
-void GS_InGameMenuFlash::Pause()
+bool GS_InGameMenuFlash::isKindOf(int kind)
 {
-}
-
-void GS_InGameMenuFlash::Resume()
-{
-}
-
-void GS_InGameMenuFlash::Render()
-{
-    GetParent(0)->Render();
-}
-
-GS_InGameMenuFlash::~GS_InGameMenuFlash()
-{
-}
-
-void GS_InGameMenuFlash::Update()
-{
-    if (!MpManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, "../../src/MultiplayerManager/MpManager.h");
-    }
-
-    if (MpManager::Singleton->IsMultiplayerGame()) {
-        GetParent(0)->Update();
-    }
+    return kind == 2;
 }
 
 void GS_InGameMenuFlash::Release()
@@ -59,7 +36,30 @@ void GS_InGameMenuFlash::Release()
     ActivateStatusBar(0);
 }
 
-bool GS_InGameMenuFlash::isKindOf(int kind)
+void GS_InGameMenuFlash::Update()
 {
-    return kind == 2;
+    if (!MpManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, "../../src/MultiplayerManager/MpManager.h");
+    }
+
+    if (MpManager::Singleton->IsMultiplayerGame()) {
+        GetParent(0)->Update();
+    }
+}
+
+GS_InGameMenuFlash::~GS_InGameMenuFlash()
+{
+}
+
+void GS_InGameMenuFlash::Render()
+{
+    GetParent(0)->Render();
+}
+
+void GS_InGameMenuFlash::Resume()
+{
+}
+
+void GS_InGameMenuFlash::Pause()
+{
 }

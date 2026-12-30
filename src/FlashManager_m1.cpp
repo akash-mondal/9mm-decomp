@@ -20,6 +20,7 @@
 
 extern int g_ScreenW;
 extern int g_ScreenH;
+extern glitch::IDevice *g_device;
 extern glitch::IDevice **g_00514658;
 extern CGameSettings **g_00514664;
 
@@ -69,37 +70,12 @@ void FlashManager::SetInternalState(int state)
             m_myMenuFX->Unload();
             RenderFX::ClearFonts(0);
             RenderFX::ClearGlyphTextureCaches(0);
-            (*g_00514658)->m_nullDriver->IVideoDriver::removeUnused();
+            g_device->m_nullDriver->removeUnused();
         }
 
         m_unk_BC = state;
 
-        if (state != 0) {
-            if (state != 1) {
-                if (state != 2) {
-                    fn_00443bc4(0xc, "try to switch Flash Manager to unknown internal state");
-                }
-            } else {
-                LoadSwf("HUD");
-                m_myMenuFX->SetInputBehavior(4);
-                CreateWidgets();
-                CreateStates();
-                RenderFX::ForceTexturesToVRAM(true, 0);
-                m_evManager->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_0);
-
-                FlashCharacter target("Target_IG", false);
-                m_unk_80 = target;
-                FlashCharacter cursor("Cursor_IG", false);
-                m_unk_30 = cursor;
-
-                if (m_unk_21C) {
-                    delete m_unk_21C;
-                    m_unk_21C = 0;
-                }
-                m_unk_21C = new FlashCharacter("Widget_textbox", false);
-                m_unk_21C->SetVisible(false);
-            }
-        } else {
+        if (state == 0) {
             LoadSwf("MainMenu");
             m_myMenuFX->SetInputBehavior(4);
             CreateWidgets();
@@ -107,10 +83,8 @@ void FlashManager::SetInternalState(int state)
             RenderFX::ForceTexturesToVRAM(true, 0);
             m_evManager->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
 
-            FlashCharacter cursor("Cursor_MM", false);
-            m_unk_8 = cursor;
-            FlashCharacter target("Target_MM", false);
-            m_unk_58 = target;
+            m_unk_8 = FlashCharacter("Cursor_MM", false);
+            m_unk_58 = FlashCharacter("Target_MM", false);
             m_unk_8.SetVisible(false);
 
             if (m_unk_21C) {
@@ -119,6 +93,25 @@ void FlashManager::SetInternalState(int state)
             }
             m_unk_21C = new FlashCharacter("Widget_textbox", false);
             m_unk_21C->SetVisible(false);
+        } else if (state == 1) {
+            LoadSwf("HUD");
+            m_myMenuFX->SetInputBehavior(4);
+            CreateWidgets();
+            CreateStates();
+            RenderFX::ForceTexturesToVRAM(true, 0);
+            m_evManager->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_0);
+
+            m_unk_80 = FlashCharacter("Target_IG", false);
+            m_unk_30 = FlashCharacter("Cursor_IG", false);
+
+            if (m_unk_21C) {
+                delete m_unk_21C;
+                m_unk_21C = 0;
+            }
+            m_unk_21C = new FlashCharacter("Widget_textbox", false);
+            m_unk_21C->SetVisible(false);
+        } else if (state != 2) {
+            fn_00443bc4(0xc, "try to switch Flash Manager to unknown internal state");
         }
     }
 }

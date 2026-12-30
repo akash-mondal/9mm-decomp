@@ -25,9 +25,9 @@ int GLXPlayerUser::processUserAvatarList(char *data)
     char **names = new char *[m_unk_110];
     char **urls = new char *[m_unk_110];
     int *ids = new int[m_unk_110];
-    m_unk_104 = reinterpret_cast<glitch::core::stringw *>(names);
-    m_unk_108 = reinterpret_cast<glitch::core::stringw *>(urls);
-    m_unk_10C = reinterpret_cast<glitch::core::stringw *>(ids);
+    m_unk_104 = names;
+    m_unk_108 = urls;
+    m_unk_10C = reinterpret_cast<char *>(ids);
 
     char itemBuf[128];
     char idBuf[32];
@@ -71,7 +71,7 @@ void GLXPlayerUser::processUserData(char *data)
     if (XP_API_STRCMP(tmp, "n") == 0)
     {
         char *errBuf = new char[16];
-        m_unk_C0 = reinterpret_cast<glitch::core::stringw *>(errBuf);
+        m_unk_C0 = errBuf;
         getValue(data, errBuf, 1, '|');
         valueIdx = 2;
     }
@@ -104,7 +104,7 @@ void GLXPlayerUser::processDownloadAvatar(char *data)
     if (XP_API_STRCMP(tmp, "n") == 0)
     {
         char *errBuf = new char[16];
-        m_unk_C0 = reinterpret_cast<glitch::core::stringw *>(errBuf);
+        m_unk_C0 = errBuf;
         getValue(data, errBuf, 1, '|');
 
         char *urlBuf = new char[bufLen];
@@ -138,7 +138,7 @@ void GLXPlayerUser::processUserAvatar(char *data)
             m_unk_C0 = 0;
         }
         char *errBuf = new char[16];
-        m_unk_C0 = reinterpret_cast<glitch::core::stringw *>(errBuf);
+        m_unk_C0 = errBuf;
         getValue(data, errBuf, 1, '|');
 
         XP_API_MEMSET(tmp, 0, 32);
@@ -184,7 +184,7 @@ void GLXPlayerUser::processUserAvatar(char *data)
                 m_unk_A4 = 0;
             }
             char *dBuf = new char[32];
-            m_unk_A4 = reinterpret_cast<glitch::core::stringw *>(dBuf);
+            m_unk_A4 = dBuf;
             XP_API_MEMSET(dBuf, 0, 32);
             getValue(data, dBuf, 1, '|');
             idx = 2;
@@ -200,7 +200,7 @@ void GLXPlayerUser::processUserAvatar(char *data)
                 m_unk_AC = 0;
             }
             char *tBuf = new char[32];
-            m_unk_AC = reinterpret_cast<glitch::core::stringw *>(tBuf);
+            m_unk_AC = tBuf;
             XP_API_MEMSET(tBuf, 0, 32);
             getValue(data, tBuf, idx + 1, '|');
         }
@@ -226,7 +226,7 @@ void GLXPlayerUser::processUserGameList(char *data)
     if (XP_API_STRCMP(itemBuf, "n") == 0)
     {
         char *errBuf = new char[16];
-        m_unk_C0 = reinterpret_cast<glitch::core::stringw *>(errBuf);
+        m_unk_C0 = errBuf;
         getValue(data, errBuf, 1, '|');
         skip = 2;
     }
@@ -240,9 +240,9 @@ void GLXPlayerUser::processUserGameList(char *data)
     m_numberUserGameList -= (skip - 1);
 
     int startIdx = (skip >= 2) ? skip : 0;
-    m_unk_70 = reinterpret_cast<glitch::core::stringw *>(new char *[m_numberUserGameList]);
-    m_unk_74 = reinterpret_cast<glitch::core::stringw *>(new char *[m_numberUserGameList]);
-    m_unk_78 = reinterpret_cast<glitch::core::stringw *>(new int[m_numberUserGameList]);
+    m_unk_70 = reinterpret_cast<wchar_t **>(new char *[m_numberUserGameList]);
+    m_unk_74 = reinterpret_cast<wchar_t **>(new char *[m_numberUserGameList]);
+    m_unk_78 = reinterpret_cast<char *>(new int[m_numberUserGameList]);
 
     for (int i = 0; i < m_numberUserGameList; ++i)
     {
@@ -275,7 +275,7 @@ void GLXPlayerUser::processUserReputation(char *data)
     if (XP_API_STRCMP(rowBuf, "n") == 0)
     {
         char *errBuf = new char[16];
-        m_unk_C0 = reinterpret_cast<glitch::core::stringw *>(errBuf);
+        m_unk_C0 = errBuf;
         getValue(data, errBuf, 1, '|');
         valueIdx = 2;
     }

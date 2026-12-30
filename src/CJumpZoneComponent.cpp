@@ -59,22 +59,6 @@ CJumpZoneComponent::~CJumpZoneComponent()
         delete m_componentJumpZone;
 }
 
-void CJumpZoneComponent::Load(CMemoryStream *stream)
-{
-    if (stream != 0) {
-        m_componentJumpZone = new CComponentJumpZone;
-        m_componentJumpZone->Load(stream);
-    } else {
-        m_componentJumpZone = static_cast<CComponentJumpZone *>(m_unk_8);
-    }
-
-    m_unk_1C = m_componentJumpZone->m_unk_8;
-    if (m_componentJumpZone == 0) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x3d,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/JumpZoneComponent.cpp");
-    }
-}
-
 __attribute__((optnone))
 CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
     : IComponent(gameObject)

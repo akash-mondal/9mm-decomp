@@ -23,7 +23,6 @@ pthread_t SockUtility::m_threadId;
 SockHostEntry *SockUtility::m_hostTable[10];
 volatile int SockUtility::m_hostTableLen;
 volatile int SockUtility::m_gethostbynameState;
-SockTime64 SockUtility::m_gethostbynametimeStart;
 
 void SockUtility::threadGetHostByNameProcess(void *argument)
 {

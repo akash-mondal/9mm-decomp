@@ -61,7 +61,8 @@ void CMotionComponent::SaveSave(CMemoryStream *stream)
 }
 
 CMotionComponent::CMotionComponent(CGameObject *owner)
-    : m_componentMotion(NULL)
+    : IComponent(owner)
+    , m_componentMotion(NULL)
     , m_unk_28(0.0f, 0.0f, 0.0f)
     , m_unk_38(0.0f, 0.0f, 0.0f)
     , m_unk_48(0.0f, 0.0f, 0.0f)
@@ -112,17 +113,12 @@ CMotionComponent::CMotionComponent(CGameObject *owner)
     , m_unk_190(0.0f, 0.0f, 0.0f)
     , m_unk_19D(false)
 {
-    IComponent::m_gameObject = owner;
-    m_unk_8 = NULL;
-    m_unk_C = 0;
-    m_unk_D = true;
     m_navPath = new CNavPath();
     ResetComponent();
 }
 
 bool CMotionComponent::SetNextPointOnPath()
 {
-    CGameObject *owner = IComponent::m_gameObject;
     glitch::core::vector3df point;
     float distSq;
     do {
@@ -131,15 +127,15 @@ bool CMotionComponent::SetNextPointOnPath()
             return false;
         }
         m_unk_38 = point;
-        float diffX = owner->m_unk_58.X - point.X;
-        float diffY = owner->m_unk_58.Y - point.Y;
-        float diffZ = owner->m_unk_58.Z - point.Z;
+        float diffX = IComponent::m_gameObject->m_unk_58.X - point.X;
+        float diffY = IComponent::m_gameObject->m_unk_58.Y - point.Y;
+        float diffZ = IComponent::m_gameObject->m_unk_58.Z - point.Z;
         distSq = diffX * diffX + diffY * diffY + diffZ * diffZ;
     } while (distSq < 121.0f);
 
-    m_unk_28.X = point.X - owner->m_unk_58.X;
-    m_unk_28.Y = point.Y - owner->m_unk_58.Y;
-    m_unk_28.Z = point.Z - owner->m_unk_58.Z;
+    m_unk_28.X = point.X - IComponent::m_gameObject->m_unk_58.X;
+    m_unk_28.Y = point.Y - IComponent::m_gameObject->m_unk_58.Y;
+    m_unk_28.Z = point.Z - IComponent::m_gameObject->m_unk_58.Z;
     m_unk_34 = __builtin_sqrtf(
         m_unk_28.X * m_unk_28.X +
         m_unk_28.Y * m_unk_28.Y +
@@ -164,10 +160,9 @@ bool CMotionComponent::SetNextPointOnPath()
 void CMotionComponent::JumpForward()
 {
     m_unk_20 = false;
-    CGameObject *owner = IComponent::m_gameObject;
-    if (!owner->m_unk_CC->GetNavMesh()) {
+    if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh()) {
         m_unk_20 = true;
-        if (m_unk_24 != 11 && !owner->IsDead()) {
+        if (m_unk_24 != 11 && !IComponent::m_gameObject->IsDead()) {
             m_unk_44 = 0.0f;
             m_unk_24 = 0;
             m_unk_15D = false;
@@ -177,13 +172,13 @@ void CMotionComponent::JumpForward()
         return;
     }
 
-    m_unk_70 = owner->m_unk_A8;
+    m_unk_70 = IComponent::m_gameObject->m_unk_A8;
     m_unk_44 = 0.0f;
-    m_unk_7C = owner->m_unk_58;
+    m_unk_7C = IComponent::m_gameObject->m_unk_58;
 
     if (m_unk_1C >= 0) {
         glitch::core::vector3df motion(0.0f, 0.0f, 0.0f);
-        owner->m_npcAnimationComponent->GetMotionVector(m_unk_1C, motion);
+        IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(m_unk_1C, motion);
         m_unk_88 = __builtin_fabsf(motion.Y);
     } else {
         m_unk_88 = 0.0f;
@@ -194,14 +189,14 @@ void CMotionComponent::JumpForward()
         m_unk_7C.X + m_unk_70.X * m_unk_88,
         m_unk_7C.Y + m_unk_70.Y * m_unk_88,
         m_unk_7C.Z + m_unk_70.Z * m_unk_88);
-    owner->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target, closest, -1);
+    IComponent::m_gameObject->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target, closest, -1);
 
     float diffX = m_unk_7C.X - closest.X;
     float diffY = m_unk_7C.Y - closest.Y;
     float diffZ = m_unk_7C.Z - closest.Z;
     if (diffX * diffX + diffY * diffY + diffZ * diffZ < m_unk_88 * m_unk_88 - 200.0f) {
         m_unk_20 = true;
-        if (m_unk_24 != 11 && !owner->IsDead()) {
+        if (m_unk_24 != 11 && !IComponent::m_gameObject->IsDead()) {
             m_unk_44 = 0.0f;
             m_unk_24 = 0;
             m_unk_15D = false;
@@ -230,7 +225,7 @@ void CMotionComponent::JumpForward()
         float hdz = m_unk_7C.Z - hitPos.Z;
         if (hdx * hdx + hdy * hdy + hdz * hdz < m_unk_88 * m_unk_88 * 0.95f) {
             m_unk_20 = true;
-            if (m_unk_24 != 11 && !owner->IsDead()) {
+            if (m_unk_24 != 11 && !IComponent::m_gameObject->IsDead()) {
                 m_unk_44 = 0.0f;
                 m_unk_24 = 0;
                 m_unk_15D = false;
@@ -241,11 +236,11 @@ void CMotionComponent::JumpForward()
         }
     }
 
-    NPCAnimationComponent *animation = owner->m_npcAnimationComponent;
+    NPCAnimationComponent *animation = IComponent::m_gameObject->m_npcAnimationComponent;
     if (animation && m_unk_1C >= 0) {
         animation->PlayAnimation(m_unk_1C, 300, false, 1.0f);
-        owner->m_npcAnimationComponent->EnableCurrentAnimationMotionUpdate(true, 3);
-        owner->m_npcAnimationComponent->SetCurrentAnimationSpeed(m_componentMotion->m_unk_3C);
+        IComponent::m_gameObject->m_npcAnimationComponent->EnableCurrentAnimationMotionUpdate(true, 3);
+        IComponent::m_gameObject->m_npcAnimationComponent->SetCurrentAnimationSpeed(m_componentMotion->m_unk_3C);
     }
     m_unk_24 = 7;
 }

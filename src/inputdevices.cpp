@@ -8,6 +8,11 @@ extern void fn_001b9ee8(void *);
 extern "C" int __cxa_guard_acquire(unsigned char *);
 extern "C" void __cxa_guard_release(unsigned char *);
 extern "C" int __cxa_atexit(void (*)(void *), void *, void *);
+
+inline inputdevices::~inputdevices()
+{
+}
+
 inputdevices *inputdevices::inst()
 {
     if (!*g_005141a4 && __cxa_guard_acquire(g_005141a4))

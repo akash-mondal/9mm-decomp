@@ -6,7 +6,10 @@
 #include "game/CContainerAnimation__.h"
 #include "game/CComponentHealth.h"
 #include "game/CItemsDroppableComponent.h"
-#include "game/CSoldierAIComponent.h"
+
+struct CSoldierAIComponent : IComponent {
+    void DropBloodStain();
+};
 
 extern char g_00521ae8[];
 
@@ -49,22 +52,24 @@ void CHealthComponent::Update(int delta)
         m_unk_1C -= delta;
 
     if (m_unk_DC >= 0) {
-        m_unk_DC -= delta;
+        int texFactorTimer = m_unk_DC - delta;
+        m_unk_DC = texFactorTimer;
         m_gameObject->SetMaterialsParamf(
             m_unk_D8, "TexFactorY",
-            static_cast<float>(m_unk_DC) * -0.004f + 0.5f);
+            static_cast<float>(texFactorTimer) * -0.004f + 0.5f);
         if (m_unk_DC < 0)
             m_gameObject->SwitchMaterials(0);
     }
 
-    if (m_unk_E4 >= 0) {
-        m_unk_E4 -= delta;
-        m_gameObject->SetMaterialsParamf(
-            m_unk_E0, "BlendFactor",
-            static_cast<float>(m_unk_E4) * -0.00033333333f + 0.3f);
-        if (m_unk_E4 < 0)
-            m_gameObject->SetVisible(false);
-    }
+    if (m_unk_E4 < 0)
+        return;
+
+    m_unk_E4 -= delta;
+    m_gameObject->SetMaterialsParamf(
+        m_unk_E0, "BlendFactor",
+        static_cast<float>(m_unk_E4) * -0.00033333333f + 0.3f);
+    if (m_unk_E4 < 0)
+        m_gameObject->SetVisible(false);
 }
 
 void CHealthComponent::DropBloodStain() const
@@ -85,7 +90,6 @@ void CHealthComponent::DropAnyItems() const
 
 CHealthComponent::~CHealthComponent()
 {
-    *reinterpret_cast<void **>(this) = &g_00521ae8;
     if (m_componentHealth != NULL && m_componentHealth != m_unk_8)
         delete m_componentHealth;
 }
@@ -107,39 +111,40 @@ void CHealthComponent::SaveSave(CMemoryStream *stream)
 
 void CHealthComponent::ReInit()
 {
-    if (m_gameObject->m_animationComponent == NULL)
-        return;
+    int firstCount;
+    int secondCount;
 
-    size_t count = m_componentHealth->m_unk_10.size();
-    m_unk_20.resize(count);
-    for (size_t i = 0; i < count; ++i) {
-        m_unk_20[i] = m_gameObject->m_animationComponent->GetAnimnationIdFromName(
-            m_componentHealth->m_unk_10[i].m_unk_0.c_str());
+    if (m_gameObject->m_animationComponent != NULL) {
+        firstCount = m_componentHealth->m_unk_10.end() -
+            m_componentHealth->m_unk_10.begin();
+        m_unk_20.resize(firstCount);
+        for (int i = 0; i != firstCount; ++i) {
+            m_unk_20[i] = m_gameObject->m_animationComponent->GetAnimnationIdFromName(
+                m_componentHealth->m_unk_10[i].m_unk_0.c_str());
+        }
+
+        secondCount = m_componentHealth->m_unk_28.end() -
+            m_componentHealth->m_unk_28.begin();
+        m_unk_2C.resize(secondCount);
+        for (int i = 0; i != secondCount; ++i) {
+            m_unk_2C[i] = m_gameObject->m_animationComponent->GetAnimnationIdFromName(
+                m_componentHealth->m_unk_28[i].m_unk_0.c_str());
+        }
+
+        m_unk_1C = -1;
     }
-
-    count = m_componentHealth->m_unk_28.size();
-    m_unk_2C.resize(count);
-    for (size_t i = 0; i < count; ++i) {
-        m_unk_2C[i] = m_gameObject->m_animationComponent->GetAnimnationIdFromName(
-            m_componentHealth->m_unk_28[i].m_unk_0.c_str());
-    }
-
-    m_unk_1C = -1;
 }
 
 CHealthComponent::CHealthComponent(CGameObject *gameObject)
+    : IComponent(gameObject),
+      m_componentHealth(NULL),
+      m_unk_14(0.0f),
+      m_unk_18(0),
+      m_unk_D8(-1),
+      m_unk_DC(-1),
+      m_unk_E0(-1),
+      m_unk_E4(-1)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
-    *reinterpret_cast<void **>(this) = &g_00521ae8;
     m_immortal = false;
-    m_componentHealth = NULL;
-    m_unk_14 = 0.0f;
-    m_unk_18 = 0;
-    m_unk_D8 = -1;
-    m_unk_DC = -1;
-    m_unk_E0 = -1;
-    m_unk_E4 = -1;
+    *reinterpret_cast<void **>(this) = &g_00521ae8;
 }

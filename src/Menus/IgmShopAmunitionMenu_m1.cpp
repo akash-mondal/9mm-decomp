@@ -38,8 +38,11 @@ void IgmShopAmunitionMenu::UpdateButtonPositions()
     for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
     {
         FlashEventableObject *obj = m_unk_5C[i];
+        if (obj->m_unk_C != 0)
+            continue;
+
         int id = obj->m_unk_8;
-        if (obj->m_unk_C != 0 || id == 0x14 || id == 0x93 || id == 0x92 ||
+        if (id == 0x14 || id == 0x93 || id == 0x92 ||
             id == 0x18 || id == 0xfa || id == 0x67 || id == 0xf6 ||
             id == 0xf7 || id == 0x15)
         {
@@ -52,13 +55,16 @@ void IgmShopAmunitionMenu::UpdateButtonPositions()
 
         FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
         unsigned int curIndex = static_cast<unsigned int>(arrowMenu->GetCurrentMenuIndex());
-        if (i != curIndex && i != curIndex - 1 && i != curIndex + 1)
+        if (i == curIndex || i == curIndex - 1 || i == curIndex + 1)
+        {
+            if (m_unk_5C[i]->m_unk_4 != 8)
+            {
+                m_unk_5C[i]->SetState(0);
+            }
+        }
+        else
         {
             m_unk_5C[i]->SetState(1);
-        }
-        else if (m_unk_5C[i]->m_unk_4 != 8)
-        {
-            m_unk_5C[i]->SetState(0);
         }
     }
 }

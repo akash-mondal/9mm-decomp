@@ -12,11 +12,6 @@ CContainerTracksAnimatedObject::CContainerTracksAnimatedObject()
 {
 }
 
-__attribute__((nothrow))
-CContainerTracksAnimatedObject::~CContainerTracksAnimatedObject()
-{
-}
-
 __attribute__((noinline, optnone))
 CContainerTracksAnimatedObject::CContainerTracksAnimatedObject(const CContainerTracksAnimatedObject &other)
     : m_unk_0(other.m_unk_0)
@@ -26,5 +21,9 @@ CContainerTracksAnimatedObject::CContainerTracksAnimatedObject(const CContainerT
     , m_unk_28(other.m_unk_28)
     , m_unk_34(other.m_unk_34)
     , m_unk_40(other.m_unk_40)
+{
+}
+
+CContainerTracksAnimatedObject::~CContainerTracksAnimatedObject()
 {
 }

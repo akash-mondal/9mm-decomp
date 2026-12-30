@@ -39,7 +39,7 @@ struct FlashButton : FlashEventableObject {
     FlashCharacter m_unk_3C; // +0x3C
     glitch::core::recti m_bounds; // +0x64
     int m_unk_74; // +0x74
-    bool m_unk_78; // +0x78
+    unsigned char m_unk_78; // +0x78
     bool m_unk_79; // +0x79
     char pad_7A[2]; // +0x7A
 };

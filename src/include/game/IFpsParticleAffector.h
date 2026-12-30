@@ -17,7 +17,8 @@ struct IFpsParticleAffector : virtual glitch::io::IAttributeExchangingObject {
     virtual void Serialize(CMemoryStream &) = 0; // slot +0x24
     virtual int Deserialize(CMemoryStream &) = 0; // slot +0x28
 
-    bool m_enabled = true; // +0x4
+    IFpsParticleAffector() : m_enabled(true) {}
+    bool m_enabled; // +0x4
 };
 SIZE_IS(IFpsParticleAffector, 0x10); // estimated
 AT(IFpsParticleAffector, m_enabled, 0x4);

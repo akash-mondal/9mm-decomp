@@ -7,7 +7,7 @@
 
 namespace Menus {
 // size 0xC4
-struct MultiplayerMenu : MenuState {
+struct __attribute__((visibility("hidden"))) MultiplayerMenu : MenuState {
     virtual ~MultiplayerMenu(); // slot +0x00 0x142bb6
     virtual void GotFocus(); // slot +0x14 0x142df0
     virtual void LostFocus(); // slot +0x18 0x142b3a
@@ -16,7 +16,7 @@ struct MultiplayerMenu : MenuState {
     virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x142eb8
 
     MultiplayerMenu(); // 0x142bd6
-    int ShowTexts(bool); // 0x142a1a
+    void ShowTexts(bool); // 0x142a1a
 
     bool m_unk_C1; // +0xC1
     bool m_unk_C2; // +0xC2

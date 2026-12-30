@@ -17,11 +17,17 @@ void MainMenuFlashScreen::GotFocus()
     MenuState::GotFocus();
     fn_000483fb();
 
-    bool visible = Application::GetInstance()->m_unk_88 == 6;
-    FlashManager::GetInstance()->SetVisible("grb", visible, false);
-    FlashManager::GetInstance()->SetVisible("grb_splash1", visible, false);
-    FlashManager::GetInstance()->SetVisible("grb_splash2", visible, false);
-    FlashManager::GetInstance()->SetVisible("grb_splash3", visible, false);
+    if (Application::GetInstance()->m_unk_88 == 6) {
+        FlashManager::GetInstance()->SetVisible("grb", true, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash1", true, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash2", true, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash3", true, false);
+    } else {
+        FlashManager::GetInstance()->SetVisible("grb", false, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash1", false, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash2", false, false);
+        FlashManager::GetInstance()->SetVisible("grb_splash3", false, false);
+    }
 
     static_cast<GS_FlashMainMenu *>(Application::GetInstance()->m_gxStateStack.CurrentState())->StopUpdateAndRender();
 

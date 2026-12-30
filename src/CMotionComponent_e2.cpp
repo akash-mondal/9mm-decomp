@@ -6,12 +6,12 @@
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
 
+extern "C" int __cxa_guard_acquire(void *);
+extern "C" void __cxa_guard_release(void *);
 extern "C" unsigned char
     _ZGVZN16CMotionComponent11RenderDebugEvE6colors;
 extern "C" unsigned char
     _ZZN16CMotionComponent11RenderDebugEvE6colors[24];
-extern "C" int __cxa_guard_acquire(void *);
-extern "C" void __cxa_guard_release(void *);
 extern char g_00521f48[];
 
 void CMotionComponent::PauseRotation()
@@ -48,11 +48,10 @@ void CMotionComponent::PauseMotion()
 
 float CMotionComponent::GetForwardJumpLen()
 {
-    if (m_unk_1C >= 0) {
+    if (0 <= m_unk_1C) {
         glitch::core::vector3df motion = { 0.0f, 0.0f, 0.0f };
-        NPCAnimationComponent *animation =
-            IComponent::m_gameObject->m_npcAnimationComponent;
-        animation->GetMotionVector(m_unk_1C, motion);
+        IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(
+            m_unk_1C, motion);
         m_unk_88 = __builtin_fabsf(motion.Y);
     } else {
         m_unk_88 = 0.0f;
@@ -63,7 +62,8 @@ float CMotionComponent::GetForwardJumpLen()
 void CMotionComponent::Load(CMemoryStream *stream)
 {
     if (stream) {
-        m_componentMotion = new CComponentMotion();
+        void *storage = ::operator new(sizeof(CComponentMotion));
+        m_componentMotion = new (storage) CComponentMotion();
         m_componentMotion->Load(stream);
     } else {
         m_componentMotion = static_cast<CComponentMotion *>(m_unk_8);
@@ -91,19 +91,22 @@ CMotionComponent::~CMotionComponent()
 
 void CMotionComponent::ReInit()
 {
-    NPCAnimationComponent *animation =
-        IComponent::m_gameObject->m_npcAnimationComponent;
-    if (animation) {
-        m_unk_14 = animation->GetAnimnationIdFromName(
+    if (IComponent::m_gameObject->m_npcAnimationComponent) {
+        m_unk_14 = IComponent::m_gameObject->m_npcAnimationComponent->
+            GetAnimnationIdFromName(
             m_componentMotion->m_unk_28.c_str());
-        m_unk_18 = animation->GetAnimnationIdFromName(
+        m_unk_18 = IComponent::m_gameObject->m_npcAnimationComponent->
+            GetAnimnationIdFromName(
             m_componentMotion->m_unk_30.c_str());
-        m_unk_1C = animation->GetAnimnationIdFromName(
+        m_unk_1C = IComponent::m_gameObject->m_npcAnimationComponent->
+            GetAnimnationIdFromName(
             m_componentMotion->m_unk_38.c_str());
-        animation->SetMoveIntensities(
+        IComponent::m_gameObject->m_npcAnimationComponent->
+            SetMoveIntensities(
             &m_unk_120, &m_unk_124, &m_unk_128,
             &m_unk_12C, &m_unk_130, &m_unk_134);
-        animation->m_unk_D4.AddComponent(this);
+        IComponent::m_gameObject->m_npcAnimationComponent->m_unk_D4.
+            AddComponent(this);
     }
 
     m_unk_114 = false;
@@ -156,13 +159,18 @@ bool CMotionComponent::IsRotationFinished(void *component)
     }
 
     CMotionComponent *motion = static_cast<CMotionComponent *>(component);
-    if ((motion->m_unk_10C & 0x38) || (motion->m_unk_10C & 1)) {
-        return false;
+    int state = motion->m_unk_10C;
+    bool finished;
+    if ((state & 0x38) ||
+        (static_cast<unsigned char>(motion->m_unk_10C) & 1)) {
+        finished = false;
+    } else {
+        finished = (state & 6) == 0;
     }
-    return (motion->m_unk_10C & 6) == 0;
+    return finished;
 }
 
-CMotionComponent::CMotionComponent(CGameObject *object)
+CMotionComponent::CMotionComponent(CGameObject *object) : IComponent(object)
 {
     IComponent::m_gameObject = object;
     IComponent::m_unk_8 = NULL;
@@ -175,7 +183,7 @@ bool CMotionComponent::IsMotionFinished(void *component)
     if (!component) {
         return true;
     }
-    return static_cast<CMotionComponent *>(component)->m_unk_24 == 0;
+    return !static_cast<CMotionComponent *>(component)->m_unk_24;
 }
 
 bool CMotionComponent::HorizontalAim(CGameObject *target)
@@ -184,18 +192,18 @@ bool CMotionComponent::HorizontalAim(CGameObject *target)
         return false;
     }
 
-    CGameObject *owner = IComponent::m_gameObject;
     glitch::core::vector2df direction = {
-        target->m_unk_58.X - owner->m_unk_58.X,
-        target->m_unk_58.Y - owner->m_unk_58.Y
+        target->m_unk_58.X - IComponent::m_gameObject->m_unk_58.X,
+        target->m_unk_58.Y - IComponent::m_gameObject->m_unk_58.Y
     };
+    float aimY = IComponent::m_gameObject->m_unk_A8.Y;
+    float aimX = IComponent::m_gameObject->m_unk_A8.X;
 
     direction.normalize();
-    float alignment = owner->m_unk_A8.X * direction.X +
-                      owner->m_unk_A8.Y * direction.Y;
+    float alignment = aimX * direction.X + aimY * direction.Y;
 
     glitch::core::vector2df origin = { 0.0f, 0.0f };
-    direction.rotateBy(-owner->m_unk_64.Z, origin);
+    direction.rotateBy(-IComponent::m_gameObject->m_unk_64.Z, origin);
 
     if (0.0f < alignment) {
         m_unk_14C = direction.Y;
@@ -216,20 +224,20 @@ void CMotionComponent::UpdateMoveIntensity(glitch::core::vector2df direction)
 {
     if (direction.X != 0.0f || direction.Y != 0.0f) {
         direction.normalize();
-        if (!(0.0f <= direction.Y)) {
-            m_unk_130 = 0.0f;
-            m_unk_134 = -direction.Y;
-            m_unk_120 = 0.0f;
-            m_unk_124 = 0.0f;
-            m_unk_128 = direction.X < 0.0f ? -direction.X : 0.0f;
-            m_unk_12C = 0.0f <= direction.X ? direction.X : 0.0f;
-        } else {
+        if (direction.Y >= 0.0f) {
             m_unk_130 = direction.Y;
             m_unk_134 = 0.0f;
             m_unk_120 = direction.X < 0.0f ? -direction.X : 0.0f;
             m_unk_124 = 0.0f <= direction.X ? direction.X : 0.0f;
             m_unk_128 = 0.0f;
             m_unk_12C = 0.0f;
+        } else {
+            m_unk_130 = 0.0f;
+            m_unk_134 = -direction.Y;
+            m_unk_120 = 0.0f;
+            m_unk_124 = 0.0f;
+            m_unk_128 = direction.X < 0.0f ? -direction.X : 0.0f;
+            m_unk_12C = direction.X >= 0.0f ? direction.X : 0.0f;
         }
     } else {
         m_unk_130 = 0.0f;
@@ -243,27 +251,32 @@ void CMotionComponent::UpdateMoveIntensity(glitch::core::vector2df direction)
 
 void CMotionComponent::RunAimedWalkAnimation(CGameObject *target)
 {
-    CGameObject *owner = IComponent::m_gameObject;
-    NPCAnimationComponent *animation = owner->m_npcAnimationComponent;
-    animation->StateAnimStop(400);
+    IComponent::m_gameObject->m_npcAnimationComponent->StateAnimStop(400);
 
     if (target) {
-        float deltaX = target->m_unk_58.X - owner->m_unk_58.X;
-        float deltaY = target->m_unk_58.Y - owner->m_unk_58.Y;
-        float deltaZ = target->m_unk_58.Z - owner->m_unk_58.Z;
+        float deltaZ = target->m_unk_58.Z -
+            IComponent::m_gameObject->m_unk_58.Z;
+        float deltaY = target->m_unk_58.Y -
+            IComponent::m_gameObject->m_unk_58.Y;
+        float deltaX = target->m_unk_58.X -
+            IComponent::m_gameObject->m_unk_58.X;
         glitch::core::vector2df direction = {
             __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY),
             deltaZ
         };
         direction.normalize();
 
-        float horizontal = direction.X;
         float up = direction.Y > 0.0f ? direction.Y : 0.0f;
+        float horizontal = direction.X;
         float down = direction.Y < 0.0f ? -direction.Y : 0.0f;
-        animation->StateAnimStart(10, up, 400);
-        animation->StateAnimStart(11, horizontal, 400);
-        animation->StateAnimStart(12, down, 400);
+        IComponent::m_gameObject->m_npcAnimationComponent->StateAnimStart(
+            10, up, 400);
+        IComponent::m_gameObject->m_npcAnimationComponent->StateAnimStart(
+            11, horizontal, 400);
+        IComponent::m_gameObject->m_npcAnimationComponent->StateAnimStart(
+            12, down, 400);
     } else {
-        animation->StateAnimStart(13, 1.0f, 400);
+        IComponent::m_gameObject->m_npcAnimationComponent->StateAnimStart(
+            13, 1.0f, 400);
     }
 }

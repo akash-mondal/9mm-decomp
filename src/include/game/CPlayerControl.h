@@ -22,7 +22,7 @@ struct CPlayerControl : IEventRecv {
     void PitchTo(float, int); // 0xcc65c
     void PitchTo(const glitch::core::vector3df &, int); // 0xcc724
     void RotateTo(const glitch::core::vector3df &, int); // 0xcc79c
-    int LookAt(const glitch::core::vector3df &, int); // 0xcc838
+    void LookAt(const glitch::core::vector3df &, int); // 0xcc838
     void ResetControls(); // 0xcc842
     float GetSensitivityY(); // 0xccc5e
     float GetSensitivityX(); // 0xccd08

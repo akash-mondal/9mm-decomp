@@ -4,7 +4,3 @@ ConnectingToServerWidget::ConnectingToServerWidget()
     : MenuWidget("widgetConnecting")
 {
 }
-
-ConnectingToServerWidget::~ConnectingToServerWidget()
-{
-}

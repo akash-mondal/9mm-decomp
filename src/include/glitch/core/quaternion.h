@@ -7,6 +7,9 @@
 namespace glitch { namespace core {
 // size not seen
 struct quaternion {
+    quaternion() : X(0.f), Y(0.f), Z(0.f), W(1.f) {}
+    quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
+    quaternion(const glitch::core::matrix4 &mat) { *this = mat; }
     void getMatrix(glitch::core::matrix4 &) const; // 0x75928
     glitch::core::quaternion *fromAngleAxis(float, const glitch::core::vector3df &); // 0x75cb0
     glitch::core::quaternion *rotationFromTo(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x75d2e

@@ -17,19 +17,11 @@ CContainerTrackCinematicCamera::CContainerTrackCinematicCamera()
 {
 }
 
-#if defined(__clang__)
-__attribute__((optnone))
-#endif
 CContainerTrackCinematicCamera::CContainerTrackCinematicCamera(
     const CContainerTrackCinematicCamera& other)
     : glitch::core::stringc(
           static_cast<const glitch::core::stringc&>(other)),
-      std::vector<CContainerTrackCinematicCameraEvent>(
-          static_cast<const std::vector<CContainerTrackCinematicCameraEvent>&>(other))
-{
-}
-
-CContainerTrackCinematicCamera::~CContainerTrackCinematicCamera()
+      std::vector<CContainerTrackCinematicCameraEvent>()
 {
 }
 

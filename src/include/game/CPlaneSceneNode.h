@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/vector2d.h"
+#include "glitch/video/SColor.h"
 #include "glitch/scene/ISceneNode.h"
 
 // size 0x168
@@ -28,7 +29,7 @@ struct CPlaneSceneNode : glitch::scene::ISceneNode {
     void Init(); // 0x128ac2
 
     glitch::core::vector2df m_unk_118; // +0x118
-    CGameObject *m_gameObject; // +0x120
+    glitch::video::SColor m_gameObject; // +0x120
     int m_unk_124; // +0x124
     glitch::core::aabbox3df m_boundingBox; // +0x128
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_140; // +0x140

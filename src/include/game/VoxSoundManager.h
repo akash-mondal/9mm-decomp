@@ -45,7 +45,7 @@ struct VoxSoundManager {
     void Load(CMemoryStream *); // 0x6f248
     void Save(CMemoryStream *); // 0x6f42e
     void OnStartCinematic(); // 0x6fbd2
-    int Play(const char *, const glitch::core::vector3df &, int, bool); // 0x6fc34
+    long long Play(const char *, const glitch::core::vector3df &, int, bool); // 0x6fc34
     void OnSkipCinematic(); // 0x6fd16
     void OnStopCinematic(); // 0x6fe3e
 

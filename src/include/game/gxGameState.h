@@ -22,7 +22,7 @@ struct gxGameState {
     gxGameState *GetParent(int); // 0x6bf0
 
     std::list<TouchScreenBase *> m_unk_4; // +0x4
-    int m_unk_C; // +0xC
+    gxGameState *m_unk_C; // +0xC
 };
 SIZE_IS(gxGameState, 0x10); // estimated
 AT(gxGameState, m_unk_4, 0x4);

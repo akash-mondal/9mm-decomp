@@ -10,7 +10,7 @@ struct BlendController {
     // size 0x8
     struct Event {
 
-        int m_unk_0; // +0x0
+        glitch::core::stringc m_unk_0; // +0x0
         float m_unk_4; // +0x4
     };
     BlendController(); // 0xb6f26

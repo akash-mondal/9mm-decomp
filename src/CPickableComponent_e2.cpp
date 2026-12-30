@@ -11,14 +11,12 @@ void CPickableComponent::Remove()
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
                "../../src/MultiplayerManager/MpManager.h");
     }
-    MpManager *manager = MpManager::Singleton;
-    if (manager->IsMultiplayerGame()) {
+    if (MpManager::Singleton->IsMultiplayerGame()) {
         if (MpManager::Singleton == 0) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
                    "../../src/MultiplayerManager/MpManager.h");
         }
-        manager = MpManager::Singleton;
-        if (manager->IsServer()) {
+        if (MpManager::Singleton->IsServer()) {
             CLevel::GetLevel()->RemoveReplicatedObjectFromQueue(m_gameObject->m_unk_54);
         }
     }

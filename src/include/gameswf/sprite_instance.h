@@ -45,7 +45,7 @@ struct sprite_instance : gameswf::character {
     virtual int call_method_args(const char *, const char *, char *); // slot +0x8C 0x41cca2
     virtual gameswf::tu_string call_method(const char *, gameswf::as_value *, int); // slot +0x90 0x41be08
     virtual void set_play_state(gameswf::character::play_state); // slot +0x94 0x41dc72
-    virtual char get_play_state() const; // slot +0x98 0x41bcd0
+    virtual gameswf::character::play_state get_play_state() const; // slot +0x98 0x41bcd0
     virtual bool goto_labeled_frame(const gameswf::tu_stringi &); // slot +0x9C 0x41bf0a
     virtual int find_previous_replace_or_add_tag(int, int, int); // slot +0xA0 0x41bfb2
     virtual void clear_display_objects(); // slot +0xA4 0x41be90

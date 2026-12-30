@@ -5,6 +5,10 @@
 
 namespace Menus {
 
+IgmShopMenu::~IgmShopMenu()
+{
+}
+
 __attribute__((optnone)) IgmShopMenu::IgmShopMenu()
     : MenuState("IgmShopMenu")
 {

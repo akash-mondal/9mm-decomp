@@ -4,7 +4,3 @@ CreateGameWidget::CreateGameWidget()
     : MenuWidget("widgetCreate")
 {
 }
-
-CreateGameWidget::~CreateGameWidget()
-{
-}

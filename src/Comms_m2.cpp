@@ -261,9 +261,8 @@ enum SendErrorCode
 
 bool Comms::InitDiscoverOnlineServer()
 {
-    int socketFd = socket(2, 2, 0x11);
-    m_unk_B30 = static_cast<unsigned int>(socketFd);
-    if (socketFd == -1)
+    m_unk_B30 = socket(2, 2, 0x11);
+    if (m_unk_B30 == static_cast<unsigned int>(-1))
     {
         CommsLog(3, "InitDiscoverOnlineServer Error at socket(): %ld\n", *__error());
         CleanUp(false);
@@ -272,7 +271,7 @@ bool Comms::InitDiscoverOnlineServer()
 
     MacSockAddrIn bindAddr = {};
     bindAddr.sin_family = 2;
-    if (bind(socketFd, &bindAddr, sizeof(bindAddr)) == -1)
+    if (bind(static_cast<int>(m_unk_B30), &bindAddr, sizeof(bindAddr)) == -1)
     {
         CommsLog(3, "InitDiscoverOnlineServer bind failed: %d\n", *__error());
         CleanUp(false);
@@ -281,7 +280,7 @@ bool Comms::InitDiscoverOnlineServer()
 
     MacSockAddrIn boundAddr = {};
     unsigned int boundAddrLen = 0x10;
-    if (getsockname(socketFd, &boundAddr, &boundAddrLen) == -1)
+    if (getsockname(static_cast<int>(m_unk_B30), &boundAddr, &boundAddrLen) == -1)
     {
         CommsLog(3, "InitDiscoverOnlineServer bind failed: %d\n", *__error());
         CleanUp(false);
@@ -310,8 +309,7 @@ bool Comms::InitDiscoverOnlineServer()
         if (m_unk_D4[i] == 0)
         {
             if (m_unk_5C[i] != 0)
-                printf("assert %s failed(%d) %s\n", "m_pDevices[iDeviceID] == NULL", 0x6c0,
-                       "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Network/Comms.cpp");
+                ;
             m_unk_5C[i] = device;
             m_unk_D4[i] = 1;
             break;

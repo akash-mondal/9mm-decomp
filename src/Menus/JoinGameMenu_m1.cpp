@@ -16,7 +16,7 @@ extern FlashEventManager *fn_0013fc82(); // file-local GetFlashEventManager()
 
 namespace Menus {
 
-int JoinGameMenu::LocalizePage()
+void JoinGameMenu::LocalizePage()
 {
     float scale;
     if (Application::GetInstance()->m_unk_88 != 5 &&
@@ -51,7 +51,6 @@ int JoinGameMenu::LocalizePage()
     GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x280 / 4], false);
     FlashManager::GetInstance()->SetText("txt_jointitle", text, false, scale != 0.0f);
     FlashManager::GetInstance()->SetVisible("title_localjoin", true, false);
-    return 0;
 }
 
 void JoinGameMenu::GotFocus()
@@ -59,9 +58,17 @@ void JoinGameMenu::GotFocus()
     MenuState::GotFocus();
     LocalizePage();
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (int i = 0; i < m_unk_5C.size(); ++i) {
         FlashEventableObject *obj = m_unk_5C[i];
-        if (obj->m_unk_8 == 0x1c7 || obj->m_unk_8 == 0x1c8) {
+        bool isSpecial;
+        if (obj->m_unk_8 == 0x1c7) {
+            isSpecial = true;
+        } else if (obj->m_unk_8 == 0x1c8) {
+            isSpecial = true;
+        } else {
+            isSpecial = false;
+        }
+        if (isSpecial) {
             obj->SetState(4);
         }
     }

@@ -147,28 +147,26 @@ void CLobbySkin::OnMPEstablishConnectionSuccess()
 
 void CLobbySkin::IsHandleEventBack(bool back)
 {
-    if (m_unk_148 != 0x4080 || m_unk_234) {
-        if (IsLobbyError() != 2) {
-            if (IsLobbyError() == 1) {
-                m_unk_10 = LOBBY_STATE_27;
-                m_unk_190 = 0;
-            }
-            if (back || m_unk_10 == LOBBY_STATE_27)
-                Disconnect();
-            m_unk_148 = 0;
-            LobbyState returnState = m_unk_10;
-            m_unk_10 = LOBBY_STATE_27;
-            m_onlineState = returnState;
-            m_unk_14 = 0;
-            return;
-        }
+    if ((m_unk_148 == 0x4080 && !m_unk_234) || IsLobbyError() == 2) {
+        m_unk_148 = 0;
+        m_unk_10 = LOBBY_STATE_3;
+        m_onlineState = LOBBY_STATE_18;
+        m_unk_14 = 0;
+        IsHandleEventLeaveRoom();
+        return;
     }
 
+    if (IsLobbyError() == 1) {
+        m_unk_10 = LOBBY_STATE_27;
+        m_unk_190 = 0;
+    }
+    if (back || m_unk_10 == LOBBY_STATE_27)
+        Disconnect();
     m_unk_148 = 0;
-    m_unk_10 = LOBBY_STATE_3;
-    m_onlineState = LOBBY_STATE_18;
+    LobbyState returnState = m_unk_10;
+    m_unk_10 = LOBBY_STATE_27;
+    m_onlineState = returnState;
     m_unk_14 = 0;
-    IsHandleEventLeaveRoom();
 }
 
 void CLobbySkin::IsHandleEventRejoinRoom(int parameter)
@@ -195,13 +193,14 @@ void CLobbySkin::OnMPCreateSessionSuccess(DataPacket *packet)
         m_unk_190 = 1;
     m_unk_16C = 0;
 
+    CLobbyRoomEntry **slot = &m_unk_164[m_unk_16C];
     CLobbyRoomEntry *entry = new CLobbyRoomEntry;
     entry->m_unk_0 = 0;
     entry->m_unk_4 = 0;
     entry->m_unk_C = 0;
     entry->m_unk_8 = 0;
     entry->m_unk_10 = 0xff;
-    m_unk_164[m_unk_16C] = entry;
+    *slot = entry;
 
     m_unk_164[m_unk_16C]->m_unk_0 = XP_API_STRNEW(&m_unk_AC);
     m_unk_164[m_unk_16C]->m_unk_4 = XP_API_STRNEW(&m_unk_BC);

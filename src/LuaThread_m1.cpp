@@ -29,7 +29,14 @@ void lua_rawgeti(lua_State *, int, int);
 int lua_type(lua_State *, int);
 int luaL_ref(lua_State *, int);
 void luaL_unref(lua_State *, int, int);
+int lua_resume(lua_State *, int);
 }
+
+void lua_stackDump(lua_State *);
+
+struct EvGameObject : IEvent {
+    CGameObject *m_gameObject;
+};
 
 static const int kLuaRegistryIndex = -10000;
 static const int kLuaGlobalsIndex = -10002;
@@ -142,4 +149,8 @@ void LuaThread::Update(int dt)
     if (m_unk_8 != 4) {
         detachEvent();
     }
+}
+
+void LuaThread::GetType() const
+{
 }

@@ -7,7 +7,6 @@
 
 float getRand(float, float);
 int getRand(int, int);
-extern char g_00521428[];
 
 void CDecalComponent::ReInit()
 {
@@ -49,8 +48,6 @@ void CDecalComponent::SetScaleTarget(float scale)
 
 CDecalComponent::~CDecalComponent()
 {
-    void *vtable = g_00521428;
-    __builtin_memcpy(this, &vtable, sizeof(vtable));
     if (m_componentDecal != NULL && m_componentDecal != m_unk_8) {
         delete m_componentDecal;
         m_componentDecal = NULL;
@@ -66,7 +63,8 @@ void CDecalComponent::Load(CMemoryStream *stream)
         m_componentDecal = static_cast<CComponentDecal *>(m_unk_8);
     }
 
-    if (m_componentDecal == NULL) {
+    CComponentDecal *localTemplate = m_componentDecal;
+    if (localTemplate == NULL) {
         printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2d,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/DecalComponent.cpp");
     }
@@ -81,24 +79,22 @@ void CDecalComponent::Load(CMemoryStream *stream)
 
 void CDecalComponent::Update(int dt)
 {
-    if (m_gameObject->m_scale.X < m_unk_14) {
-        float scale = m_gameObject->m_scale.X
-                    + static_cast<float>(dt) * (m_unk_18 / 1000.0f);
-        glitch::core::vector3df scaleVector(scale, scale, scale);
-        m_gameObject->SetScale(scaleVector);
+    CGameObject *gameObject = m_gameObject;
+    if (gameObject->m_scale.X < m_unk_14) {
+        glitch::core::vector3df scaleVector;
+        scaleVector.X = static_cast<float>(dt) * (m_unk_18 / 1000.0f)
+                      + gameObject->m_scale.X;
+        scaleVector.Y = scaleVector.X;
+        scaleVector.Z = scaleVector.X;
+        gameObject->SetScale(scaleVector);
     }
 }
 
 __attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = 0;
-    m_unk_D = 1;
     m_unk_14 = 0.0f;
     m_unk_18 = 0.0f;
-    void *vtable = g_00521428;
-    __builtin_memcpy(this, &vtable, sizeof(vtable));
 }
 
 int CDecalComponent::GetType() const

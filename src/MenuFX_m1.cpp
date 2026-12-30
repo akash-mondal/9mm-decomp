@@ -1,5 +1,7 @@
 #include "game/MenuFX.h"
 #include "gameswf/sprite_instance.h"
+#include "gameswf/smart_ptr_proxy.h"
+#include "gameswf/weak_proxy.h"
 #include <string.h>
 
 static inline MenuFX::State *StateAt(const gameswf::array<MenuFX::State *> &states, int index)
@@ -7,16 +9,44 @@ static inline MenuFX::State *StateAt(const gameswf::array<MenuFX::State *> &stat
     return states.m_unk_0[index];
 }
 
-void MenuFX::SetMenu(const char *name, bool push)
+static inline MenuFX::State *FindState(const gameswf::array<MenuFX::State *> &states, const char *name)
 {
-    State *state = 0;
-    for (int i = 0; i < m_unk_104.m_unk_4; ++i) {
-        State *candidate = StateAt(m_unk_104, i);
-        if (strcmp(candidate->pad_8, name) == 0) {
-            state = candidate;
-            break;
+    for (int i = 0; i < states.m_unk_4; ++i) {
+        MenuFX::State *state = StateAt(states, i);
+        if (strcmp(state->pad_8, name) == 0)
+            return state;
+    }
+    return 0;
+}
+
+static inline void CheckProxy(gameswf::weak_ptr<gameswf::character> *ptr)
+{
+    if (ptr->m_player) {
+        if (!ptr->m_unk_0->m_unk_4) {
+            reinterpret_cast<gameswf::smart_ptr_proxy *>(ptr)->set_ref(0);
+            ptr->m_player = 0;
         }
     }
+}
+
+static inline gameswf::character *GetCharacter(gameswf::weak_ptr<gameswf::character> &ptr)
+{
+    CheckProxy(&ptr);
+    return ptr.m_player;
+}
+
+static inline bool HasControllerCharacter(RenderFX *fx)
+{
+    for (int i = 0; i < 4; ++i) {
+        if ((&fx->m_controller)[i].m_unk_1C.m_traits_info)
+            return true;
+    }
+    return false;
+}
+
+void MenuFX::SetMenu(const char *name, bool push)
+{
+    State *state = FindState(m_unk_104, name);
     if (!state)
         return;
 
@@ -27,28 +57,17 @@ void MenuFX::SetMenu(const char *name, bool push)
             previous->Hide();
 
         if (!(m_inputBehavior & 0x40)) {
-            bool focusedOut = false;
-            if (push) {
-                previous->m_unk_48.check_proxy();
-                if (GotoFrame(previous->m_unk_48.m_player, "focus_out", true)) {
-                    previous->m_unk_58 = 4;
-                    focusedOut = true;
-                }
-            }
-            if (!focusedOut) {
-                previous->m_unk_48.check_proxy();
-                if (GotoFrame(previous->m_unk_48.m_player, "hide", true))
-                    previous->m_unk_58 = 2;
-            }
+            if (push && GotoFrame(GetCharacter(previous->m_unk_48), "focus_out", true))
+                previous->m_unk_58 = 4;
+            else if (GotoFrame(GetCharacter(previous->m_unk_48), "hide", true))
+                previous->m_unk_58 = 2;
         }
 
         previous->m_unk_50 = m_controller.m_unk_10.m_traits_info;
 
         if (m_inputBehavior & 8) {
-            state->m_unk_48.check_proxy();
-            if (state->m_unk_48.m_player->is(2)) {
-                previous->m_unk_48.check_proxy();
-                static_cast<gameswf::sprite_instance *>(previous->m_unk_48.m_player)->m_unk_EA = false;
+            if (GetCharacter(state->m_unk_48)->is(2)) {
+                static_cast<gameswf::sprite_instance *>(GetCharacter(previous->m_unk_48))->m_unk_EA = false;
             }
         }
     }
@@ -57,23 +76,18 @@ void MenuFX::SetMenu(const char *name, bool push)
         m_unk_114.resize(m_unk_114.m_unk_4 - 1);
     m_unk_114.append(&state, 1);
 
-    state->m_unk_48.check_proxy();
-    state->m_unk_48.m_player->m_unk_9B = true;
+    GetCharacter(state->m_unk_48)->m_unk_9B = true;
 
     if (m_inputBehavior & 8) {
-        state->m_unk_48.check_proxy();
-        if (state->m_unk_48.m_player->is(2)) {
-            state->m_unk_48.check_proxy();
-            static_cast<gameswf::sprite_instance *>(state->m_unk_48.m_player)->m_unk_EA = true;
+        if (GetCharacter(state->m_unk_48)->is(2)) {
+            static_cast<gameswf::sprite_instance *>(GetCharacter(state->m_unk_48))->m_unk_EA = true;
         }
     }
 
-    state->m_unk_48.check_proxy();
-    m_character = state->m_unk_48.m_player;
+    m_character = GetCharacter(state->m_unk_48);
 
     if (!(m_inputBehavior & 0x40)) {
-        state->m_unk_48.check_proxy();
-        GotoFrame(state->m_unk_48.m_player, "show", true);
+        GotoFrame(GetCharacter(state->m_unk_48), "show", true);
     }
 
     if (m_inputBehavior & 1)
@@ -95,8 +109,7 @@ void MenuFX::Update(int deltaTime, bool paused)
 
     for (int i = m_unk_114.m_unk_4 - 2; i >= 0; --i) {
         State *state = StateAt(m_unk_114, i);
-        state->m_unk_48.check_proxy();
-        if (state->m_unk_48.m_player->m_unk_9B) {
+        if (GetCharacter(state->m_unk_48)->m_unk_9B) {
             state = StateAt(m_unk_114, i);
             state->UpdateBackground(deltaTime);
         }
@@ -107,28 +120,16 @@ void MenuFX::Update(int deltaTime, bool paused)
         if (state->m_unk_58 != 2)
             continue;
 
-        state->m_unk_48.check_proxy();
-        if (state->m_unk_48.m_player->get_play_state() != 1)
+        if (GetCharacter(state->m_unk_48)->get_play_state() != 1)
             continue;
 
         state = StateAt(m_unk_104, i);
-        state->m_unk_48.check_proxy();
-        if (!state->m_unk_48.m_player->m_unk_9B)
+        if (!GetCharacter(state->m_unk_48)->m_unk_9B)
             continue;
 
-        bool hasControllerCharacter = false;
-        RenderFX::Controller *controllers = &m_controller;
-        for (int c = 0; c < 4; ++c) {
-            if (controllers[c].m_unk_1C.m_traits_info) {
-                hasControllerCharacter = true;
-                break;
-            }
-        }
-
-        if (!hasControllerCharacter) {
+        if (!HasControllerCharacter(this)) {
             state = StateAt(m_unk_104, i);
-            state->m_unk_48.check_proxy();
-            state->m_unk_48.m_player->m_unk_9B = false;
+            GetCharacter(state->m_unk_48)->m_unk_9B = false;
         }
     }
 }
@@ -143,8 +144,7 @@ void MenuFX::PopMenu()
 
     if (!(m_inputBehavior & 0x40)) {
         state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        state->m_unk_48.check_proxy();
-        GotoFrame(state->m_unk_48.m_player, "hide", true);
+        GotoFrame(GetCharacter(state->m_unk_48), "hide", true);
     }
 
     state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
@@ -152,11 +152,9 @@ void MenuFX::PopMenu()
 
     if (m_inputBehavior & 8) {
         state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        state->m_unk_48.check_proxy();
-        if (state->m_unk_48.m_player->is(2)) {
+        if (GetCharacter(state->m_unk_48)->is(2)) {
             state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-            state->m_unk_48.check_proxy();
-            static_cast<gameswf::sprite_instance *>(state->m_unk_48.m_player)->m_unk_EA = false;
+            static_cast<gameswf::sprite_instance *>(GetCharacter(state->m_unk_48))->m_unk_EA = false;
         }
     }
 
@@ -167,43 +165,33 @@ void MenuFX::PopMenu()
         return;
 
     state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-    state->m_unk_48.check_proxy();
-    state->m_unk_48.m_player->m_unk_9B = true;
+    GetCharacter(state->m_unk_48)->m_unk_9B = true;
 
     if (m_inputBehavior & 8) {
         state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        state->m_unk_48.check_proxy();
-        if (state->m_unk_48.m_player->is(2)) {
+        if (GetCharacter(state->m_unk_48)->is(2)) {
             state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-            state->m_unk_48.check_proxy();
-            static_cast<gameswf::sprite_instance *>(state->m_unk_48.m_player)->m_unk_EA = true;
+            static_cast<gameswf::sprite_instance *>(GetCharacter(state->m_unk_48))->m_unk_EA = true;
         }
     }
 
     state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-    state->m_unk_48.check_proxy();
-    m_character = state->m_unk_48.m_player;
+    m_character = GetCharacter(state->m_unk_48);
 
     if (!(m_inputBehavior & 0x40)) {
         state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        state->m_unk_48.check_proxy();
-        if (!GotoFrame(state->m_unk_48.m_player, "focus_in", true)) {
+        if (!GotoFrame(GetCharacter(state->m_unk_48), "focus_in", true)) {
             state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-            state->m_unk_48.check_proxy();
-            GotoFrame(state->m_unk_48.m_player, "show", true);
+            GotoFrame(GetCharacter(state->m_unk_48), "show", true);
         }
     }
 
     if (m_inputBehavior & 1) {
         state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        if (state->m_unk_50.m_player) {
-            state->m_unk_50.check_proxy();
-            if (state->m_unk_50.m_player) {
-                ResetFocus(0);
-                state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-                state->m_unk_50.check_proxy();
-                SetFocus(state->m_unk_50.m_player, 0);
-            }
+        if (GetCharacter(state->m_unk_50)) {
+            ResetFocus(0);
+            state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
+            SetFocus(GetCharacter(state->m_unk_50), 0);
         }
     }
 

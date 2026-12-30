@@ -3,11 +3,8 @@
 #include "glitch/scene/ISceneNode.h"
 
 CHighwayComponent::CHighwayComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
     m_componentHighway = NULL;
     m_unk_2C = 0;
     m_unk_30 = 0;
@@ -57,10 +54,10 @@ CHighwayComponent::~CHighwayComponent()
         delete m_componentHighway;
     }
 
-    for (std::vector<CHighwayComponent::SegmentInfo>::iterator info = m_unk_14.begin(); info != m_unk_14.end(); ++info) {
-        for (std::vector<glitch::scene::ISceneNode *>::iterator node = info->m_unk_4.begin(); node != info->m_unk_4.end(); ++node) {
-            (*node)->remove();
-            (*node)->drop();
+    for (int i = 0; i < m_unk_14.size(); ++i) {
+        for (int j = 0; j < m_unk_14[i].m_unk_4.size(); ++j) {
+            m_unk_14[i].m_unk_4[j]->remove();
+            m_unk_14[i].m_unk_4[j]->drop();
         }
     }
 }

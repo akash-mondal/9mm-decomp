@@ -16,6 +16,7 @@ template<typename T0> struct CMatrix4 {
     glitch::core::CMatrix4<T0> getTransposed() const; // 0x23942
     glitch::core::vector3d<T0> getRotationDegrees() const; // 0x75f38
     glitch::core::CMatrix4<T0> *setRotationRadians(const glitch::core::vector3d<T0> &); // 0x78718
+    glitch::core::CMatrix4<T0> &makeIdentity();
     glitch::core::CMatrix4<T0> *postScale(const glitch::core::vector3d<T0> &); // 0x937ee
     void transformBox(glitch::core::aabbox3d<T0> &) const; // 0xe670e
     glitch::core::CMatrix4<T0> operator*(const glitch::core::CMatrix4<T0> &) const; // 0xeda4c
@@ -28,4 +29,30 @@ template<typename T0> struct CMatrix4 {
     bool definitelyIdentityMatrix; // +0x40
     char pad_41[3]; // +0x41
 };
+
+template<typename T0>
+inline glitch::core::CMatrix4<T0>::CMatrix4(typename glitch::core::CMatrix4<T0>::eConstructor constructor)
+    : definitelyIdentityMatrix(false)
+{
+    switch (constructor) {
+        case E_CONSTRUCTOR_0:
+        case E_CONSTRUCTOR_1:
+            break;
+        default:
+            makeIdentity();
+            break;
+    }
+}
+
+template<typename T0>
+inline glitch::core::CMatrix4<T0> &glitch::core::CMatrix4<T0>::makeIdentity()
+{
+    __builtin_memset(M, 0, 16 * sizeof(T0));
+    M[0] = static_cast<T0>(1);
+    M[5] = static_cast<T0>(1);
+    M[10] = static_cast<T0>(1);
+    M[15] = static_cast<T0>(1);
+    definitelyIdentityMatrix = true;
+    return *this;
+}
 }}

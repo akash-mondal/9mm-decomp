@@ -5,16 +5,10 @@
 extern char g_00521228[];
 
 CBoxNodeComponent::CBoxNodeComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = NULL;
-    m_unk_C = false;
-    m_unk_D = true;
-    void *vtable = g_00521228;
-    __builtin_memcpy(this, &vtable, sizeof(vtable));
-    m_componentBuiltinBox.m_unk_4.X = 0.0f;
-    m_componentBuiltinBox.m_unk_4.Y = 0.0f;
-    m_componentBuiltinBox.m_unk_4.Z = 0.0f;
+    *reinterpret_cast<void **>(this) = g_00521228;
+    m_componentBuiltinBox.m_unk_4 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
 
     if (!gameObject)
         return;
@@ -24,13 +18,11 @@ CBoxNodeComponent::CBoxNodeComponent(CGameObject *gameObject)
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Debug/BoxNodeComponent.cpp");
     }
 
-    gameObject->SetSceneNode(new CBoxSceneNode(-1));
+    m_gameObject->SetSceneNode(new CBoxSceneNode(-1));
 }
 
 CBoxNodeComponent::~CBoxNodeComponent()
 {
-    void *vtable = g_00521228;
-    __builtin_memcpy(this, &vtable, sizeof(vtable));
 }
 
 int CBoxNodeComponent::GetType() const

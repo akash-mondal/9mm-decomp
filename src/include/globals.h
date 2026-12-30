@@ -100,7 +100,7 @@ extern unsigned char UnlockSmgsDescriptions[160]; // 0x518f80 size 0xa0, type no
 extern unsigned char UnlockAssaultRiflesDescriptions[100]; // 0x519020 size 0x64, type not known
 extern int g_GameDelegate; // 0x5190c0 size 0x4, type not known
 extern int g_device; // 0x5190c4 size 0x4, type not known
-extern int g_sceneManager; // 0x5190c8 size 0x4, type not known
+extern C9mmSceneManager *g_sceneManager; // 0x5190c8 size 0x4
 extern bool needUpdateFullscreen; // 0x5190cc size 0x1, type not known
 extern bool storeFullScreenValue; // 0x5190cd size 0x1, type not known
 extern bool storeActive; // 0x5190ce size 0x1, type not known
@@ -249,7 +249,7 @@ extern unsigned char itemDescriptions[276]; // 0x475e60 size 0x114, type not kno
 extern unsigned char PLAYER_NAME_COLORS[2136]; // 0x475f88 size 0x858, type not known
 extern unsigned char notification_id[40]; // 0x4778c8 size 0x28, type not known
 extern unsigned char BTN_GAMET_VAL[12]; // 0x477cb0 size 0xc, type not known
-extern unsigned char BTN_LVL_VAL[20]; // 0x477cbc size 0x14, type not known
+extern int BTN_LVL_VAL[5] __asm("__ZN12_GLOBAL__N_1L11BTN_LVL_VALE"); // 0x477cbc size 0x14
 extern unsigned char BTN_TIME_LIMIT_VAL[20]; // 0x477cd0 size 0x14, type not known
 extern unsigned char BTN_SCORE_LIMIT_VAL[28]; // 0x477ce4 size 0x1c, type not known
 extern unsigned char BTN_PLAYERL_VAL[44]; // 0x477d00 size 0x2c, type not known

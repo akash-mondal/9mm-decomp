@@ -7,7 +7,7 @@
 
 namespace Menus {
 // size 0xE0
-struct OnlineServerList : MenuState {
+struct __attribute__((visibility("hidden"))) OnlineServerList : MenuState {
     virtual ~OnlineServerList(); // slot +0x00 0x1a4e7c
     virtual void GotFocus(); // slot +0x14 0x1a613c
     virtual void LostFocus(); // slot +0x18 0x1a4de2

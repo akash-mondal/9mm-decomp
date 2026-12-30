@@ -16,7 +16,7 @@ bool MultiplayerMenu::Notify(const MenuWidget *, int)
     return true;
 }
 
-int MultiplayerMenu::ShowTexts(bool visible)
+void MultiplayerMenu::ShowTexts(bool visible)
 {
     FlashManager::GetInstance();
     FlashManager *flash = FlashManager::GetInstance();
@@ -27,9 +27,8 @@ int MultiplayerMenu::ShowTexts(bool visible)
     flash->SetText("txt_multiplayer_main_title", text, false,
                    application->m_unk_88 == 5 || application->m_unk_88 == 9);
     flash->SetVisible("btn_lok_multiplayer_title", visible, false);
-    for (unsigned int index = 0; index < m_unk_5C.size(); ++index)
+    for (int index = 0; index < m_unk_5C.size(); ++index)
         static_cast<FlashButton *>(m_unk_5C[index])->SetVisible(visible);
-    return 0;
 }
 
 void MultiplayerMenu::LostFocus()
@@ -63,7 +62,7 @@ void MultiplayerMenu::GotFocus()
     ShowTexts(false);
     m_unk_C1 = false;
     FlashManager::GetInstance()->SetVisible("mc_logo", false, false);
-    for (unsigned int index = 0; index < m_unk_5C.size(); ++index)
+    for (int index = 0; index < m_unk_5C.size(); ++index)
         fn_00142b25()->Add(m_unk_5C[index]);
     fn_00142b25()->SetHandler(this);
     if (!CGameSettings::Singleton)

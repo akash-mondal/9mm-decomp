@@ -4,7 +4,3 @@ JoinGameWidget::JoinGameWidget()
     : MenuWidget("widgetJoin")
 {
 }
-
-JoinGameWidget::~JoinGameWidget()
-{
-}

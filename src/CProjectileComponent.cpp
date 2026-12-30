@@ -1,11 +1,13 @@
 #include "game/CProjectileComponent.h"
 #include "game/CAnimationComponent.h"
 #include "game/CComponentProjectile.h"
+#include "game/CContainerSounds.h"
 #include "game/CGameObject.h"
 #include "game/CMemoryStream.h"
 #include "game/EvBulletHit.h"
 #include "game/GlobalEventManager.h"
-#include "functions.h"
+
+const glitch::scene::ISceneNode *GetColladaNodeFromVisualScene(const char *, const glitch::scene::ISceneNode *);
 
 extern void *g_00522388;
 extern void *g_005223d0;
@@ -42,7 +44,8 @@ void CProjectileComponent::OnEvent(int event, const void *)
     IComponent::m_gameObject->m_animationComponent->PlayAnimation(m_unk_80, 0);
 
     CAnimationComponent *animation = IComponent::m_gameObject->m_animationComponent;
-    if (animation->m_unk_14 != 0) {
+    int controller = animation->m_unk_14;
+    if (controller) {
         float oldSpeed = animation->m_unk_30;
         animation->m_unk_30 = 1.0f;
         if (oldSpeed < 0.0f)
@@ -50,20 +53,17 @@ void CProjectileComponent::OnEvent(int event, const void *)
     }
 
     animation = IComponent::m_gameObject->m_animationComponent;
-    if (animation->m_unk_14 != 0)
+    controller = animation->m_unk_14;
+    if (controller)
         animation->m_unk_34 = true;
 }
 
 CProjectileComponent::CProjectileComponent(CGameObject *gameObject)
+    : IComponent(gameObject), CBullet(), IEventRecv()
 {
     *reinterpret_cast<void **>(this) = &g_00522388;
     *reinterpret_cast<void **>(static_cast<CBullet *>(this)) = &g_005223d0;
     *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_005223e0;
-
-    IComponent::m_gameObject = gameObject;
-    IComponent::m_unk_8 = 0;
-    IComponent::m_unk_C = 0;
-    IComponent::m_unk_D = true;
 
     m_component = 0;
     m_unk_84.X = 0.0f;

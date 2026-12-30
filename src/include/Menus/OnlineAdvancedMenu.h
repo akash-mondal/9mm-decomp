@@ -27,9 +27,9 @@ struct OnlineAdvancedMenu : MenuState {
     void EnableGameCustomization(bool); // 0x172c66
     void ShowGameTypeIcons(int); // 0x172d70
     void ShowUnrankedGamesStr(bool); // 0x172e26
-    int SetLevelNameField(int); // 0x172efa
+    void SetLevelNameField(int); // 0x172efa
     void ResetScreen(); // 0x172f8c
-    int ShowTexts(); // 0x17303e
+    void ShowTexts(); // 0x17303e
     void SetMultiplayerValues(); // 0x174790
 
     char pad_C1[7]; // +0xC1

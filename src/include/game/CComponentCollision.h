@@ -17,7 +17,7 @@ struct CComponentCollision : IComponentBase {
     bool m_unk_6; // +0x6
     glitch::core::stringc m_unk_8; // +0x8
     std::vector<CContainerCollisionLink> m_unk_C; // +0xC
-    unsigned long m_unk_18; // +0x18
+    int m_unk_18; // +0x18
 };
 SIZE_IS(CComponentCollision, 0x1C);
 AT(CComponentCollision, m_unk_4, 0x4);

@@ -238,11 +238,18 @@ struct PostEffects {
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x4
     PostEffects::EPostEffects m_unk_8; // +0x8
-    PostEffects::EffectParam *m_unk_C[20]; // +0xC
+    PostEffects::EffectParam *m_unk_C[15]; // +0xC
+    boost::intrusive_ptr<glitch::video::IRenderTarget> m_unk_48; // +0x48
+    boost::intrusive_ptr<glitch::IReferenceCounted> m_unk_4C; // +0x4C
+    boost::intrusive_ptr<glitch::video::ITexture> m_unk_50; // +0x50
+    boost::intrusive_ptr<glitch::video::ITexture> m_unk_54; // +0x54
+    boost::intrusive_ptr<glitch::IReferenceCounted> m_unk_58; // +0x58
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_5C; // +0x5C
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_60; // +0x60
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_64; // +0x64
-    PostEffects::EffectParamNull *m_unk_68[12]; // +0x68
+    PostEffects::EffectParamNull *m_unk_68[8]; // +0x68
+    glitch::core::vector2df m_unk_88; // +0x88
+    PostEffects::EffectParamNull *m_unk_90[2]; // +0x90
 };
 SIZE_IS(PostEffects, 0x98);
 AT(PostEffects, m_sceneManager, 0x4);

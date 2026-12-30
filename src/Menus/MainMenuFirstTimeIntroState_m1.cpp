@@ -25,7 +25,7 @@ void MainMenuFirstTimeIntroState::GotFocus()
     flashManager->SetVisible("mc_lines", true, false);
     flashManager->SetVisible("mc_eagle", true, false);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (int i = 0; i < m_unk_5C.size(); ++i) {
         FlashEventableObject *eventableObject = m_unk_5C[i];
         fn_001ab4eb()->Add(eventableObject);
     }

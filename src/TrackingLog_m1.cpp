@@ -73,42 +73,39 @@ void TrackingLog::AddEntry(int event, int value1, int mapName, int gameMode,
     if (m_unk_DAC4 >= 1000)
         return;
 
-    TrackingLogEntry &entry = m_entries[m_unk_DAC4];
-    entry.m_0 = event;
-    entry.m_4 = time(0);
-    entry.m_8 = value1;
-    entry.m_C = mapName;
-    entry.m_10 = gameMode;
-    entry.m_14 = value5;
-    entry.m_18 = value6;
-    entry.m_1C = value7;
-    entry.m_20 = item1;
-    entry.m_24 = achievement;
-    entry.m_28 = item2;
-    entry.m_2C = item3;
-    entry.m_30 = item4;
-    entry.m_34 = value13;
+    m_entries[m_unk_DAC4].m_0 = event;
+    m_entries[m_unk_DAC4].m_4 = time(0);
+    m_entries[m_unk_DAC4].m_8 = value1;
+    m_entries[m_unk_DAC4].m_C = mapName;
+    m_entries[m_unk_DAC4].m_10 = gameMode;
+    m_entries[m_unk_DAC4].m_14 = value5;
+    m_entries[m_unk_DAC4].m_18 = value6;
+    m_entries[m_unk_DAC4].m_1C = value7;
+    m_entries[m_unk_DAC4].m_20 = item1;
+    m_entries[m_unk_DAC4].m_24 = achievement;
+    m_entries[m_unk_DAC4].m_28 = item2;
+    m_entries[m_unk_DAC4].m_2C = item3;
+    m_entries[m_unk_DAC4].m_30 = item4;
+    m_entries[m_unk_DAC4].m_34 = value13;
 
     if (value1 >= 0)
-        entry.m_8 += 0x7a9;
+        m_entries[m_unk_DAC4].m_8 += 0x7a9;
     if (mapName >= 0)
-        entry.m_C = MPMAP_NAME[entry.m_C];
+        m_entries[m_unk_DAC4].m_C = MPMAP_NAME[m_entries[m_unk_DAC4].m_C];
     if (gameMode >= 0)
-        entry.m_10 = MPMODE_NAME[entry.m_10];
+        m_entries[m_unk_DAC4].m_10 = MPMODE_NAME[m_entries[m_unk_DAC4].m_10];
     if (value6 >= 0)
-        entry.m_18 += 0x7df;
+        m_entries[m_unk_DAC4].m_18 += 0x7df;
     if (value7 >= 0)
-        entry.m_1C += 0x828;
+        m_entries[m_unk_DAC4].m_1C += 0x828;
     if (item1 >= 0)
-        entry.m_20 = ITEM_NAME_IDS[entry.m_20];
+        m_entries[m_unk_DAC4].m_20 = ITEM_NAME_IDS[m_entries[m_unk_DAC4].m_20];
     if (achievement >= 0)
-        entry.m_24 = ACHIEVEMENT_IDS[entry.m_24];
+        m_entries[m_unk_DAC4].m_24 = ACHIEVEMENT_IDS[m_entries[m_unk_DAC4].m_24];
     if (item2 >= 0)
-        entry.m_28 = ITEM_NAME_IDS[entry.m_28];
+        m_entries[m_unk_DAC4].m_28 = ITEM_NAME_IDS[m_entries[m_unk_DAC4].m_28];
     if (item3 >= 0)
-        entry.m_2C = ITEM_NAME_IDS[entry.m_2C];
-    if (item4 >= 0)
-        entry.m_30 = ITEM_NAME_IDS[entry.m_30];
+        m_entries[m_unk_DAC4].m_2C = ITEM_NAME_IDS[m_entries[m_unk_DAC4].m_2C];
 
     m_unk_DAC4++;
 }

@@ -10,17 +10,19 @@ bool XmlDocument::findLabel(const char *&input, unsigned long length,
         return false;
 
     label = open + 1;
-    length -= static_cast<unsigned long>(label - input);
-    if (length > 6 && open[1] == '!' && open[2] == '-' && open[3] == '-')
+    unsigned long remaining = length - (label - input);
+    if (remaining > 6 &&
+        open[1] == '!' && label[1] == '-' && label[2] == '-')
     {
-        length -= 5;
         const char *search = open + 4;
+        remaining -= 5;
         for (;;)
         {
-            const char *dash = static_cast<const char *>(memchr(search, '-', length));
+            const char *dash = static_cast<const char *>(memchr(search, '-', remaining));
             if (!dash)
                 return false;
 
+            const char *next = dash + 1;
             if (dash[1] == '-' && dash[2] == '>')
             {
                 labelLength = static_cast<unsigned long>((dash - label) + 2);
@@ -28,12 +30,12 @@ bool XmlDocument::findLabel(const char *&input, unsigned long length,
                 return true;
             }
 
-            length -= static_cast<unsigned long>(dash - search) + 1;
-            search = dash + 1;
+            remaining += (search - dash) - 1;
+            search = next;
         }
     }
 
-    const char *close = static_cast<const char *>(memchr(label, '>', length));
+    const char *close = static_cast<const char *>(memchr(label, '>', remaining));
     if (!close)
         return false;
 
@@ -81,17 +83,30 @@ void XmlDocument::parseLabel(XmlNode *node, const char *text, unsigned long leng
 bool XmlDocument::loadFromMemory(const char *data, unsigned long length)
 {
     clearChild();
-    if (length <= 2)
-        return false;
-
-    if ((data[0] == '\xfe' && data[1] == '\xff') ||
-        (data[0] == '\xff' && data[1] == '\xfe') ||
-        (data[0] == '\xef' && data[1] == '\xbb' && data[2] == '\xbf'))
+    if (length > 2)
     {
-        return false;
+        bool isUnicode = false;
+        if (data[0] == '\xfe')
+        {
+            if (data[1] == '\xff')
+                isUnicode = true;
+        }
+        else if (data[0] == '\xff')
+        {
+            if (data[1] == '\xfe')
+                isUnicode = true;
+        }
+        else if (data[0] == '\xef' && data[1] == '\xbb')
+        {
+            if (data[2] == '\xbf')
+                isUnicode = true;
+        }
+
+        if (!isUnicode)
+            return parse(data, length);
     }
 
-    return parse(data, length);
+    return false;
 }
 
 }

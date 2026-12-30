@@ -29,11 +29,11 @@ void LanguageSelectMenu::GotFocus()
     flashManager->SetVisible("btn_moregames", false, false);
     flashManager->SetVisible("btn_gllive", false, false);
 
-    if (Application::GetInstance()->m_unk_88 != -1) {
-        m_unk_C2 = true;
-    } else {
+    if (Application::GetInstance()->m_unk_88 == -1) {
         fn_0017c56b()->GetObject(0x104)->SetVisible(false);
         m_unk_C2 = false;
+    } else {
+        m_unk_C2 = true;
     }
 
     static_cast<FlashButton *>(fn_0017c56b()->GetObject(0x124))->SetVisible(false);

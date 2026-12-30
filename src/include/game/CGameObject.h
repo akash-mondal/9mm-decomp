@@ -17,8 +17,8 @@ struct CGameObject : EventManager, IEventRecv {
     // size 0x18
     struct TMaterialNode {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        glitch::scene::ISceneNode *m_unk_0; // +0x0
+        glitch::scene::IMesh *m_unk_4; // +0x4
         int m_unk_8; // +0x8
         std::vector<std::vector<CGameObject::TMaterialPack> > m_unk_C; // +0xC
     };

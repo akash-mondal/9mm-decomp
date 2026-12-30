@@ -12,9 +12,15 @@
 extern void GXCharToChar(char *, const char *, bool);
 extern FlashEventManager *fn_0005468d();
 
+template <>
+void std::vector<int>::push_back(const int &);
+template <>
+void std::vector<FlashEventableObject *>::push_back(
+    FlashEventableObject *const &);
+
 namespace Menus {
 
-__attribute__((optnone)) void OptionsMenu::GotFocus()
+void OptionsMenu::GotFocus()
 {
     MenuState::GotFocus();
 
@@ -33,10 +39,12 @@ __attribute__((optnone)) void OptionsMenu::GotFocus()
                "../../src/MultiplayerManager/MpManager.h");
     }
     if (MpManager::Singleton->IsMultiplayerGame()) {
-        for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+        int i = 0;
+        while (m_unk_5C.size() > static_cast<unsigned int>(i)) {
             FlashEventableObject *object = m_unk_5C[i];
             if (object->m_unk_8 == 0x5a)
                 fn_0005468d()->Remove(object);
+            ++i;
         }
         manager->SetVisible("btn_cheats", false, false);
     }
@@ -57,12 +65,7 @@ __attribute__((optnone)) void OptionsMenu::GotFocus()
     }
 
     FlashEventableObject *difficultyObject;
-    if (MpManager::Singleton->IsMultiplayerGame()) {
-        manager->SetVisible("txt_selectdifficulty_title_igm", false, false);
-        manager->SetVisible("txt_difficulty_select", false, false);
-        difficultyObject = fn_0005468d()->GetObject(0x33);
-        difficultyObject->SetVisible(false);
-    } else {
+    if (!MpManager::Singleton->IsMultiplayerGame()) {
         char text[1024];
         CStrings *strings = Application::GetInstance()->m_unk_44;
         GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x1ec / 4], false);
@@ -71,12 +74,17 @@ __attribute__((optnone)) void OptionsMenu::GotFocus()
         manager->SetVisible("txt_difficulty_select", true, false);
         difficultyObject = fn_0005468d()->GetObject(0x33);
         difficultyObject->SetVisible(true);
+    } else {
+        manager->SetVisible("txt_selectdifficulty_title_igm", false, false);
+        manager->SetVisible("txt_difficulty_select", false, false);
+        difficultyObject = fn_0005468d()->GetObject(0x33);
+        difficultyObject->SetVisible(false);
     }
 
     fn_0005468d()->SetHandler(this);
 }
 
-__attribute__((optnone, optimize("no-strong-eval-order"))) OptionsMenu::OptionsMenu()
+OptionsMenu::OptionsMenu()
     : MenuState("IgmOptions")
 {
     m_unk_90.push_back(3);
@@ -92,9 +100,10 @@ __attribute__((optnone, optimize("no-strong-eval-order"))) OptionsMenu::OptionsM
     difficultyStrings.push_back(0x424);
     difficultyStrings.push_back(0x4ed);
 
-    m_unk_5C.push_back(new FlashMultiTextButton(
-        "btn_difficulty_select", 0x33, std::string("txt_difficulty_select"),
-        difficultyStrings, 0, false));
+    FlashMultiTextButton *difficultyButton = new FlashMultiTextButton(
+        "btn_difficulty_select", 0x33, "txt_difficulty_select",
+        difficultyStrings, 0, false);
+    m_unk_5C.push_back(difficultyButton);
 
     m_unk_5C.push_back(new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false));
 }

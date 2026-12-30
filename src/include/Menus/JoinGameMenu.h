@@ -23,7 +23,7 @@ struct JoinGameMenu : MenuState {
 
     JoinGameMenu(); // 0x13fd72
     void DeterminePageCount(); // 0x13f896
-    int LocalizePage(); // 0x13f94a
+    void LocalizePage(); // 0x13f94a
     int GetSelectedGame(); // 0x13fc2c
     int GetRealGameIndex(); // 0x14039e
     void HandleIncomingMessage(bool); // 0x140442

@@ -13,31 +13,17 @@ static const int kFootstepSoundTypeCount = 18;
 
 static inline void SetFootstepVtable(CFootstepSoundsComponent* component)
 {
-    const void* vtable = g_00521728;
-    __builtin_memcpy(component, &vtable, sizeof(vtable));
-}
-
-static inline VoxSoundManager* GetVoxSoundManager()
-{
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-            "../../src/IO/Audio/VoxSoundManager.h");
-    }
-    return VoxSoundManager::Singleton;
+    *reinterpret_cast<const void**>(component) = g_00521728;
 }
 
 CFootstepSoundsComponent::CFootstepSoundsComponent(CGameObject* gameObject)
-    : m_componentFootStepSoundsComponent(0)
+    : IComponent(gameObject)
+    , m_componentFootStepSoundsComponent(0)
     , m_unk_EC(ECOLLISION_TYPES_19)
     , m_unk_F0(false)
     , m_unk_F1(false)
     , m_unk_F4(0)
 {
-    m_gameObject = gameObject;
-    m_unk_8 = 0;
-    m_unk_C = false;
-    m_unk_D = true;
-    SetFootstepVtable(this);
 }
 
 void CFootstepSoundsComponent::ReInit()
@@ -60,13 +46,14 @@ const char* CFootstepSoundsComponent::GetRandomSoundId(ECollisionTypes collision
 
 void CFootstepSoundsComponent::RegisterSounds()
 {
-    CComponentFootStepSoundsComponent* component = m_componentFootStepSoundsComponent;
-    for (size_t i = 0; i < component->m_unk_8.size(); ++i) {
-        CContainerSoundsForSurfaces& soundsForSurface = component->m_unk_8[i];
-        ECollisionTypes collisionType = static_cast<ECollisionTypes>(soundsForSurface.m_unk_0);
+    for (unsigned int i = 0; i < m_componentFootStepSoundsComponent->m_unk_8.size(); ++i) {
+        ECollisionTypes collisionType =
+            static_cast<ECollisionTypes>(m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_0);
 
-        for (size_t j = 0; j < soundsForSurface.m_unk_4.size(); ++j) {
-            const glitch::core::stringc& sound = soundsForSurface.m_unk_4[j].m_unk_0;
+        for (unsigned int j = 0;
+             j < m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4.size(); ++j) {
+            const glitch::core::stringc& sound =
+                m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4[j].m_unk_0;
             if (!sound.empty())
                 m_unk_14[collisionType].push_back(sound.c_str());
         }
@@ -77,8 +64,9 @@ CFootstepSoundsComponent::~CFootstepSoundsComponent()
 {
     SetFootstepVtable(this);
 
-    if (m_componentFootStepSoundsComponent != 0
-        && m_componentFootStepSoundsComponent != m_unk_8) {
+    if (m_componentFootStepSoundsComponent == 0
+        || m_componentFootStepSoundsComponent == m_unk_8) {
+    } else {
         delete m_componentFootStepSoundsComponent;
     }
 
@@ -92,8 +80,19 @@ void CFootstepSoundsComponent::PlayRandomSound(ECollisionTypes collisionType)
     if (!sound)
         return;
 
-    if (!GetVoxSoundManager()->IsPlaying(sound) && m_unk_F1)
-        GetVoxSoundManager()->Play(sound, m_gameObject->m_unk_58, 0, false);
+    if (!VoxSoundManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
+            "../../src/IO/Audio/VoxSoundManager.h");
+    }
+
+    if (!VoxSoundManager::Singleton->IsPlaying(sound) && m_unk_F1) {
+        CGameObject* gameObject = m_gameObject;
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
+                "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play(sound, gameObject->m_unk_58, 0, false);
+    }
 }
 
 void CFootstepSoundsComponent::Update(int deltaTime)

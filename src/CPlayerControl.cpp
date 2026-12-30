@@ -101,7 +101,7 @@ void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int speed)
     float angle = static_cast<float>(
         atan2(static_cast<double>(verticalDistance),
               static_cast<double>(horizontalDistance)) *
-        57.29577951308232);
+        57.295776);
     PitchTo(angle, speed);
 }
 
@@ -118,7 +118,7 @@ void CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
     RotateTo(static_cast<float>(-90.0 - direction.getAngle()), speed);
 }
 
-int CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
+void CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
 {
     RotateTo(target, speed);
 }

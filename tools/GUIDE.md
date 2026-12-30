@@ -64,3 +64,16 @@ Write C++98 only: no `auto`, lambda, `nullptr`, brace initialisation, range `for
 
 ## Style
 Write what a good game programmer would have written: early returns, clear loops, enums or named constants for repeated numbers, meaningful local names. Comments only where the reason is not obvious. No restating of instructions, no addresses in comments.
+
+## Proven rules for identical bytes
+# Source patterns that give the original bytes (op3; each one proven with the original compiler)
+Left of `|` is always the original, right is ours.
+
+1. **Never store a vtable by hand.** `*reinterpret_cast<void **>(this) = &g_00521ca8;` in a constructor or destructor gives a second store (`- | mov [esi], eax`). Delete the line, the compiler writes the store. (31 files tried: 11 functions became identical, none got worse.)
+2. **Vtable address direct or through a pointer.** `mov [eax], 0x521ca8 | mov eax,[ptr]; add eax,8; mov [eax],..`: the original file also defines the first virtual function of the class that is neither inline nor pure (usually the destructor). Put the constructor into the .cpp that defines that function. The other way round: a pointer in the original means that function is defined elsewhere. (a7db4: 30 % -> identical)
+3. **A base class writes no vtable of its own (constructor with one store, destructor with one store):** the small virtual functions of the base are inline: `virtual void Init() {}` in the class, not `virtual void Init();`, and the destructor is written out: `virtual ~Base() {}`. (IComponent, all component classes)
+4. **Loop over a vector:** `cmp eax, ebx; ja | cmp ebx, eax; jb`: the index is a signed `int`, not `unsigned`: `for (int i = 0; i < v.size(); ++i)`. (48764: 94 % -> identical)
+5. **Not your fault:** `mov eax,[esi]; test eax,eax | mov ecx,[esi]; test ecx,ecx` where only this scratch register differs. It depends on the functions before it in the file. Do not try to repair it, hand it in.
+6. **Order in the file:** the compiler emits functions in reverse source order. Write the functions of a file by FALLING address (highest address first).
+7. **switch:** the code blocks stand in the order of the `case` groups in the source. Read the order from the addresses of the blocks, not from the case numbers. (487c0: 85 % -> 93 %)
+8. **Two values chosen by one condition** (two `cmov` after one `cmp`): one `if (type != 30) { a = 0x88; b = 0x89; } else { a = 0x31c; b = 0x54; }`, the usual values first, not two `? :`. (487c0: 93 % -> 99 %)

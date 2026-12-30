@@ -127,7 +127,9 @@ RemotePlayerComponent::RemotePlayerComponent(CGameObject *gameObject)
     , m_unk_AC()
     , m_unk_E0(1.0f)
 {
-    m_unk_AC.m_value = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    m_unk_AC.m_value.X = 0.0f;
+    m_unk_AC.m_value.Y = 0.0f;
+    m_unk_AC.m_value.Z = 0.0f;
 
     IComponent::m_gameObject->m_componentListenerArray.AddComponent(this);
     IComponent::m_gameObject->m_healthComponent->m_unk_38.AddComponent(this);
@@ -172,11 +174,10 @@ int RemotePlayerComponent::PlayBodyRollSound()
 {
     glitch::core::vector3df start = IComponent::m_gameObject->m_unk_58;
     glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
-    glitch::core::triangle3df triangle = {
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f),
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f),
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f)
-    };
+    glitch::core::triangle3df triangle;
+    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
     glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 50.0f);
     ECollisionTypes material;
     CZone *zone = IComponent::m_gameObject->m_unk_CC;
@@ -203,11 +204,10 @@ int RemotePlayerComponent::PlayFootstepSound()
 {
     glitch::core::vector3df start = IComponent::m_gameObject->m_unk_58;
     glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
-    glitch::core::triangle3df triangle = {
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f),
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f),
-        glitch::core::vector3df(0.0f, 0.0f, 0.0f)
-    };
+    glitch::core::triangle3df triangle;
+    triangle.pointA = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointB = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    triangle.pointC = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
     glitch::core::vector3df end(start.X + 0.0f, start.Y + 0.0f, start.Z - 40.0f);
     ECollisionTypes material;
     CZone *zone = IComponent::m_gameObject->m_unk_CC;

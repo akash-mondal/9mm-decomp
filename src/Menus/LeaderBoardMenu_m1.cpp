@@ -200,10 +200,10 @@ __attribute__((optnone)) LeaderBoardMenu::LeaderBoardMenu()
     ids.push_back(0x4e9);
     ids.push_back(0x326);
 
-    std::string statsText("txt_mystats");
     FlashMultiTextButton *statsButton = new FlashMultiTextButton(
-        "btn_mystats", 0x1d3, static_cast<std::string &&>(statsText), ids, m_unk_C4, true);
+        "btn_mystats", 0x1d3, std::string("txt_mystats"), ids, m_unk_C4, true);
     m_unk_5C.push_back(statsButton);
+
 }
 
 }

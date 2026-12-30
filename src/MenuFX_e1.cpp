@@ -1,19 +1,24 @@
 #include "game/MenuFX.h"
 #include "game/MenuState.h"
 #include "gameswf/edit_text_character.h"
+#include "gameswf/smart_ptr_proxy.h"
 #include "gameswf/weak_proxy.h"
 
 extern char g_00557ac8[];
 extern char g_00557b04[];
 
+static inline gameswf::character *GetCharacter(
+    gameswf::weak_ptr<gameswf::character> &ptr)
+{
+    if (ptr.m_player && !ptr.m_unk_0->m_unk_4) {
+        reinterpret_cast<gameswf::smart_ptr_proxy *>(&ptr)->set_ref(0);
+        ptr.m_player = 0;
+    }
+    return ptr.m_player;
+}
+
 MenuFX::MenuFX()
 {
-    void *primaryVTable = g_00557ac8;
-    void *secondaryVTable = g_00557b04;
-    __builtin_memcpy(static_cast<RenderFX *>(this), &primaryVTable,
-                     sizeof(primaryVTable));
-    __builtin_memcpy(static_cast<RenderFX::EventListener *>(this),
-                     &secondaryVTable, sizeof(secondaryVTable));
     m_unk_FC = static_cast<RenderFX::EventListener *>(this);
 }
 
@@ -26,9 +31,12 @@ MenuFX::State *MenuFX::GetCurrentState()
 
 MenuState *MenuFX::GetState(const char *name)
 {
-    for (int index = 0; index < m_unk_104.m_unk_4; ++index) {
-        MenuFX::State *state = m_unk_104.m_unk_0[index];
-        if (strcmp(state->pad_8, name) == 0)
+    MenuFX::State *state;
+    int index;
+
+    for (index = 0; index < m_unk_104.m_unk_4; ++index) {
+        state = m_unk_104.m_unk_0[index];
+        if (!strcmp(state->pad_8, name))
             return static_cast<MenuState *>(state);
     }
     return NULL;
@@ -76,12 +84,9 @@ void MenuFX::PopAll()
 
 MenuFX::~MenuFX()
 {
-    void *primaryVTable = g_00557ac8;
-    void *secondaryVTable = g_00557b04;
-    __builtin_memcpy(static_cast<RenderFX *>(this), &primaryVTable,
-                     sizeof(primaryVTable));
-    __builtin_memcpy(static_cast<RenderFX::EventListener *>(this),
-                     &secondaryVTable, sizeof(secondaryVTable));
+    *reinterpret_cast<void **>(this) = g_00557ac8;
+    *reinterpret_cast<void **>(static_cast<RenderFX::EventListener *>(this)) =
+        g_00557b04;
     m_unk_114.release_buffer();
     m_unk_104.release_buffer();
 }
@@ -103,12 +108,10 @@ MenuFX::State *MenuFX::GetStateHandler(gameswf::character *character)
     while (index > 0) {
         MenuFX::State *state = m_unk_114.m_unk_0[--index];
         for (gameswf::character *current = character; current;) {
-            state->m_unk_48.check_proxy();
-            if (current == state->m_unk_48.m_player)
+            if (current == GetCharacter(state->m_unk_48))
                 return state;
 
-            current->m_smart_ptr_proxy.check_proxy();
-            current = current->m_smart_ptr_proxy.m_player;
+            current = GetCharacter(current->m_smart_ptr_proxy);
         }
     }
 

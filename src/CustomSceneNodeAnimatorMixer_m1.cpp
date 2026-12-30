@@ -76,16 +76,16 @@ void CustomSceneNodeAnimatorMixer::compile(
     glitch::collada::CSceneNodeAnimatorBlender::compile(stream);
 
     int targetCount = getTargetCount();
-    int weightCount = static_cast<int>(m_unk_28.size());
+    unsigned int weightCount = m_unk_28.size();
 
     m_unk_88.clear();
-    m_unk_88.resize(targetCount, std::vector<float>());
-    m_unk_94.resize(targetCount, std::vector<float>());
+    m_unk_88.resize(targetCount);
+    m_unk_94.resize(targetCount);
 
     for (int target = 0; target != targetCount; ++target) {
         m_unk_88[target].resize(weightCount, 0.0f);
         m_unk_94[target].resize(weightCount, 0.0f);
-        for (int weight = 0; weight != weightCount; ++weight)
+        for (unsigned int weight = 0; weight != weightCount; ++weight)
             m_unk_88[target][weight] = weight == 0 ? 1.0f : 0.0f;
     }
 }

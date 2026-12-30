@@ -1,6 +1,30 @@
+#ifdef __clang__
 #pragma clang optimize off
-#include "include/game/CComponentRollingBarrel.h"
-#include "include/game/CMemoryStream.h"
+#define _GLIBCXX_EXPORT_TEMPLATE
+#include "std.h"
+#undef _GLIBCXX_EXPORT_TEMPLATE
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+
+#pragma clang attribute push(__attribute__((noinline)), apply_to = function)
+#include <bits/basic_string.tcc>
+#pragma clang attribute pop
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_destroy(
+    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&) throw()
+    __attribute__((noinline));
+
+template <>
+void std::basic_string<char, std::char_traits<char>,
+    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
+        const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
+    __attribute__((noinline));
+#endif
+
+#include "game/CComponentRollingBarrel.h"
+#include "game/CMemoryStream.h"
 
 CComponentRollingBarrel::CComponentRollingBarrel()
 {

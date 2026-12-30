@@ -7,7 +7,7 @@
 // size 0xC
 struct TWayPoint {
 
-    int m_unk_0; // +0x0
+    CWayPointObject *m_unk_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };

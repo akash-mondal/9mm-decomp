@@ -18,7 +18,9 @@
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ICameraSceneNode.h"
-#include "functions.h"
+#include "game/TScriptEvent.h"
+
+const glitch::scene::ISceneNode *GetColladaCameraFromVisualScene(const glitch::scene::ISceneNode *, const char *);
 
 void CCinematicComponent::UpdateObjectScale(int objectIndex, int time)
 {
@@ -37,14 +39,15 @@ void CCinematicComponent::UpdateObjectScale(int objectIndex, int time)
         if (nextEventIndex < 0)
             continue;
 
-        const CContainerTrackAnimatedScaleEvent &nextEvent = track.m_unk_4[nextEventIndex];
+        std::vector<CContainerTrackAnimatedScaleEvent> &events = track;
+        const CContainerTrackAnimatedScaleEvent &nextEvent = events[nextEventIndex];
         const glitch::core::vector3df &nextPosition =
             *reinterpret_cast<const glitch::core::vector3df *>(&nextEvent.m_unk_0);
 
         glitch::core::vector3df interpolated;
         if (previousEventIndex >= 0) {
             const CContainerTrackAnimatedScaleEvent &previousEvent =
-                track.m_unk_4[previousEventIndex];
+                events[previousEventIndex];
             const glitch::core::vector3df &previousPosition =
                 *reinterpret_cast<const glitch::core::vector3df *>(&previousEvent.m_unk_0);
             interpolated = GetInterpolatedPosition(previousPosition, nextPosition,
@@ -118,8 +121,7 @@ void CCinematicComponent::UpdateObjectPosition(int objectIndex, int time)
 
 void CCinematicComponent::UpdateAnimations(int time)
 {
-    int objectCount = static_cast<int>(m_unk_14.size());
-    for (int i = 0; i < objectCount; ++i) {
+    for (int i = 0; i < static_cast<int>(m_unk_14.size()); ++i) {
         CGameObject *gameObject = m_unk_14[i]->m_gameObject;
         CAnimationComponent *animation = gameObject->m_animationComponent;
         if (animation == 0)
@@ -167,7 +169,7 @@ void CCinematicComponent::UpdateCamera(int time)
 {
     if (m_unk_34 || m_sceneNode != 0)
         return;
-    if (m_componentCinematic->m_unk_38.empty())
+    if (m_componentCinematic->m_unk_38.size() == 0)
         return;
 
     CContainerTrackCinematicCamera &track = m_componentCinematic->m_unk_38[0];
@@ -180,7 +182,8 @@ void CCinematicComponent::UpdateCamera(int time)
     if (nextEventIndex < 0)
         return;
 
-    const CContainerTrackCinematicCameraEvent &nextEvent = track.m_unk_4[nextEventIndex];
+    std::vector<CContainerTrackCinematicCameraEvent> &events = track;
+    const CContainerTrackCinematicCameraEvent &nextEvent = events[nextEventIndex];
     const glitch::core::vector3df &nextPosition =
         *reinterpret_cast<const glitch::core::vector3df *>(&nextEvent.m_unk_8);
     const glitch::core::vector3df &nextTarget =
@@ -188,7 +191,7 @@ void CCinematicComponent::UpdateCamera(int time)
 
     if (previousEventIndex >= 0) {
         const CContainerTrackCinematicCameraEvent &previousEvent =
-            track.m_unk_4[previousEventIndex];
+            events[previousEventIndex];
         const glitch::core::vector3df &previousPosition =
             *reinterpret_cast<const glitch::core::vector3df *>(&previousEvent.m_unk_8);
         const glitch::core::vector3df &previousTarget =
@@ -227,7 +230,7 @@ void CCinematicComponent::UpdateCamera(int time)
 
 void CCinematicComponent::CreateAnimatedObjectsArray()
 {
-    if (!m_unk_14.empty())
+    if (m_unk_14.size() != 0)
         return;
 
     int animatedObjectCount = static_cast<int>(m_componentCinematic->m_unk_44.size());
@@ -273,11 +276,7 @@ glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(
     const glitch::core::vector3df &from, const glitch::core::vector3df &to,
     int fromTime, int toTime, int time)
 {
-    int currentTime = time;
-    if (currentTime < fromTime)
-        currentTime = fromTime;
-    if (currentTime > toTime)
-        currentTime = toTime;
+    int currentTime = std::min(std::max(time, fromTime), toTime);
 
     const float degreesToRadians = 0.017453292f;
 
@@ -308,7 +307,11 @@ glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(
     glitch::core::quaternion toRotation;
     toRotation = toMatrix;
 
-    glitch::core::quaternion result = {0.0f, 0.0f, 0.0f, 1.0f};
+    glitch::core::quaternion result;
+    result.X = 0.0f;
+    result.Y = 0.0f;
+    result.Z = 0.0f;
+    result.W = 1.0f;
     result.slerp(fromRotation, toRotation,
                  static_cast<float>(currentTime - fromTime)
                      / static_cast<float>(toTime - fromTime));

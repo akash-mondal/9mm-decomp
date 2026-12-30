@@ -28,6 +28,16 @@ extern MpManager **g_00514668;
 extern VoxSoundManager **g_00514678;
 extern WeaponAnimationGroup *g_0051498c;
 
+typedef std::_Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
+                      std::less<CGameObject *>, std::allocator<CGameObject *> > TargetTree;
+
+template <>
+std::pair<std::_Rb_tree_const_iterator<CGameObject *>, bool>
+std::set<CGameObject *>::insert(CGameObject *const &value);
+
+template <>
+TargetTree::size_type TargetTree::erase(CGameObject *const &value);
+
 static_assert(__builtin_offsetof(PlayerComponent, m_unk_3BC) == 0x3BC, "deque offset");
 static_assert(__builtin_offsetof(PlayerComponent, m_unk_3F0) == 0x3F0, "set offset");
 
@@ -90,7 +100,7 @@ void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
         m_unk_3F0.insert(object);
         static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->AddRadarTarget(object);
         if (m_unk_25C > 0)
-            m_unk_25C = m_unk_25C <= 2999 ? 3000 : m_unk_25C;
+            m_unk_25C = std::max(m_unk_25C, 3000);
         return;
     }
 
@@ -102,6 +112,12 @@ void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
 
 PlayerComponent::~PlayerComponent()
 {
+    CPlayerControl::EnablePlayerControl(false);
+    if (m_wayPointObject) {
+        delete m_wayPointObject;
+        m_wayPointObject = 0;
+    }
+    m_unk_D = false;
 }
 
 void PlayerComponent::UpdateDelayedSMTurnOff(int delta)
@@ -206,6 +222,12 @@ void PlayerComponent::BeforeReload()
     CheckInteract(false);
     m_unk_3F0.clear();
     m_unk_408 = 0;
+    if (FlashManager::GetInstance()) {
+        FlashManager *manager = FlashManager::GetInstance();
+        if (manager->GetHud()) {
+            static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ClearRadarTargets();
+        }
+    }
 }
 
 void PlayerComponent::EnableMinigame(bool enable)

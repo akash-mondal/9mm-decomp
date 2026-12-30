@@ -2,25 +2,25 @@
 #include "game/GyroscopeControl.h"
 
 GyroscopeBase::GyroscopeBase()
-    : m_unk_4(0.0f)
-    , m_unk_8(0.0f)
-    , m_unk_C(0.0f)
-    , m_unk_10(0.0f)
-    , m_unk_14(0.0f)
-    , m_unk_18(0.0f)
-    , m_unk_1C(0.0f)
-    , m_unk_20(0.0f)
-    , m_unk_24(0.0f)
-    , m_unk_28(0.0f)
-    , m_unk_34(0.0f)
-    , m_unk_40(0.0f)
-    , m_unk_44(0.0f)
-    , m_unk_48(0.0f)
-    , m_unk_4C(0.0f)
-    , m_unk_50(0.0f)
-    , m_unk_54(0.0f)
-    , m_gyroscopeControl(NULL)
 {
+    m_unk_C = 0.0f;
+    m_unk_8 = 0.0f;
+    m_unk_4 = 0.0f;
+    m_unk_18 = 0.0f;
+    m_unk_14 = 0.0f;
+    m_unk_10 = 0.0f;
+    m_unk_54 = 0.0f;
+    m_unk_4C = 0.0f;
+    m_unk_44 = 0.0f;
+    m_unk_1C = 0.0f;
+    m_unk_20 = 0.0f;
+    m_unk_24 = 0.0f;
+    m_unk_34 = 0.0f;
+    m_unk_28 = 0.0f;
+    m_unk_40 = 0.0f;
+    m_unk_48 = 0.0f;
+    m_unk_50 = 0.0f;
+    m_gyroscopeControl = NULL;
 }
 
 void GyroscopeBase::moved(float a1, float a2, float a3, float a4, float a5, float a6)

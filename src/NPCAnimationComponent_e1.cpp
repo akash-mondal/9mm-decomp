@@ -5,12 +5,12 @@
 #include "game/CustomSceneNodeAnimatorSet.h"
 #include "glitch/scene/ITimelineController.h"
 
-extern const char *MOVE_ANIM_NAMES[][76];
+extern const char *g_00516a00[][76];
 
 int NPCAnimationComponent::GetCurrentAnimationLength()
 {
     CustomSceneNodeAnimatorSet *animator =
-        m_unk_194 ? m_unk_190 : m_unk_18C;
+        m_unk_194 == 0 ? m_unk_18C : m_unk_190;
     return animator->getTimelineCtrl()->getCurrentClipLength();
 }
 
@@ -21,42 +21,35 @@ int NPCAnimationComponent::GetType() const
 
 const char *NPCAnimationComponent::GetLeftJumpAnim()
 {
-    return MOVE_ANIM_NAMES[m_unk_1A0][64];
+    return g_00516a00[m_unk_1A0][0];
 }
 
 const char *NPCAnimationComponent::GetRightJumpAnim()
 {
-    return MOVE_ANIM_NAMES[m_unk_1A0][65];
+    return g_00516a00[m_unk_1A0][1];
 }
 
 void NPCAnimationComponent::SetCurrentAnimationLoop(bool loop)
 {
-    CustomSceneNodeAnimatorSet *animator =
-        m_unk_194 ? m_unk_190 : m_unk_18C;
-    animator->setAnimation(m_unk_19C, loop, 1.0f);
+    if (m_unk_194 == 0)
+        m_unk_18C->setAnimation(m_unk_19C, loop, 1.0f);
+    else
+        m_unk_190->setAnimation(m_unk_19C, loop, 1.0f);
 }
 
 bool NPCAnimationComponent::IsCurrentAnimFinished()
 {
-    if (m_unk_194) {
-        if (m_unk_199)
-            return true;
-        return m_unk_7C[17]->getWeight(16) < 0.1f;
-    }
-
-    if (m_unk_198)
-        return true;
-    return m_unk_7C[17]->getWeight(15) < 0.1f;
+    if (m_unk_194 == 0)
+        return m_unk_198 || m_unk_7C[17]->getWeight(15) < 0.1f;
+    return m_unk_199 || m_unk_7C[17]->getWeight(16) < 0.1f;
 }
 
-int NPCAnimationComponent::StateAnimStop(int duration)
+float *NPCAnimationComponent::StateAnimStop(int duration)
 {
-    int result;
-
     m_unk_7C[17]->setWeight(0, 0.0f);
-    result = m_unk_7C[17]->setTransition(0, duration);
+    float *result = m_unk_7C[17]->setTransition(0, duration);
 
-    for (int i = 1; i < 17; ++i) {
+    for (int i = 1; i != 17; ++i) {
         m_unk_7C[17]->setWeight(i, 0.0f);
         result = m_unk_7C[17]->setTransition(i, duration);
     }
@@ -73,17 +66,18 @@ void NPCAnimationComponent::StateAnimStart(int index, float weight,
 void NPCAnimationComponent::PlayAnimation(int animation, int clipIndex,
                                            bool loop, float speed)
 {
-    ++m_unk_194;
-    if (m_unk_194 == 2)
-        m_unk_194 = 0;
+    int set = m_unk_194 + 1;
+    if (set == 2)
+        set = 0;
+    m_unk_194 = set;
 
     m_unk_19C = animation;
-    if (m_unk_194) {
-        m_unk_199 = false;
-        m_unk_190->setAnimation(animation, loop, speed);
-    } else {
+    if (set == 0) {
         m_unk_18C->setAnimation(animation, loop, speed);
         m_unk_198 = false;
+    } else {
+        m_unk_199 = false;
+        m_unk_190->setAnimation(animation, loop, speed);
     }
 
     StateAnimStop(clipIndex);
@@ -132,7 +126,11 @@ void NPCAnimationComponent::Update(int deltaTime)
 void NPCAnimationComponent::EnableCurrentAnimationMotionUpdate(bool enabled,
                                                                int motionParam)
 {
-    int value = enabled ? motionParam : 0;
-    m_unk_18C->setMotionParam(value);
-    m_unk_190->setMotionParam(value);
+    if (enabled) {
+        m_unk_18C->setMotionParam(motionParam);
+        m_unk_190->setMotionParam(motionParam);
+    } else {
+        m_unk_18C->setMotionParam(0);
+        m_unk_190->setMotionParam(0);
+    }
 }

@@ -29,23 +29,22 @@ void IgmShopExplosiveAmmunitionMenu::UpdateButtonPositions()
     for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
     {
         FlashEventableObject *obj = m_unk_5C[i];
-        int buttonId = obj->m_unk_8;
         if (obj->m_unk_C == 0 &&
-            buttonId != 0x14 && buttonId != 0xa0 && buttonId != 0x9f &&
-            buttonId != 0x18 && buttonId != 0xfa && buttonId != 0x67 &&
-            buttonId != 0xf6 && buttonId != 0xf7 && buttonId != 0x15)
+            obj->m_unk_8 != 0x14 && obj->m_unk_8 != 0xa0 && obj->m_unk_8 != 0x9f &&
+            obj->m_unk_8 != 0x18 && obj->m_unk_8 != 0xfa && obj->m_unk_8 != 0x67 &&
+            obj->m_unk_8 != 0xf6 && obj->m_unk_8 != 0xf7 && obj->m_unk_8 != 0x15)
         {
             glitch::core::recti &bounds = obj->GetBounds();
             glitch::core::position2d<int> pos = m_unk_5C[i]->GetPos();
             m_unk_5C[i]->SetBounds(&bounds, pos.X, pos.Y);
 
             FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
-            unsigned int curIdx = static_cast<unsigned int>(arrowMenu->GetCurrentMenuIndex());
-            if (i == curIdx || i == curIdx - 1 || i == curIdx + 1)
+            int curIdx = arrowMenu->GetCurrentMenuIndex();
+            int idx = static_cast<int>(i);
+            if (curIdx == idx || curIdx - 1 == idx || curIdx + 1 == idx)
             {
-                FlashEventableObject *itemObj = m_unk_5C[i];
-                if (itemObj->m_unk_4 != FlashEventableObject::E_STATE_8)
-                    itemObj->SetState(FlashEventableObject::E_STATE_0);
+                if (m_unk_5C[i]->m_unk_4 != FlashEventableObject::E_STATE_8)
+                    m_unk_5C[i]->SetState(FlashEventableObject::E_STATE_0);
             }
             else
             {

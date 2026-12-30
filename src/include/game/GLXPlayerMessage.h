@@ -17,16 +17,16 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     int processMsgHeaderList(char *); // 0x20604a
     bool SendOnlineMessage(char *, int, char *, char *, int, bool); // 0x206634
 
-    glitch::core::stringw *m_unk_3C; // +0x3C
-    glitch::core::stringw *m_unk_40; // +0x40
-    glitch::core::stringw *m_unk_44; // +0x44
-    glitch::core::stringw *m_unk_48; // +0x48
-    glitch::core::stringw *m_unk_4C; // +0x4C
-    glitch::core::stringw *m_unk_50; // +0x50
-    glitch::core::stringw *m_unk_54; // +0x54
-    glitch::core::stringw *m_unk_58; // +0x58
-    glitch::core::stringw *m_unk_5C; // +0x5C
-    unsigned long m_unk_60; // +0x60
+    int *m_unk_3C; // +0x3C
+    char **m_unk_40; // +0x40
+    char **m_unk_44; // +0x44
+    char **m_unk_48; // +0x48
+    char **m_unk_4C; // +0x4C
+    char **m_unk_50; // +0x50
+    char **m_unk_54; // +0x54
+    char *m_unk_58; // +0x58
+    char *m_unk_5C; // +0x5C
+    int m_unk_60; // +0x60
     int m_unk_64; // +0x64
     char *m_unk_68; // +0x68
     int m_unk_6C; // +0x6C

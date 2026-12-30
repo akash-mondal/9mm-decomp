@@ -19,6 +19,9 @@ vector<int>::~vector() __attribute__((noinline))
         _ZdlPv(this->_M_impl._M_start);
 }
 
+template <>
+void vector<int>::resize(size_type, int) __attribute__((noinline));
+
 }
 
 #include "std.h"
@@ -207,17 +210,15 @@ void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
     stream.ReadData(&m_levelStatistics, 0x20);
 
     glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(AchievementPerLevelData::FILE_NAME);
-    if (file == NULL)
-        return;
-
-    unsigned int fileSize = file->getSize();
-    CMemoryStream data(fileSize);
-    file->read(data.GetData(fileSize), fileSize);
-    file->drop();
-
-    m_achievementsThisLevel.resize(data.ReadInt());
-    if (!m_achievementsThisLevel.empty())
-        data.ReadData(&m_achievementsThisLevel[0], m_achievementsThisLevel.size() * sizeof(int));
+    if (file) {
+        int fileSize = file->getSize();
+        CMemoryStream data(fileSize);
+        file->read(data.GetData(fileSize), fileSize);
+        file->drop();
+        m_achievementsThisLevel.resize(data.ReadInt());
+        if (m_achievementsThisLevel.size() != 0)
+            data.ReadData(&m_achievementsThisLevel[0], m_achievementsThisLevel.size() * sizeof(int));
+    }
 }
 
 void CTrophyManager::OnSpLevelRestart()

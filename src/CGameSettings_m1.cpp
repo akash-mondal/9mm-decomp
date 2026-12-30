@@ -1,6 +1,8 @@
 #include "game/CGameSettings.h"
 #include <cstdio>
 
+CGameSettings *CGameSettings::Singleton = 0;
+
 CGameSettings::CGameSettings()
     : m_unk_5C(false)
 {
@@ -53,10 +55,10 @@ CGameSettings::CGameSettings()
 
     for (int i = 0; i < 15; ++i) {
         m_unk_7C[i] = -1;
-        m_unk_7C[i * 2 + 0xf] = -1;
-        m_unk_7C[i * 2 + 0x10] = -1;
+        m_unk_B8[i][0] = -1;
+        m_unk_B8[i][1] = -1;
         for (int j = 0; j < 16; ++j) {
-            m_unk_7C[i * 16 + 0x2d + j] = -1;
+            m_unk_130[i][j] = -1;
         }
     }
 

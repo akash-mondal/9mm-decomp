@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/FlashCharacter.h"
 #include "game/MenuState.h"
 
 namespace Menus {
@@ -52,7 +53,13 @@ struct IGMWeaponSelectMenu : MenuState {
     std::vector<std::string> m_unk_F4; // +0xF4
     std::vector<std::vector<bool> > m_unk_100; // +0x100
     int m_unk_10C; // +0x10C
-    const char *m_unk_110[27]; // +0x110
+    std::string m_unk_110[3]; // +0x110
+    FlashCharacter m_unk_11C; // +0x11C
+    FlashCharacter m_unk_144; // +0x144
+    int m_unk_16C; // +0x16C
+    int m_unk_170; // +0x170
+    FlashCharacter *m_unk_174; // +0x174
+    FlashCharacter *m_unk_178; // +0x178
 };
 }
 SIZE_IS(Menus::IGMWeaponSelectMenu, 0x17C);

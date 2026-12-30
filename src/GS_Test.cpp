@@ -3,7 +3,7 @@
 #include "glitch/IDevice.h"
 #include "glitch/video/CNullDriver.h"
 
-extern glitch::IDevice **g_00514658;
+extern glitch::IDevice *g_device;
 
 GS_Test::~GS_Test()
 {
@@ -20,13 +20,13 @@ void GS_Test::Release()
         delete m_level;
         m_level = NULL;
     }
-    (*g_00514658)->m_nullDriver->removeUnused();
+    g_device->m_nullDriver->removeUnused();
 }
 
 void GS_Test::Render()
 {
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     m_level->Render();
-    glitch::video::CNullDriver *driver = (*g_00514658)->m_nullDriver;
     driver->beginScene2D();
     driver->endScene2D();
 }

@@ -22,7 +22,7 @@ struct root : gameswf::ref_counted {
     virtual bool has_looped() const; // slot +0x10 0x415e42
     virtual bool goto_labeled_frame(const gameswf::tu_stringi &); // slot +0x14 0x415f7c
     virtual void set_play_state(gameswf::character::play_state); // slot +0x18 0x415e2a
-    virtual void get_play_state() const; // slot +0x1C 0x415e12
+    virtual gameswf::character::play_state get_play_state() const; // slot +0x1C 0x415e12
     virtual void set_variable(const char *, const char *); // slot +0x20 0x415dfa
     virtual void set_variable(const char *, const wchar_t *); // slot +0x24 0x415de2
     virtual void get_variable(const char *) const; // slot +0x28 0x415dca

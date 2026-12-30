@@ -11,7 +11,7 @@ void XP_API_MEMSET(void *, int, unsigned int);
 char *XP_API_STRNEW(const char *);
 int XP_API_GET_TIME();
 int XP_API_GET_RANDOM(char *);
-void XP_DEBUG_OUT(const char *);
+void XP_DEBUG_OUT(const char *, ...);
 }
 
 extern char g_00467f20[];
@@ -237,45 +237,44 @@ void Connection::disconnect()
     m_unk_8 = 0;
 }
 
-#pragma GCC optimize("O2")
 void Connection::sendData()
 {
     if (!m_unk_2024)
         return;
 
-    if (m_isConnected) {
-        m_unk_1010 = m_unk_2024->getMessageLen();
-        int messageLen = m_unk_2024->getMessageLen();
-        XP_API_MEMCPY(pad_1011, m_unk_2024->getMessageBody(), messageLen);
-
-        if (m_ciPhoneSocket->Select(
-                GLXPlayerSocket::XSOCKET_SELECT_FLAG_1) < 0) {
-            reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467f20);
-            return;
-        }
-
-        int sendLen = m_unk_2024->getMessageLen() + 1;
-        if (m_ciPhoneSocket->Send(
-                reinterpret_cast<char *>(&m_unk_1010), sendLen) >= 0) {
-            m_unk_2034 = XP_API_GET_TIME();
-            DataPacket *packet = m_unk_2024;
-            m_unk_2024 = packet->getNextPacket();
-            delete packet;
-
-            if (m_unk_2024)
-                sendData();
-            else
-                m_unk_2028 = nullptr;
-            return;
-        }
-    } else {
+    if (!m_isConnected) {
         reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467efc);
+        disconnect();
+        return;
     }
 
-    disconnect();
-}
-#pragma GCC reset_options
+    m_unk_1010 = m_unk_2024->getMessageLen();
+    int messageLen = m_unk_2024->getMessageLen();
+    XP_API_MEMCPY(pad_1011, m_unk_2024->getMessageBody(), messageLen);
 
+    if (m_ciPhoneSocket->Select(GLXPlayerSocket::XSOCKET_SELECT_FLAG_1) < 0) {
+        XP_DEBUG_OUT(g_00467f20);
+        return;
+    }
+
+    int sendLen = m_unk_2024->getMessageLen() + 1;
+    if (m_ciPhoneSocket->Send(
+            reinterpret_cast<char *>(&m_unk_1010), sendLen) < 0) {
+        disconnect();
+        return;
+    }
+
+    m_unk_2034 = XP_API_GET_TIME();
+    DataPacket *packet = m_unk_2024;
+    m_unk_2024 = packet->getNextPacket();
+    delete packet;
+
+    if (m_unk_2024) {
+        sendData();
+        return;
+    }
+    m_unk_2028 = nullptr;
+}
 Connection::~Connection()
 {
     *reinterpret_cast<void **>(this) = vt_0052bc88;
