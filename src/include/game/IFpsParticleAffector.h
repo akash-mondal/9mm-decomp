@@ -7,7 +7,7 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleAffector : virtual glitch::io::IAttributeExchangingObject {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x1205b2
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x1205b2
     virtual ~IFpsParticleAffector(); // slot +0x08 0x12077e
     virtual void affect(unsigned int, unsigned int, CParticleArray &, unsigned int) = 0; // slot +0x10
     virtual void setEnabled(bool); // slot +0x14 0x120598

@@ -9,7 +9,7 @@ namespace glitch { namespace video {
 // size about 0x24 (never allocated alone)
 struct CDriverBinding : glitch::IReferenceCounted {
     virtual ~CDriverBinding(); // slot +0x00 0x3ad4dc
-    virtual bool onDelete(); // slot +0x08 0x3ad650
+    virtual void onDelete(); // slot +0x08 0x3ad650
     template<typename M0> glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(M0 *, unsigned int, unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, bool); // 0x3997d0
 
     unsigned int m_unk_8; // +0x8

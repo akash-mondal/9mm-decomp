@@ -14,8 +14,8 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
     virtual void updateAbsolutePosition(); // slot +0x0C 0x2fe134
     virtual void draw(); // slot +0x20 0x2fc598
     virtual void setText(const wchar_t *); // slot +0x44 0x2fc544
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2fbcb2
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fb9f8
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2fbcb2
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fb9f8
     virtual void setOverrideFont(glitch::gui::IGUIFont *); // slot +0x7C 0x2fe16c
     virtual void setOverrideColor(glitch::video::SColor); // slot +0x80 0x2fafaa
     virtual void enableOverrideColor(bool); // slot +0x84 0x2fafd4

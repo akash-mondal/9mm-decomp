@@ -12,7 +12,7 @@ struct CMeleeCombatComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0x12c630
     virtual void Init(); // slot +0x14 0x12c404
     virtual void ResetComponent(); // slot +0x1C 0x12d2fe
-    virtual IComponentBase *Update(int); // slot +0x20 0x12d16e
+    virtual void Update(int); // slot +0x20 0x12d16e
 
     CMeleeCombatComponent(CGameObject *); // 0x12c846
     void SetWeaponsVisible(bool); // 0x12c414

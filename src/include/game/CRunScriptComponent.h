@@ -14,7 +14,7 @@ struct CRunScriptComponent : IComponent {
     virtual void Init(); // slot +0x14 0xdae10
     virtual void ReInit(); // slot +0x18 0xdafb4
     virtual void ResetComponent(); // slot +0x1C 0xdae00
-    virtual IComponentBase *Update(int); // slot +0x20 0xdae1e
+    virtual void Update(int); // slot +0x20 0xdae1e
 
     CRunScriptComponent(CGameObject *); // 0xdb0ce
 

@@ -13,7 +13,7 @@ struct CGroupComponent : IComponent {
     virtual void Init(); // slot +0x14 0xa1116
     virtual void ReInit(); // slot +0x18 0xa11e4
     virtual void ResetComponent(); // slot +0x1C 0xa1124
-    virtual IComponentBase *Update(int); // slot +0x20 0xa112a
+    virtual void Update(int); // slot +0x20 0xa112a
 
     CGroupComponent(CGameObject *); // 0xa130e
 

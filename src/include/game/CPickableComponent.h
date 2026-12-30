@@ -13,7 +13,7 @@ struct CPickableComponent : IComponent {
     virtual void Init(); // slot +0x14 0xb644a
     virtual void ReInit(); // slot +0x18 0xb5ed0
     virtual void ResetComponent(); // slot +0x1C 0xb5ede
-    virtual IComponentBase *Update(int); // slot +0x20 0xb688c
+    virtual void Update(int); // slot +0x20 0xb688c
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xb6118
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xb60aa
     virtual void Enable(bool); // slot +0x38 0xb6ce8

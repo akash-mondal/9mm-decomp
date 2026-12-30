@@ -14,8 +14,8 @@ struct CGUIModalScreen : glitch::gui::IGUIElement {
     virtual void addChild(glitch::gui::IGUIElement *); // slot +0x14 0x30ca28
     virtual void removeChild(glitch::gui::IGUIElement *); // slot +0x18 0x30c9f2
     virtual void draw(); // slot +0x20 0x30ca60
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30c9d4
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30c9ec
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30c9d4
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30c9ec
 
     CGUIModalScreen(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int); // 0x30cb74
 };

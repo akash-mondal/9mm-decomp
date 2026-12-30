@@ -21,7 +21,7 @@ struct WeaponSwitcher : FlashEventableObject {
     virtual ~WeaponSwitcher(); // slot +0x04 0x50f9a
     virtual void Move(int, int); // slot +0x0C 0x50ace
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x5085e
-    virtual int Update(); // slot +0x14 0x50e68
+    virtual void Update(); // slot +0x14 0x50e68
     virtual void SetPos(int, int); // slot +0x18 0x513f8
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x51462
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x50b16

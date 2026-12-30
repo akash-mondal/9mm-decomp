@@ -9,7 +9,7 @@
 // size 0x40
 struct FlashSwitchButtonCopSt : FlashSwitchButton {
     virtual ~FlashSwitchButtonCopSt(); // slot +0x04 0x14d792
-    virtual int Update(); // slot +0x14 0x14d39a
+    virtual void Update(); // slot +0x14 0x14d39a
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x14d6f2
 
     FlashSwitchButtonCopSt(bool, int, const char *, const char *, const char *, const char *, int, int, bool); // 0x14d81a

@@ -13,7 +13,7 @@ struct CEnemySoundsComponent : IComponent {
     virtual void Init(); // slot +0x14 0x167174
     virtual void ReInit(); // slot +0x18 0x16717a
     virtual void ResetComponent(); // slot +0x1C 0x167180
-    virtual IComponentBase *Update(int); // slot +0x20 0x167186
+    virtual void Update(int); // slot +0x20 0x167186
     virtual void Enable(bool); // slot +0x38 0x16739c
 
     CEnemySoundsComponent(CGameObject *); // 0x16736e

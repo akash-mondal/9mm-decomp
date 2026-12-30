@@ -7,7 +7,7 @@
 
 // size about 0xC (never allocated alone)
 struct IFpsParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x12164c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x12164c
     virtual ~IFpsParticleEmitter(); // slot +0x08 0x121a0e
     virtual unsigned int emitt(unsigned int, unsigned int, CParticleArray &, glitch::video::E_ORIENTATION) = 0; // slot +0x10
     virtual void setDirection(const glitch::core::vector3df &) = 0; // slot +0x14

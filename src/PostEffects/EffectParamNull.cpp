@@ -6,5 +6,6 @@ void PostEffects::EffectParamNull::Apply()
 
 void PostEffects::EffectParamNull::Init(boost::intrusive_ptr<glitch::video::CMaterial> material)
 {
-    m_material = material;
+    boost::intrusive_ptr<glitch::video::CMaterial> copy(material);
+    m_material = copy;
 }

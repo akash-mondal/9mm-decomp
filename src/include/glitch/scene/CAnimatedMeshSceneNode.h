@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size 0x164
 struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x333a30
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x333db2
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x333a30
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x333db2
     virtual ~CAnimatedMeshSceneNode(); // slot +0x08 0x3345a2
     virtual bool onRegisterSceneNode(); // slot +0x10 0x333f10
     virtual void onAnimate(unsigned int); // slot +0x14 0x3337e2

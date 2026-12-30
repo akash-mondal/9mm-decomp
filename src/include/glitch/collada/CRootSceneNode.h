@@ -31,8 +31,8 @@ struct CRootSceneNode : glitch::collada::CSceneNode {
         int m_unk_C; // +0xC
         int m_unk_10; // +0x10
     };
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2e9a02
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2e9762
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2e9a02
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2e9762
     virtual ~CRootSceneNode(); // slot +0x08 0x2ea2c0
     virtual bool onRegisterSceneNode(); // slot +0x10 0x2e9904
     virtual void onAnimate(unsigned int); // slot +0x14 0x2e976c

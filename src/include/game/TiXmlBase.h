@@ -10,7 +10,7 @@ struct TiXmlBase {
     virtual void Print(__sFILE *, int) const = 0; // slot +0x08
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding) = 0; // slot +0x0C
 
-    static int EncodeString(const TiXmlString &, TiXmlString *); // 0x219e20
+    static void EncodeString(const TiXmlString &, TiXmlString *); // 0x219e20
     static bool StringEqual(const char *, const char *, bool, TiXmlEncoding); // 0x21c160
     static const char *SkipWhiteSpace(const char *, TiXmlEncoding); // 0x21c2b0
     static int GetEntity(const char *, char *, int *, TiXmlEncoding); // 0x21c400

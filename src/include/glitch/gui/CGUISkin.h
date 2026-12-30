@@ -8,8 +8,8 @@
 namespace glitch { namespace gui {
 // size 0x128
 struct CGUISkin : glitch::gui::IGUISkin {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x30fb76
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x30fd32
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x30fb76
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x30fd32
     virtual ~CGUISkin(); // slot +0x08 0x310502
     virtual bool getColor(glitch::gui::EGUI_DEFAULT_COLOR) const; // slot +0x10 0x30fb1e
     virtual void setColor(glitch::gui::EGUI_DEFAULT_COLOR, glitch::video::SColor); // slot +0x14 0x30e5fa

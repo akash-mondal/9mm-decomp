@@ -10,7 +10,7 @@ struct FlashRankTable : FlashEventableObject {
     virtual ~FlashRankTable(); // slot +0x04 0x14f992
     virtual void Move(int, int); // slot +0x0C 0x14f3aa
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x14f3a0
-    virtual int Update(); // slot +0x14 0x14f39a
+    virtual void Update(); // slot +0x14 0x14f39a
     virtual void SetPos(int, int); // slot +0x18 0x14f3b6
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x14f3bc
     virtual void SetBounds(int, int, int, int, bool); // slot +0x34 0x14f3b0

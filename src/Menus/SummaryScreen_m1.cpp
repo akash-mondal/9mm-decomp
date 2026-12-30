@@ -3,8 +3,21 @@
 #include "game/CStrings.h"
 #include "game/FlashButton.h"
 #include "game/FlashCharacter.h"
+#include "game/VoxSoundManager.h"
 
 extern void GXCharToChar(char *dst, const char *src, bool flag);
+
+namespace {
+
+struct AchievementData {
+    int m_unk_0;
+    int m_titleStringId;
+    int m_descriptionStringId;
+};
+
+extern AchievementData achievementsData[40];
+
+}
 
 namespace Menus {
 
@@ -63,6 +76,41 @@ void SummaryScreen::ShowAchievements()
         descText = buf;
     }
     m_unk_38C.SetText(descText, true);
+}
+
+void SummaryScreen::FocusAchievement(int index)
+{
+    if (index < 0 || index >= static_cast<int>(m_unk_3CC.size())) {
+        return;
+    }
+
+    int achievement = m_unk_3CC[index];
+    const AchievementData &data = achievementsData[achievement];
+
+    char text[128];
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[data.m_titleStringId], false);
+    m_unk_364.SetText(text, false);
+
+    strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[data.m_descriptionStringId], false);
+    m_unk_38C.SetText(text, false);
+
+    if (m_unk_3C8 != achievement) {
+        glitch::core::vector3df soundPos = {0.0f, 0.0f, 0.0f};
+        if (VoxSoundManager::Singleton == 0) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
+                   "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+    }
+    m_unk_3C8 = achievement;
+
+    int x = 0;
+    int y = 0;
+    m_unk_3E4[m_unk_418]->GetPosition(x, y);
+    m_unk_420->SetVisible(true);
+    m_unk_420->SetPosition(x, y);
 }
 
 }

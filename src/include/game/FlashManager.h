@@ -61,7 +61,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     bool IsButtonVisible(int); // 0x40888
     void SetButtonVisible(int, bool); // 0x408ce
     void CreateStates(); // 0x40934
-    MenuWidget *CreateWidgets(); // 0x41750
+    void CreateWidgets(); // 0x41750
     gameswf::character *FindElement(const char *) const; // 0x42832
     gameswf::edit_text_character *FindEditTextChar(const char *); // 0x42848
     bool GetBounds(glitch::core::recti &, const char *) const; // 0x4285e

@@ -10,7 +10,7 @@ namespace glitch { namespace video {
 struct CGLSLShader : glitch::video::IShader {
     virtual ~CGLSLShader(); // slot +0x00 0x368278
     virtual void serializeAttributes(glitch::io::IAttributes *) const; // slot +0x0C 0x367ada
-    virtual int deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x367ae0
+    virtual void deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x367ae0
     virtual void releaseDriverSpecificResources(); // slot +0x14 0x36831e
 
     CGLSLShader(unsigned short, const char *, const boost::intrusive_ptr<glitch::video::CGLSLShaderCode> &, const boost::intrusive_ptr<glitch::video::CGLSLShaderCode> &, glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *, bool); // 0x3681b2

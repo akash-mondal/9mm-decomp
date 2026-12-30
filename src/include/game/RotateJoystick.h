@@ -19,7 +19,7 @@ struct RotateJoystick : FlashEventableObject, GyroscopeControl {
     virtual ~RotateJoystick(); // slot +0x04 0x631b0
     virtual void Move(int, int); // slot +0x0C 0x63106
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x63208
-    virtual int Update(); // slot +0x14 0x63100
+    virtual void Update(); // slot +0x14 0x63100
     virtual void SetPos(int, int); // slot +0x18 0x634f0
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x6310c
     virtual void onEvent(float, float, float, float, float, float); // slot +0x34 0x6323c

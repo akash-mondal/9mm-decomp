@@ -12,7 +12,7 @@ struct CAnimationBlock {
     ~CAnimationBlock(); // 0x3c50e6
     CAnimationBlock(const glitch::collada::CColladaDatabase &, const glitch::collada::SAnimationClip *, int); // 0x3c540e
     void free(); // 0x3c5160
-    glitch::collada::CAnimationBlock *drop(); // 0x3c519a
+    void drop(); // 0x3c519a
     void prepareNextBlock(); // 0x3c55fc
 
     int m_unk_0; // +0x0

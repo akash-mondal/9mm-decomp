@@ -13,7 +13,7 @@ struct IComponent : IComponentEventListener {
     virtual void Init(); // slot +0x14 0x65414
     virtual void ReInit(); // slot +0x18 0x6541a
     virtual void ResetComponent(); // slot +0x1C 0x65420
-    virtual IComponentBase *Update(int) = 0; // slot +0x20
+    virtual void Update(int) = 0; // slot +0x20
     virtual void SetVisible(bool); // slot +0x24 0x6542c
     virtual bool CanBeParalyzed(); // slot +0x28 0x65432
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x65592

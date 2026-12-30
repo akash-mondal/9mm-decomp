@@ -9,8 +9,8 @@
 namespace glitch { namespace scene {
 // size 0x50
 struct CSceneNodeAnimatorFlyCircle : glitch::scene::ISceneNodeAnimator {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x358e5c
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x359174
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x358e5c
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x359174
     virtual ~CSceneNodeAnimatorFlyCircle(); // slot +0x08 0x359412
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x359290
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x359122

@@ -13,7 +13,7 @@ struct CCylinderNodeComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0x95696
     virtual void Init(); // slot +0x14 0x9565c
     virtual void ReInit(); // slot +0x18 0x953fe
-    virtual IComponentBase *Update(int); // slot +0x20 0x953f8
+    virtual void Update(int); // slot +0x20 0x953f8
 
     CCylinderNodeComponent(CGameObject *); // 0x956ee
 

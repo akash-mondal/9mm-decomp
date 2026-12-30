@@ -11,8 +11,8 @@ struct CGUICheckBox : glitch::gui::IGUICheckBox {
     virtual ~CGUICheckBox(); // slot +0x00 0x2f5b9a
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x2f570e
     virtual void draw(); // slot +0x20 0x2f54a4
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f56ba
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2f58f6
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f56ba
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2f58f6
     virtual void setChecked(bool); // slot +0x7C 0x2f53ae
     virtual bool isChecked() const; // slot +0x80 0x2f53c0
 

@@ -9,7 +9,7 @@
 // size 0xB4
 struct FlashMultilevelSlider : FlashSlider {
     virtual ~FlashMultilevelSlider(); // slot +0x04 0x1cccd0
-    virtual int Update(); // slot +0x14 0x1ccb90
+    virtual void Update(); // slot +0x14 0x1ccb90
     virtual void SetPos(int, int); // slot +0x18 0x1ccac6
 
     FlashMultilevelSlider(const char *, const char *, const char *, int, int, int, int); // 0x1ccd2c

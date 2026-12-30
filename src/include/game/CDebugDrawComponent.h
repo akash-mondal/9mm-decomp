@@ -56,7 +56,7 @@ struct CDebugDrawComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x961d4
     virtual void Load(CMemoryStream *); // slot +0x10 0x95ac6
     virtual void Init(); // slot +0x14 0x9601c
-    virtual IComponentBase *Update(int); // slot +0x20 0x95b18
+    virtual void Update(int); // slot +0x20 0x95b18
 
     CDebugDrawComponent(CGameObject *); // 0x95960
     void SetVisiblityCircle(float, float); // 0x959f8

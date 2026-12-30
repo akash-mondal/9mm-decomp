@@ -24,7 +24,7 @@ struct sprite_definition : gameswf::movie_definition_sub {
     virtual float get_height_pixels() const; // slot +0x34 0x4204c6
     virtual float get_frame_rate() const; // slot +0x3C 0x4204ce
     virtual gameswf::root *create_instance(); // slot +0x40 0x4205d6
-    virtual int visit_imported_movies(gameswf::movie_definition::import_visitor *); // slot +0x44 0x4205b0
+    virtual void visit_imported_movies(gameswf::movie_definition::import_visitor *); // slot +0x44 0x4205b0
     virtual int get_bitmap_info_count() const; // slot +0x48 0x420580
     virtual char get_bitmap_info(int) const; // slot +0x4C 0x420588
     virtual gameswf::array<gameswf::execute_tag *> *get_playlist(int); // slot +0x50 0x4205ee
@@ -50,7 +50,7 @@ struct sprite_definition : gameswf::movie_definition_sub {
     virtual const gameswf::sound_sample *get_sound_sample(int); // slot +0xA0 0x420558
     virtual void add_sound_sample(int, gameswf::sound_sample *); // slot +0xA4 0x420620
     virtual void export_resource(const gameswf::tu_string &, gameswf::character_def *); // slot +0xA8 0x420610
-    virtual int add_import(const gameswf::tu_string &, int, const gameswf::tu_string &); // slot +0xAC 0x4205aa
+    virtual void add_import(const gameswf::tu_string &, int, const gameswf::tu_string &); // slot +0xAC 0x4205aa
     virtual void add_bitmap_info(gameswf::bitmap_info *); // slot +0xB0 0x420590
     virtual gameswf::create_bitmaps_flag get_create_bitmaps() const; // slot +0xB4 0x420570
     virtual gameswf::create_font_shapes_flag get_create_font_shapes() const; // slot +0xB8 0x420578

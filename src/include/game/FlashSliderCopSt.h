@@ -9,7 +9,7 @@
 // size 0xA0
 struct FlashSliderCopSt : FlashSlider {
     virtual ~FlashSliderCopSt(); // slot +0x04 0x14d05a
-    virtual int Update(); // slot +0x14 0x14cf28
+    virtual void Update(); // slot +0x14 0x14cf28
     virtual void SetPos(int, int); // slot +0x18 0x14d0a8
 
     FlashSliderCopSt(const char *, const char *, const char *, int, int, int); // 0x14d1a6

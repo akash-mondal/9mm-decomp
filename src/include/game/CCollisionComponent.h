@@ -13,7 +13,7 @@ struct CCollisionComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x9255c
     virtual void Load(CMemoryStream *); // slot +0x10 0x931be
     virtual void Init(); // slot +0x14 0x9311a
-    virtual IComponentBase *Update(int); // slot +0x20 0x93110
+    virtual void Update(int); // slot +0x20 0x93110
     virtual bool CanBeParalyzed(); // slot +0x28 0x937b2
     virtual void RenderDebug(); // slot +0x34 0x92792
 

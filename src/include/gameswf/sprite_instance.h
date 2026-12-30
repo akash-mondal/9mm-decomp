@@ -30,7 +30,7 @@ struct sprite_instance : gameswf::character {
     virtual void enumerate(gameswf::as_environment *); // slot +0x30 0x41c2c2
     virtual void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // slot +0x40 0x41bd8a
     virtual void this_alive(); // slot +0x44 0x41ed6a
-    virtual int dump(gameswf::tu_string &); // slot +0x4C 0x41c1e8
+    virtual void dump(gameswf::tu_string &); // slot +0x4C 0x41c1e8
     virtual gameswf::as_environment *get_environment(); // slot +0x58 0x41f048
     virtual void advance(float); // slot +0x5C 0x41d09e
     virtual void notify_set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x60 0x41db64

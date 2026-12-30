@@ -11,10 +11,10 @@ struct FlashEventableObject {
     virtual ~FlashEventableObject(); // slot +0x04 0x40152
     virtual void Move(int, int) = 0; // slot +0x0C
     virtual bool IsPointIn(int, int) const = 0; // slot +0x10
-    virtual int Update() = 0; // slot +0x14
+    virtual void Update() = 0; // slot +0x14
     virtual void SetPos(int, int) = 0; // slot +0x18
     virtual glitch::core::position2d<int> GetPos() const = 0; // slot +0x1C
-    virtual int SetState(int); // slot +0x20 0x4005e
+    virtual void SetState(int); // slot +0x20 0x4005e
     virtual void ResetState(); // slot +0x24 0x400a4
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x400be
     virtual glitch::core::recti &GetBounds(); // slot +0x2C 0x400c4

@@ -10,7 +10,7 @@ namespace glitch { namespace scene {
 // size 0x2C
 struct CMeshBuffer : glitch::IReferenceCounted {
     virtual ~CMeshBuffer(); // slot +0x00 0x39ba96
-    virtual bool onDelete(); // slot +0x08 0x39ba7c
+    virtual void onDelete(); // slot +0x08 0x39ba7c
 
     CMeshBuffer(unsigned int, const glitch::video::CPrimitiveStream &, bool); // 0x2d4b7e
     CMeshBuffer(glitch::video::IVideoDriver *, glitch::collada::SMesh &, unsigned int, const glitch::collada::SBufferConfig &, const glitch::collada::SBufferConfig &); // 0x39bd12

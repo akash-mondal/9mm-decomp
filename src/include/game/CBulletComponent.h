@@ -16,7 +16,7 @@ struct CBulletComponent : IComponent, CBullet, IEventRecv {
     virtual void Init(); // slot +0x14 0x73966
     virtual void ReInit(); // slot +0x18 0x73aea
     virtual void ResetComponent(); // slot +0x1C 0x7392a
-    virtual IComponentBase *Update(int); // slot +0x20 0x74e66
+    virtual void Update(int); // slot +0x20 0x74e66
     virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x73a2e
 
     CBulletComponent(CGameObject *); // 0x73d6a

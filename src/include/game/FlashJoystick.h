@@ -11,7 +11,7 @@ struct FlashJoystick : FlashEventableObject {
     virtual ~FlashJoystick(); // slot +0x04 0x3fa00
     virtual void Move(int, int); // slot +0x0C 0x3fadc
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x3fa8e
-    virtual int Update(); // slot +0x14 0x3f7be
+    virtual void Update(); // slot +0x14 0x3f7be
     virtual void SetPos(int, int); // slot +0x18 0x3fc26
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x3f57e
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x3f66a

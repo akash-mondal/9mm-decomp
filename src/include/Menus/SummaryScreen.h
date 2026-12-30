@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x424
 struct SummaryScreen : MenuState {
     virtual ~SummaryScreen(); // slot +0x00 0x1aca6a
-    virtual int GotFocus(); // slot +0x14 0x1aeca0
+    virtual void GotFocus(); // slot +0x14 0x1aeca0
     virtual void LostFocus(); // slot +0x18 0x1ad0e8
-    virtual int Update(); // slot +0x1C 0x1ae4e2
+    virtual void Update(); // slot +0x1C 0x1ae4e2
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1ac790
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1addfc
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1addfc
     virtual void FocusUpperControl(); // slot +0x58 0x1ac79a
     virtual void FocusLowerControl(); // slot +0x5C 0x1ac7a0
     virtual void FocusRightControl(); // slot +0x60 0x1add56

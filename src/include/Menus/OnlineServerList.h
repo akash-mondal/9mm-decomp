@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xE0
 struct OnlineServerList : MenuState {
     virtual ~OnlineServerList(); // slot +0x00 0x1a4e7c
-    virtual int GotFocus(); // slot +0x14 0x1a613c
+    virtual void GotFocus(); // slot +0x14 0x1a613c
     virtual void LostFocus(); // slot +0x18 0x1a4de2
-    virtual int Update(); // slot +0x1C 0x1a6026
+    virtual void Update(); // slot +0x1C 0x1a6026
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1a4a36
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1a59a0
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1a59a0
     virtual void FocusUpperControl(); // slot +0x58 0x1a4a40
     virtual void FocusLowerControl(); // slot +0x5C 0x1a4a46
     virtual void FocusRightControl(); // slot +0x60 0x1a51b2

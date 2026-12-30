@@ -34,8 +34,8 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
         std::vector<double, glitch::core::SAllocator<double> > m_unk_6C; // +0x6C
         glitch::core::stringw *m_unk_78; // +0x78
     };
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x35f5ce
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x36235c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x35f5ce
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x36235c
     virtual ~CTerrainSceneNode(); // slot +0x08 0x3605b0
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35fab0
     virtual void render(void *); // slot +0x1C 0x35faec

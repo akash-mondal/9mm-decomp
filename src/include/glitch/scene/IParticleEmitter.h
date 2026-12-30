@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0xC (never allocated alone)
 struct IParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348098
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348098
     virtual ~IParticleEmitter(); // slot +0x08 0x34865a
     virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&) = 0; // slot +0x10
     virtual void setDirection(const glitch::core::vector3df &) = 0; // slot +0x14

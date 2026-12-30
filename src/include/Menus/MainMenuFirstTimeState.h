@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xC4
 struct MainMenuFirstTimeState : MenuState {
     virtual ~MainMenuFirstTimeState(); // slot +0x00 0x1ab55c
-    virtual int GotFocus(); // slot +0x14 0x1abb6c
+    virtual void GotFocus(); // slot +0x14 0x1abb6c
     virtual void LostFocus(); // slot +0x18 0x1ab9da
-    virtual int Update(); // slot +0x1C 0x1abaa4
+    virtual void Update(); // slot +0x1C 0x1abaa4
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1ab4e2
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1ac150
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1ac150
 
     MainMenuFirstTimeState(); // 0x1ab5c2
 

@@ -12,8 +12,8 @@ struct CGUIButton : glitch::gui::IGUIButton {
     virtual ~CGUIButton(); // slot +0x00 0x2f4d66
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x2f4776
     virtual void draw(); // slot +0x20 0x2f4308
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f4a94
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2f4ea0
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f4a94
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2f4ea0
     virtual void setOverrideFont(glitch::gui::IGUIFont *); // slot +0x7C 0x2f40f8
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x80 0x2f50e2
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &, const glitch::core::recti &); // slot +0x84 0x2f4e08

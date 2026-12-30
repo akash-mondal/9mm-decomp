@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size 0x144
 struct CLightSceneNode : glitch::scene::ISceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x33f65c
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x33f5fa
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x33f65c
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x33f5fa
     virtual ~CLightSceneNode(); // slot +0x08 0x33fbb6
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33f41c
     virtual void render(void *); // slot +0x1C 0x33f3f4

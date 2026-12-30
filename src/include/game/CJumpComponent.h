@@ -14,7 +14,7 @@ struct CJumpComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0xa86ec
     virtual void Load(CMemoryStream *); // slot +0x10 0xa8572
     virtual void Init(); // slot +0x14 0xa80e0
-    virtual IComponentBase *Update(int); // slot +0x20 0xa8256
+    virtual void Update(int); // slot +0x20 0xa8256
 
     CJumpComponent(CGameObject *); // 0xa84ae
     void GetNextPoint(glitch::core::vector3df &, float); // 0xa8104

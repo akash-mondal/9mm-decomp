@@ -14,7 +14,7 @@ struct CFootstepSoundsComponent : IComponent {
     virtual void Init(); // slot +0x14 0x9c8ea
     virtual void ReInit(); // slot +0x18 0x9c592
     virtual void ResetComponent(); // slot +0x1C 0x9c9b6
-    virtual IComponentBase *Update(int); // slot +0x20 0x9c7e4
+    virtual void Update(int); // slot +0x20 0x9c7e4
 
     CFootstepSoundsComponent(CGameObject *); // 0x9c516
     const char *GetRandomSoundId(ECollisionTypes) const; // 0x9c5bc

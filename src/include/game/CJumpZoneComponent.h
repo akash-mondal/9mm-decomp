@@ -11,7 +11,7 @@ struct CJumpZoneComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x12a9a4
     virtual void Load(CMemoryStream *); // slot +0x10 0x12ab1e
     virtual void Init(); // slot +0x14 0x12aa20
-    virtual IComponentBase *Update(int); // slot +0x20 0x12a9ae
+    virtual void Update(int); // slot +0x20 0x12a9ae
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x12aa08
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x12a9f0
 

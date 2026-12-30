@@ -14,8 +14,8 @@ namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
 struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObject, boost::intrusive::list_base_hook<boost::intrusive::tag<glitch::scene::ISceneNode> > {
     struct SSceneNodeDisposer;
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x364704
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3648e4
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x364704
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3648e4
     virtual ~ISceneNode(); // slot +0x08 0x365026
     virtual bool onRegisterSceneNode(); // slot +0x10 0x3638de
     virtual void onAnimate(unsigned int); // slot +0x14 0x3640e6
@@ -71,7 +71,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual void onMaterialChanged(); // slot +0xDC 0x363b44
     virtual void resetTransform(bool); // slot +0xE0 0x363b4a
     virtual void setNodeHierarchyAsShadowCaster(bool); // slot +0xE4 0x36400a
-    virtual bool onDelete(); // slot +0xE8 0x3638ba
+    virtual void onDelete(); // slot +0xE8 0x3638ba
     virtual void notifyVisibilityChanged(bool); // slot +0xEC 0x3638f2
     virtual void onChangedSceneManager(); // slot +0xF0 0x3638f8
 

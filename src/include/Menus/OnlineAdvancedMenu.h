@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x114
 struct OnlineAdvancedMenu : MenuState {
     virtual ~OnlineAdvancedMenu(); // slot +0x00 0x1731e6
-    virtual int GotFocus(); // slot +0x14 0x174fc8
+    virtual void GotFocus(); // slot +0x14 0x174fc8
     virtual void LostFocus(); // slot +0x18 0x173162
-    virtual int Update(); // slot +0x1C 0x17325e
+    virtual void Update(); // slot +0x1C 0x17325e
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x172a70
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x175292
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x175292
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x1732d6
     virtual void FocusUpperControl(); // slot +0x58 0x172a7a
     virtual void FocusLowerControl(); // slot +0x5C 0x172ac6

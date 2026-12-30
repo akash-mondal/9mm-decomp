@@ -15,7 +15,7 @@ struct CHealthComponent : IComponent {
     virtual void Init(); // slot +0x14 0xa3c00
     virtual void ReInit(); // slot +0x18 0xa366a
     virtual void ResetComponent(); // slot +0x1C 0xa33a4
-    virtual IComponentBase *Update(int); // slot +0x20 0xa343c
+    virtual void Update(int); // slot +0x20 0xa343c
     virtual bool CanBeParalyzed(); // slot +0x28 0xa4d30
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xa361a
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xa33c2

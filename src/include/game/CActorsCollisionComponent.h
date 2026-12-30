@@ -12,7 +12,7 @@ struct CActorsCollisionComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x826aa
     virtual void Load(CMemoryStream *); // slot +0x10 0x82832
     virtual void Init(); // slot +0x14 0x82786
-    virtual IComponentBase *Update(int); // slot +0x20 0x826b4
+    virtual void Update(int); // slot +0x20 0x826b4
     virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x826ca
 
     CActorsCollisionComponent(CGameObject *); // 0x82882

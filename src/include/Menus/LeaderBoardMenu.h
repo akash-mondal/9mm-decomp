@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xDC
 struct LeaderBoardMenu : MenuState {
     virtual ~LeaderBoardMenu(); // slot +0x00 0x14dfb6
-    virtual int GotFocus(); // slot +0x14 0x14e006
+    virtual void GotFocus(); // slot +0x14 0x14e006
     virtual void LostFocus(); // slot +0x18 0x14df32
-    virtual int Update(); // slot +0x1C 0x14e938
+    virtual void Update(); // slot +0x1C 0x14e938
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x14da3e
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x14e1de
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x14e1de
 
     LeaderBoardMenu(); // 0x14e4c6
     void LocalizePage(); // 0x14da48

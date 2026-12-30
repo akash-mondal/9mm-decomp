@@ -15,7 +15,7 @@ struct CTargetableComponent : IComponent, IEventRecv {
     virtual void Init(); // slot +0x14 0xe333c
     virtual void ReInit(); // slot +0x18 0xe1f52
     virtual void ResetComponent(); // slot +0x1C 0xe1cbc
-    virtual IComponentBase *Update(int); // slot +0x20 0xe227e
+    virtual void Update(int); // slot +0x20 0xe227e
     virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xe384c
 
     CTargetableComponent(CGameObject *); // 0xe2060

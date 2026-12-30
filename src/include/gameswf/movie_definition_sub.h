@@ -36,7 +36,7 @@ struct movie_definition_sub : gameswf::movie_definition {
     virtual const gameswf::sound_sample *get_sound_sample(int) = 0; // slot +0xA0
     virtual void add_sound_sample(int, gameswf::sound_sample *) = 0; // slot +0xA4
     virtual void export_resource(const gameswf::tu_string &, gameswf::character_def *) = 0; // slot +0xA8
-    virtual int add_import(const gameswf::tu_string &, int, const gameswf::tu_string &) = 0; // slot +0xAC
+    virtual void add_import(const gameswf::tu_string &, int, const gameswf::tu_string &) = 0; // slot +0xAC
     virtual void add_bitmap_info(gameswf::bitmap_info *) = 0; // slot +0xB0
     virtual gameswf::create_bitmaps_flag get_create_bitmaps() const = 0; // slot +0xB4
     virtual gameswf::create_font_shapes_flag get_create_font_shapes() const = 0; // slot +0xB8

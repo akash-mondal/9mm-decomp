@@ -14,7 +14,7 @@ struct CPlayerBaseComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0xc0364
     virtual void Init(); // slot +0x14 0xbff48
     virtual void ResetComponent(); // slot +0x1C 0xbff9e
-    virtual IComponentBase *Update(int); // slot +0x20 0xbff74
+    virtual void Update(int); // slot +0x20 0xbff74
     virtual void Enable(bool); // slot +0x38 0xc04e4
 
     CPlayerBaseComponent(CGameObject *); // 0xc0778

@@ -16,7 +16,7 @@ struct CMotionComponent : IComponent {
     virtual void Init(); // slot +0x14 0xabf3a
     virtual void ReInit(); // slot +0x18 0xac312
     virtual void ResetComponent(); // slot +0x1C 0xabe96
-    virtual IComponentBase *Update(int); // slot +0x20 0xb0b1c
+    virtual void Update(int); // slot +0x20 0xb0b1c
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xabadc
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xab7b0
     virtual void RenderDebug(); // slot +0x34 0xac404
@@ -43,7 +43,7 @@ struct CMotionComponent : IComponent {
     void UpdateMoveIntensity(glitch::core::vector2df); // 0xacee8
     void RunAimedWalkAnimation(CGameObject *); // 0xad028
     bool SetNextPointOnPath(); // 0xad16c
-    bool StartRunPath(); // 0xad2d6
+    void StartRunPath(); // 0xad2d6
     bool StartWalkPath(); // 0xad356
     void LookAtYaw(const glitch::core::vector3df &, float); // 0xad3b0
     void LookAtPitch(CGameObject *, float); // 0xad438

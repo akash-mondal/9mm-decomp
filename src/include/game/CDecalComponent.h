@@ -13,7 +13,7 @@ struct CDecalComponent : IComponent {
     virtual void Init(); // slot +0x14 0x96dcc
     virtual void ReInit(); // slot +0x18 0x96db0
     virtual void ResetComponent(); // slot +0x1C 0x96dbe
-    virtual IComponentBase *Update(int); // slot +0x20 0x96ffe
+    virtual void Update(int); // slot +0x20 0x96ffe
     virtual void Enable(bool); // slot +0x38 0x97086
 
     CDecalComponent(CGameObject *); // 0x97050

@@ -30,7 +30,7 @@ struct BlendController {
     glitch::collada::ISceneNodeAnimator *findActiveAnimation(int); // 0xb83d4
     void updateSync(int); // 0xb84ae
     void sendEvenents(float, float); // 0xb8918
-    int checkEvents(); // 0xb8a56
+    void checkEvents(); // 0xb8a56
     void addEvent(const char *, float); // 0xb931e
 
     BlendController *m_blendController; // +0x0

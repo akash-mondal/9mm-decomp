@@ -12,7 +12,7 @@ struct CTriggerComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0xe5e92
     virtual void Init(); // slot +0x14 0xe6486
     virtual void ResetComponent(); // slot +0x1C 0xe5b5c
-    virtual IComponentBase *Update(int); // slot +0x20 0xe6238
+    virtual void Update(int); // slot +0x20 0xe6238
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xe5b9c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xe5b84
 

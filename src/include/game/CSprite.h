@@ -8,5 +8,5 @@
 struct CSprite {
     static void ResetClip(); // 0x6f9c
 
-    static unsigned char s_clipRect[16]; // 0x58db98
+    static glitch::core::recti s_clipRect; // 0x58db98
 };

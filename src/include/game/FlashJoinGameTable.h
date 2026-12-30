@@ -11,7 +11,7 @@ struct FlashJoinGameTable : FlashRankTable {
     virtual ~FlashJoinGameTable(); // slot +0x04 0x151676
     virtual void Move(int, int); // slot +0x0C 0x15139a
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x1513b8
-    virtual int Update(); // slot +0x14 0x151394
+    virtual void Update(); // slot +0x14 0x151394
     virtual void SetPos(int, int); // slot +0x18 0x1513a6
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x1513e2
     virtual void SetBounds(int, int, int, int, bool); // slot +0x34 0x1513a0

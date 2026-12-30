@@ -10,7 +10,7 @@
 namespace glitch { namespace scene {
 // size 0x60
 struct CParticleBoxEmitter : glitch::scene::IParticleBoxEmitter {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x343894
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x343894
     virtual ~CParticleBoxEmitter(); // slot +0x08 0x344522
     virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x343d70
     virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3443a4

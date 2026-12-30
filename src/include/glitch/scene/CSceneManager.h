@@ -56,8 +56,8 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
         glitch::scene::ISceneNode *m_sceneNode; // +0x0
         glitch::scene::IMeshLoader **m_meshLoader; // +0x4
     };
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x34ecf2
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3520b8
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x34ecf2
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3520b8
     virtual ~CSceneManager(); // slot +0x08 0x35254c
     virtual glitch::scene::CEmptySceneNode *getSceneNodeFromId(int, glitch::scene::ISceneNode *); // slot +0x10 0x34f10e
     virtual void getSceneNodeFromUID(const char *, glitch::scene::ISceneNode *); // slot +0x14 0x34eda8

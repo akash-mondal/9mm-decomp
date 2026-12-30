@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xE0
 struct SelectDifficultyMenu : MenuState {
     virtual ~SelectDifficultyMenu(); // slot +0x00 0x4a320
-    virtual int GotFocus(); // slot +0x14 0x4b7c2
+    virtual void GotFocus(); // slot +0x14 0x4b7c2
     virtual void LostFocus(); // slot +0x18 0x49dd4
-    virtual int Update(); // slot +0x1C 0x490c8
+    virtual void Update(); // slot +0x1C 0x490c8
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x483f4
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x4dc4e
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x4dc4e
 
     SelectDifficultyMenu(); // 0x4a586
     void StartNewGame(int); // 0x4b57c

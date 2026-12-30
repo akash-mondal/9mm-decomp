@@ -1,10 +1,15 @@
 #include "Menus/IgmUnlockSkillsMenu.h"
 #include "Menus/ConfrimForActionMenuState.h"
+#include "game/Application.h"
 #include "game/CGameProgress.h"
+#include "game/CStrings.h"
 #include "game/CUpgradesManager.h"
 #include "game/FlashArrowMenu.h"
+#include "game/FlashButton.h"
 #include "game/FlashEventableObject.h"
+#include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
+#include "game/MpManager.h"
 #include "glitch/core/position2d.h"
 #include "glitch/core/rect.h"
 
@@ -18,8 +23,82 @@ struct UnlockSkillItemInfo
 
 extern UnlockSkillItemInfo *GetUnlockSkillsInfoIGM(int index);
 extern "C" int printf(const char *fmt, ...);
+extern void GXCharToChar(char *dst, const char *src, bool flag);
+extern FlashEventManager *fn_0018324e();
 
 namespace Menus {
+
+void IgmUnlockSkillsMenu::GotFocus()
+{
+    MenuState::GotFocus();
+
+    FlashManager *flash = FlashManager::GetInstance();
+    flash->SetVisible("widgetIGM", true, false);
+    flash->SetVisible("mc_objectivesbg", true, false);
+
+    char title[1024];
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(title, strings->m_unk_0 + strings->m_unk_4[0x9b0 / 4], false);
+    flash->SetText("txt_uskillstitle", title, false);
+    flash->SetVisible("txt_uskillstitle", true, false);
+
+    FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
+    arrowMenu->AddMenuBtnsForEvents();
+    arrowMenu->RefreshMenuButtons();
+
+    UpdateButtonPositions();
+    ShowMoney();
+    SetItemTexts();
+
+    fn_0018324e()->SetHandler(this);
+
+    for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+    {
+        if (m_unk_5C[i]->m_unk_8 == 0xf7)
+        {
+            if (!MpManager::Singleton)
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                       "../../src/MultiplayerManager/MpManager.h");
+            if (MpManager::Singleton->IsBluetooth())
+            {
+                m_unk_5C[i]->SetState(1);
+            }
+            else
+            {
+                if (!MpManager::Singleton)
+                    printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                           "../../src/MultiplayerManager/MpManager.h");
+                if (MpManager::Singleton->IsWiFi())
+                    m_unk_5C[i]->SetState(1);
+                else
+                    m_unk_5C[i]->SetState(0);
+            }
+        }
+    }
+
+}
+
+void IgmUnlockSkillsMenu::InitButtons()
+{
+    std::vector<std::string> names;
+    UnlockSkillItemInfo info;
+    std::string buttonName;
+    for (int i = 0; i < 0xf; ++i)
+    {
+        info = *GetUnlockSkillsInfoIGM(i);
+        buttonName = "btn_" + info.name;
+        m_unk_5C.push_back(new FlashButton(buttonName.c_str(), i + m_unk_C8, 0, -1, false, false));
+        names.push_back(buttonName);
+    }
+
+    FlashArrowMenu *arrowMenu = new FlashArrowMenu(
+        "btn_uskills_arrow_up", 0xe2, "btn_uskills_arrow_down", 0xe3, names, 7, 1, false, 0xe1, true);
+    arrowMenu->SetOffset(1, 1);
+    arrowMenu->SetDirection(true);
+    m_unk_5C.push_back(arrowMenu);
+    m_unk_CC = static_cast<int>(m_unk_5C.size()) - 1;
+    m_unk_5C.push_back(new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false));
+}
 
 void IgmUnlockSkillsMenu::UpdateButtonPositions()
 {

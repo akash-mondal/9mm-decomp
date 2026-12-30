@@ -10,8 +10,8 @@ namespace glitch { namespace gui {
 struct CGUIMessageBox : glitch::gui::CGUIWindow {
     virtual ~CGUIMessageBox(); // slot +0x00 0x30c8a4
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x30ba76
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30c3d0
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30c64c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30c3d0
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30c64c
 
     CGUIMessageBox(glitch::gui::IGUIEnvironment *, const wchar_t *, const wchar_t *, int, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30c4c8
     void refreshControls(); // 0x30bcc6

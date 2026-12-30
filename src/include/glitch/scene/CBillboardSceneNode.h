@@ -20,8 +20,8 @@ struct CBillboardSceneNode : glitch::scene::IBillboardSceneNode {
     virtual float *getBoundingBox() const; // slot +0x24 0x33ad7c
     virtual boost::intrusive_ptr<glitch::video::CMaterial> *getMaterial(unsigned int); // slot +0x28 0x33ae22
     virtual int getMaterialCount() const; // slot +0x2C 0x33ae3a
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x30 0x33aed6
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x34 0x33af9a
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x30 0x33aed6
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x34 0x33af9a
     virtual int getType() const; // slot +0x38 0x33bb38
     virtual glitch::scene::ISceneNode *clone(); // slot +0x3C 0x33ba86
 

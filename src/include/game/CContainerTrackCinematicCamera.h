@@ -12,7 +12,7 @@ struct CContainerTrackCinematicCamera {
     CContainerTrackCinematicCamera &operator=(const CContainerTrackCinematicCamera &); // 0x8ba7e
     void Load(CMemoryStream *); // 0x8bd2a
 
-    int m_unk_0; // +0x0
+    glitch::core::stringc m_unk_0; // +0x0
     std::vector<CContainerTrackCinematicCameraEvent> m_unk_4; // +0x4
 };
 SIZE_IS(CContainerTrackCinematicCamera, 0x10);

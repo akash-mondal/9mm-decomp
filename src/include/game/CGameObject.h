@@ -94,7 +94,7 @@ struct CGameObject : EventManager, IEventRecv {
     void BindParamsFromRTT(glitch::scene::ISceneNode *); // 0xe9ae0
     void CollectNodesWithMaterial_(glitch::scene::ISceneNode *); // 0xea238
     int AddMaterialToAllNodes(const char *, const char *); // 0xea4c8
-    glitch::scene::E_SCENE_NODE_TYPE InitMaterials(glitch::scene::ISceneNode *); // 0xea7ac
+    void InitMaterials(glitch::scene::ISceneNode *); // 0xea7ac
     void GetQuaternionRotation(glitch::core::quaternion &) const; // 0xead20
     void SetNode(glitch::scene::ISceneNode *); // 0xeae00
     void SetRotationQauternion(const glitch::core::quaternion &); // 0xeae8e

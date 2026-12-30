@@ -36,7 +36,7 @@ struct CHighwayComponent : IComponent {
     virtual void Init(); // slot +0x14 0x1399be
     virtual void ReInit(); // slot +0x18 0x1399c4
     virtual void ResetComponent(); // slot +0x1C 0x139958
-    virtual IComponentBase *Update(int); // slot +0x20 0x139b92
+    virtual void Update(int); // slot +0x20 0x139b92
 
     CHighwayComponent(CGameObject *); // 0x1398c8
     void WaitForSign(int); // 0x13999e

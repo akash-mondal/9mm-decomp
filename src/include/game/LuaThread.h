@@ -20,7 +20,7 @@ struct LuaThread : IEventRecv, IComponentEventListener {
     void HandleYield(); // 0x101eaa
     void Resume(int); // 0x1022d6
     bool Start(lua_State *, int, int, ScriptParam *); // 0x1024a8
-    bool Update(int); // 0x1026d2
+    void Update(int); // 0x1026d2
 
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC

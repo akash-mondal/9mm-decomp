@@ -10,12 +10,12 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| Rewritten, every branch tested | 139 | 16 KB |
-| Rewritten, some branches not reached by the test | 88 | 50 KB |
-| Rewritten, cannot be run by the test yet | 16 | 9 KB |
+| Rewritten, every branch tested | 206 | 24 KB |
+| Rewritten, some branches not reached by the test | 107 | 60 KB |
+| Rewritten, cannot be run by the test yet | 21 | 13 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **1.8 %** of the functions, **2.5 %** of the code.
+Tested so far: **2.5 %** of the functions, **3.2 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -24,30 +24,30 @@ Classes with the most finished functions:
 | Class | Done | Of |
 |---|---:|---:|
 | `PlayerAnimationComponent` | 38 | 61 |
+| `CGameObject` | 26 | 81 |
 | `CustomSceneNodeAnimatorSet` | 17 | 21 |
 | `CWeaponManager` | 15 | 71 |
-| `CGameObject` | 12 | 81 |
+| `CLevel` | 12 | 117 |
 | `Comms` | 12 | 69 |
 | `VoxSoundManager` | 12 | 41 |
 | `CHighwayComponent` | 11 | 12 |
-| `CLevel` | 9 | 117 |
+| `Menus` | 10 | 10 |
 | `XPlayerLeaderBoard` | 9 | 31 |
 | `Menus::JoinGameMenuBT` | 9 | 11 |
 | `GS_InGameMenuFlash` | 9 | 10 |
+| `CFpsParticleBoxEmitter` | 7 | 39 |
+| `CMotionComponent` | 6 | 55 |
+| `CUpgradesManager` | 6 | 34 |
 | `CGameProgress` | 6 | 10 |
 | `RenderFX` | 5 | 45 |
 | `Menus::LeaderBoardMenu` | 5 | 10 |
 | `CTriLooseOctTreeNode` | 5 | 7 |
+| `CPlayerBaseComponent` | 4 | 23 |
 | `Menus::IgmHelp` | 4 | 18 |
 | `Menus::MainMenuInfo` | 4 | 13 |
 | `FlashManager` | 3 | 66 |
-| `CUpgradesManager` | 3 | 34 |
 | `GS_IngameLoading` | 3 | 10 |
-| `Menus::OnlineGameMenu` | 2 | 18 |
-| `Menus::IgmUnlockSkillsMenu` | 2 | 17 |
-| `Menus::SummaryScreen` | 2 | 17 |
-| `CComponentBuiltinCollisionBox` | 2 | 2 |
-| `CComponentEnemySounds` | 2 | 2 |
+| `Menus::MultiplayerMenu` | 3 | 10 |
 
 ## How a function is tested
 

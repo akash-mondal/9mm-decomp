@@ -9,10 +9,10 @@ namespace glitch { namespace io {
 // size 0x28
 struct CPakReader : glitch::IReferenceCounted {
     virtual ~CPakReader(); // slot +0x00 0x32b38c
-    virtual int openFile(const char *); // slot +0x0C 0x32b472
+    virtual glitch::io::IReadFile *openFile(const char *); // slot +0x0C 0x32b472
 
     CPakReader(glitch::io::IReadFile *, bool, bool); // 0x32b64e
-    void openFile(int); // 0x32b1d2
+    glitch::io::IReadFile *openFile(int); // 0x32b1d2
     void deletePathFromFilename(glitch::core::stringc &); // 0x32b228
     void extractFilename(glitch::io::SPakFileEntry *); // 0x32b260
     int findFile(const char *); // 0x32b3c6

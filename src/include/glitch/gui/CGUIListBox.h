@@ -24,8 +24,8 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x3099b0
     virtual void updateAbsolutePosition(); // slot +0x0C 0x307d3e
     virtual void draw(); // slot +0x20 0x308682
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x309380
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x309696
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x309380
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x309696
     virtual int getItemCount() const; // slot +0x7C 0x3080f0
     virtual bool getListItem(unsigned int) const; // slot +0x80 0x308144
     virtual void addItem(const wchar_t *); // slot +0x84 0x307bfe

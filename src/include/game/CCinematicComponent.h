@@ -15,7 +15,7 @@ struct CCinematicComponent : IComponent {
     virtual void Init(); // slot +0x14 0x884fa
     virtual void ReInit(); // slot +0x18 0x88cca
     virtual void ResetComponent(); // slot +0x1C 0x876e4
-    virtual IComponentBase *Update(int); // slot +0x20 0x88ff2
+    virtual void Update(int); // slot +0x20 0x88ff2
     virtual void Enable(bool, bool); // slot +0x3C 0x88e4e
 
     CCinematicComponent(CGameObject *); // 0x88604

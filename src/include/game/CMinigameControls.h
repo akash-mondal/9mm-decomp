@@ -39,7 +39,7 @@ struct CMinigameControls : IComponent {
     virtual ~CMinigameControls(); // slot +0x00 0x697d4
     virtual void OnEvent(int, const void *); // slot +0x08 0x672fa
     virtual int GetType() const; // slot +0x0C 0x6c156
-    virtual IComponentBase *Update(int); // slot +0x20 0x6c150
+    virtual void Update(int); // slot +0x20 0x6c150
 
     CMinigameControls(); // 0x69a1a
     bool started(); // 0x671a6

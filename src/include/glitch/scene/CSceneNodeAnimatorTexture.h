@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size 0x30
 struct CSceneNodeAnimatorTexture : glitch::scene::ISceneNodeAnimator {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x35a526
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x35a75e
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x35a526
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x35a75e
     virtual ~CSceneNodeAnimatorTexture(); // slot +0x08 0x35a710
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x35a45a
     virtual void updateTime(unsigned int); // slot +0x14 0x35a454

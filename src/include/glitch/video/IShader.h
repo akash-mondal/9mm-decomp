@@ -10,7 +10,7 @@ namespace glitch { namespace video {
 struct IShader : glitch::IReferenceCounted {
     virtual ~IShader(); // slot +0x00 0x392f54
     virtual void serializeAttributes(glitch::io::IAttributes *) const; // slot +0x0C 0x393022
-    virtual int deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x3931ee
+    virtual void deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x3931ee
     virtual void releaseDriverSpecificResources() = 0; // slot +0x14
 
     IShader(unsigned short, const char *, glitch::video::IVideoDriver *); // 0x392f9c

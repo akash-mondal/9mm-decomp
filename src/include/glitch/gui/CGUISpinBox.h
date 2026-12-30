@@ -12,8 +12,8 @@ struct CGUISpinBox : glitch::gui::IGUISpinBox {
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x310f5a
     virtual void setText(const wchar_t *); // slot +0x44 0x310760
     virtual wchar_t *getText() const; // slot +0x48 0x3107b2
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x31083e
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x311082
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x31083e
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x311082
     virtual int getEditBox() const; // slot +0x7C 0x3106a2
     virtual void setValue(float); // slot +0x80 0x3107ca
     virtual float getValue() const; // slot +0x84 0x31112e

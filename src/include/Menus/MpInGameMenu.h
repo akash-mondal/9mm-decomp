@@ -10,11 +10,11 @@ namespace Menus {
 // size 0xF8
 struct MpInGameMenu : MenuState {
     virtual ~MpInGameMenu(); // slot +0x00 0x15ca7c
-    virtual int GotFocus(); // slot +0x14 0x15db54
+    virtual void GotFocus(); // slot +0x14 0x15db54
     virtual void LostFocus(); // slot +0x18 0x15cacc
-    virtual int Update(); // slot +0x1C 0x15d708
+    virtual void Update(); // slot +0x1C 0x15d708
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x15ca0e
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x15cfb6
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x15cfb6
 
     MpInGameMenu(); // 0x15cc20
 

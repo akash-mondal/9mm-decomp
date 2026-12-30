@@ -12,7 +12,7 @@ struct SlomoButton : FlashEventableObject {
     virtual ~SlomoButton(); // slot +0x04 0x731da
     virtual void Move(int, int); // slot +0x0C 0x72d0e
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x72d7c
-    virtual int Update(); // slot +0x14 0x7344a
+    virtual void Update(); // slot +0x14 0x7344a
     virtual void SetPos(int, int); // slot +0x18 0x72e1e
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x735c0
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x7330e

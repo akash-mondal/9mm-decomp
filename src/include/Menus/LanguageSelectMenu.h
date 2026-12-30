@@ -9,11 +9,11 @@ namespace Menus {
 // size 0x114
 struct LanguageSelectMenu : MenuState {
     virtual ~LanguageSelectMenu(); // slot +0x00 0x17c666
-    virtual int GotFocus(); // slot +0x14 0x17cc2c
+    virtual void GotFocus(); // slot +0x14 0x17cc2c
     virtual void LostFocus(); // slot +0x18 0x17cfc4
-    virtual int Update(); // slot +0x1C 0x17cdc8
+    virtual void Update(); // slot +0x1C 0x17cdc8
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x17c444
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x17d04a
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x17d04a
     virtual void FocusUpperControl(); // slot +0x58 0x17c522
     virtual void FocusLowerControl(); // slot +0x5C 0x17c44e
     virtual void FocusRightControl(); // slot +0x60 0x17c4a2

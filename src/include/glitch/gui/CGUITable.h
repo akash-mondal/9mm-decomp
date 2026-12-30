@@ -37,8 +37,8 @@ struct CGUITable : glitch::gui::IGUITable {
     virtual ~CGUITable(); // slot +0x00 0x3180a4
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x316b50
     virtual void draw(); // slot +0x20 0x315fe4
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x316fac
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x31833e
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x316fac
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x31833e
     virtual void addColumn(const wchar_t *, int); // slot +0x7C 0x31815a
     virtual void removeColumn(unsigned int); // slot +0x80 0x317924
     virtual int getColumnCount() const; // slot +0x84 0x315f2c

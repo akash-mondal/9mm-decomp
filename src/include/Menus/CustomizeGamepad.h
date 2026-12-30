@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x138
 struct CustomizeGamepad : MenuState, IEventRecv {
     virtual ~CustomizeGamepad(); // slot +0x00 0xa9020
-    virtual int GotFocus(); // slot +0x14 0xa95ac
+    virtual void GotFocus(); // slot +0x14 0xa95ac
     virtual void LostFocus(); // slot +0x18 0xa93c8
-    virtual int Update(); // slot +0x1C 0xa9002
+    virtual void Update(); // slot +0x1C 0xa9002
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0xa8dfc
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0xaa03c
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0xaa03c
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0xa8f1a
     virtual void FocusUpperControl(); // slot +0x58 0xa8e04
     virtual void FocusLowerControl(); // slot +0x5C 0xa8e5a

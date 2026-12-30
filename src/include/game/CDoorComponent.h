@@ -15,7 +15,7 @@ struct CDoorComponent : IComponent, IEventRecv {
     virtual void Init(); // slot +0x14 0x99a9a
     virtual void ReInit(); // slot +0x18 0x99134
     virtual void ResetComponent(); // slot +0x1C 0x99116
-    virtual IComponentBase *Update(int); // slot +0x20 0x9990c
+    virtual void Update(int); // slot +0x20 0x9990c
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x99210
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x991b2
     virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x9927e

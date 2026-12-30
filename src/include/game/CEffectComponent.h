@@ -14,7 +14,7 @@ struct CEffectComponent : IComponent {
     virtual void Init(); // slot +0x14 0x9a8d6
     virtual void ReInit(); // slot +0x18 0x9a2be
     virtual void ResetComponent(); // slot +0x1C 0x9a2a2
-    virtual IComponentBase *Update(int); // slot +0x20 0x9a334
+    virtual void Update(int); // slot +0x20 0x9a334
     virtual void SetVisible(bool); // slot +0x24 0x9a402
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x9a30c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x9a5ec

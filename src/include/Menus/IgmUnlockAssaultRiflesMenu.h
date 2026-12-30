@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xD0
 struct IgmUnlockAssaultRiflesMenu : MenuState {
     virtual ~IgmUnlockAssaultRiflesMenu(); // slot +0x00 0x1834e6
-    virtual int GotFocus(); // slot +0x14 0x18d07e
+    virtual void GotFocus(); // slot +0x14 0x18d07e
     virtual void LostFocus(); // slot +0x18 0x1853a2
-    virtual int Update(); // slot +0x1C 0x18d02a
+    virtual void Update(); // slot +0x1C 0x18d02a
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x182b72
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x18d478
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x18d478
     virtual void FocusUpperControl(); // slot +0x58 0x183f6e
     virtual void FocusLowerControl(); // slot +0x5C 0x183ec4
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x184808

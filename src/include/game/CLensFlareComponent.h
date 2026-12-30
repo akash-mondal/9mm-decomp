@@ -11,7 +11,7 @@ struct CLensFlareComponent : IComponent {
     virtual void OnEvent(int, const void *); // slot +0x08 0xa8c78
     virtual int GetType() const; // slot +0x0C 0xa8d6a
     virtual void Load(CMemoryStream *); // slot +0x10 0xa8d04
-    virtual IComponentBase *Update(int); // slot +0x20 0xa8c72
+    virtual void Update(int); // slot +0x20 0xa8c72
 
     CLensFlareComponent(CGameObject *); // 0xa8ce0
 

@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x124
 struct OnlineLogin : MenuState {
     virtual ~OnlineLogin(); // slot +0x00 0x149b90
-    virtual int GotFocus(); // slot +0x14 0x14a37a
+    virtual void GotFocus(); // slot +0x14 0x14a37a
     virtual void LostFocus(); // slot +0x18 0x14a084
-    virtual int Update(); // slot +0x1C 0x14a212
+    virtual void Update(); // slot +0x1C 0x14a212
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x149b70
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x14abe0
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x14abe0
 
     OnlineLogin(); // 0x149c02
     void enmaskUserData(char *, char *); // 0x14a0ea

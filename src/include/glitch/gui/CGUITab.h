@@ -11,8 +11,8 @@ namespace glitch { namespace gui {
 struct CGUITab : glitch::gui::IGUITab {
     virtual ~CGUITab(); // slot +0x00 0x315258
     virtual void draw(); // slot +0x20 0x31302e
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3146f6
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3148ae
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3146f6
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3148ae
     virtual int getNumber() const; // slot +0x7C 0x31300e
     virtual void setDrawBackground(bool); // slot +0x80 0x313096
     virtual void setBackgroundColor(glitch::video::SColor); // slot +0x84 0x3130a8

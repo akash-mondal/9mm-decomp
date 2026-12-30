@@ -38,8 +38,8 @@ struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExcha
     virtual const std::list<glitch::gui::IGUIElement *, glitch::core::SAllocator<glitch::gui::IGUIElement *> > &getChildren() const; // slot +0x68 0x301ef0
     virtual bool getElementFromId(int, bool) const; // slot +0x6C 0x30244e
     virtual const char *getTypeName() const; // slot +0x70 0x302084
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x302ac2
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3037d2
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x302ac2
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3037d2
 
     IGUIElement(glitch::gui::EGUI_ELEMENT_TYPE, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x3019c8
     void setTabOrder(int); // 0x2fe496

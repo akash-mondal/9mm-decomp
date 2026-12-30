@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xF0
 struct CreateGameMenu : MenuState {
     virtual ~CreateGameMenu(); // slot +0x00 0x13b8fe
-    virtual int GotFocus(); // slot +0x14 0x13e4bc
+    virtual void GotFocus(); // slot +0x14 0x13e4bc
     virtual void LostFocus(); // slot +0x18 0x13b846
-    virtual int Update(); // slot +0x1C 0x13f82a
+    virtual void Update(); // slot +0x1C 0x13f82a
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x13b6b8
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x13e86a
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x13e86a
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x13bbd8
     virtual void FocusUpperControl(); // slot +0x58 0x13bac4
     virtual void FocusLowerControl(); // slot +0x5C 0x13ba2c
@@ -25,7 +25,7 @@ struct CreateGameMenu : MenuState {
     void SetEnabledOtherObjects(int, bool); // 0x13b6d0
     int SetLevelNameField(int); // 0x13bb50
     void SetDefaults(); // 0x13df88
-    bool UpdateInternalState(); // 0x13f2c6
+    void UpdateInternalState(); // 0x13f2c6
 
     bool m_unk_C1; // +0xC1
     int m_unk_C4; // +0xC4

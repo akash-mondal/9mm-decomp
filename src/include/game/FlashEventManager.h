@@ -24,7 +24,7 @@ struct FlashEventManager {
     void Remove(FlashEventableObject *); // 0x522fc
     void OnInterrupt(bool); // 0x52326
     void RemoveAllObjects(); // 0x5238e
-    int ProcessEventAsync(const IEvent *, const EventManager *); // 0x5247c
+    void ProcessEventAsync(const IEvent *, const EventManager *); // 0x5247c
     void Update(); // 0x52cae
 
     std::list<FlashEventableObject *> m_unk_4; // +0x4

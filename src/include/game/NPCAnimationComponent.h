@@ -11,7 +11,7 @@ struct NPCAnimationComponent : PlayerAnimationComponent {
     virtual int GetType() const; // slot +0x0C 0xb198a
     virtual void Load(CMemoryStream *); // slot +0x10 0xb4fa8
     virtual void ResetComponent(); // slot +0x1C 0xb1dca
-    virtual IComponentBase *Update(int); // slot +0x20 0xb1d1a
+    virtual void Update(int); // slot +0x20 0xb1d1a
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xb236a
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xb219c
     virtual void ShootAnimStart(const char *, bool, float, float); // slot +0x3C 0xb211a

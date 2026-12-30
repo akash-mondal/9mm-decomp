@@ -9,8 +9,8 @@ namespace glitch { namespace collada {
 // size about 0x2C (never allocated alone)
 struct ISceneNodeAnimator : glitch::scene::ISceneNodeAnimator {
     enum E_INTERPOLATION_MODE { EIM_DEFAULT = 0, EIM_STEP = 1, EIM_LINEAR = 2 }; // names from the string table in the binary
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2f0958
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2f095e
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2f0958
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2f095e
     virtual ~ISceneNodeAnimator(); // slot +0x08 0x2f0dea
     virtual void updateTime(unsigned int); // slot +0x14 0x2f0c70
     virtual glitch::scene::ISceneNodeAnimator *createClone(); // slot +0x18 0x2f0964

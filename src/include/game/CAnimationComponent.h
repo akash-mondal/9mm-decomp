@@ -15,7 +15,7 @@ struct CAnimationComponent : IComponent {
     virtual void Init(); // slot +0x14 0x83318
     virtual void ReInit(); // slot +0x18 0x832f2
     virtual void ResetComponent(); // slot +0x1C 0x82ba4
-    virtual IComponentBase *Update(int); // slot +0x20 0x83f30
+    virtual void Update(int); // slot +0x20 0x83f30
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x82e32
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x8310a
 

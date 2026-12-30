@@ -9,11 +9,11 @@ namespace Menus {
 // size 0x17C
 struct IGMWeaponSelectMenu : MenuState {
     virtual ~IGMWeaponSelectMenu(); // slot +0x00 0x1579aa
-    virtual int GotFocus(); // slot +0x14 0x1574c0
+    virtual void GotFocus(); // slot +0x14 0x1574c0
     virtual void LostFocus(); // slot +0x18 0x154b36
-    virtual int Update(); // slot +0x1C 0x154046
+    virtual void Update(); // slot +0x1C 0x154046
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x15404c
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x156b4c
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x156b4c
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x154176
     virtual void FocusUpperControl(); // slot +0x58 0x154976
     virtual void FocusLowerControl(); // slot +0x5C 0x154a58

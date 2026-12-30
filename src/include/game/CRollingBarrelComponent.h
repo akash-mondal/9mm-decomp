@@ -11,7 +11,7 @@ struct CRollingBarrelComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x15077a
     virtual void Load(CMemoryStream *); // slot +0x10 0x1507fe
     virtual void Init(); // slot +0x14 0x150e8e
-    virtual IComponentBase *Update(int); // slot +0x20 0x150cec
+    virtual void Update(int); // slot +0x20 0x150cec
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x150784
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x150e68
 

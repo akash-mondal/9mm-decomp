@@ -13,7 +13,7 @@ struct CDestroyableComponent : IComponent {
     virtual void Init(); // slot +0x14 0x97db8
     virtual void ReInit(); // slot +0x18 0x97206
     virtual void ResetComponent(); // slot +0x1C 0x97214
-    virtual IComponentBase *Update(int); // slot +0x20 0x978fc
+    virtual void Update(int); // slot +0x20 0x978fc
     virtual void Enable(bool); // slot +0x38 0x9810e
 
     CDestroyableComponent(CGameObject *); // 0x97146

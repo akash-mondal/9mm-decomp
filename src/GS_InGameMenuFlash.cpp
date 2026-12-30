@@ -6,10 +6,6 @@
 
 extern "C" void ActivateStatusBar(int activate);
 
-GS_InGameMenuFlash::GS_InGameMenuFlash() : gxGameState()
-{
-}
-
 void GS_InGameMenuFlash::Pause()
 {
 }

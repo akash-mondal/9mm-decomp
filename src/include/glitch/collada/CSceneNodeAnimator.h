@@ -18,8 +18,8 @@ struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC
     };
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2eaf3a
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2eae8c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2eaf3a
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2eae8c
     virtual ~CSceneNodeAnimator(); // slot +0x08 0x2eb732
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int); // slot +0x10 0x2eae78
     virtual void updateTime(unsigned int); // slot +0x14 0x2eb36a

@@ -8,8 +8,8 @@
 namespace glitch { namespace collada {
 // size 0x16C
 struct CSkinnedMeshSceneNode : glitch::collada::CMeshSceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2dc0fc
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2dc106
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2dc0fc
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2dc106
     virtual ~CSkinnedMeshSceneNode(); // slot +0x08 0x2dc360
     virtual int getTransformedBoundingBox() const; // slot +0x34 0x2f0022
     virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2dc28e

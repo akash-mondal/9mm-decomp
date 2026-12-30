@@ -14,7 +14,7 @@ struct CSoundPortalComponent : IComponent {
     virtual void Init(); // slot +0x14 0x12c0f8
     virtual void ReInit(); // slot +0x18 0x12bfa8
     virtual void ResetComponent(); // slot +0x1C 0x12bfae
-    virtual IComponentBase *Update(int); // slot +0x20 0x12c23e
+    virtual void Update(int); // slot +0x20 0x12c23e
     virtual void Enable(bool); // slot +0x38 0x12c3b4
 
     CSoundPortalComponent(CGameObject *); // 0x12bf60

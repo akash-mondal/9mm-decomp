@@ -23,7 +23,7 @@ struct StateAutomat {
         virtual Structs::GameObjectState *SA_CreateStateData(int, CMemoryStream *) = 0; // slot +0x00
         virtual GameObjectState *SA_CreateState(StateAutomat &, const Structs::SA_State &) = 0; // slot +0x04
         virtual bool SA_CheckCondition(const StateAutomat::State &, int) = 0; // slot +0x08
-        virtual CAwarenessComponent *SA_ProcessScriptInstruction(int, int) = 0; // slot +0x0C
+        virtual void SA_ProcessScriptInstruction(int, int) = 0; // slot +0x0C
         virtual void SA_OnFocusGain(StateAutomat::State &) = 0; // slot +0x10
         virtual void SA_OnUpdate(StateAutomat::State &, int) = 0; // slot +0x14
         virtual void SA_OnFocusLost(StateAutomat::State &) = 0; // slot +0x18

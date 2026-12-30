@@ -10,8 +10,8 @@
 namespace glitch { namespace scene {
 // size 0x178
 struct CParticleSystemSceneNode : glitch::scene::IParticleSystemSceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x349a0a
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3495fe
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x349a0a
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3495fe
     virtual ~CParticleSystemSceneNode(); // slot +0x08 0x34ad5c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x349bc0
     virtual void onAnimate(unsigned int); // slot +0x14 0x34a222

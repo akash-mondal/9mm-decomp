@@ -13,8 +13,8 @@ struct CGUIScrollBar : glitch::gui::IGUIScrollBar {
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x30ddba
     virtual void updateAbsolutePosition(); // slot +0x0C 0x30d86e
     virtual void draw(); // slot +0x20 0x30d956
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30dce4
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30e1e4
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x30dce4
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x30e1e4
     virtual int getMax() const; // slot +0x7C 0x30d0be
     virtual void setMax(int); // slot +0x80 0x30d0cc
     virtual int getSmallStep() const; // slot +0x84 0x30d06a

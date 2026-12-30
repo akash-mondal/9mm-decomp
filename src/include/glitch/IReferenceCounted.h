@@ -9,7 +9,7 @@ namespace glitch {
 struct IReferenceCounted {
     IReferenceCounted() : m_refCounter(1) {}
     virtual ~IReferenceCounted(); // slot +0x00 0x2918c
-    virtual bool onDelete(); // slot +0x08 0x290e0
+    virtual void onDelete(); // slot +0x08 0x290e0
 
     bool drop() const; // 0x5f0e
 

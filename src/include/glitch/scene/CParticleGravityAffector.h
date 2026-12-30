@@ -9,7 +9,7 @@
 namespace glitch { namespace scene {
 // size 0x20
 struct CParticleGravityAffector : glitch::scene::IParticleGravityAffector {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x3453fe
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x3453fe
     virtual ~CParticleGravityAffector(); // slot +0x08 0x34587e
     virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int); // slot +0x10 0x34545a
     virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x34552e

@@ -12,7 +12,7 @@ struct item {
     void read(const slim::XmlNode *); // 0x1fbe16
     item &operator=(const item &); // 0x1fc33e
 
-    int m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4
     std::string m_unk_8; // +0x8
     std::string m_unk_C; // +0xC

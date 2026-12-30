@@ -17,13 +17,11 @@ struct CustomSceneNodeAnimatorBlender : glitch::collada::CSceneNodeAnimatorBlend
     void setAdditiveAnimator(bool); // 0x11a8b6
     void fakeCompile(); // 0x11b40e
 
-    bool m_unk_74; // +0x74
-    int m_unk_78; // +0x78
-    int m_unk_7C; // +0x7C
     BlendController *m_blendController; // +0x80
     bool m_additiveAnimator; // +0x84
 };
 SIZE_IS(CustomSceneNodeAnimatorBlender, 0x90);
-AT(CustomSceneNodeAnimatorBlender, m_unk_74, 0x74);
-AT(CustomSceneNodeAnimatorBlender, m_unk_7C, 0x7C);
+AT(CustomSceneNodeAnimatorBlender, m_unk_4, 0x74);
+AT(CustomSceneNodeAnimatorBlender, m_unk_8, 0x78);
+AT(CustomSceneNodeAnimatorBlender, m_unk_C, 0x7C);
 AT(CustomSceneNodeAnimatorBlender, m_additiveAnimator, 0x84);

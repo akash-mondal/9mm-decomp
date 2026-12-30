@@ -8,8 +8,8 @@
 namespace glitch { namespace collada { namespace particle_system {
 // size 0x14C
 struct CWindForceSceneNode : glitch::collada::particle_system::CForceSceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2d404e
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2d42c4
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2d404e
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2d42c4
     virtual ~CWindForceSceneNode(); // slot +0x08 0x2d6620
     virtual void bind(glitch::collada::CParticleSystemSceneNode *); // slot +0xF4 0x2d4eba
     virtual void bind(glitch::collada::CGlitchNewParticleSystemSceneNode *); // slot +0xF8 0x2d4e76

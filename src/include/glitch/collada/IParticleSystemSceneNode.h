@@ -9,8 +9,8 @@
 namespace glitch { namespace collada {
 // size about 0x168 (never allocated alone)
 struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x3d18bc
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3d18c6
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x3d18bc
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3d18c6
     virtual ~IParticleSystemSceneNode(); // slot +0x08 0x3d1b56
     virtual bool onRegisterSceneNode() = 0; // slot +0x10
     virtual void onAnimate(unsigned int) = 0; // slot +0x14

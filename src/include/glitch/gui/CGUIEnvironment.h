@@ -83,8 +83,8 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     virtual bool saveGUI(glitch::io::IWriteFile *, glitch::gui::IGUIElement *); // slot +0xEC 0x2ff45c
     virtual bool loadGUI(const char *, glitch::gui::IGUIElement *); // slot +0xF0 0x2ff3e4
     virtual bool loadGUI(glitch::io::IReadFile *, glitch::gui::IGUIElement *); // slot +0xF4 0x2ff348
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0xF8 0x2febde
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0xFC 0x2ffd40
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0xF8 0x2febde
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0xFC 0x2ffd40
     virtual void writeGUIElement(glitch::io::IXMLWriter *, glitch::gui::IGUIElement *); // slot +0x100 0x300764
     virtual void readGUIElement(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *, glitch::gui::IGUIElement *); // slot +0x104 0x301722
     virtual bool onEvent(const glitch::SEvent &); // slot +0x108 0x2fe8f0

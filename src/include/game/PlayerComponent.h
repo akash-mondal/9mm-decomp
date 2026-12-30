@@ -16,7 +16,7 @@ struct PlayerComponent : IComponent, CPlayerControl {
     virtual void Init(); // slot +0x14 0xc4f4c
     virtual void ReInit(); // slot +0x18 0xc2466
     virtual void ResetComponent(); // slot +0x1C 0xc7e4e
-    virtual IComponentBase *Update(int); // slot +0x20 0xc8dfa
+    virtual void Update(int); // slot +0x20 0xc8dfa
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xc2c18
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xc771a
     virtual void Enable(bool); // slot +0x38 0xc2c80

@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x378
 struct JoinGameMenu : MenuState {
     virtual ~JoinGameMenu(); // slot +0x00 0x13fd04
-    virtual int GotFocus(); // slot +0x14 0x1401f4
+    virtual void GotFocus(); // slot +0x14 0x1401f4
     virtual void LostFocus(); // slot +0x18 0x13fcc0
-    virtual int Update(); // slot +0x1C 0x1417ba
+    virtual void Update(); // slot +0x1C 0x1417ba
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x13f880
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1417fe
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1417fe
     virtual void FocusUpperControl(); // slot +0x58 0x13f88a
     virtual void FocusLowerControl(); // slot +0x5C 0x13f890
     virtual void FocusRightControl(); // slot +0x60 0x14010a

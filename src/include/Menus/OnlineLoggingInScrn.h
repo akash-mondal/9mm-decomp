@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xCC
 struct OnlineLoggingInScrn : MenuState {
     virtual ~OnlineLoggingInScrn(); // slot +0x00 0x1a33e8
-    virtual int GotFocus(); // slot +0x14 0x1a34f2
+    virtual void GotFocus(); // slot +0x14 0x1a34f2
     virtual void LostFocus(); // slot +0x18 0x1a338c
-    virtual int Update(); // slot +0x1C 0x1a49e0
+    virtual void Update(); // slot +0x1C 0x1a49e0
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1a336c
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1a360c
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1a360c
 
     OnlineLoggingInScrn(); // 0x1a3408
     void UpdateInternalState(); // 0x1a3888

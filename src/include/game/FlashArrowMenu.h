@@ -12,7 +12,7 @@ struct FlashArrowMenu : FlashEventableObject {
     virtual ~FlashArrowMenu(); // slot +0x04 0x14c562
     virtual void Move(int, int); // slot +0x0C 0x14b3cc
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x14b59e
-    virtual int Update(); // slot +0x14 0x14c156
+    virtual void Update(); // slot +0x14 0x14c156
     virtual void SetPos(int, int); // slot +0x18 0x14b3d8
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x14be42
     virtual void SetBounds(int, int, int, int, bool); // slot +0x34 0x14b3d2
@@ -36,7 +36,7 @@ struct FlashArrowMenu : FlashEventableObject {
     bool InitMenu(bool, bool, bool); // 0x14bed8
     void SetWantedContent(int); // 0x14c01e
     void InterpolateToPos(int); // 0x14c058
-    std::string *GoBackward(int); // 0x14c20a
+    void GoBackward(int); // 0x14c20a
     void GoForward(int); // 0x14c304
     void ProcessSlide(int, bool); // 0x14c42c
     void EndSlide(bool); // 0x14c4bc

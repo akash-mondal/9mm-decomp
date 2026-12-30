@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xF4
 struct ConfrimForActionMenuState : MenuState {
     virtual ~ConfrimForActionMenuState(); // slot +0x00 0x5d672
-    virtual int GotFocus(); // slot +0x14 0x609ac
+    virtual void GotFocus(); // slot +0x14 0x609ac
     virtual void LostFocus(); // slot +0x18 0x56202
-    virtual int Update(); // slot +0x1C 0x546ca
+    virtual void Update(); // slot +0x1C 0x546ca
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x545d6
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x60676
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x60676
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x5adf0
     virtual void FocusUpperControl(); // slot +0x58 0x5463a
     virtual void FocusLowerControl(); // slot +0x5C 0x54640

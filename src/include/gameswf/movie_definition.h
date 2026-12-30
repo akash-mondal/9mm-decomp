@@ -23,7 +23,7 @@ struct movie_definition : gameswf::character_def {
     virtual int get_frame_count() const = 0; // slot +0x38
     virtual float get_frame_rate() const = 0; // slot +0x3C
     virtual gameswf::root *create_instance() = 0; // slot +0x40
-    virtual int visit_imported_movies(gameswf::movie_definition::import_visitor *) = 0; // slot +0x44
+    virtual void visit_imported_movies(gameswf::movie_definition::import_visitor *) = 0; // slot +0x44
     virtual int get_bitmap_info_count() const = 0; // slot +0x48
     virtual char get_bitmap_info(int) const = 0; // slot +0x4C
 };

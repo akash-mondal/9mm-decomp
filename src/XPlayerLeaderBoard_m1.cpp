@@ -9,6 +9,65 @@ void XP_API_STRCPY(char *, const char *);
 void XP_API_MEMSET(void *, int, unsigned int);
 }
 
+void XPlayerLeaderBoard::Base64_decode(const char *input, int length, char *&output, int &outputLength)
+{
+    if (input == 0) {
+        output = 0;
+        outputLength = -1;
+        return;
+    }
+    if (length == 0) {
+        output = new char[1];
+        output[0] = '\0';
+        outputLength = 0;
+        return;
+    }
+
+    delete output;
+
+    char decodeTable[256];
+    memset(decodeTable, 0, sizeof(decodeTable));
+    decodeTable[0] = -1;
+    const char *alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    for (int index = 0; index < 64; ++index)
+        decodeTable[static_cast<signed char>(alphabet[index])] = static_cast<char>(index);
+
+    int padding = input[length - 1] == '=';
+    padding += input[length - 2] == '=';
+    int encodedLength = length - padding;
+
+    char *decoded = new char[encodedLength];
+    memcpy(decoded, input, encodedLength);
+    for (int index = 0; index < encodedLength; ++index)
+        decoded[index] = decodeTable[static_cast<signed char>(input[index])];
+
+    int decodedLength = (length * 3) / 4 - padding;
+    outputLength = decodedLength;
+    output = new char[decodedLength];
+
+    int inputIndex = 0;
+    int outputIndex = 0;
+    while (outputIndex < outputLength - 2 && inputIndex < encodedLength - 3) {
+        output[outputIndex] = (decoded[inputIndex] << 2) | ((decoded[inputIndex + 1] >> 4) & 3);
+        output[outputIndex + 1] = (decoded[inputIndex + 1] << 4) | ((decoded[inputIndex + 2] >> 2) & 0xf);
+        output[outputIndex + 2] = (decoded[inputIndex + 2] << 6) | (decoded[inputIndex + 3] & 0x3f);
+        outputIndex += 3;
+        inputIndex += 4;
+    }
+    if (padding != 0 && padding <= 2) {
+        output[outputLength - (3 - padding)] =
+            (decoded[padding + encodedLength - 4] << 2) |
+            ((decoded[encodedLength - (3 - padding)] >> 4) & 3);
+        if (padding == 1) {
+            output[outputLength - 1] =
+                (decoded[encodedLength - 2] << 4) |
+                ((decoded[encodedLength - 1] >> 2) & 0xf);
+        }
+    }
+
+    delete decoded;
+}
+
 int XPlayerLeaderBoard::processMyRanking(char *response)
 {
     char token[64];

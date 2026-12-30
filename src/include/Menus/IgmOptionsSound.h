@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xDC
 struct IgmOptionsSound : MenuState {
     virtual ~IgmOptionsSound(); // slot +0x00 0x1716e4
-    virtual int GotFocus(); // slot +0x14 0x171aa0
+    virtual void GotFocus(); // slot +0x14 0x171aa0
     virtual void LostFocus(); // slot +0x18 0x171688
-    virtual int Update(); // slot +0x1C 0x17166a
+    virtual void Update(); // slot +0x1C 0x17166a
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x171660
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x172332
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x172332
     virtual void UpdateFocusedSlider(int, int, int); // slot +0x7C 0x17210a
 
     IgmOptionsSound(); // 0x171704

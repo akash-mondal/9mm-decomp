@@ -10,7 +10,7 @@ struct FlashSwitchButton : FlashEventableObject {
     virtual ~FlashSwitchButton(); // slot +0x04 0x54338
     virtual void Move(int, int); // slot +0x0C 0x53e92
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x53eaa
-    virtual int Update(); // slot +0x14 0x5404e
+    virtual void Update(); // slot +0x14 0x5404e
     virtual void SetPos(int, int); // slot +0x18 0x53f1c
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x53ed4
     virtual void SetBounds(int, int, int, int, bool); // slot +0x34 0x53faa

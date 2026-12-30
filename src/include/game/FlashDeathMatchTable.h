@@ -11,7 +11,7 @@
 struct FlashDeathMatchTable : FlashRankTable {
     virtual ~FlashDeathMatchTable(); // slot +0x04 0x1607cc
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x15f07a
-    virtual int Update(); // slot +0x14 0x15f1ea
+    virtual void Update(); // slot +0x14 0x15f1ea
     virtual void InitTable(std::string); // slot +0x38 0x161ca4
 
     FlashDeathMatchTable(const char *, int, int, bool); // 0x1623c8

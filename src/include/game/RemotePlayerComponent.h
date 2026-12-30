@@ -17,7 +17,7 @@ struct RemotePlayerComponent : IComponent, IEventRecv {
     virtual void Init(); // slot +0x14 0xd6460
     virtual void ReInit(); // slot +0x18 0xd5b8c
     virtual void ResetComponent(); // slot +0x1C 0xd581e
-    virtual IComponentBase *Update(int); // slot +0x20 0xd7482
+    virtual void Update(int); // slot +0x20 0xd7482
     virtual void Enable(bool); // slot +0x38 0xd582c
     virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xd583c
     virtual void SpawnPlayer(); // slot +0x40 0xd5c08

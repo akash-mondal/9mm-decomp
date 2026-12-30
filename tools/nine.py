@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import t9,todo,typed
 R=Path(t9.R); SRC=R/'src'; RAM=Path('/dev/shm/9mm'); INC=['-I',str(SRC/'include'),'-I',str(SRC)]
-LEASE=2.5*3600; TIERS=('easy','medium','hard')
+LEASE=1.2*3600; TIERS=('easy','medium','hard')
 def W():
     d=sqlite3.connect(R/'work.db',timeout=120,isolation_level=None); d.row_factory=sqlite3.Row; d.execute('pragma journal_mode=wal'); d.execute('pragma synchronous=normal')
     d.executescript("""create table if not exists fn(addr integer primary key,unit text,cls text,size integer,state text not null default 'open',agent text,file text,ret integer,cov text,why text,tries integer default 0,at real);

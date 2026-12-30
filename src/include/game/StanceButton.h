@@ -12,7 +12,7 @@ struct StanceButton : FlashEventableObject {
     virtual ~StanceButton(); // slot +0x04 0x78a7a
     virtual void Move(int, int); // slot +0x0C 0x788d8
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x7894c
-    virtual int Update(); // slot +0x14 0x788de
+    virtual void Update(); // slot +0x14 0x788de
     virtual void SetPos(int, int); // slot +0x18 0x789fa
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x78be2
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x78ab6

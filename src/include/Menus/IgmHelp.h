@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x124
 struct IgmHelp : MenuState {
     virtual ~IgmHelp(); // slot +0x00 0x1b2696
-    virtual int GotFocus(); // slot +0x14 0x1b3438
+    virtual void GotFocus(); // slot +0x14 0x1b3438
     virtual void LostFocus(); // slot +0x18 0x1b2716
-    virtual int Update(); // slot +0x1C 0x1b25fa
+    virtual void Update(); // slot +0x1C 0x1b25fa
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1b25dc
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x1b320e
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1b320e
     virtual void FocusUpperControl(); // slot +0x58 0x1b25f0
     virtual void FocusLowerControl(); // slot +0x5C 0x1b25e6
     virtual void FocusRightControl(); // slot +0x60 0x1b3162

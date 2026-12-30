@@ -13,7 +13,7 @@ struct CAffectableComponent : IComponent {
     virtual void Init(); // slot +0x14 0x82950
     virtual void ReInit(); // slot +0x18 0x82956
     virtual void ResetComponent(); // slot +0x1C 0x82964
-    virtual IComponentBase *Update(int); // slot +0x20 0x82972
+    virtual void Update(int); // slot +0x20 0x82972
     virtual void Enable(bool); // slot +0x38 0x82b30
 
     CAffectableComponent(CGameObject *); // 0x82b02

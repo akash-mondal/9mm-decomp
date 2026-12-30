@@ -25,8 +25,8 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x2f9c7e
     virtual void draw(); // slot +0x20 0x2f961c
     virtual void setVisible(bool); // slot +0x30 0x2f958e
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f9e2e
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fa55c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2f9e2e
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fa55c
     virtual int getItemCount() const; // slot +0x7C 0x2f8ec4
     virtual int addItem(const wchar_t *, int, bool, bool, bool); // slot +0x80 0x2fa41c
     virtual void addSeparator(); // slot +0x84 0x2f898a

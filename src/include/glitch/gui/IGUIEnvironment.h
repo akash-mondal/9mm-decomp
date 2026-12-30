@@ -68,8 +68,8 @@ struct IGUIEnvironment : glitch::IReferenceCounted {
     virtual bool saveGUI(glitch::io::IWriteFile *, glitch::gui::IGUIElement *) = 0; // slot +0xEC
     virtual bool loadGUI(const char *, glitch::gui::IGUIElement *) = 0; // slot +0xF0
     virtual bool loadGUI(glitch::io::IReadFile *, glitch::gui::IGUIElement *) = 0; // slot +0xF4
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const = 0; // slot +0xF8
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) = 0; // slot +0xFC
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const = 0; // slot +0xF8
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) = 0; // slot +0xFC
     virtual void writeGUIElement(glitch::io::IXMLWriter *, glitch::gui::IGUIElement *) = 0; // slot +0x100
     virtual void readGUIElement(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *, glitch::gui::IGUIElement *) = 0; // slot +0x104
 };

@@ -10,7 +10,7 @@ struct MinigameArea : FlashEventableObject {
     virtual ~MinigameArea(); // slot +0x04 0x7127c
     virtual void Move(int, int); // slot +0x0C 0x70948
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x7094e
-    virtual int Update(); // slot +0x14 0x70942
+    virtual void Update(); // slot +0x14 0x70942
     virtual void SetPos(int, int); // slot +0x18 0x721da
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x70b1e
 

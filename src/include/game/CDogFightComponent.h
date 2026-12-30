@@ -13,7 +13,7 @@ struct CDogFightComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0x135dee
     virtual void Init(); // slot +0x14 0x135dc2
     virtual void ResetComponent(); // slot +0x1C 0x13686a
-    virtual IComponentBase *Update(int); // slot +0x20 0x13688c
+    virtual void Update(int); // slot +0x20 0x13688c
 
     CDogFightComponent(CGameObject *); // 0x135e6e
     void SetWeaponsVisible(bool); // 0x135ad6

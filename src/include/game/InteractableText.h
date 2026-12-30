@@ -11,7 +11,7 @@ struct InteractableText : FlashEventableObject {
     virtual ~InteractableText(); // slot +0x04 0x79d40
     virtual void Move(int, int); // slot +0x0C 0x7990c
     virtual bool IsPointIn(int, int) const; // slot +0x10 0x79912
-    virtual int Update(); // slot +0x14 0x79ab0
+    virtual void Update(); // slot +0x14 0x79ab0
     virtual void SetPos(int, int); // slot +0x18 0x79cc2
     virtual glitch::core::position2d<int> GetPos() const; // slot +0x1C 0x79b1c
 

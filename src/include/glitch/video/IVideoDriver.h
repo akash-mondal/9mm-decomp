@@ -168,7 +168,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     int init(unsigned short, unsigned short, unsigned char); // 0x396004
     void setOrientation(glitch::video::E_ORIENTATION); // 0x396450
     bool appendBatch(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **); // 0x396656
-    glitch::IReferenceCounted *setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x396a58
+    void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x396a58
     void drawFullScreenQuad(const glitch::video::SColor *); // 0x3972f6
     void clearImplementationDependentData(); // 0x397784
     void initImplementationDependentData(); // 0x397e9e

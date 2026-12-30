@@ -8,17 +8,17 @@
 
 // size 0x1B4
 struct PlayerAnimationComponent : IComponent {
-    virtual ~PlayerAnimationComponent(); // slot +0x00 0xb9580
     virtual int GetType() const; // slot +0x0C 0xb71a4
     virtual void Load(CMemoryStream *); // slot +0x10 0xbdbda
     virtual void Init(); // slot +0x14 0xb71ae
     virtual void ReInit(); // slot +0x18 0xb71b4
     virtual void ResetComponent(); // slot +0x1C 0xb8208
-    virtual IComponentBase *Update(int); // slot +0x20 0xb8d34
+    virtual void Update(int); // slot +0x20 0xb8d34
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xb751c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xb7522
     virtual void ShootAnimStart(const char *, bool, float, float); // slot +0x3C 0xb8038
     virtual void ShootAnimStop(); // slot +0x40 0xb7ede
+    virtual ~PlayerAnimationComponent(); // slot +0x00 0xb9580
 
     PlayerAnimationComponent(CGameObject *); // 0xb9a90
     static void StateAnimFinishedCallback(glitch::scene::ITimelineController *, void *); // 0xb714c

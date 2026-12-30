@@ -15,7 +15,7 @@ struct CInteractiveComponent : IComponent {
     virtual void Init(); // slot +0x14 0xa6e82
     virtual void ReInit(); // slot +0x18 0xa6d1a
     virtual void ResetComponent(); // slot +0x1C 0xa6cfc
-    virtual IComponentBase *Update(int); // slot +0x20 0xa71b0
+    virtual void Update(int); // slot +0x20 0xa71b0
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xa6f4a
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xa7016
     virtual void Enable(bool); // slot +0x38 0xa72a6

@@ -9,11 +9,11 @@ namespace Menus {
 // size 0xDC
 struct OnlineGameMenu : MenuState {
     virtual ~OnlineGameMenu(); // slot +0x00 0x146cf6
-    virtual int GotFocus(); // slot +0x14 0x146eba
+    virtual void GotFocus(); // slot +0x14 0x146eba
     virtual void LostFocus(); // slot +0x18 0x146cc0
-    virtual int Update(); // slot +0x1C 0x14978a
+    virtual void Update(); // slot +0x1C 0x14978a
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x1467dc
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x147eb8
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x147eb8
 
     OnlineGameMenu(); // 0x149476
     void HideAllRankIcons(); // 0x1467e6

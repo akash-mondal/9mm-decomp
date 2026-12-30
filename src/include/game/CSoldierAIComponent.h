@@ -16,14 +16,14 @@ struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     virtual void Init(); // slot +0x14 0xddd1a
     virtual void ReInit(); // slot +0x18 0xdee04
     virtual void ResetComponent(); // slot +0x1C 0xdc69e
-    virtual IComponentBase *Update(int); // slot +0x20 0xdeb38
+    virtual void Update(int); // slot +0x20 0xdeb38
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0xdc810
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0xdc990
     virtual void EnableAutomat(bool); // slot +0x3C 0xdc5f0
     virtual Structs::GameObjectState *SA_CreateStateData(int, CMemoryStream *); // slot +0x40 0xdc5a0
     virtual GameObjectState *SA_CreateState(StateAutomat &, const Structs::SA_State &); // slot +0x44 0xdc512
     virtual bool SA_CheckCondition(const StateAutomat::State &, int); // slot +0x48 0xdd686
-    virtual CAwarenessComponent *SA_ProcessScriptInstruction(int, int); // slot +0x4C 0xdf62e
+    virtual void SA_ProcessScriptInstruction(int, int); // slot +0x4C 0xdf62e
     virtual void SA_OnFocusGain(StateAutomat::State &); // slot +0x50 0xdc4fe
     virtual void SA_OnUpdate(StateAutomat::State &, int); // slot +0x54 0xdc4ea
     virtual void SA_OnFocusLost(StateAutomat::State &); // slot +0x58 0xdc4d6

@@ -14,10 +14,10 @@ struct CLightComponent : IComponent {
     virtual void Init(); // slot +0x14 0xab1e2
     virtual void ReInit(); // slot +0x18 0xab158
     virtual void ResetComponent(); // slot +0x1C 0xab152
-    virtual IComponentBase *Update(int); // slot +0x20 0xab15e
+    virtual void Update(int); // slot +0x20 0xab15e
 
     CLightComponent(CGameObject *); // 0xab202
-    CGameObject **GetPos(); // 0xab164
+    glitch::core::vector3df *GetPos(); // 0xab164
     float *GetColor(); // 0xab172
     float GetNear(); // 0xab17e
     float GetFar(); // 0xab18c

@@ -13,13 +13,13 @@ struct MenuState : MenuFX::State {
     virtual void Create(); // slot +0x08 0x497ec
     virtual void Show(); // slot +0x0C 0x497f2
     virtual void Hide(); // slot +0x10 0x49988
-    virtual int GotFocus(); // slot +0x14 0x490dc
+    virtual void GotFocus(); // slot +0x14 0x490dc
     virtual void LostFocus(); // slot +0x18 0x481c6
-    virtual int Update(); // slot +0x1C 0x49040
+    virtual void Update(); // slot +0x1C 0x49040
     virtual void OnEvent(RenderFX::Event &); // slot +0x2C 0x497e6
     virtual void UpdateLocalization(); // slot +0x38 0x481de
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x481d6
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x481b0
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x481b0
     virtual void ConsumeEvent(); // slot +0x44 0x481b6
     virtual bool IsModal() const; // slot +0x48 0x4f55a
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x4d654

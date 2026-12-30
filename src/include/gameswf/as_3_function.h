@@ -19,7 +19,7 @@ struct as_3_function : gameswf::as_function {
 
     as_3_function(gameswf::abc_def *, int, gameswf::player *); // 0x3efaac
     void read_body(gameswf::stream *); // 0x3ef6fa
-    bool read(gameswf::stream *); // 0x3ef89e
+    void read(gameswf::stream *); // 0x3ef89e
     void execute(gameswf::array<gameswf::as_value> &, gameswf::array<gameswf::as_value> &, gameswf::array<gameswf::as_value> &, gameswf::as_value *); // 0x3efc42
 
     int m_unk_38; // +0x38

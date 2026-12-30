@@ -10,7 +10,7 @@ namespace glitch { namespace video {
 struct CNullShader : glitch::video::IShader {
     virtual ~CNullShader(); // slot +0x00 0x39f0da
     virtual void serializeAttributes(glitch::io::IAttributes *) const; // slot +0x0C 0x39f0aa
-    virtual int deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x39f0fa
+    virtual void deserializeAttributes(glitch::io::IAttributes *); // slot +0x10 0x39f0fa
     virtual void releaseDriverSpecificResources(); // slot +0x14 0x39f09e
     virtual void bindShader() const; // slot +0x18 0x39f0a4
     virtual int getHashValue() const; // slot +0x1C 0x39f140

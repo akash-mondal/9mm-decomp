@@ -9,8 +9,8 @@
 namespace glitch { namespace scene {
 // size 0x150
 struct CBatchSceneNode : glitch::scene::IMeshSceneNode {
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x339350
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3392ba
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x339350
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3392ba
     virtual ~CBatchSceneNode(); // slot +0x08 0x339b5c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33a3ee
     virtual void render(void *); // slot +0x1C 0x33a2d8

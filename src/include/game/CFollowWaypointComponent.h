@@ -11,7 +11,7 @@ struct CFollowWaypointComponent : IComponent {
     virtual int GetType() const; // slot +0x0C 0x9c190
     virtual void Load(CMemoryStream *); // slot +0x10 0x9c3f4
     virtual void Init(); // slot +0x14 0x9c30e
-    virtual IComponentBase *Update(int); // slot +0x20 0x9c262
+    virtual void Update(int); // slot +0x20 0x9c262
 
     CFollowWaypointComponent(CGameObject *); // 0x9c444
     void SetNextPoint(CWayPointObject *); // 0x9c19a

@@ -6,10 +6,44 @@
 #include "game/VoxSoundManager.h"
 #include "game/Application.h"
 #include "game/CStrings.h"
+#include "glitch/core/vector3d.h"
 
 void GXCharToChar(char *, const char *, bool);
 
 namespace Menus {
+
+int MainMenuCustomizeControls::ExitKeyMode()
+{
+    if (m_unk_104[15] != -1) {
+        if (!GlobalEventManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
+                   "../../src/Gameplay/Core/EventsManager/EventManager.h");
+        }
+        GlobalEventManager::Singleton->detach(0, this);
+
+        for (int i = 0; i < static_cast<int>(m_unk_5C.end() - m_unk_5C.begin()); ++i) {
+            if (m_unk_104[15] != i)
+                m_unk_5C[i]->SetState(FlashEventableObject::E_STATE_0);
+        }
+
+        m_unk_145 = false;
+        m_unk_104[15] = -1;
+
+        CStrings *strings = Application::GetInstance()->m_unk_44;
+        char text[512];
+        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[1379], false);
+        FlashManager::GetInstance()->SetText("txt_ck_hint", text, false, true);
+        FlashManager::GetInstance()->SetVisible("txt_ck_hint", true, false);
+
+        glitch::core::vector3df soundPos = {0.0f, 0.0f, 0.0f};
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
+                   "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play("sfx_tap_continue", soundPos, 0, false);
+    }
+    return 0;
+}
 
 void MainMenuCustomizeControls::HandleKeyboardEvent(EvKeyboard *event)
 {

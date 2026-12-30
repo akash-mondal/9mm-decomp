@@ -17,9 +17,9 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
         virtual void Create(); // slot +0x08 0x4f4fe
         virtual void Show(); // slot +0x0C 0x4f504
         virtual void Hide(); // slot +0x10 0x4f50a
-        virtual int GotFocus(); // slot +0x14 0x4f510
+        virtual void GotFocus(); // slot +0x14 0x4f510
         virtual void LostFocus(); // slot +0x18 0x4f516
-        virtual int Update(); // slot +0x1C 0x4f51c
+        virtual void Update(); // slot +0x1C 0x4f51c
         virtual void Update(int); // slot +0x20 0x4f522
         virtual void UpdateBackground(); // slot +0x24 0x4f530
         virtual void UpdateBackground(int); // slot +0x28 0x4f536

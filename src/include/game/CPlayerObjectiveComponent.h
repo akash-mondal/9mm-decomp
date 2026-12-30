@@ -13,7 +13,7 @@ struct CPlayerObjectiveComponent : IComponent {
     virtual void Init(); // slot +0x14 0x1357a0
     virtual void ReInit(); // slot +0x18 0x1356ee
     virtual void ResetComponent(); // slot +0x1C 0x1356fc
-    virtual IComponentBase *Update(int); // slot +0x20 0x135826
+    virtual void Update(int); // slot +0x20 0x135826
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x13592c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x1358e8
     virtual void Enable(bool); // slot +0x38 0x135a86

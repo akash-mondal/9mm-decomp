@@ -23,6 +23,7 @@
 #include "game/MpPlayer.h"
 #include "game/PickupManager.h"
 #include "game/PlayerComponent.h"
+#include "game/SReloadTask.h"
 #include "game/TTarget.h"
 #include <algorithm>
 #include <cstdio>
@@ -200,32 +201,6 @@ int CLevel::InitLoading(const char *levelName)
     m_unk_6C.append(".lvc");
 
     return static_cast<short>(count);
-}
-
-void CLevel::SetZoneGroup(int groupIdx, bool reload, bool flag)
-{
-    if (m_unk_334 == groupIdx || groupIdx < 0 || static_cast<unsigned int>(groupIdx) >= m_unk_360.size())
-        return;
-
-    m_unk_334 = groupIdx;
-    std::vector<int> &targetGroup = m_unk_360[groupIdx];
-
-    m_unk_348.resize(m_unk_33C.size());
-    std::vector<int>::iterator it1 = std::set_difference(
-        m_unk_33C.begin(), m_unk_33C.end(),
-        targetGroup.begin(), targetGroup.end(),
-        m_unk_348.begin());
-    m_unk_348.resize(static_cast<unsigned long>(it1 - m_unk_348.begin()));
-
-    m_unk_354.resize(targetGroup.size());
-    std::vector<int>::iterator it2 = std::set_difference(
-        targetGroup.begin(), targetGroup.end(),
-        m_unk_33C.begin(), m_unk_33C.end(),
-        m_unk_354.begin());
-    m_unk_354.resize(static_cast<unsigned long>(it2 - m_unk_354.begin()));
-
-    if (reload)
-        ReloadRequest(flag);
 }
 
 void CLevel::ReloadInit()

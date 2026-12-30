@@ -18,7 +18,7 @@ struct CAwarenessComponent : IComponent {
     virtual void Init(); // slot +0x14 0x85ce4
     virtual void ReInit(); // slot +0x18 0x85f46
     virtual void ResetComponent(); // slot +0x1C 0x85db0
-    virtual IComponentBase *Update(int); // slot +0x20 0x867e2
+    virtual void Update(int); // slot +0x20 0x867e2
 
     CAwarenessComponent(CGameObject *); // 0x867fe
     float GetMeleeRange(); // 0x85cf8

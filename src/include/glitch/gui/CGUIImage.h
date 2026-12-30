@@ -10,8 +10,8 @@ namespace glitch { namespace gui {
 struct CGUIImage : glitch::gui::IGUIImage {
     virtual ~CGUIImage(); // slot +0x00 0x30728e
     virtual void draw(); // slot +0x20 0x306d7a
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x306ff6
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3070e4
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x306ff6
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3070e4
     virtual void setImage(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x7C 0x306fb6
     virtual void setColor(glitch::video::SColor); // slot +0x80 0x306d24
     virtual void setScaleImage(bool); // slot +0x84 0x306d48

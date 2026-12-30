@@ -10,11 +10,11 @@ namespace Menus {
 // size 0x12C
 struct LevelsState : MenuState {
     virtual ~LevelsState(); // slot +0x00 0x1449d8
-    virtual int GotFocus(); // slot +0x14 0x143a4c
+    virtual void GotFocus(); // slot +0x14 0x143a4c
     virtual void LostFocus(); // slot +0x18 0x1437a6
-    virtual int Update(); // slot +0x1C 0x1441f6
+    virtual void Update(); // slot +0x1C 0x1441f6
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x143358
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x144346
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x144346
     virtual void FocusUpperControl(); // slot +0x58 0x143478
     virtual void FocusLowerControl(); // slot +0x5C 0x14346e
     virtual void FocusRightControl(); // slot +0x60 0x14342c

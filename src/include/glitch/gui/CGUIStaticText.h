@@ -13,8 +13,8 @@ struct CGUIStaticText : glitch::gui::IGUIStaticText {
     virtual void updateAbsolutePosition(); // slot +0x0C 0x312772
     virtual void draw(); // slot +0x20 0x312822
     virtual void setText(const wchar_t *); // slot +0x44 0x312792
-    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x311dfc
-    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3120ee
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x311dfc
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3120ee
     virtual void setOverrideFont(glitch::gui::IGUIFont *); // slot +0x7C 0x3127d6
     virtual glitch::gui::IGUIFont *getOverrideFont() const; // slot +0x80 0x311bf8
     virtual void setOverrideColor(glitch::video::SColor); // slot +0x84 0x311c06

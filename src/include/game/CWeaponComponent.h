@@ -13,7 +13,7 @@ struct CWeaponComponent : IComponent {
     virtual void Init(); // slot +0x14 0x6433a
     virtual void ReInit(); // slot +0x18 0x6430c
     virtual void ResetComponent(); // slot +0x1C 0x635ee
-    virtual IComponentBase *Update(int); // slot +0x20 0x641da
+    virtual void Update(int); // slot +0x20 0x641da
     virtual void SetVisible(bool); // slot +0x24 0x635fc
     virtual void Enable(bool); // slot +0x38 0x65470
 

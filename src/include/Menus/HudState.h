@@ -14,11 +14,11 @@ namespace Menus {
 // size 0xB94
 struct HudState : MenuState {
     virtual ~HudState(); // slot +0x00 0x5571a
-    virtual int GotFocus(); // slot +0x14 0x5b96a
+    virtual void GotFocus(); // slot +0x14 0x5b96a
     virtual void LostFocus(); // slot +0x18 0x560b4
-    virtual int Update(); // slot +0x1C 0x60f02
+    virtual void Update(); // slot +0x1C 0x60f02
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0x55518
-    virtual int HandleEvent(const SEventInfo &); // slot +0x40 0x5ca50
+    virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x5ca50
     virtual void HandleKeyboardEvent(EvKeyboard *); // slot +0x4C 0x545c2
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x545c8
 
@@ -111,7 +111,8 @@ struct HudState : MenuState {
     FlashCharacter m_unk_58C; // +0x58C
     FlashCharacter m_unk_5B4; // +0x5B4
     int m_unk_5DC; // +0x5DC
-    char pad_5E0[4]; // +0x5E0
+    bool m_unk_5E0; // +0x5E0
+    char pad_5E1[3]; // +0x5E1
     FlashCharacter m_unk_5E4; // +0x5E4
     FlashCharacter m_unk_60C; // +0x60C
     FlashCharacter m_unk_634; // +0x634

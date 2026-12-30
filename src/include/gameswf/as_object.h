@@ -40,7 +40,7 @@ struct as_object : gameswf::as_object_interface {
     virtual void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // slot +0x40 0x40cb4a
     virtual void this_alive(); // slot +0x44 0x40d334
     virtual void copy_to(gameswf::as_object *); // slot +0x48 0x40bc96
-    virtual int dump(gameswf::tu_string &); // slot +0x4C 0x40d038
+    virtual void dump(gameswf::tu_string &); // slot +0x4C 0x40d038
     virtual int dump(); // slot +0x50 0x40c87a
     virtual gameswf::root *get_root() const; // slot +0x54 0x40ca5c
     virtual gameswf::as_environment *get_environment(); // slot +0x58 0x401fae
