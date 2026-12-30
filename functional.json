@@ -1,6 +1,14 @@
 {
 "functions": [
 {
+"name": "__ZN11Application12InitFromLogoEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN11Application7_UpdateEi",
+"confidence": "low"
+},
+{
 "name": "__ZN17AccelerometerBase5movedEfff",
 "confidence": "high"
 },
@@ -205,6 +213,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN6glitch17IReferenceCountedD1Ev",
+"confidence": "high"
+},
+{
 "name": "__Z12get_fontfilePKcbbPci",
 "confidence": "medium"
 },
@@ -226,10 +238,6 @@
 },
 {
 "name": "__ZN20CGlobalRootSceneNodeC1Ei",
-"confidence": "medium"
-},
-{
-"name": "__ZN14CZoneSceneNodeC1EiPSt6vectorIN6glitch5scene12SViewFrustumESaIS3_EE",
 "confidence": "medium"
 },
 {
@@ -346,6 +354,10 @@
 },
 {
 "name": "__ZN5Comms20SendMessageFromQueueERSt6vectorI10PacketDataSaIS1_EEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Comms24InitDiscoverOnlineServerEv",
 "confidence": "medium"
 },
 {
@@ -1513,6 +1525,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN16CMotionComponent11RenderDebugEv",
+"confidence": "high"
+},
+{
 "name": "__ZN16CMotionComponent18IsRotationFinishedEPv",
 "confidence": "high"
 },
@@ -2113,6 +2129,30 @@
 "confidence": "high"
 },
 {
+"name": "__ZN5CZone10FindObjectEi",
+"confidence": "high"
+},
+{
+"name": "__ZN5CZone26FindFirstSpawnPointEnabledEv",
+"confidence": "high"
+},
+{
+"name": "__ZN5CZone14FindSpawnPointEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN5CZone4DrawEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN5CZone14AddCoverPointsERKSt6vectorIP11CCoverPointSaIS2_EE",
+"confidence": "high"
+},
+{
+"name": "__ZN5CZone8SaveSaveEP13CMemoryStream",
+"confidence": "medium"
+},
+{
 "name": "__ZN11CZonePortalC2Ev",
 "confidence": "high"
 },
@@ -2186,14 +2226,6 @@
 },
 {
 "name": "__ZN16CBulletSceneNode6renderEPv",
-"confidence": "medium"
-},
-{
-"name": "__ZN22CCustomCameraSceneNodeC1ERKN6glitch7collada16CColladaDatabaseERNS1_7SCameraE",
-"confidence": "medium"
-},
-{
-"name": "__ZN21CCustomLightSceneNodeC1EiRKN6glitch5video7SColorfE",
 "confidence": "medium"
 },
 {
@@ -2285,10 +2317,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN30CFpsParticleAttractionAffectorC1ERKN6glitch4core8vector3dIfEEfbbbb",
-"confidence": "high"
-},
-{
 "name": "__ZN30CFpsParticleAttractionAffectorD1Ev",
 "confidence": "high"
 },
@@ -2335,10 +2363,6 @@
 {
 "name": "__ZN24CFpsParticleSpinAffector6affectEjjR14CParticleArrayj",
 "confidence": "medium"
-},
-{
-"name": "__ZN24CFpsParticleSpinAffectorC1Eiiff",
-"confidence": "high"
 },
 {
 "name": "__ZN27CFpsParticleSystemSceneNode13project3DTo2DERKN6glitch4core8vector3dIfEEPNS1_8vector2dIfEE",
@@ -2681,12 +2705,36 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN5Menus19IGMWeaponSelectMenu20HandleMouseMoveEventERK10SEventInfo",
+"confidence": "high"
+},
+{
 "name": "__ZN5Menus19IGMWeaponSelectMenu14SetStaticTextsEv",
 "confidence": "low"
 },
 {
+"name": "__ZN5Menus19IGMWeaponSelectMenu17FocusUpperControlEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus19IGMWeaponSelectMenu17FocusLowerControlEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus19IGMWeaponSelectMenu9LostFocusEv",
+"confidence": "medium"
+},
+{
 "name": "__ZN5Menus19IGMWeaponSelectMenu12TryToBuyItemEi",
 "confidence": "high"
+},
+{
+"name": "__ZN5Menus19IGMWeaponSelectMenu14IsItemUnlockedEii",
+"confidence": "high"
+},
+{
+"name": "__ZN5Menus19IGMWeaponSelectMenu13PrepLockIconsEv",
+"confidence": "medium"
 },
 {
 "name": "__ZN5Menus19IGMWeaponSelectMenu11HandleEventERK10SEventInfo",
@@ -2929,8 +2977,16 @@
 "confidence": "high"
 },
 {
+"name": "__ZN14CTrophyManager22UnlockStoryAchievementEi",
+"confidence": "high"
+},
+{
 "name": "__ZN14CTrophyManager8OnMpKillEb",
 "confidence": "medium"
+},
+{
+"name": "__ZN14CTrophyManager14OnMpMatchEndedEbi",
+"confidence": "high"
 },
 {
 "name": "__ZN14CTrophyManager16OnSpLevelSuccessEv",
@@ -3501,10 +3557,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN10Connection21getNextIncomingPacketEv",
-"confidence": "high"
-},
-{
 "name": "__ZN10Connection17addIncomingPacketEP10DataPacket",
 "confidence": "high"
 },
@@ -3789,6 +3841,22 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN6glitch7collada15animation_track13CVisibilityEx18getKeyBasedValueExERKNS0_18SAnimationAccessorEiPv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada15animation_track13CVisibilityEx18getKeyBasedValueExERKNS0_18SAnimationAccessorEiifPv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada15animation_track13CVisibilityEx20applyKeyBasedValueExERKNS0_18SAnimationAccessorEiPvPNS1_15CApplicatorInfoE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada15animation_track13CVisibilityEx20applyKeyBasedValueExERKNS0_18SAnimationAccessorEiifPvPNS1_15CApplicatorInfoE",
+"confidence": "medium"
+},
+{
 "name": "__ZN6glitch7collada18CSceneNodeAnimatorC1ERKNS0_16CColladaDatabaseERNS0_22SLibraryAnimationClipsE",
 "confidence": "low"
 },
@@ -3809,6 +3877,218 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector3dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector4dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector3dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector2dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtIiEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector3dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector3dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector2dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIiEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE24initParametersToIdentityEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE14dropParametersEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIN5boost13intrusive_ptrINS0_6CLightEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE14grabParametersEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_6CLightEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_",
+"confidence": "high"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector3dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector4dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector3dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtINS_4core8vector2dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15getParameterCvtIiEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_7SColorfEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSC_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector3dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector2dIfEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIfEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector3dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector2dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIiEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSB_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_6CLightEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE14dropParametersEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE24initParametersToIdentityEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtIN5boost13intrusive_ptrINS0_6CLightEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i",
+"confidence": "high"
+},
+{
 "name": "__ZNK6glitch5video15CTextureManager19makeColorKeyTextureERKN5boost13intrusive_ptrINS0_8ITextureEEENS_4core10position2dIiEE",
 "confidence": "medium"
 },
@@ -3827,6 +4107,10 @@
 {
 "name": "__ZN6glitch7collada6detail36CColladaHardwareTextureSkinTechnique12prepareCacheEv",
 "confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE14dropParametersEv",
+"confidence": "low"
 },
 {
 "name": "__ZNK6glitch5video13CGenericBaker16getBatchMaterialERKN5boost13intrusive_ptrIKNS0_9CMaterialEEEh",
@@ -3875,6 +4159,10 @@
 {
 "name": "__ZNK7gameswf13as_c_function2isEi",
 "confidence": "high"
+},
+{
+"name": "__ZNK7gameswf8as_valueeqERKS0_",
+"confidence": "medium"
 },
 {
 "name": "__ZN6MenuFX8GetStateEPKc",
@@ -3946,6 +4234,10 @@
 },
 {
 "name": "__ZN8RenderFX8SetFocusEPN7gameswf9characterEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN8RenderFX12UpdateCursorERNS_6CursorEi",
 "confidence": "medium"
 },
 {
