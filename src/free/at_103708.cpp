@@ -8,7 +8,7 @@
 
 extern "C" void lua_pushinteger(lua_State *, int);
 
-bool GetCurrentPostEffect(lua_State *state)
+int GetCurrentPostEffect(lua_State *state)
 {
     lua_pushinteger(state, CLevel::GetLevel()->m_unk_17C);
     return 1;
@@ -17,7 +17,7 @@ bool GetCurrentPostEffect(lua_State *state)
 extern "C" int lua_tointeger(lua_State *, int);
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool SnapToCollision(lua_State *state)
+int SnapToCollision(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObject(number);
@@ -27,7 +27,7 @@ bool SnapToCollision(lua_State *state)
     return 0;
 }
 
-bool ForceMCToWalk(lua_State *state)
+int ForceMCToWalk(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     CLevel *object = CLevel::GetLevel();
@@ -37,7 +37,7 @@ bool ForceMCToWalk(lua_State *state)
 
 extern "C" void lua_pushboolean(lua_State *, int);
 
-bool Checkpoint(lua_State *state)
+int Checkpoint(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CSpawnPointObject *spawnPointObject = CLevel::GetLevel()->FindSpawnPointInRooms(number);
@@ -49,7 +49,7 @@ bool Checkpoint(lua_State *state)
     return 0;
 }
 
-bool IsDead(lua_State *state)
+int IsDead(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObject(number);
@@ -60,7 +60,7 @@ bool IsDead(lua_State *state)
     return 1;
 }
 
-bool ShowShadow(lua_State *state)
+int ShowShadow(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -75,7 +75,7 @@ bool ShowShadow(lua_State *state)
     return 0;
 }
 
-bool NPCShoot(lua_State *state)
+int NPCShoot(lua_State *state)
 {
     CGameObject *gameObject;
     int number = lua_tointeger(state, 1);
@@ -91,7 +91,7 @@ bool NPCShoot(lua_State *state)
     return 0;
 }
 
-bool SetImmortal(lua_State *state)
+int SetImmortal(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);

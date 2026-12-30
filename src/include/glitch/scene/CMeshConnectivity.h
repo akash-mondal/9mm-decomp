@@ -10,6 +10,7 @@ struct CMeshConnectivity {
     struct SEdge;
     // size about 0x10 (never allocated alone)
     struct SEdge {
+        bool operator==(const SEdge &other) const { return m_unk_0 == other.m_unk_0; }
 
         int m_unk_0; // +0x0
         int m_unk_4[2]; // +0x4

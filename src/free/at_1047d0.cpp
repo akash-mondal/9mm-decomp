@@ -4,25 +4,25 @@
 #include "game/CGameObject.h"
 #include "game/CMotionComponent.h"
 
-bool HideMessages(lua_State *state)
+int HideMessages(lua_State *state)
 {
     CLevel::GetLevel()->HideMessages();
     return 0;
 }
 
-void ShowObject(lua_State *state)
+int ShowObject(lua_State *state)
 {
     Enable(state);
 }
 
-void HideObject(lua_State *state)
+int HideObject(lua_State *state)
 {
     Disable(state);
 }
 
 extern "C" int lua_tointeger(lua_State *, int);
 
-bool ForceMCToAim(lua_State *state)
+int ForceMCToAim(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CLevel *object = CLevel::GetLevel();
@@ -30,7 +30,7 @@ bool ForceMCToAim(lua_State *state)
     return 0;
 }
 
-bool GiveUp(lua_State *state)
+int GiveUp(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObject(number);
@@ -40,7 +40,7 @@ bool GiveUp(lua_State *state)
     return 0;
 }
 
-bool UnpauseObjectMotion(lua_State *state)
+int UnpauseObjectMotion(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);
@@ -54,7 +54,7 @@ bool UnpauseObjectMotion(lua_State *state)
     return 0;
 }
 
-bool PauseObjectRotation(lua_State *state)
+int PauseObjectRotation(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);
@@ -68,7 +68,7 @@ bool PauseObjectRotation(lua_State *state)
     return 0;
 }
 
-bool UnpauseObjectRotation(lua_State *state)
+int UnpauseObjectRotation(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);
@@ -82,7 +82,7 @@ bool UnpauseObjectRotation(lua_State *state)
     return 0;
 }
 
-bool ResetPlayerCamera(lua_State *state)
+int ResetPlayerCamera(lua_State *state)
 {
     g_sceneManager->switchToNormalCamera();
     CLevel *object = CLevel::GetLevel();
@@ -92,7 +92,7 @@ bool ResetPlayerCamera(lua_State *state)
     return 0;
 }
 
-bool Enable(lua_State *state)
+int Enable(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObjectInRooms(number);
@@ -102,7 +102,7 @@ bool Enable(lua_State *state)
     return 0;
 }
 
-bool Disable(lua_State *state)
+int Disable(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObjectInRooms(number);
@@ -114,7 +114,7 @@ bool Disable(lua_State *state)
 
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool EnableSkybox(lua_State *state)
+int EnableSkybox(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);

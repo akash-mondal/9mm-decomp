@@ -21,6 +21,10 @@ struct SSharedStringHeapEntry {
     glitch::core::stringw *m_unk_0; // +0x0
 };
 }}}
+namespace glitch { namespace core { namespace detail {
+inline void intrusive_ptr_add_ref(SSharedStringHeapEntry::SData *data) { ++data->m_unk_0; }
+inline void intrusive_ptr_release(SSharedStringHeapEntry::SData *data) { SSharedStringHeapEntry::SData::release(data); }
+}}}
 SIZE_IS(glitch::core::detail::SSharedStringHeapEntry, 0x4); // estimated
 AT(glitch::core::detail::SSharedStringHeapEntry, m_unk_0, 0x0);
 SIZE_IS(glitch::core::detail::SSharedStringHeapEntry::SData, 0x8); // estimated

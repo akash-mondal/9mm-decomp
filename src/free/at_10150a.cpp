@@ -7,28 +7,28 @@
 extern "C" int lua_tointeger(lua_State *, int);
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool SetMaxSpawnedEnemies(lua_State *state)
+int SetMaxSpawnedEnemies(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CLevel::GetLevel()->m_unk_254 = number;
     return 0;
 }
 
-bool EnableDeathCam(lua_State *state)
+int EnableDeathCam(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     CLevel::GetLevel()->m_unk_16A = number != 0;
     return 0;
 }
 
-bool SetActionMusicState(lua_State *state)
+int SetActionMusicState(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     SoundStateManager::GetInstance()->EnableActionState(number != 0);
     return 0;
 }
 
-bool SetTergetableForPlayer(lua_State *state)
+int SetTergetableForPlayer(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);
@@ -38,7 +38,7 @@ bool SetTergetableForPlayer(lua_State *state)
     return 0;
 }
 
-bool SetShootTarget(lua_State *state)
+int SetShootTarget(lua_State *state)
 {
     CGameObject *gameObject;
     int number = lua_tointeger(state, 1);

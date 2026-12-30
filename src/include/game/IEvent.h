@@ -25,6 +25,8 @@ enum EEventId {
     EVENT_MAKE_NOISE = 0x24      // EvMakeNoise
 };
 struct IEvent {
+    IEvent() {}
+    IEvent(unsigned int id) : m_unk_4(id) {}
     virtual int GetSize() const = 0; // slot +0x00
 
     unsigned int m_unk_4; // +0x4, the id

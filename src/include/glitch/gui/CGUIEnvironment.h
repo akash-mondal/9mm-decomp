@@ -13,14 +13,16 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     struct SSpriteBank;
     // size about 0x8 (never allocated alone)
     struct SFont {
+        bool operator<(const SFont &other) const { return m_unk_0 < other.m_unk_0; }
 
-        int m_unk_0; // +0x0
+        glitch::core::stringc m_unk_0; // +0x0
         int m_unk_4; // +0x4
     };
     // size about 0x8 (never allocated alone)
     struct SSpriteBank {
+        bool operator<(const SSpriteBank &other) const { return m_unk_0 < other.m_unk_0; }
 
-        int m_unk_0; // +0x0
+        glitch::core::stringc m_unk_0; // +0x0
         glitch::IReferenceCounted *m_referenceCounted; // +0x4
     };
     virtual ~CGUIEnvironment(); // slot +0x00 0x300cfa

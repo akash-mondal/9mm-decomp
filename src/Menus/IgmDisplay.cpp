@@ -8,6 +8,9 @@
 #include "game/FlashSwitchButtonCopSt.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
+#include "game/MenuState.h"
+#include "functions.h"
+#include "globals.h"
 
 extern FlashEventManager *fn_0009d69b();
 extern bool *g_00514950;
@@ -18,13 +21,6 @@ namespace Menus {
 bool IgmDisplay::Notify(const MenuWidget *, int)
 {
     return true;
-}
-
-void IgmDisplay::Update()
-{
-    MenuState::Update();
-    m_flashSwitchButtonCopSt->On(*g_00514950);
-    m_flashSwitchButtonCopSt->SetSwitcherText(*g_00514950);
 }
 
 IgmDisplay::~IgmDisplay()
@@ -84,4 +80,12 @@ void IgmDisplay::UpdateFocusedSlider(int id, int firstValue, int secondValue)
     VoxSoundManager::Singleton->Play("sfx_menu_confirm", soundPosition, 0, false);
 }
 
+}
+
+void Menus::IgmDisplay::Update()
+{
+    MenuState::Update();
+    bool *ok = &is9mmFullscreen;
+    m_flashSwitchButtonCopSt->On(is9mmFullscreen);
+    m_flashSwitchButtonCopSt->SetSwitcherText(*ok);
 }

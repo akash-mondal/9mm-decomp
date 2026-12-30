@@ -5,6 +5,8 @@
 #include "gameswf/path.h"
 #include "gameswf/tesselate_new/mesh_accepter.h"
 #include "gameswf/tesselate/trapezoid_accepter.h"
+#include "gameswf/character.h"
+#include "gameswf/player.h"
 
 void gameswf::shape_character_def::get_bound(gameswf::rect *a_rect)
 {
@@ -53,4 +55,14 @@ void gameswf::shape_character_def::tesselate(float value, gameswf::tesselate::tr
         }
     }
     gameswf::tesselate::end_shape();
+}
+
+gameswf::character *gameswf::shape_character_def::create_character_instance(gameswf::character *a_character, int value)
+{
+    if (m_unk_18.m_player && !m_unk_18.m_weak_proxy->m_unk_4) {
+        m_unk_18.set_ref(0);
+        m_unk_18.m_player = 0;
+    }
+    gameswf::player *a_player = reinterpret_cast<gameswf::player *>(m_unk_18.m_player);
+    return a_player->create_generic_character(this, a_character, value);
 }

@@ -105,7 +105,7 @@ def compare(a,z,bl):
         if place and x.address-a!=y.address-e or len(b)!=len(c): return False
         if b[0] in(0xe8,0xe9) or b[0]==0x0f and b[1]&0xf0==0x80:
             t=(x.address+len(b)+struct.unpack('<i',b[-4:])[0])&0xffffffff; u=(y.address+len(c)+struct.unpack('<i',c[-4:])[0])&0xffffffff
-            return b[:-4]==c[:-4] and (t==u or 0<=t-a<n and (not place or t-a==u-e) and 0<=u-e<n+4096 or u==t9.SELF and t==a)
+            return b[:-4]==c[:-4] and (t==u or 0<=t-a<n and (not place or t-a==u-e) and 0<=u-e<n+4096 or u==t9.SELF and t==a or u in(t9.SELF,e) and t9.info()['stubs'].get(t) in t9.info()['F'].get(a,()))
         if b==c: return True
         if not place and len(b)==2 and (b[0]&0xf0==0x70 or b[0]==0xeb): return b[0]==c[0]
         if px and py and x.disp_size==4 and any(k.type==X86.X86_OP_MEM and k.mem.base for k in x.operands):
@@ -148,7 +148,7 @@ def compile_(path,inc,extra=(),start=None):
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
     try:
         t=open(src,errors='replace').read(); open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(t))
-        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-I'+i,'-I'+os.path.dirname(src)]
+        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(src)]
         r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
         s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(s))

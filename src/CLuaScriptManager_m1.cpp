@@ -6,20 +6,20 @@ typedef int (*lua_CFunction)(lua_State *);
 
 extern void *LuaAllocator(void *ud, void *ptr, unsigned long osize, unsigned long nsize);
 extern void RegisterScriptFunctions();
-extern void RegisterEnums(lua_State *L);
+extern int RegisterEnums(lua_State *L);
 
 extern "C" {
 lua_State *lua_newstate(void *(*f)(void *, void *, unsigned long, unsigned long), void *ud);
-void luaL_openlibs(lua_State *L);
+int luaL_openlibs(lua_State *L);
 lua_CFunction lua_atpanic(lua_State *L, lua_CFunction panicf);
-void lua_getfield(lua_State *L, int idx, const char *k);
-void lua_pushstring(lua_State *L, const char *s);
-void lua_gettable(lua_State *L, int idx);
-void lua_remove(lua_State *L, int idx);
-void lua_pushnumber(lua_State *L, double n);
+int lua_getfield(lua_State *L, int idx, const char *k);
+int lua_pushstring(lua_State *L, const char *s);
+int lua_gettable(lua_State *L, int idx);
+int lua_remove(lua_State *L, int idx);
+int lua_pushnumber(lua_State *L, double n);
 int lua_pcall(lua_State *L, int nargs, int nresults, int errfunc);
-void lua_createtable(lua_State *L, int narr, int nrec);
-void lua_setfield(lua_State *L, int idx, const char *k);
+int lua_createtable(lua_State *L, int narr, int nrec);
+int lua_setfield(lua_State *L, int idx, const char *k);
 }
 
 static const int LUA_GLOBALSINDEX = -10002;

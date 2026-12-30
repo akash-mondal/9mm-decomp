@@ -6,14 +6,14 @@
 
 extern "C" int lua_tointeger(lua_State *, int);
 
-bool StartFadeOut(lua_State *state)
+int StartFadeOut(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CLevel::GetLevel()->StartFade(2, number);
     return 0;
 }
 
-bool PauseObjectMotion(lua_State *state)
+int PauseObjectMotion(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);

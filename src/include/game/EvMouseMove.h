@@ -7,6 +7,8 @@
 
 // size 0xC; id 1
 struct EvMouseMove : IEvent {
+    EvMouseMove() {}
+    EvMouseMove(short x, short y) : IEvent(1), m_x(x), m_y(y) {}
     HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x1b9efe
 
     short m_x; // +0x8

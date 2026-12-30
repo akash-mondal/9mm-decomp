@@ -4,7 +4,7 @@
 
 extern "C" const char *lua_tolstring(lua_State *, int, unsigned int *);
 
-bool ShowStatusMessage(lua_State *state)
+int ShowStatusMessage(lua_State *state)
 {
     if (CheckIfInCinematicSkipMode()) {
         return 0;

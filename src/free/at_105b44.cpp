@@ -7,7 +7,7 @@
 #include "game/CGameObject.h"
 #include "game/CWayPointObject.h"
 
-bool CameraSwitchToPlayer(lua_State *state)
+int CameraSwitchToPlayer(lua_State *state)
 {
     CLevel *object = CLevel::GetLevel();
     object->GetPlayerComponent()->m_gameCamera->SwitchToPlayerCamera();
@@ -16,7 +16,7 @@ bool CameraSwitchToPlayer(lua_State *state)
 
 extern "C" int lua_tointeger(lua_State *, int);
 
-bool SetDrawDistance(lua_State *state)
+int SetDrawDistance(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     float amount = static_cast<float>(number);
@@ -29,7 +29,7 @@ bool SetDrawDistance(lua_State *state)
     return 0;
 }
 
-bool SetMCHeadRotationTarget(lua_State *state)
+int SetMCHeadRotationTarget(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     if (number >= 1) {
@@ -40,7 +40,7 @@ bool SetMCHeadRotationTarget(lua_State *state)
     return 0;
 }
 
-bool DisablePortal(lua_State *state)
+int DisablePortal(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CZonesManager **zonesManager = static_cast<CZonesManager **>(&CZonesManager::Singleton);
@@ -54,7 +54,7 @@ bool DisablePortal(lua_State *state)
     return 0;
 }
 
-bool TeleportObjectToWaypoint(lua_State *state)
+int TeleportObjectToWaypoint(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);

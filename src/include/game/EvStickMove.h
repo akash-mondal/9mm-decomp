@@ -7,6 +7,8 @@
 
 // size 0x10; ids 0xB (pad) and 0xD (stick on the screen)
 struct EvStickMove : IEvent {
+    EvStickMove() {}
+    EvStickMove(float x, float y) : IEvent(0xD), m_x(x), m_y(y) {}
     HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x400d2
 
     float m_x; // +0x8

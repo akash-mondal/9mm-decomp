@@ -1,10 +1,6 @@
 #include "game/RenderFX.h"
-
-RenderFX::DepthSearchData::~DepthSearchData()
-{
-    m_unk_10.release_buffer();
-    m_unk_0.release_buffer();
-}
+#include "functions.h"
+#include "globals.h"
 
 void RenderFX::DepthSearchData::Init(gameswf::character *character, const char *name)
 {
@@ -15,4 +11,8 @@ void RenderFX::DepthSearchData::Init(gameswf::character *character, const char *
 
     DepthSearchEntry entry = { character, name };
     m_unk_10.push_back(entry);
+}
+
+RenderFX::DepthSearchData::~DepthSearchData()
+{
 }

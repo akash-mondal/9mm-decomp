@@ -5,7 +5,7 @@ extern "C" void lua_createtable(lua_State *, int, int);
 extern "C" void lua_pushinteger(lua_State *, int);
 extern "C" void lua_setfield(lua_State *, int, const char *);
 
-void RegisterEnums(lua_State *state)
+int RegisterEnums(lua_State *state)
 {
     lua_createtable(state, 0, 0x1a);
     lua_createtable(state, 0, 10);

@@ -6,17 +6,17 @@
 
 extern "C" {
 const char *lua_tolstring(lua_State *, int, size_t *);
-void lua_settop(lua_State *, int);
-void lua_getfield(lua_State *, int, const char *);
+int lua_settop(lua_State *, int);
+int lua_getfield(lua_State *, int, const char *);
 double lua_tonumber(lua_State *, int);
 int luaL_ref(lua_State *, int);
-void lua_pushinteger(lua_State *, int);
-void lua_setfield(lua_State *, int, const char *);
+int lua_pushinteger(lua_State *, int);
+int lua_setfield(lua_State *, int, const char *);
 int luaL_loadstring(lua_State *, const char *);
 int lua_pcall(lua_State *, int, int, int);
-void lua_pushcclosure(lua_State *, int (*)(lua_State *), int);
+int lua_pushcclosure(lua_State *, int (*)(lua_State *), int);
 int luaL_loadbuffer(lua_State *, const char *, size_t, const char *);
-void lua_close(lua_State *);
+int lua_close(lua_State *);
 }
 
 struct IteratorCategory {

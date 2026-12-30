@@ -7,6 +7,8 @@
 
 // size 0x10; id 6
 struct EvTouchScreenMove : IEvent {
+    EvTouchScreenMove() {}
+    EvTouchScreenMove(short x, short y, long touchId) : IEvent(6), m_x(x), m_y(y), m_touchId(touchId) {}
     HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x8214
 
     short m_x; // +0x8

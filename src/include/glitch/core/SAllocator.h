@@ -23,14 +23,16 @@ template<typename T, typename U, memory::E_MEMORY_HINT H> inline bool operator!=
 } }
 namespace glitch { namespace core {
 // Same interface, other memory. Only their names are certain; the bodies were inlined into the containers.
+void *allocProcessBuffer(int);
+void releaseProcessBuffer(void *);
 template<typename T> struct SProcessBufferAllocator {
     typedef T value_type; typedef T* pointer; typedef const T* const_pointer; typedef T& reference; typedef const T& const_reference;
     typedef unsigned long size_type; typedef int difference_type;
     template<typename U> struct rebind { typedef SProcessBufferAllocator<U> other; };
     SProcessBufferAllocator() {}
     template<typename U> SProcessBufferAllocator(const SProcessBufferAllocator<U>&) {}
-    pointer allocate(size_type n, const void* = 0);
-    void deallocate(pointer p, size_type);
+    pointer allocate(size_type n, const void* = 0) { return static_cast<pointer>(allocProcessBuffer(n * sizeof(T))); }
+    void deallocate(pointer p, size_type) { releaseProcessBuffer(p); }
     size_type max_size() const { return size_type(-1) / sizeof(T); }
     void construct(pointer p, const T& v) { ::new ((void*)p) T(v); }
     void destroy(pointer p) { p->~T(); }
@@ -41,8 +43,8 @@ template<typename T, unsigned char ALIGN> struct SAlignedAllocator {
     template<typename U> struct rebind { typedef SAlignedAllocator<U, ALIGN> other; };
     SAlignedAllocator() {}
     template<typename U> SAlignedAllocator(const SAlignedAllocator<U, ALIGN>&) {}
-    pointer allocate(size_type n, const void* = 0);
-    void deallocate(pointer p, size_type);
+    pointer allocate(size_type n, const void* = 0) { return static_cast<pointer>(GlitchAlloc(n * sizeof(T), memory::EMH_0)); }
+    void deallocate(pointer p, size_type) { GlitchFree(p); }
     size_type max_size() const { return size_type(-1) / sizeof(T); }
     void construct(pointer p, const T& v) { ::new ((void*)p) T(v); }
     void destroy(pointer p) { p->~T(); }

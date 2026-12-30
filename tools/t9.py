@@ -393,13 +393,13 @@ def link(objf,want):
                     if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text'): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4)
                 struct.pack_into('<I',m,at,t&0xffffffff)
     return struct.pack('<4I',B+entry,0,0,0)+bytes(m)
-CC=['clang-18','-target','i386-apple-macosx10.7','-mdynamic-no-pic','-fno-exceptions','-fno-rtti','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-fno-builtin','-fno-stack-protector','-mno-sse4.1','-D_GLIBCXX_EXTERN_TEMPLATE=0','-w','-nostdinc','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-isystem',os.popen('clang-18 -print-resource-dir').read().strip()+'/include']
+CC=['clang-18','-target','i386-apple-macosx10.7','-mdynamic-no-pic','-fno-exceptions','-fno-rtti','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-fno-builtin','-fno-stack-protector','-mno-sse4.1','-D_GLIBCXX_EXTERN_TEMPLATE=0','-w','-nostdinc','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-isystem',os.popen('clang-18 -print-resource-dir').read().strip()+'/include']
 def pch(op,inc):
     # the standard and boost headers, compiled once and kept in memory
     h=R+'/src/include/std.h'
     if not os.path.exists(h) or not any('src/include' in i for i in inc): return []
     f=f'{O}/std{op}.pch'
-    if not os.path.exists(f) or os.path.getmtime(f)<os.path.getmtime(h):
+    if not os.path.exists(f) or os.path.getmtime(f)<max(os.stat(x).st_ctime for x in [h]+[R+'/stl/include/bits/'+y for y in('stl_vector.h','basic_string.h','basic_string.tcc')]):
         q=f'{f}.{os.getpid()}'; r=subprocess.run(CC+[op,'-x','c++-header',h,'-o',q]+inc,capture_output=True,text=True)
         if r.returncode: return []
         os.rename(q,f)

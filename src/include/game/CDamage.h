@@ -7,6 +7,12 @@
 
 // size about 0x30 (never allocated alone)
 struct CDamage {
+    CDamage() {}
+    CDamage(float amount)
+        : m_unk_0(amount), m_unk_4(0), m_unk_8(-1), m_unk_C(0), m_unk_10(0.0f, 0.0f, 0.0f), m_unk_1C(0), m_unk_20(-1), m_unk_24(1),
+          m_gameObject(0), m_unk_2C(false), m_unk_2D(false), m_unk_2E(false)
+    {
+    }
 
     float m_unk_0; // +0x0
     int m_unk_4; // +0x4

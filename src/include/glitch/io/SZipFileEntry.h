@@ -11,6 +11,8 @@ struct SZipFileEntry {
     HEADER_INLINE ~SZipFileEntry(); // 0x332c96
     HEADER_INLINE glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &); // 0x332b58
 
+    bool operator<(const SZipFileEntry &other) const { return m_unk_4 < other.m_unk_4; }
+
     glitch::core::stringc m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

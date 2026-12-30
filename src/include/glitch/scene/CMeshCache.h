@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/core/isLess.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
@@ -13,6 +14,8 @@ struct CMeshCache : glitch::IReferenceCounted {
     struct MeshEntry {
         HEADER_INLINE ~MeshEntry(); // 0x341914
         HEADER_INLINE glitch::scene::CMeshCache::MeshEntry &operator=(const glitch::scene::CMeshCache::MeshEntry &); // 0x34185c
+
+        bool operator<(const MeshEntry &other) const { return glitch::core::isLess(m_unk_0, other.m_unk_0); }
 
         glitch::core::stringc m_unk_0; // +0x0
         glitch::IReferenceCounted *m_referenceCounted; // +0x4

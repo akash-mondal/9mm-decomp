@@ -81,3 +81,12 @@ void CLevel::FailLevel()
     GS_MissionFailed *gS_MissionFailed = new GS_MissionFailed;
     Application::GetInstance()->m_gxStateStack.PushState(gS_MissionFailed);
 }
+
+glitch::core::recti CLevel::GetDownScaleViewport()
+{
+    float amount = GetDeviceScaleFactor();
+    amount = amount * m_downScale;
+    int number = g_ScreenH;
+    int number2 = g_ScreenW;
+    return glitch::core::recti(0, 0, static_cast<int>(static_cast<float>(number2) * amount), static_cast<int>(static_cast<float>(number) * amount));
+}

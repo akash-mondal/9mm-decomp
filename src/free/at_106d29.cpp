@@ -6,7 +6,7 @@
 
 extern "C" void lua_pushboolean(lua_State *, int);
 
-bool IsGyroOn(lua_State *state)
+int IsGyroOn(lua_State *state)
 {
     CGameSettings *gameSettings = CGameSettings::GetInstance();
     lua_pushboolean(state, gameSettings->m_unk_60);
@@ -16,7 +16,7 @@ bool IsGyroOn(lua_State *state)
 extern "C" int lua_tointeger(lua_State *, int);
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool SetInterrogationProgress(lua_State *state)
+int SetInterrogationProgress(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);
@@ -28,7 +28,7 @@ bool SetInterrogationProgress(lua_State *state)
     return 0;
 }
 
-bool SetSlowMotion(lua_State *state)
+int SetSlowMotion(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     CBulletTime **bulletTime = static_cast<CBulletTime **>(&CBulletTime::Singleton);
@@ -52,7 +52,7 @@ extern "C" int lua_yield(lua_State *, int);
 extern "C" void lua_pushinteger(lua_State *, int);
 extern "C" void lua_pushstring(lua_State *, const char *);
 
-bool StartInterrogation(lua_State *state)
+int StartInterrogation(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);
@@ -73,7 +73,7 @@ bool StartInterrogation(lua_State *state)
     return 0;
 }
 
-void MinigameButton(lua_State *state)
+int MinigameButton(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);

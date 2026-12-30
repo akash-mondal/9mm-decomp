@@ -11,10 +11,17 @@ template<typename T0> struct CKdTree {
     struct SEqPredicate;
     struct SKdDistance;
     struct SKdNode;
+    struct SEqPredicate {
+        explicit SEqPredicate(const T0 &element) : m_element(element) {}
+        bool operator()(const T0 &other) const { return m_element == other; }
+
+        const T0 &m_element;
+    };
     // size 0x8, from glitch::core::CKdTree<std::pair<unsigned int, glitch::core::aabbox3df> >::SKdDistance
     struct SKdDistance {
+        bool operator<(const SKdDistance &other) const { return m_unk_0 < other.m_unk_0; }
 
-        int m_unk_0; // +0x0
+        float m_unk_0; // +0x0
         int m_unk_4; // +0x4
     };
     // size about 0x1C (never allocated alone), from glitch::core::CKdTree<std::pair<unsigned int, glitch::core::aabbox3df> >::SKdNode

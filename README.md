@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **5,694** | **335 KB** |
-| Rewritten, every branch tested or bytes identical | 6,263 | 444 KB |
-| Rewritten, some branches not reached by the test | 529 | 277 KB |
+| **Byte for byte the original** | **5,770** | **389 KB** |
+| Rewritten, every branch tested or bytes identical | 6,292 | 492 KB |
+| Rewritten, some branches not reached by the test | 530 | 291 KB |
 | Rewritten, cannot be run by the test yet | 98 | 52 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Of the original's 617 source files, **49 are fully linked** (15 with code of their own, 34 of which only the start-up routine is left). Another 1,789 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 617 source files, **49 are fully linked** (15 with code of their own, 34 of which only the start-up routine is left). Another 1,842 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **53.2 %** of the functions, **26.8 %** of the code.
+Tested so far: **53.4 %** of the functions, **29.1 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -27,11 +27,11 @@ Classes with the most finished functions:
 | Class | Done | Of |
 |---|---:|---:|
 | `glitch::video::detail::IMaterialParameters` | 188 | 193 |
-| `(free functions)` | 140 | 717 |
+| `(free functions)` | 144 | 717 |
 | `glitch::video::CNullDriver` | 102 | 114 |
 | `gameswf::character` | 64 | 85 |
+| `CLevel` | 61 | 117 |
 | `CGameObject` | 60 | 81 |
-| `CLevel` | 59 | 117 |
 | `PlayerAnimationComponent` | 56 | 61 |
 | `CWeaponManager` | 48 | 71 |
 | `CFpsParticleSystemSceneNode` | 48 | 56 |

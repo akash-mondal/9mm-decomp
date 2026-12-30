@@ -9,7 +9,7 @@
 
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool EnableSniperMode(lua_State *state)
+int EnableSniperMode(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     FlashManager *object = FlashManager::GetInstance();
@@ -17,7 +17,7 @@ bool EnableSniperMode(lua_State *state)
     return 0;
 }
 
-bool ForceHideCrosshair(lua_State *state)
+int ForceHideCrosshair(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     FlashManager *object = FlashManager::GetInstance();
@@ -25,7 +25,7 @@ bool ForceHideCrosshair(lua_State *state)
     return 0;
 }
 
-bool HideObjectiveText(lua_State *state)
+int HideObjectiveText(lua_State *state)
 {
     FlashManager::GetInstance()->SetText("txt_objective", "", 0);
     FlashManager::GetInstance()->SetVisible("txt_objective", 1, 0);
@@ -35,7 +35,7 @@ bool HideObjectiveText(lua_State *state)
 extern "C" int lua_tointeger(lua_State *, int);
 extern "C" const char *lua_tolstring(lua_State *, int, unsigned int *);
 
-bool ShowUIHint(lua_State *state)
+int ShowUIHint(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -44,7 +44,7 @@ bool ShowUIHint(lua_State *state)
     return 0;
 }
 
-bool FlashSetVisible(lua_State *state)
+int FlashSetVisible(lua_State *state)
 {
     char *text = lua_tolstring(state, 1, 0);
     int number = lua_toboolean(state, 2);
@@ -54,7 +54,7 @@ bool FlashSetVisible(lua_State *state)
 
 extern "C" int lua_gettop(lua_State *);
 
-bool GiveDamageMC(lua_State *state)
+int GiveDamageMC(lua_State *state)
 {
     CDamage damage;
     int number = lua_tointeger(state, 1);
@@ -85,5 +85,18 @@ bool GiveDamageMC(lua_State *state)
     damage.m_unk_2E = 0;
     CGameObject *gameObject = CLevel::GetLevel()->GetPlayer();
     gameObject->ReceiveDamage(damage);
+    return 0;
+}
+
+int EnableObjectivePointer(lua_State *state)
+{
+    Menus::HudState *object;
+    bool ok = lua_toboolean(state, 1) != 0;
+    int tmp0 = ok;
+    Menus::HudState *hudState;
+    object = static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud());
+    object->GetRadar()->ShowObjective(tmp0);
+    hudState = static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud());
+    hudState->GetRadar()->EnableObjective(ok);
     return 0;
 }

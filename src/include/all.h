@@ -1108,6 +1108,7 @@
 #include "glitch/os/Randomizer.h"
 #include "glitch/os/Timer.h"
 #include "glitch/ps/IParticleContext.h"
+#include "glitch/ps/ParticleOrder.h"
 #include "glitch/ps/GNPSColorModel.h"
 #include "glitch/ps/GNPSGenerationModel.h"
 #include "glitch/ps/GNPSLifeModel.h"

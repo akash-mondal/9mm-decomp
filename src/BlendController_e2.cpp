@@ -4,11 +4,6 @@
 #include "glitch/collada/CTimelineController.h"
 #include <algorithm>
 
-bool operator<(const BlendController::Event &lhs, const BlendController::Event &rhs)
-{
-    return lhs.m_unk_4 < rhs.m_unk_4;
-}
-
 glitch::collada::ISceneNodeAnimator *BlendController::findActiveAnimation(int type)
 {
     BlendController *controller = this;

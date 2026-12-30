@@ -9,6 +9,7 @@ struct BlendController {
     struct Event;
     // size 0x8
     struct Event {
+        bool operator<(const Event &other) const { return m_unk_4 < other.m_unk_4; }
 
         glitch::core::stringc m_unk_0; // +0x0
         float m_unk_4; // +0x4

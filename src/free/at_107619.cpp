@@ -9,12 +9,12 @@
 #include "game/CLevel.h"
 #include "game/CSpawnPointObject.h"
 
-void PlayerMoveToSpawnpoint(lua_State *state)
+int PlayerMoveToSpawnpoint(lua_State *state)
 {
     TeleportPlayerToZone(state);
 }
 
-bool StopAllSounds(lua_State *state)
+int StopAllSounds(lua_State *state)
 {
     VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
     if (!VoxSoundManager::Singleton) {
@@ -27,7 +27,7 @@ bool StopAllSounds(lua_State *state)
 extern "C" int lua_tointeger(lua_State *, int);
 extern "C" void lua_pushboolean(lua_State *, int);
 
-bool EnablePortal(lua_State *state)
+int EnablePortal(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CZonesManager **zonesManager = static_cast<CZonesManager **>(&CZonesManager::Singleton);
@@ -41,7 +41,7 @@ bool EnablePortal(lua_State *state)
     return 0;
 }
 
-bool IsMinigameSuccess(lua_State *state)
+int IsMinigameSuccess(lua_State *state)
 {
     CMinigameControls **minigameControls = static_cast<CMinigameControls **>(&CMinigameControls::Singleton);
     if (!CMinigameControls::Singleton) {
@@ -52,7 +52,7 @@ bool IsMinigameSuccess(lua_State *state)
     return 1;
 }
 
-bool IsMinigameTimeout(lua_State *state)
+int IsMinigameTimeout(lua_State *state)
 {
     CMinigameControls **minigameControls = static_cast<CMinigameControls **>(&CMinigameControls::Singleton);
     if (!CMinigameControls::Singleton) {
@@ -65,7 +65,7 @@ bool IsMinigameTimeout(lua_State *state)
 
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool EnableAltNavMesh(lua_State *state)
+int EnableAltNavMesh(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -80,7 +80,7 @@ bool EnableAltNavMesh(lua_State *state)
     return 0;
 }
 
-bool TeleportPlayerToZone(lua_State *state)
+int TeleportPlayerToZone(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->GetPlayer();

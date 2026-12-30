@@ -14,3 +14,8 @@ void CCinematicComponent::Init()
     reinterpret_cast<CComponentListenerArray *>(reinterpret_cast<int>(m_gameObject->m_animationComponent) + 0x170)->RemoveComponent(this);
     ReInit();
 }
+
+void CCinematicComponent::OnEvent(int value, const void *data)
+{
+    m_gameObject->IsVisible();
+}

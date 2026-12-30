@@ -6,27 +6,27 @@
 
 extern "C" int lua_tointeger(lua_State *, int);
 
-bool StartPostEffect(lua_State *state)
+int StartPostEffect(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CLevel::GetLevel()->StartPostEffect(number);
     return 0;
 }
 
-bool StopPostEffect(lua_State *state)
+int StopPostEffect(lua_State *state)
 {
     CLevel::GetLevel()->StopPostEffect(1, -1);
     return 0;
 }
 
-bool SwitchToBeretta(lua_State *state)
+int SwitchToBeretta(lua_State *state)
 {
     CLevel *object = CLevel::GetLevel();
     object->GetPlayerComponent()->SwitchToWeapon(1, 1);
     return 0;
 }
 
-bool DettachObject(lua_State *state)
+int DettachObject(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *gameObject = CLevel::GetLevel()->FindObject(number);
@@ -38,7 +38,7 @@ bool DettachObject(lua_State *state)
 
 extern "C" int lua_toboolean(lua_State *, int);
 
-bool DoorEnable(lua_State *state)
+int DoorEnable(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -53,7 +53,7 @@ bool DoorEnable(lua_State *state)
     return 0;
 }
 
-bool DoorAutoClose(lua_State *state)
+int DoorAutoClose(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -68,7 +68,7 @@ bool DoorAutoClose(lua_State *state)
     return 0;
 }
 
-bool SwitchToWeapon(lua_State *state)
+int SwitchToWeapon(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -80,7 +80,7 @@ bool SwitchToWeapon(lua_State *state)
 extern "C" const char *lua_tolstring(lua_State *, int, unsigned int *);
 extern "C" int lua_gettop(lua_State *);
 
-bool AttachObject(lua_State *state)
+int AttachObject(lua_State *state)
 {
     CGameObject *gameObject;
     int number = lua_tointeger(state, 1);

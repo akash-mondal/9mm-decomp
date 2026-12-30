@@ -15,3 +15,13 @@ long glitch::io::CMemoryWriteFile::getPos() const
 void glitch::io::CMemoryWriteFile::flush()
 {
 }
+
+int glitch::io::CMemoryWriteFile::getBufferSize() const
+{
+    return m_data.size();
+}
+
+unsigned char *glitch::io::CMemoryWriteFile::getBuffer() const
+{
+    return &*m_data.begin();
+}

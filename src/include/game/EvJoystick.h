@@ -7,6 +7,8 @@
 
 // size 0x10; id 4; which button or axis, and its value
 struct EvJoystick : IEvent {
+    EvJoystick() {}
+    EvJoystick(int control, float value) : IEvent(4), m_control(control), m_value(value) {}
     HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x1b9f1c
 
     static int s_currentAxis; // 0x518c14

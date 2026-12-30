@@ -6,6 +6,7 @@
 
 // size about 0x10 (never allocated alone)
 struct SCustomPakFileEntry {
+    bool operator<(const SCustomPakFileEntry &other) const { return strcmp(m_unk_8, other.m_unk_8) < 0; }
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

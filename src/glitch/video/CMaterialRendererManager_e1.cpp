@@ -3,6 +3,7 @@
 #include "glitch/os/Printer.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/CMaterial.h"
 
 bool glitch::video::CMaterialRendererManager::isCreatingTechnique(const char *text) const
 {
@@ -16,4 +17,13 @@ bool glitch::video::CMaterialRendererManager::isCreatingTechnique(const char *te
         }
     }
     return 0;
+}
+
+boost::intrusive_ptr<glitch::video::CMaterial> glitch::video::CMaterialRendererManager::getMaterialInstance(glitch::video::E_MATERIAL_TYPE e_MATERIAL_TYPE, bool enabled)
+{
+    unsigned short number = m_unk_2C[e_MATERIAL_TYPE];
+    if (number == 0xffff) {
+        number = static_cast<unsigned short>(createMaterialRenderer(static_cast<glitch::video::E_MATERIAL_TYPE>(e_MATERIAL_TYPE)));
+    }
+    return getMaterialInstance(number, enabled);
 }

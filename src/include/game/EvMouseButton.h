@@ -7,6 +7,8 @@
 
 // size 0x14; id 2; button 0 left, 1 and 2 the others
 struct EvMouseButton : IEvent {
+    EvMouseButton() {}
+    EvMouseButton(int button, bool isPressed, short x, short y) : IEvent(2), m_button(button), m_isPressed(isPressed), m_x(x), m_y(y) {}
     HEADER_INLINE virtual int GetSize() const; // slot +0x00 0x1b9f08
 
     int m_button; // +0x8

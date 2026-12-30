@@ -20,7 +20,7 @@ bool CheckIfInCinematicSkipMode()
 extern "C" const char *lua_tolstring(lua_State *, int, unsigned int *);
 extern "C" int lua_tointeger(lua_State *, int);
 
-bool PlaySoundAtObjectDynamic(lua_State *state)
+int PlaySoundAtObjectDynamic(lua_State *state)
 {
     if (!CheckIfInCinematicSkipMode()) {
         int number = lua_tointeger(state, 1);
@@ -31,7 +31,7 @@ bool PlaySoundAtObjectDynamic(lua_State *state)
     return 0;
 }
 
-bool StartEffect(lua_State *state)
+int StartEffect(lua_State *state)
 {
     if (CheckIfInCinematicSkipMode()) {
         return 0;
@@ -49,7 +49,7 @@ bool StartEffect(lua_State *state)
 extern "C" int luaL_ref(...);
 extern "C" void lua_settop(lua_State *, int);
 
-bool PlaySound(lua_State *state)
+int PlaySound(lua_State *state)
 {
     glitch::core::vector3d<float> a_vector3d;
     if (CheckIfInCinematicSkipMode()) {
@@ -67,7 +67,7 @@ bool PlaySound(lua_State *state)
     return 0;
 }
 
-bool StartInNewThread(lua_State *state)
+int StartInNewThread(lua_State *state)
 {
     int number = luaL_ref(state, 0xffffd8f0);
     if (number == -1) {
@@ -82,7 +82,7 @@ bool StartInNewThread(lua_State *state)
     return 0;
 }
 
-bool SetMusicState(lua_State *state)
+int SetMusicState(lua_State *state)
 {
     char *text = lua_tolstring(state, 1, 0);
     char *text2 = lua_tolstring(state, 2, 0);
@@ -94,7 +94,7 @@ bool SetMusicState(lua_State *state)
     return 0;
 }
 
-bool PlaySoundAtObject(lua_State *state)
+int PlaySoundAtObject(lua_State *state)
 {
     if (CheckIfInCinematicSkipMode()) {
         return 0;
@@ -112,7 +112,7 @@ bool PlaySoundAtObject(lua_State *state)
     return 0;
 }
 
-bool PlaySoundIfNotPlaying(lua_State *state)
+int PlaySoundIfNotPlaying(lua_State *state)
 {
     glitch::core::vector3d<float> a_vector3d;
     char *text = lua_tolstring(state, 1, 0);

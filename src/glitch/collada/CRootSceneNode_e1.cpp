@@ -9,6 +9,7 @@
 #include "glitch/collada/CCameraSceneNode.h"
 #include "glitch/collada/IParticleSystemSceneNode.h"
 #include "glitch/collada/CSkinnedMesh.h"
+#include "glitch/collada/CResFile.h"
 
 glitch::scene::E_SCENE_NODE_TYPE glitch::collada::CRootSceneNode::getType() const
 {
@@ -47,4 +48,13 @@ void glitch::collada::CRootSceneNode::attachSkin(glitch::collada::CSkinnedMesh *
     } else {
         m_unk_148.push_back(skinnedMesh);
     }
+}
+
+char *glitch::collada::CRootSceneNode::getUID() const
+{
+    glitch::collada::CResFile *resFile = m_colladaDatabase.m_resFile;
+    if (resFile) {
+        return const_cast<char *>(resFile->m_unk_C.c_str());
+    }
+    return 0;
 }

@@ -1,6 +1,7 @@
 #include "game/CLevel.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/video/CNullDriver.h"
 
 void CLevel::RenderActiveCollisions()
 {
@@ -33,4 +34,16 @@ bool CLevel::LoadStep()
         i += 1;
     }
     return 1;
+}
+
+void CLevel::Render()
+{
+    glitch::video::CNullDriver *nullDriver = g_device->m_nullDriver;
+    UpdateSceneManager();
+    UpdatePVS();
+    g_sceneManager->drawAll(0);
+    RenderDebug();
+    nullDriver->beginScene2D();
+    Render2D();
+    nullDriver->endScene2D();
 }

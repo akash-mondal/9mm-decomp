@@ -6,6 +6,7 @@
 
 // size 0x8
 struct TCoverObject {
+    bool operator<(const TCoverObject &other) const { return m_unk_4 < other.m_unk_4; }
 
     CCoverPoint *m_unk_0; // +0x0
     float m_unk_4; // +0x4

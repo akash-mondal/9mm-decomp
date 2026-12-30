@@ -33,8 +33,8 @@ struct GNPSParticle {
     float m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
     int m_unk_54; // +0x54
-    int m_unk_58; // +0x58
-    int m_unk_5C; // +0x5C
+    float m_unk_58; // +0x58
+    float m_unk_5C; // +0x5C
     int m_unk_60; // +0x60
     int m_unk_64; // +0x64
     int m_unk_68; // +0x68
@@ -49,7 +49,7 @@ struct GNPSParticle {
     int m_unk_8C; // +0x8C
     int m_unk_90; // +0x90
     int m_unk_94; // +0x94
-    int m_unk_98; // +0x98
+    float m_unk_98; // +0x98
 };
 }}
 SIZE_IS(glitch::ps::GNPSParticle, 0x9C); // estimated

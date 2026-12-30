@@ -7,6 +7,7 @@
 namespace vox {
 // size about 0x30 (never allocated alone)
 struct SZipFileEntry {
+    SZipFileEntry() {}
     HEADER_INLINE SZipFileEntry(const vox::SZipFileEntry &); // 0x1ce174
     HEADER_INLINE ~SZipFileEntry(); // 0x1ce6b6
     HEADER_INLINE vox::SZipFileEntry &operator=(const vox::SZipFileEntry &); // 0x1ce0f4

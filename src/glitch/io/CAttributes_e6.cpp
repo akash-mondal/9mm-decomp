@@ -3,6 +3,7 @@
 #include "globals.h"
 #include "glitch/io/IAttribute.h"
 #include "glitch/core/quaternion.h"
+#include "glitch/core/vector4d.h"
 
 bool glitch::io::CAttributes::existsAttribute(const char *text)
 {
@@ -54,6 +55,19 @@ glitch::core::quaternion glitch::io::CAttributes::getQuaternion(const char *text
         result.Y = a_quaternion.Y;
         result.Z = a_quaternion.Z;
         result.W = a_quaternion.W;
+    }
+    return result;
+}
+
+glitch::core::vector4d<float> glitch::io::CAttributes::getVector4d(const char *text)
+{
+    glitch::core::vector4d<float> result;
+    glitch::io::IAttribute *attribute = getAttributeP(text);
+    if (attribute) return attribute->getVector4d(); else {
+        result.X = 0.0f;
+        result.Y = 0.0f;
+        result.Z = 0.0f;
+        result.W = 0.0f;
     }
     return result;
 }

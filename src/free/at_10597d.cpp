@@ -25,8 +25,8 @@ int lua_tointeger(lua_State *L, int idx);
 double lua_tonumber(lua_State *L, int idx);
 int lua_toboolean(lua_State *L, int idx);
 const char *lua_tolstring(lua_State *L, int idx, unsigned long *len);
-void lua_pushinteger(lua_State *L, int n);
-void lua_pushstring(lua_State *L, const char *s);
+int lua_pushinteger(lua_State *L, int n);
+int lua_pushstring(lua_State *L, const char *s);
 int lua_yield(lua_State *L, int nresults);
 }
 

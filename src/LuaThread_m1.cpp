@@ -16,24 +16,24 @@ struct ScriptParam {
 };
 
 extern "C" {
-void lua_getfield(lua_State *, int, const char *);
-void lua_setfield(lua_State *, int, const char *);
-void lua_settop(lua_State *, int);
+int lua_getfield(lua_State *, int, const char *);
+int lua_setfield(lua_State *, int, const char *);
+int lua_settop(lua_State *, int);
 void *lua_touserdata(lua_State *, int);
 const char *lua_tolstring(lua_State *, int, size_t *);
 int lua_tointeger(lua_State *, int);
-void lua_pushlightuserdata(lua_State *, void *);
-void lua_pushinteger(lua_State *, int);
-void lua_pushnumber(lua_State *, double);
+int lua_pushlightuserdata(lua_State *, void *);
+int lua_pushinteger(lua_State *, int);
+int lua_pushnumber(lua_State *, double);
 lua_State *lua_newthread(lua_State *);
-void lua_rawgeti(lua_State *, int, int);
+int lua_rawgeti(lua_State *, int, int);
 int lua_type(lua_State *, int);
 int luaL_ref(lua_State *, int);
-void luaL_unref(lua_State *, int, int);
+int luaL_unref(lua_State *, int, int);
 int lua_resume(lua_State *, int);
 }
 
-void lua_stackDump(lua_State *);
+int lua_stackDump(lua_State *);
 
 extern char g_00522be8;
 extern char g_00522c04;

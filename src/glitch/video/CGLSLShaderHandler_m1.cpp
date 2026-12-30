@@ -9,8 +9,6 @@
 extern "C" const unsigned char *glGetString(unsigned int);
 
 namespace glitch { namespace core {
-void releaseProcessBuffer(void *);
-glitch::collada::SMesh *allocProcessBuffer(int);
 const char *fast_atof_move(const char *, float &);
 }}
 
@@ -39,7 +37,7 @@ bool CGLSLShaderHandler::doVersionCheck(unsigned int)
 
     bool supported = false;
     if (versionCode >= 100) {
-        glitch::collada::SMesh *processBuffer = glitch::core::allocProcessBuffer(32);
+        void *processBuffer = glitch::core::allocProcessBuffer(32);
         glitch::os::Printer::log("    GLSL version", versionString.c_str(), glitch::ELOGL_1);
         if (processBuffer != NULL)
             glitch::core::releaseProcessBuffer(processBuffer);

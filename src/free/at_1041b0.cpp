@@ -10,7 +10,7 @@
 #include "game/CHighwayComponent.h"
 #include "game/QuickTapMinigame.h"
 
-bool ResetFog(lua_State *state)
+int ResetFog(lua_State *state)
 {
     CLevel::GetLevel()->ResetFog();
     return 0;
@@ -22,7 +22,7 @@ extern "C" int lua_yield(lua_State *, int);
 extern "C" void lua_pushinteger(lua_State *, int);
 extern "C" void lua_pushstring(lua_State *, const char *);
 
-bool SetFirstWaypoint(lua_State *state)
+int SetFirstWaypoint(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     if (number >= 0) {
@@ -33,7 +33,7 @@ bool SetFirstWaypoint(lua_State *state)
     return 0;
 }
 
-bool EnableMinigame(lua_State *state)
+int EnableMinigame(lua_State *state)
 {
     int number = lua_toboolean(state, 1);
     CLevel *object = CLevel::GetLevel();
@@ -41,7 +41,7 @@ bool EnableMinigame(lua_State *state)
     return 0;
 }
 
-bool StartRollingBarrel(lua_State *state)
+int StartRollingBarrel(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     CGameObject *object = CLevel::GetLevel()->FindObject(number);
@@ -55,7 +55,7 @@ bool StartRollingBarrel(lua_State *state)
     return 0;
 }
 
-void WaitDogFight(lua_State *state)
+int WaitDogFight(lua_State *state)
 {
     lua_pushinteger(state, 4);
     lua_pushstring(state, "DogFightEnd");
@@ -64,7 +64,7 @@ void WaitDogFight(lua_State *state)
 
 extern "C" const char *lua_tolstring(lua_State *, int, unsigned int *);
 
-bool SetFogDistance(lua_State *state)
+int SetFogDistance(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);
@@ -72,7 +72,7 @@ bool SetFogDistance(lua_State *state)
     return 0;
 }
 
-bool SetObjective(lua_State *state)
+int SetObjective(lua_State *state)
 {
     char *text = lua_tolstring(state, 1, 0);
     Application *application = Application::GetInstance();
@@ -84,7 +84,7 @@ bool SetObjective(lua_State *state)
     return 0;
 }
 
-bool DoorLock(lua_State *state)
+int DoorLock(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_toboolean(state, 2);
@@ -101,7 +101,7 @@ bool DoorLock(lua_State *state)
 
 extern "C" int lua_gettop(lua_State *);
 
-bool SetSpecialJumpState(lua_State *state)
+int SetSpecialJumpState(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = 1;
@@ -116,7 +116,7 @@ bool SetSpecialJumpState(lua_State *state)
     return 0;
 }
 
-void WaitForHighwaySign(lua_State *state)
+int WaitForHighwaySign(lua_State *state)
 {
     int number = lua_tointeger(state, 1);
     int number2 = lua_tointeger(state, 2);
@@ -132,7 +132,7 @@ void WaitForHighwaySign(lua_State *state)
     lua_yield(state, 2);
 }
 
-void RunQuickTapMinigame(lua_State *state)
+int RunQuickTapMinigame(lua_State *state)
 {
     int number = lua_tointeger(state, 3);
     int number2 = lua_tointeger(state, 2);
@@ -144,4 +144,18 @@ void RunQuickTapMinigame(lua_State *state)
     lua_pushinteger(state, 4);
     lua_pushstring(state, "MinigameEnd");
     lua_yield(state, 2);
+}
+
+int RotateHeadTo(lua_State *state)
+{
+    CGameObject *gameObject;
+    int number = lua_tointeger(state, 1), v2 = lua_tointeger(state, 2);
+    CGameObject *gameObject2 = CLevel::GetLevel()->FindObject(number);
+    if (0 != gameObject2 && gameObject2->m_animationComponent) {
+        if (v2 == 0) gameObject = CLevel::GetLevel()->GetPlayer(); else {
+            gameObject = CLevel::GetLevel()->FindObject((int)v2);
+        }
+        gameObject2->m_animationComponent->RotateHeadTo(gameObject);
+    }
+    return 0;
 }

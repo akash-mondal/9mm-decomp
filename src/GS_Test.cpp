@@ -2,6 +2,8 @@
 #include "game/CLevel.h"
 #include "glitch/IDevice.h"
 #include "glitch/video/CNullDriver.h"
+#include "functions.h"
+#include "globals.h"
 
 extern glitch::IDevice *g_device;
 
@@ -38,4 +40,9 @@ void GS_Test::Pause()
 void GS_Test::Resume()
 {
     m_unk_1C = false;
+}
+
+GS_Test::GS_Test()
+{
+    m_unk_1C = 0;
 }

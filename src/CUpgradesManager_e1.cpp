@@ -3,6 +3,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "game/CMemoryStream.h"
+#include "game/CGameSettings.h"
 
 bool CUpgradesManager::CanUseAppstore() const
 {
@@ -48,4 +49,17 @@ void CUpgradesManager::Load(CMemoryStream &memoryStream)
     m_bulletsManager->Load(memoryStream);
     memoryStream.ReadData(m_unk_10, 0x2d);
     m_unk_3D = 0;
+}
+
+bool CUpgradesManager::IsUnlockAvailable(int value, int value2, bool enabled) const
+{
+    if (static_cast<unsigned int>(value) >= 0x45) printf("assert %s failed(%d) %s\n", "eUnlockID >= 0 && eUnlockID < E_ITEM_ID_COUNT", 0x62c, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/UpgradesManager.cpp");
+    int number = 0;
+    CGameSettings **gameSettings = static_cast<CGameSettings **>(&CGameSettings::Singleton);
+    if (0x1e <= value) {
+        if (!CGameSettings::Singleton) printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35, "../../src/GameSettings.h");
+        number = 1;
+        if (!(*gameSettings)->m_unk_5C) number = *reinterpret_cast<int *>(0x477e00 + value * 4) <= value2;
+    }
+    return number;
 }
