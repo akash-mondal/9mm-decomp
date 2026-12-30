@@ -6,10 +6,9 @@
 #include "glitch/IReferenceCounted.h"
 #include "glitch/core/dimension2d.h"
 #include "glitch/video/CCommonGLDriverBase.h"
-#include "glitch/video/CGLSLShaderHandler.h"
 
 namespace glitch { namespace video {
-// size about 0x794 (never allocated alone), from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
+// size about 0x790 (never allocated alone), from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
 template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CCommonGLDriverBase {
     struct CBuffer;
     struct CFramebuffer;
@@ -143,7 +142,5 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     template<typename M0> void applyRenderStateStencil(const M0 &); // 0x3817e2
     template<typename M0> void applyRenderStateScissor(const M0 &); // 0x3824de
     template<typename M0> void applyRenderStateNonGrouped(const M0 &); // 0x383f56
-
-    glitch::video::CGLSLShaderHandler m_cglslShaderHandler; // +0x790
 };
 }}

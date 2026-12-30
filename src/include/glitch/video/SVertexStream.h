@@ -21,7 +21,7 @@ struct SVertexStream {
 
     glitch::video::IBuffer *m_unk_0; // +0x0
     glitch::video::IBuffer *m_unk_4; // +0x4
-    glitch::video::CVertexStreams *m_vertexStreams; // +0x8
+    float m_unk_8; // +0x8
     glitch::video::IBuffer *m_unk_C; // +0xC
     glitch::video::IBuffer *m_unk_10; // +0x10
     float m_unk_14; // +0x14

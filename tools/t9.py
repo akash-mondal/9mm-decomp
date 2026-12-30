@@ -1,6 +1,6 @@
 # t9.py: job builder, small linker for i386 Mach-O objects, and the test of a rewritten function
 import os,sys,struct,pickle,subprocess,json,re,tempfile,hashlib,bisect
-R=os.path.expanduser('~/9mm-private'); O='/dev/shm/9mm/t'; HB=R+'/tools/h'
+R=os.path.expanduser('~/9mm-private'); O='/dev/shm/9mm/t'; HB=os.path.dirname(os.path.abspath(__file__))+'/h'
 def hb(p,k=''):
     d=open(p,'rb').read(); H=struct.unpack_from('<16I',d); o=64+64+4*H[3]+12*H[4]+48*H[5]+4*H[6]; m=0
     for i in range(H[7]):
@@ -24,6 +24,71 @@ def fr_of(I,t):
     if inf and inf['fr'] : return 1
     if v and sum(v)>=1 and v[1]*2>sum(v): return 1
     return 0
+_AR={}; _IW={}
+def import_words(n):
+    """argument words of an imported function, None if unknown"""
+    if not _IW:
+        _IW['']=None
+        for x in json.load(open(R+'/platform/imports.json')):
+            if x.get('ret') is None: continue
+            k=0
+            for y in x['args']: k+=1 if '*' in y or '&' in y else 2 if re.search(r'\bdouble\b|long long|int64|off_t|CGPoint|CGSize|NSPoint|NSSize|CFRange|NSRange',y) else 4 if re.search(r'Rect\b',y) else 1
+            _IW[x['name']]=12 if x.get('varargs') else k
+    return _IW.get(n)
+def args_of(a):
+    """argument words a function reads, or passes on by jumping to another function"""
+    if a in _AR: return _AR[a]
+    I=info(); X=I['INF'][a]; AR={w:set(k) for w,k in X['args'].items()}; q=[x for x in X['tail'] if x]; sn=set()
+    while q:
+        x=q.pop()
+        if x in sn: continue
+        sn.add(x); y=I['INF'].get(x)
+        if y: [AR.setdefault(w,set(k)) for w,k in y['args'].items()]; q+=[z for z in y['tail'] if z]
+        elif x in I['stubs']: k=import_words(I['stubs'][x]); [AR.setdefault(w,{0}) for w in range(3 if k is None else k)]
+    if 0 in X['tail']: [AR.setdefault(w,{0}) for w in range(4)] # jump through a pointer
+    _AR[a]=AR; return AR
+_BO={}
+def boolish(f):
+    """byte fields that the code only tests for zero or passes on, and those it really looks at"""
+    if f in _BO: return _BO[f]
+    import capstone
+    I=info(); md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); L=[(x.mnemonic,x.op_str) for x in md.disasm(I['real'][f-0x1000:I['NEXT'][f]-0x1000],f)]; yes=set(); no=set()
+    R8={'al':'eax','bl':'ebx','cl':'ecx','dl':'edx','ah':'eax','bh':'ebx','ch':'ecx','dh':'edx'}
+    for i,(m,o) in enumerate(L):
+        q=re.search(r'byte ptr \[(e[a-ds][xi]|edi)(?: ([+-]) (0x[0-9a-f]+|\d+))?\]',o)
+        if not q: continue
+        d=int(q[3],0)*(-1 if q[2]=='-' else 1) if q[3] else 0; ok=False
+        if m=='cmp' and re.search(r', 0$',o): ok=True
+        elif m=='mov' and o.startswith('byte'): ok=re.search(r', (0|1|[a-d][lh])$',o) is not None
+        elif m in('mov','movzx'):
+            r=o.split(',')[0]; full=R8.get(r,r); names={full,*[k for k,v in R8.items() if v==full]}; ok=True
+            for mm,oo in L[i+1:i+9]:
+                w=re.findall(r'\b(?:e?[a-d][xlh]|e[sd]i|e[bs]p)\b',oo)
+                if not names&set(w): continue
+                p=oo.split(', ')
+                if mm=='test' and len(p)==2 and p[0]==p[1]: continue
+                if mm=='mov' and p[-1] in names and p[0].endswith(']') and not names&set(re.findall(r'\w+',p[0])): continue
+                if mm in('mov','movzx','xor','lea','pop') and p[0] in names and (not names&set(re.findall(r'\w+',p[-1])) or p[0]==p[-1]): break
+                if mm=='xor' and p[-1]=='1': continue
+                if mm=='movzx' and p[-1] in names: continue
+                ok=False; break
+        (yes if ok else no).add(d)
+    _BO[f]=(yes,no); return _BO[f]
+_SG={}
+def boolret(t):
+    """does this function return bool, according to the headers?"""
+    if not _SG:
+        try: g=pickle.load(open('/dev/shm/9mm/typed.pkl','rb'))['sig']; _SG.update({a:x[0]=='_Bool' for a,x in g.items()}); _SG['sig']=g
+        except OSError: _SG[0]=False
+    return _SG.get(t,False)
+def parbool(a):
+    """argument words that are bool parameters, according to the headers"""
+    boolret(a); o=[]; w=0
+    for p in _SG.get('sig',{}).get(a,(0,0,()))[2]:
+        if re.match(r'struct \w+ a\d+$',p): return [] # by value: size not known here
+        if p.startswith('_Bool') and '*' not in p: o.append(w)
+        w+=2 if re.match(r'(double|long long|unsigned long long) (?!\*)',p) else 1
+    return o
 def job(a,extra=()):
     I=info(); X=I['INF'][a]; W=I['W']
     # code that really runs: the function plus inline/template functions it reaches
@@ -40,14 +105,17 @@ def job(a,extra=()):
     sites={}; kinds={}; imm=set(); fimm=set(); glob={}
     for f in seen:
         fi=I['INF'][f]
-        for r,(t,m,fr,s4) in fi['sites'].items(): sites[r]=(r,m,fr)
+        for r,(t,m,fr,s4) in fi['sites'].items(): sites[r]=(r,m,(1 if fr else 0)|(2 if I['real'][r-0x1000:r-0xffe]==b'\x84\xc0' else 0))
         for dp,k in fi['kinds'].items(): kinds.setdefault(dp,set()).update(k)
         imm|=fi['imm']; fimm|=fi['fimm']
         for v,k in fi['glob']:
             if k in('mem4','mem8','mem16') or (k=='addr' and f==a): glob[v&~3]=1
-    ks=[]
+    BY=set(); BN=set()
+    for f in seen: y,n=boolish(f); BY|=y; BN|=n
+    BY-=BN; ks=[]
+    for dp in BY: kinds.setdefault(dp,set())
     for dp,k in kinds.items():
-        x=32 if 32 in k else 0; k=k-{32}
+        x=(32 if 32 in k else 0)|(64 if dp in BY else 0); k=k-{32}
         ks.append((dp&0xffffffff,x|(1|(16 if 0 in k else 0) if 1 in k else 2 if 2 in k else (3 if 3 in k else 4 if 4 in k else 0)|(16 if 0 in k else 0))))
     ks=ks[:1500]; imm=list(imm)[:400]; fimm=[x for x in fimm if x==x][:200]
     def safe(v): # globals that may be given a pointer: zero at start, no functions or vtables
@@ -60,22 +128,24 @@ def job(a,extra=()):
             n=I['stubs'][t]; b=BI.get(re.sub(r'\$.*','',n),0); im=I['imp'].get(n)
             if im: mask=im.get('mask',0); rd=im.get('rd',rd); wr=im.get('wr',wr); fl|=1 if im.get('fr') else 0
             elif fr_of(I,t): fl|=1
+            k=import_words(n)
+            if k is not None and k<12: mask=(1<<min(16,k))-1; fl|=64
         elif t in I['INF']:
             ti=I['INF'][t]; nr=min(3,ti['reg']); fl|=nr<<4; rd=(ti['rd'] if not nr else [0]*4); wr=(ti['wr'] if not nr else [0]*4); mask=(1<<nr)-1; fl|=1 if fr_of(I,t) else 0
-            for w in ti['args']: mask|=1<<(w+nr) if w+nr<16 else 0
+            for w in args_of(t): mask|=1<<(w+nr) if w+nr<16 else 0
+            if ti['ret']==4: mask|=1
+            fl|=128 if boolret(t) else 0
+            fl|=64 # the mask is complete: other words are not read by the callee
         if (t in I['INF'] and I['INF'][t]['ret']==4) or (t in I['stubs'] and I['pop'].get(t)): fl|=2
         C.append(struct.pack('<4I4I4I',SELF if t==a else t,fl,b,mask,*[x&0xffffffff for x in rd],*[x&0xffffffff for x in wr]))
-    AR={w:set(k) for w,k in X['args'].items()}; q=[x for x in X['tail'] if x]; sn=set() # a jump to another function passes the same arguments on
-    while q:
-        x=q.pop()
-        if x in sn: continue
-        sn.add(x); y=I['INF'].get(x)
-        if y: [AR.setdefault(w,set(k)) for w,k in y['args'].items()]; q+=[z for z in y['tail'] if z]
-        elif x in I['stubs']: [AR.setdefault(w,{0}) for w in range(3)]
+    AR=args_of(a)
     NR=min(3,X['reg']); ar={w+NR:k for w,k in AR.items()}; ar.update({i:{0} for i in range(NR)}); na=min(32,max(ar)+1 if ar else 0); ak=bytearray(64)
     if X['ret']==4: na=max(na,1)
     for w,k in ar.items():
         if w<32: ak[w]=1 if 1 in k and 0 not in k and 9 not in k else 2 if 2 in k else 0
+    if NR==0:
+        for w in parbool(a):
+            if w<32 and ak[w]==0: ak[w]=6
     for w in range(31):
         if ak[w]==2 and (w==0 or ak[w-1] not in(2,)): ak[w+1]=5
     mu=X['mut']; st=max(1,len(mu)//400); mu=mu[::st][:400]
@@ -86,7 +156,7 @@ def job(a,extra=()):
         if t==a and code[r-5-a]==0xe8: struct.pack_into('<i',code,r-4-a,SELF-r)
     fixes=[(a,bytes(code))]
     fx=b''.join(struct.pack('<2I',x,len(y)) for x,y in fixes); fb=b''.join(y+b'\0'*(-len(y)%4) for x,y in fixes)
-    h=struct.pack('<16I',0x4a4f4239,a,I['NEXT'][a]-a,len(bb),len(sites),len(C),len(g),len(ks),len(imm),len(fimm),nm,na,fr_of(I,a),X['ret'],len(fixes),NR)
+    h=struct.pack('<16I',0x4a4f4239,a,I['NEXT'][a]-a,len(bb),len(sites),len(C),len(g),len(ks),len(imm),len(fimm),nm,na,fr_of(I,a)|(2 if re.search(r'D[012]Ev$',I['F'][a][0]) else 0),X['ret'],len(fixes),NR)
     return h+bytes(ak)+struct.pack('<%dI'%len(bb),*bb)+b''.join(struct.pack('<3I',*sites[r]) for r in sorted(sites))+b''.join(C)+struct.pack('<%dI'%len(g),*g)+b''.join(struct.pack('<2I',*k) for k in ks)+struct.pack('<%dI'%len(imm),*imm)+struct.pack('<%df'%len(fimm),*fimm)+M+fx+fb
 def sh(cmd,t=60):
     try: r=subprocess.run(cmd,capture_output=True,timeout=t,env={'STARTS':O+'/starts.bin','REAL':O+'/real.bin','PATH':'/usr/bin:/bin'})
@@ -151,7 +221,8 @@ def link(objf,want):
                     q=re.match(r'(.*)([CD])([12])(E.*)$',n)
                     if q: r=I['N2A'].get(q[1]+q[2]+'21'[int(q[3])-1]+q[4])
                 if r is not None and r==I['N2A'].get(want): r=SELF
-            if isdata and n in I['D']: r=I['D'][n]
+                if r is None: r=I['A2S'].get(n)
+            if isdata: r=I['D'].get(n,I['ext'].get(n))
             addr.append(r if r is not None else B+v)
     if entry is None: raise LinkError(f'the file does not define {want}; it defines: '+', '.join(n for n,t,se,de,v in sy if se and secs[se-1][0]=="__text")[:600])
     if miss: raise LinkError('unknown names (not in the original program): '+', '.join(miss[:12]))
@@ -211,7 +282,7 @@ def objs(src,inc,opts=('-O1','-O2')):
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t')
     r=subprocess.run(CC+['-O2','-S','-emit-llvm','-Xclang','-disable-llvm-passes',src,'-o',d+'/ir']+inc+pch('-O2',inc),capture_output=True,text=True,timeout=120)
     if r.returncode: drop(d); raise LinkError('compile error:\n'+r.stderr[:5000])
-    ir=open(d+'/ir').read(); N=info()['N2A']; W=info()['W']
+    ir=open(d+'/ir').read(); N=info()['N2A']; W=info()['W']; S=info()['A2S']
     # functions that are separate in the original stay separate; inline and template code may be inlined as the compiler likes
     decl=[]
     def orig(s):
@@ -222,6 +293,8 @@ def objs(src,inc,opts=('-O1','-O2')):
         return a
     def ni(m):
         a=orig(m[2]); h,b=m[0].split('\n',1)
+        # library functions the original imports (std::string) are never inlined in it
+        if a is None and '_'+m[2] in S: h=re.sub(r' (#\d+)',r' noinline \1',h,count=1)
         if a is not None and a not in W: h=re.sub(r' (#\d+)',r' noinline \1',h,count=1)
         if a is not None:
             c=re.sub(r'@("?)'+re.escape(m[2])+r'\1\(',lambda q:'@"'+m[2]+'$self"(',b)

@@ -8,14 +8,14 @@
 
 // size 0xEC
 struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, CustomSceneNodeAnimatorFilter {
+    virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x11af52
     virtual ~CustomSceneNodeAnimatorSet(); // slot +0x08 0x11c804
     virtual int getType() const; // slot +0x24 0x11c090
-    virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x11af52
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x11b986
     virtual bool isTrackEnabled(int); // slot +0x80 0x11a622
 
     CustomSceneNodeAnimatorSet(const boost::intrusive_ptr<glitch::collada::CAnimationSet> &); // 0x11bd7c
-    float updateMotionNode(); // 0x11a62c
+    void updateMotionNode(); // 0x11a62c
     void setMotionParam(int); // 0x11a786
     void updateRotationNode(); // 0x11a794
     void setDeltaAnimator(bool); // 0x11a8a4
@@ -32,7 +32,7 @@ struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, Cust
     void setMotionNode(const char *); // 0x11bc8a
 
     bool m_unk_5C; // +0x5C
-    int m_unk_60; // +0x60
+    int *m_unk_60; // +0x60
     int m_unk_64; // +0x64
     int m_unk_68; // +0x68
     int m_motionParam; // +0x6C

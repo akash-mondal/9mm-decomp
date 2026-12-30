@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xC8 (never allocated alone)
+// size about 0xCC (never allocated alone)
 struct IGUIInOutFader : glitch::gui::IGUIElement {
     virtual ~IGUIInOutFader(); // slot +0x00 0x307a90
     virtual CGameObject *getColor() const = 0; // slot +0x7C
@@ -19,4 +19,4 @@ struct IGUIInOutFader : glitch::gui::IGUIElement {
     IGUIInOutFader(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x307912
 };
 }}
-SIZE_IS(glitch::gui::IGUIInOutFader, 0xC8); // estimated
+SIZE_IS(glitch::gui::IGUIInOutFader, 0xCC); // estimated

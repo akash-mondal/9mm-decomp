@@ -18,10 +18,20 @@ struct StateAutomat {
         glitch::core::stringw *m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
-    // size about 0x4 (never allocated alone)
+    // size about 0xC (never allocated alone)
     struct Interface {
+        virtual Structs::GameObjectState *SA_CreateStateData(int, CMemoryStream *) = 0; // slot +0x00
+        virtual GameObjectState *SA_CreateState(StateAutomat &, const Structs::SA_State &) = 0; // slot +0x04
+        virtual bool SA_CheckCondition(const StateAutomat::State &, int) = 0; // slot +0x08
+        virtual CAwarenessComponent *SA_ProcessScriptInstruction(int, int) = 0; // slot +0x0C
+        virtual void SA_OnFocusGain(StateAutomat::State &) = 0; // slot +0x10
+        virtual void SA_OnUpdate(StateAutomat::State &, int) = 0; // slot +0x14
+        virtual void SA_OnFocusLost(StateAutomat::State &) = 0; // slot +0x18
 
-        int m_unk_0; // +0x0
+        StateAutomat *m_stateAutomat; // +0x4
+        bool m_unk_8; // +0x8
+        bool m_isAutomatEnabled; // +0x9
+        char pad_A[2]; // +0xA
     };
     // size about 0x20 (never allocated alone)
     struct State {
@@ -77,8 +87,9 @@ AT(StateAutomat, m_unk_34, 0x34);
 SIZE_IS(StateAutomat::Data, 0xC);
 AT(StateAutomat::Data, m_unk_0, 0x0);
 AT(StateAutomat::Data, m_unk_8, 0x8);
-SIZE_IS(StateAutomat::Interface, 0x4); // estimated
-AT(StateAutomat::Interface, m_unk_0, 0x0);
+SIZE_IS(StateAutomat::Interface, 0xC); // estimated
+AT(StateAutomat::Interface, m_stateAutomat, 0x4);
+AT(StateAutomat::Interface, m_isAutomatEnabled, 0x9);
 SIZE_IS(StateAutomat::State, 0x20); // estimated
 AT(StateAutomat::State, m_sa_State, 0x4);
 AT(StateAutomat::State, m_unk_C, 0xC);

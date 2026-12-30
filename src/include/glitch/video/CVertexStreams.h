@@ -30,7 +30,7 @@ struct CVertexStreams {
     static glitch::core::stringw allocate(unsigned char, unsigned int); // 0x38b928
     void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676
 
-    unsigned long m_unk_0; // +0x0
+    int m_unk_0; // +0x0
     unsigned int m_unk_4; // +0x4
     glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x8
     unsigned char m_unk_C; // +0xC

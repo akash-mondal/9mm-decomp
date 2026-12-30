@@ -19,7 +19,7 @@ struct TiXmlElement : TiXmlNode {
     TiXmlElement(const char *, bool); // 0x21b0e0
     int QueryDoubleAttribute(const char *, double *) const; // 0x21a0c0
     int QueryIntAttribute(const char *, int *) const; // 0x21a140
-    float *Attribute(const char *) const; // 0x21a1c0
+    glitch::core::stringw *Attribute(const char *) const; // 0x21a1c0
     void SetAttribute(const char *, const char *); // 0x21a710
     const char *ReadValue(const char *, TiXmlParsingData *, TiXmlEncoding); // 0x21ce40
 

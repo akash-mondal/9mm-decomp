@@ -9,7 +9,7 @@ Goal: the game as readable C++ that provably behaves like the original machine c
 
 ## Loop
 1. `nine claim --agent NAME --tier TIER`: a unit with its functions and the file to write.
-2. `nine class CLASS` shows the class with its fields and methods. `nine show ADDR ADDR ...` shows all functions of the unit at once: draft, machine code, callers, sometimes the open-source ancestor. Read them ALL before writing.
+2. `nine class CLASS` shows the class with its fields and methods. `nine show ADDR ADDR ...` shows all functions of the unit at once: draft, machine code, callers, sometimes the open-source ancestor. Read them ALL before writing. The draft already uses the class layouts of the headers as they are now: `this->m_ammo`, `object->vt->Update(object)` (a virtual call: write `object->Update()`), `_M_impl._M_start[i]` (write `vector[i]`). Names like `v1`, `a1` are yours to choose. After you repair a header the draft becomes better within a minute: show it again.
 3. Write the whole file in one go. `nine check FILE` tests every function in it (about a second).
 4. Repair what fails. The message names the call, argument, field or result that differs. After about 5 failed tries on one function: `nine skip ADDR --agent NAME --why "exact reason"`, and take that function out of the file.
 5. `nine submit FILE --agent NAME`, `nine done --agent NAME`, then claim again. Go on until `nine claim` says STOP or that no unit is left. Do not stop earlier to report.
@@ -39,12 +39,12 @@ bool HudState::IsPointIn(int x, int y) const
 
 ## Types and headers
 - The headers in `src/include` were generated from the program: offsets are right, but field types and names are often only guesses (`m_1C`). Keep the names in the code. If you know what a field means, record it: `nine name HudState::m_1C m_ammoCount --why "printed as ammo in UpdateAmmo"`. The rename is done everywhere later.
-- If a field's type is wrong or missing (padding), correct it in the header: read the file again right before editing, change only that line, keep every offset and the class size, never rename, never reformat. Many agents use these files now.
+- A wrong header is never a reason to skip: repairing it is part of the work. Three ints that are really a `std::vector`, a pointer that is a `boost::intrusive_ptr`, padding that is a field, `int` that is a `bool`, a virtual function that returns nothing (then `void` in the base class and in all overrides): correct it. Correct it in the header like this: read the file again right before editing, change only that line, keep every offset and the class size, never rename, never reformat. Many agents use these files now.
 - If a type has no header, declare the few things you need at the top of your .cpp, with real names if you know them.
 - Do not turn offsets into pointer arithmetic with casts: add the field instead. Such code, names from the draft (`iVar1`, `param_1`, `local_10`), `goto` and assembly are refused.
 
 ## What `nine check` says
-- PASS: behaves the same in all test inputs.
+- PASS: behaves the same in all test inputs. A remark that the result was not compared means: look whether the function is really `void`.
 - FAIL `call 2: goes to X, original calls Y`, `argument word 1 is ...` (word 0 is `this`), `memory object+0x1c becomes ...` (offset within the object), `returns ...`: compare with the machine code. Frequent reasons: signed/unsigned, `<` against `<=`, order of calls, float against double, a condition that is evaluated too early, a value read again after a call.
 - FAIL `ended with crash`: a missing null check or wrong field. `ended with return (original: throw)`: the original calls abort or assert there.
 - NOINPUT: the tester could not run the original. Compare every line with the machine code yourself, then submit; a reviewer reads these.

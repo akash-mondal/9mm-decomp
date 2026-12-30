@@ -15,6 +15,7 @@ struct TiXmlComment : TiXmlNode {
     virtual TiXmlNode *Clone() const; // slot +0x40 0x21af30
     virtual int Accept(TiXmlVisitor *) const; // slot +0x44 0x219780
 
-    char pad_2C[4]; // +0x2C
+    bool m_unk_2C; // +0x2C
 };
 SIZE_IS(TiXmlComment, 0x30);
+AT(TiXmlComment, m_unk_2C, 0x2C);

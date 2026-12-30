@@ -7,7 +7,7 @@
 #include "glitch/video/CCommonGLDriver.h"
 
 namespace glitch { namespace video {
-// size about 0xD70 (never allocated alone), from glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>
+// size about 0xD30 (never allocated alone), from glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>
 template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<T0>, glitch::video::detail::CProgrammableGLFunctionPointerSet> {
     struct SRenderState;
     virtual ~CProgrammableGLDriver(); // slot +0x00
@@ -53,6 +53,6 @@ template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDri
     glitch::core::matrix4 m_unk_C60; // +0xC60
     glitch::core::matrix4 m_unk_CA4; // +0xCA4
     glitch::core::matrix4 m_unk_CE8; // +0xCE8
-    glitch::core::matrix4 m_unk_D2C; // +0xD2C
+    char pad_D2C[4]; // +0xD2C
 };
 }}

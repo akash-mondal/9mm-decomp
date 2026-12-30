@@ -9,6 +9,10 @@ namespace glitch { namespace collada { namespace detail {
 // size 0x28
 struct CColladaHardwareMatrixSkinTechnique : glitch::collada::detail::IColladaSkinTechnique {
     struct SHardwareData;
+    // size not seen
+    struct SHardwareData {
+        int m_unk_0; // the map node leaves room for 4 bytes behind the key
+    };
     virtual ~CColladaHardwareMatrixSkinTechnique(); // slot +0x00 0x3a14fc
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a1050
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a0d02

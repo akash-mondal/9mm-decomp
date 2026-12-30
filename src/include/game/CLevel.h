@@ -87,7 +87,7 @@ struct CLevel : ILevelPool {
     void UpdateReplicatedObjects(); // 0xc468
     int FormatMessage(int, char *); // 0xc576
     void ShowMessageEx(const char *, int, bool, bool); // 0xcde8
-    static void ShowMessage(const char *, int, glitch::core::vector3df, bool); // 0xcfae
+    void ShowMessage(const char *, int, glitch::core::vector3df, bool); // 0xcfae
     void GetSpawnPointAtADistance(int, int, int, std::vector<int> &); // 0xd130
     int GetRandomSpawnPoint(int, bool); // 0xd256
     void CreatePlayers(int); // 0xdcb0
@@ -191,7 +191,11 @@ struct CLevel : ILevelPool {
     int m_unk_D0; // +0xD0
     int m_unk_D4; // +0xD4
     char pad_D8[8]; // +0xD8
-    int m_unk_E0[34]; // +0xE0
+    int m_unk_E0[16]; // +0xE0
+    int m_unk_120; // +0x120
+    int m_unk_124; // +0x124
+    int m_unk_128; // +0x128
+    int m_unk_12C[15]; // +0x12C
     bool m_unk_168; // +0x168
     bool m_unk_169; // +0x169
     bool m_unk_16A; // +0x16A

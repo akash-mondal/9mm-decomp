@@ -9,6 +9,7 @@ namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
 struct IAnimatedMeshSceneNode : glitch::scene::ISceneNode {
     virtual ~IAnimatedMeshSceneNode(); // slot +0x08 0x334976
+    virtual glitch::scene::ISceneNode *clone() = 0; // slot +0xC0
     virtual void setCurrentFrame(float) = 0; // slot +0xF4
     virtual bool setFrameLoop(int, int) = 0; // slot +0xF8
     virtual void setAnimationSpeed(float) = 0; // slot +0xFC

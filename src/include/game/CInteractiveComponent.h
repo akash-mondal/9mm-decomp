@@ -41,8 +41,8 @@ struct CInteractiveComponent : IComponent {
     int m_unk_28; // +0x28
     int m_unk_2C; // +0x2C
     float m_unk_30; // +0x30
-    int m_unk_34; // +0x34
-    int m_unk_38; // +0x38
+    float m_unk_34; // +0x34
+    float m_unk_38; // +0x38
     float m_unk_3C; // +0x3C
     int m_unk_40; // +0x40
     int m_unk_44; // +0x44

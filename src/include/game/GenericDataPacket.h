@@ -13,8 +13,8 @@ struct GenericDataPacket {
     bool addInt(int); // 0x38834
     int getInt(); // 0x388a4
     void packMessage(); // 0x3891a
-    std::map<unsigned int, std::set<IEventRecv *> > *getMessageLen(); // 0x38928
-    glitch::core::stringw *getMessageBody(); // 0x38934
+    int getMessageLen(); // 0x38928
+    unsigned char *getMessageBody(); // 0x38934
     bool isPacketError(); // 0x38940
     bool getBytes(unsigned char *, unsigned char); // 0x3894c
     bool addBytes(unsigned char *, unsigned char); // 0x38996
@@ -23,9 +23,9 @@ struct GenericDataPacket {
     bool addShort(unsigned short); // 0x38aea
     int addFloat16(float); // 0x38b64
 
-    glitch::core::stringw *m_messageBody; // +0x4
+    unsigned char *m_messageBody; // +0x4
     int m_unk_8; // +0x8
-    std::map<unsigned int, std::set<IEventRecv *> > *m_messageLen; // +0xC
+    int m_messageLen; // +0xC
     bool m_unk_10; // +0x10
     bool m_isPacketError; // +0x11
     char pad_12[2]; // +0x12

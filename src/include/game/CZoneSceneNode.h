@@ -12,7 +12,6 @@ struct CZoneSceneNode : glitch::scene::CEmptySceneNode {
 
     CZoneSceneNode(int, std::vector<glitch::scene::SViewFrustum> *); // 0x2d23e
 
-    int m_unk_138; // +0x138
+    char pad_130[4]; // +0x130
 };
 SIZE_IS(CZoneSceneNode, 0x13C);
-AT(CZoneSceneNode, m_unk_138, 0x138);

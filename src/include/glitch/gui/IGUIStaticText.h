@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xC8 (never allocated alone)
+// size about 0xCC (never allocated alone)
 struct IGUIStaticText : glitch::gui::IGUIElement {
     virtual ~IGUIStaticText(); // slot +0x00 0x312e96
     virtual void setOverrideFont(glitch::gui::IGUIFont *) = 0; // slot +0x7C
@@ -27,4 +27,4 @@ struct IGUIStaticText : glitch::gui::IGUIElement {
     IGUIStaticText(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x312d06
 };
 }}
-SIZE_IS(glitch::gui::IGUIStaticText, 0xC8); // estimated
+SIZE_IS(glitch::gui::IGUIStaticText, 0xCC); // estimated

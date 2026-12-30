@@ -27,7 +27,7 @@ struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     virtual void SA_OnFocusGain(StateAutomat::State &); // slot +0x50 0xdc4fe
     virtual void SA_OnUpdate(StateAutomat::State &, int); // slot +0x54 0xdc4ea
     virtual void SA_OnFocusLost(StateAutomat::State &); // slot +0x58 0xdc4d6
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x5C 0xde4a0
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x5C 0xde4a0
 
     CSoldierAIComponent(CGameObject *); // 0xdd376
     int GetTeam(); // 0xdb83a

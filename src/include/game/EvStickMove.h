@@ -5,8 +5,12 @@
 #include "vox/SAllocator.h"
 #include "game/IEvent.h"
 
-// size about 0x38 (never allocated alone)
+// size 0x10; ids 0xB (pad) and 0xD (stick on the screen)
 struct EvStickMove : IEvent {
     virtual int GetSize() const; // slot +0x00 0x400d2
+
+    float m_x; // +0x8
+    float m_y; // +0xC
 };
-SIZE_IS(EvStickMove, 0x38); // estimated
+SIZE_IS(EvStickMove, 0x10);
+AT(EvStickMove, m_y, 0xC);

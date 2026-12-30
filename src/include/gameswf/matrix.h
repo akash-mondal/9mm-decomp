@@ -20,11 +20,11 @@ struct matrix {
     static unsigned char identity[32]; // 0x5990e0
 
     float m_unk_0; // +0x0
-    gameswf::tu_string *m_unk_4; // +0x4
-    gameswf::as_property *m_unk_8; // +0x8
+    float m_unk_4; // +0x4
+    float m_unk_8; // +0x8
     float m_unk_C; // +0xC
-    gameswf::tu_string *m_unk_10; // +0x10
-    gameswf::as_property *m_unk_14; // +0x14
+    float m_unk_10; // +0x10
+    float m_unk_14; // +0x14
 };
 }
 SIZE_IS(gameswf::matrix, 0x18); // estimated

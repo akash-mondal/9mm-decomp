@@ -11,7 +11,7 @@ struct GS_IGP : gxGameState {
     virtual bool isKindOf(int); // slot +0x08 0x17dd2e
     virtual bool Create(); // slot +0x0C 0x17dc7e
     virtual void Release(); // slot +0x10 0x17dc2e
-    virtual int Update(); // slot +0x14 0x17db74
+    virtual void Update(); // slot +0x14 0x17db74
     virtual void Render(); // slot +0x18 0x17db62
     virtual void Pause(); // slot +0x1C 0x17db68
     virtual void Resume(); // slot +0x20 0x17db6e

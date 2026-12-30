@@ -3,9 +3,10 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/FlashCharacter.h"
 #include "game/FlashEventableObject.h"
 
-// size about 0x10 (never allocated alone)
+// size 0x74
 struct FlashSlider : FlashEventableObject {
     virtual ~FlashSlider(); // slot +0x04 0x664fe
     virtual void Move(int, int); // slot +0x0C 0x668dc
@@ -22,5 +23,13 @@ struct FlashSlider : FlashEventableObject {
     glitch::core::recti GetBounds() const; // 0x666b4
     void SetValue(int); // 0x666fc
     void SetBounds(const glitch::core::recti &); // 0x66854
+
+    int m_unk_10; // +0x10
+    int m_unk_14; // +0x14
+    int m_unk_18; // +0x18
+    int m_unk_1C; // +0x1C
+    FlashCharacter m_unk_20; // +0x20
+    FlashCharacter m_unk_48; // +0x48
+    int m_unk_70; // +0x70
 };
-SIZE_IS(FlashSlider, 0x10); // estimated
+SIZE_IS(FlashSlider, 0x74);

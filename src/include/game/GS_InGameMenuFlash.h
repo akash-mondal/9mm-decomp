@@ -11,7 +11,7 @@ struct GS_InGameMenuFlash : gxGameState {
     virtual bool isKindOf(int); // slot +0x08 0x17e118
     virtual bool Create(); // slot +0x0C 0x17df78
     virtual void Release(); // slot +0x10 0x17de60
-    virtual int Update(); // slot +0x14 0x17ddea
+    virtual void Update(); // slot +0x14 0x17ddea
     virtual void Render(); // slot +0x18 0x17dd80
     virtual void Pause(); // slot +0x1C 0x17dd74
     virtual void Resume(); // slot +0x20 0x17dd7a

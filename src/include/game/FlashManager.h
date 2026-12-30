@@ -21,7 +21,7 @@ struct FlashManager : IUpdatable, IEventRecv {
         LetterSpacingData(); // 0x43002
         bool GetLetterSpacing(const char *, float &) const; // 0x4063c
 
-        char pad_0[24]; // +0x0
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_0; // +0x0
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_18; // +0x18
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_30; // +0x30
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_48; // +0x48
@@ -30,13 +30,13 @@ struct FlashManager : IUpdatable, IEventRecv {
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_90; // +0x90
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_A8; // +0xA8
         std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_C0; // +0xC0
-        char pad_D8[24]; // +0xD8
+        std::map<const char *, float, FlashManager::LetterSpacingData::MyLess> m_unk_D8; // +0xD8
         std::_Rb_tree_node<std::pair<const char *const, float> > *m_unk_F0; // +0xF0
         char pad_F4[20]; // +0xF4
     };
     virtual ~FlashManager(); // slot +0x00 0x44f52
     virtual void update(float); // slot +0x08 0x43e28
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x0C 0x452e8
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x0C 0x452e8
 
     FlashManager(); // 0x443d6
     int GetDepth() const; // 0x4019c
@@ -63,7 +63,7 @@ struct FlashManager : IUpdatable, IEventRecv {
     void CreateStates(); // 0x40934
     MenuWidget *CreateWidgets(); // 0x41750
     gameswf::character *FindElement(const char *) const; // 0x42832
-    int FindEditTextChar(const char *); // 0x42848
+    gameswf::edit_text_character *FindEditTextChar(const char *); // 0x42848
     bool GetBounds(glitch::core::recti &, const char *) const; // 0x4285e
     void SetPosition(const char *, int, int) const; // 0x428de
     void SetAlpha(const char *, float); // 0x4291c
@@ -108,8 +108,8 @@ struct FlashManager : IUpdatable, IEventRecv {
     FlashCharacter m_unk_58; // +0x58
     FlashCharacter m_unk_80; // +0x80
     MyMenuFX *m_myMenuFX; // +0xA8
-    int m_unk_AC; // +0xAC
-    int m_unk_B0; // +0xB0
+    std::string m_unk_AC; // +0xAC
+    std::string m_unk_B0; // +0xB0
     float m_unk_B4; // +0xB4
     float m_unk_B8; // +0xB8
     int m_unk_BC; // +0xBC
@@ -132,12 +132,12 @@ struct FlashManager : IUpdatable, IEventRecv {
     FlashCharacter *m_unk_21C; // +0x21C
     bool m_unk_220; // +0x220
     bool m_unk_221; // +0x221
-    CGameObject *m_unk_224; // +0x224
-    CGameObject *m_unk_228; // +0x228
+    float m_unk_224; // +0x224
+    float m_unk_228; // +0x228
     SmoothValue<float> m_unk_22C; // +0x22C
     SmoothValue<float> m_unk_258; // +0x258
     bool m_unk_284; // +0x284
-    int m_unk_288; // +0x288
+    std::string m_unk_288; // +0x288
 };
 SIZE_IS(FlashManager, 0x28C); // estimated
 AT(FlashManager, m_unk_8, 0x8);

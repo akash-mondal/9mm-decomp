@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xC8 (never allocated alone)
+// size about 0xCC (never allocated alone)
 struct IGUIEditBox : glitch::gui::IGUIElement {
     virtual ~IGUIEditBox(); // slot +0x00 0x2fe7b8
     virtual void setOverrideFont(glitch::gui::IGUIFont *) = 0; // slot +0x7C
@@ -29,4 +29,4 @@ struct IGUIEditBox : glitch::gui::IGUIElement {
     IGUIEditBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2fe546
 };
 }}
-SIZE_IS(glitch::gui::IGUIEditBox, 0xC8); // estimated
+SIZE_IS(glitch::gui::IGUIEditBox, 0xCC); // estimated

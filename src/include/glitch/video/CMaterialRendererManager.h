@@ -20,6 +20,10 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
         struct SHasTechniqueName;
         struct SParameterDef;
         struct SPinkBind;
+        // size not seen
+        struct SParameterDef {
+            int m_unk_0[8]; // 32 bytes; the first word is copied like a shared string
+        };
         // size 0x8
         struct SPinkBind {
 
@@ -48,6 +52,10 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
         std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *m_unk_4C; // +0x4C
         std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *m_unk_50; // +0x50
         int m_unk_54; // +0x54
+    };
+    // size not seen
+    struct STemporaryID {
+        unsigned int m_value; // 4 bytes, meaning of the halves not checked
     };
     CMaterialRendererManager(glitch::video::IVideoDriver *); // 0x37a6c0
     ~CMaterialRendererManager(); // 0x37b6ea

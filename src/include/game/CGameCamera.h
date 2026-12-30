@@ -20,7 +20,7 @@ struct CGameCamera : CGameObject {
     };
     virtual ~CGameCamera(); // slot +0x00 0xf9ac4
     virtual void Update(int); // slot +0x10 0xfa930
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x40 0xf985e
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x40 0xf985e
     virtual void SwitchAnim(); // slot +0x44 0xf93d4
     virtual void SetRotation(const glitch::core::quaternion &); // slot +0x48 0xf93fc
 

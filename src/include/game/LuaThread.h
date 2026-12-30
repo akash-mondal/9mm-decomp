@@ -9,7 +9,7 @@
 // size about 0x38 (never allocated alone)
 struct LuaThread : IEventRecv, IComponentEventListener {
     virtual ~LuaThread(); // slot +0x00 0x1019a2
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x08 0x10241a
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x08 0x10241a
     virtual void OnEvent(int, const void *); // slot +0x0C 0x102364
     virtual int GetType() const; // slot +0x10 0x101500
 

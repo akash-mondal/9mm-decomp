@@ -20,7 +20,7 @@ struct CustomizeGamepad : MenuState, IEventRecv {
     virtual void FocusLowerControl(); // slot +0x5C 0xa8e5a
     virtual void FocusRightControl(); // slot +0x60 0xa8eb0
     virtual void FocusLeftControl(); // slot +0x64 0xa8f0c
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa9f0c
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa9f0c
 
     CustomizeGamepad(int); // 0xaa4aa
     void UpdateButtonImage(int); // 0xa8f32

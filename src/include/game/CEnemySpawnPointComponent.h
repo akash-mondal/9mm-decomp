@@ -18,7 +18,7 @@ struct CEnemySpawnPointComponent : IComponent, IEventRecv {
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x9b17c
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x9b682
     virtual void Enable(bool); // slot +0x38 0x9bb00
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x9b230
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x9b230
 
     CEnemySpawnPointComponent(CGameObject *); // 0x9b8b8
     bool AllEnemiesAreSpawned() const; // 0x9aee8

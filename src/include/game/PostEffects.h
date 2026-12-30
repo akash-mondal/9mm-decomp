@@ -34,7 +34,7 @@ struct PostEffects {
         virtual bool NeedsSceneRedraw(); // slot +0x10 0x1172a8
         virtual float GetDownScaleFactor(); // slot +0x14 0x1172b2
 
-        glitch::video::CMaterial *m_material; // +0x4
+        boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x4
     };
     // size 0x4C
     struct EffectParamBloom : PostEffects::EffectParam {

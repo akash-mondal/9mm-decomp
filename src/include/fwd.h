@@ -1854,3 +1854,30 @@ typedef glitch::core::line2d<float> line2df;
 typedef glitch::core::triangle3d<float> triangle3df;
 }}
 namespace glitch { namespace video { namespace detail { template<typename T> struct SIsValidSetMaterialParamaterOverload { enum { value = 1 }; }; }}} // for enable_if
+
+// Reference counting for boost::intrusive_ptr. The original had these inline; the drop functions are the original members, called like plain functions.
+namespace glitch {
+void IReferenceCounted_drop(const IReferenceCounted*) __asm("__ZNK6glitch17IReferenceCounted4dropEv");
+template<int = 0> inline void intrusive_ptr_add_ref(const IReferenceCounted* p) { ++((int*)p)[1]; }
+template<int = 0> inline void intrusive_ptr_release(const IReferenceCounted* p) { // template: a file may still have its own
+    IReferenceCounted_drop(p); }
+namespace video {
+void CMaterial_drop(const CMaterial*) __asm("__ZNK6glitch24ISharedMemoryBlockHeaderINS_5video9CMaterialEE4dropEv");
+inline void intrusive_ptr_add_ref(const CMaterial* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CMaterial* p) { CMaterial_drop(p); }
+void CMaterialVertexAttributeMap_drop(const CMaterialVertexAttributeMap*) __asm("__ZNK6glitch24ISharedMemoryBlockHeaderINS_5video27CMaterialVertexAttributeMapEE4dropEv");
+inline void intrusive_ptr_add_ref(const CMaterialVertexAttributeMap* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CMaterialVertexAttributeMap* p) { CMaterialVertexAttributeMap_drop(p); }
+void CVertexStreams_drop(const CVertexStreams*) __asm("__ZNK6glitch24ISharedMemoryBlockHeaderINS_5video14CVertexStreamsEE4dropEv");
+inline void intrusive_ptr_add_ref(const CVertexStreams* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CVertexStreams* p) { CVertexStreams_drop(p); }
+void CMaterialRenderer_drop(const CMaterialRenderer*) __asm("__ZNK6glitch24ISharedMemoryBlockHeaderINS_5video17CMaterialRendererEE4dropEv");
+inline void intrusive_ptr_add_ref(const CMaterialRenderer* p) { ++*(int*)p; }
+inline void intrusive_ptr_release(const CMaterialRenderer* p) { CMaterialRenderer_drop(p); }
+// how these three are released is not worked out: declared only
+void intrusive_ptr_add_ref(const CLight*); void intrusive_ptr_release(const CLight*);
+void intrusive_ptr_add_ref(const CVertexAttributeMap*); void intrusive_ptr_release(const CVertexAttributeMap*);
+}
+namespace scene { void intrusive_ptr_add_ref(const IShadowReceiverTarget*); void intrusive_ptr_release(const IShadowReceiverTarget*); }
+namespace collada { void intrusive_ptr_add_ref(CAnimationBlock*); void intrusive_ptr_release(CAnimationBlock*); void intrusive_ptr_add_ref(const CImage*); void intrusive_ptr_release(const CImage*); }
+}

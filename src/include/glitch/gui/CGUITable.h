@@ -30,6 +30,10 @@ struct CGUITable : glitch::gui::IGUITable {
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC
     };
+    // size not seen
+    struct Row {
+        std::vector<glitch::gui::CGUITable::Cell, glitch::core::SAllocator<glitch::gui::CGUITable::Cell> > Items;
+    };
     virtual ~CGUITable(); // slot +0x00 0x3180a4
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x316b50
     virtual void draw(); // slot +0x20 0x315fe4

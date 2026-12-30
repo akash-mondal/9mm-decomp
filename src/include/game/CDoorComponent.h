@@ -18,7 +18,7 @@ struct CDoorComponent : IComponent, IEventRecv {
     virtual IComponentBase *Update(int); // slot +0x20 0x9990c
     virtual void SaveSave(CMemoryStream *); // slot +0x2C 0x99210
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x991b2
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x9927e
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0x9927e
 
     CDoorComponent(CGameObject *); // 0x99c1a
     void SetLocked(bool); // 0x99140

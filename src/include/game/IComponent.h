@@ -7,7 +7,7 @@
 
 // size about 0x10 (never allocated alone)
 struct IComponent : IComponentEventListener {
-    virtual ~IComponent(); // slot +0x00 0x6570c
+    virtual ~IComponent() {} // slot +0x00 0x6570c
     virtual void OnEvent(int, const void *); // slot +0x08 0x65426
     virtual void Load(CMemoryStream *); // slot +0x10 0x6540e
     virtual void Init(); // slot +0x14 0x65414

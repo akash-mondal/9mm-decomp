@@ -17,7 +17,7 @@ struct CProjectileComponent : IComponent, CBullet, IEventRecv {
     virtual void Init(); // slot +0x14 0xd9cea
     virtual void ReInit(); // slot +0x18 0xda0ae
     virtual IComponentBase *Update(int); // slot +0x20 0xda1ac
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xd9ec2
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xd9ec2
 
     CProjectileComponent(CGameObject *); // 0xd9f84
     void Die(); // 0xd9d02

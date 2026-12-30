@@ -16,13 +16,6 @@ struct FlashSliderCopSt : FlashSlider {
     int UpdateSliderText(); // 0x14ce98
     void UpdateSliderPosition(); // 0x14d138
 
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
-    FlashCharacter m_unk_20; // +0x20
-    FlashCharacter m_unk_48; // +0x48
-    int m_unk_70; // +0x70
     FlashCharacter m_unk_74; // +0x74
     int m_unk_9C; // +0x9C
 };

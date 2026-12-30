@@ -11,7 +11,7 @@ struct GS_InGameConnectionLost : gxGameState {
     virtual bool isKindOf(int); // slot +0x08 0x1b48b0
     virtual bool Create(); // slot +0x0C 0x1b428a
     virtual void Release(); // slot +0x10 0x1b4172
-    virtual int Update(); // slot +0x14 0x1b40d4
+    virtual void Update(); // slot +0x14 0x1b40d4
     virtual void Render(); // slot +0x18 0x1b40b0
     virtual void Pause(); // slot +0x1C 0x1b4088
     virtual void Resume(); // slot +0x20 0x1b408e

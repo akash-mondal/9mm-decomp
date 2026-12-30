@@ -9,6 +9,11 @@ namespace glitch { namespace collada { namespace detail {
 // size 0x28
 struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkinTechnique {
     struct SHardwareData;
+    // size not seen
+    struct SHardwareData {
+        int m_unk_0;
+        int m_unk_4;
+    };
     virtual ~CColladaHardwareQuatSkinTechnique(); // slot +0x00 0x3a38a8
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a3014
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a2a72

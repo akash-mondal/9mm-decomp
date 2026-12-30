@@ -17,6 +17,7 @@ struct CCameraSceneNode : glitch::scene::CCameraSceneNode {
     CCameraSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SCamera &); // 0x2b664a
     void attach(glitch::scene::ISceneNode *); // 0x2ea616
 
+    char pad_36C[8]; // +0x36C
     glitch::collada::CColladaFactory *m_colladaFactory; // +0x374
     glitch::scene::ISceneNode *m_targetNode; // +0x378
     glitch::collada::SCamera *m_camera; // +0x37C

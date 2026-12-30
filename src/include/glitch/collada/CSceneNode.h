@@ -19,6 +19,7 @@ struct CSceneNode : glitch::scene::CEmptySceneNode {
 
     CSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SNode *); // 0x2ea972
 
+    char pad_130[8]; // +0x130
     glitch::collada::CColladaFactory *m_colladaFactory; // +0x138
     glitch::collada::SNode *m_node; // +0x13C
 };

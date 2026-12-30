@@ -12,10 +12,10 @@ struct CComponentLight : IComponentBase {
     void Load(CMemoryStream *); // 0xab570
 
     int m_unk_4; // +0x4
-    bool m_unk_8; // +0x8
-    bool m_unk_9; // +0x9
-    bool m_unk_A; // +0xA
-    bool m_unk_B; // +0xB
+    unsigned char m_unk_8; // +0x8
+    unsigned char m_unk_9; // +0x9
+    unsigned char m_unk_A; // +0xA
+    unsigned char m_unk_B; // +0xB
     bool m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14

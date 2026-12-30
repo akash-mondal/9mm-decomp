@@ -40,10 +40,10 @@ bool isWifiEnabled(); // 0x3f1a9
 void GlitchFree(void *); // 0x3f3fe
 int GlitchAlloc(unsigned long, glitch::memory::E_MEMORY_HINT, int, const char *, int); // 0x3f407
 int VoxAlloc(unsigned long, const char *, const char *, int); // 0x3f43e
-glitch::core::stringw *GlitchAlloc(unsigned long, glitch::memory::E_MEMORY_HINT); // 0x3f46f
-glitch::core::stringw *VoxAlloc(unsigned long); // 0x3f4a6
+void *GlitchAlloc(unsigned long, glitch::memory::E_MEMORY_HINT); // 0x3f46f
+void *VoxAlloc(unsigned long); // 0x3f4a6
 void VoxFree(void *); // 0x3f4c1
-vox::StreamMemoryBuffer *VoxAlloc(unsigned long, vox::VoxMemHint); // 0x3f4ca
+void *VoxAlloc(unsigned long, vox::VoxMemHint); // 0x3f4ca
 glitch::core::vector2df GetWordSlotPos(int); // 0x67120
 void PlayFailureSound(); // 0x67929
 void PlaySuccessSound(); // 0x679ab
@@ -360,8 +360,8 @@ int GetMSTime(); // 0x219363
 void GetSaveFilePath(char *, const char *); // 0x2193a4
 void operator delete[](void *); // 0x2f36c3
 void operator delete(void *); // 0x2f36cc
-glitch::core::stringw *operator new[](unsigned long); // 0x2f36d5
-glitch::core::stringw *operator new(unsigned long); // 0x2f36f0
+void *operator new[](unsigned long); // 0x2f36d5
+void *operator new(unsigned long); // 0x2f36f0
 int GetDictionaryLong(const __CFDictionary *, const void *); // 0x399e00
 bool GetDictionaryBoolean(const __CFDictionary *, const void *); // 0x399e41
 void PVRTCDecompress(const void *, int, int, int, unsigned char *); // 0x3c1303
@@ -423,8 +423,8 @@ GLUhalfEdge *__gl_meshConnect(GLUhalfEdge *, GLUhalfEdge *); // 0x4423d6
 void __gl_meshZapFace(GLUface *); // 0x442507
 int __gl_meshDelete(GLUhalfEdge *); // 0x442632
 void __gl_projectPolygon(GLUtesselator *); // 0x442892
-gameswf::as_object *operator new(unsigned long, swf::MemHint); // 0x442d6b
-unsigned char *operator new[](unsigned long, swf::MemHint); // 0x442dd2
+void *operator new(unsigned long, swf::MemHint); // 0x442d6b
+void *operator new[](unsigned long, swf::MemHint); // 0x442dd2
 namespace Menus {
 void SetAlternativeTouchZone(FlashButton *, const char *); // 0x48f6b
 void ConcatenateArmorLostMessage(std::string &, char *, char *); // 0x54831

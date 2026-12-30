@@ -10,12 +10,12 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| Rewritten, every branch tested | 9 | 3 KB |
-| Rewritten, some branches not reached by the test | 1 | 1 KB |
-| Rewritten, cannot be run by the test yet | 2 | 1 KB |
+| Rewritten, every branch tested | 139 | 16 KB |
+| Rewritten, some branches not reached by the test | 88 | 50 KB |
+| Rewritten, cannot be run by the test yet | 16 | 9 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **0.1 %** of the functions, **0.1 %** of the code.
+Tested so far: **1.8 %** of the functions, **2.5 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -23,13 +23,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `CTriLooseOctTreeNode` | 4 | 7 |
-| `CPlayerControl` | 1 | 22 |
-| `Menus::OnlineConnectToServer` | 1 | 11 |
-| `IgmUnlockAssaultWidget` | 1 | 2 |
-| `EvGenericParam` | 1 | 1 |
-| `EvStickReleased` | 1 | 1 |
-| `EvTouchScreenPress` | 1 | 1 |
+| `PlayerAnimationComponent` | 38 | 61 |
+| `CustomSceneNodeAnimatorSet` | 17 | 21 |
+| `CWeaponManager` | 15 | 71 |
+| `CGameObject` | 12 | 81 |
+| `Comms` | 12 | 69 |
+| `VoxSoundManager` | 12 | 41 |
+| `CHighwayComponent` | 11 | 12 |
+| `CLevel` | 9 | 117 |
+| `XPlayerLeaderBoard` | 9 | 31 |
+| `Menus::JoinGameMenuBT` | 9 | 11 |
+| `GS_InGameMenuFlash` | 9 | 10 |
+| `CGameProgress` | 6 | 10 |
+| `RenderFX` | 5 | 45 |
+| `Menus::LeaderBoardMenu` | 5 | 10 |
+| `CTriLooseOctTreeNode` | 5 | 7 |
+| `Menus::IgmHelp` | 4 | 18 |
+| `Menus::MainMenuInfo` | 4 | 13 |
+| `FlashManager` | 3 | 66 |
+| `CUpgradesManager` | 3 | 34 |
+| `GS_IngameLoading` | 3 | 10 |
+| `Menus::OnlineGameMenu` | 2 | 18 |
+| `Menus::IgmUnlockSkillsMenu` | 2 | 17 |
+| `Menus::SummaryScreen` | 2 | 17 |
+| `CComponentBuiltinCollisionBox` | 2 | 2 |
+| `CComponentEnemySounds` | 2 | 2 |
 
 ## How a function is tested
 

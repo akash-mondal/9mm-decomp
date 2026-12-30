@@ -29,7 +29,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual int getTransformedBoundingBox() const; // slot +0x34 0x363b6c
     virtual const glitch::core::matrix4 &getAbsoluteTransformation() const; // slot +0x38 0x2bb44
     virtual void setAbsoluteTransformation(glitch::core::matrix4 &); // slot +0x3C 0x364dec
-    virtual CGameObject **getRelativeTransformation() const; // slot +0x40 0x364180
+    virtual const glitch::core::matrix4 &getRelativeTransformation() const; // slot +0x40 0x364180
     virtual void setRelativeTransformation(const glitch::core::matrix4 &); // slot +0x44 0x364d3a
     virtual void setVisible(bool); // slot +0x48 0x3638fe
     virtual int getID() const; // slot +0x4C 0x36391c

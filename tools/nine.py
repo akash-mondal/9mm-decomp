@@ -13,7 +13,7 @@
 import sys,os,re,json,time,sqlite3,subprocess,fcntl,argparse,random,bisect,collections
 from pathlib import Path
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import t9,todo
+import t9,todo,typed
 R=Path(t9.R); SRC=R/'src'; RAM=Path('/dev/shm/9mm'); INC=['-I',str(SRC/'include'),'-I',str(SRC)]
 LEASE=2.5*3600; TIERS=('easy','medium','hard')
 def W():
@@ -106,7 +106,10 @@ def show(x,full=False):
         l=lib(a)
         if l: print(l)
         if w and w['state'] in('pass','partial') and w['file'] and not full: print(f"already written: {SRC/w['file']}")
-        n=c.count('\n'); print('DRAFT (by a tool; types and names are often wrong):\n'+(c if full or n<260 else '\n'.join(c.split('\n')[:260])+'\n... (nine draft for the rest)'))
+        k=_T.get('typed',{}).get(a)
+        if k and k.count('\n')>1:
+            print('DRAFT with the class layouts of the headers as they are now (v1, a1, ... are for you to name; ((int *)x)[n] is a field the header does not show properly yet; the other tool: nine draft):\n'+(k if full or k.count('\n')<330 else '\n'.join(k.split('\n')[:330])+'\n... (nine show -v for the rest)'))
+        n=c.count('\n'); print(end='') if k and k.count('\n')>1 else print('DRAFT (by a tool; types and names are often wrong):\n'+(c if full or n<260 else '\n'.join(c.split('\n')[:260])+'\n... (nine draft for the rest)'))
         if z<=700 or full: print('MACHINE CODE (the truth; Intel syntax, arguments from [ebp+8], this first):\n'+asm(a))
         else: print(f'machine code: nine asm {a:x}')
 def kls(n):
@@ -162,6 +165,9 @@ def run(path,only=None):
                 if only and a not in only: continue
                 if a in I['W'] and not W().execute('select 1 from fn where addr=?',(a,)).fetchone(): continue
                 r=t9.testobj(a,d,rt); u=RET().get(str(a),[0,0,0])
+                if r['verdict']=='FAIL' and rt in(1,2,3) and not u[0]+u[1] and any(': returns ' in x for x in r['fails']):
+                    q=t9.testobj(a,d,0) # nobody is known to use the result, and in the original it may be whatever a register held
+                    if q['verdict']=='PASS': r=q; r['void']=1
                 if r['verdict'] in('PASS','NOINPUT') and rt==0 and u[0]+u[1]>0 and not n.endswith(('C1Ev','C2Ev')) and I['INF'][a]['ret']!=4 and not re.search(r'[CD][012]E',n): r={'verdict':'FAIL','fails':[f'declared void, but {u[0]+u[1]} of {u[2]} callers use the result'],'failed':1}
                 if r['verdict'] in('PASS','NOINPUT') and rt!=5 and I['INF'][a]['fr'] and not re.search(r'[CD][012]E',n): r={'verdict':'FAIL','fails':['the original returns float or double'],'failed':1}
                 out.append((a,r,rt))
@@ -170,7 +176,7 @@ def run(path,only=None):
     return out
 def line(a,r,rt):
     g=r.get('gen') or {}; v=r['verdict']; s=f"{a:x} {depth0(dem(a)).split('(')[0][-60:]}: {v}"
-    if v=='PASS': s+=f" ({g['inputs']} inputs, {g['covered']}/{g['blocks']} branches, returns {KN[rt]})"
+    if v=='PASS': s+=f" ({g['inputs']} inputs, {g['covered']}/{g['blocks']} branches, returns {KN[rt]})"+(' - the result was not compared: no known caller uses it and the original does not set it as you do. If no path sets it on purpose, the function is void: correct the header, for a virtual one in the base class and all overrides' if r.get('void') else '')
     if v=='FAIL': s+=(f" with {r.get('opt','')}, {r['failed']} of {g.get('inputs','?')} inputs" if g else '')+''.join('\n     '+annotate(x) for x in r['fails'][:4])+('\n     no known caller uses the result: declare it void (correct the header too)' if any(': returns ' in x for x in r['fails']) and RET().get(str(a),[0,0,0])[2] and not sum(RET().get(str(a))[:2]) else '')
     if v=='ERROR': s+=' '+r['error'][:1500]
     if v=='NOINPUT': s+=' the tester has no inputs for this function: compare carefully with the machine code, then submit'
@@ -199,7 +205,7 @@ def submit(path,ag):
         if w is None: continue
         if w['agent'] not in(None,ag) and w['state'] in('claimed','pass','partial','untested') and w['file']!=rel and time.time()-(w['at'] or 0)<LEASE and v!='FAIL': print(f"{a:x} belongs to {w['agent']}: not stored"); continue
         if v in('FAIL','ERROR'): bad+=1; print(line(a,r,rt)); d.execute('update fn set tries=tries+1 where addr=?',(a,)); continue
-        st='untested' if v=='NOINPUT' else 'pass' if g['covered']==g['blocks'] and g['killed']>=.6*g['mutants'] or g['covered']==g['blocks'] and g['mutants']<6 else 'partial'
+        st=state(v,g)
         d.execute('update fn set state=?,agent=?,file=?,ret=?,cov=?,why=null,at=? where addr=?',(st,ag,rel,rt,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),time.time(),a)); ev(d,ag,'submit',a,st); n+=1
     with open(R/'tools/git.lock','w') as l: fcntl.flock(l,2); git('add','-A','--',rel,'include'); git('commit','-q','-m',f'{rel}: {n} functions')
     print(f'STORED {n} functions'+(f', {bad} NOT stored (see above): repair or skip them' if bad else ''))
@@ -208,7 +214,7 @@ def pend(d,ag):
     return u,(d.execute("select * from fn where unit=? and state in('open','claimed') order by addr",(u['unit'],)).fetchall() if u else [])
 def brief(d,u,fs):
     I=t9.info(); print(f"UNIT {u['unit']}: write these {len(fs)} functions into {SRC/u['file']}"+(' (the file exists already: add to it)' if (SRC/u['file']).exists() else ''))
-    for f in fs: a=f['addr']; print(f"  {a:x}  {I['NEXT'][a]-a:5d} bytes  {dem(a)}")
+    for f in fs: a=f['addr']; print(f"  {a:x}  {I['NEXT'][a]-a:5d} bytes  {dem(a)}"+(f"\n         note: {f['why'][:330]}" if f['why'] else ''))
     print('next: nine class '+(u['cls'] or '-')+' ; nine show '+' '.join(f"{f['addr']:x}" for f in fs[:14]))
 def claim(ag,tier):
     if (R/'STOP').exists(): print('STOP: no more work now. End your task with a two-line report.'); return
@@ -235,6 +241,30 @@ def done(ag):
     if not u: print('no open unit; nine claim'); return
     if fs: print('NOT DONE: neither stored nor skipped: '+', '.join(f"{f['addr']:x} {depth0(dem(f['addr'])).split('(')[0]}" for f in fs)); return
     d.execute("update unit set state='done',at=? where unit=?",(time.time(),u['unit'])); ev(d,ag,'done',None,u['unit']); print('unit finished. Next: nine claim')
+def reopen(d,A,why):
+    """back into the queue; the unit too, unless somebody is working on it"""
+    for a in A:
+        w=d.execute("select * from fn where addr=?",(a,)).fetchone()
+        if not w or w['state'] in('open','claimed'): continue
+        d.execute("update fn set state='open',agent=null,why=?,at=? where addr=?",(why[:600],time.time(),a)); d.execute("update unit set state='open',agent=null where unit=? and state='done'",(w['unit'],)); ev(d,'lead','reopen',a,why)
+def audit1(f):
+    try: return f,[(a,r['verdict'],r.get('gen') or {},(r.get('fails') or [r.get('error','')])[0][:300],rt) for a,r,rt in run(SRC/f)],''
+    except SystemExit as e: return f,[],str(e)[:1500]
+def audit(files):
+    """tests every stored function again, with the headers and inputs of now"""
+    from multiprocessing import Pool
+    d=W(); F=files or [r['file'] for r in d.execute("select distinct file from fn where state in('pass','partial','untested')")]; C=collections.Counter()
+    with Pool(8) as p:
+        for f,L,err in p.imap_unordered(audit1,F):
+            H={a:x for a,*x in L}
+            for w in d.execute("select * from fn where file=? and state in('pass','partial','untested')",(f,)).fetchall():
+                a=w['addr']; x=H.get(a,('ERROR',{},err or 'not defined in the file any more',0))
+                if x[0] in('FAIL','ERROR'): C['broken']+=1; print(f"{f} {a:x} {depth0(dem(a)).split('(')[0]}: {x[0]} {x[2][:400]}"); reopen(d,[a],f"was stored in {f}, but fails with the headers of now: {x[2]}"); continue
+                g=x[1]; st=state(x[0],g); C[st]+=1
+                if st!=w['state']: C[w['state']+' -> '+st]+=1
+                d.execute('update fn set state=?,cov=? where addr=? and at=?',(st,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),a,w['at']))
+    print(dict(C))
+def state(v,g): return 'untested' if v=='NOINPUT' else 'pass' if g['covered']==g['blocks'] and (g['killed']>=.6*g['mutants'] or g['mutants']<6) else 'partial'
 def status():
     d=W(); T=d.execute('select count(*),sum(size) from fn').fetchone(); print(f'functions to write: {T[0]}, {T[1]} bytes')
     for r in d.execute("select state,count(*) n,sum(size) z from fn group by state order by 2 desc"): print(f"  {r['state']:9} {r['n']:6} {100*r['n']/T[0]:5.1f} %   {r['z']:9} bytes {100*r['z']/T[1]:5.1f} %")
@@ -270,7 +300,12 @@ def main():
     p=argparse.ArgumentParser(add_help=False); p.add_argument('cmd',nargs='?'); p.add_argument('x',nargs='*'); p.add_argument('--agent'); p.add_argument('--tier',default='easy',choices=TIERS); p.add_argument('--why',default=''); p.add_argument('-v',action='store_true'); o=p.parse_args(); c=o.cmd; x=o.x
     if c in('claim','submit','skip','done') and not o.agent: raise SystemExit('--agent NAME is missing')
     if c=='claim': claim(o.agent,o.tier)
-    elif c=='show': [show(y,o.v) for y in x]
+    elif c=='show':
+        A=[]
+        for y in x:
+            try: A+=addrs(y)
+            except SystemExit: pass
+        _T['typed']=typed.get(A[:24]) if A else {}; [show(y,o.v) for y in x]
     elif c=='class': [kls(y) for y in x]
     elif c=='check': check(x[0],x[1] if len(x)>1 else None)
     elif c=='submit': [submit(y,o.agent) for y in x]
@@ -289,5 +324,7 @@ def main():
         if len(x)!=2 or '::' not in x[0] or not re.fullmatch(r'\w+',x[1]) or len(o.why)<8: raise SystemExit('nine name Class::m_1C m_ammoCount --why "evidence"')
         W().execute('insert into fieldname values(?,?,?,?,?)',(time.time(),o.agent,x[0],x[1],o.why[:300])); print('noted; keep using the present name in the code')
     elif c=='build': build()
+    elif c=='audit': audit(x)
+    elif c=='reopen': reopen(W(),[a for y in x for a in addrs(y)],o.why)
     else: print(__doc__)
 if __name__=='__main__': main()

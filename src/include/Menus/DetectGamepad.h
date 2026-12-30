@@ -15,7 +15,7 @@ struct DetectGamepad : MenuState, IEventRecv {
     virtual int Update(); // slot +0x1C 0xa6992
     virtual bool Notify(const MenuWidget *, int); // slot +0x3C 0xa5d3c
     virtual int HandleEvent(const SEventInfo &); // slot +0x40 0xa5fe8
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa6156
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa6156
 
     DetectGamepad(int); // 0xa5dcc
 

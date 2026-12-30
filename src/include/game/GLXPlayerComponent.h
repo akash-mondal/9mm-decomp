@@ -18,7 +18,7 @@ struct GLXPlayerComponent {
 
     GLXPlayerObserver *m_glxPlayerObserver; // +0x4
     unsigned long m_ggi; // +0x8
-    int m_uid; // +0xC
+    char *m_uid; // +0xC
 };
 SIZE_IS(GLXPlayerComponent, 0x10); // estimated
 AT(GLXPlayerComponent, m_glxPlayerObserver, 0x4);

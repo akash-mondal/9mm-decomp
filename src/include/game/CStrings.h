@@ -13,8 +13,8 @@ struct CStrings {
     int LoadStringMap(glitch::io::IReadFile *); // 0x762e
     int GetStringIdFromName(const char *); // 0x779c
 
-    glitch::core::stringw *m_unk_0; // +0x0
-    glitch::core::stringw *m_unk_4; // +0x4
+    char *m_unk_0; // +0x0
+    int *m_unk_4; // +0x4
     glitch::core::stringw *m_unk_8; // +0x8
     glitch::core::stringw *m_unk_C; // +0xC
     std::map<std::string, int> m_unk_10; // +0x10

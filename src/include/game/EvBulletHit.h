@@ -5,8 +5,11 @@
 #include "vox/SAllocator.h"
 #include "game/IEvent.h"
 
-// size about 0x38 (never allocated alone)
+// size 0xC; id 0x1D
 struct EvBulletHit : IEvent {
     virtual int GetSize() const; // slot +0x00 0xe4c7c
+
+    CGameObject *m_shooter; // +0x8
 };
-SIZE_IS(EvBulletHit, 0x38); // estimated
+SIZE_IS(EvBulletHit, 0xC);
+AT(EvBulletHit, m_shooter, 0x8);

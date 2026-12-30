@@ -43,8 +43,8 @@ struct CUpgradesManager {
     int m_unk_4; // +0x4
     CArmorManager *m_armorManager; // +0x8
     CBulletsManager *m_bulletsManager; // +0xC
-    char pad_10[44]; // +0x10
-    bool m_unk_3C; // +0x3C
+    unsigned char m_unk_10[44]; // +0x10
+    unsigned char m_unk_3C; // +0x3C
     bool m_unk_3D; // +0x3D
     char pad_3E[2]; // +0x3E
 };

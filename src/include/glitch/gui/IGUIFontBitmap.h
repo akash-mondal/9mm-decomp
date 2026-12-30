@@ -6,9 +6,9 @@
 #include "glitch/gui/IGUIFont.h"
 
 namespace glitch { namespace gui {
-// size about 0x4 (never allocated alone)
+// size about 0x8 (never allocated alone)
 struct IGUIFontBitmap : glitch::gui::IGUIFont {
     ~IGUIFontBitmap(); // 0x306774
 };
 }}
-SIZE_IS(glitch::gui::IGUIFontBitmap, 0x4); // estimated
+SIZE_IS(glitch::gui::IGUIFontBitmap, 0x8); // estimated

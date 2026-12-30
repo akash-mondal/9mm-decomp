@@ -8,7 +8,7 @@ namespace glitch { namespace collada {
 // size about 0xC (never allocated alone)
 struct SAnimationClip {
 
-    char pad_0[4]; // +0x0
+    const char *pad_0; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };

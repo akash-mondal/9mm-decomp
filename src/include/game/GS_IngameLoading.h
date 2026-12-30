@@ -12,10 +12,10 @@ struct GS_IngameLoading : gxGameState, IEventRecv {
     virtual bool isKindOf(int); // slot +0x08 0x1b538c
     virtual bool Create(); // slot +0x0C 0x1b4b4c
     virtual void Release(); // slot +0x10 0x1b4aea
-    virtual int Update(); // slot +0x14 0x1b4e88
+    virtual void Update(); // slot +0x14 0x1b4e88
     virtual void Render(); // slot +0x18 0x1b4986
     virtual void Resume(); // slot +0x20 0x1b48f6
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x28 0x1b4906
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x28 0x1b4906
 
     GS_IngameLoading(bool); // 0x1b533c
 

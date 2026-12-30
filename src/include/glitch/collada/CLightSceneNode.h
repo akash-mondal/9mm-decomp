@@ -13,6 +13,7 @@ struct CLightSceneNode : glitch::scene::CLightSceneNode {
 
     CLightSceneNode(const glitch::collada::CColladaDatabase &, glitch::collada::SLight &); // 0x2d86b2
 
+    char pad_13C[8]; // +0x13C
     glitch::collada::CColladaFactory *m_colladaFactory; // +0x144
     glitch::collada::SLight *m_light; // +0x148
 };

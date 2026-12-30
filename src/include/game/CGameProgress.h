@@ -19,7 +19,7 @@ struct CGameProgress {
     void AddLevelWeapons(); // 0x153d0c
     void UpdateNextLevelStartingWeapons(); // 0x153db8
 
-    static CGameProgress *Singleton; // 0x518c68
+    static CGameProgress *Singleton[6]; // 0x518c68
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

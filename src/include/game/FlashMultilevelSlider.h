@@ -19,15 +19,8 @@ struct FlashMultilevelSlider : FlashSlider {
     void UpdateSliderPosition(); // 0x1cc9a8
     void SetCurrentLevel(int); // 0x1cca16
     void SetLevelCount(int); // 0x1cca8c
-    int UpdateSliderText(); // 0x1ccb00
+    void UpdateSliderText(); // 0x1ccb00
 
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
-    FlashCharacter m_unk_20; // +0x20
-    FlashCharacter m_unk_48; // +0x48
-    int m_unk_70; // +0x70
     FlashCharacter m_unk_74; // +0x74
     int m_unk_9C; // +0x9C
     int m_unk_A0; // +0xA0

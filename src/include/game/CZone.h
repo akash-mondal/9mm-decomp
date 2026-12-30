@@ -14,7 +14,7 @@ struct CZone : EventManager, IEventRecv {
     virtual void OnReceiverDetached(unsigned int, bool); // slot +0x0C 0x10f110
     virtual void SaveLoad(CMemoryStream *); // slot +0x10 0x10e8e0
     virtual void SaveSave(CMemoryStream *); // slot +0x14 0x10e770
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x18 0x10ea64
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x18 0x10ea64
 
     CZone(); // 0x10fb62
     void SetInvisible(); // 0x10dcc8

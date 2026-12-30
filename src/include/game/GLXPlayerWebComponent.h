@@ -22,8 +22,8 @@ struct GLXPlayerWebComponent : GLXPlayerComponent {
     bool IsNextResponseStringToken(const char *); // 0x204f2c
     int GetNextResponseIntToken(); // 0x204fd6
 
-    glitch::core::stringw *m_unk_10; // +0x10
-    glitch::core::stringw *m_unk_14; // +0x14
+    char *m_unk_10; // +0x10
+    char *m_unk_14; // +0x14
     char *m_unk_18; // +0x18
     char *m_unk_1C; // +0x1C
 };

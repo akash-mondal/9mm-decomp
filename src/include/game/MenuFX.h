@@ -37,7 +37,7 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     };
     virtual ~MenuFX(); // slot +0x00 0x431dc4
     virtual void Unload(); // slot +0x0C 0x431056
-    virtual const char *Update(int, bool); // slot +0x10 0x433d30
+    virtual void Update(int, bool); // slot +0x10 0x433d30
     virtual void OnEvent(RenderFX::Event &); // slot +0x18 0x432736
     virtual void OnFSCommand(const char *, const char *); // slot +0x1C 0x430c6c
     virtual bool CanHandleEvent(RenderFX::Event &); // slot +0x20 0x4326ea
@@ -47,7 +47,7 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     virtual void PopMenu(); // slot +0x30 0x433f0e
 
     MenuFX(); // 0x4307be
-    char GetCurrentState(); // 0x4305a4
+    MenuFX::State *GetCurrentState(); // 0x4305a4
     MenuState *GetState(const char *); // 0x4305e0
     void RegisterState(MenuFX::State *, const char *); // 0x4310c2
     void PopAll(); // 0x431138

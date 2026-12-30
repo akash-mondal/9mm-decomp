@@ -23,7 +23,7 @@ struct CAnimationSet : glitch::IReferenceCounted {
     virtual const glitch::collada::SChannel *getChannel(unsigned int); // slot +0x14 0x2ec5a6
     virtual const glitch::collada::SChannel *getChannel(unsigned int) const; // slot +0x18 0x2ec45e
     virtual void setMismatchBehavior(glitch::collada::CAnimationSet::E_MISMATCH_BEHAVIOR); // slot +0x1C 0x2ed63c
-    virtual int getAnimationTrack(int) const; // slot +0x20 0x2ec3ec
+    virtual const glitch::collada::SChannel *getAnimationTrack(int) const; // slot +0x20 0x2ec3ec
     virtual const glitch::collada::CAnimationTrackEx *getAnimationTrackEx(int); // slot +0x24 0x2ec614
     virtual int addAnimationLibrary(const char *); // slot +0x28 0x2ec8aa
     virtual int addAnimationLibrary(const glitch::collada::CColladaDatabase &); // slot +0x2C 0x2ecb26

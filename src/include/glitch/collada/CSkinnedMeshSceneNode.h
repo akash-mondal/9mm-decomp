@@ -17,7 +17,7 @@ struct CSkinnedMeshSceneNode : glitch::collada::CMeshSceneNode {
 
     CSkinnedMeshSceneNode(const boost::intrusive_ptr<glitch::collada::IMesh> &, glitch::collada::SNode *, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x2f0030
 
-    char pad_128[12]; // +0x128
+    char pad_120[20]; // +0x120
     float m_unk_134; // +0x134
     char pad_138[16]; // +0x138
     float m_unk_148; // +0x148

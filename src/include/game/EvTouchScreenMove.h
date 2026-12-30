@@ -5,8 +5,13 @@
 #include "vox/SAllocator.h"
 #include "game/IEvent.h"
 
-// size about 0x38 (never allocated alone)
+// size 0x10; id 6
 struct EvTouchScreenMove : IEvent {
     virtual int GetSize() const; // slot +0x00 0x8214
+
+    short m_x; // +0x8
+    short m_y; // +0xA
+    int m_touchId; // +0xC
 };
-SIZE_IS(EvTouchScreenMove, 0x38); // estimated
+SIZE_IS(EvTouchScreenMove, 0x10);
+AT(EvTouchScreenMove, m_touchId, 0xC);

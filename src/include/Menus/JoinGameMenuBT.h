@@ -17,7 +17,7 @@ struct JoinGameMenuBT : MenuState {
 
     JoinGameMenuBT(); // 0x1a9b9a
     void HandleIncomingMessage(); // 0x1a9d4e
-    bool UpdateInternalState(); // 0x1aa4c0
+    int UpdateInternalState(); // 0x1aa4c0
 
     int m_unk_C4; // +0xC4
     bool m_unk_C8; // +0xC8

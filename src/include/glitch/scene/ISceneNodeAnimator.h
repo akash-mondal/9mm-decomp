@@ -9,7 +9,7 @@
 
 namespace glitch { namespace scene {
 // size about 0x14 (never allocated alone)
-struct ISceneNodeAnimator : glitch::IObject, virtual glitch::io::IAttributeExchangingObject, glitch::IEventReceiver {
+struct ISceneNodeAnimator : glitch::IObject, glitch::io::IAttributeExchangingObject, glitch::IEventReceiver {
     virtual ~ISceneNodeAnimator(); // slot +0x08 0x36593e
     virtual void animateNode(glitch::scene::ISceneNode *, unsigned int) = 0; // slot +0x10
     virtual void updateTime(unsigned int); // slot +0x14 0x365774

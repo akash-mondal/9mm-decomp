@@ -24,8 +24,8 @@ struct XPlayerLeaderBoard : GLXPlayerWebComponent {
     int getLeaderboardSize(); // 0x131ff0
     bool getLeaderboardEntry(int, char *&, int &, int &, int &, int &, int &); // 0x132008
     wchar_t *getLeaderboardEntryPlayerPosition(int); // 0x132072
-    UnknownRet getCurrentPlayerLeaderboardAvatar(); // 0x132094
-    int Base64_decode(const char *, int, char *&, int &); // 0x1320b2
+    boost::intrusive_ptr<glitch::video::ITexture> getCurrentPlayerLeaderboardAvatar(); // 0x132094
+    void Base64_decode(const char *, int, char *&, int &); // 0x1320b2
     int processMyRanking(char *); // 0x132390
     bool SendGetRankingAround(int, int); // 0x13280c
     bool SendGetRankingTop(int, int, int); // 0x1328c6
@@ -43,12 +43,12 @@ struct XPlayerLeaderBoard : GLXPlayerWebComponent {
     char pad_28[20]; // +0x28
     int m_leaderboardState; // +0x3C
     int m_unk_40; // +0x40
-    glitch::core::stringw *m_unk_44; // +0x44
-    glitch::core::stringw *m_unk_48; // +0x48
-    glitch::core::stringw *m_unk_4C; // +0x4C
-    glitch::core::stringw *m_unk_50; // +0x50
-    glitch::core::stringw *m_unk_54[17]; // +0x54
-    int m_unk_98[21]; // +0x98
+    char **m_unk_44; // +0x44
+    char **m_unk_48; // +0x48
+    int *m_unk_4C; // +0x4C
+    int *m_unk_50; // +0x50
+    union { int m_unk_54[17]; struct { int *m_unk_54List; int *m_unk_58; int *m_unk_5C; boost::intrusive_ptr<glitch::video::ITexture> *m_unk_60; int m_unk_64Values[13]; }; }; // +0x54
+    int m_unk_98[12]; char *m_unk_C8; boost::intrusive_ptr<glitch::video::ITexture> m_unk_CC; int m_unk_D0[7]; // +0x98
 };
 SIZE_IS(XPlayerLeaderBoard, 0xEC);
 AT(XPlayerLeaderBoard, m_glxPlayerHttp, 0x20);

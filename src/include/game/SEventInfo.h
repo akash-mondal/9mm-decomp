@@ -7,7 +7,7 @@
 // size 0x28
 struct SEventInfo {
 
-    WeaponSwitcher *m_weaponSwitcher; // +0x0
+    FlashEventableObject *m_weaponSwitcher; // +0x0
     int m_unk_4; // +0x4
     bool m_unk_8; // +0x8
     int m_unk_C; // +0xC

@@ -7,6 +7,11 @@
 // size 0x4C
 struct CGameObjectManager {
     struct TObjectData;
+    // size not seen
+    struct TObjectData {
+        int m_unk_0;
+        int m_unk_4;
+    };
     virtual ~CGameObjectManager(); // slot +0x00 0xefcc0
 
     CGameObjectManager(); // 0xf0300

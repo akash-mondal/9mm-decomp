@@ -23,19 +23,19 @@ struct GLXPlayerUserFriend : GLXPlayerWebComponent {
     char *m_unk_24; // +0x24
     char pad_28[20]; // +0x28
     int m_friendsCount; // +0x3C
-    glitch::core::stringw *m_unk_40; // +0x40
-    glitch::core::stringw *m_unk_44; // +0x44
-    glitch::core::stringw *m_unk_48; // +0x48
-    glitch::core::stringw *m_unk_4C; // +0x4C
-    glitch::core::stringw *m_unk_50; // +0x50
-    glitch::core::stringw *m_unk_54; // +0x54
-    glitch::core::stringw *m_unk_58; // +0x58
-    glitch::core::stringw *m_unk_5C; // +0x5C
-    glitch::core::stringw *m_unk_60; // +0x60
-    glitch::core::stringw *m_unk_64; // +0x64
-    glitch::core::stringw *m_unk_68; // +0x68
-    glitch::core::stringw *m_unk_6C; // +0x6C
-    glitch::core::stringw *m_unk_70; // +0x70
+    char **m_unk_40; // +0x40
+    char **m_unk_44; // +0x44
+    char **m_unk_48; // +0x48
+    double *m_unk_4C; // +0x4C
+    int *m_unk_50; // +0x50
+    int *m_unk_54; // +0x54
+    int *m_unk_58; // +0x58
+    char **m_unk_5C; // +0x5C
+    int *m_unk_60; // +0x60
+    char **m_unk_64; // +0x64
+    char **m_unk_68; // +0x68
+    char **m_unk_6C; // +0x6C
+    int *m_unk_70; // +0x70
 };
 SIZE_IS(GLXPlayerUserFriend, 0x74);
 AT(GLXPlayerUserFriend, m_glxPlayerHttp, 0x20);

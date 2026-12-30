@@ -5,7 +5,7 @@ import os,sys,socket,json,signal,threading,random,time,traceback
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import nine as g
 S=str(g.R/"tools/nine.sock")
-def stamp(): return [os.stat(p).st_mtime_ns for p in(g.__file__,__file__,g.t9.__file__,g.todo.__file__,g.t9.O+'/info.pkl')]
+def stamp(): return [os.stat(p).st_mtime_ns for p in(g.__file__,__file__,g.t9.__file__,g.todo.__file__,g.typed.__file__,g.t9.O+'/info.pkl')]
 def child(c):
     m,f,_,_=socket.recv_fds(c,1<<20,3); q=json.loads(m)
     for i,x in enumerate(f): os.dup2(x,i)
@@ -28,7 +28,7 @@ def child(c):
     except OSError: pass
     os._exit(r)
 def main():
-    t0=time.time(); st=stamp(); g.t9.info(); g.RET(); g.lib(0); g.W()
+    t0=time.time(); st=stamp(); g.t9.info(); g.RET(); g.lib(0); g.W(); g.typed.build(); g.typed.data()
     try: g.addrs('nothing at all')
     except SystemExit: pass
     signal.signal(signal.SIGCHLD,signal.SIG_IGN)

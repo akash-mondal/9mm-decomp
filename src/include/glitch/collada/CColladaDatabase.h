@@ -28,7 +28,7 @@ struct CColladaDatabase {
     glitch::collada::CCameraSceneNode *constructCamera(glitch::collada::SCamera *, glitch::collada::CRootSceneNode *) const; // 0x2b7130
     glitch::collada::CLightSceneNode *constructLight(glitch::collada::SLight *, glitch::collada::CRootSceneNode *) const; // 0x2b7176
     int getAnimationClip(int) const; // 0x2b7236
-    int getAnimationClipLibrary() const; // 0x2b7252
+    const glitch::collada::SLibraryAnimationClips *getAnimationClipLibrary() const; // 0x2b7252
     const char *getVersion() const; // 0x2b7266
     static int getAnimationTrackEx(const glitch::collada::SAnimation *); // 0x2b7278
     glitch::collada::SAnimationSegment *getAnimationSegment(int) const; // 0x2b76d2

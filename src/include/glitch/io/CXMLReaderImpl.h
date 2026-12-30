@@ -50,7 +50,6 @@ template<typename T0, typename T1> struct CXMLReaderImpl : glitch::io::IIrrXMLRe
     T0 parseCurrentNode(); // 0x32fad0
     void createSpecialCharacterList(); // 0x32fdce
     template<typename M0> void convertTextData(M0 *, char *, int); // 0x32e03a
-    template<typename M0> void convertTextData(M0 *, T0 *, int); // 0x32e33e
 
     std::vector<std::basic_string<T0, std::char_traits<T0>, glitch::core::SAllocator<T0> >, glitch::core::SAllocator<std::basic_string<T0, std::char_traits<T0>, glitch::core::SAllocator<T0> > > > m_unk_30; // +0x30
     std::vector<typename glitch::io::CXMLReaderImpl<T0, T1>::SAttribute, glitch::core::SAllocator<typename glitch::io::CXMLReaderImpl<T0, T1>::SAttribute> > m_unk_3C; // +0x3C

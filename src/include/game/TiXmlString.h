@@ -12,7 +12,7 @@ struct TiXmlString {
     static unsigned char npos[8]; // 0x47ed78
     static unsigned char nullrep_[12]; // 0x51a73c
 
-    TiXmlBase *m_tiXmlBase; // +0x0
+    glitch::core::stringw *m_unk_0; // +0x0
 };
 SIZE_IS(TiXmlString, 0x4); // estimated
-AT(TiXmlString, m_tiXmlBase, 0x0);
+AT(TiXmlString, m_unk_0, 0x0);

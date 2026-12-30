@@ -14,6 +14,14 @@ struct CWeaponManager {
     struct WeaponsState;
     // size 0x34
     struct WeaponsState {
+        WeaponsState() {}
+        __attribute__((noinline,optnone)) WeaponsState(const WeaponsState &);
+        WeaponsState(WeaponsState &&other)
+        {
+            m_unk_0.swap(other.m_unk_0);
+            for (int i = 0; i < 10; ++i)
+                m_unk_C[i] = other.m_unk_C[i];
+        }
         void Reset(); // 0x13094
         void Save(CMemoryStream *); // 0x132c8
         void Load(CMemoryStream *); // 0x136d6

@@ -7,6 +7,7 @@
 
 // size 0x124
 struct MyMenuFX : MenuFX {
+    MyMenuFX() {}
     virtual ~MyMenuFX(); // slot +0x00 0x46f98
 
     bool GetPosition(gameswf::character *, int &, int &); // 0x45b56

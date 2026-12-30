@@ -13,10 +13,10 @@ struct GS_MissionFailed : gxGameState, IEventRecv {
     virtual bool isKindOf(int); // slot +0x08 0x146796
     virtual bool Create(); // slot +0x0C 0x146258
     virtual void Release(); // slot +0x10 0x1460b6
-    virtual int Update(); // slot +0x14 0x145004
+    virtual void Update(); // slot +0x14 0x145004
     virtual void Render(); // slot +0x18 0x144d82
     virtual void Resume(); // slot +0x20 0x144d7c
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x28 0x1458b0
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x28 0x1458b0
 
     GS_MissionFailed(); // 0x144f36
 

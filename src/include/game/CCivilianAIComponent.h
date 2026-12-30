@@ -26,7 +26,7 @@ struct CCivilianAIComponent : CStateAutomatComponent, IEventRecv {
     virtual void SA_OnFocusGain(StateAutomat::State &); // slot +0x50 0x1351ca
     virtual void SA_OnUpdate(StateAutomat::State &, int); // slot +0x54 0x1351b6
     virtual void SA_OnFocusLost(StateAutomat::State &); // slot +0x58 0x1351a2
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x5C 0x135192
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x5C 0x135192
 
     CCivilianAIComponent(CGameObject *); // 0x13566a
     void CheckJumpDir(); // 0x13530e

@@ -44,7 +44,7 @@ struct Comms {
     void ManageAttemptReconnect(); // 0x39e82
     bool IsConnected(); // 0x39ed2
     int *RecvData(unsigned int &, unsigned char &); // 0x39efc
-    glitch::core::stringw *GetLocalDeviceName(); // 0x39f58
+    char *GetLocalDeviceName(); // 0x39f58
     int HandlePing(unsigned char *, int); // 0x3a078
     void RemoveDevice(unsigned int); // 0x3a232
     void ClearDevicesList(); // 0x3a300
@@ -102,21 +102,24 @@ struct Comms {
     int m_unk_4C; // +0x4C
     bool m_unk_50; // +0x50
     int m_unk_54; // +0x54
-    glitch::core::stringw *m_unk_58; // +0x58
+    char *m_unk_58; // +0x58
     const DeviceDetails *m_unk_5C[30]; // +0x5C
     int m_unk_D4[30]; // +0xD4
     int m_unk_14C[30]; // +0x14C
     int m_unk_1C4[31]; // +0x1C4
-    int m_unk_240[542]; // +0x240
-    int m_unk_AB8; // +0xAB8
-    char pad_ABC[116]; // +0xABC
+    int m_unk_240[572]; // +0x240
     unsigned int m_unk_B30; // +0xB30
     unsigned char m_unk_B34; // +0xB34
     char pad_B35[12]; // +0xB35
     bool m_unk_B41; // +0xB41
     char pad_B42[272882]; // +0xB42
     unsigned char m_unk_43534[1548]; // +0x43534
-    int m_unk_43B40[301]; // +0x43B40
+    int m_unk_43B40[30]; // +0x43B40
+    int m_unk_43BB8[30]; // +0x43BB8
+    int m_unk_43C30[30]; // +0x43C30
+    int m_unk_43CA8[31]; // +0x43CA8
+    std::vector<PacketData> m_unk_43D24[30]; // +0x43D24
+    std::vector<PacketInfo> m_unk_43E8C[30]; // +0x43E8C
 };
 SIZE_IS(Comms, 0x43FF4);
 AT(Comms, m_unk_4, 0x4);

@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xC8 (never allocated alone)
+// size about 0xCC (never allocated alone)
 struct IGUIComboBox : glitch::gui::IGUIElement {
     virtual ~IGUIComboBox(); // slot +0x00 0x2f87aa
     virtual int getItemCount() const = 0; // slot +0x7C
@@ -21,4 +21,4 @@ struct IGUIComboBox : glitch::gui::IGUIElement {
     IGUIComboBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x2f862c
 };
 }}
-SIZE_IS(glitch::gui::IGUIComboBox, 0xC8); // estimated
+SIZE_IS(glitch::gui::IGUIComboBox, 0xCC); // estimated

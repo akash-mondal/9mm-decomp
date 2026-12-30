@@ -22,6 +22,8 @@ struct C9mmSceneManager : glitch::scene::CSceneManager {
     bool isCulled(const glitch::scene::ISceneNode *); // 0x1c77da
     void drawAllRefraction(bool); // 0x1c7e8e
 
+    CGlobalRootSceneNode *m_globalRootSceneNode; // +0x1AC
+    char pad_1B0[4]; // +0x1B0
     std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry, glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry> > m_unk_1B4; // +0x1B4
     std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry, glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry> > m_unk_1C0; // +0x1C0
 };

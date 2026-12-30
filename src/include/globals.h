@@ -5,7 +5,7 @@ extern unsigned char na[19967]; // 0x4700de size 0x4dff, type not known
 extern unsigned char Cnk[2048]; // 0x47a080 size 0x800, type not known
 extern unsigned char Cnk_len[512]; // 0x47a880 size 0x200, type not known
 extern unsigned char Cnk_lost[2048]; // 0x47aa80 size 0x800, type not known
-extern unsigned char log2[32]; // 0x47b280 size 0x20, type not known
+extern unsigned char log2_[32] __asm("_log2"); // 0x47b280 size 0x20, type not known
 extern unsigned char log2_lost[192]; // 0x47b2a0 size 0xc0, type not known
 extern unsigned char Res_bit[32]; // 0x47b820 size 0x20, type not known
 extern unsigned char samplefreqs[128]; // 0x47b8e0 size 0x80, type not known

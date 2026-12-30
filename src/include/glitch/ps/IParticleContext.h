@@ -9,13 +9,15 @@ namespace glitch { namespace ps {
 template<typename T0> struct IParticleContext {
     struct ParticleItt;
     virtual ~IParticleContext(); // slot +0x00
-    virtual void initGenerationModel() = 0; // slot +0x08
-    virtual float generateParticles() = 0; // slot +0x0C
-    virtual void applyPMotion(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x10
+    virtual glitch::video::CVertexStreams **getRenderData(int) = 0; // slot +0x08
+    virtual boost::intrusive_ptr<glitch::video::CVertexStreams> getRenderVertexStreams() = 0; // slot +0x0C
+    virtual int getRenderBufferSizeNeeded() const = 0; // slot +0x10
     virtual void setRenderBuffer(void *, unsigned long) = 0; // slot +0x14
     virtual int *getPRand() = 0; // slot +0x18
     virtual bool hasColorAnimationTrack() = 0; // slot +0x1C
     virtual float *getWorldMatrixPtr() const = 0; // slot +0x20
+    virtual void initGenerationModel() = 0; // slot +0x24
+    virtual float generateParticles() = 0; // slot +0x28
     virtual void initPSizeModel() = 0; // slot +0x2C
     virtual void initPSize(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x30
     virtual void applyPSize(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x34
@@ -26,6 +28,7 @@ template<typename T0> struct IParticleContext {
     virtual void initPPosition(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x48
     virtual void initPMotionModel() = 0; // slot +0x4C
     virtual void initPMotion(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x50
+    virtual void applyPMotion(__gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >, __gnu_cxx::__normal_iterator<T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) = 0; // slot +0x54
     virtual int addPForce(glitch::ps::PForce<T0> *) = 0; // slot +0x58
     virtual void removePForce(glitch::ps::PForce<T0> *) = 0; // slot +0x5C
     virtual void removePForce(int) = 0; // slot +0x60

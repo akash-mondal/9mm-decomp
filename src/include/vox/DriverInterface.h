@@ -9,9 +9,9 @@ namespace vox {
 struct DriverInterface {
     virtual ~DriverInterface() {} // slot +0x00
     virtual void Init(void *) = 0; // slot +0x08
-    virtual void vf_0C() = 0; // slot +0x0C
-    virtual void vf_10() = 0; // slot +0x10
-    virtual void vf_14() = 0; // slot +0x14
+    virtual void Shutdown() = 0; // slot +0x0C
+    virtual void Suspend() = 0; // slot +0x10
+    virtual void Resume() = 0; // slot +0x14
     virtual void RampOut(); // slot +0x18 0x1e008a
     virtual void RampIn(); // slot +0x1C 0x1e0090
     virtual void Update(float); // slot +0x20 0x1e0096

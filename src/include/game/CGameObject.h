@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/CComponentListenerArray.h"
+#include "game/CSoundInfo.h"
 #include "game/EventManager.h"
 #include "game/IEventRecv.h"
 #include "glitch/core/CMatrix4.h"
@@ -44,7 +45,7 @@ struct CGameObject : EventManager, IEventRecv {
     virtual void SaveLoad(CMemoryStream *); // slot +0x34 0xec5a8
     virtual void ReceiveDamage(CDamage &); // slot +0x38 0xe8b66
     virtual void ReceiveFlash(int); // slot +0x3C 0xe8b2a
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x40 0xe88c6
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x40 0xe88c6
 
     CGameObject(short); // 0xecbe6
     IComponent *GetComponent(int); // 0xe82f2

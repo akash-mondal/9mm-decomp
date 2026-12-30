@@ -1,0 +1,49 @@
+#include "game/QuickTapButton.h"
+#include "game/QuickTapMinigame.h"
+#include "game/VoxSoundManager.h"
+#include "glitch/core/vector3d.h"
+
+void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
+{
+    if (prevState == E_STATE_4) {
+        if (!QuickTapMinigame::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 18, "../../src/Game/Gameplay/QuickTapMinigame.h");
+        }
+        if (QuickTapMinigame::Singleton->m_unk_10 <= 0) {
+            m_unk_74 = 0;
+        }
+    }
+
+    switch (m_unk_4) {
+    case E_STATE_0:
+        m_unk_10.SetVisible(true);
+        m_unk_10.GotoFrame("activated", true);
+        m_unk_38.SetVisible(false);
+        break;
+    case E_STATE_1:
+    case E_STATE_4:
+        m_unk_10.SetVisible(false);
+        m_unk_38.SetVisible(false);
+        break;
+    case E_STATE_3:
+        m_unk_74 += 1;
+        if (m_unk_74 < m_unk_70) {
+            SetState(E_STATE_0);
+        } else {
+            glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
+            if (!VoxSoundManager::Singleton) {
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/Io/Audio/VoxSoundManager.h");
+            }
+            VoxSoundManager::Singleton->Play("sfx_dealer_int_good_answer", pos, 0, false);
+            SetState(E_STATE_5);
+        }
+        break;
+    case E_STATE_5:
+        m_unk_10.SetVisible(false);
+        m_unk_38.SetVisible(true);
+        m_unk_38.GotoFrame("activated", true);
+        break;
+    default:
+        break;
+    }
+}

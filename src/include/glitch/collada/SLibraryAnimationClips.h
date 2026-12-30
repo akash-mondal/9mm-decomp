@@ -9,7 +9,7 @@ namespace glitch { namespace collada {
 struct SLibraryAnimationClips {
 
     int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+    const glitch::collada::SAnimationClip *m_unk_4; // +0x4
 };
 }}
 SIZE_IS(glitch::collada::SLibraryAnimationClips, 0x8); // estimated

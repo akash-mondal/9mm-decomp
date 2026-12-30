@@ -19,7 +19,7 @@ struct RemotePlayerComponent : IComponent, IEventRecv {
     virtual void ResetComponent(); // slot +0x1C 0xd581e
     virtual IComponentBase *Update(int); // slot +0x20 0xd7482
     virtual void Enable(bool); // slot +0x38 0xd582c
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xd583c
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x3C 0xd583c
     virtual void SpawnPlayer(); // slot +0x40 0xd5c08
     virtual bool MoveTo(const glitch::core::vector3df &); // slot +0x44 0xd6042
     virtual void ReceiveDamage(const CDamage &); // slot +0x48 0xd8892

@@ -8,6 +8,10 @@
 struct FlashEventManager {
     enum MenuBehavior { MENU_BEHAVIOR_0 = 0, MENU_BEHAVIOR_1 = 1 }; // values seen in the code, names unknown
     struct EventHolder;
+    // size not seen
+    struct EventHolder {
+        char m_unk_0[0x44]; // copied with memcpy
+    };
     virtual ~FlashEventManager(); // slot +0x00 0x523c0
 
     FlashEventManager(); // 0x5213c

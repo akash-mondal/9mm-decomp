@@ -55,7 +55,7 @@ static Hdr H; static u32*bb; static Site*site; static Cal*cal; static u32*glob; 
 // ---- inputs
 typedef struct{u32 slot,val;}Ov;
 typedef struct{u32 seed,nov,nobj;Ov ov[MAXOV];}In;
-typedef struct{u32 addr,ret,n;u32 a[16];u32 h[4];u32 mask;u32 fl[4];}Call;
+typedef struct{u32 addr,ret,n;u32 a[16];u32 h[4];u32 mask;u32 fl[4];u32 stale;}Call; // stale: argument words that may be left over from an earlier call
 typedef struct{u32 a,v;}Df;
 typedef struct{u32 eax,edx;double st;u32 ncall,ndiff,end;Call*c;Df*d;}Out; // end 1 returned 2 threw
 static u8*data0; static u8 *objinit[NOBJ]; static u32 bloblen; static u8*blob0;
@@ -74,6 +74,8 @@ static double fm(double a,double b){double r;unsigned short sw;__asm__("1: fprem
 static u32 mix(u32 a,u32 b){u32 h=a*0x9E3779B1u^(b+0x7F4A7C15u);h^=h>>15;h*=0x85EBCA77u;h^=h>>13;h*=0xC2B2AE3Du;return h^h>>16;}
 static u32 rs=1; static u32 rnd(u32 n){rs=mix(rs,0x1234567);return n?rs%n:rs;}
 static u32 objaddr(u32 k){return ARENA+k*OBJ+BIAS;}
+static u32 bw[OBJ/4]; // per object word: the bytes that hold a bool
+static u32 canon(u32 w,u32 v){u32 m=bw[w];if(!m)return v;for(int i=0;i<4;i++)if(m>>(8*i)&1){u32 b=v>>(8*i)&255;b=b>3?b&1:!!b;v=(v&~(255u<<(8*i)))|b<<(8*i);}return v;}
 static u32 tagof(u32 s){return TAG+(s<<TSH);}
 static int istag(u32 v){return v>=TAG&&v<TAGEND&&!(v&((1u<<TSH)-1));}
 static u32 slotof(u32 v){return (v-TAG)>>TSH;}
@@ -84,11 +86,12 @@ static const Ov*ovf(const In*in,u32 s){for(u32 i=0;i<in->nov;i++)if(in->ov[i].sl
 static u32 val(u32 s,u32 k,int hi){const Ov*o=ovf(&cur,s);if(o)return o->val;if(k==K_F32)return fl(s);if(k==K_F64){float f;u32 v=fl(hi?s-1:s);memcpy(&f,&v,4);double d=f;u32 w[2];memcpy(w,&d,8);return w[hi];}return tagof(s);}
 static void setov(In*in,u32 s,u32 v){for(u32 i=0;i<in->nov;i++)if(in->ov[i].slot==s){in->ov[i].val=v;return;}if(in->nov<MAXOV){in->ov[in->nov].slot=s;in->ov[in->nov++].val=v;}}
 static void fillobj(u32 k){u32*p=(u32*)objinit[k];u32 s=k*WORDS;for(u32 i=0;i<WORDS;i++)p[i]=tagof(s+i);
-  for(u32 i=0;i<H.nkind;i++){u32 w=(kind[i].disp+BIAS)/4;if(kind[i].disp&3||w>=WORDS-1)continue;if((kind[i].kind&~32u)==K_F32)p[w]=fl(s+w);else if((kind[i].kind&15)==K_F64){p[w]=val(s+w,K_F64,0);p[w+1]=val(s+w+1,K_F64,1);}
+  for(u32 i=0;i<H.nkind;i++){u32 w=(kind[i].disp+BIAS)/4;if(kind[i].disp&3||w>=WORDS-1)continue;if((kind[i].kind&~96u)==K_F32)p[w]=fl(s+w);else if((kind[i].kind&15)==K_F64){p[w]=val(s+w,K_F64,0);p[w+1]=val(s+w+1,K_F64,1);}
     else if((kind[i].kind&15)>=K_BYTE&&!(kind[i].kind&16))p[w]=mix(cur.seed,s+w)&((kind[i].kind&15)==K_BYTE?0x07030f3f:0x0007001f);
     else if((kind[i].kind&15)==K_F32&&(kind[i].kind&16)&&k>3&&(mix(cur.seed,k)&1))p[w]=fl(s+w);}
   for(u32 i=0;i<H.nkind;i++)if(kind[i].kind&32){u32 w=(kind[i].disp+BIAS)/4;int q=kind[i].kind&15;for(u32 j=1;j<40&&w+j<WORDS;j++)if(p[w+j]==tagof(s+w+j)&&(kind[i].disp&3)==0)p[w+j]=q==K_F32?fl(s+w+j):q==K_BYTE?mix(cur.seed,s+w+j)&0x07030f3f:q==K_WORD?mix(cur.seed,s+w+j)&0x0007001f:p[w+j];}
-  for(u32 i=0;i<cur.nov;i++)if(cur.ov[i].slot/WORDS==k)p[cur.ov[i].slot%WORDS]=cur.ov[i].val;}
+  for(u32 i=0;i<cur.nov;i++)if(cur.ov[i].slot/WORDS==k)p[cur.ov[i].slot%WORDS]=cur.ov[i].val;
+  for(u32 i=0;i<H.nkind;i++)if(kind[i].kind&64){u32 w=(kind[i].disp+BIAS)/4;if(w<WORDS)p[w]=canon(w,istag(p[w])?mix(cur.seed,s+w):p[w]);}}
 // ---- traps
 static void jump(ucontext_t*u,void*to){u->uc_mcontext.gregs[REG_EIP]=(int)to;}
 static u32 sreg[7],sstk[64];static void stop(ucontext_t*u,int st){status=st;{static const int R[]={REG_EAX,REG_ECX,REG_EDX,REG_EBX,REG_ESI,REG_EDI,REG_EBP};for(int i=0;i<7;i++)sreg[i]=u->uc_mcontext.gregs[R[i]];u32 sp=u->uc_mcontext.gregs[REG_ESP];for(int i=0;i<64;i++)sstk[i]=(sp+i*4>=STK&&sp+i*4+4<=STK+STKSZ)?*(u32*)(sp+i*4):0;}jump(u,L_abort);}
@@ -129,7 +132,7 @@ static void callee(ucontext_t*u,u32 a,int virt){
   Call*L=&calls[ncall];memset(L,0,sizeof*L);L->addr=virt?0x80000000u|slotof(a):a;L->ret=ret;
   const Call*x=isnew&&expect&&ncall<expect->ncall?&expect->c[ncall]:0;
   u32 mask=s?s->mask:c?c->mask:1;if(cr&&c)mask=c->mask;if(!s&&virt)mask=1;if(x)mask=x->mask;L->mask=mask;
-  int fr=(c&&c->flags&1)||(!c&&s&&s->fret);if(x&&virt){const Site*q=fsite(x->ret);fr=q?q->fret:0;}
+  int fr=(c&&c->flags&1)||(!c&&s&&s->fret&1),bo=(c&&c->flags&128)||(s&&s->fret&2);if(x){const Site*q=fsite(x->ret);bo=(c&&c->flags&128)||(q&&q->fret&2);if(virt)fr=q?q->fret&1:0;}
   for(int i=0;i<16;i++)if(mask>>i&1)L->a[i]=A[i];
   int p0=c&&c->flags&2; // hidden result pointer first
   for(int i=0;i<4&&c;i++)if(c->rd[i]&&(mask>>i&1)){u32 q=A[i],h=1;if(istag(q)){failslot=slotof(q);stop(u,S_RESOLVE);return;}
@@ -141,10 +144,11 @@ static void callee(ucontext_t*u,u32 a,int virt){
      if(x){n=x->fl[i];}else{while(n<(p0&&i==0?32:16)&&q+n*4+4<STK+STKSZ&&*(u32*)(q+n*4)==0xD5D5D5D5u)n++;}
      L->fl[i]=n;for(u32 w=0;w<n;w++)if(q+w*4+4<STK+STKSZ&&*(u32*)(q+w*4)==0xD5D5D5D5u)*(u32*)(q+w*4)=(mix(ncall+w*7+i,cur.seed&3)&3)==0?(mix(ncall*4+i,w)&15):tagof(1*WORDS+512+((ncall*8+i*32+w)&8191));}
   u32 rs1=1*WORDS+ncall;ncall++;
+  {static u32 psp,pa[16];if(!isnew&&!cr&&!(c&&c->flags&64)&&ncall>1&&psp==(u32)sp)for(int i=virt?1:0;i<16;i++)if((mask>>i&1)&&pa[i]==A[i])L->stale|=1u<<i;psp=(u32)sp;if(!cr)for(int i=0;i<16;i++)pa[i]=okmem((u32)&A[i],4)?A[i]:0;}
   if(p0){u32 q=A[0];if(istag(q)){failslot=slotof(q);stop(u,S_RESOLVE);return;}g[REG_EAX]=q;g[REG_EDX]=0;g[REG_ESP]+=8;g[REG_EIP]=ret;return;}
   g[REG_ESP]+=4;
   if(fr){u32 v=val(rs1,K_F32,0);float f;memcpy(&f,&v,4);f_val=f;f_ret=ret;jump(u,L_fld);}
-  else{g[REG_EAX]=val(rs1,K_TAG,0);g[REG_EDX]=mix(ncall,99)&7;g[REG_ECX]=0;g[REG_EIP]=ret;}}
+  else{g[REG_EAX]=val(rs1,K_TAG,0);if(bo){u32 v=g[REG_EAX];g[REG_EAX]=istag(v)?mix(cur.seed,rs1)&1:(v&255)>3?v&1:!!(v&255);}g[REG_EDX]=mix(ncall,99)&7;g[REG_ECX]=0;g[REG_EIP]=ret;}}
 static int live(u32 s){u32 o=s/WORDS;if(o==0)return s<H.nargs;if(o==1)return s-WORDS<MAXCALL+0u||(s-WORDS>=512&&s-WORDS<512+8192);if(o==2)return s-2*WORDS<H.nglob;return o<cur.nobj;}
 static u32*starts,nstart;static u8*realimg;
 static void onsig(int sg,siginfo_t*si,void*uc){
@@ -175,7 +179,7 @@ static void onsig(int sg,siginfo_t*si,void*uc){
 static void restore(void){for(u32 i=0;i<ndiff;i++)*(u32*)diff[i].a=diff[i].v;ndiff=0;}
 static int run1(u32 fn){ // memory must be clean for cur
   u32*sp=(u32*)(STK+STKSZ-0x1000);memset((void*)(STK+STKSZ-STKFILL),0xD5,STKFILL);
-  sp=(u32*)(((u32)sp&~15u)-4);sp[0]=(u32)L_end;u32 nr=isnew?0:H.nreg;in_eax=nr>0?val(0,argk[0],0):0;in_edx=nr>1?val(1,argk[1],0):0;in_ecx=nr>2?val(2,argk[2],0):0;for(u32 i=nr;i<H.nargs&&i<32;i++)sp[1+i-nr]=val(i,argk[i]==5?K_F64:argk[i],argk[i]==5);
+  sp=(u32*)(((u32)sp&~15u)-4);sp[0]=(u32)L_end;u32 nr=isnew?0:H.nreg;in_eax=nr>0?val(0,argk[0],0):0;in_edx=nr>1?val(1,argk[1],0):0;in_ecx=nr>2?val(2,argk[2],0):0;for(u32 i=nr;i<H.nargs&&i<32;i++){u32 v=val(i,argk[i]==5?K_F64:argk[i]==6?K_TAG:argk[i],argk[i]==5);if(argk[i]==6)v=istag(v)?mix(cur.seed,i)&1:(v&255)>3?v&1:!!(v&255);sp[1+i-nr]=v;}
   for(u32 i=0;i<H.nglob;i++){u32*p=(u32*)glob[i];const Ov*o=ovf(&cur,2*WORDS+i);*p=o?o->val:(*(u32*)(data0+glob[i]-DATA_LO)==0?tagof(2*WORDS+i):*(u32*)(data0+glob[i]-DATA_LO));}
   r_esp=(u32)sp;jfn=fn;ncall=0;r_st=0;status=0;r_eax=r_edx=0;
   struct itimerval t={{0,0},{0,8000}},z={{0,0},{0,0}};static int nt;
@@ -194,7 +198,7 @@ static void prepobj(u32 from){for(u32 k=from;k<cur.nobj;k++){fillobj(k);mprotect
 static void dropobj(void){for(u32 k=3;k<NOBJ;k++)mprotect((void*)(ARENA+k*OBJ),OBJ,PROT_NONE);}
 static u32 liveobj=3;
 static void load(const In*in){cur=*in;if(cur.nobj<3)cur.nobj=3;for(u32 k=cur.nobj;k<liveobj;k++)mprotect((void*)(ARENA+k*OBJ),OBJ,PROT_NONE);liveobj=cur.nobj;prepobj(3);}
-static void patch(u32 s,u32 v){setov(&cur,s,v);u32 o=s/WORDS;if(o>=3&&o<cur.nobj){((u32*)objinit[o])[s%WORDS]=v;*(u32*)(ARENA+o*OBJ+(s%WORDS)*4)=v;}}
+static void patch(u32 s,u32 v){setov(&cur,s,v);u32 o=s/WORDS;if(o>=3&&o<cur.nobj){v=canon(s%WORDS,v);((u32*)objinit[o])[s%WORDS]=v;*(u32*)(ARENA+o*OBJ+(s%WORDS)*4)=v;}}
 static int resolve(void){ // give the slot an object of its own
   u32 s=failslot;if(getenv("DBG2"))fprintf(stderr,"resolve slot %x (obj %u word %x) fault %08x ip %08x now %08x\n",s,s/WORDS,s%WORDS,faultaddr,faulteip,s/WORDS>=3&&s/WORDS<cur.nobj?*(u32*)(ARENA+s/WORDS*OBJ+(s%WORDS)*4):0);if(cur.nov<MAXOV-1&&(cur.nobj>=MAXO||(cur.nobj>5&&!rnd(24)))){if(!rnd(3)&&cur.nobj>10){return 0;}patch(s,rnd(2)&&cur.nobj<MAXO?objaddr(3+rnd(cur.nobj-3)):0);return 1;}if(cur.nobj>=NOBJ||cur.nov>=MAXOV-1)return 0;u32 k=cur.nobj++;setov(&cur,s,objaddr(k));for(u32 i=0;i<cur.nov;i++)if(cur.ov[i].slot!=s&&cur.ov[i].val==tagof(s))patch(cur.ov[i].slot,objaddr(k));liveobj=cur.nobj;
   u32 o=s/WORDS;if(o>=3&&o<k){((u32*)objinit[o])[s%WORDS]=objaddr(k);*(u32*)(ARENA+o*OBJ+(s%WORDS)*4)=objaddr(k);}prepobj(k);return 1;}
@@ -229,13 +233,15 @@ static int cmp(const Out*o){
   if(status!=(int)o->end){snprintf(why,200,"ended with %s (original: %s) fault address %08x at code %08x",status==S_OK?"return":status==S_THROW?"throw":status==S_TIME?"endless loop":status==S_RESOLVE?"access through a pointer the original does not follow":status==S_BAD?"crash":"too many calls or writes",o->end==S_OK?"return":"throw",faultaddr,faulteip);return 0;}
   for(u32 i=0;i<ncall||i<o->ncall;i++){if(i>=ncall||i>=o->ncall){const Call*c=i>=ncall?&o->c[i]:&calls[i];snprintf(why,200,"call %u: %s call to %08x",i,i>=ncall?"missing":"extra",c->addr);return 0;}
     const Call*a=&calls[i],*b=&o->c[i];if(a->addr!=b->addr){snprintf(why,200,"call %u: goes to %08x, original calls %08x",i,a->addr,b->addr);return 0;}
-    for(int j=0;j<16;j++)if(b->mask>>j&1&&!same(a->a[j],b->a[j])){float x,y;memcpy(&x,&a->a[j],4);memcpy(&y,&b->a[j],4);if(isnan(x)&&isnan(y))continue;snprintf(why,200,"call %u to %08x: argument word %d is %08x (%g), original %08x (%g)",i,a->addr,j,a->a[j],x,b->a[j],y);return 0;}
+    u32 bm=b->mask;{const Cal*c=fcal(b->addr);if(c&&c->flags&64)bm&=c->mask;}
+    for(int j=0;j<16;j++)if(bm>>j&1&&!same(a->a[j],b->a[j])){if((bm>>j&~(b->stale>>j))==0)continue;float x,y;memcpy(&x,&a->a[j],4);memcpy(&y,&b->a[j],4);if(isnan(x)&&isnan(y))continue;snprintf(why,200,"call %u to %08x: argument word %d is %08x (%g), original %08x (%g)",i,a->addr,j,a->a[j],x,b->a[j],y);return 0;}
     for(int j=0;j<4;j++)if(a->h[j]!=b->h[j]){snprintf(why,200,"call %u to %08x: memory passed through argument word %d differs",i,a->addr,j);return 0;}}
   if(o->end==S_OK){u32 m=rettype==1?0xff:rettype==2?0xffff:~0u;if(rettype>=1&&rettype<=4&&!((r_eax&m)==(o->eax&m)||(m==~0u&&same(r_eax,o->eax)))){snprintf(why,200,"returns %08x, original %08x",r_eax&m,o->eax&m);return 0;}
     if(rettype==4&&r_edx!=o->edx){snprintf(why,200,"upper half of the result is %08x, original %08x",r_edx,o->edx);return 0;}
     if(rettype==5&&!feq((float)r_st,(float)o->st)){snprintf(why,200,"returns %.9g, original %.9g",r_st,o->st);return 0;}}
+  #define VTAB(v) (H.fret&2&&(v)>=0x51d720u&&(v)<0x558e20u) /* destructors: which table a dying object points to does not matter */
   u32 i=0,j=0;while(i<nfinal||j<o->ndiff){u32 a=i<nfinal?final[i].a:~0u,b=j<o->ndiff?o->d[j].a:~0u;
-    if(a==b){if(!same(final[i].v,o->d[j].v)){float x,y;memcpy(&x,&final[i].v,4);memcpy(&y,&o->d[j].v,4);if(!(isnan(x)&&isnan(y))){snprintf(why,200,"memory %s+0x%x becomes %08x (%g), original %08x (%g)",a<IMG_HI?"global":"object",a<IMG_HI?a:(a-ARENA)%OBJ-BIAS,final[i].v,x,o->d[j].v,y);return 0;}}i++;j++;}
+    if(a==b){if(!same(final[i].v,o->d[j].v)&&!(VTAB(final[i].v)&&VTAB(o->d[j].v))){float x,y;memcpy(&x,&final[i].v,4);memcpy(&y,&o->d[j].v,4);if(!(isnan(x)&&isnan(y))){snprintf(why,200,"memory %s+0x%x becomes %08x (%g), original %08x (%g)",a<IMG_HI?"global":"object",a<IMG_HI?a:(a-ARENA)%OBJ-BIAS,final[i].v,x,o->d[j].v,y);return 0;}}i++;j++;}
     else if(a<b){snprintf(why,200,"writes %s+0x%x = %08x, original does not",a<IMG_HI?"global":"object",a<IMG_HI?a:(a-ARENA)%OBJ-BIAS,final[i].v);return 0;}
     else{snprintf(why,200,"does not write %s+0x%x (original writes %08x)",b<IMG_HI?"global":"object",b<IMG_HI?b:(b-ARENA)%OBJ-BIAS,o->d[j].v);return 0;}}
   return 1;}
@@ -255,11 +261,12 @@ static void setup(const char*img,const char*job){
   cov=calloc(H.nbb+1,2);for(u32 i=0;i<H.nbb;i++)cov[H.nbb+i]=*(u8*)bb[i];
   stack_t ss={mmap(0,65536,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0),0,65536};sigaltstack(&ss,0);
   struct sigaction sa;memset(&sa,0,sizeof sa);sa.sa_sigaction=onsig;sa.sa_flags=SA_SIGINFO|SA_ONSTACK|SA_NODEFER;int sg[]={SIGSEGV,SIGTRAP,SIGBUS,SIGFPE,SIGILL,SIGVTALRM};for(int i=0;i<6;i++)sigaction(sg[i],&sa,0);}
+static void bools(void){for(u32 i=0;i<H.nkind;i++)if(kind[i].kind&64){u32 d=kind[i].disp+BIAS;if(d/4<WORDS)bw[d/4]|=1u<<(8*(d&3));}}
 // job image keeps every non-weak function filled with int3 (done once by prep); the tested function itself is copied in from fix[]
 static void w32(FILE*f,u32 v){fwrite(&v,4,1,f);}
 static void arm(void){for(u32 i=0;i<H.nbb;i++)if(!cov[i])*(u8*)bb[i]=0xCC;bbarm=1;}
 static void disarm(void){for(u32 i=0;i<H.nbb;i++)*(u8*)bb[i]=cov[H.nbb+i];bbarm=0;}
-static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec*1e-9;}
+static double now(void){struct timespec t;clock_gettime(CLOCK_PROCESS_CPUTIME_ID,&t);return t.tv_sec+t.tv_nsec*1e-9;}
 #define MAXC 400
 static In*corp[MAXC];static Out*res[MAXC];static u32 nc;static u32 usedcalls;
 static u32 sval(void){switch(rnd(10)){case 0:return 0;case 1:return 1;case 2:return rnd(8);case 3:return ~0u;case 4:return rnd(256);case 5:return rnd(0);case 6:case 7:case 8:if(H.nimm)return imm[rnd(H.nimm)]+rnd(3)-1;/*fall*/default:return 2;}}
@@ -271,20 +278,25 @@ static u32 pickslot(int*isf){*isf=0;u32 r=rnd(12);
   if(cur.nobj>3&&H.nkind){Kind*k=&kind[rnd(H.nkind)];*isf=(k->kind&15)==K_F32;if((k->kind&16))*isf=rnd(2);u32 o=3+rnd(cur.nobj-3);u32 w=(k->disp+BIAS)/4;if(w<WORDS)return o*WORDS+w;}
   return H.nargs?rnd(H.nargs):WORDS;}
 static u32 bytes(u32 v){return rnd(2)?v&0xff:(rnd(2)?(v&0xff)*0x01010101u:(v&0xff)<<(8*rnd(4)));}
+static int hunt; // looking for inputs where two values are equal or differ by one
 static void mutate(void){int n=1+rnd(3);if(!rnd(8))n+=rnd(10);for(int i=0;i<n;i++){int f;u32 s=pickslot(&f);const Ov*o=ovf(&cur,s);
     if(o&&o->val>=ARENA&&o->val<ARENA+NOBJ*OBJ&&rnd(6))continue;
-    if(!rnd(4)){int f2;u32 s2=pickslot(&f2);if(s2!=s&&f2==f){u32 v=curval(s2);if(!(v>=ARENA&&v<ARENA+NOBJ*OBJ)){if(f){float x;memcpy(&x,&v,4);x+=(float)((int)rnd(3)-1)*(rnd(2)?1:0.25f);memcpy(&v,&x,4);}else if(rnd(2))v+=rnd(3)-1;setov(&cur,s,v);if(rnd(2))patch(s,v);continue;}}}
+    if(!rnd(hunt?2:4)){int f2;u32 s2=pickslot(&f2);if(s2!=s&&f2==f){u32 v=curval(s2);if(!(v>=ARENA&&v<ARENA+NOBJ*OBJ)){if(f){float x;memcpy(&x,&v,4);x+=(float)((int)rnd(3)-1)*(rnd(2)?1:0.25f);memcpy(&v,&x,4);}else if(rnd(2))v+=rnd(3)-1;setov(&cur,s,v);if(rnd(2))patch(s,v);continue;}}}
     if(!rnd(6)&&!f){setov(&cur,s,tagof(s));continue;}
     if(!rnd(12)&&cur.nobj>4){setov(&cur,s,objaddr(3+rnd(cur.nobj-3)));continue;}
     if(!rnd(6)&&o&&o->val>=ARENA&&o->val<ARENA+NOBJ*OBJ&&s/WORDS>=3){u32 b=o->val,n=(4u<<rnd(4))*rnd(6);setov(&cur,s+1,b+n);if(rnd(2))setov(&cur,s+2,b+n+(4u<<rnd(4))*rnd(3));continue;}
     setov(&cur,s,f?fval():rnd(3)?sval():bytes(sval()));}
   if(!rnd(5))cur.seed=rnd(0);}
+// an argument that points into an object which is also reachable another way: then the order of reads and writes shows, which no real call does
+static int aliased(const In*in){for(u32 i=0;i<in->nov;i++)if(in->ov[i].slot<WORDS&&isobj(in->ov[i].val))for(u32 j=0;j<in->nov;j++)if(j!=i&&isobj(in->ov[j].val)&&(in->ov[j].val-ARENA)/OBJ==(in->ov[i].val-ARENA)/OBJ)return 1;return 0;}
+static void unalias(void){for(int t=0;t<4&&aliased(&cur);t++)for(u32 i=0;i<cur.nov;i++)if(cur.ov[i].slot<WORDS&&isobj(cur.ov[i].val)){
+  int hit=0;for(u32 j=0;j<cur.nov;j++)if(j!=i&&isobj(cur.ov[j].val)&&(cur.ov[j].val-ARENA)/OBJ==(cur.ov[i].val-ARENA)/OBJ)hit=1;if(hit&&(cur.ov[i].slot||!rnd(3))){cur.ov[i].val=rnd(2)?tagof(cur.ov[i].slot):sval();break;}}}
 static int gen(const char*out,double secs){
   u32 stat[8]={0};double t0=now();u32 it=0,last=0;u32 seenret=0;arm();
-  while(it<60000&&nc<MAXC){ if((it&15)==0&&now()-t0>secs)break; if(it>3000&&it-last>12000&&nc>=24&&covn==H.nbb)break;
+  while(it<60000&&nc<MAXC){ if((it&15)==0&&now()-t0>secs)break; if(it>1500&&it-last>(H.size<100?2500u:12000u)&&nc>=(H.size<100?16u:24u)&&covn==H.nbb)break;
     In in;memset(&in,0,sizeof in);in.nobj=3;in.seed=it;
     if(nc&&it>6){in=*corp[rnd(3)?rnd(nc):nc-1-rnd(nc<8?nc:8)];}
-    load(&in);if(it>2){for(int g=0;g<1;g++)mutate();In c=cur;load(&c);}
+    load(&in);if(it>2){mutate();if(rnd(4))unalias();In c=cur;load(&c);}
     u32 c0=covn;int st=runfull(H.fn,1);it++;stat[st&7]++;
     if(st!=S_OK&&st!=S_THROW){ static int dbg=-1;if(dbg<0)dbg=getenv("DBG")?12:0;if(dbg){dbg--;fprintf(stderr,"st %d fault %08x ip %08x regs %08x %08x %08x %08x %08x %08x nobj %u nov %u calls %u cand %u\n",st,faultaddr,faulteip,sreg[0],sreg[1],sreg[2],sreg[3],sreg[4],sreg[5],cur.nobj,cur.nov,ncall,ncand);} if(covn>c0){/* blocks seen only on a failing path do not count */ for(u32 i=0;i<H.nbb;i++)if(cov[i]==1)cov[i]=0;covn=0;for(u32 i=0;i<H.nbb;i++)covn+=cov[i]==2;arm();}continue;}
     if(ncall>usedcalls)usedcalls=ncall;
@@ -293,18 +305,18 @@ static int gen(const char*out,double secs){
     if(fresh){for(u32 i=0;i<H.nbb;i++)if(cov[i]==1)cov[i]=2;last=it;}
     if(fresh||(nw&&(nc<48||!rnd(nc)))||(nc<16&&!rnd(6))){In*k=malloc(sizeof*k);*k=cur;
       // must repeat exactly
-      Out*o=save();In c=cur;load(&c);disarm();int s2=runfull(H.fn,0);rettype=H.fret?5:3;int good=s2==st&&cmp(o);arm();if(!good){stat[7]++;free(k);continue;}
+      Out*o=save();In c=cur;load(&c);disarm();int s2=runfull(H.fn,0);rettype=H.fret&1?5:3;int good=s2==st&&cmp(o);arm();if(!good){stat[7]++;free(k);continue;}
       corp[nc]=k;res[nc++]=o;}}
   disarm();u32 cv=0;for(u32 i=0;i<H.nbb;i++)cv+=cov[i]==2;
   // how many small changes of the original do these inputs notice?
-  rettype=H.fret?5:3;u32 tried=H.nmut,na=0;static u32 al_[4096];static u8 sv[8];
+  rettype=H.fret&1?5:3;u32 tried=H.nmut,na=0;static u32 al_[4096];static u8 sv[8];
   #define MPUT(m) {u8*p=(u8*)(H.fn+mut[m].off);memcpy(sv,p,8);memcpy(p,mut[m].b,mut[m].len);}
   #define MGET(m) memcpy((u8*)(H.fn+mut[m].off),sv,8);
   for(u32 m=0;m<H.nmut&&m<4096;m++)al_[na++]=m;
-  for(u32 i=0;i<nc&&na;i++){load(corp[i]);u32 w=0;for(u32 q=0;q<na;q++){u32 m=al_[q];MPUT(m)runfull(H.fn,0);int d=!cmp(res[i]);MGET(m)if(!d)al_[w++]=m;}na=w;}
+  for(u32 i=0;i<nc&&na;i++){if(aliased(corp[i]))continue;load(corp[i]);u32 w=0;for(u32 q=0;q<na;q++){u32 m=al_[q];MPUT(m)runfull(H.fn,0);int d=!cmp(res[i]);MGET(m)if(!d)al_[w++]=m;}na=w;}
   double t1=now();u32 rounds=0,quiet=0;
-  while(na&&nc&&nc<MAXC&&now()-t1<secs&&quiet<4000){rounds++;quiet++;
-    In in=*corp[rnd(3)?rnd(nc):nc-1-rnd(nc<8?nc:8)];load(&in);mutate();In c=cur;load(&c);int st=runfull(H.fn,1);if(st!=S_OK&&st!=S_THROW)continue;
+  while(na&&nc&&nc<MAXC&&now()-t1<secs&&quiet<6000){rounds++;quiet++;hunt=rounds&1;
+    In in=*corp[rnd(3)?rnd(nc):nc-1-rnd(nc<8?nc:8)];load(&in);mutate();unalias();In c=cur;load(&c);int st=runfull(H.fn,1);if((st!=S_OK&&st!=S_THROW)||aliased(&cur))continue;
     Out*o=save();c=cur;load(&c);runfull(H.fn,0);if(!cmp(o)){free(o->c);free(o->d);free(o);continue;}
     u32 k0=na,w=0,lim=na<40?na:40,sh=na>40?rnd(na):0;static u8 dead[4096];memset(dead,0,na);
     for(u32 q=0;q<lim;q++){u32 x=(q+sh)%na,m=al_[x];MPUT(m)runfull(H.fn,0);if(!cmp(o))dead[x]=1;MGET(m)}
@@ -314,8 +326,6 @@ static int gen(const char*out,double secs){
   FILE*f=fopen(out,"wb");w32(f,0x39433031);w32(f,nc);for(u32 i=0;i<nc;i++){fwrite(corp[i],12+8*corp[i]->nov,1,f);Out*o=res[i];fwrite(o,28,1,f);fwrite(o->c,sizeof(Call),o->ncall,f);fwrite(o->d,8,o->ndiff,f);}fclose(f);
   printf("{\"runs\":%u,\"inputs\":%u,\"blocks\":%u,\"covered\":%u,\"mutants\":%u,\"killed\":%u,\"bad\":%u,\"time\":%u,\"many\":%u,\"unstable\":%u,\"maxcalls\":%u,\"missing\":[",it,nc,H.nbb,cv,tried,killed,stat[S_BAD],stat[S_TIME],stat[S_MANY],stat[7],usedcalls);
   int c=0;for(u32 i=0;i<H.nbb;i++)if(cov[i]!=2)printf("%s%u",c++?",":"",bb[i]);printf("],\"alive\":[%s]}\n",alive);return 0;}
-// an argument that points into an object which is also reachable another way: then the order of reads and writes shows, which no real call does
-static int aliased(const In*in){for(u32 i=0;i<in->nov;i++)if(in->ov[i].slot<WORDS&&isobj(in->ov[i].val))for(u32 j=0;j<in->nov;j++)if(j!=i&&isobj(in->ov[j].val)&&(in->ov[j].val-ARENA)/OBJ==(in->ov[i].val-ARENA)/OBJ)return 1;return 0;}
 static int test(const char*cf,const char*bf,int rt){
   u32 n;u8*p=rd(cf,&n);u32 k=((u32*)p)[1];p+=8;for(u32 i=0;i<k;i++){In*in=calloc(1,sizeof*in);memcpy(in,p,12);p+=12;memcpy(in->ov,p,8*in->nov);p+=8*in->nov;Out*o=calloc(1,sizeof*o);memcpy(o,p,28);p+=28;o->c=(Call*)p;p+=sizeof(Call)*o->ncall;o->d=(Df*)p;p+=8*o->ndiff;corp[i]=in;res[i]=o;}nc=k;
   blob0=rd(bf,&bloblen);u32 entry=*(u32*)blob0;blob0+=16;bloblen-=16;u32 len=(bloblen+4095)&~4095u;mmap((void*)BLOB,len,PROT_READ|PROT_WRITE|PROT_EXEC,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0);memcpy((void*)BLOB,blob0,bloblen);
@@ -323,4 +333,4 @@ static int test(const char*cf,const char*bf,int rt){
   rettype=rt;isnew=1;u32 bad=0,al=0;printf("{\"inputs\":%u,\"fails\":[",nc);
   for(u32 i=0;i<nc;i++){load(corp[i]);expect=res[i];runfull(entry,0);if(!cmp(res[i])){if(aliased(corp[i])){al++;continue;}if(bad<4)printf("%s\"input %u: %s\"",bad?",":"",i,why);bad++;}}
   printf("],\"failed\":%u,\"overlap\":%u}\n",bad,al);return 0;}
-int main(int c,char**v){if(c<6)return 2;setup(v[2],v[3]);if(!strcmp(v[1],"gen"))return gen(v[4],atof(v[5]));return test(v[4],v[5],atoi(v[6]));}
+int main(int c,char**v){if(c<6)return 2;setup(v[2],v[3]);bools();if(!strcmp(v[1],"gen"))return gen(v[4],atof(v[5]));return test(v[4],v[5],atoi(v[6]));}

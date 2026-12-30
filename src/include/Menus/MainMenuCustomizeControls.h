@@ -20,7 +20,7 @@ struct MainMenuCustomizeControls : MenuState, IEventRecv {
     virtual void FocusLowerControl(); // slot +0x5C 0xa1488
     virtual void FocusRightControl(); // slot +0x60 0xa14de
     virtual void FocusLeftControl(); // slot +0x64 0xa153a
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa26a6
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa26a6
 
     MainMenuCustomizeControls(); // 0xa179e
     bool IsValidKeycode(int) const; // 0xa13b0

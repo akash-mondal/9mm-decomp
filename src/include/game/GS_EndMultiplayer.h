@@ -13,9 +13,9 @@ struct GS_EndMultiplayer : gxGameState, IEventRecv {
     virtual bool isKindOf(int); // slot +0x08 0x28d62
     virtual bool Create(); // slot +0x0C 0x28680
     virtual void Release(); // slot +0x10 0x2832c
-    virtual int Update(); // slot +0x14 0x283fe
+    virtual void Update(); // slot +0x14 0x283fe
     virtual void Render(); // slot +0x18 0x281b6
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x28 0x281a4
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x28 0x281a4
 
     GS_EndMultiplayer(); // 0x282d6
     int GetTimer(); // 0x281aa

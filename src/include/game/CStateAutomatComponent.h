@@ -7,7 +7,7 @@
 #include "game/StateAutomat.h"
 
 // size about 0x34 (never allocated alone)
-struct CStateAutomatComponent : IComponent {
+struct CStateAutomatComponent : IComponent, StateAutomat::Interface {
     virtual ~CStateAutomatComponent(); // slot +0x00 0xe1064
     virtual void OnEvent(int, const void *); // slot +0x08 0xe114c
     virtual void Load(CMemoryStream *); // slot +0x10 0xe19d4
@@ -28,14 +28,9 @@ struct CStateAutomatComponent : IComponent {
     bool IsAutomatEnabled(); // 0xe0fa8
     void Load(glitch::core::stringc &); // 0xe1816
 
-    char pad_10[4]; // +0x10
-    StateAutomat *m_stateAutomat; // +0x14
-    bool m_unk_18; // +0x18
-    bool m_isAutomatEnabled; // +0x19
     std::vector<int> m_unk_1C; // +0x1C
     std::vector<const void *> m_unk_28; // +0x28
 };
 SIZE_IS(CStateAutomatComponent, 0x34); // estimated
-AT(CStateAutomatComponent, m_stateAutomat, 0x14);
-AT(CStateAutomatComponent, m_isAutomatEnabled, 0x19);
+AT(CStateAutomatComponent, m_unk_1C, 0x1C);
 AT(CStateAutomatComponent, m_unk_28, 0x28);

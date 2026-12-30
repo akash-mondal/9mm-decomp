@@ -10,7 +10,7 @@ struct CComponentListenerArray {
     void AddComponent(IComponentEventListener *); // 0x6c3e4
     void RemoveComponent(IComponentEventListener *); // 0x8a960
 
-    char pad_0[32]; // +0x0
+    IComponentEventListener *pad_0[8]; // +0x0
     std::bitset<128ul> m_unk_20; // +0x20
     int m_unk_30; // +0x30
 };

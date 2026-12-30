@@ -20,7 +20,7 @@ struct IgmCustomizeControls : MenuState, IEventRecv {
     virtual void FocusLowerControl(); // slot +0x5C 0x9f1d0
     virtual void FocusRightControl(); // slot +0x60 0x9f226
     virtual void FocusLeftControl(); // slot +0x64 0x9f282
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa03f6
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x98 0xa03f6
 
     IgmCustomizeControls(); // 0x9f646
     bool IsValidKeycode(int) const; // 0x9f0f8

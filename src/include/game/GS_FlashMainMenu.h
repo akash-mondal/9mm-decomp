@@ -13,10 +13,10 @@ struct GS_FlashMainMenu : gxGameState, IEventRecv {
     virtual bool isKindOf(int); // slot +0x08 0x17fcec
     virtual bool Create(); // slot +0x0C 0x17e4fa
     virtual void Release(); // slot +0x10 0x17e21c
-    virtual int Update(); // slot +0x14 0x17e42e
+    virtual void Update(); // slot +0x14 0x17e42e
     virtual void Render(); // slot +0x18 0x17e18c
     virtual void Resume(); // slot +0x20 0x17e15e
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x28 0x17e16e
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x28 0x17e16e
 
     GS_FlashMainMenu(bool); // 0x17e1aa
     void StopUpdateAndRender(); // 0x17e174

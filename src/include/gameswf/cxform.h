@@ -16,7 +16,7 @@ struct cxform {
 
     static unsigned char identity[32]; // 0x599100
 
-    const char *m_unk_0; // +0x0
+    float m_unk_0; // +0x0
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
     float m_unk_C; // +0xC

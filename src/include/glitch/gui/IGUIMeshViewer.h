@@ -6,7 +6,7 @@
 #include "glitch/gui/IGUIElement.h"
 
 namespace glitch { namespace gui {
-// size about 0xC8 (never allocated alone)
+// size about 0xCC (never allocated alone)
 struct IGUIMeshViewer : glitch::gui::IGUIElement {
     virtual ~IGUIMeshViewer(); // slot +0x00 0x30ba0c
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &) = 0; // slot +0x7C
@@ -17,4 +17,4 @@ struct IGUIMeshViewer : glitch::gui::IGUIElement {
     IGUIMeshViewer(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30b88e
 };
 }}
-SIZE_IS(glitch::gui::IGUIMeshViewer, 0xC8); // estimated
+SIZE_IS(glitch::gui::IGUIMeshViewer, 0xCC); // estimated

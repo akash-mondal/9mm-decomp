@@ -7,6 +7,9 @@
 namespace glitch { namespace core {
 // size 0xC, from glitch::core::vector3df
 template<typename T0> struct vector3d {
+    vector3d() = default;
+    vector3d(T0 x, T0 y, T0 z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     glitch::core::vector3d<T0> *normalize(); // 0x11274
     bool isBetweenPoints(const glitch::core::vector3d<T0> &, const glitch::core::vector3d<T0> &) const; // 0x193c6
     void rotateXYBy(double, const glitch::core::vector3d<T0> &); // 0x1e794

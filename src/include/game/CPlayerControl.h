@@ -9,7 +9,7 @@
 // size about 0x160 (never allocated alone)
 struct CPlayerControl : IEventRecv {
     virtual ~CPlayerControl(); // slot +0x00 0xcdd94
-    virtual unsigned int onEvent(const IEvent *, const EventManager *); // slot +0x08 0xd18a8
+    virtual void onEvent(const IEvent *, const EventManager *); // slot +0x08 0xd18a8
     virtual void UpdateFromInput(int); // slot +0x0C 0xccdb2
 
     CPlayerControl(CGameObject *); // 0xcca16
