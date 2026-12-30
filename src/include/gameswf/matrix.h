@@ -7,16 +7,15 @@
 namespace gameswf {
 // size about 0x18 (never allocated alone)
 struct matrix {
-    matrix() {
-        m_unk_4 = 0.0;
-        m_unk_8 = 0.0;
-        m_unk_C = 0.0;
-        m_unk_14 = 0.0;
+    matrix() { set_identity(); }
+    void set_identity()
+    {
+        memset(this, 0, sizeof(*this));
         m_unk_0 = 1.0f;
         m_unk_10 = 1.0f;
     }
 
-    template<typename Point> FORCE_INLINE void transform(Point *result, const Point &p) const
+    template<typename Result, typename Point> FORCE_INLINE void transform(Result *result, const Point &p) const
     {
         result->m_unk_0 = m_unk_0 * p.m_unk_0 + m_unk_4 * p.m_unk_4 + m_unk_8;
         result->m_unk_4 = m_unk_C * p.m_unk_0 + m_unk_10 * p.m_unk_4 + m_unk_14;

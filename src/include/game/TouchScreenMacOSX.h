@@ -16,5 +16,11 @@ struct TouchScreenMacOSX : TouchScreenBase, glitch::IEventReceiver {
 
     static bool isDown; // 0x5191e0
     static TouchScreenMacOSX *Singleton[7]; // 0x5191e4
+    static TouchScreenMacOSX *GetInstance()
+    {
+        if (!Singleton[0])
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 17, "../../src/IO/TouchScreen/TouchScreenMacOSX.h");
+        return Singleton[0];
+    }
 };
 SIZE_IS(TouchScreenMacOSX, 0x18);

@@ -375,9 +375,9 @@ COnline::~COnline()
     m_unk_8 = 0;
 }
 
-int XPlayerManager::GetGameVersion()
+const char *XPlayerManager::GetGameVersion()
 {
-    return reinterpret_cast<int>(GLXPlayerSereverConfig::GetGameVersion());
+    return GLXPlayerSereverConfig::GetGameVersion();
 }
 
 bool XPlayerManager::IsLessThanMinVersion()

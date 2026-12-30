@@ -55,7 +55,7 @@ struct CLevel : ILevelPool {
     void SetTarget(const glitch::core::vector3df &); // 0x948c
     int getLightsCount(); // 0x94b8
     CLightComponent *getLight(int); // 0x94d0
-    int LoadInterface(glitch::io::IReadFile *); // 0x94e4
+    bool LoadInterface(glitch::io::IReadFile *); // 0x94e4
     void SetFogDistance(float, float); // 0x9582
     void SetFogColor(const glitch::video::SColor &); // 0x95d8
     void StopPostEffect(bool, int); // 0x961a
@@ -132,8 +132,8 @@ struct CLevel : ILevelPool {
     void UpdateSceneManager(); // 0x22c78
     void Render(); // 0x22ce2
     bool GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &, int &, int &); // 0x22d46
-    bool Load(CMemoryStream *); // 0x2619a
-    bool Save(CMemoryStream *); // 0x2647c
+    char Load(CMemoryStream *); // 0x2619a
+    char Save(CMemoryStream *); // 0x2647c
     void InitRespawnStep(); // 0x28dde
     void RespawnInit(); // 0x28dfa
     int PackLOMAP(unsigned int, unsigned int); // 0x15ac24

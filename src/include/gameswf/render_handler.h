@@ -6,12 +6,12 @@
 #include "gameswf/blend_mode.h"
 
 namespace gameswf {
-// size about 0x10 (never allocated alone)
+// size about 0x8 (never allocated alone)
 struct render_handler {
     enum bitmap_wrap_mode { BITMAP_WRAP_MODE_0 = 0 }; // values seen in the code, names unknown
     enum buffer_mode { BUFFER_MODE_0 = 0, BUFFER_MODE_1 = 1 }; // values seen in the code, names unknown
     enum cursor_type { CURSOR_TYPE_0 = 0 }; // values seen in the code, names unknown
-    render_handler() : m_unk_4(true), m_player_context(NULL) {}
+    render_handler() : m_unk_4(true) {}
     virtual ~render_handler() {} // slot +0x00
     virtual bitmap_info_ogl *create_bitmap_info_empty() = 0; // slot +0x08
     virtual bitmap_info_ogl *create_bitmap_info_alpha(int, int, unsigned char *) = 0; // slot +0x0C
@@ -55,10 +55,7 @@ struct render_handler {
     HEADER_INLINE virtual void set_orientation(gameswf::orientation_mode); // slot +0xA4 0x43926c
 
     bool m_unk_4; // +0x4
-    gameswf::player_context *m_player_context; // +0x8
-    glitch::video::IVideoDriver *m_videoDriver; // +0xC
 };
 }
-SIZE_IS(gameswf::render_handler, 0x10); // estimated
+SIZE_IS(gameswf::render_handler, 0x8); // estimated
 AT(gameswf::render_handler, m_unk_4, 0x4);
-AT(gameswf::render_handler, m_videoDriver, 0xC);

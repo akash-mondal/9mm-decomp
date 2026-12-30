@@ -83,7 +83,7 @@ CLightComponent *CLevel::getLight(int index)
     return m_unk_244[index];
 }
 
-int CLevel::LoadInterface(glitch::io::IReadFile *file)
+bool CLevel::LoadInterface(glitch::io::IReadFile *file)
 {
     int interfaceHeader;
     int entryCount;

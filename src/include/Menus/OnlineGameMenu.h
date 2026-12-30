@@ -18,7 +18,7 @@ struct OnlineGameMenu : MenuState {
     OnlineGameMenu(); // 0x149476
     void HideAllRankIcons(); // 0x1467e6
     void SetRankIcon(int); // 0x146842
-    int LocalizePage(); // 0x146952
+    void LocalizePage(); // 0x146952
     std::string IntToString(int); // 0x146c3a
     void SetXpBar(int); // 0x146dd8
     void OnQuickPlayStarted(); // 0x1470b6

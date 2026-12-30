@@ -165,7 +165,7 @@ bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &p
     return true;
 }
 
-bool CLevel::Load(CMemoryStream *stream)
+char CLevel::Load(CMemoryStream *stream)
 {
     int levelId = 0;
     stream->Read(levelId);
@@ -234,7 +234,7 @@ bool CLevel::Load(CMemoryStream *stream)
     return true;
 }
 
-bool CLevel::Save(CMemoryStream *stream)
+char CLevel::Save(CMemoryStream *stream)
 {
     stream->Write(m_unk_30);
     stream->Write(static_cast<unsigned char>(CLevel::s_bHideInterface));

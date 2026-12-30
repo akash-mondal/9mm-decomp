@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **7,612** | **959 KB** |
-| Rewritten, every branch tested or bytes identical | 8,222 | 1,078 KB |
-| Rewritten, some branches not reached by the test | 564 | 376 KB |
-| Rewritten, cannot be run by the test yet | 104 | 86 KB |
+| **Byte for byte the original** | **7,613** | **976 KB** |
+| Rewritten, every branch tested or bytes identical | 8,280 | 1,097 KB |
+| Rewritten, some branches not reached by the test | 566 | 378 KB |
+| Rewritten, cannot be run by the test yet | 110 | 95 KB |
 | **To write in all** | **13,052** | **2,764 KB** |
 
-Of the original's 716 source files, **219 are fully linked**: 70 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 3,998 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **219 are fully linked**: 70 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 4,018 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **67.3 %** of the functions, **52.6 %** of the code.
+Tested so far: **67.8 %** of the functions, **53.4 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -46,11 +46,11 @@ Classes with the most finished functions:
 | `glitch::gui::CGUIEnvironment` | 55 | 70 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
 | `vox::VoxEngine` | 52 | 52 |
+| `render_handler_glitch` | 46 | 49 |
 | `CLobbySkin` | 44 | 76 |
 | `glitch::scene::ISceneNode` | 44 | 73 |
 | `CMemoryStream` | 43 | 43 |
 | `CZone` | 39 | 49 |
-| `CTrophyManager` | 39 | 41 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 

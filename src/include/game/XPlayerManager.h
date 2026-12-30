@@ -14,9 +14,9 @@
 struct XPlayerManager {
     XPlayerManager(); // 0x13465c
     bool IsLessThanMinVersion(); // 0x134058
-    int GetGameVersion(); // 0x13407c
-    int GetGameMinVersion(); // 0x134086
-    int GetGameLatestVersion(); // 0x134090
+    const char *GetGameVersion(); // 0x13407c
+    const char *GetGameMinVersion(); // 0x134086
+    const char *GetGameLatestVersion(); // 0x134090
     int SaveProfile(); // 0x13409a
     int LoadProfile(); // 0x1340c2
     bool IsAvailable(); // 0x134618

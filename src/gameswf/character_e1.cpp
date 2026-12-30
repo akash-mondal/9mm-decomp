@@ -9,7 +9,7 @@
 #include "gameswf/smart_ptr_proxy.h"
 #include "gameswf/cxform.h"
 
-void gameswf::character::enumerate(gameswf::as_environment *a_as_environment)
+void gameswf::character::enumerate(gameswf::as_environment *a_as_environment) throw()
 {
     gameswf::as_object::enumerate(a_as_environment);
 }

@@ -27,7 +27,7 @@ struct CResFileManager : glitch::IReferenceCounted {
 
     std::map<glitch::core::stringc, glitch::collada::CResFile *, std::less<glitch::core::stringc>, glitch::core::SAllocator<std::pair<const glitch::core::stringc, glitch::collada::CResFile *> > > m_unk_8; // +0x8
     glitch::IDevice *m_device; // +0x20
-    int m_unk_24; // +0x24
+    glitch::collada::CResFactory *m_unk_24; // +0x24
     bool m_unk_28; // +0x28
     bool m_unk_29; // +0x29
     bool m_unk_2A; // +0x2A

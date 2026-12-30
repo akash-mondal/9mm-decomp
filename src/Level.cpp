@@ -1552,7 +1552,7 @@ void CLevel::SetFogDistance(float nearDistance, float farDistance)
     parameters->setParameter(static_cast<unsigned short>(driver->m_unk_D2[0] + 2), 0, fogRange);
 }
 
-int CLevel::LoadInterface(glitch::io::IReadFile *file)
+bool CLevel::LoadInterface(glitch::io::IReadFile *file)
 {
     int interfaceHeader;
     int entryCount;

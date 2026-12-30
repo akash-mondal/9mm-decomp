@@ -22,7 +22,7 @@ struct Application {
     void _Draw(); // 0x2a32
     void UnloadLevelStrings(); // 0x2ac0
     static Application *GetInstance(); // 0x2be0
-    int LoadInterfaceData(); // 0x2c34
+    bool LoadInterfaceData(); // 0x2c34
     void DrawRectangle(glitch::video::SColor, const glitch::core::recti &); // 0x2c96
     bool DeleteSaveGame(); // 0x2dd0
     bool ExistsCheckPointSave(); // 0x2e76
@@ -60,8 +60,8 @@ struct Application {
     CStrings *m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
     int m_unk_54; // +0x54
-    bool m_unk_58; // +0x58
-    bool m_unk_59; // +0x59
+    volatile bool m_unk_58; // +0x58
+    volatile bool m_unk_59; // +0x59
     CMemoryStream *m_memoryStream; // +0x5C
     bool m_unk_60; // +0x60
     bool m_unk_61; // +0x61
@@ -89,7 +89,7 @@ struct Application {
     bool m_unk_AF; // +0xAF
     long m_unk_B0; // +0xB0
     bool m_unk_B4; // +0xB4
-    bool m_unk_B5; // +0xB5
+    char m_unk_B5; // +0xB5
     bool m_unk_B6; // +0xB6
     bool m_unk_B7; // +0xB7
 };

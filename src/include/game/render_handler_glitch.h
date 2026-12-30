@@ -100,6 +100,8 @@ struct render_handler_glitch : gameswf::render_handler {
     HEADER_INLINE void render_mask_intersection(); // 0x43b928
     HEADER_INLINE void draw_mesh_primitive(int, const void *, int, const unsigned short *, int); // 0x43c578
 
+    gameswf::player_context *m_player_context; // +0x8
+    glitch::video::IVideoDriver *m_videoDriver; // +0xC
     glitch::video::detail::driver::SRenderState m_renderState; // +0x10
     render_handler_glitch::TransformState m_unk_34; // +0x34
     render_handler_glitch::TransformState m_unk_110; // +0x110
