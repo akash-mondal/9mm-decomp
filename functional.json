@@ -5,14 +5,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN17AccelerometerBaseD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17AccelerometerBaseD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN17AccelerometerBaseC2Ev",
 "confidence": "high"
 },
@@ -45,20 +37,8 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6CLevel21UpdatePostEffect_HurtEfb",
-"confidence": "high"
-},
-{
 "name": "__ZN6CLevel13FormatMessageEiPc",
 "confidence": "medium"
-},
-{
-"name": "__ZN6CLevel13ShowMessageExEPKcibb",
-"confidence": "low"
-},
-{
-"name": "__ZN6CLevel11ShowMessageEPKciN6glitch4core8vector3dIfEEb",
-"confidence": "low"
 },
 {
 "name": "__ZN6CLevel19GetRandomSpawnPointEib",
@@ -105,10 +85,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN14CWeaponManager24GetWeaponFlashIconFromIDEi",
-"confidence": "high"
-},
-{
 "name": "__ZN14CWeaponManager22GetCurrentWeaponsStateEv",
 "confidence": "high"
 },
@@ -121,28 +97,8 @@
 "confidence": "high"
 },
 {
-"name": "__ZN14CWeaponManager13PlayPumpSoundEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK14CWeaponManager10IsShootingEv",
-"confidence": "high"
-},
-{
 "name": "__ZN14CWeaponManager8SaveSaveEP13CMemoryStream",
 "confidence": "medium"
-},
-{
-"name": "__ZNK14CWeaponManager21CurrentWeaponIsSniperEv",
-"confidence": "high"
-},
-{
-"name": "__ZN14CWeaponManager12StopShootingEb",
-"confidence": "high"
-},
-{
-"name": "__ZNK14CWeaponManager23GetWeaponAnimationGroupEv",
-"confidence": "high"
 },
 {
 "name": "__ZNK14CWeaponManager23GetPlayerRunSpeedFactorEv",
@@ -193,38 +149,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN25CComponentLevelPropertiesC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CComponentMetaZoneD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CTemplateLevelPoolD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN14CComponentBaseD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN24CComponentZonesOcclusionD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN14IComponentBaseD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN12CTemplateSunC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentLensFlareD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN12CTemplateSunD2Ev",
 "confidence": "high"
 },
@@ -234,18 +158,6 @@
 },
 {
 "name": "__ZN13CTemplateZoneD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN23CComponentBuiltinSkyBoxD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN15CTemplateSkyBoxD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentLensFlare4LoadEP13CMemoryStream",
 "confidence": "high"
 },
 {
@@ -269,10 +181,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN10GS_LoadingC2Ev",
-"confidence": "medium"
-},
-{
 "name": "__ZN6CLevel4LoadEP13CMemoryStream",
 "confidence": "low"
 },
@@ -281,19 +189,7 @@
 "confidence": "low"
 },
 {
-"name": "__ZN13CGameSettings6DeleteEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN17GS_EndMultiplayer6RenderEv",
-"confidence": "high"
-},
-{
-"name": "__ZN17GS_EndMultiplayerD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17GS_EndMultiplayerC2Ev",
 "confidence": "high"
 },
 {
@@ -317,14 +213,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZNK17CCustomFileSystem9existFileEPKc",
-"confidence": "low"
-},
-{
-"name": "__ZN17CCustomFileSystem18createAndWriteFileEPKcb",
-"confidence": "low"
-},
-{
 "name": "__ZN16CCustomPakReader8openFileEi",
 "confidence": "high"
 },
@@ -335,6 +223,14 @@
 {
 "name": "__ZN20CGlobalRootSceneNode19onRegisterSceneNodeEv",
 "confidence": "high"
+},
+{
+"name": "__ZN20CGlobalRootSceneNodeC1Ei",
+"confidence": "medium"
+},
+{
+"name": "__ZN14CZoneSceneNodeC1EiPSt6vectorIN6glitch5scene12SViewFrustumESaIS3_EE",
+"confidence": "medium"
 },
 {
 "name": "__ZN9MpManager29MP_ClientSendPositionsMessageEv",
@@ -437,18 +333,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN9UDPPacketC2Ei",
-"confidence": "high"
-},
-{
-"name": "__ZN9UDPPacketD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN10GamePacketD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN5Comms13ReadUDPHeaderEPhiRiRjS2_S2_",
 "confidence": "high"
 },
@@ -463,14 +347,6 @@
 {
 "name": "__ZN5Comms20SendMessageFromQueueERSt6vectorI10PacketDataSaIS1_EEi",
 "confidence": "medium"
-},
-{
-"name": "__ZN5Comms24UpdateReliableManagementEv",
-"confidence": "high"
-},
-{
-"name": "__ZN5Comms18SetLocalDeviceNameEPc",
-"confidence": "high"
 },
 {
 "name": "__ZN5Comms23SendDiscoverPacket_WiFiEv",
@@ -497,10 +373,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN13FlashJoystick6UpdateEv",
-"confidence": "high"
-},
-{
 "name": "__ZN13FlashJoystick14RaiseMoveEventEii",
 "confidence": "medium"
 },
@@ -519,10 +391,6 @@
 {
 "name": "__ZN13FlashJoystick17RaiseReleaseEventEv",
 "confidence": "high"
-},
-{
-"name": "__ZN13FlashJoystickC2EPKcS1_S1_S1_",
-"confidence": "medium"
 },
 {
 "name": "__ZN12FlashManager7LoadSwfEPKc",
@@ -545,119 +413,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN16IgmDisplayWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22IgmDetectGamepadWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN29IgmShopExtendedMagazineWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN13IgmHelpWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22IgmSummaryScreenWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN32IgmShopExplosiveAmmunitionWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17IgmShopAmmoWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22IgmUnlockAssaultWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19IgmUnlockSmgsWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN23IgmUnlockShotgunsWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22IgmUnlockPistolsWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN15IgmUnlockWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN12IgmButtonsMpD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN12IgmButtonsSpD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN25OnlineInviteFriendsWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN15IgmWeaponSelectD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN13IgmAmmonitionD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN15IgmShopSpecialsD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17IgmShopProtectionD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN11IgmShopMenuD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21IgmOptionsSoundWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN26IgmCustomizeControlsWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN11MpIgmWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16IgmRestartWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN26ConfrimForActionMenuWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN9HudWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN8MyMenuFXD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZL17HideGlobalButtonsv",
-"confidence": "high"
-},
-{
-"name": "__ZN5Menus23SetAlternativeTouchZoneEP11FlashButtonPKc",
 "confidence": "high"
 },
 {
@@ -697,16 +453,16 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus19MainMenuFlashScreen8GotFocusEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN9MenuStateD2Ev",
 "confidence": "high"
 },
 {
 "name": "__ZN9MenuStateC2EPKc",
 "confidence": "high"
+},
+{
+"name": "__ZN5Menus20SelectDifficultyMenuC2Ev",
+"confidence": "medium"
 },
 {
 "name": "__ZN5Menus13MainMenuStateC2Ev",
@@ -763,30 +519,6 @@
 {
 "name": "__ZN9MenuState10TakeBoundsEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN6MenuFX5StateC2EPKc",
-"confidence": "medium"
-},
-{
-"name": "__ZN24MainMenuFirstStartWidgetD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN14MainMenuWidgetD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN10MenuWidgetD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN10MenuWidgetD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN10MenuWidgetC2EPKc",
-"confidence": "high"
 },
 {
 "name": "__ZN10MenuWidget7DisableEv",
@@ -897,16 +629,8 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN11FlashButton17HandleStateChangeEN20FlashEventableObject6eStateE",
-"confidence": "high"
-},
-{
 "name": "__ZN11FlashButton6SetPosEii",
 "confidence": "high"
-},
-{
-"name": "__ZN11FlashButton7SetTextEi",
-"confidence": "medium"
 },
 {
 "name": "__ZN17FlashEventManager11OnInterruptEb",
@@ -934,10 +658,6 @@
 },
 {
 "name": "__ZN13GyroscopeBaseD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN5Menus8HudState17RemoveRadarTargetEP11CGameObject",
 "confidence": "high"
 },
 {
@@ -1002,7 +722,7 @@
 },
 {
 "name": "__ZN5Menus12IgmDebugMenu11HandleEventERK10SEventInfo",
-"confidence": "high"
+"confidence": "medium"
 },
 {
 "name": "__ZN5Menus25ConfrimForActionMenuState19HandleKeyboardEventEP10EvKeyboard",
@@ -1014,7 +734,7 @@
 },
 {
 "name": "__ZN5Menus14IgmRestartMenu11HandleEventERK10SEventInfo",
-"confidence": "high"
+"confidence": "medium"
 },
 {
 "name": "__ZN5Menus25ConfrimForActionMenuState11HandleEventERK10SEventInfo",
@@ -1133,27 +853,11 @@
 "confidence": "low"
 },
 {
-"name": "__ZN17CContainerSounds_C2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZNK16CWeaponComponent7GetTypeEv",
 "confidence": "high"
 },
 {
 "name": "__ZN16CWeaponComponent6EnableEb",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentWeaponC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17CContainerSounds_D2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentWeaponD2Ev",
 "confidence": "high"
 },
 {
@@ -1225,10 +929,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN19CustomEmitterHandleD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZNK12MinigameArea9IsPointInEii",
 "confidence": "high"
 },
@@ -1242,10 +942,6 @@
 },
 {
 "name": "__ZNK12MinigameArea6GetPosEv",
-"confidence": "high"
-},
-{
-"name": "__ZN12MinigameArea17UpdateBadgeButtonEii",
 "confidence": "high"
 },
 {
@@ -1267,14 +963,6 @@
 {
 "name": "__ZN11SlomoButtonC2Ei",
 "confidence": "medium"
-},
-{
-"name": "__ZN16CComponentBulletC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentBulletD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN16PickableNotifier6UpdateEv",
@@ -1313,6 +1001,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN12StanceButtonD2Ev",
+"confidence": "high"
+},
+{
 "name": "__ZN12StanceButton13OnStateChangeEN20FlashEventableObject6eStateE",
 "confidence": "high"
 },
@@ -1327,10 +1019,6 @@
 {
 "name": "__ZN16InteractableText6UpdateEv",
 "confidence": "high"
-},
-{
-"name": "__ZN16InteractableText7SetTextEPKcbb",
-"confidence": "medium"
 },
 {
 "name": "__Z12DECODE_XOR32PcjS_j",
@@ -1357,6 +1045,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN12StateAutomat6ResumeEv",
+"confidence": "high"
+},
+{
 "name": "__ZN12StateAutomat11OnFocusGainERNS_5StateE",
 "confidence": "medium"
 },
@@ -1377,20 +1069,8 @@
 "confidence": "low"
 },
 {
-"name": "__ZN7Structs8SA_StateC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN7Structs8SA_StateD2Ev",
-"confidence": "high"
-},
-{
 "name": "__Z26ClosestPointSegmentSegmentRKN6glitch4core8vector3dIfEES4_S4_S4_RfS5_RS2_S6_",
 "confidence": "medium"
-},
-{
-"name": "__ZNK7Capsule22TestSphereIntersectionERK6SphereRN6glitch4core8vector3dIfEE",
-"confidence": "high"
 },
 {
 "name": "__ZNK7Capsule23TestFrustumIntersectionERKN6glitch5scene12SViewFrustumERNS0_4core8vector3dIfEE",
@@ -1409,7 +1089,55 @@
 "confidence": "high"
 },
 {
+"name": "__ZN17CCollisionManager18CollideRayWithZoneERKN6glitch4core8vector3dIfEES5_RS3_RNS1_10triangle3dIfEER15ECollisionTypesbib",
+"confidence": "low"
+},
+{
+"name": "__ZN17CCollisionManager16AddCollisionZoneEP5CZone",
+"confidence": "high"
+},
+{
+"name": "__ZN17CCollisionManager26GetActiveZoneTriangleCountEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN17CCollisionManager19CollideRayWithWorldERKN6glitch4core8vector3dIfEES5_RS3_RNS1_10triangle3dIfEER15ECollisionTypesbb",
+"confidence": "medium"
+},
+{
+"name": "__ZN17CCollisionManager23DrawActiveZoneTrianglesEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN17CCollisionManager19CollideRayWithZonesERKN6glitch4core8vector3dIfEES5_RS3_RNS1_10triangle3dIfEER15ECollisionTypesbRSt6vectorIP5CZoneSaISE_EERSC_IS3_SaIS3_EEb",
+"confidence": "medium"
+},
+{
+"name": "__ZN17CCollisionManager5DebugEv",
+"confidence": "low"
+},
+{
+"name": "__ZN17CCollisionManager18AddCollisionObjectEiP19CCollisionComponent",
+"confidence": "high"
+},
+{
+"name": "__ZN17CCollisionManagerC2Ev",
+"confidence": "high"
+},
+{
+"name": "__ZN17CCollisionManager16CollideWithWorldEib",
+"confidence": "medium"
+},
+{
+"name": "__ZN17CCollisionManager27TransformCollisionTrianglesERKN6glitch4core8vector3dIfEERKNS1_8aabbox3dIfEEb",
+"confidence": "medium"
+},
+{
 "name": "__ZN17CCollisionManager22CollideCameraWithWorldERKN6glitch4core8vector3dIfEES5_fRS3_",
+"confidence": "high"
+},
+{
+"name": "__ZN17CCollisionManager13GetLowestRootEffffPf",
 "confidence": "high"
 },
 {
@@ -1441,14 +1169,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN25CActorsCollisionComponentD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN25CComponentActorsCollisionD1Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN20CAffectableComponent6GetHitEv",
 "confidence": "high"
 },
@@ -1465,15 +1185,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN18CComponentAnimatedC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN23CComponentListenerArrayC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CComponentAnimatedD2Ev",
 "confidence": "high"
 },
 {
@@ -1529,26 +1241,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN33CContainerTrackAnimatedSoundEventC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN27CContainerTracksAnimatedPosC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN27CContainerTracksAnimatedRotC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN29CContainerTracksAnimatedScaleC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN30CContainerTrackCinematicCameraC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN23CComponentListenerArray15RemoveComponentEP23IComponentEventListener",
 "confidence": "high"
 },
@@ -1561,68 +1253,24 @@
 "confidence": "high"
 },
 {
-"name": "__ZN27CContainerTracksAnimatedRotD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN27CContainerTracksAnimatedPosC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN33CContainerTrackAnimatedSoundEventC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN28CContainerTrackAnimatedSound4LoadEP13CMemoryStream",
-"confidence": "medium"
-},
-{
-"name": "__ZN29CContainerTracksAnimatedScaleC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN29CContainerTracksAnimatedScaleD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN27CContainerTracksAnimatedRotC2ERKS_",
-"confidence": "high"
-},
-{
 "name": "__ZN30CContainerTracksAnimatedObject4LoadEP13CMemoryStream",
 "confidence": "low"
 },
 {
-"name": "__ZN19CComponentCinematic4LoadEP13CMemoryStream",
-"confidence": "low"
+"name": "__ZN19CCollisionComponent13SelectColTrisERKN6glitch4core6line3dIfEERSt6vectorIiSaIiEEb",
+"confidence": "medium"
 },
 {
 "name": "__ZN19CCollisionComponent22UpdateDinamicCollisionEv",
 "confidence": "medium"
 },
 {
-"name": "__ZN19CComponentCollisionC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN17CBoxNodeComponent4InitEv",
 "confidence": "high"
 },
 {
-"name": "__ZN17CBoxNodeComponentC2EP11CGameObject",
-"confidence": "medium"
-},
-{
 "name": "__ZN6Circle4DrawERKN6glitch4core8vector3dIfEEf",
 "confidence": "medium"
-},
-{
-"name": "__ZN25CComponentBuiltinCylinderD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentDebugDrawD1Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN19CPlaneNodeComponent4InitEv",
@@ -1637,32 +1285,16 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN22CComponentBuiltinPlaneD1Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN15CDecalComponent6UpdateEi",
 "confidence": "high"
 },
 {
-"name": "__ZN15CComponentDecalD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CDestroyableComponentD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN21CDestroyableComponent14InitAnimationsEv",
-"confidence": "high"
+"confidence": "low"
 },
 {
 "name": "__ZN21CDestroyableComponent3DieEv",
 "confidence": "high"
-},
-{
-"name": "__ZN21CDestroyableComponent15DestroyChildrenEv",
-"confidence": "low"
 },
 {
 "name": "__ZN21CDestroyableComponent13ReceiveDamageERK7CDamage",
@@ -1677,35 +1309,11 @@
 "confidence": "high"
 },
 {
-"name": "__ZN21CContainerHitPropertyC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentDestroyableC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CContainerHitProperty4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN21CContainerHitPropertyC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentDestroyableD2Ev",
-"confidence": "low"
-},
-{
 "name": "__ZN21CComponentDestroyable4LoadEP13CMemoryStream",
 "confidence": "medium"
 },
 {
 "name": "__ZN16CEffectComponentC2EP11CGameObject",
-"confidence": "high"
-},
-{
-"name": "__ZN23CComponentBuiltinEffectD2Ev",
 "confidence": "high"
 },
 {
@@ -1725,36 +1333,12 @@
 "confidence": "high"
 },
 {
-"name": "__ZN25CEnemySpawnPointComponentD2Ev",
-"confidence": "low"
-},
-{
-"name": "__ZN25CEnemySpawnPointComponentC2EP11CGameObject",
-"confidence": "medium"
-},
-{
-"name": "__ZN24CComponentFollowWaypointD1Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN24CFootstepSoundsComponentD2Ev",
 "confidence": "medium"
 },
 {
-"name": "__ZN24CFootstepSoundsComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus10IgmDisplay6UpdateEv",
 "confidence": "high"
-},
-{
-"name": "__ZN5Menus15MainMenuDisplay6UpdateEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus15MainMenuDisplay8GotFocusEv",
-"confidence": "medium"
 },
 {
 "name": "__ZN5Menus10IgmDisplay8GotFocusEv",
@@ -1785,19 +1369,11 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus20IgmCustomizeControlsD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus20IgmCustomizeControlsC1Ev",
 "confidence": "high"
 },
 {
 "name": "__ZN5Menus20IgmCustomizeControls4SaveEv",
-"confidence": "high"
-},
-{
-"name": "__ZN20CComponentEnemyGroupD1Ev",
 "confidence": "high"
 },
 {
@@ -1817,15 +1393,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus25MainMenuCustomizeControls16UpdateButtonTextEiPKc",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus25MainMenuCustomizeControls4LoadEv",
-"confidence": "high"
-},
-{
-"name": "__ZN5Menus25MainMenuCustomizeControlsD2Ev",
 "confidence": "high"
 },
 {
@@ -1845,6 +1413,10 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN5Menus25MainMenuCustomizeControls11ExitKeyModeEv",
+"confidence": "medium"
+},
+{
 "name": "__ZN5Menus25MainMenuCustomizeControls18SetDefaultControlsEv",
 "confidence": "high"
 },
@@ -1857,23 +1429,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN16CHealthComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentHealthD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN16CComponentHealth4LoadEP13CMemoryStream",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus13DetectGamepadD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN5Menus13DetectGamepadC2Ei",
 "confidence": "medium"
 },
 {
@@ -1917,27 +1473,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN24CItemsDroppableComponentD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN24CItemsDroppableComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN24CComponentItemsDroppableD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN14CJumpComponent6UpdateEi",
-"confidence": "high"
-},
-{
-"name": "__ZN19CLensFlareComponentD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CLensFlareComponent4LoadEP13CMemoryStream",
 "confidence": "high"
 },
 {
@@ -1957,14 +1493,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus16CustomizeGamepadD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN5Menus16CustomizeGamepad17EnterListenerModeEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus16CustomizeGamepad4SaveEv",
 "confidence": "high"
 },
@@ -1981,12 +1509,24 @@
 "confidence": "low"
 },
 {
-"name": "__ZN15CComponentLightD1Ev",
+"name": "__ZN16CMotionComponentD2Ev",
+"confidence": "high"
+},
+{
+"name": "__ZN16CMotionComponent18IsRotationFinishedEPv",
 "confidence": "high"
 },
 {
 "name": "__ZN16CMotionComponentC2EP11CGameObject",
 "confidence": "medium"
+},
+{
+"name": "__ZN16CMotionComponent16IsMotionFinishedEPv",
+"confidence": "high"
+},
+{
+"name": "__ZN16CMotionComponent13HorizontalAimEP11CGameObject",
+"confidence": "high"
 },
 {
 "name": "__ZN16CMotionComponent18SetNextPointOnPathEv",
@@ -2021,14 +1561,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN16CComponentMotionC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentMotionD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN21NPCAnimationComponent13StateAnimStopEi",
 "confidence": "high"
 },
@@ -2057,14 +1589,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN21NPCAnimationComponentC1EP11CGameObject",
-"confidence": "high"
-},
-{
-"name": "__ZN21NPCAnimationComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
 "name": "__ZN18CPickableComponent17ShowBillboardIconEb",
 "confidence": "medium"
 },
@@ -2082,15 +1606,11 @@
 },
 {
 "name": "__ZN18CPickableComponent25UpdateBillboardVisibilityEv",
-"confidence": "high"
+"confidence": "medium"
 },
 {
 "name": "__ZN18CPickableComponent4InitEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN22CComponentPickableItemD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN24PlayerAnimationComponent14StateAnimStartEifi",
@@ -2177,19 +1697,11 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN15BlendController12sendEvenentsEff",
-"confidence": "low"
-},
-{
 "name": "__ZN15BlendController11checkEventsEv",
 "confidence": "medium"
 },
 {
 "name": "__ZN24PlayerAnimationComponent19updateAnimationTreeEi",
-"confidence": "low"
-},
-{
-"name": "__ZN15BlendController8addEventEPKcf",
 "confidence": "low"
 },
 {
@@ -2241,24 +1753,12 @@
 "confidence": "high"
 },
 {
-"name": "__ZN20CPlayerBaseComponent16ClearHurtEffectsEv",
-"confidence": "high"
-},
-{
 "name": "__ZN20CPlayerBaseComponent16RegenerateHealthEi",
 "confidence": "high"
 },
 {
 "name": "__ZN20CPlayerBaseComponent10UpdateBaseEi",
 "confidence": "medium"
-},
-{
-"name": "__ZNK20CPlayerBaseComponent7GetTypeEv",
-"confidence": "high"
-},
-{
-"name": "__ZN29CComponentPlayerBaseComponentD1Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN15PlayerComponent19UpdateRollIntensityEN6glitch4core8vector2dIfEE",
@@ -2301,10 +1801,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZN14CPlayerControlD2Ev",
-"confidence": "low"
-},
-{
 "name": "__ZN14CPlayerControl18HandleGamepadEventEPK10EvJoystick",
 "confidence": "medium"
 },
@@ -2325,6 +1821,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN21RemotePlayerComponentD2Ev",
+"confidence": "high"
+},
+{
 "name": "__ZN21RemotePlayerComponentD1Ev",
 "confidence": "high"
 },
@@ -2335,6 +1835,10 @@
 {
 "name": "__ZN21RemotePlayerComponent12ReloadWeaponEv",
 "confidence": "high"
+},
+{
+"name": "__ZN21RemotePlayerComponentC2EP11CGameObject",
+"confidence": "medium"
 },
 {
 "name": "__ZN21RemotePlayerComponentC1EP11CGameObject",
@@ -2385,51 +1889,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN31CComponentRemotePlayerComponentD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CProjectileComponentC2EP11CGameObject",
-"confidence": "medium"
-},
-{
-"name": "__ZN20CProjectileComponentD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CProjectileComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN20CComponentProjectileD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CComponentProjectile4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN19CRunScriptComponentD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CRunScriptComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
 "name": "__ZN19CRunScriptComponent7OnEventEiPKv",
-"confidence": "high"
-},
-{
-"name": "__ZN19CRunScriptComponent6ReInitEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN19CComponentRunScriptD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CSpotTriggerComponent4LoadEP13CMemoryStream",
 "confidence": "high"
 },
 {
@@ -2437,27 +1897,15 @@
 "confidence": "high"
 },
 {
-"name": "__ZN21CSpotTriggerComponent4InitEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN21CComponentSpotTriggerD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN19CSoldierAIComponent21StarRunningToWaypointEi",
 "confidence": "high"
 },
 {
-"name": "__ZN19CComponentSoldierAIC2Ev",
+"name": "__ZN22CStateAutomatComponent14SA_CreateStateER12StateAutomatRKN7Structs8SA_StateE",
 "confidence": "high"
 },
 {
-"name": "__ZN7Structs15GameObjectStateC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentSoldierAID2Ev",
+"name": "__ZN22CStateAutomatComponent18SA_CreateStateDataEiP13CMemoryStream",
 "confidence": "high"
 },
 {
@@ -2467,6 +1915,14 @@
 {
 "name": "__ZN20CCollisionBodySphereC2Ef",
 "confidence": "high"
+},
+{
+"name": "__ZN20CTargetableComponent10CommonInitEv",
+"confidence": "high"
+},
+{
+"name": "__ZN20CTargetableComponent7OnEventEiPKv",
+"confidence": "medium"
 },
 {
 "name": "__ZN20CTargetableComponent26ModifyEffectForLargerBloodEP16CEffectComponenti",
@@ -2505,10 +1961,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN11CGameObject25GetCurrentAnimationLengthEv",
-"confidence": "high"
-},
-{
 "name": "__ZN11CGameObject13PlayAnimationEPKci",
 "confidence": "high"
 },
@@ -2541,10 +1993,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN11CGameObject14AttachToObjectEPS_PKc",
-"confidence": "medium"
-},
-{
 "name": "__ZN11CGameObject11SetRotationERKN6glitch4core8vector3dIfEE",
 "confidence": "high"
 },
@@ -2573,151 +2021,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN14CComponentMeshC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22CComponentBuiltinCoverD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN14CComponentMeshC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN21CContainerSoundsFrontC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CContainerSoundsBackC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN24CComponentBuiltinTerrainC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentDoorAIC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17CComponentGrenadeC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN23CComponentRollingBarrelC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentZonesLinkD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CComponentTutorialD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19CComponentThrowableD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentThrowMotionD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22CComponentSpawnManagerD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CComponentPortalListD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentMeleeCombatD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CComponentJumpZoneD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentFireTrailAID1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CComponentEnemySoundsD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN18CComponentDogFightD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN28CComponentBuiltinNavMeshAutoD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN24CComponentBuiltinNavMeshD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN23CComponentBuiltinColorsD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN31CComponentBuiltinCollisionPlaneD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN29CComponentBuiltinCollisionBoxD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN22CComponentAIControllerD1Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN24CComponentBuiltinTerrainD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17CComponentGrenadeD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN16CComponentDoorAID2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CComponentCivilianAID2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN20CContainerSoundsBackC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN20CContainerSoundsBackD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN21CContainerSoundsFrontC2ERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN21CContainerSoundsFrontD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN21CComponentSoundPortalD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN23CComponentRollingBarrelD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17CComponentGrenade4LoadEP13CMemoryStream",
 "confidence": "high"
 },
 {
@@ -2729,11 +2033,11 @@
 "confidence": "high"
 },
 {
-"name": "__ZN11CCoverPoint8InitFromEPK20CContainerCoverPointRKN6glitch4core8CMatrix4IfEES8_",
+"name": "__ZN11CCoverPoint4InitEP5CZone",
 "confidence": "high"
 },
 {
-"name": "__ZN8CNavPath12GetNextPointERN6glitch4core8vector3dIfEE",
+"name": "__ZN11CCoverPoint8InitFromEPK20CContainerCoverPointRKN6glitch4core8CMatrix4IfEES8_",
 "confidence": "high"
 },
 {
@@ -2743,14 +2047,6 @@
 {
 "name": "__ZN5CPool10GetElementEbb",
 "confidence": "low"
-},
-{
-"name": "__ZN17CLuaScriptManager13SkipCinematicEv",
-"confidence": "high"
-},
-{
-"name": "__ZN17CLuaScriptManager14StartCinematicEv",
-"confidence": "high"
 },
 {
 "name": "__ZN9LuaThread11detachEventEv",
@@ -2841,10 +2137,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN15CTemplatePortalC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN13CZonesManager4InitEv",
 "confidence": "medium"
 },
@@ -2905,19 +2197,11 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN21CCustomLightSceneNodeD1Ev",
-"confidence": "medium"
-},
-{
 "name": "__ZN26CustomSceneNodeAnimatorSet16updateMotionNodeEv",
 "confidence": "high"
 },
 {
 "name": "__ZN26CustomSceneNodeAnimatorSet18updateRotationNodeEv",
-"confidence": "high"
-},
-{
-"name": "__ZN26CustomSceneNodeAnimatorSet19getMotionNodeOffsetEv",
 "confidence": "high"
 },
 {
@@ -2931,6 +2215,10 @@
 {
 "name": "__ZN26CustomSceneNodeAnimatorSet12getClipStartEi",
 "confidence": "high"
+},
+{
+"name": "__ZN30CustomSceneNodeAnimatorBlenderC2Ev",
+"confidence": "low"
 },
 {
 "name": "__ZN30CustomSceneNodeAnimatorBlender11fakeCompileEv",
@@ -2953,6 +2241,10 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN30CustomSceneNodeAnimatorBlenderC1Ev",
+"confidence": "medium"
+},
+{
 "name": "__ZN26CustomSceneNodeAnimatorSetC1ERKN5boost13intrusive_ptrIN6glitch7collada13CAnimationSetEEE",
 "confidence": "medium"
 },
@@ -2961,8 +2253,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN18CCylinderSceneNode18UpdateVertexBufferEv",
-"confidence": "high"
+"name": "__ZN30CustomSceneNodeAnimatorBlenderD1Ev",
+"confidence": "medium"
+},
+{
+"name": "__ZN30CustomSceneNodeAnimatorBlenderD2Ev",
+"confidence": "low"
 },
 {
 "name": "__ZN18CCylinderSceneNodeC1Ei",
@@ -2989,15 +2285,15 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN22CFpsParticleBoxEmitterD1Ev",
+"name": "__ZN30CFpsParticleAttractionAffectorC1ERKN6glitch4core8vector3dIfEEfbbbb",
 "confidence": "high"
 },
 {
-"name": "__ZN19IFpsParticleEmitterD1Ev",
+"name": "__ZN30CFpsParticleAttractionAffectorD1Ev",
 "confidence": "high"
 },
 {
-"name": "__ZN22IFpsParticleBoxEmitterD1Ev",
+"name": "__ZN27CFpsParticleFadeOutAffectorC1ERKN6glitch5video6SColorEff",
 "confidence": "high"
 },
 {
@@ -3013,12 +2309,36 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN27IFpsParticleGravityAffectorD2Ev",
+"confidence": "low"
+},
+{
+"name": "__ZN27CFpsParticleGravityAffectorD1Ev",
+"confidence": "high"
+},
+{
 "name": "__ZN28CFpsParticleRotationAffector6affectEjjR14CParticleArrayj",
 "confidence": "medium"
 },
 {
+"name": "__ZN28CFpsParticleRotationAffectorD1Ev",
+"confidence": "high"
+},
+{
 "name": "__ZN24CFpsParticleSizeAffector6affectEjjR14CParticleArrayj",
 "confidence": "medium"
+},
+{
+"name": "__ZN24CFpsParticleSizeAffectorC1Effjff",
+"confidence": "high"
+},
+{
+"name": "__ZN24CFpsParticleSpinAffector6affectEjjR14CParticleArrayj",
+"confidence": "medium"
+},
+{
+"name": "__ZN24CFpsParticleSpinAffectorC1Eiiff",
+"confidence": "high"
 },
 {
 "name": "__ZN27CFpsParticleSystemSceneNode13project3DTo2DERKN6glitch4core8vector3dIfEEPNS1_8vector2dIfEE",
@@ -3033,10 +2353,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN15CPlaneSceneNode16getMaterialCountEv",
-"confidence": "high"
-},
-{
 "name": "__ZNK15CPlaneSceneNode11getMaterialEj",
 "confidence": "high"
 },
@@ -3045,32 +2361,20 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN15CPlaneSceneNode19onRegisterSceneNodeEv",
-"confidence": "medium"
+"name": "__ZN15CPlaneSceneNode6renderEPv",
+"confidence": "low"
 },
 {
 "name": "__ZN15CPlaneSceneNode18GenerateBoxIndicesEv",
 "confidence": "medium"
 },
 {
-"name": "__ZN15CPlaneSceneNode11SetFaceTypeEi",
-"confidence": "high"
+"name": "__ZN15CPlaneSceneNode19GenerateBoxVerticesEv",
+"confidence": "medium"
 },
 {
-"name": "__ZN15CPlaneSceneNode11ChangeColorERKN6glitch5video6SColorE",
-"confidence": "high"
-},
-{
-"name": "__ZN15CPlaneSceneNode10ChangeSizeERKN6glitch4core8vector2dIfEE",
-"confidence": "high"
-},
-{
-"name": "__ZNK15CPlaneSceneNode7getTypeEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK15CPlaneSceneNode14getBoundingBoxEv",
-"confidence": "high"
+"name": "__ZN15CPlaneSceneNode4InitEv",
+"confidence": "low"
 },
 {
 "name": "__ZN8CAIGroup10DeactivateEP11CGameObject",
@@ -3089,15 +2393,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN8HudRadar12RemoveTargetEP11CGameObject",
-"confidence": "high"
-},
-{
 "name": "__ZN8HudRadar6UpdateEv",
-"confidence": "high"
-},
-{
-"name": "__ZN8HudRadar12ClearTargetsEv",
 "confidence": "high"
 },
 {
@@ -3145,18 +2441,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN18XPlayerLeaderBoard9UploadAllEiiiiiiiiiiiiiiiiiiiiiiiiPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN18XPlayerLeaderBoard14UploadProgressEiiiiiiiiiiiiiiiiiPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN18XPlayerLeaderBoard11UploadScoreEiiiiiiiPc",
-"confidence": "medium"
-},
-{
 "name": "__ZN18XPlayerLeaderBoardC2Ev",
 "confidence": "medium"
 },
@@ -3169,8 +2453,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CServerConfig9ConfigureEv",
-"confidence": "medium"
+"name": "__ZN7CGLLive17IsHandleEventBackEb",
+"confidence": "high"
+},
+{
+"name": "__ZN7CGLLiveD2Ev",
+"confidence": "high"
 },
 {
 "name": "__ZN20CCivilianAIComponent12CheckJumpDirEv",
@@ -3197,14 +2485,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN17CHighwayComponentC2EP11CGameObject",
-"confidence": "high"
-},
-{
-"name": "__ZN17CHighwayComponentD2Ev",
-"confidence": "medium"
-},
-{
 "name": "__ZN17CHighwayComponent6UpdateEi",
 "confidence": "low"
 },
@@ -3225,10 +2505,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus14CreateGameMenu17SetLevelNameFieldEi",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus20MpCreateAdvancedMenuC1Ev",
 "confidence": "high"
 },
@@ -3245,7 +2521,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus12JoinGameMenu12LocalizePageEv",
+"name": "__ZN5Menus12JoinGameMenu18DeterminePageCountEv",
 "confidence": "medium"
 },
 {
@@ -3257,19 +2533,11 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus13LocalGameMenuC1Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus13LocalGameMenu8GotFocusEv",
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus13LocalGameMenu11HandleEventERK10SEventInfo",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus15MultiplayerMenu9ShowTextsEb",
+"name": "__ZN5Menus11LevelsState10StartLevelEi",
 "confidence": "medium"
 },
 {
@@ -3286,6 +2554,10 @@
 },
 {
 "name": "__ZN5Menus11OnlineLogin6UpdateEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus11OnlineLogin8GotFocusEv",
 "confidence": "medium"
 },
 {
@@ -3318,7 +2590,7 @@
 },
 {
 "name": "__ZN14FlashArrowMenu10UpdateMenuEb",
-"confidence": "high"
+"confidence": "medium"
 },
 {
 "name": "__ZN14FlashArrowMenu20AddMenuBtnsForEventsEv",
@@ -3365,12 +2637,8 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN22FlashSwitchButtonCopSt13OnStateChangeEN20FlashEventableObject6eStateE",
-"confidence": "high"
-},
-{
-"name": "__ZN22FlashSwitchButtonCopStC2EbiPKcS1_S1_S1_iib",
-"confidence": "medium"
+"name": "__ZN5Menus15LeaderBoardMenu12LocalizePageEv",
+"confidence": "low"
 },
 {
 "name": "__ZN14FlashRankTable20FillInTableNameFieldEiiSsif",
@@ -3381,19 +2649,11 @@
 "confidence": "low"
 },
 {
-"name": "__ZN20FlashMultiTextButton12UpdateButtonEb",
-"confidence": "medium"
-},
-{
 "name": "__ZN18FlashJoinGameTable9InitTableESs",
 "confidence": "medium"
 },
 {
 "name": "__ZN16QuickTapMinigame8StopGameEv",
-"confidence": "high"
-},
-{
-"name": "__ZN16QuickTapMinigameD2Ev",
 "confidence": "high"
 },
 {
@@ -3405,11 +2665,19 @@
 "confidence": "high"
 },
 {
-"name": "__ZN9MpProfile11SaveProfileEb",
+"name": "__ZN13CGameProgress4SaveEv",
+"confidence": "high"
+},
+{
+"name": "__ZN13CGameProgress10SyncValuesEPKcRiS2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_S2_",
 "confidence": "medium"
 },
 {
-"name": "__ZN9MpProfile11LoadProfileEv",
+"name": "__ZN13CGameProgress4LoadEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN13CGameProgress30UpdateNextLevelStartingWeaponsEv",
 "confidence": "medium"
 },
 {
@@ -3429,18 +2697,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN10SSkillDataC2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17SWeaponSelectDataaSERKS_",
-"confidence": "high"
-},
-{
-"name": "__ZN17SWeaponSelectDataC2ERKS_",
-"confidence": "high"
-},
-{
 "name": "__ZN6CLevel7LoadPVSEv",
 "confidence": "low"
 },
@@ -3458,6 +2714,10 @@
 },
 {
 "name": "__ZN16FingerSlideTrace4DrawEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus12MpInGameMenu8GotFocusEv",
 "confidence": "medium"
 },
 {
@@ -3485,16 +2745,8 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus15IgmControlsMenu8GotFocusEv",
-"confidence": "medium"
-},
-{
 "name": "__ZNK21CEnemySoundsComponent12PlayDieSoundEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN21CEnemySoundsComponentD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZNK21CEnemySoundsComponent13PlayHurtSoundEv",
@@ -3503,18 +2755,6 @@
 {
 "name": "__ZNK21CEnemySoundsComponent13PlayTalkSoundEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN21CEnemySoundsComponentC1EP11CGameObject",
-"confidence": "high"
-},
-{
-"name": "__ZN18EnemySoundsManager23GetRandomHelpSoundIndexEi",
-"confidence": "high"
-},
-{
-"name": "__ZN18EnemySoundsManager6UpdateEi",
-"confidence": "high"
 },
 {
 "name": "__ZN18EnemySoundsManager15PlayWeaponSoundEiN6glitch4core8vector3dIfEE",
@@ -3553,23 +2793,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus15IgmOptionsSound8GotFocusEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus15IgmOptionsSound19UpdateFocusedSliderEiii",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus18OnlineAdvancedMenu20ShowUnrankedGamesStrEb",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus18OnlineAdvancedMenu17SetLevelNameFieldEi",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus18OnlineAdvancedMenu9ShowTextsEv",
 "confidence": "medium"
 },
 {
@@ -3586,10 +2810,6 @@
 },
 {
 "name": "__ZN5Menus16MainMenuControls11HandleEventERK10SEventInfo",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus16MainMenuControls8GotFocusEv",
 "confidence": "medium"
 },
 {
@@ -3613,20 +2833,12 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus14MainMenuSounds8GotFocusEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus23OnlineInviteFriendsMenu18DeterminePageCountEv",
 "confidence": "medium"
 },
 {
 "name": "__ZN5Menus23OnlineInviteFriendsMenu11ClearScreenEv",
 "confidence": "low"
-},
-{
-"name": "__ZN5Menus23OnlineInviteFriendsMenu11IntToStringEi",
-"confidence": "medium"
 },
 {
 "name": "__ZN5Menus23OnlineInviteFriendsMenu17FocusRightControlEv",
@@ -3661,10 +2873,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN16sInviteFieldDataC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus18LanguageSelectMenu17FocusRightControlEv",
 "confidence": "high"
 },
@@ -3677,15 +2885,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus18LanguageSelectMenu8GotFocusEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN18GS_InGameMenuFlash6CreateEv",
-"confidence": "high"
-},
-{
-"name": "__ZN16GS_FlashMainMenu6RenderEv",
 "confidence": "high"
 },
 {
@@ -3702,6 +2902,14 @@
 },
 {
 "name": "__ZNK14CTrophyManager16IsTrophyUnlockedEi",
+"confidence": "high"
+},
+{
+"name": "__ZN14CTrophyManagerD1Ev",
+"confidence": "high"
+},
+{
+"name": "__ZN14CTrophyManager16OnMpMatchStartedEv",
 "confidence": "high"
 },
 {
@@ -3730,10 +2938,6 @@
 },
 {
 "name": "__ZN5Menus21IgmShopProtectionMenu21UpdateButtonPositionsEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus18IgmShopUnlocksMenu9ShowMoneyEv",
 "confidence": "medium"
 },
 {
@@ -3801,11 +3005,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus11IgmShopMenu9ShowMoneyEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus21IgmUnlockShotgunsMenu9ShowMoneyEv",
+"name": "__ZN5Menus23IgmShopBuyMoreCoinsMenu9ShowMoneyEv",
 "confidence": "medium"
 },
 {
@@ -3815,10 +3015,6 @@
 {
 "name": "__ZN5Menus15IgmShopAmmoMenu8GotFocusEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN5Menus15IgmShopAmmoMenuC1Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN5Menus18IgmShopUnlocksMenuC2Ev",
@@ -3838,10 +3034,6 @@
 },
 {
 "name": "__ZN5Menus20IgmUnlockPistolsMenu17ShowConfirmDialogEi",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus23IgmShopBuyMoreCoinsMenu8GotFocusEv",
 "confidence": "medium"
 },
 {
@@ -3889,10 +3081,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus18IgmShopSpecialMenu8GotFocusEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus21IgmShopProtectionMenu8GotFocusEv",
 "confidence": "medium"
 },
@@ -3907,10 +3095,6 @@
 {
 "name": "__ZN5Menus20IgmShopAmunitionMenu12SetItemTextsEv",
 "confidence": "low"
-},
-{
-"name": "__ZN5Menus20IgmShopAmunitionMenu8GotFocusEv",
-"confidence": "medium"
 },
 {
 "name": "__ZN5Menus20IgmShopAmunitionMenu17ShowConfirmDialogEi",
@@ -3945,10 +3129,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZN10sFieldDataC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN5Menus15MainMenuCredits20RefreshTextPositionsEv",
 "confidence": "high"
 },
@@ -3962,6 +3142,10 @@
 },
 {
 "name": "__ZN5Menus12MainMenuInfo18ProcessInputCheatsEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus12MainMenuInfo11HandleEventERK10SEventInfo",
 "confidence": "medium"
 },
 {
@@ -4053,15 +3237,7 @@
 "confidence": "high"
 },
 {
-"name": "__ZN13CMemoryStream4ReadERh",
-"confidence": "high"
-},
-{
 "name": "__ZN13CMemoryStream8ReadBoolEv",
-"confidence": "high"
-},
-{
-"name": "__ZN13CMemoryStream10ReadStringEv",
 "confidence": "high"
 },
 {
@@ -4085,27 +3261,11 @@
 "confidence": "high"
 },
 {
-"name": "__ZN13CMemoryStream5WriteEt",
-"confidence": "high"
-},
-{
 "name": "__ZN13CMemoryStream5WriteEs",
 "confidence": "high"
 },
 {
 "name": "__ZN13CMemoryStream10WriteShortEs",
-"confidence": "high"
-},
-{
-"name": "__ZN13CMemoryStream5WriteEh",
-"confidence": "high"
-},
-{
-"name": "__ZN13CMemoryStream9WriteCharEc",
-"confidence": "high"
-},
-{
-"name": "__ZN13CMemoryStream9WriteBoolEb",
 "confidence": "high"
 },
 {
@@ -4117,16 +3277,16 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus14JoinGameMenuBT8GotFocusEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN5Menus12MpChangeNick13inputNickNameEi",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus12MpChangeNick9LostFocusEv",
 "confidence": "low"
+},
+{
+"name": "__ZN5Menus22MainMenuFirstTimeStateC2Ev",
+"confidence": "medium"
+},
+{
+"name": "__ZN5Menus22MainMenuFirstTimeState8GotFocusEv",
+"confidence": "medium"
 },
 {
 "name": "__ZN5Menus22MakeMultiplayerSummaryEib",
@@ -4141,10 +3301,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZN5Menus13SummaryScreen16FocusAchievementEi",
-"confidence": "medium"
-},
-{
 "name": "__ZN5Menus13SummaryScreen11HandleEventERK10SEventInfo",
 "confidence": "medium"
 },
@@ -4153,12 +3309,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus16MainMenuHelpScrn10GoBackwardEv",
-"confidence": "high"
+"name": "__ZN5Menus16MainMenuHelpScrn18DisplayHelpMessageEi",
+"confidence": "medium"
 },
 {
-"name": "__ZN5Menus16MainMenuHelpScrn11HandleEventERK10SEventInfo",
-"confidence": "medium"
+"name": "__ZN5Menus16MainMenuHelpScrn10GoBackwardEv",
+"confidence": "high"
 },
 {
 "name": "__ZN5Menus16MainMenuHelpScrn16InitHelpMessagesEv",
@@ -4197,24 +3353,24 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN5Menus7IgmHelpC2Ev",
+"name": "__ZN5Menus7IgmHelp11HandleEventERK10SEventInfo",
 "confidence": "medium"
 },
 {
-"name": "__ZN16GS_IngameLoadingD2Ev",
-"confidence": "high"
+"name": "__ZN5Menus7IgmHelpC2Ev",
+"confidence": "medium"
 },
 {
 "name": "__ZN16GS_IngameLoading6RenderEv",
 "confidence": "high"
 },
 {
-"name": "__ZN16GS_IngameLoading6UpdateEv",
+"name": "__ZN16GS_IngameLoading6CreateEv",
 "confidence": "medium"
 },
 {
-"name": "__ZN12inputdevicesD1Ev",
-"confidence": "high"
+"name": "__ZN16GS_IngameLoading6UpdateEv",
+"confidence": "medium"
 },
 {
 "name": "__ZN12inputdevices4instEv",
@@ -4237,32 +3393,8 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN19AccelerometerMacOSXD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN19AccelerometerMacOSXC2Ev",
-"confidence": "medium"
-},
-{
-"name": "__ZN15GyroscopeMacOSXD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17TouchScreenMacOSXD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN17TouchScreenMacOSXC2EN6glitch4core4rectIsEE",
-"confidence": "medium"
-},
-{
 "name": "__ZN17TouchScreenMacOSX7onEventERKN6glitch6SEventE",
 "confidence": "medium"
-},
-{
-"name": "__ZN18GS_MainMenuLoadingD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN7CBase646encodeEP6NSDataP13NSMutableData",
@@ -4297,28 +3429,12 @@
 "confidence": "high"
 },
 {
-"name": "__ZN4itemC2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN4slim11XmlDocument5parseEPKcm",
 "confidence": "medium"
 },
 {
 "name": "__ZN19GLXPlayerUserFriend18processFriendsListEPc",
 "confidence": "medium"
-},
-{
-"name": "__ZN19GLXPlayerUserFriend17sendAddUserFriendEPcS0_b",
-"confidence": "medium"
-},
-{
-"name": "__ZN13GLXPlayerHttp12downloadFileEPcS0_S0_S0_ll",
-"confidence": "medium"
-},
-{
-"name": "__ZN13GLXPlayerHttpD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN13GLXPlayerHttp10sendByPostEPcS0_",
@@ -4337,10 +3453,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13GLXPlayerHttpC2EPcS0_S0_",
-"confidence": "high"
-},
-{
 "name": "__ZN21GLXPlayerWebComponent15OnUpdateSuccessEi",
 "confidence": "high"
 },
@@ -4351,18 +3463,6 @@
 {
 "name": "__ZN21GLXPlayerWebComponent20GetNextResponseTokenEPc",
 "confidence": "high"
-},
-{
-"name": "__ZN21GLXPlayerWebComponent25IsNextResponseStringTokenEPKc",
-"confidence": "medium"
-},
-{
-"name": "__ZN21GLXPlayerWebComponent23GetNextResponseIntTokenEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN21GLXPlayerWebComponent9SendByGetEPc",
-"confidence": "medium"
 },
 {
 "name": "__ZN21GLXPlayerWebComponent6UpdateEv",
@@ -4413,19 +3513,11 @@
 "confidence": "high"
 },
 {
-"name": "__ZN10ConnectionC2EPci",
-"confidence": "high"
-},
-{
 "name": "__ZN10Connection7connectEv",
 "confidence": "high"
 },
 {
 "name": "__ZN10Connection14receiveDataLenEv",
-"confidence": "high"
-},
-{
-"name": "__ZN10ConnectionD2Ev",
 "confidence": "high"
 },
 {
@@ -4455,10 +3547,6 @@
 {
 "name": "__ZN17DefaultDataPacket9getPacketERP10DataPacket",
 "confidence": "low"
-},
-{
-"name": "__ZN10DataPacketD1Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN16GLXPlayerMPLobby25mpSendJoinPredefinedLobbyEPciS0_iiRSt3mapIiSsSt4lessIiESaISt4pairIKiSsEEE",
@@ -4493,10 +3581,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN13GLXPlayerUser19processUserGameIconEPc",
-"confidence": "medium"
-},
-{
 "name": "__ZN13GLXPlayerUser21processUserAvatarListEPc",
 "confidence": "medium"
 },
@@ -4521,18 +3605,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13GLXPlayerUser21processUserReputationEPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN13GLXPlayerUser16sendSetUserStateEi",
-"confidence": "medium"
-},
-{
-"name": "__ZN13GLXPlayerUser22sendDownloadUserAvatarEPc",
-"confidence": "medium"
-},
-{
 "name": "__ZN13GLXPlayerUser17sendGetUserAvatarEPcb",
 "confidence": "medium"
 },
@@ -4542,14 +3614,6 @@
 },
 {
 "name": "__ZN11SockUtility13GetHostByNameEPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN13CIPhoneSocket13GetSocketAddrEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN13CIPhoneSocket11GetHostNameEPPc",
 "confidence": "medium"
 },
 {
@@ -4565,19 +3629,11 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CIPhoneSocket10GetLocalIPEPc",
-"confidence": "medium"
-},
-{
 "name": "__ZN13CIPhoneSocketD2Ev",
 "confidence": "high"
 },
 {
 "name": "__ZN13CIPhoneSocket13ConnectByNameEPct",
-"confidence": "medium"
-},
-{
-"name": "__ZN13CIPhoneSocket13SendBroadcastEPKcii",
 "confidence": "medium"
 },
 {
@@ -4590,10 +3646,6 @@
 },
 {
 "name": "__ZN13CIPhoneSocket8RecvFromEPci",
-"confidence": "medium"
-},
-{
-"name": "__ZN13CIPhoneSocket6SendToEPKciS1_i",
 "confidence": "medium"
 },
 {
@@ -4709,16 +3761,16 @@
 "confidence": "high"
 },
 {
-"name": "__ZN13GLXPlayerPingD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN13GLXPlayerPing13RecvEchoReplyEv",
 "confidence": "medium"
 },
 {
 "name": "__ZN13GLXPlayerPing15SendEchoRequestEv",
-"confidence": "high"
+"confidence": "medium"
+},
+{
+"name": "__ZN13GLXPlayerPingC2EPKci",
+"confidence": "medium"
 },
 {
 "name": "__ZN13GLXPlayerPing6KernelEv",
@@ -4729,40 +3781,12 @@
 "confidence": "high"
 },
 {
-"name": "__ZN14GLXPlayerLogin18SendGetLobbyServerEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN14GLXPlayerLogin13SendKeepAliveEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN14GLXPlayerLogin22processApplePushServerEPc",
 "confidence": "medium"
 },
 {
 "name": "__ZN14GLXPlayerLogin12sendRegisterEPcS0_S0_S0_bS0_bS0_b",
 "confidence": "medium"
-},
-{
-"name": "__ZN14GLXPlayerLogin15OnUpdateFailureEi",
-"confidence": "medium"
-},
-{
-"name": "__ZN14GLXPlayerLogin21processGetProductInfoEPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN14GLXPlayerLoginD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN14GLXPlayerLoginC2Ev",
-"confidence": "medium"
-},
-{
-"name": "__ZN6glitch7collada10CSceneNode18computeBoundingBoxEv",
-"confidence": "low"
 },
 {
 "name": "__ZN6glitch7collada18CSceneNodeAnimatorC1ERKNS0_16CColladaDatabaseERNS0_22SLibraryAnimationClipsE",
@@ -4813,6 +3837,26 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN7gameswf8as_arrayC2EPNS_6playerE",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf8as_array10clear_refsEPNS_4hashIPNS_9as_objectEbNS_15fixed_size_hashIS3_EEEES3_",
+"confidence": "low"
+},
+{
+"name": "__ZN7gameswf8as_array9to_stringEv",
+"confidence": "low"
+},
+{
+"name": "__ZN7gameswf8as_array10set_memberERKNS_10tu_stringiERKNS_8as_valueE",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf8as_array10get_memberERKNS_10tu_stringiEPNS_8as_valueE",
+"confidence": "medium"
+},
+{
 "name": "__ZN7gameswf18as_color_transform10get_memberERKNS_10tu_stringiEPNS_8as_valueE",
 "confidence": "high"
 },
@@ -4821,7 +3865,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN7gameswf6as_keyD2Ev",
+"name": "__ZN7gameswf18as_color_transformD2Ev",
 "confidence": "high"
 },
 {
@@ -4829,79 +3873,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZNK7gameswf11ref_counted7add_refEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf9as_object7to_boolEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf9as_object7_typeofEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf9as_object15get_environmentEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf14counted_bufferD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf9as_object9get_protoEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf11bitmap_info9get_widthEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf11bitmap_info14set_min_filterENS0_11filter_modeE",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf11bitmap_info14set_mag_filterENS0_11filter_modeE",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf11bitmap_info9is_layoutEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf11bitmap_info18get_internal_widthEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf11bitmap_info19get_internal_heightEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf10fill_styleaSERKS0_",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf15sprite_instance15get_pixel_scaleEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf15sprite_instance15get_mouse_stateEPiS1_S1_",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf15sprite_instance7_typeofEv",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf15sprite_instance17get_loading_frameEv",
-"confidence": "high"
-},
-{
-"name": "__ZN7gameswf15sprite_instance20set_background_colorERKNS_4rgbaE",
-"confidence": "high"
-},
-{
-"name": "__ZNK7gameswf15sprite_instance15get_frame_countEv",
+"name": "__ZNK7gameswf13as_c_function2isEi",
 "confidence": "high"
 },
 {
@@ -4910,14 +3882,6 @@
 },
 {
 "name": "__ZN8RenderFX4FindEPKc",
-"confidence": "high"
-},
-{
-"name": "__ZN8RenderFX12GetTextWidthEPKc",
-"confidence": "high"
-},
-{
-"name": "__ZN8RenderFX13GetTextHeightEPKc",
 "confidence": "high"
 },
 {
@@ -4949,12 +3913,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6MenuFXD2Ev",
+"name": "__ZN8RenderFXD2Ev",
 "confidence": "high"
 },
 {
 "name": "__ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE",
-"confidence": "medium"
+"confidence": "low"
 },
 {
 "name": "__ZN8RenderFX21SetTextWithCorrectionEPKcS1_bff",
@@ -4993,7 +3957,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN7gameswf10tu_loadlib12get_functionEPKc",
+"name": "__ZN8RenderFX15DepthSearchDataD2Ev",
 "confidence": "high"
 },
 {
