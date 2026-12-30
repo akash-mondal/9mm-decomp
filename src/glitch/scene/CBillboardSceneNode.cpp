@@ -16,6 +16,8 @@
 #include "glitch/irrString.h"
 #include "glitch/core/aabbox3d.h"
 #include "game/CGameObject.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -98,4 +100,8 @@ const glitch::core::aabbox3df &CBillboardSceneNode::getBoundingBox() const
 boost::intrusive_ptr<glitch::video::CMaterial> *glitch::scene::CBillboardSceneNode::getMaterial(unsigned int value)
 {
     return &m_material;
+}
+
+glitch::scene::CBillboardSceneNode::~CBillboardSceneNode()
+{
 }

@@ -37,3 +37,7 @@ const glitch::core::aabbox3df &glitch::collada::CModularSkinnedMesh::getBounding
     }
     return m_unk_40;
 }
+
+glitch::collada::CModularSkinnedMesh::~CModularSkinnedMesh()
+{
+}

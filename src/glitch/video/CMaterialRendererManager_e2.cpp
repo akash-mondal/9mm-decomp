@@ -4,6 +4,10 @@
 #include "glitch/video/IShader.h"
 #include "glitch/video/detail/material.h"
 #include "glitch/video/detail/renderpass/SRenderState.h"
+#include "glitch/core/detail/SIDedCollection.h"
+#include "glitch/core/detail/sidedcollection/SValueTraits.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/detail/materialrenderermanager/SProperties.h"
 
 void glitch::video::CMaterialRendererManager::createPinkWireFrameTechnique(const char *text)
 {
@@ -23,4 +27,8 @@ bool glitch::video::CMaterialRendererManager::addRenderPass(const boost::intrusi
     }
     createPinkWireFrameRenderPass();
     return 0;
+}
+
+template<> glitch::core::detail::SIDedCollection<boost::intrusive_ptr<glitch::video::CMaterialRenderer>, unsigned short, false, glitch::video::detail::materialrenderermanager::SProperties, glitch::core::detail::sidedcollection::SValueTraits>::~SIDedCollection()
+{
 }

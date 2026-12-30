@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "gameswf/matrix.h"
 #include "gameswf/cxform.h"
+#include "glitch/video/CMaterial.h"
 
 void render_handler_glitch::set_context(gameswf::player_context *value)
 {
@@ -74,4 +75,10 @@ void render_handler_glitch::end_display_callback()
     m_videoDriver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(2), *reinterpret_cast<const glitch::core::matrix4 *>(&m_unk_110));
     m_videoDriver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(0), m_unk_110.m_unk_44);
     m_videoDriver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), m_unk_110.m_unk_88);
+}
+
+void glitch::video::setColorMask(const boost::intrusive_ptr<glitch::video::CMaterial> &a1, bool a2, bool a3, bool a4, bool a5)
+{
+    glitch::video::CMaterial *object = a1.get();
+    glitch::video::setColorMask(a1, object->getTechnique(), a2, a3, a4, a5);
 }

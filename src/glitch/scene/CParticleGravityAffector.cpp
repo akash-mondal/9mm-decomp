@@ -12,6 +12,8 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -81,3 +83,14 @@ void CParticleGravityAffector::serializeAttributes(glitch::io::IAttributes *out,
 }
 
 }}
+
+glitch::scene::CParticleGravityAffector::~CParticleGravityAffector()
+{
+}
+
+void glitch::scene::CParticleGravityAffector::setGravity(const glitch::core::vector3df &value)
+{
+    m_gravity.X = value.X;
+    m_gravity.Y = value.Y;
+    m_gravity.Z = value.Z;
+}

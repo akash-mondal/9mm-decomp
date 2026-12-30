@@ -9,6 +9,8 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -107,3 +109,14 @@ CParticleAttractionAffector::CParticleAttractionAffector(const glitch::core::vec
 }
 
 }}
+
+glitch::scene::CParticleAttractionAffector::~CParticleAttractionAffector()
+{
+}
+
+void glitch::scene::CParticleAttractionAffector::setPoint(const glitch::core::vector3df &value)
+{
+    m_point.X = value.X;
+    m_point.Y = value.Y;
+    m_point.Z = value.Z;
+}

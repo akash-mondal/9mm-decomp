@@ -7,6 +7,8 @@
 #include "game/FlashManager.h"
 #include "game/MpManager.h"
 #include "game/XPlayerManager.h"
+#include "functions.h"
+#include "globals.h"
 
 FlashEventManager *fn_00149b7b();
 void fn_00443bc4(int, char *, ...);
@@ -254,4 +256,8 @@ void OnlineLogin::inputUserPassword(int key)
     m_unk_F4.SetVisible(true);
 }
 
+}
+
+Menus::OnlineLogin::~OnlineLogin()
+{
 }

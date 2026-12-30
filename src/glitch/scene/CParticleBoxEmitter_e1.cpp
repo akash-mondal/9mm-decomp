@@ -1,4 +1,6 @@
 #include "glitch/scene/CParticleBoxEmitter.h"
+#include "functions.h"
+#include "globals.h"
 
 const glitch::core::aabbox3df &glitch::scene::CParticleBoxEmitter::getBox() const
 {
@@ -53,4 +55,21 @@ const glitch::video::SColor &glitch::scene::CParticleBoxEmitter::getMinStartColo
 const glitch::core::vector3df &glitch::scene::CParticleBoxEmitter::getDirection() const
 {
     return m_direction;
+}
+
+void glitch::scene::CParticleBoxEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleBoxEmitter::setBox(const glitch::core::aabbox3df &value)
+{
+    m_box.MinEdge.X = value.MinEdge.X;
+    m_box.MinEdge.Y = value.MinEdge.Y;
+    m_box.MinEdge.Z = value.MinEdge.Z;
+    m_box.MaxEdge.X = value.MaxEdge.X;
+    m_box.MaxEdge.Y = value.MaxEdge.Y;
+    m_box.MaxEdge.Z = value.MaxEdge.Z;
 }

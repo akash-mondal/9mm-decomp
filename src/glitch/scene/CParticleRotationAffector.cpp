@@ -9,6 +9,8 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -55,3 +57,21 @@ CParticleRotationAffector::CParticleRotationAffector(const glitch::core::vector3
 }
 
 }}
+
+glitch::scene::CParticleRotationAffector::~CParticleRotationAffector()
+{
+}
+
+void glitch::scene::CParticleRotationAffector::setPivotPoint(const glitch::core::vector3df &value)
+{
+    m_pivotPoint.X = value.X;
+    m_pivotPoint.Y = value.Y;
+    m_pivotPoint.Z = value.Z;
+}
+
+void glitch::scene::CParticleRotationAffector::setSpeed(const glitch::core::vector3df &value)
+{
+    m_speed.X = value.X;
+    m_speed.Y = value.Y;
+    m_speed.Z = value.Z;
+}

@@ -1,6 +1,8 @@
 #include "game/FlashArrowMenu.h"
 #include "game/FlashManager.h"
 #include "glitch/core/position2d.h"
+#include "functions.h"
+#include "globals.h"
 
 static unsigned int RawStringCount(const std::vector<std::string> &items)
 {
@@ -154,4 +156,8 @@ void FlashArrowMenu::Slide(int first, int second)
 void FlashArrowMenu::ResetInitialContentPos()
 {
     SetContentPositions(m_currentMenuIndex, true, false);
+}
+
+FlashArrowMenu::~FlashArrowMenu()
+{
 }

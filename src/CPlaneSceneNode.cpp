@@ -10,6 +10,8 @@
 #include "glitch/video/CVertexStreams.h"
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/SVertexStreamData.h"
+#include "functions.h"
+#include "globals.h"
 
 typedef glitch::video::detail::SMapBufferBase<
     glitch::video::E_BUFFER_MAP_ACCESS,
@@ -261,4 +263,14 @@ CPlaneSceneNode::~CPlaneSceneNode()
     m_unk_150 = NULL;
     m_unk_154 = NULL;
     m_unk_158 = NULL;
+}
+
+void CPlaneSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    m_boundingBox.MinEdge.X = value.MinEdge.X;
+    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
+    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
+    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
+    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
+    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
 }

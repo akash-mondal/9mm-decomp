@@ -1,4 +1,6 @@
 #include "glitch/scene/CParticleRingEmitter.h"
+#include "functions.h"
+#include "globals.h"
 
 const glitch::core::vector3df &glitch::scene::CParticleRingEmitter::getDirection() const
 {
@@ -53,4 +55,18 @@ void glitch::scene::CParticleRingEmitter::setRingThickness(float value)
 void glitch::scene::CParticleRingEmitter::setMaxParticlesPerSecond(unsigned int value)
 {
     m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleRingEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleRingEmitter::setCenter(const glitch::core::vector3df &value)
+{
+    m_center.X = value.X;
+    m_center.Y = value.Y;
+    m_center.Z = value.Z;
 }

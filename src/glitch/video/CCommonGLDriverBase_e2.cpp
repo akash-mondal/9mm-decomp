@@ -67,3 +67,7 @@ void glitch::video::CCommonGLDriverBase::getPolygonOffset(float &value, float &v
     value = m_blendEnable.m_unk_5C;
     value2 = m_blendEnable.m_unk_60;
 }
+
+glitch::video::CCommonGLDriverBase::~CCommonGLDriverBase()
+{
+}

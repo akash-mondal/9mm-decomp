@@ -20,6 +20,9 @@
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/core/rect.h"
 #include "glitch/core/position2d.h"
+#include "glitch/video/ITexture.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace gui {
 
@@ -209,3 +212,15 @@ CGUIFont::CGUIFont(glitch::gui::IGUIEnvironment *env, const char *filename)
 }
 
 }}
+
+void glitch::gui::CGUIFont::drawInTexture(const char *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
+{
+}
+
+void glitch::gui::CGUIFont::drawInTexture(const wchar_t *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
+{
+}
+
+void glitch::gui::CGUIFont::draw(const char *text, const glitch::core::recti &recti2, glitch::video::SColor color, bool enabled, bool enabled2, const glitch::core::recti *recti3)
+{
+}

@@ -53,8 +53,7 @@ CSceneNodeAnimatorTexture::~CSceneNodeAnimatorTexture()
 void CSceneNodeAnimatorTexture::clearTextures()
 {
 	for (unsigned int i=0; i<m_unk_C.size(); ++i)
-		if (m_unk_C[i])
-			m_unk_C[i]->drop();
+		m_unk_C[i] = 0;
 }
 
 void CSceneNodeAnimatorTexture::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const

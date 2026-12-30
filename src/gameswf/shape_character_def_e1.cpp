@@ -77,3 +77,17 @@ void gameswf::shape_character_def::display(gameswf::character *a_character)
     gameswf::character *a_character2 = a_character->m_smart_ptr_proxy.m_player;
     display(a_character->m_unk_78, a_character->m_unk_58, a_character2->get_pixel_scale(), m_unk_24, m_unk_34);
 }
+
+bool gameswf::shape_character_def::point_test_local(float value, float value2)
+{
+    int i;
+    if (!(m_unk_54.m_unk_0 > value) && !(m_unk_54.m_unk_4 < value) && !(m_unk_54.m_unk_8 > value2) && (i = 0, !(m_unk_54.m_unk_C < value2))) {
+        for (; i < m_unk_44.m_unk_4; i = i + 1) {
+            gameswf::path *a_path = m_unk_44.m_unk_0;
+            if (a_path[i].point_test(value, value2)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}

@@ -63,3 +63,10 @@ int glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::emitt(unsigned int val
 {
     return 0;
 }
+
+void glitch::scene::CParticleAnimatedMeshSceneNodeEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}

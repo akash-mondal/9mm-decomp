@@ -100,3 +100,21 @@ void ConnectionLobby::sendJoinLobbyPackage(int value, unsigned char value2, char
     saveRetryData(dataPacket);
     addOutgoingPacket(dataPacket);
 }
+
+extern "C" int XP_API_STRLEN(...);
+
+void ConnectionLobby::sendLobbyLoginPackageWithGameCenter(long value, char *text, short value2, unsigned char value3, unsigned char value4, char *text2, char *text3, int value5)
+{
+    DataPacket *dataPacket = new DataPacketLobby;
+    dataPacket->InitMessage(0x86);
+    dataPacket->addInt(value);
+    dataPacket->addShortLenString(text, value2);
+    dataPacket->addByte(static_cast<unsigned int>(value3));
+    dataPacket->addInt(value5);
+    dataPacket->addByte(static_cast<unsigned int>(value4));
+    dataPacket->addShortLenString(text2, static_cast<short>(XP_API_STRLEN(text2)));
+    dataPacket->addShortLenString(text3, static_cast<short>(XP_API_STRLEN(text3)));
+    dataPacket->packMessage();
+    saveRetryData(dataPacket);
+    addOutgoingPacket(dataPacket);
+}

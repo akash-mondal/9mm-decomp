@@ -43,13 +43,13 @@ def main(out):
         u=OF[a]; K.setdefault(u,collections.Counter())[k]+=I['NEXT'][a]-a if k!='templates' else 0
         if a in done: P[u]='src/'+done[a]['file']; fun.append({'name':I['F'][a][0],'confidence':{'pass':'high','partial':'medium'}.get(done[a]['state'],'low')})
         z=I['NEXT'][a]-a; U[u].append({'name':I['F'][a][0],'size':z,'fuzzy_match_percent':Q.get(a,0),'metadata':{'demangled_name':g.dem(a)[:300],'virtual_address':str(a)},'address':str(a)})
-    K={u:(c.most_common(1)[0][0] if sum(c.values()) else 'templates') for u,c in K.items()}; ST={int(k):v for k,v in json.load(open(t9.R+'/notes/start.json')).items()} if os.path.exists(t9.R+'/notes/start.json') else {}; P.update({u:'src/'+p for u,p in ST.items() if u not in P}); P.update(TREE); SZ=lambda u:sum(x['size'] for x in U[u]); units=[]
+    K={u:(c.most_common(1)[0][0] if sum(c.values()) else 'templates') for u,c in K.items()}; ST={int(k):v for k,v in json.load(open(t9.R+'/notes/start.json')).items()} if os.path.exists(t9.R+'/notes/start.json') else {}; P.update({u:'src/'+p for u,p in ST.items() if u not in P}); P.update(TREE); SZ=lambda u:sum(x['size'] for x in U[u]); UN=[]
     for u in sorted(U):
         F=[dict(x,size=str(x['size'])) for x in U[u]]; m={'complete':u in LK,'progress_categories':[K[u]]}
         if u in P: m['source_path']=P[u]
-        units.append({'name':K[u]+'/'+NM[u],'measures':measures(U[u],1,int(u in LK),SZ(u) if u in LK else 0),'sections':[],'functions':F,'metadata':m})
+        UN.append({'name':K[u]+'/'+NM[u],'measures':measures(U[u],1,int(u in LK),SZ(u) if u in LK else 0),'sections':[],'functions':F,'metadata':m})
     cats=[{'id':k,'name':n,'measures':measures([x for u in U if K[u]==k for x in U[u]],sum(K[u]==k for u in U),sum(K[u]==k for u in LK),sum(SZ(u) for u in LK if K[u]==k))} for k,n in CAT.items()]
-    os.makedirs(out,exist_ok=True); rep={'measures':measures([x for F in U.values() for x in F],len(U),len(LK),sum(map(SZ,LK))),'units':units,'version':2,'categories':cats}
+    os.makedirs(out,exist_ok=True); rep={'measures':measures([x for F in U.values() for x in F],len(U),len(LK),sum(map(SZ,LK))),'units':UN,'version':2,'categories':cats}
     json.dump(rep,open(out+'/report.json','w'),separators=(',',':')); fun=[x for x,a in zip(fun,[a for a in I['A'] if a in done]) if a not in M]
     json.dump({'functions':fun},open(out+'/functional.json','w'),indent=0); print(rep['measures']); print(len(M),'byte for byte;',collections.Counter(x['confidence'] for x in fun)); [print(c['name'],c['measures']['total_functions'],c['measures']['total_code']) for c in cats]
 if __name__=='__main__': main(sys.argv[1])

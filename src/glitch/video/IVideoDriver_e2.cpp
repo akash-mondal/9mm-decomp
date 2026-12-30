@@ -66,3 +66,39 @@ void glitch::video::IVideoDriver::onMaterialDestroyed(glitch::video::CMaterial *
         m_unk_D1 = 0xff;
     }
 }
+
+void glitch::video::IVideoDriver::fixUpProjectionMatrixOrientation(glitch::core::matrix4 &matrix42) const
+{
+    unsigned int number;
+    if (static_cast<unsigned int>((reinterpret_cast<int>(&*m_unk_A0.end()) - reinterpret_cast<int>(&*m_unk_A0.begin())) >> 2) <= 1 && (number = m_unk_114) != 0) {
+        if (number == 1 || number == 3) {
+            float amount = matrix42.M[0];
+            matrix42.M[0] = matrix42.M[1];
+            matrix42.M[1] = amount;
+            float amount2 = matrix42.M[4];
+            matrix42.M[4] = matrix42.M[5];
+            matrix42.M[5] = amount2;
+            float amount3 = matrix42.M[8];
+            matrix42.M[8] = matrix42.M[9];
+            matrix42.M[9] = amount3;
+            matrix42.definitelyIdentityMatrix = 0;
+            float amount4 = matrix42.M[0xc];
+            matrix42.M[0xc] = matrix42.M[0xd];
+            matrix42.M[0xd] = amount4;
+        }
+        if ((number - 2U) <= 1) {
+            matrix42.M[1] = -matrix42.M[1];
+            matrix42.M[5] = -matrix42.M[5];
+            matrix42.M[9] = -matrix42.M[9];
+            matrix42.definitelyIdentityMatrix = 0;
+            matrix42.M[0xd] = -matrix42.M[0xd];
+        }
+        if ((number - 1U) <= 1) {
+            matrix42.M[0] = -matrix42.M[0];
+            matrix42.M[4] = -matrix42.M[4];
+            matrix42.M[8] = -matrix42.M[8];
+            matrix42.definitelyIdentityMatrix = 0;
+            matrix42.M[0xc] = -matrix42.M[0xc];
+        }
+    }
+}

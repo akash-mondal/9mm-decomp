@@ -72,6 +72,9 @@ def hid(s,d):
     open(q,'wb').write((b'#line 1 "'+m[0][:-1]+b'"\n' if m else b'')+open(s,'rb').read()) # like named()
     return q,['-I'+d,'-I'+HID+'/lib','-Os','-mdynamic-no-pic','-mtune=core2','-msse3','-fno-strict-aliasing','-fno-regmove','-fnext-runtime','-fobjc-exceptions','-mconstant-cfstrings']
 STATES=('',0,1,2,3,4,5,12,13,14,15,49,50) # where the compiler begins its search for a free register ('': as it comes); one for a whole file
+def altered(s):
+    """the file of a release as the game has it: src/libs/LIBRARY/NAME if it was altered there"""
+    q=t9.R+'/src/libs/'+os.path.relpath(s,libm.L).split('-')[0]+'/'+os.path.basename(s); return q if os.path.exists(q) else s
 def how(lib,s):
     """(start state, additional declarations) of a file, from notes/lib_decl.json"""
     x=DECL().get(key(lib,s),0); return tuple(x) if isinstance(x,list) else ('',x)
@@ -93,7 +96,7 @@ def run(x):
         import tempfile
         with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: return run_(lib,s,*hid(s,w),link.m9.G+'/cc1obj')
     import tempfile
-    with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: k,n=how(lib,s) if n is None else n; return run_(lib,s,s,[*libm.LIBS[lib][1],*libs.RECIPE[lib][1],*extra(n,w)],libs.RECIPE[lib][0],k)
+    with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: k,n=how(lib,s) if n is None else n; return run_(lib,s,altered(s),[*libm.LIBS[lib][1],*libs.RECIPE[lib][1],*extra(n,w)],libs.RECIPE[lib][0],k)
 def run_(lib,s,src,args,cc,start=''):
     nm=lib+'/'+(os.path.basename(s) if lib in('tinyxml','ddhidlib') else os.path.relpath(s,libm.L).split('/',2)[-1]); d,N=libm.comp(src,args,start,cc)
     if d is None: return nm,None,['does not compile: '+N[:200]],{},{}

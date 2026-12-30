@@ -21,3 +21,20 @@ int vox::DecoderRawCursor::Seek(unsigned int value)
     m_streamCursor->Seek((m_unk_C >> 3) * reinterpret_cast<int>(m_unk_4) * value, 0);
     return 0;
 }
+
+int vox::DecoderRawCursor::DecodeRef(void *&data, int value)
+{
+    vox::StreamCursorInterface *streamCursorInterface = m_streamCursor;
+    if (streamCursorInterface->AllowBufferReference()) {
+        int number = m_streamCursor->ReadRef(*reinterpret_cast<unsigned char **>(&data), value);
+        if (m_loop) {
+            streamCursorInterface = m_streamCursor;
+            if (streamCursorInterface->EndOfStream()) {
+                m_streamCursor->Seek(0, 0);
+            }
+        }
+        return number;
+    }
+    void *data2 = data;
+    return Decode(data2, value);
+}

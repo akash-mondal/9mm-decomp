@@ -56,3 +56,24 @@ void glitch::scene::CParticleCylinderEmitter::setRadius(float value)
 {
     m_radius = value;
 }
+
+void glitch::scene::CParticleCylinderEmitter::setCenter(const glitch::core::vector3df &value)
+{
+    m_center.X = value.X;
+    m_center.Y = value.Y;
+    m_center.Z = value.Z;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setNormal(const glitch::core::vector3df &value)
+{
+    m_normal.X = value.X;
+    m_normal.Y = value.Y;
+    m_normal.Z = value.Z;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}

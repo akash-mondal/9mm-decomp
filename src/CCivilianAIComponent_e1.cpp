@@ -93,3 +93,7 @@ void CCivilianAIComponent::SA_ProcessScriptInstruction(int value, int value2)
         return;
     }
 }
+
+CCivilianAIComponent::~CCivilianAIComponent()
+{
+}

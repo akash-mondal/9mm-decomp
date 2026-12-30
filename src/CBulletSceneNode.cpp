@@ -10,6 +10,8 @@
 #include "glitch/video/CVertexStreams.h"
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/IVideoDriver.h"
+#include "functions.h"
+#include "globals.h"
 
 typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CMaterial,
@@ -185,4 +187,14 @@ boost::intrusive_ptr<glitch::video::CMaterial> CBulletSceneNode::getMaterial(uns
 unsigned int CBulletSceneNode::getMaterialCount() const
 {
     return 1;
+}
+
+void CBulletSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    m_boundingBox.MinEdge.X = value.MinEdge.X;
+    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
+    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
+    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
+    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
+    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
 }

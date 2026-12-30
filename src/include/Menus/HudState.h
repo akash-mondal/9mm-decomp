@@ -129,8 +129,7 @@ struct HudState : MenuState {
     int m_unk_768; // +0x768
     int m_unk_76C; // +0x76C
     FlashCharacter m_unk_770; // +0x770
-    char pad_798[440]; // +0x798
-    FlashCharacter m_unk_950; // +0x950
+    FlashCharacter m_unk_798[12]; // +0x798
     FlashCharacter m_unk_978; // +0x978
     FlashCharacter m_unk_9A0; // +0x9A0
     FlashCharacter m_unk_9C8; // +0x9C8

@@ -5,6 +5,9 @@
 #include "game/GlobalEventManager.h"
 #include "game/gxGameState.h"
 #include "glitch/core/position2d.h"
+#include "glitch/core/rect.h"
+#include "functions.h"
+#include "globals.h"
 
 
 
@@ -138,4 +141,12 @@ TouchScreenBase::TouchScreenBase(E_TouchPriority priority)
     m_unk_E = 0;
     m_unk_4 = priority;
     m_unk_10 = false;
+}
+
+void TouchScreenBase::setRect(const glitch::core::rect<short> &a1)
+{
+    m_rect = *reinterpret_cast<const short *>(&a1);
+    m_unk_A = reinterpret_cast<const short *>(&a1)[1];
+    m_unk_C = reinterpret_cast<const short *>(&a1)[2];
+    m_unk_E = reinterpret_cast<const short *>(&a1)[3];
 }

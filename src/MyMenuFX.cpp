@@ -1,5 +1,9 @@
 #include "game/MyMenuFX.h"
 #include "gameswf/character.h"
+#include "gameswf/edit_text_character.h"
+#include "gameswf/rect.h"
+#include "functions.h"
+#include "globals.h"
 
 MyMenuFX::~MyMenuFX()
 {
@@ -13,4 +17,24 @@ bool MyMenuFX::GetPosition(gameswf::character *character, int &x, int &y)
     x = static_cast<int>(character->m_matrix->m_unk_8 / 20.0f);
     y = static_cast<int>(character->m_matrix->m_unk_14 / 20.0f);
     return true;
+}
+
+bool MyMenuFX::GetBounds(glitch::core::recti &recti2, const char *text)
+{
+    gameswf::edit_text_character *a_edit_text_character = Find(text);
+    return GetBounds(recti2, a_edit_text_character);
+}
+
+bool MyMenuFX::GetBounds(glitch::core::recti &recti2, gameswf::character *a_character)
+{
+    gameswf::rect a_rect;
+    if (!a_character) {
+        return 0;
+    }
+    a_character->get_bound(&a_rect);
+    recti2.m_unk_0 = static_cast<int>(a_rect.m_unk_0 / 2e+01f);
+    recti2.m_unk_4 = static_cast<int>(a_rect.m_unk_8 / 2e+01f);
+    recti2.m_unk_8 = static_cast<int>(a_rect.m_unk_4 / 2e+01f);
+    recti2.m_unk_C = static_cast<int>(a_rect.m_unk_C / 2e+01f);
+    return 1;
 }

@@ -1,4 +1,6 @@
 #include "glitch/gui/IGUIElement.h"
+#include "functions.h"
+#include "globals.h"
 
 bool glitch::gui::IGUIElement::isEnabled() const
 {
@@ -76,4 +78,30 @@ void glitch::gui::IGUIElement::setAlignment(glitch::gui::EGUI_ALIGNMENT eGUI_ALI
             m_unk_64.m_unk_C = static_cast<float>(m_rect.m_unk_C) / amount;
         }
     }
+}
+
+void glitch::gui::IGUIElement::setRelativePosition(const glitch::core::recti &value)
+{
+    glitch::gui::IGUIElement *guiElement = m_iguiElement;
+    if (guiElement) {
+        float amount = static_cast<float>(guiElement->m_unk_24.m_unk_C - guiElement->m_unk_24.m_unk_4);
+        float amount2 = static_cast<float>(guiElement->m_unk_24.m_unk_8 - guiElement->m_unk_24.m_unk_0);
+        if (m_leftAlign == 3) {
+            m_unk_64.m_unk_0 = static_cast<float>(value.m_unk_0) / amount2;
+        }
+        if (m_rightAlign == 3) {
+            m_unk_64.m_unk_8 = static_cast<float>(value.m_unk_8) / amount2;
+        }
+        if (m_topAlign == 3) {
+            m_unk_64.m_unk_4 = static_cast<float>(value.m_unk_4) / amount;
+        }
+        if (m_bottomAlign == 3) {
+            m_unk_64.m_unk_C = static_cast<float>(value.m_unk_C) / amount;
+        }
+    }
+    m_rect.m_unk_0 = value.m_unk_0;
+    m_rect.m_unk_4 = value.m_unk_4;
+    m_rect.m_unk_8 = value.m_unk_8;
+    m_rect.m_unk_C = value.m_unk_C;
+    updateAbsolutePosition();
 }

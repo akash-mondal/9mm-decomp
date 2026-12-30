@@ -9,6 +9,8 @@
 #include "game/MpManager.h"
 #include "game/SSkillData.h"
 #include "game/SWeaponSelectData.h"
+#include "functions.h"
+#include "globals.h"
 
 extern FlashEventManager *fn_00154960();
 const SWeaponSelectData *GetWeaponPrimWeaponInfoIGM(int);
@@ -197,4 +199,8 @@ void IGMWeaponSelectMenu::Update()
 {
 }
 
+}
+
+Menus::IGMWeaponSelectMenu::~IGMWeaponSelectMenu()
+{
 }

@@ -27,7 +27,7 @@ struct ConfrimForActionMenuState : MenuState {
     void SetAddFriendName(const std::string &); // 0x54666
     void SetConfirmActionType(int); // 0x548fc
     bool AlreadyFriend(const char *); // 0x597c6
-    int ShowConfirmText(); // 0x5dcca
+    void ShowConfirmText(); // 0x5dcca
     void DetermineAndDoPropperAction(int); // 0x5f07e
 
     int m_unk_C4; // +0xC4

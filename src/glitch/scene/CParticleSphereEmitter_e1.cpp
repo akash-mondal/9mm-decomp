@@ -1,4 +1,6 @@
 #include "glitch/scene/CParticleSphereEmitter.h"
+#include "functions.h"
+#include "globals.h"
 
 float glitch::scene::CParticleSphereEmitter::getRadius() const
 {
@@ -53,4 +55,18 @@ void glitch::scene::CParticleSphereEmitter::setRadius(float value)
 void glitch::scene::CParticleSphereEmitter::setMaxParticlesPerSecond(unsigned int value)
 {
     m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleSphereEmitter::setCenter(const glitch::core::vector3df &value)
+{
+    m_center.X = value.X;
+    m_center.Y = value.Y;
+    m_center.Z = value.Z;
 }

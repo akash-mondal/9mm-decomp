@@ -662,7 +662,7 @@ def main():
     n=int(sys.argv[2]) if len(sys.argv)>2 else 0; d=g.W(); B={r['addr']:r['bm'] or 0 for r in d.execute('select addr,bm from fn')}
     o=orig(); vh=set(o.L['__ZN6glitch2psL5vHalfE']); res={}; t0=time.time()
     L=[u for u in U if (any(a in B for a in u['strong']) or n>999 and u['init'] and any(struct.pack('<I',v) in o.b(u['init'][0],99) for v in vh)) and sum(B.get(a,1)<1 for a in u['strong'])<=n]; L.sort(key=lambda u:-len(u['strong']))
-    with Pool(int(os.environ.get('LINKP','12'))) as p:
+    with Pool(int(os.environ.get("LINKP","6"))) as p:
         CF='/dev/shm/9mm/link_cache.pkl'; mem=pickle.load(open(CF,'rb')) if os.path.exists(CF) else {}; K={u['id']:cachekey(d,u) for u in L}; at=time.time() # a run that is stopped goes on where it was; what did not change is not compiled again
         def save(): pickle.dump(mem,open(f'{CF}.{os.getpid()}','wb')); os.replace(f'{CF}.{os.getpid()}',CF)
         for u in L:

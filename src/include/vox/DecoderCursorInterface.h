@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "vox/TrackParams.h"
 
 namespace vox {
 // size about 0x20 (never allocated alone)
@@ -21,10 +22,7 @@ struct DecoderCursorInterface {
     HEADER_INLINE virtual vox::StreamCursorInterface *GetStreamCursor(); // slot +0x30 0x1e2c88
     HEADER_INLINE virtual bool AllowBufferReference(); // slot +0x34 0x1e2c94
 
-    stb_vorbis *m_unk_4; // +0x4
-    stb_vorbis *m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
+    vox::TrackParams m_trackParams; // +0x4
     vox::DecoderInterface *m_decoderInterface; // +0x14
     vox::StreamCursorInterface *m_streamCursor; // +0x18
     bool m_loop; // +0x1C
@@ -32,6 +30,5 @@ struct DecoderCursorInterface {
 };
 }
 SIZE_IS(vox::DecoderCursorInterface, 0x20); // estimated
-AT(vox::DecoderCursorInterface, m_unk_4, 0x4);
-AT(vox::DecoderCursorInterface, m_unk_10, 0x10);
+AT(vox::DecoderCursorInterface, m_trackParams, 0x4);
 AT(vox::DecoderCursorInterface, m_loop, 0x1C);

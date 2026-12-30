@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/SLevelUpAwards.h"
 
 // size about 0x40 (never allocated alone)
 struct CUpgradesManager {
@@ -12,7 +13,7 @@ struct CUpgradesManager {
     int GetFakeMoneyGainFromRealMoneyPack(int) const; // 0x1813fe
     bool CanAffordItem(int) const; // 0x18140e
     int GetItemCost(int) const; // 0x181428
-    UnknownRet GetAwardsForLevel(int, bool) const; // 0x181438
+    SLevelUpAwards GetAwardsForLevel(int, bool) const; // 0x181438
     static int GetAchievementReward(); // 0x181484
     bool IsUnlockAvailable(int, int, bool) const; // 0x18148e
     void BuyExplosiveBullets(int, int); // 0x181524

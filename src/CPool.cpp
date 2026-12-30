@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "functions.h"
 #include "globals.h"
+#include "game/CGlobalRootSceneNode.h"
 
 
 
@@ -67,4 +68,16 @@ void CPool::Resize(int value)
         m_unk_10.push_back(*&gameObject);
         number = m_unk_8;
     } while (number < value);
+}
+
+CGameObject *CPool::CreatePoolElement()
+{
+    CGameObject *gameObject = m_gameObjectManager->CreateObjectFromLibrary(m_unk_C, 0, 0);
+    CGlobalRootSceneNode *globalRootSceneNode = g_sceneManager->m_globalRootSceneNode;
+    globalRootSceneNode->addChild(gameObject->GetSceneNode());
+    gameObject->Init(0);
+    gameObject->Enable(0);
+    gameObject->m_pool = this;
+    gameObject->Invalidate();
+    return gameObject;
 }

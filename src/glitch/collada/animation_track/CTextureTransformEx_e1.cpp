@@ -50,3 +50,7 @@ void glitch::collada::animation_track::CTextureTransformEx::getAddedValue(void *
 }
 
 glitch::collada::animation_track::CTextureTransformEx glitch::collada::animation_track::CTextureTransformEx::s_Instance;
+
+glitch::collada::animation_track::CTextureTransformEx::~CTextureTransformEx()
+{
+}

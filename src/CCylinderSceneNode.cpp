@@ -10,6 +10,8 @@
 #include "glitch/video/detail/SMapBufferBase.h"
 #include "game/CLevel.h"
 #include "glitch/core/vector3d.h"
+#include "functions.h"
+#include "globals.h"
 
 
 
@@ -426,4 +428,14 @@ void CCylinderSceneNode::UpdateVertexBuffer()
     boundingBox.MinEdge = glitch::core::vector3df(negativeRadius, negativeRadius, -0.0f);
     boundingBox.MaxEdge = glitch::core::vector3df(radius, radius, m_unk_13C);
     setBoundingBox(boundingBox);
+}
+
+void CCylinderSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    m_boundingBox.MinEdge.X = value.MinEdge.X;
+    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
+    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
+    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
+    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
+    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
 }

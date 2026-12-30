@@ -1,5 +1,7 @@
 #include "game/CComponentPlayerControl.h"
 #include "game/CMemoryStream.h"
+#include "functions.h"
+#include "globals.h"
 
 void CComponentPlayerControl::Load(CMemoryStream* stream)
 {
@@ -50,4 +52,8 @@ void CComponentPlayerControl::Load(CMemoryStream* stream)
     m_unk_B0 = stream->ReadFloat();
     m_unk_B4 = stream->ReadFloat();
     m_unk_B8 = stream->ReadFloat();
+}
+
+CComponentPlayerControl::~CComponentPlayerControl()
+{
 }

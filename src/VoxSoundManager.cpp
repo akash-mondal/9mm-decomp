@@ -15,7 +15,7 @@
 
 static inline long long GetEmitterHandleId(const vox::EmitterHandle& h)
 {
-    return (static_cast<long long>(h.m_unk_8) << 32) | static_cast<unsigned int>(h.m_id);
+    return h.m_id;
 }
 static inline void InitEmitterInfo(vox::EmitterInfoXML& info)
 {

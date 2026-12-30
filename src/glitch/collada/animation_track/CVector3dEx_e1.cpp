@@ -48,3 +48,7 @@ void glitch::collada::animation_track::CVector3dEx::applyValue(void *data, void 
 {
     memcpy(data2, data, getValueSize());
 }
+
+glitch::collada::animation_track::CVector3dEx::~CVector3dEx()
+{
+}

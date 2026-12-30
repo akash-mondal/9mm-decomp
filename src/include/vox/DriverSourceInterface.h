@@ -23,6 +23,11 @@ struct DriverSourceInterface {
     virtual float GetPitch() = 0; // slot +0x38
     virtual void Set3DParameter(int, void *) = 0; // slot +0x3C
     HEADER_INLINE virtual void SetDSPParameter(int, void *); // slot +0x40 0x1fa236
+    virtual void Update(float) = 0; // slot +0x44
+    virtual bool AllowBufferReference() = 0; // slot +0x48
+    virtual void FreeDisposableData(int, int &, int &) = 0; // slot +0x4C
+    virtual void PrintDebug() = 0; // slot +0x50
+    virtual int GetBufferCount() = 0; // slot +0x54
 
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8

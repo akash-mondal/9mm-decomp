@@ -1,4 +1,6 @@
 #include "glitch/scene/CParticlePointEmitter.h"
+#include "functions.h"
+#include "globals.h"
 
 unsigned int glitch::scene::CParticlePointEmitter::getMinLifeTime() const
 {
@@ -48,4 +50,11 @@ int glitch::scene::CParticlePointEmitter::getMaxAngleDegrees() const
 unsigned int glitch::scene::CParticlePointEmitter::getMaxLifeTime() const
 {
     return m_maxLifeTime;
+}
+
+void glitch::scene::CParticlePointEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
 }

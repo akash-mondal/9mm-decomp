@@ -105,3 +105,8 @@ void vox::DriverCallbackSourceInterface::Set3DParameter(int value, void *data)
     }
     m_mutex.Unlock();
 }
+
+vox::DriverCallbackSourceInterface::~DriverCallbackSourceInterface()
+{
+    vox::DriverCallbackSourceInterface::Cleanup();
+}

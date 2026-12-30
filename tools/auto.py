@@ -167,7 +167,7 @@ def main(mx=100000,N=10**9):
 def part(L,ALL):
     t0=time.time(); d=g.W(); I=t9.info(); busy={r['file'] for r in d.execute("select file from unit where state='claimed'")}
     R={r['addr']:r for r in d.execute('select * from fn')}; C=[L[i::max(1,len(L)//40)] for i in range(max(1,len(L)//40))]; X={}
-    with Pool(15) as p:
+    with Pool(int(os.environ.get("N",6))) as p:
         for o in p.imap_unordered(job,C):
             for a,b,w,dr in o: X[a]=(b,w,dr)
         t1=time.time(); ok={a:b for a,(b,w,dr) in X.items() if b and b[0]}

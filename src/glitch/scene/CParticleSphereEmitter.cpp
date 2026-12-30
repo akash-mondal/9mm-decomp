@@ -10,6 +10,8 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -77,3 +79,7 @@ int CParticleSphereEmitter::emitt(unsigned int now, unsigned int timeSinceLastCa
 }
 
 }}
+
+glitch::scene::CParticleSphereEmitter::~CParticleSphereEmitter()
+{
+}

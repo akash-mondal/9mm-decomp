@@ -12,6 +12,8 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
@@ -135,3 +137,7 @@ void CParticleBoxEmitter::serializeAttributes(glitch::io::IAttributes *out, glit
 }
 
 }}
+
+glitch::scene::CParticleBoxEmitter::~CParticleBoxEmitter()
+{
+}

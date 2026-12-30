@@ -7,12 +7,14 @@
 namespace vox {
 // size about 0xC (never allocated alone)
 struct VoxVector3f {
+    VoxVector3f() : x(0.0f), y(0.0f), z(0.0f) {}
+    VoxVector3f(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
-    int m_unk_0; // +0x0
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
+    float x; // +0x0
+    float y; // +0x4
+    float z; // +0x8
 };
 }
 SIZE_IS(vox::VoxVector3f, 0xC); // estimated
-AT(vox::VoxVector3f, m_unk_0, 0x0);
-AT(vox::VoxVector3f, m_unk_8, 0x8);
+AT(vox::VoxVector3f, x, 0x0);
+AT(vox::VoxVector3f, z, 0x8);

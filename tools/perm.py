@@ -98,7 +98,7 @@ def main(T=240):
     Q=collections.defaultdict(list)
     for a,(bm,f,st) in R.items():
         if f and .5<=bm<1 and (a not in S or S[a][0]<bm-.05): Q[f].append(a)
-    with Pool(int(os.environ.get('N','15'))) as p:
+    with Pool(int(os.environ.get("N","6"))) as p:
         for L in p.imap_unordered(old,Q.items()):
             for a,t in L: S[a]=[R[a][0]-.05,t,S.get(a,[0,'',0])[2]]
         L=[a for a in S if a in R and R[a][0]<1 and R[a][2]!='claimed' and S[a][0]>.4]; z=lambda a:I['NEXT'][a]-a

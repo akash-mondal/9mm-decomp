@@ -1,5 +1,8 @@
 #include "game/FlashSwitchButton.h"
 #include "game/FlashManager.h"
+#include "game/FlashEventableObject.h"
+#include "functions.h"
+#include "globals.h"
 
 // inline in the header of the original
 HEADER_INLINE void FlashEventableObject::SetState(int state)
@@ -154,4 +157,8 @@ void FlashSwitchButton::Update()
     default:
         return;
     }
+}
+
+void FlashEventableObject::SetBounds(glitch::core::recti *recti2, int value, int value2)
+{
 }

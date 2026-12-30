@@ -13,6 +13,9 @@
 #include "glitch/collada/particle_system/CDeflectorForceSceneNode.h"
 #include "glitch/collada/particle_system/CGravityForceSceneNode.h"
 #include "glitch/collada/particle_system/CWindForceSceneNode.h"
+#include "glitch/ps/GNPSParticle.h"
+#include "glitch/ps/PForce.h"
+#include "glitch/ps/SParticle.h"
 
 bool glitch::collada::CColladaFactory::isSharingMeshBuffers(const glitch::collada::CColladaDatabase &colladaDatabase, glitch::collada::SGeometry *geometry)
 {
@@ -54,4 +57,12 @@ glitch::collada::particle_system::CWindForceSceneNode *glitch::collada::CCollada
 {
     glitch::collada::particle_system::CWindForceSceneNode *windForceSceneNode = new glitch::collada::particle_system::CWindForceSceneNode(colladaDatabase, *force);
     return windForceSceneNode;
+}
+
+template<> glitch::ps::PForce<glitch::ps::SParticle>::~PForce()
+{
+}
+
+template<> glitch::ps::PForce<glitch::ps::GNPSParticle>::~PForce()
+{
 }

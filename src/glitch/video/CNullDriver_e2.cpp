@@ -73,3 +73,7 @@ void glitch::video::CNullDriver::getPolygonOffset(float &value, float &value2) c
     value = 0.0f;
     value2 = 1.0f;
 }
+
+glitch::video::CNullDriver::~CNullDriver()
+{
+}

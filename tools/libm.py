@@ -33,7 +33,7 @@ def fillers(x):
     return '\n'.join(['\t.text',*S['.text'],*(l for k in ('textcoal','StaticInit') if S[k] for l in ['\t.align 4,0x90',*S[k]]),*o])
 def eaxform(x):
     """an address as operand of an operation with eax: the assembler of the original takes the form without a register byte"""
-    return re.sub(r'^\t(add|or|and|sub|xor|cmp)l\t\$("?[A-Za-z_][^\s,"]*"?(?:[+-]\d+)?), %eax$',lambda m:f'\t.byte {OP1[m[1]]}\n\t.long {m[2]}',x,flags=re.M)
+    return re.sub(r'^\t(add|or|and|sub|xor|cmp)l\t\$((?:\d+\+)?"?[A-Za-z_][^\s,"]*"?(?:[+-]\d+)?), %eax$',lambda m:f'\t.byte {OP1[m[1]]}\n\t.long {m[2]}',x,flags=re.M)
 def shorten(d,x,mc):
     """which jumps are short: decided with the algorithm of the original assembler (all short at first, a jump that does not reach grows and stays
     long, padding is counted again in every pass); llvm-mc decides differently when padding lies between.  The jumps are written out as bytes."""

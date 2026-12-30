@@ -144,3 +144,17 @@ void ConnectionLobby::sendJoinTeamPackage(char *text, char *text2, int value)
     saveRetryData(dataPacket);
     addOutgoingPacket(dataPacket);
 }
+
+void ConnectionLobby::sendKickOutPackage(char *text)
+{
+    DataPacket *dataPacket = new DataPacketLobby;
+    dataPacket->InitMessage(0x18);
+    dataPacket->addShortLenString(text, static_cast<short>(XP_API_STRLEN(text)));
+    dataPacket->packMessage();
+    saveRetryData(dataPacket);
+    addOutgoingPacket(dataPacket);
+}
+
+ConnectionLobby::~ConnectionLobby()
+{
+}

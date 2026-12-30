@@ -26,3 +26,13 @@ unsigned int glitch::scene::SAnimatedMesh::getMeshBufferCount() const
     }
     return 0;
 }
+
+void glitch::scene::SAnimatedMesh::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    m_boundingBox.MinEdge.X = value.MinEdge.X;
+    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
+    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
+    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
+    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
+    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
+}

@@ -8,6 +8,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "game/CSoldierAIComponent.h"
+#include "glitch/core/quaternion.h"
 
 inline CComponentBullet::~CComponentBullet()
 {
@@ -93,4 +94,15 @@ void CBulletComponent::Init()
 int CBulletComponent::GetType() const
 {
     return 0x1a;
+}
+
+glitch::core::quaternion &glitch::core::quaternion::fromAngleAxis(float value, const glitch::core::vector3df &vector3df2)
+{
+    value = 0.5f * value;
+    float amount = sinf(value);
+    W = cosf(value);
+    X = amount * vector3df2.X;
+    Y = amount * vector3df2.Y;
+    Z = amount * vector3df2.Z;
+    return *this;
 }

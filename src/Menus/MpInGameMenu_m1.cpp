@@ -8,6 +8,8 @@
 #include "game/FlashManager.h"
 #include "game/GS_EndMultiplayer.h"
 #include "game/MpManager.h"
+#include "functions.h"
+#include "globals.h"
 
 void GXCharToChar(char *dst, const char *src, bool flag);
 extern FlashEventManager *fn_0015ca18();
@@ -183,4 +185,8 @@ void MpInGameMenu::GotFocus()
     }
 }
 
+}
+
+Menus::MpInGameMenu::~MpInGameMenu()
+{
 }

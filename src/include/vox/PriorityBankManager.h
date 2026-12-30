@@ -16,11 +16,11 @@ struct PriorityBankManager {
     bool RemoveEmitter(int, vox::EmitterObj *); // 0x1d1df2
     bool AddEmitter(int, vox::EmitterObj *); // 0x1d1f28
 
-    int m_unk_0; // +0x0
-    std::vector<vox::PriorityBank, vox::SAllocator<vox::PriorityBank> > m_unk_4; // +0x4
+    int m_bankCount; // +0x0
+    std::vector<vox::PriorityBank, vox::SAllocator<vox::PriorityBank> > m_banks; // +0x4
     vox::Mutex m_mutex; // +0x10
 };
 }
 SIZE_IS(vox::PriorityBankManager, 0x3C);
-AT(vox::PriorityBankManager, m_unk_0, 0x0);
+AT(vox::PriorityBankManager, m_bankCount, 0x0);
 AT(vox::PriorityBankManager, m_mutex, 0x10);
