@@ -17,10 +17,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZN6CLevel10StartFlashEi",
-"confidence": "high"
-},
-{
 "name": "__ZN6CLevel19UpdateAmbientSoundsEi",
 "confidence": "medium"
 },
@@ -1409,14 +1405,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN15PlayerComponent8IsAimingEv",
-"confidence": "high"
-},
-{
-"name": "__ZN15PlayerComponent17IsAimingRequestedEv",
-"confidence": "high"
-},
-{
 "name": "__ZN15PlayerComponent19IsWatchingCinematicEv",
 "confidence": "high"
 },
@@ -1542,10 +1530,6 @@
 },
 {
 "name": "__ZN15PlayerComponent8SaveLoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
-"name": "__ZN15PlayerComponent11MeleeAttackEv",
 "confidence": "high"
 },
 {
@@ -3229,6 +3213,10 @@
 "confidence": "low"
 },
 {
+"name": "__ZN6glitch7collada18ISceneNodeAnimator9forceBindEv",
+"confidence": "low"
+},
+{
 "name": "__ZN6glitch2io11CFileSystem17removeFileArchiveEPKc",
 "confidence": "high"
 },
@@ -4057,16 +4045,40 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN21render_handler_glitch10fill_style10set_bitmapEPN7gameswf11bitmap_infoERKNS1_6matrixENS1_14render_handler16bitmap_wrap_modeERKNS1_6cxformE",
+"name": "__ZN21render_handler_glitch10is_visibleERKN7gameswf4rectE",
 "confidence": "high"
 },
 {
-"name": "__ZN21render_handler_glitch14TransformStateC2Ev",
+"name": "__ZN21render_handler_glitch25process_mask_intersectionEP6VertexiPKtiN6glitch5video16E_PRIMITIVE_TYPEE",
+"confidence": "medium"
+},
+{
+"name": "__ZN16BufferedRenderer21queueIndexedTrianglesEPK6VertexiPKti",
 "confidence": "high"
+},
+{
+"name": "__ZN21render_handler_glitch11draw_bitmapERKN7gameswf6matrixEPNS0_11bitmap_infoERKNS0_4rectES8_NS0_4rgbaE",
+"confidence": "low"
+},
+{
+"name": "__ZN21render_handler_glitch4drawEPN7gameswf12render_cacheEPNS0_9characterE",
+"confidence": "medium"
 },
 {
 "name": "__ZNK21render_handler_glitch10fill_style5applyEPN6glitch5video12IVideoDriverER16BufferedRendererRKN7gameswf6matrixEfPKNS7_5pointEP6Vertexi",
 "confidence": "medium"
+},
+{
+"name": "__ZN21render_handler_glitch15draw_line_stripEPKvi",
+"confidence": "low"
+},
+{
+"name": "__ZN16BufferedRendererC2EPN6glitch5video12IVideoDriverE",
+"confidence": "low"
+},
+{
+"name": "__ZN21render_handler_glitchC2EPN6glitch5video12IVideoDriverE",
+"confidence": "low"
 },
 {
 "name": "__ZN7gameswf10scene_node16get_collision_uvERN6glitch4core6line3dIfEERNS_5pointE",
