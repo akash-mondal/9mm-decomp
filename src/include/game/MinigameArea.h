@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/FlashEventableObject.h"
+#include "glitch/core/rect.h"
 
 // size 0x8C
 struct MinigameArea : FlashEventableObject {
@@ -24,10 +25,7 @@ struct MinigameArea : FlashEventableObject {
     void ShowCircle(int); // 0x70d1c
     void ShowLine(std::string, int); // 0x70d92
 
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
+    glitch::core::recti m_bounds; // +0x10
     std::vector<std::string> m_unk_20; // +0x20
     std::vector<std::string> m_unk_2C; // +0x2C
     std::vector<std::string> m_unk_38; // +0x38
@@ -38,6 +36,5 @@ struct MinigameArea : FlashEventableObject {
     std::map<std::string, std::string> m_unk_74; // +0x74
 };
 SIZE_IS(MinigameArea, 0x8C);
-AT(MinigameArea, m_unk_10, 0x10);
 AT(MinigameArea, m_unk_38, 0x38);
 AT(MinigameArea, m_unk_74, 0x74);

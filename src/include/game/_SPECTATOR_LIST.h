@@ -9,12 +9,12 @@
 struct _SPECTATOR_LIST {
     HEADER_INLINE _SPECTATOR_LIST(); // 0x131cb4
     HEADER_INLINE ~_SPECTATOR_LIST(); // 0x131ce4
+    void PushBack(_PLAYER_INFO *player) { m_unk_0.push_back(player); }
     HEADER_INLINE void PopFront(); // 0x131c76
 
     std::list<_PLAYER_INFO *> m_unk_0; // +0x0
-    _PLAYER_INFO *m__PLAYER_INFO; // +0x8
-    char pad_C[12]; // +0xC
+    char m_unk_8[16]; // +0x8
 };
 SIZE_IS(_SPECTATOR_LIST, 0x18); // estimated
 AT(_SPECTATOR_LIST, m_unk_0, 0x0);
-AT(_SPECTATOR_LIST, m__PLAYER_INFO, 0x8);
+AT(_SPECTATOR_LIST, m_unk_8, 0x8);

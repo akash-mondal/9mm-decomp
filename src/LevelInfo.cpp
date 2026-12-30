@@ -1,9 +1,7 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "game/LevelInfo.h"
 
 namespace {
-
 LevelInfo LevelInfoSP[12] = {
     { "fpp_mission_01.lvc", "DogDayAfternoon", 7, 568, 569 },
     { "pu_mission.lvc", "PoorUrban", 8, 570, 571 },
@@ -18,21 +16,22 @@ LevelInfo LevelInfoSP[12] = {
     { "mexico_jungle.lvc", "MexicoJungle", 17, 587, 590 },
     { "final_battle.lvc", "MexicoJungle2", 18, 589, 592 },
 };
-
+}
+namespace {
 LevelInfo LevelInfoMP[4] = {
     { "MP_playground.lvc", "Playground", 38, 596, 597 },
     { "MP_03_pu_mission.lvc", "PoorUrban", 37, 598, 599 },
     { "MP_latinodistrict.lvc", "LatinoDistrict", 733, 729, 730 },
     { "MP_PoliceStation.lvc", "CopStation", 734, 731, 732 },
 };
-
+}
+namespace {
 LevelInfo LevelIGMInfoMP[4] = {
     { "MP_playground.lvc", "Playground", 38, 596, 597 },
     { "MP_03_pu_mission.lvc", "PoorUrban", 37, 598, 599 },
     { "MP_latinodistrict.lvc", "LatinoDistrict", 39, 729, 730 },
     { "MP_PoliceStation.lvc", "CopStation", 40, 731, 732 },
 };
-
 }
 
 LevelInfo *GetIGMLevelInfoMP(int level)

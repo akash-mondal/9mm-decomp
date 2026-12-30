@@ -1,4 +1,4 @@
-// 3060de 306118 30628c 306450 30649c 3065c4 306604 30661c 306634 3066c4 306766 3068c2 306a16 306a56 306aaa 306b04 306c98  start 0
+// 3060de 306118 30628c 306450 30649c 3065c4 306604 30661c 306634 3066c4 306766 3068c2 306910 306a16 306a56 306aaa 306b04 306c98  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Rb_tree<wchar_t, std::pair<wchar_t const, int>, std::_Select1st<std::pair<wchar_t const, int> >, std::less<wchar_t>, glitch::core::SAllocator<std::pair<wchar_t const, int>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::_Rb_tree_node<std::pair<wchar_t const, int> >* >::t *a0) { o->_M_erase(*a0); } 
 void op3_use1(op3_t<std::vector<glitch::gui::CGUIFont::SFontArea, glitch::core::SAllocator<glitch::gui::CGUIFont::SFontArea, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::gui::CGUIFont::SFontArea*, std::vector<glitch::gui::CGUIFont::SFontArea, glitch::core::SAllocator<glitch::gui::CGUIFont::SFontArea, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<glitch::gui::CGUIFont::SFontArea const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

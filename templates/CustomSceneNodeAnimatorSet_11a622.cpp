@@ -1,4 +1,4 @@
-// 11c0ae 11c0d0 11c0f4 11c156 11c32a 11c380 11c398 11c530 11c580 11c5dc 11c64e 11c67f 11c6f4 11cb58 11cc2f 11cf0c  start 0
+// 11c0ae 11c0d0 11c0f4 11c156 11c32a 11c380 11c398 11c530 11c580 11c5dc 11c64e 11c6f4 11cb58 11cc2f 11cf0c  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<std::vector<float, std::allocator<float> >, std::allocator<std::vector<float, std::allocator<float> > > > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<std::vector<float, std::allocator<float> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
@@ -44,6 +44,13 @@ void op3_use5018(op3_t<__gnu_cxx::new_allocator<float> >::t *o, op3_t<unsigned l
 void op3_use5019(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<float const* >::t *a0, op3_t<float const* >::t *a1, op3_t<float* >::t *a2) { o->__copy_b<float>(*a0, *a1, *a2); } 
 void op3_use5020(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
 typedef std::vector<float, std::allocator<float> > op3_c5021; void op3_use5021(op3_c5021 *o) { o->~vector(); } 
+
+// 11c67f  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::vector<float, std::allocator<float> >* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<std::vector<float, std::allocator<float> > const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<std::vector<float, std::allocator<float> >*, unsigned long, std::vector<float, std::allocator<float> > >(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::vector<float, std::allocator<float> >* >::t *a0, op3_t<std::vector<float, std::allocator<float> >* >::t *a1, op3_t<std::vector<float, std::allocator<float> >* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<std::vector<float, std::allocator<float> >*, std::vector<float, std::allocator<float> >*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<float, std::allocator<float> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::vector<float, std::allocator<float> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::vector<float, std::allocator<float> > const >::t *a0) : op3_b2(*a0) {} 
+typedef std::vector<float, std::allocator<float> > op3_c3; void op3_use3(op3_c3 *o) { o->~vector(); } 
 
 // 11cc70  start 1
 template<class T> struct op3_t { typedef T t; };

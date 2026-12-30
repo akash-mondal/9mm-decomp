@@ -64,7 +64,7 @@ struct GLXPlayerUser : GLXPlayerWebComponent {
     char pad_9C[4]; // +0x9C
     int m_unk_A0; // +0xA0
     char *m_unk_A4; // +0xA4
-    glitch::core::stringw *m_unk_A8; // +0xA8
+    char *m_unk_A8; // +0xA8
     char *m_unk_AC; // +0xAC
     glitch::core::stringw *m_unk_B0; // +0xB0
     int m_userAvatarData; // +0xB4

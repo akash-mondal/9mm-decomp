@@ -34,18 +34,6 @@ void PlayerComponent::ReInit()
     m_unk_415 = 0;
 }
 
-void PlayerComponent::Interact()
-{
-    int number = m_unk_1B4;
-    if (number) {
-        if (!*reinterpret_cast<int *>(number + 0x110)) {
-            printf("assert %s failed(%d) %s\n", "m_pObjToInteract->m_InteractiveComponent && \"Object has no interactive Component !!!\"", 0xb8e, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/PlayerComponent.cpp");
-            number = m_unk_1B4;
-        }
-        (*reinterpret_cast<CInteractiveComponent **>(number + 0x110))->Interact(m_gameObject);
-    }
-}
-
 void PlayerComponent::SwitchToWeapon(int value, bool enabled)
 {
     CWeaponManager *weaponManager;
@@ -87,4 +75,16 @@ bool PlayerComponent::DeathFinished()
     }
     bool ok3 = ok ? ok2 : 0;
     return ok3;
+}
+
+void PlayerComponent::Interact()
+{
+    CGameObject *gameObject = m_unk_1B4;
+    if (gameObject) {
+        if (!gameObject->m_interactiveComponent) {
+            printf("assert %s failed(%d) %s\n", "m_pObjToInteract->m_InteractiveComponent && \"Object has no interactive Component !!!\"", 0xb8e, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/PlayerComponent.cpp");
+            gameObject = m_unk_1B4;
+        }
+        gameObject->m_interactiveComponent->Interact(m_gameObject);
+    }
 }

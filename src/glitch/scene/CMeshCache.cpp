@@ -4,25 +4,177 @@
 
 #include "glitch/scene/CMeshCache.h"
 #include "glitch/scene/IAnimatedMesh.h"
-#include "glitch/collada/IMesh.h"
 #include "glitch/scene/IMesh.h"
-#include <cfloat>
-#include "glitch/irrEnums.h"
-#include "glitch/irrNames.h"
+#include "glitch/scene/SAnimatedMesh.h"
+#include "glitch/core/heapsort_templates.h"
 #include "glitch/irrString.h"
-
-namespace glitch { namespace core { template<typename M0> void heapsort(M0 *, int); }}
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace scene {
 
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addHillPlaneMesh(unsigned int vertexAttributes, const char *name, const glitch::core::dimension2df &tileSize, const glitch::core::dimension2d<unsigned int> &tileCount, const boost::intrusive_ptr<glitch::video::CMaterial> &material, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &attributeMap, float hillHeight, const glitch::core::dimension2df &countHills, const glitch::core::dimension2df &textureRepeatCount)
+{
+	if (!name)
+		return 0;
+
+	if (isMeshLoaded(name))
+		return getMeshByFilename(name);
+
+	boost::intrusive_ptr<IMesh> mesh = createHillPlaneMesh(vertexAttributes, m_videoDriver, tileSize, tileCount, material, attributeMap, hillHeight, countHills, textureRepeatCount);
+	if (mesh)
+	{
+		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+		if (animatedMesh)
+		{
+			if (mesh)
+				animatedMesh->m_unk_20.push_back(mesh);
+			animatedMesh->recalculateBoundingBox();
+
+			addMesh(name, animatedMesh);
+			return animatedMesh;
+		}
+	}
+
+	return 0;
+}
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addTerrainMesh(const char *name, const boost::intrusive_ptr<glitch::video::CImage> &texture, const boost::intrusive_ptr<glitch::video::CImage> &heightmap, const glitch::core::dimension2df &stretchSize, float maxHeight, const glitch::core::dimension2di &defaultVertexBlockSize)
+{
+	if (!name)
+		return 0;
+
+	if (isMeshLoaded(name))
+		return getMeshByFilename(name);
+
+	boost::intrusive_ptr<IMesh> mesh = createTerrainMesh(texture, heightmap, stretchSize, maxHeight, m_videoDriver, defaultVertexBlockSize, false);
+	if (mesh)
+	{
+		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+		if (animatedMesh)
+		{
+			if (mesh)
+				animatedMesh->m_unk_20.push_back(mesh);
+			animatedMesh->recalculateBoundingBox();
+
+			addMesh(name, animatedMesh);
+			return animatedMesh;
+		}
+	}
+
+	return 0;
+}
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addArrowMesh(unsigned int vertexAttributes, const char *name, glitch::video::SColor vtxColor0, glitch::video::SColor vtxColor1, unsigned int tesselationCylinder, unsigned int tesselationCone, float height, float cylinderHeight, float width0, float width1)
+{
+	if (!name)
+		return 0;
+
+	if (isMeshLoaded(name))
+		return getMeshByFilename(name);
+
+	boost::intrusive_ptr<IMesh> mesh = createArrowMesh(vertexAttributes, m_videoDriver, tesselationCylinder, tesselationCone, height, cylinderHeight, width0, width1, vtxColor0, vtxColor1);
+	if (mesh)
+	{
+		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+		if (animatedMesh)
+		{
+			if (mesh)
+				animatedMesh->m_unk_20.push_back(mesh);
+			animatedMesh->recalculateBoundingBox();
+
+			addMesh(name, animatedMesh);
+			return animatedMesh;
+		}
+	}
+
+	return 0;
+}
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addSphereMesh(unsigned int vertexAttributes, const char *name, float radius, unsigned int polyCountX, unsigned int polyCountY)
+{
+	if (!name)
+		return 0;
+
+	if (isMeshLoaded(name))
+		return getMeshByFilename(name);
+
+	boost::intrusive_ptr<IMesh> mesh = createSphereMesh(vertexAttributes, m_videoDriver, radius, polyCountX, polyCountY);
+	if (mesh)
+	{
+		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+		if (animatedMesh)
+		{
+			if (mesh)
+				animatedMesh->m_unk_20.push_back(mesh);
+			animatedMesh->recalculateBoundingBox();
+
+			addMesh(name, animatedMesh);
+			return animatedMesh;
+		}
+	}
+
+	return 0;
+}
+
+void CMeshCache::removeMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh)
+{
+	if ( !mesh )
+		return;
+	for (unsigned int i=0; i<m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i].m_referenceCounted && m_unk_8[i].m_referenceCounted->getMesh(0) == mesh)
+		{
+			m_unk_8.erase(m_unk_8.begin() + i);
+			return;
+		}
+	}
+}
+
+int CMeshCache::getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh) const
+{
+	for (unsigned int i=0; i<m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i].m_referenceCounted && m_unk_8[i].m_referenceCounted->getMesh(0) == mesh)
+			return (int)i;
+	}
+
+	return -1;
+}
+
+const char *CMeshCache::getMeshFilename(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh) const
+{
+	for (unsigned int i=0; i<m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i].m_referenceCounted && m_unk_8[i].m_referenceCounted->getMesh(0) == mesh)
+			return m_unk_8[i].m_unk_0.c_str(); 
+	}
+
+	return 0;
+}
+
+bool CMeshCache::setMeshFilename(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh, const char *filename)
+{
+	for (unsigned int i=0; i<m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i].m_referenceCounted && m_unk_8[i].m_referenceCounted->getMesh(0) == mesh)
+		{
+			m_unk_8[i].m_unk_0 = filename;
+			if (m_unk_8.size() > 1) core::heapsort(&m_unk_8[0], m_unk_8.size());
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void CMeshCache::addMesh(const char *filename, const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &mesh)
 {
-	mesh->grab();
-
 	MeshEntry e;
 	e.m_referenceCounted = mesh;
 	e.m_unk_0 = filename;
-	core::makeLower(e.m_unk_0);
+	core::makeLower<core::stringc>(e.m_unk_0);
 
 	m_unk_8.push_back(e);
 }
@@ -59,15 +211,21 @@ bool CMeshCache::isMeshLoaded(const char *filename)
 
 void CMeshCache::clear()
 {
-	for (unsigned int i=0; i<m_unk_8.size(); ++i)
-		m_unk_8[i].m_referenceCounted->drop();
-
 	m_unk_8.clear();
 }
 
 CMeshCache::~CMeshCache()
 {
 	clear();
+}
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::getMeshByFilename(const char *filename)
+{
+	MeshEntry e;
+	e.m_unk_0 = filename;
+	core::makeLower<core::stringc>(e.m_unk_0);
+	int id = core::binary_search(m_unk_8, e);
+	return (id != -1) ? m_unk_8[id].m_referenceCounted : 0;
 }
 
 void CMeshCache::removeMesh(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &mesh)
@@ -78,18 +236,31 @@ void CMeshCache::removeMesh(const boost::intrusive_ptr<const glitch::scene::IAni
 	{
 		if (m_unk_8[i].m_referenceCounted == mesh)
 		{
-			m_unk_8[i].m_referenceCounted->drop();
 			m_unk_8.erase(m_unk_8.begin() + i);
 			return;
 		}
 	}
 }
 
+CMeshCache::CMeshCache(glitch::video::IVideoDriver *driver)
+: m_videoDriver(driver)
+{
+}
+
+void CMeshCache::clearUnusedMeshes()
+{
+	for (unsigned int i=0; i<m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i].m_referenceCounted->m_refCounter == 1)
+		{
+			m_unk_8.erase(m_unk_8.begin() + i);
+			--i;
+		}
+	}
+}
+
 const char *CMeshCache::getMeshFilename(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &mesh) const
 {
-	if(!mesh)
-		return 0;
-
 	for (unsigned int i=0; i<m_unk_8.size(); ++i)
 	{
 		if (m_unk_8[i].m_referenceCounted == mesh)
@@ -106,6 +277,14 @@ int CMeshCache::getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IAn
 			return (int)i;
 
 	return -1;
+}
+
+boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::getMeshByIndex(unsigned int number)
+{
+	if (number >= m_unk_8.size())
+		return 0;
+
+	return m_unk_8[number].m_referenceCounted;
 }
 
 const char *CMeshCache::getMeshFilename(unsigned int number) const

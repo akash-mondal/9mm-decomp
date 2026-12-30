@@ -47,3 +47,9 @@ void op3_use5020() { std::__throw_bad_alloc(); }
 void op3_use5021(op3_t<std::_List_node_base >::t *o, op3_t<std::_List_node_base* >::t *a0) { o->hook(*a0); } 
 void op3_use5022(op3_t<char const* >::t *a0) { std::__throw_logic_error(*a0); } 
 
+// 612c  start 52
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<unsigned long >::t *a2) { o->_M_mutate(*a0, *a1, *a2); } 
+void op3_use1(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a2) { o->_S_create(*a0, *a1, *a2); } 
+void op3_use2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+

@@ -12,6 +12,11 @@ bool GS_IGP::isKindOf(int value)
     return value == 23;
 }
 
+GS_IGP::GS_IGP()
+{
+    m_unk_10 = 0;
+}
+
 int GS_IGP::Create()
 {
     VoxSoundManager::GetInstance()->PauseAllSounds();
@@ -48,10 +53,4 @@ void GS_IGP::Pause()
 
 void GS_IGP::Render()
 {
-}
-
-// place unknown
-GS_IGP::GS_IGP()
-{
-    m_unk_10 = 0;
 }

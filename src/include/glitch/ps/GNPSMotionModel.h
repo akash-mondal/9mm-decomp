@@ -22,8 +22,14 @@ template<typename T0> struct GNPSMotionModel : virtual glitch::ps::IParticleCont
     float m_unk_20; // +0x20
     int m_unk_24; // +0x24
     int m_unk_28; // +0x28
-    float m_unk_2C; // +0x2C
-    float m_unk_30; // +0x30
+    union {
+        float m_speedScale; // +0x2C
+        glitch::collada::SAnimation *m_speedScaleTrack; // +0x2C, when it changes over the life
+    };
+    union {
+        float m_motionRandomScale; // +0x30
+        glitch::collada::SAnimation *m_motionRandomScaleTrack; // +0x30, when it changes over the life
+    };
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38
 };

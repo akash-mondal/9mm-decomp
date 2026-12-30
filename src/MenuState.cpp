@@ -346,7 +346,8 @@ void MenuState::TakeBounds()
     bool allTaken = true;
 
     for (int i = 0; i < m_unk_5C.size(); ++i) {
-        if (m_unk_5C[i]->m_unk_C == OBJECT_SLIDER) {
+        FlashEventableObject *object = m_unk_5C[i];
+        if (object->m_unk_C == OBJECT_SLIDER) {
             glitch::core::recti backgroundBounds(0, 0, 0, 0);
             FlashSlider *slider = static_cast<FlashSlider *>(m_unk_5C[i]);
             if (!slider->GetCharacter().GetBounds(bounds) || !slider->GetCharacterBG().GetBounds(backgroundBounds)) {
@@ -356,8 +357,8 @@ void MenuState::TakeBounds()
                 backgroundBounds.m_unk_C = bounds.m_unk_C;
                 slider->SetBounds(backgroundBounds);
             }
-        } else if (m_unk_5C[i]->m_unk_C != 2) {
-            FlashButton *button = static_cast<FlashButton *>(m_unk_5C[i]);
+        } else if (object->m_unk_C != 2) {
+            FlashButton *button = static_cast<FlashButton *>(object);
             if (button->m_unk_10) {
                 std::string name(button->m_unk_14.GetName());
                 name = name.substr(4, name.size() - 4);
@@ -1230,8 +1231,9 @@ void MainMenuConfirm::DetermineAndDoPropperAction(int answer)
 bool MenuState::UpdateLobbyConnectionStatus()
 {
     CLobbySkin *lobby = XPlayerManager::GetInstance()->m_unk_4;
-    bool connectionLost = true;
-    if (lobby) {
+    if (lobby == NULL)
+        return true;
+
         int state = lobby->m_unk_148;
         bool wlanEnabled = MP_IsWLanEnabled();
         if (wlanEnabled && state == LOBBY_STATE_DISCONNECTED) {
@@ -1242,7 +1244,7 @@ bool MenuState::UpdateLobbyConnectionStatus()
             FlashManager::GetInstance()->PushMenu("MainMenuConfirm", false);
             FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(CONFIRM_LOBBY_LOST);
             FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
-        } else if (!wlanEnabled || state == 0x28 || state == 0x29 || state == 0x32 || state == -2) {
+        } else if (!wlanEnabled || (state == 0x28 || state == 0x29 || state == 0x32 || state == -2)) {
             MpManager::GetInstance()->m_unk_4D9 = false;
             Application::GetInstance()->m_unk_7C = 0;
             if (XPlayerManager::GetInstance()->IsAvailable() && XPlayerManager::GetInstance()->m_cglLive)
@@ -1251,10 +1253,9 @@ bool MenuState::UpdateLobbyConnectionStatus()
             FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(CONFIRM_NO_WLAN);
             FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
         } else {
-            connectionLost = false;
+            return false;
         }
-    }
-    return connectionLost;
+    return true;
 }
 
 namespace Menus {
@@ -1698,7 +1699,7 @@ void MenuState::HideAllElements()
         if (characters[i]->is(2) || characters[i]->is(0x20)) {
             gameswf::character *character = characters[i];
             const gameswf::tu_string &name = *character->m_tu_string;
-            if (name.length() > 0 && strcmp(name.c_str(), "widgetHUD") != 0)
+            if (name.length() > 0 && name != "widgetHUD")
                 character->m_unk_9B = false;
         }
     }
@@ -1719,15 +1720,14 @@ void MenuState::OnEvent(RenderFX::Event &)
 
 void MenuState::FocusButtonById(int id)
 {
-    if (m_unk_5C.empty())
-        return;
-
+    if (m_unk_5C.begin() != m_unk_5C.end()) {
     int count = m_unk_5C.size();
     for (int i = 0; i < count; ++i) {
         if (m_unk_5C[i]->m_unk_8 == id) {
             FocusButton(i);
             break;
         }
+    }
     }
 }
 
@@ -1813,8 +1813,7 @@ void MainMenuIntroState::LostFocus()
 
 void MenuState::DoClickOnButton(FlashEventableObject *button)
 {
-    if (button == NULL || button->m_unk_4 == 1 || button->m_unk_4 == 4 || button->m_unk_4 == 3 || button->m_unk_4 == 5)
-        return;
+    if (button && button->m_unk_4 != 1 && button->m_unk_4 != 4 && button->m_unk_4 != 3 && button->m_unk_4 != 5) {
 
     SEventInfo event;
     event.m_unk_8 = true;
@@ -1831,12 +1830,12 @@ void MenuState::DoClickOnButton(FlashEventableObject *button)
     event.m_unk_8 = false;
     event.m_unk_4 = 5;
     HandleEvent(event);
+    }
 }
 
 void MenuState::DoClickOnButton(FlashEventableObject *button, int x, int y)
 {
-    if (button == NULL || button->m_unk_4 == 1 || button->m_unk_4 == 4 || button->m_unk_4 == 3 || button->m_unk_4 == 5)
-        return;
+    if (button && button->m_unk_4 != 1 && button->m_unk_4 != 4 && button->m_unk_4 != 3 && button->m_unk_4 != 5) {
 
     SEventInfo event;
     event.m_unk_8 = true;
@@ -1853,6 +1852,7 @@ void MenuState::DoClickOnButton(FlashEventableObject *button, int x, int y)
     event.m_unk_8 = false;
     event.m_unk_4 = 5;
     HandleEvent(event);
+    }
 }
 
 void MenuState::FocusRightControl()

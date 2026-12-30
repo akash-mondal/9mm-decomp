@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/detail/CMatrix4Base.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/core/plane3d.h"
 #include "glitch/core/vector3d.h"
 
@@ -32,18 +33,13 @@ struct SViewFrustum {
     glitch::core::plane3df m_unk_3C; // +0x3C
     glitch::core::plane3df m_unk_4C; // +0x4C
     glitch::core::plane3df m_unk_5C; // +0x5C
-    float m_unk_6C; // +0x6C
-    float m_unk_70; // +0x70
-    float m_unk_74; // +0x74
-    float m_unk_78; // +0x78
-    float m_unk_7C; // +0x7C
-    float m_unk_80; // +0x80
-    glitch::core::detail::CMatrix4Base<float> m_unk_84; // +0x84
-    glitch::core::detail::CMatrix4Base<float> m_unk_C8; // +0xC8
-    glitch::core::detail::CMatrix4Base<float> m_unk_10C; // +0x10C
-    glitch::core::detail::CMatrix4Base<float> m_unk_150; // +0x150
+    glitch::core::aabbox3df m_unk_6C; // +0x6C
+    glitch::core::matrix4 m_unk_84; // +0x84
+    glitch::core::matrix4 m_unk_C8; // +0xC8
+    glitch::core::matrix4 m_unk_10C; // +0x10C
+    glitch::core::matrix4 m_unk_150; // +0x150
     glitch::core::matrix4 m_unk_194; // +0x194
-    glitch::core::detail::CMatrix4Base<float> m_unk_1D8; // +0x1D8
+    glitch::core::matrix4 m_unk_1D8; // +0x1D8
 };
 }}
 SIZE_IS(glitch::scene::SViewFrustum, 0x21C);

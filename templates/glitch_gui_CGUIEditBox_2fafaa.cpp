@@ -1,4 +1,4 @@
-// 2fe610  start 0
+// 2fe5c0 2fe610  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::basic_string<wchar_t, std::char_traits<wchar_t>, glitch::core::SAllocator<wchar_t, (glitch::memory::E_MEMORY_HINT)0> > >::t *o) { o->_M_leak(); } 
 void op3_use1(op3_t<std::basic_string<wchar_t, std::char_traits<wchar_t>, glitch::core::SAllocator<wchar_t, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1) { o->erase(*a0, *a1); } 

@@ -6,6 +6,18 @@
 
 // size about 0x24 (never allocated alone)
 struct _ROOM_INFO {
+    _ROOM_INFO()
+    {
+        m_unk_C = 1;
+        m_unk_D = 0;
+        m_unk_E = 12;
+        m_unk_1C = 0;
+        m_unk_10 = -1;
+        m_unk_0 = -1;
+        m_unk_4 = 0;
+        m_unk_8 = 0;
+        m_unk_20 = 0;
+    }
     HEADER_INLINE ~_ROOM_INFO(); // 0x1319d4
 
     int m_unk_0; // +0x0

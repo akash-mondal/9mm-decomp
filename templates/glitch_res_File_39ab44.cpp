@@ -1,4 +1,4 @@
-// 39b6ec  start 0
+// 39b53c 39b576 39b6ec  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<glitch::core::SSharedString* >::t *a0, op3_t<glitch::core::SSharedString* >::t *a1, op3_t<glitch::core::SSharedString* >::t *a2) { o->__copy_b<glitch::core::SSharedString*, glitch::core::SSharedString*>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<std::vector<glitch::core::SSharedString, std::allocator<glitch::core::SSharedString> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::core::SSharedString*, std::vector<glitch::core::SSharedString, std::allocator<glitch::core::SSharedString> > > >::t *a0, op3_t<glitch::core::SSharedString const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/scene/IAnimatedMesh.h"
 #include "glitch/core/isLess.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
@@ -18,7 +19,7 @@ struct CMeshCache : glitch::IReferenceCounted {
         bool operator<(const MeshEntry &other) const { return glitch::core::isLess(m_unk_0, other.m_unk_0); }
 
         glitch::core::stringc m_unk_0; // +0x0
-        boost::intrusive_ptr<glitch::IReferenceCounted> m_referenceCounted; // +0x4
+        boost::intrusive_ptr<glitch::scene::IAnimatedMesh> m_referenceCounted; // +0x4
     };
     virtual ~CMeshCache(); // slot +0x00 0x34091c
     virtual void addMesh(const char *, const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &); // slot +0x0C 0x340b0a

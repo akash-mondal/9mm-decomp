@@ -1,4 +1,4 @@
-// 389dba 389dd2 389dea 389e02 389ebc 389eec 38a0ca 38a15c 38a322 38a366 38a4b0 38a69a 38a6cc 38a88e 38ab9c 38adbe  start 0
+// 389dba 389dd2 389dea 389e02 389ebc 389eec 38a0ca 38a15c 38a194 38a322 38a366 38a4b0 38a69a 38a6cc 38a88e 38a8f0 38ab9c 38ac04 38adbe  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::video::ITexture*, std::allocator<glitch::video::ITexture*> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<glitch::video::IImageWriter*, glitch::core::SAllocator<glitch::video::IImageWriter*, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

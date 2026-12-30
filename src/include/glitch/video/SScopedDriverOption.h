@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/IVideoDriver.h"
 
 namespace glitch { namespace video {
 // size about 0xC (never allocated alone)

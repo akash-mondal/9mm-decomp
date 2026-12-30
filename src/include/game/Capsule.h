@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
+#include "glitch/core/line3d.h"
 
 // size about 0x1C (never allocated alone)
 struct Capsule {

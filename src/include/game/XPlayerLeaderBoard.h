@@ -23,7 +23,7 @@ struct XPlayerLeaderBoard : GLXPlayerWebComponent {
     int getLeaderboardState(); // 0x131fe4
     int getLeaderboardSize(); // 0x131ff0
     bool getLeaderboardEntry(int, char *&, int &, int &, int &, int &, int &); // 0x132008
-    wchar_t *getLeaderboardEntryPlayerPosition(int); // 0x132072
+    int getLeaderboardEntryPlayerPosition(int); // 0x132072
     boost::intrusive_ptr<glitch::video::ITexture> getCurrentPlayerLeaderboardAvatar(); // 0x132094
     void Base64_decode(const char *, int, char *&, int &); // 0x1320b2
     int processMyRanking(char *); // 0x132390

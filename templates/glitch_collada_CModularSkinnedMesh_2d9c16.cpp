@@ -1,4 +1,4 @@
-// 2db360 2db378 2db390 2db3a8 2db4a2 2db50e 2db528 2db57c 2db628 2db720 2db758 2dbaa0 2dbb08 2dbc73 2dbcae 2dbe1c  start 0
+// 2db360 2db378 2db390 2db3a8 2db4a2 2db50e 2db528 2db57c 2db628 2db720 2db758 2db7fc 2dbaa0 2dbb08 2dbc73 2dbcae 2dbe1c  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef glitch::collada::CModularSkinnedMesh::SModularBuffer op3_c0; void op3_use0(op3_c0 *o) { o->~SModularBuffer(); } 
 typedef std::_Vector_base<glitch::collada::CModularSkinnedMesh::SModularBuffer, glitch::core::SAllocator<glitch::collada::CModularSkinnedMesh::SModularBuffer, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

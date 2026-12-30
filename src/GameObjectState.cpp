@@ -10,6 +10,11 @@ IdleState::IdleState(StateAutomat &automat, const Structs::IdleState &state, CGa
 {
 }
 
+GameObjectState::GameObjectState(StateAutomat &automat, const Structs::GameObjectState &state, CGameObject *gameObject)
+    : StateAutomat::State(automat, state), m_gameObject(gameObject)
+{
+}
+
 void IdleState::FreeData()
 {
     GameObjectState::FreeData();
@@ -26,10 +31,4 @@ GameObjectState::~GameObjectState()
 void GameObjectState::FreeData()
 {
     StateAutomat::State::FreeData();
-}
-
-// place unknown
-GameObjectState::GameObjectState(StateAutomat &automat, const Structs::GameObjectState &state, CGameObject *gameObject)
-    : StateAutomat::State(automat, state), m_gameObject(gameObject)
-{
 }

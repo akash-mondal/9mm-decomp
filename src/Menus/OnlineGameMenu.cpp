@@ -1,5 +1,4 @@
-// Menus/OnlineGameMenu.cpp
-// Start page of the online game: quick games, statistics and rank of the player.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/OnlineGameMenu.h"
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
@@ -27,7 +26,6 @@ void GXCharToChar(char *, const char *, bool);
 void FormatNumber(char *, int, int, bool);
 int random(int);
 extern "C" void XP_API_MEMSET(void *, int, unsigned int);
-
 enum
 {
     LATEST_JOIN_SECONDS_PER_MINUTE = 20,
@@ -35,8 +33,6 @@ enum
     MAX_SHOWN_XP = 999999,
     MAX_RANKED_LEVEL = 72
 };
-
-// Values of SEventInfo::m_unk_20.
 enum ButtonId
 {
     BUTTON_BACK = 0x104,
@@ -46,20 +42,17 @@ enum ButtonId
     BUTTON_JOIN_FRIENDS = 0x1aa,
     BUTTON_LEADERBOARD = 0x1d2
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
 void OnlineGameMenu::Update()
 {
     MenuState::Update();
@@ -79,7 +72,9 @@ void OnlineGameMenu::Update()
     if (m_unk_C1)
         OnQuickPlayStarted();
 }
+}
 
+namespace Menus {
 OnlineGameMenu::OnlineGameMenu()
     : MenuState("OnlineGameMenu"), m_unk_C1(false), m_unk_C2(false)
 {
@@ -92,7 +87,9 @@ OnlineGameMenu::OnlineGameMenu()
     m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 0x2fc, false, false));
     InitFlashCharacters();
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::InitFlashCharacters()
 {
     m_unk_C4.push_back(FlashCharacter("txt_player_name", false));
@@ -123,7 +120,9 @@ void OnlineGameMenu::InitFlashCharacters()
         }
     }
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::SetDataFields(std::string name, int position, int xp, int matches, int kills, int deaths, int ratio)
 {
     std::string text;
@@ -154,7 +153,9 @@ void OnlineGameMenu::SetDataFields(std::string name, int position, int xp, int m
     m_unk_C4[11].SetText((text + "%").c_str(), true);
     m_unk_C4[11].SetVisible(true);
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::SetPlayerLevel(int level)
 {
     std::string text;
@@ -166,7 +167,9 @@ void OnlineGameMenu::SetPlayerLevel(int level)
     m_unk_C4[1].SetText(text.c_str(), true);
     m_unk_C4[1].SetVisible(true);
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::HandleEvent(const SEventInfo &event)
 {
     if (!m_eventInfo.m_unk_4 && event.m_unk_C == 2)
@@ -182,14 +185,14 @@ void OnlineGameMenu::HandleEvent(const SEventInfo &event)
         VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
         FLASH_DBG(8, "FREE_FOR_ALL");
         MpManager::GetInstance()->m_unk_C = 1;
-        if (CLobbyParameterAndQuery *oldQuery = XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery) {
+        if (CLobbyParameterAndQuery *oldQuery = XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery) {
             delete oldQuery;
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = 0;
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = 0;
         }
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = new CLobbyParameterAndQuery;
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = new CLobbyParameterAndQuery;
         char gameType[20] = {0};
         sprintf(gameType, "%d", MpManager::GetInstance()->m_unk_C);
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(
             0, static_cast<compareOptT>(2), gameType);
         XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_6, LOBBY_STATE_3);
         XPlayerManager::GetInstance()->m_unk_4->IsHandleEventFilterRoom_Condition();
@@ -201,14 +204,14 @@ void OnlineGameMenu::HandleEvent(const SEventInfo &event)
         VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
         FLASH_DBG(8, "TEAM_DM");
         MpManager::GetInstance()->m_unk_C = 2;
-        if (CLobbyParameterAndQuery *oldQuery = XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery) {
+        if (CLobbyParameterAndQuery *oldQuery = XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery) {
             delete oldQuery;
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = 0;
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = 0;
         }
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = new CLobbyParameterAndQuery;
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = new CLobbyParameterAndQuery;
         char gameType[20] = {0};
         sprintf(gameType, "%d", MpManager::GetInstance()->m_unk_C);
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(
             0, static_cast<compareOptT>(2), gameType);
         XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_6, LOBBY_STATE_3);
         XPlayerManager::GetInstance()->m_unk_4->IsHandleEventFilterRoom_Condition();
@@ -257,7 +260,9 @@ void OnlineGameMenu::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::OnQuickPlayStarted()
 {
     if (XPlayerManager::GetInstance()->m_unk_4->GetOnlineState() != 10)
@@ -359,7 +364,9 @@ void OnlineGameMenu::OnQuickPlayStarted()
     MpManager::GetInstance()->m_unk_4DA = true;
     FlashManager::GetInstance()->PushMenu("OnlineConnectToServer", false);
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::GotFocus()
 {
     MenuState::GotFocus();
@@ -384,7 +391,9 @@ void OnlineGameMenu::GotFocus()
     CGameSettings::GetInstance()->m_unk_4 = false;
     CGameSettings::GetInstance()->m_unk_68 = 0;
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::SetXpBar(int xp)
 {
     if (xp > MAX_XP) {
@@ -400,25 +409,33 @@ void OnlineGameMenu::SetXpBar(int xp)
     else
         FlashManager::GetInstance()->GotoFrame("xp_fill", 0, false);
 }
+}
 
+namespace Menus {
 OnlineGameMenu::~OnlineGameMenu()
 {
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::LostFocus()
 {
     MenuState::LostFocus();
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(NULL);
 }
+}
 
+namespace Menus {
 std::string OnlineGameMenu::IntToString(int number)
 {
     char text[50];
     sprintf(text, "%d", number);
     return text;
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::LocalizePage()
 {
     char text[1024];
@@ -444,7 +461,9 @@ void OnlineGameMenu::LocalizePage()
     m_unk_C4[13].SetText(text, true);
     m_unk_C4[13].SetVisible(true);
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::SetRankIcon(int level)
 {
     if (m_unk_D0.empty())
@@ -484,7 +503,9 @@ void OnlineGameMenu::SetRankIcon(int level)
         icon = 14;
     m_unk_D0[icon].SetVisible(true);
 }
+}
 
+namespace Menus {
 void OnlineGameMenu::HideAllRankIcons()
 {
     if (m_unk_D0.empty())
@@ -492,10 +513,11 @@ void OnlineGameMenu::HideAllRankIcons()
     for (int i = 0; i < m_unk_D0.size(); ++i)
         m_unk_D0[i].SetVisible(false);
 }
+}
 
+namespace Menus {
 bool OnlineGameMenu::Notify(const MenuWidget *, int)
 {
     return true;
 }
-
 }

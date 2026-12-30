@@ -1,4 +1,4 @@
-// 1d594a 1d5984 1d599c 1d59b4 1d59cc 1d59e4 1d5a48 1d5a68 1d5a88 1d5ad2 1d5b16 1d5b86 1d5c26 1d5cc6 1d5e13 1d5e42 1d5f3c 1d5f78 1d6048 1d6142 1d641e 1d6466 1d64b4 1d65ba 1d6610  start 0
+// 1d594a 1d5984 1d599c 1d59b4 1d59cc 1d59e4 1d5a48 1d5a68 1d5a88 1d5ad2 1d5b16 1d5b86 1d5c26 1d5cc6 1d5e13 1d5e42 1d5f3c 1d5f78 1d5fa8 1d6048 1d6142 1d617e 1d621e 1d641e 1d6466 1d64b4 1d65ba 1d6610  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef vox::Handlable op3_c0; void op3_use0(op3_c0 *o) { o->~Handlable(); } 
 void op3_use1(op3_t<std::_Rb_tree<long long, std::pair<long long const, vox::Handlable*>, std::_Select1st<std::pair<long long const, vox::Handlable*> >, vox::HandleIdCompStruct, vox::SAllocator<std::pair<long long const, vox::Handlable*>, (vox::VoxMemHint)0> > >::t *o, op3_t<std::_Rb_tree_node<std::pair<long long const, vox::Handlable*> >* >::t *a0) { o->_M_erase(*a0); } 
@@ -73,7 +73,7 @@ void op3_use5033(op3_t<bool >::t *a0, op3_t<std::_Rb_tree_node_base* >::t *a1, o
 void op3_use5034(op3_t<std::_Rb_tree_node_base* >::t *a0) { std::_Rb_tree_decrement(*a0); } 
 void op3_use5035(op3_t<std::_Rb_tree_node_base* >::t *a0) { std::_Rb_tree_increment(*a0); } 
 
-// 1d6738 1d6778 1d67cc 1d6826 1d6854 1d68a8 1d68f8 1d6a54 1d6b9a 1d6f02  start 0
+// 1d6738 1d6778 1d67cc 1d6826 1d6854 1d68a8 1d68f8 1d6a54 1d6b9a 1d6c04 1d6cbc 1d6cf6 1d6f02  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<vox::PriorityBankElement, vox::SAllocator<vox::PriorityBankElement, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::PriorityBankElement const >::t *a0) { o->push_back(*a0); } 
 typedef std::_Vector_base<vox::PriorityBankElement, vox::SAllocator<vox::PriorityBankElement, (vox::VoxMemHint)0> > op3_b1; struct op3_d1 : op3_b1 { op3_d1(op3_t<unsigned long >::t *a0, op3_t<vox::SAllocator<vox::PriorityBankElement, (vox::VoxMemHint)0> const >::t *a1); int op3_x; }; op3_d1::op3_d1(op3_t<unsigned long >::t *a0, op3_t<vox::SAllocator<vox::PriorityBankElement, (vox::VoxMemHint)0> const >::t *a1) : op3_b1(*a0, *a1) {} 

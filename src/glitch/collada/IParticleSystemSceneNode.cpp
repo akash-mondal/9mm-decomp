@@ -24,3 +24,7 @@ unsigned int glitch::collada::IParticleSystemSceneNode::getMaterialCount() const
 {
     return (reinterpret_cast<int>(&*m_unk_140.end()) - reinterpret_cast<int>(&*m_unk_140.begin())) >> 2;
 }
+
+glitch::collada::IParticleSystemSceneNode::~IParticleSystemSceneNode()
+{
+}

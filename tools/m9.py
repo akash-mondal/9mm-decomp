@@ -1,5 +1,6 @@
 """m9: compiles a source file with the compiler of the original (Apple GCC 4.2.1, -Os -mtune=core2) and compares every function byte for byte.
 Addresses of calls and data are compared by what they point to. Used by nine check/submit/audit and by bytematch.py."""
+import multiprocessing
 import os,re,sys,struct,subprocess,tempfile,shutil,difflib
 import t9,capstone
 R=t9.R; G=R+'/gcc42/b/gcc'; D='/dev/shm/9mm/g42'; B=0x10000000; X86=capstone.x86
@@ -168,11 +169,24 @@ def defined(path,inc,extra=()):
     d=compile_(path,inc,extra); I=t9.info()
     try: return sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
     finally: shutil.rmtree(d,ignore_errors=True)
-def match1(path,inc,A,extra=(),start=None):  # A None: every original function the file defines
+def match1(path,inc,A,extra=(),start=None,fix=None):  # A None: every original function the file defines
     """{address: (identical, score, differences or text)} for the functions A of a file"""
     I=t9.info(); o={}
     if A is None: A=defined(path,inc,extra)
-    if A: extra=(*extra,*options(sorted(A)[len(A)//2]),*pic_options(sorted(A)[len(A)//2]))
+    if A: # every function with the options of its own place in the program: a file of the engine also defines weak copies that the linker took from a game file, and the reverse
+        G={fix:list(A)} if fix is not None else {}
+        for a in sorted(A) if fix is None else (): G.setdefault((*options(a),*pic_options(a)),[]).append(a)
+        if len(G)>1:
+            y=sorted(A)[len(A)//2]; y=(*options(y),*pic_options(y)) # with the options of the main part every function is compared too: some copies come from a library with other options
+            J=[(start,path,inc,B,extra,k) for k,B in G.items() if k!=y]+[(start,path,inc,sorted(A),extra,y)]
+            if multiprocessing.current_process().name=='MainProcess' and not os.environ.get('SERIAL'):
+                with multiprocessing.get_context('fork').Pool(len(J)) as p: R=p.map(_m2,J,1)
+            else: R=[_m2(j) for j in J]
+            for m in R:
+                for a,r in m.items():
+                    if a not in o or (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r
+            return o
+        extra=(*extra,*next(iter(G)))
     try: d=compile_(path,inc,extra,start)
     except GccError as e:
         if A is None: raise
@@ -185,7 +199,7 @@ def match1(path,inc,A,extra=(),start=None):  # A None: every original function t
         for a in A:
             w=''
             for n in I['F'][a]:
-                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+"/x.o",n,a)); break
+                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+'/x.o',n,a)); break
                 except Exception as e: w=str(e)[:400]
             else: o[a]=(False,0.0,w)
     finally: shutil.rmtree(d,ignore_errors=True)
@@ -205,16 +219,28 @@ def text(r,mx=14):
 def loose(v): # without addresses: only used to decide whether another start state is worth a try
     return re.sub(r"0x[0-9a-f]{6,}|\+[0-9a-f]+$|(?<=^call ).*","A",v)
 STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
+def _m2(x): return match1(*x[1:5],x[0],x[5])
+def _m1(x): return x[0],match1(*x[1:],x[0])
 def match(path,inc,A,extra=(),starts=STARTS):
     """the best result over the possible states of the scratch register search at the start of the function"""
     if A is None: A=defined(path,inc,extra)
     if not A: return {}
     o=match1(path,inc,A,extra,starts[0]); o={a:r+(starts[0],) for a,r in o.items()}
     g=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x))
-    for k in starts[1:]:
-        # another start can only help where the same instruction uses another register
-        L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2]) or sorted(loose(g(v)) for d in r[2] for v in d[1])==sorted(loose(g(v)) for d in r[2] for v in d[2]))]
-        if not L: break
-        for a,r in match1(path,inc,L,extra,k).items():
+    # another start can only help where the same instruction uses another register
+    pick=lambda:[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2]) or sorted(loose(g(v)) for d in r[2] for v in d[1])==sorted(loose(g(v)) for d in r[2] for v in d[2]))]
+    def take(k,m):
+        for a,r in m.items():
             if (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r+(k,)
+    if multiprocessing.current_process().name=='MainProcess' and not os.environ.get('SERIAL'): # one file for a worker: all starts at the same time (batch tools have their own processes)
+        L=pick()
+        if L:
+            tree(inc)
+            with multiprocessing.get_context('fork').Pool(max(2,min(len(starts)-1,(os.cpu_count() or 4)*5//8))) as p: R=p.map(_m1,[(k,path,inc,L,extra) for k in starts[1:]],1)
+            for k,m in R: take(k,m)
+    else:
+        for k in starts[1:]:
+            L=pick()
+            if not L: break
+            take(k,match1(path,inc,L,extra,k))
     return {a:r[:3] for a,r in o.items()}

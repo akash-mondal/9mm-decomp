@@ -17,6 +17,20 @@
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/detail/IMaterialParameters.h"
 
+namespace glitch { namespace ps {
+
+void *PS_NEW(unsigned long size)
+{
+    return GlitchAlloc(size, memory::EMH_0);
+}
+
+void PS_FREE(void *data)
+{
+    GlitchFree(data);
+}
+
+}}
+
 namespace glitch { namespace collada {
 
 typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > CMaterialParameters;
@@ -182,7 +196,7 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
             const unsigned int size = sizeof(unsigned short) * m_referenceCounted->m_primitiveStream.m_unk_8 * BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
             if (target->m_unk_C < size)
-                target->reset(size, GlitchAlloc(size, memory::EMH_0), true);
+                target->reset(size, ps::PS_NEW(size), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
             for (int i = 0; i < BillboardMaxParticles; ++i, out += INDICES_PER_BILLBOARD) {
@@ -217,7 +231,7 @@ void CParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMesh
             const unsigned int size = sizeof(unsigned short) * m_referenceCounted->m_primitiveStream.m_unk_8 * maxParticles;
             target = indexBuffer;
             if (target->m_unk_C < size)
-                target->reset(size, GlitchAlloc(size, memory::EMH_0), true);
+                target->reset(size, ps::PS_NEW(size), true);
             CIndexWriter to(target.get());
 
             int firstIndex = 0;

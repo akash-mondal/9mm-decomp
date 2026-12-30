@@ -32,7 +32,7 @@ struct CGlitchNewParticleSystemSceneNode : glitch::collada::IParticleSystemScene
 
     glitch::ps::IParticleSystem<glitch::ps::GNPSParticle> *m_unk_160; // +0x160
     glitch::collada::SGNPSEmitter *m_sgnpsEmitter; // +0x164
-    int m_unk_168; // +0x168
+    glitch::core::matrix4 *m_unk_168; // +0x168
     bool m_unk_16C; // +0x16C
     glitch::video::IVideoDriver *m_videoDriver; // +0x170
     unsigned int m_unk_174; // +0x174

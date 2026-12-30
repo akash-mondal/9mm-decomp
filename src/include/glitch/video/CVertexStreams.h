@@ -9,6 +9,8 @@
 namespace glitch { namespace video {
 // size about 0x54 (never allocated alone)
 struct CVertexStreams {
+    glitch::video::SVertexStream *getStreams() { return const_cast<glitch::video::SVertexStream *>(static_cast<const CVertexStreams *>(this)->getStreams()); }
+    const glitch::video::SVertexStream *getStreams() const { return &m_unk_14; } // position, texture coordinates, normal, colours
     CVertexStreams(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b03c
     ~CVertexStreams(); // 0x38b9ba
     HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStreamData &, bool); // 0x2d70c

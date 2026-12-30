@@ -13,6 +13,8 @@ struct CPrimitiveStream {
     template<typename T0> struct SMapBuffer {
         FORCE_INLINE SMapBuffer(const CPrimitiveStream &stream, glitch::video::E_BUFFER_READ_MAP_ACCESS access)
             : m_primitiveStream(&stream), m_unk_4(reinterpret_cast<T0 *>(reinterpret_cast<const char *>(static_cast<const IBuffer *>(stream.m_buffer.get())->map(access)) + stream.m_unk_4)) {}
+        FORCE_INLINE SMapBuffer(const CPrimitiveStream &stream, glitch::video::E_BUFFER_MAP_ACCESS access)
+            : m_primitiveStream(&stream), m_unk_4(reinterpret_cast<T0 *>(reinterpret_cast<char *>(const_cast<Vertex *>(stream.m_buffer->map(access))) + stream.m_unk_4)) {}
         FORCE_INLINE ~SMapBuffer()
         {
             if (m_unk_4)

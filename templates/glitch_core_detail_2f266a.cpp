@@ -1,4 +1,4 @@
-// 2f2d66 2f2da2 2f2e04 2f2e54 2f2f20 2f2f6e  start 0
+// 2f2d66 2f2da2 2f2e04 2f2e54 2f2eb6 2f2f20 2f2f6e 2f2fc8  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use1(op3_t<unsigned long const* >::t *a0, op3_t<unsigned long const* >::t *a1, op3_t<unsigned long const >::t *a2) { std::lower_bound<unsigned long const*, unsigned long>(*a0, *a1, *a2); } 
 void op3_use2(op3_t<boost::unordered_detail::hash_table_data_unique_keys<glitch::core::SAllocator<glitch::core::detail::SSharedStringHeapEntry, (glitch::memory::E_MEMORY_HINT)0> > >::t *o) { o->delete_buckets(); } 

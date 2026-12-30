@@ -345,8 +345,9 @@ enum E_HARDWARE_MAPPING {
 }}
 namespace glitch { namespace video {
 enum E_INDEX_TYPE {
-    EIT_16BIT = 0,
-    EIT_32BIT = 1,
+    EIT_8BIT = 0,
+    EIT_16BIT = 1,
+    EIT_32BIT = 2,
 };
 }}
 namespace glitch { namespace scene {

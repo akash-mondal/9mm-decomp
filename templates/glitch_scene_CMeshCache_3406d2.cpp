@@ -1,4 +1,4 @@
-// 3414e8 341500 341678 3416e5 3418a0 3418da 341914 341948 34197a 341bcc 341c18 341dc6 341e21 341e68 341f02 341f4a 3421f4  start 0
+// 3414e8 341500 341678 3416e5 3418a0 3418da 341914 341948 34197a 341c18 341dc6 341e21 341e68 341f02 341f4a 342066 3421f4  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::scene::CMeshCache::MeshEntry, glitch::core::SAllocator<glitch::scene::CMeshCache::MeshEntry, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<boost::intrusive_ptr<glitch::scene::IMesh>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::IMesh>, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

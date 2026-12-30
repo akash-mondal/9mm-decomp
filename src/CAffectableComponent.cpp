@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentAffectable.h"
 #include "functions.h"
 #include "globals.h"
@@ -6,6 +7,8 @@
 #include "game/CMemoryStream.h"
 #include "game/CSoldierAIComponent.h"
 #include "game/CZone.h"
+
+
 
 CComponentAffectable::~CComponentAffectable()
 {
@@ -21,9 +24,15 @@ int CAffectableComponent::GetType() const
     return 0x35;
 }
 
-CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+void CAffectableComponent::GetHit()
 {
+    std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin();
+    CSoldierAIComponent *soldier;
+    for (; m_gameObject->m_unk_CC->m_unk_54.end() != it; ++it) {
+        soldier = static_cast<CSoldierAIComponent *>((*it)->GetComponent(0x2d));
+        CSoldierAIComponent* tmp0 = soldier;
+        if (tmp0 != NULL && ((*it)->m_unk_58 - m_gameObject->m_unk_58).getLength() <= m_componentAffectable->m_unk_4) soldier->m_unk_84 = true;
+    }
 }
 
 void CAffectableComponent::Load(CMemoryStream *stream)
@@ -67,13 +76,8 @@ void CAffectableComponent::Init()
 {
 }
 
-void CAffectableComponent::GetHit()
+// place unknown
+CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin();
-    CSoldierAIComponent *soldier;
-    for (; m_gameObject->m_unk_CC->m_unk_54.end() != it; ++it) {
-        soldier = static_cast<CSoldierAIComponent *>((*it)->GetComponent(0x2d));
-        CSoldierAIComponent* tmp0 = soldier;
-        if (tmp0 != NULL && ((*it)->m_unk_58 - m_gameObject->m_unk_58).getLength() <= m_componentAffectable->m_unk_4) soldier->m_unk_84 = true;
-    }
 }

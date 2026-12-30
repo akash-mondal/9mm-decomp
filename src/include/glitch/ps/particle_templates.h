@@ -133,14 +133,14 @@ template<typename T0> void IParticleSystem<T0>::init()
     this->initPRenderDataModel();
 }
 
-inline bool isAlive(const SParticle &particle)
+template<typename T0> inline bool isAlive(const T0 &particle)
 {
-    return particle.m_unk_3C < particle.m_unk_40 && particle.m_unk_3C >= 0.0f;
+    return particle.m_age < particle.m_life && particle.m_age >= 0.0f;
 }
 
-inline bool isDead(const SParticle &particle)
+template<typename T0> inline bool isDead(const T0 &particle)
 {
-    return particle.m_unk_3C >= particle.m_unk_40 || particle.m_unk_3C < 0.0f;
+    return particle.m_age >= particle.m_life || particle.m_age < 0.0f;
 }
 
 template<typename T0> void IParticleSystem<T0>::update(float time)
@@ -257,15 +257,15 @@ template<typename T0> void PLifeModel<T0>::initPLife(typename IParticleContext<T
     PSRandom *random = this->getPRand();
     for (; it != end; ++it) {
         const float variation = randomFloat(random) * m_unk_8 + m_unk_8 * -0.5f;
-        it->m_unk_3C = 0.0f;
-        it->m_unk_40 = variation + m_unk_4;
+        it->m_age = 0.0f;
+        it->m_life = variation + m_unk_4;
     }
 }
 
 template<typename T0> void PLifeModel<T0>::applyPLife(typename IParticleContext<T0>::ParticleItt it, typename IParticleContext<T0>::ParticleItt end)
 {
     for (; it != end; ++it)
-        it->m_unk_3C += this->m_unk_50;
+        it->m_age += this->m_unk_50;
 }
 
 // ---- size
@@ -294,10 +294,10 @@ template<typename T0> void PSizeModel<T0>::initPSize(typename IParticleContext<T
     for (; it != end; ++it) {
         const float variation = randomFloat(random) * spread + spread * -0.5f;
         if (m_unk_C > 0.0f) {
-            it->m_unk_44 = 0.0f;
-            it->m_unk_48 = variation + m_unk_4;
+            it->m_size = 0.0f;
+            it->m_targetSize = variation + m_unk_4;
         } else {
-            it->m_unk_44 = it->m_unk_48 = variation + m_unk_4;
+            it->m_size = it->m_targetSize = variation + m_unk_4;
         }
     }
 }
@@ -305,11 +305,11 @@ template<typename T0> void PSizeModel<T0>::initPSize(typename IParticleContext<T
 template<typename T0> void PSizeModel<T0>::applyPSize(typename IParticleContext<T0>::ParticleItt it, typename IParticleContext<T0>::ParticleItt end)
 {
     for (; it != end; ++it) {
-        it->m_unk_44 = it->m_unk_48;
-        if (m_unk_C > 0.0f && it->m_unk_3C < m_unk_C)
-            it->m_unk_44 *= it->m_unk_3C / m_unk_C;
-        if (m_unk_10 > 0.0f && it->m_unk_40 - it->m_unk_3C < m_unk_10)
-            it->m_unk_44 = it->m_unk_48 * ((it->m_unk_40 - it->m_unk_3C) / m_unk_10);
+        it->m_size = it->m_targetSize;
+        if (m_unk_C > 0.0f && it->m_age < m_unk_C)
+            it->m_size *= it->m_age / m_unk_C;
+        if (m_unk_10 > 0.0f && it->m_life - it->m_age < m_unk_10)
+            it->m_size = it->m_targetSize * ((it->m_life - it->m_age) / m_unk_10);
     }
 }
 
@@ -353,8 +353,8 @@ template<typename T0> void PColorModel<T0>::initPColor(typename IParticleContext
     for (; it != end; ++it) {
         const float offset = offsetSpread != 0.0f ? randomFloat(random) * offsetSpread + offsetSpread * -0.5f : 0.0f;
         const float length = lengthSpread != 0.0f ? randomFloat(random) * lengthSpread + lengthSpread * -0.5f : 0.0f;
-        it->m_unk_34 = offset + m_unk_10;
-        it->m_unk_38 = length + m_unk_18;
+        it->m_animOffset = offset + m_unk_10;
+        it->m_animLength = length + m_unk_18;
     }
 }
 
@@ -374,7 +374,7 @@ template<typename T0> void PColorModel<T0>::applyPColor(typename IParticleContex
     int transformKey = 0;
     collada::SAnimationCache cache;
     for (; it != end; ++it) {
-        const float time = (m_unk_C == PANIM_KEY_MAPPING_LIFE ? it->m_unk_3C * it->m_unk_38 / it->m_unk_40 * m_unk_20 + it->m_unk_34 : it->m_unk_34 + it->m_unk_3C) * 1000.0f;
+        const float time = (m_unk_C == PANIM_KEY_MAPPING_LIFE ? it->m_age * it->m_animLength / it->m_life * m_unk_20 + it->m_animOffset : it->m_animOffset + it->m_age) * 1000.0f;
 
         if (m_unk_4) {
             const collada::SAnimationAccessor accessor(m_unk_4, this->m_animationData, &cache);
@@ -382,17 +382,17 @@ template<typename T0> void PColorModel<T0>::applyPColor(typename IParticleContex
             accessor.getValue((int)time, &transform, transformKey, false);
             const float cosine = cosf(transform.m_rotation);
             const float sine = sinf(transform.m_rotation);
-            it->m_unk_1C = transform.m_scale.X * cosine;
-            it->m_unk_20 = -sine * transform.m_scale.X;
-            it->m_unk_24 = transform.m_offset.X;
-            it->m_unk_28 = sine * transform.m_scale.Y;
-            it->m_unk_2C = cosine * transform.m_scale.Y;
-            it->m_unk_30 = transform.m_offset.Y;
+            it->m_textureUX = transform.m_scale.X * cosine;
+            it->m_textureUY = -sine * transform.m_scale.X;
+            it->m_textureU = transform.m_offset.X;
+            it->m_textureVX = sine * transform.m_scale.Y;
+            it->m_textureVY = cosine * transform.m_scale.Y;
+            it->m_textureV = transform.m_offset.Y;
         }
         if (m_unk_8) {
             int colorKey = (int)(time / 33.333332);
             const collada::SAnimationAccessor accessor(m_unk_8, this->m_animationData, &cache);
-            accessor.getValue((int)time, &it->m_unk_18, colorKey, true);
+            accessor.getValue((int)time, &it->m_color, colorKey, true);
         }
     }
 }
@@ -439,7 +439,7 @@ template<typename T0> void PEmitterModel<T0>::initPPosition(typename IParticleCo
     if (!this->m_unk_54 && this->getWorldMatrixPtr())
         m_pdSphere->transform(*this->getWorldMatrixPtr());
     for (; it != end; ++it)
-        it->m_unk_0 = m_pdSphere->generate(*random);
+        it->m_position = m_pdSphere->generate(*random);
 }
 
 // ---- motion
@@ -475,8 +475,8 @@ template<typename T0> void PMotionModel<T0>::initPMotion(typename IParticleConte
     for (; it != end; ++it) {
         const float speed = speedSpread != 0.0f ? randomFloat(random) * speedSpread + speedSpread * -0.5f : 0.0f;
         if (isNull(m_unk_4)) {
-            it->m_unk_C = (random->RandVec() - vHalf).normalize();
-            it->m_unk_C *= speed + m_unk_14;
+            it->m_velocity = (random->RandVec() - vHalf).normalize();
+            it->m_velocity *= speed + m_unk_14;
         } else {
             if (m_unk_10 > 0.0f) {
                 core::vector3df varied(m_unk_4);
@@ -488,7 +488,7 @@ template<typename T0> void PMotionModel<T0>::initPMotion(typename IParticleConte
                 direction = m_unk_4;
             }
             world.rotateVect(direction);
-            it->m_unk_C = direction.normalize() * (speed + m_unk_14);
+            it->m_velocity = direction.normalize() * (speed + m_unk_14);
         }
     }
 }
@@ -496,7 +496,7 @@ template<typename T0> void PMotionModel<T0>::initPMotion(typename IParticleConte
 template<typename T0> void PMotionModel<T0>::applyPMotion(typename IParticleContext<T0>::ParticleItt it, typename IParticleContext<T0>::ParticleItt end)
 {
     for (; it != end; ++it)
-        it->m_unk_0 += it->m_unk_C * this->m_unk_50;
+        it->m_position += it->m_velocity * this->m_unk_50;
 }
 
 // ---- spin
@@ -527,18 +527,18 @@ template<typename T0> void PSpinModel<T0>::initPSpin(typename IParticleContext<T
     const float phaseSpread = m_unk_C * m_unk_10;
     const float axisSpread = m_unk_20 * DEGREES_HALF_TURN;
     for (; it != end; ++it) {
-        it->m_unk_4C = (timeSpread != 0.0f ? randomFloat(random) * timeSpread + timeSpread * -0.5f : 0.0f) + m_unk_4;
-        it->m_unk_50 = (phaseSpread != 0.0f ? randomFloat(random) * phaseSpread + phaseSpread * -0.5f : 0.0f) + m_unk_C;
+        it->m_spinTime = (timeSpread != 0.0f ? randomFloat(random) * timeSpread + timeSpread * -0.5f : 0.0f) + m_unk_4;
+        it->m_angle = (phaseSpread != 0.0f ? randomFloat(random) * phaseSpread + phaseSpread * -0.5f : 0.0f) + m_unk_C;
         if (m_unk_24 == PSPIN_RANDOM) {
-            it->m_unk_54 = (random->RandVec() - vHalf).normalize();
+            it->m_spinAxis = (random->RandVec() - vHalf).normalize();
         } else {
-            core::vector3df axis = m_unk_24 == PSPIN_DIRECTION ? it->m_unk_C : m_unk_14;
+            core::vector3df axis = m_unk_24 == PSPIN_DIRECTION ? it->m_velocity : m_unk_14;
             if (axisSpread > 0.0f) {
                 axis.rotateXYBy(randomFloat(random) * axisSpread + axisSpread * -0.5f);
                 axis.rotateYZBy(randomFloat(random) * axisSpread + axisSpread * -0.5f);
                 axis.rotateXZBy(randomFloat(random) * axisSpread + axisSpread * -0.5f);
             }
-            it->m_unk_54 = axis.normalize();
+            it->m_spinAxis = axis.normalize();
         }
     }
 }
@@ -546,7 +546,7 @@ template<typename T0> void PSpinModel<T0>::initPSpin(typename IParticleContext<T
 template<typename T0> void PSpinModel<T0>::applyPSpin(typename IParticleContext<T0>::ParticleItt it, typename IParticleContext<T0>::ParticleItt end)
 {
     for (; it != end; ++it)
-        it->m_unk_50 += it->m_unk_4C != 0.0f ? FULL_TURN / it->m_unk_4C * this->m_unk_50 : 0.0f;
+        it->m_angle += it->m_spinTime != 0.0f ? FULL_TURN / it->m_spinTime * this->m_unk_50 : 0.0f;
 }
 
 // ---- forces
@@ -645,24 +645,24 @@ template<typename T0> void PSBillboardPositionBaker<T0>::getPerParticleSystemPos
 
 template<typename T0> void PSBillboardPositionBaker<T0>::convertVertexPosition(__gnu_cxx::__normal_iterator<const T0 *, std::vector<T0, core::SAllocator<T0> > > it, unsigned int vertex, unsigned int index, const video::SVertexStream::SMapBuffer<core::vector3df> &positions)
 {
-    Position[8] = (it->m_unk_0 + Pivot) + Position[index + 4] * it->m_unk_44;
+    Position[8] = (it->m_position + Pivot) + Position[index + 4] * it->m_size;
     positions[vertex] = Position[8];
 }
 
 template<typename T0> void PSGenericPositionBaker<T0>::getPerParticlePosition(const IParticleContext<T0> *, __gnu_cxx::__normal_iterator<const T0 *, std::vector<T0, core::SAllocator<T0> > > it)
 {
     const core::vector3df forward(0.0f, 0.0f, 1.0f);
-    core::vector3df axis = it->m_unk_C.crossProduct(forward).normalize();
-    core::vector3df direction = it->m_unk_C;
+    core::vector3df axis = it->m_velocity.crossProduct(forward).normalize();
+    core::vector3df direction = it->m_velocity;
     direction = direction.normalize();
     core::quaternion rotation;
     rotation.fromAngleAxis(acosf(direction.dotProduct(forward)), -axis);
     rotation.getMatrix(RotMat);
 
     core::quaternion spin;
-    if (it->m_unk_50 > 0.0f) {
-        const core::vector3df spinAxis = it->m_unk_54.X > 0.0f ? -it->m_unk_54 : it->m_unk_54;
-        spin.fromAngleAxis(it->m_unk_50, spinAxis);
+    if (it->m_angle > 0.0f) {
+        const core::vector3df spinAxis = it->m_spinAxis.X > 0.0f ? -it->m_spinAxis : it->m_spinAxis;
+        spin.fromAngleAxis(it->m_angle, spinAxis);
         spin.getMatrix(SpinMat);
     }
 }
@@ -674,7 +674,7 @@ template<typename T0> void PSGenericPositionBaker<T0>::convertVertexPosition(__g
     position -= SceneNodeWorldMat->getTranslation();
     SpinMat.rotateVect(position);
     RotMat.rotateVect(position);
-    position += it->m_unk_0;
+    position += it->m_position;
 }
 
 }
@@ -766,7 +766,7 @@ template<typename T0, typename T1, typename T2, typename T3, typename T4, typena
 template<typename T0, typename T1, typename T2, typename T3, typename T4, typename T5> void PRenderDataBillboardModel<T0, T1, T2, T3, T4, T5>::deallocateBuffer()
 {
     if (m_unk_90 && m_unk_8C) {
-        GlitchFree(m_unk_90);
+        PS_FREE(m_unk_90);
         m_unk_90 = 0;
         m_pRenderData.m_vertexStreams->m_unk_14.m_unk_0->reset(0, 0, false);
     }
@@ -819,10 +819,10 @@ template<typename T0, typename T1, typename T2, typename T3, typename T4, typena
     const core::vector3df eye = m_unk_30.getTranslation();
     typedef typename std::vector<T0, core::SAllocator<T0> >::const_iterator ConstIterator;
     for (typename IParticleContext<T0>::ParticleItt particle = it; particle != ConstIterator(end); ++particle) {
-        particle->m_unk_60 = (eye - particle->m_unk_0).getLengthSQ();
+        particle->m_depth = (eye - particle->m_position).getLengthSQ();
         core::vector3df center;
-        center.set(particle->m_unk_0);
-        const float extent = 0.5f * particle->m_unk_44;
+        center.set(particle->m_position);
+        const float extent = 0.5f * particle->m_size;
         m_unk_74.addInternalPoint(center + extent);
         m_unk_74.addInternalPoint(center - extent);
     }

@@ -61,12 +61,6 @@ struct SLevelInfoMP
 
 const SLevelInfoMP *GetLevelInfoMP(int);
 
-struct CLobbyRoomEntry
-{
-    int m_unk_0;
-    int m_unk_4;
-    char m_state;
-};
 
 enum
 {
@@ -273,7 +267,7 @@ void OnlineConnectToServer::UpdateInternalState()
     case STATE_SET_READY:
     {
         char text[1024];
-        if (XPlayerManager::GetInstance()->m_unk_4->m_unk_168 && XPlayerManager::GetInstance()->m_unk_4->m_unk_168->m_state == PLAYER_READY)
+        if (XPlayerManager::GetInstance()->m_unk_4->m_unk_168 && XPlayerManager::GetInstance()->m_unk_4->m_unk_168->m_unk_8 == PLAYER_READY)
         {
             XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_16, LOBBY_STATE_13);
             XPlayerManager::GetInstance()->m_unk_4->IsHandleEventSetReady();
@@ -323,7 +317,7 @@ void OnlineConnectToServer::UpdateInternalState()
         bool allLaunched = true;
         for (int i = 0; i < XPlayerManager::GetInstance()->m_unk_4->m_unk_16C; ++i)
         {
-            if (XPlayerManager::GetInstance()->m_unk_4->m_unk_164[i]->m_state != PLAYER_LAUNCHED)
+            if (XPlayerManager::GetInstance()->m_unk_4->m_unk_164[i]->m_unk_8 != PLAYER_LAUNCHED)
                 allLaunched = false;
         }
         if (allLaunched)

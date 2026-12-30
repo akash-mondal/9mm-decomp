@@ -69,3 +69,12 @@ int FlashCharacter::GetTextWidth() const
     }
     return 0;
 }
+
+bool FlashCharacter::IsPlaying()
+{
+    if (!validate()) {
+        return 0;
+    }
+    gameswf::edit_text_character *a_edit_text_character = m_edit_text_character;
+    return a_edit_text_character->get_play_state() != 1;
+}

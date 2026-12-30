@@ -23,7 +23,7 @@ const glitch::core::quaternion &glitch::scene::CTerrainSceneNode::getRotation() 
 
 unsigned int glitch::scene::CTerrainSceneNode::getMaterialCount() const
 {
-    glitch::scene::CMesh *a_mesh = m_mesh;
+    glitch::scene::CMesh *a_mesh = m_mesh.get();
     return a_mesh->getMeshBufferCount();
 }
 

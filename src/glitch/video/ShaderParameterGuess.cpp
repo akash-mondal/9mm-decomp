@@ -11,54 +11,70 @@
 #include <ctype.h>
 #include <map>
 
-namespace glitch { namespace core {
-
+namespace glitch {
+namespace core {
 inline SScopedEnableProcessBufferHeapExcess::SScopedEnableProcessBufferHeapExcess(bool enabled)
 {
     m_unk_0 = isProcessBufferHeapExcessEnabled();
     setProcessBufferHeapExcessEnabled(enabled);
 }
-
-}}
-
+}
+}
 namespace glitch {
-
 int registerInitStep(void (*step)(bool));
-
-namespace core { namespace detail {
+}
+namespace glitch {
+namespace core {
+namespace detail {
 bool registerSharedStringHeapInit();
-}}
-
+}
+}
+}
+namespace glitch {
 namespace video {
-
 const char *const *getStringsInternal(E_SHADER_PARAMETER_TYPE *);
-
+}
+}
+namespace glitch {
+namespace video {
 typedef std::map<const char *, E_SHADER_PARAMETER_TYPE, core::SStringLess, core::SAllocator<std::pair<const char *const, E_SHADER_PARAMETER_TYPE> > > ParameterTypeMap;
-
+}
+}
+namespace glitch {
+namespace video {
 static const int ParameterTypeCount = 62;
-
-// The characters of a temporary buffer; the original reads the pointer as an untyped one.
+}
+}
+namespace glitch {
+namespace video {
 static inline char *getText(const core::SScopedProcessArray<char> &buffer)
 {
     return static_cast<char *>(*reinterpret_cast<void *const *>(&buffer.m_data));
 }
-
+}
+}
+namespace glitch {
+namespace video {
 static inline const char *getString(unsigned short type)
 {
     if (type == 0xff)
         return "unknown";
     return getStringsInternal(static_cast<E_SHADER_PARAMETER_TYPE *>(0))[type];
 }
-
+}
+}
+namespace glitch {
+namespace video {
 static inline void copyLowerCase(const char *text, int length, char *destination)
 {
     std::transform(text, text + length, destination, ::tolower);
     destination[length] = '\0';
 }
-
+}
+}
+namespace glitch {
+namespace video {
 namespace {
-
-// Hands out the names of all parameter types in small letters, one after the other.
 struct SNextType {
     SNextType() : m_type(0) {}
     std::pair<const char *, E_SHADER_PARAMETER_TYPE> operator()()
@@ -80,7 +96,12 @@ struct SNextType {
     int m_type;
     static core::SSharedString StringsBank[ParameterTypeCount];
 };
-
+}
+}
+}
+namespace glitch {
+namespace video {
+namespace {
 void init(bool start)
 {
     if (start)
@@ -88,7 +109,12 @@ void init(bool start)
     for (int i = 0; i != ParameterTypeCount; ++i)
         SNextType::StringsBank[i] = core::SSharedString();
 }
-
+}
+}
+}
+namespace glitch {
+namespace video {
+namespace {
 int registerNextTypeStringsBankInit()
 {
     core::detail::registerSharedStringHeapInit();
@@ -99,13 +125,26 @@ int registerNextTypeStringsBankInit()
     }
     return 0;
 }
-
+}
+}
+}
+namespace glitch {
+namespace video {
+namespace {
 int registation = registerNextTypeStringsBankInit();
-
+}
+}
+}
+namespace glitch {
+namespace video {
+namespace {
 core::SSharedString SNextType::StringsBank[ParameterTypeCount];
-
+}
+}
 }
 
+namespace glitch {
+namespace video {
 E_SHADER_PARAMETER_TYPE guessShaderParameterType(const char *name)
 {
     using boost::assign::map_list_of;
@@ -372,5 +411,5 @@ E_SHADER_PARAMETER_TYPE guessShaderParameterType(const char *name)
     ParameterTypeMap::const_iterator found = ParameterTypeDictionary.find(key.get());
     return found == ParameterTypeDictionary.end() ? ESPT_255 : found->second;
 }
-
-}}
+}
+}

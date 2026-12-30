@@ -18,6 +18,9 @@ template<typename T0> struct GNPSSizeModel : virtual glitch::ps::IParticleContex
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
     int m_unk_C; // +0xC
-    float m_unk_10; // +0x10
+    union {
+        float m_scale; // +0x10
+        glitch::collada::SAnimation *m_scaleTrack; // +0x10, when it changes over the life
+    };
 };
 }}

@@ -38,8 +38,8 @@ FORCE_INLINE bool equals(const unsigned int a, const unsigned int b, const unsig
 {
     return (a + tolerance >= b) && (a - tolerance <= b);
 }
-FORCE_INLINE bool iszero(const double a, const double tolerance = ROUNDING_ERROR_64) { return fabs(a) <= tolerance; }
-FORCE_INLINE bool iszero(const float a, const float tolerance = ROUNDING_ERROR_32) { return fabsf(a) <= tolerance; }
+FORCE_INLINE bool iszero(const double a, const double tolerance = ROUNDING_ERROR_64) { return __builtin_fabs(a) <= tolerance; }
+FORCE_INLINE bool iszero(const float a, const float tolerance = ROUNDING_ERROR_32) { return __builtin_fabsf(a) <= tolerance; }
 FORCE_INLINE bool iszero(const int a, const int tolerance = 0) { return (a & 0x7ffffff) <= tolerance; }
 FORCE_INLINE bool iszero(const unsigned int a, const unsigned int tolerance = 0) { return a <= tolerance; }
 FORCE_INLINE int s32_min(int a, int b) { int mask = (a - b) >> 31; return (a & mask) | (b & ~mask); }

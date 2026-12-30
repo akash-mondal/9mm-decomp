@@ -1,4 +1,4 @@
-// 963d1 96450 96474 96498 964b0 964ba 964d2 966b0 96982  start 0
+// 963d1 96450 96474 96498 964b0 964ba 964d2 9650a 966b0 96982  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CDebugDrawComponent::DebugCapsule* >::t *a0, op3_t<CDebugDrawComponent::DebugCapsule* >::t *a1, op3_t<CDebugDrawComponent::DebugCapsule* >::t *a2) { o->__copy_b<CDebugDrawComponent::DebugCapsule*, CDebugDrawComponent::DebugCapsule*>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<CDebugDrawComponent::DebugCapsule* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CDebugDrawComponent::DebugCapsule const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<CDebugDrawComponent::DebugCapsule*, unsigned long, CDebugDrawComponent::DebugCapsule>(*a0, *a1, *a2, *a3); } 

@@ -1,4 +1,4 @@
-// e772c e7773 e77bc e7805 e784e e7872 e7894 e78b6 e78d8 e7a0a e7a4a e7a84 e7a9c e7aa6 e7abe e7ac8 e7af6 e7bd4 e7c66 e7cf2 e7e50 e7ece e7fbe e804a e81e2 e822e e8262  start 0
+// e7773 e77bc e7805 e784e e7872 e7894 e78b6 e78d8 e7a0a e7a4a e7a84 e7a9c e7aa6 e7abe e7ac8 e7af6 e7bd4 e7c66 e7cf2 e7e50 e7ece e7fbe e804a e81e2 e822e e8262  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<EventManager::EventAssociation, std::allocator<EventManager::EventAssociation> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<EventManager::EventAssociation*, std::vector<EventManager::EventAssociation, std::allocator<EventManager::EventAssociation> > > >::t *a0) { o->erase(*a0); } 
 void op3_use1(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<EventManager::EventHolder* >::t *a0, op3_t<EventManager::EventHolder* >::t *a1, op3_t<EventManager::EventHolder* >::t *a2) { o->copy<EventManager::EventHolder*, EventManager::EventHolder*>(*a0, *a1, *a2); } 

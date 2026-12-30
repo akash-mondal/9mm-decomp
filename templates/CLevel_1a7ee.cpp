@@ -146,7 +146,7 @@ void op3_use5038(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); }
 void op3_use5039(op3_t<__gnu_cxx::new_allocator<int> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use5040(op3_t<CZone** >::t *a0, op3_t<CZone** >::t *a1, op3_t<CZone** >::t *a2) { std::uninitialized_copy<CZone**, CZone**>(*a0, *a1, *a2); } 
 
-// 1d468 1d48c 1d4ae 1d5c0 1d5fc 1d620 1d642 1d776 1d7b2 1d7d4 1d8e6 1d922 1d944 1da76 1dab6 1dad8 1dc0a 1dc4a 1dc6c 1dcce 1dd92 1ddb4 1dec6 1df02 1df26 1e086 1e0cc 1e6fc  start 0
+// 1d468 1d48c 1d4ae 1d5c0 1d5fc 1d620 1d642 1d664 1d776 1d7b2 1d7d4 1d8e6 1d922 1d944 1da76 1dab6 1dad8 1dc0a 1dc4a 1dc6c 1dcce 1dd1e 1dd92 1ddb4 1dec6 1df02 1df26 1e086 1e0cc 1e6fc  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<CContainerAmmo> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<CContainerWeapon> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
@@ -320,7 +320,7 @@ typedef std::_Vector_base<CContainerWeaponVariation, std::allocator<CContainerWe
 void op3_use5046(op3_t<__gnu_cxx::new_allocator<CContainerGroup> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use5047(op3_t<CContainerGroup* >::t *a0, op3_t<CContainerGroup* >::t *a1, op3_t<CContainerGroup* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerGroup*, CContainerGroup*>(*a0, *a1, *a2, *a3); } 
 
-// 1f9fc 1fbb2 1fc00 1fc31 1fe5e 1ff38 20008 20052 20129 20322 20370 203e7 20440 20482 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
+// 1f9fc 1fbb2 1fc00 1fe5e 1ff38 1ff94 20008 20052 20129 20322 20370 203e7 20440 20482 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerAmmo*, std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > > >::t *a0, op3_t<CContainerAmmo const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
 void op3_use1(op3_t<std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > >::t *o, op3_t<CContainerAmmo const >::t *a0) { o->push_back(*a0); } 
@@ -428,6 +428,16 @@ void op3_use5049(op3_t<__gnu_cxx::new_allocator<CContainerSounds__> >::t *o, op3
 void op3_use5050(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerAmbient* >::t *a0, op3_t<CContainerAmbient* >::t *a1, op3_t<CContainerAmbient* >::t *a2) { o->__copy_b<CContainerAmbient*, CContainerAmbient*>(*a0, *a1, *a2); } 
 void op3_use5051(op3_t<__gnu_cxx::new_allocator<CContainerAmbient> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<CContainerAmbient, std::allocator<CContainerAmbient> > op3_c5052; void op3_use5052(op3_c5052 *o) { o->~_Vector_base(); } 
+
+// 1fc31  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerAmmo* >::t *a0, op3_t<CContainerAmmo* >::t *a1, op3_t<CContainerAmmo* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAmmo*, CContainerAmmo*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<CContainerWeaponVariation* >::t *a0, op3_t<CContainerWeaponVariation* >::t *a1, op3_t<CContainerWeaponVariation* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerWeaponVariation*, CContainerWeaponVariation*>(*a0, *a1, *a2, *a3); } 
+void op3_use2(op3_t<std::vector<int, std::allocator<int> >* >::t *a0, op3_t<std::vector<int, std::allocator<int> >* >::t *a1, op3_t<std::vector<int, std::allocator<int> >* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<std::vector<int, std::allocator<int> >*, std::vector<int, std::allocator<int> >*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<CContainerBulletCategory, std::allocator<CContainerBulletCategory> > op3_b3; struct op3_d3 : op3_b3 { op3_d3(op3_t<std::vector<CContainerBulletCategory, std::allocator<CContainerBulletCategory> > const >::t *a0); int op3_x; }; op3_d3::op3_d3(op3_t<std::vector<CContainerBulletCategory, std::allocator<CContainerBulletCategory> > const >::t *a0) : op3_b3(*a0) {} 
+typedef std::vector<CContainerBulletCategory, std::allocator<CContainerBulletCategory> > op3_c4; void op3_use4(op3_c4 *o) { o->~vector(); } 
+typedef std::vector<int, std::allocator<int> > op3_b5; struct op3_d5 : op3_b5 { op3_d5(op3_t<std::vector<int, std::allocator<int> > const >::t *a0); int op3_x; }; op3_d5::op3_d5(op3_t<std::vector<int, std::allocator<int> > const >::t *a0) : op3_b5(*a0) {} 
+typedef std::vector<int, std::allocator<int> > op3_c6; void op3_use6(op3_c6 *o) { o->~vector(); } 
 
 // 1fca6 20e7a  start 1
 template<class T> struct op3_t { typedef T t; };

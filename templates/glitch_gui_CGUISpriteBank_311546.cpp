@@ -1,4 +1,4 @@
-// 31196a 311982 31199a 3119e2 311b7e  start 0
+// 31196a 311982 31199a 3119e2 3119f0 311b7e  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::core::rect<int>, glitch::core::SAllocator<glitch::core::rect<int>, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<glitch::gui::SGUISprite, glitch::core::SAllocator<glitch::gui::SGUISprite, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

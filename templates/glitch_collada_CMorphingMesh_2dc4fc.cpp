@@ -1,4 +1,4 @@
-// 2dd54a 2dd59c 2dd5b4 2dd673 2dd6c6 2dd6fe 2dd964 2dd9ec 2dda84 2dddd4  start 0
+// 2dd54a 2dd59c 2dd5b4 2dd673 2dd6c6 2dd6fe 2dd7aa 2dd964 2dd9ec 2dda84 2dddd4  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<glitch::collada::CMorphingMesh::STarget, glitch::core::SAllocator<glitch::collada::CMorphingMesh::STarget, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<glitch::collada::CMorphingMesh::STarget* >::t *a1, op3_t<glitch::collada::CMorphingMesh::STarget* >::t *a2) { o->_M_allocate_and_copy<glitch::collada::CMorphingMesh::STarget*>(*a0, *a1, *a2); } 
 typedef std::_Vector_base<glitch::collada::CMorphingMesh::STarget, glitch::core::SAllocator<glitch::collada::CMorphingMesh::STarget, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

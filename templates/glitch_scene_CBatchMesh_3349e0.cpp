@@ -1,4 +1,4 @@
-// 337a5e 337a9a 337bd2 337bea 337c02 337c1a 337c32 337c62 337d5c 337de2 337dfa 337e74 337f14 33803c 33807c 3383a0 33844a 338678 3386c4 338710 3387a2 33896e 3389ba 338a52 338b44 338b80  start 0
+// 33576c 337a5e 337a9a 337bd2 337bea 337c02 337c1a 337c32 337c62 337d5c 337de2 337dfa 337e74 337f14 33803c 33807c 3383a0 33844a 338678 3386c4 338710 3387a2 33896e 3389ba 338a52 338b44 338b80  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef glitch::scene::CBatchMesh::SBatch op3_c0; void op3_use0(op3_c0 *o) { o->~SBatch(); } 
 void op3_use1(op3_t<std::auto_ptr<glitch::collada::CColladaDatabase> >::t *o, op3_t<glitch::collada::CColladaDatabase* >::t *a0) { o->reset(*a0); } 

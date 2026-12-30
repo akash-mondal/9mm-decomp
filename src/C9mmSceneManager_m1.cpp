@@ -118,12 +118,12 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
         if (m_zoneViewFrustums) {
             for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
                 const glitch::scene::SViewFrustum &frustum = (*m_zoneViewFrustums)[i];
-                if (box.MinEdge.X <= frustum.m_unk_78 &&
-                    box.MinEdge.Y <= frustum.m_unk_7C &&
-                    box.MinEdge.Z <= frustum.m_unk_80 &&
-                    frustum.m_unk_6C <= box.MaxEdge.X &&
-                    frustum.m_unk_70 <= box.MaxEdge.Y &&
-                    frustum.m_unk_74 <= box.MaxEdge.Z) {
+                if (box.MinEdge.X <= frustum.m_unk_6C.MaxEdge.X &&
+                    box.MinEdge.Y <= frustum.m_unk_6C.MaxEdge.Y &&
+                    box.MinEdge.Z <= frustum.m_unk_6C.MaxEdge.Z &&
+                    frustum.m_unk_6C.MinEdge.X <= box.MaxEdge.X &&
+                    frustum.m_unk_6C.MinEdge.Y <= box.MaxEdge.Y &&
+                    frustum.m_unk_6C.MinEdge.Z <= box.MaxEdge.Z) {
                     return false;
                 }
             }

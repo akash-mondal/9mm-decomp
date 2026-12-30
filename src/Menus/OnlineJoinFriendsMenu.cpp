@@ -104,12 +104,12 @@ void OnlineJoinFriendsMenu::GotFocus()
     const bool isLanguage9 = Application::GetInstance()->m_unk_88 == 9;
     FlashManager::GetInstance()->SetText("txt_title_invite", title, false, isLanguage9);
 
-    if (XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery)
+    if (XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery)
     {
-        delete XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery;
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = NULL;
+        delete XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery;
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = NULL;
     }
-    XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = new CLobbyParameterAndQuery();
+    XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = new CLobbyParameterAndQuery();
     XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_7, LOBBY_STATE_3);
     XPlayerManager::GetInstance()->m_unk_4->IsHandleEventFilterRoom_Friend(1);
 

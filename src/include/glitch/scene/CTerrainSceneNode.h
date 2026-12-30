@@ -8,32 +8,42 @@
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
+#include "glitch/scene/CMesh.h"
 
 namespace glitch { namespace scene {
 // size 0x1E8
 struct CTerrainSceneNode : glitch::scene::ISceneNode {
     struct STerrainData;
+    // size 0x38
+    struct SPatch {
+        SPatch() : m_currentLOD(-1), m_top(0), m_bottom(0), m_right(0), m_left(0) {}
+
+        int m_currentLOD; // +0x0
+        glitch::core::aabbox3df m_boundingBox; // +0x4
+        glitch::core::vector3df m_center; // +0x1C
+        SPatch *m_top; // +0x28
+        SPatch *m_bottom; // +0x2C
+        SPatch *m_right; // +0x30
+        SPatch *m_left; // +0x34
+    };
     // size about 0x7C (never allocated alone)
     struct STerrainData {
-        HEADER_INLINE STerrainData(int, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x36256e
+        HEADER_INLINE STerrainData(int patchSize, int maxLOD, const glitch::core::vector3df &position, const glitch::core::quaternion &rotation, const glitch::core::vector3df &scale) // 0x36256e
+            : m_unk_0(0), m_unk_4(position), m_quaternion(rotation), m_unk_20(0.0f, 0.0f, 0.0f), m_unk_2C(scale), m_unk_38(0.0f, 0.0f, 0.0f), m_unk_44(patchSize), m_unk_48(patchSize - 1), m_unk_4C(0), m_unk_50(maxLOD), m_unk_54(99999.9f, 99999.9f, 99999.9f, -99999.9f, -99999.9f, -99999.9f), m_unk_78(0) {}
 
         int m_unk_0; // +0x0
         glitch::core::vector3df m_unk_4; // +0x4
         glitch::core::quaternion m_quaternion; // +0x10
-        float m_unk_20; // +0x20
-        float m_unk_24; // +0x24
-        float m_unk_28; // +0x28
+        glitch::core::vector3df m_unk_20; // +0x20, the rotation pivot
         glitch::core::vector3df m_unk_2C; // +0x2C
-        float m_unk_38; // +0x38
-        float m_unk_3C; // +0x3C
-        float m_unk_40; // +0x40
+        glitch::core::vector3df m_unk_38; // +0x38, the center
         int m_unk_44; // +0x44
         int m_unk_48; // +0x48
         int m_unk_4C; // +0x4C
         int m_unk_50; // +0x50
         glitch::core::aabbox3df m_unk_54; // +0x54
         std::vector<double, glitch::core::SAllocator<double> > m_unk_6C; // +0x6C
-        glitch::core::stringw *m_unk_78; // +0x78
+        glitch::scene::CTerrainSceneNode::SPatch *m_unk_78; // +0x78
     };
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x35f5ce
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x36235c
@@ -68,7 +78,7 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     template<typename M0> void preRenderIndicesCalculationsDirect(M0 *); // 0x36265e
 
     glitch::scene::CTerrainSceneNode::STerrainData m_terrainData; // +0x118
-    glitch::scene::CMesh *m_mesh; // +0x194
+    boost::intrusive_ptr<glitch::scene::CMesh> m_mesh; // +0x194
     boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_meshBuffer; // +0x198
     int m_unk_19C; // +0x19C
     int m_unk_1A0; // +0x1A0
@@ -76,12 +86,8 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     bool m_unk_1A5; // +0x1A5
     bool m_unk_1A6; // +0x1A6
     bool m_unk_1A7; // +0x1A7
-    float m_unk_1A8; // +0x1A8
-    float m_unk_1AC; // +0x1AC
-    float m_unk_1B0; // +0x1B0
-    float m_unk_1B4; // +0x1B4
-    float m_unk_1B8; // +0x1B8
-    float m_unk_1BC; // +0x1BC
+    glitch::core::vector3df m_unk_1A8; // +0x1A8, the last camera position
+    glitch::core::vector3df m_unk_1B4; // +0x1B4, the last camera rotation
     float m_unk_1C0; // +0x1C0
     float m_unk_1C4; // +0x1C4
     float m_unk_1C8; // +0x1C8
@@ -94,9 +100,7 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
 }}
 SIZE_IS(glitch::scene::CTerrainSceneNode, 0x1E8);
 AT(glitch::scene::CTerrainSceneNode, m_terrainData, 0x118);
-AT(glitch::scene::CTerrainSceneNode, m_unk_1B0, 0x1B0);
 AT(glitch::scene::CTerrainSceneNode, m_heightmap_1DC, 0x1DC);
 SIZE_IS(glitch::scene::CTerrainSceneNode::STerrainData, 0x7C); // estimated
 AT(glitch::scene::CTerrainSceneNode::STerrainData, m_unk_0, 0x0);
-AT(glitch::scene::CTerrainSceneNode::STerrainData, m_unk_3C, 0x3C);
 AT(glitch::scene::CTerrainSceneNode::STerrainData, m_unk_78, 0x78);

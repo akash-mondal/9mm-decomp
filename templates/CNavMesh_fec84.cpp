@@ -1,4 +1,4 @@
-// ffe20 fff08 fff3a fff6c fff9b fffca fffea 10000a 10010c 10014a 10024c 10028a 1002a2  start 0
+// ffe20 ffec4 fff08 fff3a fff6c fff9b fffca fffea 10000a 10010c 10014a 10024c 10028a 1002a2  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::__normal_iterator<short*, std::vector<short, std::allocator<short> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<short*, std::vector<short, std::allocator<short> > > >::t *a1, op3_t<short const >::t *a2, op3_t<std::random_access_iterator_tag >::t *a3) { std::__find<__gnu_cxx::__normal_iterator<short*, std::vector<short, std::allocator<short> > >, short>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<glitch::core::line3d<float>* >::t *a0, op3_t<glitch::core::line3d<float>* >::t *a1, op3_t<glitch::core::line3d<float>* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<glitch::core::line3d<float>*, glitch::core::line3d<float>*>(*a0, *a1, *a2, *a3); } 

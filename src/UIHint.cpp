@@ -3,7 +3,6 @@
 #include "game/UIHint.h"
 
 namespace {
-
 const char *HintButtons[16] = {
     "hint_up",
     "hint_down",
@@ -22,7 +21,6 @@ const char *HintButtons[16] = {
     "hint_crouch",
     "hint_reload",
 };
-
 }
 
 void UIHint::ShowUIHint(int index, bool visible)

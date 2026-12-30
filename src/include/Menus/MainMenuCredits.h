@@ -22,7 +22,7 @@ struct MainMenuCredits : MenuState {
     void CalculateTextParameters(); // 0x19f158
     void EnableGoreMode(); // 0x19f278
     void ProcessInputCheats(int); // 0x19f334
-    int LoadTexts(); // 0x1a034e
+    void LoadTexts(); // 0x1a034e
 
     int m_unk_C4; // +0xC4
     int m_unk_C8; // +0xC8

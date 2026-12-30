@@ -5,8 +5,25 @@
 #include "vox/SAllocator.h"
 #include "game/GLXPlayerMPBaseObserver.h"
 #include "game/_SPECTATOR_LIST.h"
+#include "game/_FRIEND_LIST.h"
+#include "game/CLobbyParameterAndQuery.h"
 
-struct CLobbyRoomEntry;
+// what the list of rooms is searched for
+struct CLobbyRoomFilter {
+    CLobbyRoomFilter() : m_unk_0(0), m_unk_4(50), m_unk_5(0), m_lobbyParameterAndQuery(0) {}
+    ~CLobbyRoomFilter()
+    {
+        if (m_lobbyParameterAndQuery) {
+            delete m_lobbyParameterAndQuery;
+            m_lobbyParameterAndQuery = 0;
+        }
+    }
+
+    int m_unk_0; // +0x0
+    unsigned char m_unk_4; // +0x4
+    unsigned char m_unk_5; // +0x5
+    CLobbyParameterAndQuery *m_lobbyParameterAndQuery; // +0x8
+};
 
 // size 0x238
 struct CLobbySkin : GLXPlayerMPBaseObserver {
@@ -86,23 +103,43 @@ struct CLobbySkin : GLXPlayerMPBaseObserver {
     void SetCurrentRoom(DataPacket *); // 0x12d8ba
     void SetPlayerList(DataPacket *, int); // 0x12f662
 
+    bool m_unk_4; // +0x4
+    int m_unk_8; // +0x8
+    LobbyState m_onlineState; // +0xC
+    LobbyState m_unk_10; // +0x10
+    int m_unk_14; // +0x14
+    int m_unk_18; // +0x18
+    int m_unk_1C; // +0x1C
+    int m_unk_20; // +0x20
+    int m_unk_24; // +0x24
+    GLXPlayerMPLobby *m_glxPlayerMPLobby; // +0x28
+    _FRIEND_LIST m__FRIEND_LIST; // +0x2C
+    int m_unk_44; // +0x44
+    char m_unk_48; // +0x48
+    char pad_49[99]; // +0x49
+    char m_unk_AC; // +0xAC
+    char pad_AD[15]; // +0xAD
+    char m_unk_BC; // +0xBC
+    char pad_BD[31]; // +0xBD
+    char m_unk_DC; // +0xDC
+    char pad_DD[99]; // +0xDD
+    long m_unk_140; // +0x140
+    int m_unk_144; // +0x144
+    int m_unk_148; // +0x148
     std::string m_unk_14C; // +0x14C
     _ROOM_INFO **m_unk_150; // +0x150
     _ROOM_INFO *m__ROOM_INFO; // +0x154
     int m_unk_158; // +0x158
     char *m_unk_15C; // +0x15C
     char *m_unk_160; // +0x160
-    CLobbyRoomEntry **m_unk_164; // +0x164
-    CLobbyRoomEntry *m_unk_168; // +0x168
+    _PLAYER_INFO **m_unk_164; // +0x164
+    _PLAYER_INFO *m_unk_168; // +0x168
     int m_unk_16C; // +0x16C
     _PLAYER_INFO **m_unk_170; // +0x170
     int m_unk_174; // +0x174
     _SPECTATOR_LIST m__SPECTATOR_LIST; // +0x178
     int m_unk_190; // +0x190
-    int m_unk_194; // +0x194
-    unsigned char m_unk_198; // +0x198
-    unsigned char m_unk_199; // +0x199
-    CLobbyParameterAndQuery *m_lobbyParameterAndQuery; // +0x19C
+    CLobbyRoomFilter m_roomFilter; // +0x194
     char pad_1A0[128]; // +0x1A0
     unsigned short m_unk_220; // +0x220
     unsigned short m_unk_222; // +0x222

@@ -61,7 +61,7 @@ typedef std::vector<CustomSceneNodeAnimatorSet*, std::allocator<CustomSceneNodeA
 typedef std::_Vector_base<BlendController::Event, std::allocator<BlendController::Event> > op3_c5028; void op3_use5028(op3_c5028 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<float, std::allocator<float> > op3_c5029; void op3_use5029(op3_c5029 *o) { o->~_Vector_base(); } 
 
-// be0b0 be0ba be0d2 be0dc be0f4 be116 be2d0 be326 be348 be502 be558 be57a be734 be78a be7ac be966 be9bc be9de bea01 bea3d bea92 beb0e beb50 beba6 bec26 becb3 bed06 bed7b bee88 beedc  start 0
+// be0b0 be0ba be0d2 be0dc be0f4 be116 be2d0 be326 be348 be502 be558 be57a be734 be78a be7ac be966 be9bc be9de bea01 bea3d bea92 beb0e beb50 bec26 becb3 bed06 bed7b bee88 beedc  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::vector<float, std::allocator<float> > op3_c0; void op3_use0(op3_c0 *o) { o->~vector(); } 
 typedef std::_Vector_base<float*, std::allocator<float*> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
@@ -154,6 +154,18 @@ void op3_use5042(op3_t<std::basic_string<char, std::char_traits<char>, glitch::c
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5043; struct op3_d5043 : op3_b5043 { op3_d5043(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5043::op3_d5043(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5043(*a0) {} 
 void op3_use5044(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 
+// beba6 bf476  start 13
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerAnimFile_* >::t *a0, op3_t<CContainerAnimFile_* >::t *a1, op3_t<CContainerAnimFile_* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAnimFile_*, CContainerAnimFile_*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::vector<BlendController::Event, std::allocator<BlendController::Event> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a0, op3_t<BlendController::Event const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use4(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<BlendController::Event* >::t *a0, op3_t<BlendController::Event* >::t *a1, op3_t<BlendController::Event* >::t *a2) { o->__copy_b<BlendController::Event*, BlendController::Event*>(*a0, *a1, *a2); } 
+void op3_use5(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
+void op3_use6(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use7(op3_t<__gnu_cxx::new_allocator<BlendController::Event> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+void op3_use8(op3_t<BlendController::Event* >::t *a0, op3_t<BlendController::Event* >::t *a1, op3_t<BlendController::Event* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<BlendController::Event*, BlendController::Event*>(*a0, *a1, *a2, *a3); } 
+
 // befbd bf06b bf10b bf187 bf1c0 bf262 bf299 bf3a0 bf3f0 bf684 bf6e2 bfabe bfb32 bfdda  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a1) { std::make_heap<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >(*a0, *a1); } 
@@ -226,6 +238,30 @@ typedef std::_Vector_base<CContainerAnimFile_, std::allocator<CContainerAnimFile
 void op3_use5032(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerAnimFile_* >::t *a0, op3_t<CContainerAnimFile_* >::t *a1, op3_t<CContainerAnimFile_* >::t *a2) { o->__copy_b<CContainerAnimFile_*, CContainerAnimFile_*>(*a0, *a1, *a2); } 
 void op3_use5033(op3_t<__gnu_cxx::new_allocator<CContainerAnimFile_> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use5034(op3_t<CContainerAnimFile_* >::t *a0, op3_t<CContainerAnimFile_* >::t *a1, op3_t<CContainerAnimFile_* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAnimFile_*, CContainerAnimFile_*>(*a0, *a1, *a2, *a3); } 
+
+// bf75f  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerFilterNode* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CContainerFilterNode const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<CContainerFilterNode*, unsigned long, CContainerFilterNode>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerFilterNode*, std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CContainerFilterNode const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use4(op3_t<CContainerFilterNode* >::t *a0, op3_t<CContainerFilterNode* >::t *a1, op3_t<CContainerFilterNode* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerFilterNode*, CContainerFilterNode*>(*a0, *a1, *a2, *a3); } 
+void op3_use5(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerFilterNode* >::t *a0, op3_t<CContainerFilterNode* >::t *a1, op3_t<CContainerFilterNode* >::t *a2) { o->__copy_b<CContainerFilterNode*, CContainerFilterNode*>(*a0, *a1, *a2); } 
+void op3_use6(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
+void op3_use7(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use8(op3_t<__gnu_cxx::new_allocator<CContainerFilterNode> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+
+// bf7e6  start 14
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerFilterNode* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CContainerFilterNode const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<CContainerFilterNode*, unsigned long, CContainerFilterNode>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerFilterNode*, std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CContainerFilterNode const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use4(op3_t<CContainerFilterNode* >::t *a0, op3_t<CContainerFilterNode* >::t *a1, op3_t<CContainerFilterNode* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerFilterNode*, CContainerFilterNode*>(*a0, *a1, *a2, *a3); } 
+void op3_use5(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerFilterNode* >::t *a0, op3_t<CContainerFilterNode* >::t *a1, op3_t<CContainerFilterNode* >::t *a2) { o->__copy_b<CContainerFilterNode*, CContainerFilterNode*>(*a0, *a1, *a2); } 
+void op3_use6(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
+void op3_use7(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use8(op3_t<__gnu_cxx::new_allocator<CContainerFilterNode> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 
 // bfbfa  start 3
 template<class T> struct op3_t { typedef T t; };

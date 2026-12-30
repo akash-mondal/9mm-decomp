@@ -21,8 +21,8 @@ struct __attribute__((visibility("hidden"))) OnlineServerList : MenuState {
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x1a4a4c
 
     OnlineServerList(); // 0x1a4e9c
-    int ShowTexts(); // 0x1a4a74
-    int LocalizePage(); // 0x1a4b78
+    void ShowTexts(); // 0x1a4a74
+    void LocalizePage(); // 0x1a4b78
     int GetSelectedGame(); // 0x1a51f2
     void DeterminePageCount(); // 0x1a5274
     void ShowTablePage(); // 0x1a533e

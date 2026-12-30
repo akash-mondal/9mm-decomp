@@ -353,41 +353,41 @@ void OnlineAdvancedMenu::HandleEvent(const SEventInfo &event)
     case BUTTON_JOIN: {
         VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
         FLASH_DBG(8, "MP_ONLINE_ADV_JOIN");
-        if (XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery) {
-            delete XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery;
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = NULL;
+        if (XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery) {
+            delete XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery;
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = NULL;
         }
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery = new CLobbyParameterAndQuery();
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery = new CLobbyParameterAndQuery();
 
             if (MpManager::GetInstance()->m_unk_C != ANY) {
             char gameType[20] = {0};
             sprintf(gameType, "%d", MpManager::GetInstance()->m_unk_C);
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_GAME_TYPE, COMPARE_EQUAL, gameType);
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_GAME_TYPE, COMPARE_EQUAL, gameType);
         }
         if (MpManager::GetInstance()->m_unk_8 != ANY) {
             char level[20] = {0};
             sprintf(level, "%d", MpManager::GetInstance()->m_unk_8);
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_LEVEL, COMPARE_EQUAL, level);
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_LEVEL, COMPARE_EQUAL, level);
         }
         if (MpManager::GetInstance()->m_unk_10 != ANY) {
             char timeLimit[20] = {0};
             sprintf(timeLimit, "%d", MpManager::GetInstance()->m_unk_10);
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_TIME_LIMIT, COMPARE_EQUAL, timeLimit);
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_TIME_LIMIT, COMPARE_EQUAL, timeLimit);
         }
         if (MpManager::GetInstance()->m_unk_14 != ANY) {
             char scoreLimit[20] = {0};
             sprintf(scoreLimit, "%d", MpManager::GetInstance()->m_unk_14);
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_SCORE_LIMIT, COMPARE_EQUAL, scoreLimit);
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_SCORE_LIMIT, COMPARE_EQUAL, scoreLimit);
         }
         if (MpManager::GetInstance()->m_unk_1C != ANY) {
             char aimAssist[20] = {0};
             sprintf(aimAssist, "%d", MpManager::GetInstance()->m_unk_1C);
-            XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_AIM_ASSIST, COMPARE_EQUAL, aimAssist);
+            XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_AIM_ASSIST, COMPARE_EQUAL, aimAssist);
         }
 
         char playerLimit[20] = {0};
         sprintf(playerLimit, "%d", MpManager::GetInstance()->m_unk_18);
-        XPlayerManager::GetInstance()->m_unk_4->m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_PLAYER_LIMIT, COMPARE_AT_MOST, playerLimit);
+        XPlayerManager::GetInstance()->m_unk_4->m_roomFilter.m_lobbyParameterAndQuery->AddQueryCondition(PARAMETER_PLAYER_LIMIT, COMPARE_AT_MOST, playerLimit);
         FlashManager::GetInstance()->PushMenu("OnlineServerList", false);
         break;
     }

@@ -67,12 +67,19 @@ enum
     STATE_START_SERVER = 3,
     STATE_LOAD = 4
 };
-namespace
-{
+namespace {
 const int BTN_TIME_LIMIT_VAL[] = { 5, 10, 15, 20 };
+}
+namespace {
 const int BTN_SCORE_LIMIT_VAL[] = { 10, 15, 30, 50, 0 };
+}
+namespace {
 const int BTN_PLAYERL_VAL[] = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+}
+namespace {
 const int BTN_LVL_VAL[] = { 1, 3, 2, 0 };
+}
+namespace {
 const int BTN_GAMET_VAL[] = { GAME_TYPE_DEATHMATCH, GAME_TYPE_TEAM };
 }
 #define COUNT_OF(table) (sizeof(table) / sizeof((table)[0]))

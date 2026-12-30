@@ -896,7 +896,7 @@ template<typename M0> glitch::core::aabbox3d<M0> byteswap(const glitch::core::aa
 template<typename M0> glitch::core::vector3d<M0> byteswap(const glitch::core::vector3d<M0> &); // 0x3b1c7a
 }}
 namespace glitch { namespace ps {
-glitch::core::stringw *PS_NEW(unsigned long); // 0x2ddf33
+void *PS_NEW(unsigned long); // 0x2ddf33
 void PS_FREE(void *); // 0x2ddf4e
 }}
 namespace glitch { namespace scene {

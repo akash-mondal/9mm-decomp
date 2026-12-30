@@ -4,15 +4,24 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
-// size about 0x10 (never allocated alone)
+// size 0x14
 struct _PLAYER_INFO {
+    _PLAYER_INFO()
+    {
+        m_unk_0 = 0;
+        m_unk_4 = 0;
+        m_unk_C = 0;
+        m_unk_8 = 0;
+        m_unk_10 = 0xFF;
+    }
     HEADER_INLINE ~_PLAYER_INFO(); // 0x131980
 
     char *m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    bool m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    char *m_unk_4; // +0x4
+    unsigned char m_unk_8; // +0x8
+    char *m_unk_C; // +0xC
+    unsigned char m_unk_10; // +0x10
 };
-SIZE_IS(_PLAYER_INFO, 0x10); // estimated
+SIZE_IS(_PLAYER_INFO, 0x14);
 AT(_PLAYER_INFO, m_unk_0, 0x0);
 AT(_PLAYER_INFO, m_unk_C, 0xC);

@@ -3,56 +3,47 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector2d.h"
+#include "glitch/core/vector3d.h"
+#include "glitch/video/SColor.h"
 
 namespace glitch { namespace ps {
 // size about 0x9C (never allocated alone)
 struct GNPSParticle {
-    HEADER_INLINE GNPSParticle(); // 0x3c9438
-    HEADER_INLINE GNPSParticle(const glitch::ps::GNPSParticle &); // 0x3c950c
-    HEADER_INLINE void operator=(const glitch::ps::GNPSParticle &); // 0x3c976e
+    GNPSParticle() // 0x3c9438
+        : m_color(255, 255, 255, 255), m_textureUX(1.0f), m_textureUY(0.0f), m_textureU(0.0f), m_textureVX(0.0f), m_textureVY(1.0f), m_textureV(0.0f),
+          m_uvMin(0.0f, 0.0f), m_uvMax(1.0f, 1.0f), m_animOffset(0.0f), m_animLength(0.0f) {}
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
-    int m_unk_20; // +0x20
-    int m_unk_24; // +0x24
-    float m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
-    int m_unk_30; // +0x30
-    int m_unk_34; // +0x34
-    float m_unk_38; // +0x38
-    int m_unk_3C; // +0x3C
-    int m_unk_40; // +0x40
-    int m_unk_44; // +0x44
-    float m_unk_48; // +0x48
-    float m_unk_4C; // +0x4C
-    int m_unk_50; // +0x50
-    int m_unk_54; // +0x54
-    float m_unk_58; // +0x58
-    float m_unk_5C; // +0x5C
-    int m_unk_60; // +0x60
-    int m_unk_64; // +0x64
-    int m_unk_68; // +0x68
-    int m_unk_6C; // +0x6C
-    int m_unk_70; // +0x70
-    int m_unk_74; // +0x74
-    int m_unk_78; // +0x78
-    int m_unk_7C; // +0x7C
-    int m_unk_80; // +0x80
-    int m_unk_84; // +0x84
-    int m_unk_88; // +0x88
-    int m_unk_8C; // +0x8C
-    int m_unk_90; // +0x90
-    int m_unk_94; // +0x94
-    float m_unk_98; // +0x98
+    glitch::core::vector3df m_position; // +0x0
+    glitch::core::vector3df m_velocity; // +0xC
+    glitch::core::vector3df m_direction; // +0x18
+    glitch::video::SColor m_color; // +0x24
+    float m_textureUX; // +0x28
+    float m_textureUY; // +0x2C
+    float m_textureU; // +0x30
+    float m_textureVX; // +0x34
+    float m_textureVY; // +0x38
+    float m_textureV; // +0x3C
+    glitch::core::vector2df m_uvMin; // +0x40
+    glitch::core::vector2df m_uvMax; // +0x48
+    float m_animOffset; // +0x50
+    float m_animLength; // +0x54
+    float m_age; // +0x58
+    float m_life; // +0x5C
+    float m_size; // +0x60
+    float m_targetSize; // +0x64
+    float m_unk_68; // +0x68
+    float m_spinTime; // +0x6C
+    float m_angle; // +0x70
+    glitch::core::vector3df m_spinAxis; // +0x74
+    float m_startAngle; // +0x80
+    float m_targetSpinTime; // +0x84
+    glitch::core::vector3df m_pivot; // +0x88
+    float m_motionRandom; // +0x94
+    float m_depth; // +0x98
 };
 }}
 SIZE_IS(glitch::ps::GNPSParticle, 0x9C); // estimated
-AT(glitch::ps::GNPSParticle, m_unk_0, 0x0);
-AT(glitch::ps::GNPSParticle, m_unk_4C, 0x4C);
-AT(glitch::ps::GNPSParticle, m_unk_98, 0x98);
+AT(glitch::ps::GNPSParticle, m_position, 0x0);
+AT(glitch::ps::GNPSParticle, m_uvMax, 0x48);
+AT(glitch::ps::GNPSParticle, m_depth, 0x98);

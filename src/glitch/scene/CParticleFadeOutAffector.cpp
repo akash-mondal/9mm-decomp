@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleFadeOutAffector.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/scene/IParticleFadeOutAffector.h"
@@ -16,26 +13,51 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch { namespace scene {
 
-void glitch::scene::CParticleFadeOutAffector::setFadeOutTime(float value)
+
+glitch::scene::CParticleFadeOutAffector::~CParticleFadeOutAffector()
 {
-    m_fadeOutTime = value;
 }
 
+glitch::scene::IParticleFadeOutAffector::~IParticleFadeOutAffector()
+{
+}
+
+namespace glitch {
+namespace scene {
 float glitch::scene::CParticleFadeOutAffector::getFadeOutTime() const
 {
     return m_fadeOutTime;
 }
-
-CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
-: IParticleFadeOutAffector(), m_targetColor(targetColor)
-{
-
-
-	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
+}
 }
 
+const glitch::video::SColor &glitch::scene::CParticleFadeOutAffector::getTargetColor() const
+{
+    return m_targetColor;
+}
+
+namespace glitch {
+namespace scene {
+void glitch::scene::CParticleFadeOutAffector::setFadeOutTime(float value)
+{
+    m_fadeOutTime = value;
+}
+}
+}
+
+void glitch::scene::CParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &value)
+{
+    m_targetColor = value;
+}
+
+int glitch::scene::IParticleFadeOutAffector::getType() const
+{
+    return 2;
+}
+
+namespace glitch {
+namespace scene {
 int CParticleFadeOutAffector::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	const char* name = in->getAttributeName(startIndex);
@@ -55,13 +77,21 @@ int CParticleFadeOutAffector::deserializeAttributes(int startIndex, glitch::io::
 	++startIndex;
 	return startIndex;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CParticleFadeOutAffector::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	out->addColor("TargetColor", m_targetColor);
 	out->addFloat("FadeOutTime", m_fadeOutTime);
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CParticleFadeOutAffector::affect(unsigned int now, glitch::scene::SParticle *particlearray, unsigned int count)
 {
 	if (!m_enabled)
@@ -78,19 +108,18 @@ void CParticleFadeOutAffector::affect(unsigned int now, glitch::scene::SParticle
 		}
 	}
 }
-
-}}
-
-glitch::scene::CParticleFadeOutAffector::~CParticleFadeOutAffector()
-{
+}
 }
 
-const glitch::video::SColor &glitch::scene::CParticleFadeOutAffector::getTargetColor() const
+// place unknown
+namespace glitch {
+namespace scene {
+CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
+: IParticleFadeOutAffector(), m_targetColor(targetColor)
 {
-    return m_targetColor;
-}
 
-void glitch::scene::CParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &value)
-{
-    m_targetColor = value;
+
+	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
+}
+}
 }

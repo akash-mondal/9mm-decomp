@@ -6,8 +6,8 @@
 #include "glitch/ps/GNPSParticle.h"
 
 namespace glitch { namespace ps {
-inline float sortDepth(const SParticle &particle) { return particle.m_unk_60; }
-inline float sortDepth(const GNPSParticle &particle) { return particle.m_unk_98; }
+inline float sortDepth(const SParticle &particle) { return particle.m_depth; }
+inline float sortDepth(const GNPSParticle &particle) { return particle.m_depth; }
 
 // far particles first
 template<typename T0> struct AlphaSort {
@@ -31,8 +31,8 @@ template<typename T0> struct AgeNKillCheck {
     explicit AgeNKillCheck(float elapsed) : m_elapsed(elapsed) {}
     bool operator()(T0 &particle) const
     {
-        particle.m_unk_58 += m_elapsed;
-        return particle.m_unk_58 >= particle.m_unk_5C || particle.m_unk_58 < 0.0f;
+        particle.m_age += m_elapsed;
+        return particle.m_age >= particle.m_life || particle.m_age < 0.0f;
     }
 
     float m_elapsed;

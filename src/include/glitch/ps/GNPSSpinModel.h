@@ -10,7 +10,7 @@
 namespace glitch { namespace ps {
 // size about 0xEC (never allocated alone), from glitch::ps::GNPSSpinModel<glitch::ps::GNPSParticle>
 template<typename T0> struct GNPSSpinModel : virtual glitch::ps::IParticleContext<T0> {
-    enum PSpinType { PSPIN_TYPE_0 = 0 }; // values seen in the code, names unknown
+    enum PSpinType { PSPIN_RANDOM, PSPIN_AXIS, PSPIN_DIRECTION }; // values seen in the code, names unknown
     virtual ~GNPSSpinModel(); // slot +0x00
     HEADER_INLINE virtual void initPSpinModel(); // slot +0x08 0x3c99d4
     virtual void initPSpin(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cf6d8
@@ -24,12 +24,15 @@ template<typename T0> struct GNPSSpinModel : virtual glitch::ps::IParticleContex
     float m_unk_10; // +0x10
     glitch::core::vector3df m_unk_14; // +0x14
     glitch::core::vector3df m_unk_20; // +0x20
-    int m_unk_2C; // +0x2C
+    PSpinType m_unk_2C; // +0x2C
     int m_unk_30; // +0x30
     glitch::core::matrix4 m_unk_34; // +0x34
     glitch::core::vector3df m_unk_78; // +0x78
     int m_unk_84; // +0x84
-    float m_unk_88; // +0x88
-    int m_unk_8C; // +0x8C
+    union {
+        float m_scale; // +0x88
+        glitch::collada::SAnimation *m_scaleTrack; // +0x88, when it changes over the life
+    };
+    PSpinType m_unk_8C; // +0x8C
 };
 }}

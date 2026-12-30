@@ -1,4 +1,4 @@
-// 39894e 398966 39897e 398996 398b17 398dd4 398e18 399172 399338 39963e 399965 399b40  start 0
+// 39894e 398966 39897e 398996 398b17 398c46 398dd4 398e18 399172 3991aa 399338 39963e 399965 3999b2 399b40  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::video::IRenderBuffer*, glitch::core::SAllocator<glitch::video::IRenderBuffer*, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<boost::intrusive_ptr<glitch::scene::CAppendMeshBuffer>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::CAppendMeshBuffer>, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

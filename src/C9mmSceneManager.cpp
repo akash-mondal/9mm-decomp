@@ -28,7 +28,7 @@ C9mmSceneManager::~C9mmSceneManager()
 
 bool glitch::scene::SViewFrustum::intersects3(const glitch::core::aabbox3df &aabbox3df2) const
 {
-    if (m_unk_6C <= aabbox3df2.MaxEdge.X && m_unk_70 <= aabbox3df2.MaxEdge.Y && m_unk_74 <= aabbox3df2.MaxEdge.Z && aabbox3df2.MinEdge.X <= m_unk_78 && aabbox3df2.MinEdge.Y <= m_unk_7C && aabbox3df2.MinEdge.Z <= m_unk_80) {
+    if (m_unk_6C.MinEdge.X <= aabbox3df2.MaxEdge.X && m_unk_6C.MinEdge.Y <= aabbox3df2.MaxEdge.Y && m_unk_6C.MinEdge.Z <= aabbox3df2.MaxEdge.Z && aabbox3df2.MinEdge.X <= m_unk_6C.MaxEdge.X && aabbox3df2.MinEdge.Y <= m_unk_6C.MaxEdge.Y && aabbox3df2.MinEdge.Z <= m_unk_6C.MaxEdge.Z) {
         return intersectsWithoutBoxTest3(aabbox3df2);
     }
     return 0;

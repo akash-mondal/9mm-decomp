@@ -33,8 +33,8 @@ template<typename T0> struct vector3d {
     FORCE_INLINE bool operator>=(const vector3d<T0>&other) const { return X>=other.X && Y>=other.Y && Z>=other.Z;}
     FORCE_INLINE bool operator<(const vector3d<T0>&other) const { return X<other.X && Y<other.Y && Z<other.Z;}
     FORCE_INLINE bool operator>(const vector3d<T0>&other) const { return X>other.X && Y>other.Y && Z>other.Z;}
-    FORCE_INLINE bool operator==(const vector3d<T0>& other) const { return this->equals(other); }
-    FORCE_INLINE bool operator!=(const vector3d<T0>& other) const { return !this->equals(other); }
+    FORCE_INLINE bool operator==(const vector3d<T0>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
+    FORCE_INLINE bool operator!=(const vector3d<T0>& other) const { return !(*this == other); }
     FORCE_INLINE bool equals(const vector3d<T0>& other, const T0 tolerance = (T0)ROUNDING_ERROR_32) const
     {
         return core::equals(X, other.X, tolerance) &&

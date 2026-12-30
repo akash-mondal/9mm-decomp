@@ -8,5 +8,5 @@ while [ ! -e ~/9mm-private/NOAUTO ]; do
  rm -f $X/offq.pkl; { timeout 1500 $P offq.py | tail -1; timeout 900 $P bank.py; } >> $L 2>&1 9>&-
  timeout 2400 $P extra.py > $X/extra.log 2>&1 9>&-; tail -2 $X/extra.log >> $L
  timeout 1500 $P link.py all 99999 > /dev/shm/9mm/linkall.new 2>&1 9>&-; mv /dev/shm/9mm/linkall.new /dev/shm/9mm/linkall.log
- timeout 900 $P link.py commit >> $L 2>&1 9>&-; timeout 900 $P perm.py 300 >> $L 2>&1 9>&-; sleep 2
+ timeout 900 $P link.py commit >> $L 2>&1 9>&-; timeout 900 $P perm.py 300 >> $L 2>&1 9>&-; for i in $(seq 240); do [ -e ~/9mm-private/NOAUTO ] && break; sleep 10; done # pause: the worker needs the cores
 done

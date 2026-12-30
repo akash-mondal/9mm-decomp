@@ -1,4 +1,4 @@
-// 794e0 794f8 7953e 7955f 795b7 79644 7989c  start 0
+// 794e0 794f8 7953e 7955f 79644 7989c  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<HitIndicator, std::allocator<HitIndicator> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::vector<HitIndicator, std::allocator<HitIndicator> > op3_c1; void op3_use1(op3_c1 *o) { o->~vector(); } 

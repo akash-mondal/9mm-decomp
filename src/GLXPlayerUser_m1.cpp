@@ -148,11 +148,11 @@ void GLXPlayerUser::processUserAvatar(char *data)
         {
             if (m_unk_A8)
             {
-                delete[] reinterpret_cast<char *>(m_unk_A8);
+                delete[] m_unk_A8;
                 m_unk_A8 = 0;
             }
             char *dBuf = new char[32];
-            m_unk_A8 = reinterpret_cast<glitch::core::stringw *>(dBuf);
+            m_unk_A8 = dBuf;
             XP_API_MEMSET(dBuf, 0, 32);
             getValue(data, dBuf, 3, '|');
             idx = 4;

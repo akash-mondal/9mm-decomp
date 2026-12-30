@@ -104,3 +104,11 @@ void op3_use5022(op3_t<char const* >::t *a0) { std::__throw_out_of_range(*a0); }
 void op3_use5023(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<unsigned long >::t *a2) { o->_M_mutate(*a0, *a1, *a2); } 
 void op3_use5024(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> >::_Rep >::t *o, op3_t<vox::SAllocator<char, (vox::VoxMemHint)0> const >::t *a0) { o->_M_dispose(*a0); } 
 
+// 1ce526  start 13
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<char* >::t *a0, op3_t<char* >::t *a1, op3_t<vox::SAllocator<char, (vox::VoxMemHint)0> const >::t *a2, op3_t<std::forward_iterator_tag >::t *a3) { o->_S_construct<char*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<unsigned long >::t *a0) { o->operator[](*a0); } 
+void op3_use2(op3_t<char const* >::t *a0) { std::__throw_logic_error(*a0); } 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> >::_Rep >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<vox::SAllocator<char, (vox::VoxMemHint)0> const >::t *a2) { o->_S_create(*a0, *a1, *a2); } 
+void op3_use4(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<unsigned long >::t *a2) { o->_M_mutate(*a0, *a1, *a2); } 
+

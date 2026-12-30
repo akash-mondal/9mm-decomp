@@ -9,7 +9,7 @@
 namespace glitch { namespace ps {
 // size about 0xAC (never allocated alone), from glitch::ps::GNPSColorModel<glitch::ps::GNPSParticle>
 template<typename T0> struct GNPSColorModel : virtual glitch::ps::IParticleContext<T0> {
-    enum PAnimKeyMapping { PANIM_KEY_MAPPING_0 = 0 }; // values seen in the code, names unknown
+    enum PAnimKeyMapping { PANIM_KEY_MAPPING_TIME, PANIM_KEY_MAPPING_LIFE }; // values seen in the code, names unknown
     virtual ~GNPSColorModel(); // slot +0x00
     HEADER_INLINE virtual void initPColorModel(); // slot +0x08 0x3c9966
     virtual void initPColor(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt); // slot +0x0C 0x3cc700
@@ -18,9 +18,9 @@ template<typename T0> struct GNPSColorModel : virtual glitch::ps::IParticleConte
 
     HEADER_INLINE GNPSColorModel(); // 0x3d105a
 
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    glitch::collada::SAnimation *m_unk_4; // +0x4
+    glitch::collada::SAnimation *m_unk_8; // +0x8
+    PAnimKeyMapping m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14
     float m_unk_18; // +0x18

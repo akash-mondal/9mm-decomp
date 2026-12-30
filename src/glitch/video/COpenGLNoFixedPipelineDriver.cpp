@@ -1170,13 +1170,13 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
                 // some drivers only create all levels if the filter uses them
                 const unsigned int minFilter = getMinFilter(this);
                 if (minFilter <= 1)
-                    setMinFilter(this, 2);
+                    glitch::video::setMinFilter(this, 2);
                 if (maxLod != float(this->m_unk_2A - 1))
                     setMaxLod(this, float(this->m_unk_2A - 1));
                 this->m_unk_2B |= ETF_BOUND;
                 updated = update(true);
                 if (minFilter != 2 && (this->m_unk_2A > 1 || minFilter <= 1))
-                    setMinFilter(this, minFilter);
+                    glitch::video::setMinFilter(this, minFilter);
                 if (maxLod != float(this->m_unk_2A - 1))
                     setMaxLod(this, maxLod);
             } else {

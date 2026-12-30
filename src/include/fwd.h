@@ -1902,7 +1902,8 @@ namespace glitch { namespace video { namespace detail { template<typename T> str
 // Reference counting for boost::intrusive_ptr. The original had these inline; the drop functions are the original members, called like plain functions.
 namespace glitch {
 void IReferenceCounted_drop(const IReferenceCounted*) __asm("__ZNK6glitch17IReferenceCounted4dropEv");
-template<int = 0> inline void intrusive_ptr_add_ref(const IReferenceCounted* p) { ++((int*)p)[1]; }
+struct SReferenceCountedLayout { void* m_vtable; int m_refCounter; }; // where IReferenceCounted has its counter: a member access, not pointer arithmetic
+template<int = 0> inline void intrusive_ptr_add_ref(const IReferenceCounted* p) { ++((SReferenceCountedLayout*)p)->m_refCounter; }
 template<int = 0> inline void intrusive_ptr_release(const IReferenceCounted* p) { // template: a file may still have its own
     IReferenceCounted_drop(p); }
 namespace video {
@@ -1924,7 +1925,7 @@ inline void intrusive_ptr_add_ref(const CVertexAttributeMap* p) { ++*(int*)p; }
 inline void intrusive_ptr_release(const CVertexAttributeMap* p) { if (--*(int*)p == 0) ::operator delete((void*)p); }
 }
 namespace scene { // derives from IReferenceCounted
-inline void intrusive_ptr_add_ref(const IShadowReceiverTarget* p) { ++((int*)p)[1]; }
+inline void intrusive_ptr_add_ref(const IShadowReceiverTarget* p) { ++((SReferenceCountedLayout*)p)->m_refCounter; }
 inline void intrusive_ptr_release(const IShadowReceiverTarget* p) { IReferenceCounted_drop((const IReferenceCounted*)p); }
 }
 namespace io {
