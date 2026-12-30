@@ -31,3 +31,8 @@ int CLensFlareComponent::GetType() const
 {
     return 40;
 }
+
+CLensFlareComponent::CLensFlareComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+}

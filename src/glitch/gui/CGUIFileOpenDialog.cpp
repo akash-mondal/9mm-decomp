@@ -15,8 +15,10 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/gui/IGUIButton.h"
+#include "glitch/gui/IGUIListBox.h"
+#include "glitch/io/IFileList.h"
+#include "glitch/gui/IGUIStaticText.h"
 
 namespace glitch { namespace gui {
 

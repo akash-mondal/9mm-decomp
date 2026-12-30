@@ -40,10 +40,10 @@ void Circle::Draw(const glitch::core::vector3df &refDir, float angle)
         side.Z * sinVal + up.Z * cosVal + center.Z);
 
     glitch::video::SColor white;
-    white.c[0] = 0xff;
-    white.c[1] = 0xff;
-    white.c[2] = 0xff;
-    white.c[3] = 0xff;
+    white.Red = 0xff;
+    white.Green = 0xff;
+    white.Blue = 0xff;
+    white.Alpha = 0xff;
 
     if (angleD != kTwoPiDouble) {
         driver->draw3DLine(prevPoint, center, white);

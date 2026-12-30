@@ -30,6 +30,7 @@ struct CTimelineController : glitch::scene::ITimelineController {
     HEADER_INLINE virtual void setRange(int, int, bool); // slot +0x50 0x2f0718
 
     CTimelineController(); // 0x2f02fa
+    FORCE_INLINE float getProgress() const { return (m_unk_2C - m_unk_20) / m_unk_24; } // place in the clip, 0 to 1
 
     bool m_loop; // +0x18
     float m_unk_1C; // +0x1C

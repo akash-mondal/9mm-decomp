@@ -33,6 +33,6 @@ const glitch::core::aabbox3df &glitch::scene::CBillboardSceneNode::getBoundingBo
 
 void glitch::scene::CBillboardSceneNode::getColor(glitch::video::SColor &color, glitch::video::SColor &color2) const
 {
-    *reinterpret_cast<CGameObject **>(color2.c) = m_shade_Down;
-    *reinterpret_cast<CGameObject **>(color.c) = m_shade_Top;
+    *reinterpret_cast<CGameObject **>(&color2) = m_shade_Down;
+    *reinterpret_cast<CGameObject **>(&color) = m_shade_Top;
 }

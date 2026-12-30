@@ -81,12 +81,12 @@ void GS_EndMultiplayer::Release()
 GS_EndMultiplayer::GS_EndMultiplayer()
 {
     m_timer = 3000;
-    m_unk_18.c[3] = 0;
-    m_unk_18.c[2] = 0;
-    m_unk_18.c[1] = 0;
-    m_unk_18.c[0] = 0;
-    m_unk_14.c[3] = 0xff;
-    m_unk_14.c[2] = 0;
-    m_unk_14.c[1] = 0;
-    m_unk_14.c[0] = 0;
+    m_unk_18.Alpha = 0;
+    m_unk_18.Blue = 0;
+    m_unk_18.Green = 0;
+    m_unk_18.Red = 0;
+    m_unk_14.Alpha = 0xff;
+    m_unk_14.Blue = 0;
+    m_unk_14.Green = 0;
+    m_unk_14.Red = 0;
 }

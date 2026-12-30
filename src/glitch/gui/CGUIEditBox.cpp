@@ -16,8 +16,7 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/IOSOperator.h"
 
 namespace glitch { namespace gui {
 

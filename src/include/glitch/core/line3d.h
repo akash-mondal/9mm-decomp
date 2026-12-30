@@ -10,7 +10,7 @@ namespace glitch { namespace core {
 // size 0x18, from glitch::core::line3df
 template<typename T0> struct line3d {
     // inlined everywhere in the original (from Irrlicht 1.5.1)
-    FORCE_INLINE line3d() {}
+    FORCE_INLINE line3d() : start(0,0,0), end(1,1,1) {}
     FORCE_INLINE line3d(T0 xa, T0 ya, T0 za, T0 xb, T0 yb, T0 zb) : start(xa, ya, za), end(xb, yb, zb) {}
     FORCE_INLINE line3d(const vector3d<T0>& start, const vector3d<T0>& end) : start(start), end(end) {}
     FORCE_INLINE line3d<T0> operator+(const vector3d<T0>& point) const { return line3d<T0>(start + point, end + point); }

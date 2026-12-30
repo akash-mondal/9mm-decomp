@@ -17,6 +17,8 @@ struct CustomSceneNodeAnimatorBlender : glitch::collada::CSceneNodeAnimatorBlend
     void setAdditiveAnimator(bool); // 0x11a8b6
     void fakeCompile(); // 0x11b40e
 
+    FORCE_INLINE bool hasBlendController() const { return m_blendController != NULL; }
+
     BlendController *m_blendController; // +0x80
     bool m_additiveAnimator; // +0x84
 };

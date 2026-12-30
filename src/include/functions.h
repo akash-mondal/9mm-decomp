@@ -844,7 +844,7 @@ template<typename M0> glitch::core::CMatrix4<M0> buildProjectionMatrixPerspectiv
 template<typename M0> glitch::core::CMatrix4<M0> buildProjectionMatrixPerspectiveFovInfinity(M0, M0, M0); // 0x33cbe4
 template<typename M0> glitch::core::CMatrix4<M0> buildCameraLookAtMatrix(const glitch::core::vector3d<M0> &, const glitch::core::vector3d<M0> &, const glitch::core::vector3d<M0> &); // 0x33cfae
 glitch::core::stringc randomString(int); // 0x355467
-glitch::io::CXMLAttributesReader stringw2stringc(const wchar_t *); // 0x355b00
+glitch::core::stringc stringw2stringc(const wchar_t *); // 0x355b00
 glitch::core::stringw stringc2stringw(const char *); // 0x356694
 template<typename M0> M0 getValue(const char *); // 0x367529
 template<typename M0> glitch::core::CMatrix4<M0> buildProjectionMatrixOrtho(M0, M0, M0, M0, M0, M0); // 0x367572
@@ -878,9 +878,9 @@ glitch::io::CLimitReadFile *createLimitReadFile(const char *, glitch::io::IReadF
 glitch::io::CMemoryReadFile *createMemoryReadFile(void *, long, const char *, bool); // 0x32b021
 glitch::io::CReadFile *createReadFile(const char *); // 0x32c332
 glitch::io::CWriteFile *createWriteFile(const char *, bool); // 0x32cfe8
-glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted> *createIXMLReader(glitch::io::IReadFile *); // 0x32df61
-glitch::io::CXMLReaderImpl<char, glitch::IReferenceCounted> *createIXMLReaderUTF8(glitch::io::IReadFile *); // 0x32dfb9
-UnknownRet fromString(const glitch::core::stringc &, glitch::video::IVideoDriver *); // 0x3a48d3
+glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *createIXMLReader(glitch::io::IReadFile *); // 0x32df61
+glitch::io::IIrrXMLReader<char, glitch::IReferenceCounted> *createIXMLReaderUTF8(glitch::io::IReadFile *); // 0x32dfb9
+boost::intrusive_ptr<glitch::video::ITexture> fromString(const glitch::core::stringc &, glitch::video::IVideoDriver *); // 0x3a48d3
 glitch::core::stringc toString(const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::IVideoDriver *); // 0x3a49f2
 int save(const glitch::video::CPrimitiveStream &, glitch::io::IWriteFile *, bool); // 0x3b037b
 int getVertexStreamsStride(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &); // 0x3b06de

@@ -1,6 +1,4 @@
 #include "glitch/gui/CGUIFont.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/video/SColor.h"
 
 void glitch::gui::CGUIFont::setTracking(int value)

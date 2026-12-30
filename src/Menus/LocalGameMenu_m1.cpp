@@ -44,10 +44,6 @@ void LocalGameMenu::HandleEvent(const SEventInfo &ev)
         return;
     }
 
-    glitch::core::vector3df createGameSoundPos;
-    glitch::core::vector3df joinGameSoundPos;
-    glitch::core::vector3df changeNickSoundPos;
-    glitch::core::vector3df backSoundPos;
 
     switch (ev.m_unk_20) {
     case 0x1c2:
@@ -59,26 +55,12 @@ void LocalGameMenu::HandleEvent(const SEventInfo &ev)
                    "../../src/MultiplayerManager/MpManager.h");
         }
         MpManager::Singleton->MP_ResetGameDetails();
-        createGameSoundPos.X = 0.0f;
-        createGameSoundPos.Y = 0.0f;
-        createGameSoundPos.Z = 0.0f;
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", createGameSoundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(), 0, false);
         FlashManager::GetInstance()->PushMenu("CreateGameMenu", false);
         break;
     }
     case 0x1c4: {
-        joinGameSoundPos.X = 0.0f;
-        joinGameSoundPos.Y = 0.0f;
-        joinGameSoundPos.Z = 0.0f;
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", joinGameSoundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(), 0, false);
         MpManager *mpManager = MpManager::Singleton;
         if (!mpManager) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
@@ -98,27 +80,13 @@ void LocalGameMenu::HandleEvent(const SEventInfo &ev)
         break;
     }
     case 0x1c5: {
-        changeNickSoundPos.X = 0.0f;
-        changeNickSoundPos.Y = 0.0f;
-        changeNickSoundPos.Z = 0.0f;
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", changeNickSoundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(), 0, false);
         FLASH_DBG(8, "MP_NICK");
         FlashManager::GetInstance()->PushMenu("MpChangeNick", false);
         break;
     }
     case 0x104: {
-        backSoundPos.X = 0.0f;
-        backSoundPos.Y = 0.0f;
-        backSoundPos.Z = 0.0f;
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_back", backSoundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(), 0, false);
         FLASH_DBG(8, "BACK");
         ShowTexts(false);
         m_unk_C2 = true;

@@ -5,30 +5,43 @@
 
 void GXCharToChar(char *, const char *, bool);
 
+FlashSliderCopSt::FlashSliderCopSt(const char *handle, const char *background, const char *label, int id, int value, int labelId)
+    : FlashSlider(handle, background, id, value)
+{
+    m_unk_74 = label;
+    m_unk_9C = labelId;
+    m_unk_70 = value < 1 ? 1 : value;
+    UpdateSliderPosition();
+
+    glitch::core::recti bounds;
+    m_unk_48.GetBounds(bounds);
+    SetBounds(bounds);
+    UpdateSliderText();
+    if (IsValueValid())
+    {
+        m_unk_20.SetVisible(true);
+        m_unk_48.SetVisible(true);
+    }
+    m_unk_C = 10;
+}
+
 void FlashSliderCopSt::UpdateSliderPosition()
 {
-    int left = m_unk_10;
-    if (m_unk_18 == left)
-        return;
-
-    int y = (m_unk_14 + m_unk_1C) / 2;
-    float value = FloatValue();
-    int x = static_cast<int>(static_cast<float>(left) +
-                             static_cast<float>(m_unk_18 - m_unk_10) * value);
-    m_unk_20.SetPosition(x, y);
+    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
+        m_unk_20.SetPosition((int)(m_bounds.m_unk_0 + FloatValue() * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
 }
 
 void FlashSliderCopSt::SetPos(int x, int y)
 {
-    if (x < m_unk_10)
-        x = m_unk_10;
-    if (x > m_unk_18)
-        x = m_unk_18;
+    if (x < m_bounds.m_unk_0)
+        x = m_bounds.m_unk_0;
+    if (x > m_bounds.m_unk_8)
+        x = m_bounds.m_unk_8;
 
-    m_unk_20.SetPosition(x, (m_unk_14 + m_unk_1C) / 2);
+    m_unk_20.SetPosition(x, (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
 
-    float value = static_cast<float>(x - m_unk_10) /
-                  static_cast<float>(m_unk_18 - m_unk_10) * 100.0f;
+    float value = static_cast<float>(x - m_bounds.m_unk_0) /
+                  static_cast<float>(m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f;
     m_unk_70 = static_cast<int>(value);
     if (value <= 5.0f)
         m_unk_70 = 0;

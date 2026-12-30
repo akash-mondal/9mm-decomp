@@ -28,8 +28,16 @@ struct ITimelineController : glitch::scene::ITimeController {
     HEADER_INLINE virtual float getScale() const; // slot +0x4C 0x2f05ba
     virtual void setRange(int, int, bool) = 0; // slot +0x50
 
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
+    typedef void (*EndCallback)(glitch::scene::ITimelineController *, void *);
+
+    FORCE_INLINE void setEndCallback(EndCallback callback, void *userData)
+    {
+        m_unk_8 = callback;
+        m_unk_C = userData;
+    }
+
+    EndCallback m_unk_8; // +0x8
+    void *m_unk_C; // +0xC
     int m_unk_10; // +0x10
     int m_unk_14; // +0x14
 };

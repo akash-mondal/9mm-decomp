@@ -40,13 +40,13 @@ bool glitch::scene::CParticleSystemSceneNode::onRegisterSceneNode()
 
 glitch::scene::CParticleBoxEmitter *glitch::scene::CParticleSystemSceneNode::createBoxEmitter(const glitch::core::aabbox3df &aabbox3df2, const glitch::core::vector3df &vector3df2, unsigned int value, unsigned int value2, const glitch::video::SColor &color, const glitch::video::SColor &color2, unsigned int value3, unsigned int value4, int value5)
 {
-    glitch::scene::CParticleBoxEmitter *particleBoxEmitter = new glitch::scene::CParticleBoxEmitter(aabbox3df2, vector3df2, value, value2, *reinterpret_cast<const glitch::video::SColor *>(color.c), *reinterpret_cast<const glitch::video::SColor *>(color2.c), value3, value4, value5);
+    glitch::scene::CParticleBoxEmitter *particleBoxEmitter = new glitch::scene::CParticleBoxEmitter(aabbox3df2, vector3df2, value, value2, color, color2, value3, value4, value5);
     return particleBoxEmitter;
 }
 
 glitch::scene::CParticlePointEmitter *glitch::scene::CParticleSystemSceneNode::createPointEmitter(const glitch::core::vector3df &vector3df2, unsigned int value, unsigned int value2, const glitch::video::SColor &color, const glitch::video::SColor &color2, unsigned int value3, unsigned int value4, int value5)
 {
-    glitch::scene::CParticlePointEmitter *particlePointEmitter = new glitch::scene::CParticlePointEmitter(vector3df2, value, value2, *reinterpret_cast<const glitch::video::SColor *>(color.c), *reinterpret_cast<const glitch::video::SColor *>(color2.c), value3, value4, value5);
+    glitch::scene::CParticlePointEmitter *particlePointEmitter = new glitch::scene::CParticlePointEmitter(vector3df2, value, value2, color, color2, value3, value4, value5);
     return particlePointEmitter;
 }
 

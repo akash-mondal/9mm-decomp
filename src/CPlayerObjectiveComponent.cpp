@@ -134,3 +134,8 @@ void CPlayerObjectiveComponent::Enable(bool enabled)
 {
     m_unk_D = enabled;
 }
+
+CPlayerObjectiveComponent::CPlayerObjectiveComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(false), m_unk_15(false)
+{
+}

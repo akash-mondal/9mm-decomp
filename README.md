@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **6,309** | **595 KB** |
-| Rewritten, every branch tested or bytes identical | 6,823 | 700 KB |
-| Rewritten, some branches not reached by the test | 485 | 252 KB |
-| Rewritten, cannot be run by the test yet | 101 | 56 KB |
+| **Byte for byte the original** | **5,949** | **546 KB** |
+| Rewritten, every branch tested or bytes identical | 7,159 | 790 KB |
+| Rewritten, some branches not reached by the test | 467 | 243 KB |
+| Rewritten, cannot be run by the test yet | 99 | 53 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Of the original's 617 source files, **15 are fully linked** (15 with code of their own, 0 of which only the start-up routine is left). Another 1,872 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 617 source files, **22 are fully linked** (22 with code of their own, 0 of which only the start-up routine is left). Another 2,315 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **57.3 %** of the functions, **35.4 %** of the code.
+Tested so far: **59.7 %** of the functions, **38.4 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,13 +26,14 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 249 | 717 |
+| `(free functions)` | 265 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 188 | 193 |
+| `glitch::io::CAttributes` | 188 | 192 |
 | `glitch::video::CNullDriver` | 102 | 114 |
 | `CGameObject` | 75 | 81 |
 | `gameswf::character` | 64 | 85 |
 | `CLevel` | 61 | 117 |
-| `PlayerAnimationComponent` | 56 | 61 |
+| `PlayerAnimationComponent` | 60 | 61 |
 | `glitch::gui::CGUIEnvironment` | 50 | 70 |
 | `CFpsParticleSystemSceneNode` | 50 | 56 |
 | `CWeaponManager` | 48 | 71 |
@@ -40,6 +41,7 @@ Classes with the most finished functions:
 | `CLobbySkin` | 44 | 76 |
 | `MpManager` | 43 | 98 |
 | `glitch::scene::ISceneNode` | 43 | 73 |
+| `glitch::io::IAttribute` | 43 | 44 |
 | `CMemoryStream` | 43 | 43 |
 | `CZone` | 39 | 49 |
 | `CTrophyManager` | 39 | 41 |
@@ -47,10 +49,8 @@ Classes with the most finished functions:
 | `CFpsParticleBoxEmitter` | 37 | 39 |
 | `vox::VoxEngineInternal` | 36 | 65 |
 | `glitch::gui::CGUITable` | 36 | 46 |
-| `glitch::io::CAttributes` | 35 | 192 |
 | `FlashManager` | 35 | 66 |
 | `Menus::HudState` | 35 | 63 |
-| `RemotePlayerComponent` | 35 | 38 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 

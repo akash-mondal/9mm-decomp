@@ -67,10 +67,10 @@ extern DevicePVSLike *g_device;
 static inline glitch::video::SColor makeSColor(unsigned int argb)
 {
     glitch::video::SColor col;
-    col.c[0] = static_cast<unsigned char>(argb & 0xff);
-    col.c[1] = static_cast<unsigned char>((argb >> 8) & 0xff);
-    col.c[2] = static_cast<unsigned char>((argb >> 16) & 0xff);
-    col.c[3] = static_cast<unsigned char>((argb >> 24) & 0xff);
+    col.Red = static_cast<unsigned char>(argb & 0xff);
+    col.Green = static_cast<unsigned char>((argb >> 8) & 0xff);
+    col.Blue = static_cast<unsigned char>((argb >> 16) & 0xff);
+    col.Alpha = static_cast<unsigned char>((argb >> 24) & 0xff);
     return col;
 }
 
@@ -86,10 +86,10 @@ void CLevel::Render2D()
     {
         glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
         glitch::video::SColor col;
-        col.c[3] = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
-        col.c[2] = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[11]) * 255.0f));
-        col.c[1] = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[10]) * 255.0f));
-        col.c[0] = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[9]) * 255.0f));
+        col.Alpha = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
+        col.Blue = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[11]) * 255.0f));
+        col.Green = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[10]) * 255.0f));
+        col.Red = static_cast<unsigned char>(static_cast<int>(*reinterpret_cast<float *>(&m_unk_12C[9]) * 255.0f));
         Application::GetInstance()->DrawRectangle(col, full);
     }
 
@@ -198,10 +198,10 @@ bool CLevel::Load(CMemoryStream *stream)
     stream->Read(g);
     stream->Read(b);
     glitch::video::SColor fogColor;
-    fogColor.c[3] = a;
-    fogColor.c[0] = r;
-    fogColor.c[1] = g;
-    fogColor.c[2] = b;
+    fogColor.Alpha = a;
+    fogColor.Red = r;
+    fogColor.Green = g;
+    fogColor.Blue = b;
     SetFogColor(fogColor);
 
     float fogNear = 0.0f;

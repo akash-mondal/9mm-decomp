@@ -1,9 +1,9 @@
+#include <float.h>
 #include "game/CAIGroup.h"
 #include "game/CGameObject.h"
 #include "game/TGroupMember.h"
 #include "glitch/core/vector3d.h"
 
-extern float g_00475ffc;
 
 CAIGroup::CAIGroup(int groupType)
 {
@@ -17,50 +17,36 @@ void CAIGroup::Deactivate(CGameObject *gameObject)
 {
     m_unk_4 = false;
     bool clearedDeferred = false;
-
-    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it)
-    {
-        if (it->m_gameObject == gameObject)
-        {
-            it->m_unk_4 &= ~1;
-            if (it->m_unk_4 & 2)
-            {
-                it->m_unk_4 &= ~2;
+    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it) {
+        if (it->m_gameObject == gameObject) {
+            it->m_unk_4 &= ~TGroupMember::Active;
+            if (it->Has(TGroupMember::Deferred)) {
+                it->m_unk_4 &= ~TGroupMember::Deferred;
                 clearedDeferred = true;
             }
         }
-
-        if (it->m_unk_4 & 1)
+        if (it->Has(TGroupMember::Active))
             m_unk_4 = true;
     }
 
-    if (m_unk_1C != 1 || !clearedDeferred || m_gameObject == NULL)
-        return;
-
-    CGameObject *leader = m_gameObject;
-    TGroupMember *closest = NULL;
-    float closestDistance = g_00475ffc;
-
-    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it)
-    {
-        if ((it->m_unk_4 & 1) && !(it->m_unk_4 & 2))
-        {
-            CGameObject *member = it->m_gameObject;
-            float deltaX = leader->m_unk_58.X - member->m_unk_58.X;
-            float deltaY = leader->m_unk_58.Y - member->m_unk_58.Y;
-            float deltaZ = leader->m_unk_58.Z - member->m_unk_58.Z;
-            float distance = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
-
-            if (distance < closestDistance)
-            {
-                closest = &*it;
-                closestDistance = distance;
+    if (m_unk_1C == 1 && clearedDeferred && m_gameObject != NULL) {
+        CGameObject *target = m_gameObject;
+        TGroupMember *closest = NULL;
+        float closestDistance = FLT_MAX;
+        for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it) {
+            if (it->Has(TGroupMember::Active) && !it->Has(TGroupMember::Deferred)) {
+                float distance = (target->m_unk_58 - it->m_gameObject->m_unk_58).getLengthSQ();
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closest = &*it;
+                }
             }
         }
+        if (closest != NULL) {
+            CGameObject *leader = target;
+            closest->m_gameObject->OnEvent(19, &leader);
+        }
     }
-
-    if (closest != NULL)
-        closest->m_gameObject->OnEvent(0x13, &leader);
 }
 
 void CAIGroup::Activate(CGameObject *gameObject)
@@ -69,7 +55,7 @@ void CAIGroup::Activate(CGameObject *gameObject)
     {
         if (it->m_gameObject == gameObject)
         {
-            it->m_unk_4 |= 1;
+            it->m_unk_4 |= TGroupMember::Active;
             break;
         }
     }
@@ -79,7 +65,8 @@ void CAIGroup::Activate(CGameObject *gameObject)
 
 void CAIGroup::RemoveMember(CGameObject *object)
 {
-    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it) {
+    std::vector<TGroupMember>::iterator end = m_unk_8.end();
+    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != end; ++it) {
         if (it->m_gameObject == object) {
             m_unk_8.erase(it);
             return;

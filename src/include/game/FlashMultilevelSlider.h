@@ -28,6 +28,6 @@ struct FlashMultilevelSlider : FlashSlider {
     std::vector<float> m_unk_A8; // +0xA8
 };
 SIZE_IS(FlashMultilevelSlider, 0xB4);
-AT(FlashMultilevelSlider, m_unk_10, 0x10);
+AT(FlashMultilevelSlider, m_bounds, 0x10);
 AT(FlashMultilevelSlider, m_unk_70, 0x70);
 AT(FlashMultilevelSlider, m_unk_A8, 0xA8);

@@ -1,6 +1,4 @@
 #include "glitch/gui/IGUIElement.h"
-#include "functions.h"
-#include "globals.h"
 
 bool glitch::gui::IGUIElement::isEnabled() const
 {

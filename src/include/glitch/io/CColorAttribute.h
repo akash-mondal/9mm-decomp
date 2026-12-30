@@ -4,10 +4,12 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/io/CNumbersAttribute.h"
+#include "glitch/video/SColorf.h"
 
 namespace glitch { namespace io {
 // size 0x30
 struct CColorAttribute : glitch::io::CNumbersAttribute {
+    FORCE_INLINE CColorAttribute(const char *name, glitch::video::SColorf value, bool userDefined) : CNumbersAttribute(name, value, userDefined) {}
     HEADER_INLINE virtual ~CColorAttribute(); // slot +0x00 0x326d7c
     HEADER_INLINE virtual int getInt(); // slot +0x0C 0x323f26
     HEADER_INLINE virtual float getFloat(); // slot +0x10 0x323ecc

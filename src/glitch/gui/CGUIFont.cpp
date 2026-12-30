@@ -17,8 +17,9 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/video/IVideoDriver.h"
+#include "glitch/core/rect.h"
+#include "glitch/core/position2d.h"
 
 namespace glitch { namespace gui {
 

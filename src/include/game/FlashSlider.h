@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "game/FlashCharacter.h"
 #include "game/FlashEventableObject.h"
+#include "glitch/core/rect.h"
 
 // size 0x74
 struct FlashSlider : FlashEventableObject {
@@ -24,10 +25,7 @@ struct FlashSlider : FlashEventableObject {
     void SetValue(int); // 0x666fc
     void SetBounds(const glitch::core::recti &); // 0x66854
 
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
+    glitch::core::recti m_bounds; // +0x10
     FlashCharacter m_unk_20; // +0x20
     FlashCharacter m_unk_48; // +0x48
     int m_unk_70; // +0x70

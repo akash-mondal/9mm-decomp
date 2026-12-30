@@ -40,14 +40,9 @@ __attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObjec
 
 void CDecalComponent::Update(int dt)
 {
-    CGameObject *gameObject = m_gameObject;
-    if (gameObject->m_scale.X < m_unk_14) {
-        glitch::core::vector3df scaleVector;
-        scaleVector.X = static_cast<float>(dt) * (m_unk_18 / 1000.0f)
-                      + gameObject->m_scale.X;
-        scaleVector.Y = scaleVector.X;
-        scaleVector.Z = scaleVector.X;
-        gameObject->SetScale(scaleVector);
+    if (m_gameObject->GetScale().X < m_unk_14) {
+        float scale = m_gameObject->GetScale().X + dt * (m_unk_18 / 1000.0f);
+        m_gameObject->SetScale(glitch::core::vector3df(scale, scale, scale));
     }
 }
 

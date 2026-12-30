@@ -144,3 +144,8 @@ void CSpotTriggerComponent::ReInit()
     Enable(true);
     m_unk_1C = false;
 }
+
+CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+}

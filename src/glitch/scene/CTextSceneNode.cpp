@@ -16,7 +16,7 @@ void glitch::scene::CTextSceneNode::setText(const wchar_t *value)
 
 void glitch::scene::CTextSceneNode::setTextColor(glitch::video::SColor value)
 {
-    memcpy(&m_textColor.c, &value.c, 4);
+    m_textColor = value;
 }
 
 const glitch::core::aabbox3df &glitch::scene::CTextSceneNode::getBoundingBox() const

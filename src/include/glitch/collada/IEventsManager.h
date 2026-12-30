@@ -13,8 +13,16 @@ struct IEventsManager : glitch::IReferenceCounted {
     virtual void onUpdate(int, int, int, int) = 0; // slot +0x10
     virtual bool getEventTimeFromEventName(const char *) = 0; // slot +0x14
 
-    int m_unk_8; // +0x8
-    IComponent *m_component; // +0xC
+    typedef void (*EventCallback)(const glitch::collada::STriggeredEvent &, void *);
+
+    FORCE_INLINE void setCallback(EventCallback callback, void *userData)
+    {
+        m_unk_8 = callback;
+        m_component = userData;
+    }
+
+    EventCallback m_unk_8; // +0x8
+    void *m_component; // +0xC
     int m_unk_10; // +0x10
     const glitch::collada::SEventsTrack *m_eventsTrack; // +0x14
 };

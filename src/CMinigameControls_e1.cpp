@@ -32,15 +32,12 @@ void CMinigameControls::stopCrane()
 
 void CMinigameControls::StopRailMoveSound()
 {
-    glitch::core::vector3d<float> a_vector3d;
     VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
     }
     (*voxSoundManager)->Stop("sfx_crane_rail_move_start_loop", 0);
-    a_vector3d.X = 0.0f;
-    a_vector3d.Y = 0.0f;
-    a_vector3d.Z = 0.0f;
+    glitch::core::vector3d<float> a_vector3d;
     if (!*voxSoundManager) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
     }

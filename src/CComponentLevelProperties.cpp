@@ -18,10 +18,10 @@ inline CComponentLevelProperties::~CComponentLevelProperties()
 void CComponentLevelProperties::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadInt();
-    m_color.c[0] = stream->ReadChar();
-    m_color.c[1] = stream->ReadChar();
-    m_color.c[2] = stream->ReadChar();
-    m_color.c[3] = stream->ReadChar();
+    m_color.Red = stream->ReadChar();
+    m_color.Green = stream->ReadChar();
+    m_color.Blue = stream->ReadChar();
+    m_color.Alpha = stream->ReadChar();
     m_unk_C = stream->ReadFloat();
     m_unk_10 = stream->ReadFloat();
     m_unk_14 = stream->ReadFloat();

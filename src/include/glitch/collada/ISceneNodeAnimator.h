@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/scene/ISceneNodeAnimator.h"
+#include "glitch/collada/CEventsManager.h"
 
 namespace glitch { namespace collada {
 // size about 0x2C (never allocated alone)
@@ -37,12 +38,22 @@ struct ISceneNodeAnimator : glitch::scene::ISceneNodeAnimator {
     void forceUnbind(const char *); // 0x2f0a26
     void forceBind(); // 0x2f0ea2
 
+    typedef void (*EventCallback)(const glitch::collada::STriggeredEvent &, void *);
+
+    FORCE_INLINE void setEventCallback(EventCallback callback, void *userData)
+    {
+        m_unk_1C = callback;
+        m_playerAnimationComponent = userData;
+        if (m_eventsManager)
+            m_eventsManager->setCallback(callback, userData);
+    }
+
     glitch::collada::ISceneNodeAnimator::E_INTERPOLATION_MODE m_unk_C; // +0xC
     glitch::collada::CRootSceneNode *m_rootSceneNode; // +0x10
     int m_length; // +0x14
     glitch::collada::CEventsManager *m_eventsManager; // +0x18
-    int m_unk_1C; // +0x1C
-    PlayerAnimationComponent *m_playerAnimationComponent; // +0x20
+    EventCallback m_unk_1C; // +0x1C
+    void *m_playerAnimationComponent; // +0x20
 };
 }}
 SIZE_IS(glitch::collada::ISceneNodeAnimator, 0x2C); // estimated

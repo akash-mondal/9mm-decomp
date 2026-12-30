@@ -706,15 +706,12 @@ int PlaySoundAtObjectDynamic(lua_State *state)
 
 int PlaySound(lua_State *state)
 {
-    glitch::core::vector3d<float> a_vector3d;
     if (CheckIfInCinematicSkipMode()) {
         return 0;
     }
     const char *text = lua_tolstring(state, 1, 0);
     VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
-    a_vector3d.X = 0.0f;
-    a_vector3d.Y = 0.0f;
-    a_vector3d.Z = 0.0f;
+    glitch::core::vector3d<float> a_vector3d;
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
     }
@@ -982,7 +979,6 @@ int SetMusicVolume(lua_State *L)
 
 int PlaySoundIfNotPlaying(lua_State *state)
 {
-    glitch::core::vector3d<float> a_vector3d;
     const char *text = lua_tolstring(state, 1, 0);
     int number = lua_tointeger(state, 2);
     int number2 = lua_tointeger(state, 3);
@@ -993,13 +989,11 @@ int PlaySoundIfNotPlaying(lua_State *state)
     }
     VoxSoundManager *object = *voxSoundManager;
     if (!object->IsPlaying(text)) {
-        a_vector3d.X = static_cast<float>(number);
-        a_vector3d.Y = static_cast<float>(number2);
-        a_vector3d.Z = static_cast<float>(number3);
+        glitch::core::vector3df position(static_cast<float>(number), static_cast<float>(number2), static_cast<float>(number3));
         if (!*voxSoundManager) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
         }
-        (*voxSoundManager)->Play(text, *&a_vector3d, 0, 0);
+        (*voxSoundManager)->Play(text, position, 0, 0);
     }
     return 0;
 }
@@ -1583,7 +1577,6 @@ int SetAnimationSpeed(lua_State *L)
 
 int GiveDamageMC(lua_State *state)
 {
-    CDamage damage;
     int number = lua_tointeger(state, 1);
     if (lua_gettop(state) >= 2) {
         int number2 = lua_toboolean(state, 2);
@@ -1596,20 +1589,7 @@ int GiveDamageMC(lua_State *state)
             number = static_cast<int>(static_cast<double>(object->GetTimeDelta() * number / 1000) * 1.2);
         }
     }
-    damage.m_unk_0 = static_cast<float>(number);
-    damage.m_unk_4 = 0;
-    damage.m_unk_8 = -1;
-    damage.m_unk_C = 0;
-    damage.m_unk_10.X = 0.0f;
-    damage.m_unk_10.Y = 0.0f;
-    damage.m_unk_10.Z = 0.0f;
-    damage.m_unk_1C = 0;
-    damage.m_unk_20 = -1;
-    damage.m_unk_24 = 1;
-    damage.m_gameObject = 0;
-    damage.m_unk_2C = 0;
-    damage.m_unk_2D = 0;
-    damage.m_unk_2E = 0;
+    CDamage damage(static_cast<float>(number));
     CGameObject *gameObject = CLevel::GetLevel()->GetPlayer();
     gameObject->ReceiveDamage(damage);
     return 0;

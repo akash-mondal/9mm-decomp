@@ -27,7 +27,7 @@ void CCivilianAIComponent::CheckJumpDir()
     ownerDir.normalize();
 
     CGameObject *aimOwner = m_gameObject;
-    glitch::core::vector2df aimDir = { aimOwner->m_unk_9C, aimOwner->m_unk_A0 };
+    glitch::core::vector2df aimDir = { aimOwner->m_unk_9C.X, aimOwner->m_unk_9C.Y };
     aimDir.normalize();
 
     glitch::core::vector2df velocityDir = {

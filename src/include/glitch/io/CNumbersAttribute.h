@@ -23,9 +23,9 @@ struct CNumbersAttribute : glitch::io::IAttribute {
     HEADER_INLINE virtual glitch::core::quaternion getQuaternion(); // slot +0x40 0x324340
     HEADER_INLINE virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x3273b2
     HEADER_INLINE virtual glitch::core::triangle3df getTriangle(); // slot +0x48 0x322b4a
-    HEADER_INLINE virtual glitch::core::vector2di getVector2d(); // slot +0x4C 0x322fc6
+    HEADER_INLINE virtual glitch::core::vector2df getVector2d(); // slot +0x4C 0x322fc6
     HEADER_INLINE virtual glitch::core::line2df getLine2d(); // slot +0x5C 0x322d36
-    HEADER_INLINE virtual glitch::core::aabbox3df getLine3d(); // slot +0x64 0x323fea
+    HEADER_INLINE virtual glitch::core::line3df getLine3d(); // slot +0x64 0x323fea
     HEADER_INLINE virtual glitch::core::aabbox3df getBBox(); // slot +0x70 0x324136
     HEADER_INLINE virtual glitch::core::plane3df getPlane(); // slot +0x74 0x3246d4
     HEADER_INLINE virtual void setInt(int); // slot +0x88 0x322a8c
@@ -73,6 +73,18 @@ struct CNumbersAttribute : glitch::io::IAttribute {
     HEADER_INLINE CNumbersAttribute(const char *, const glitch::core::vector3df &, bool); // 0x32604c
     HEADER_INLINE CNumbersAttribute(const char *, const glitch::core::vector2df &, bool); // 0x3260ee
     HEADER_INLINE CNumbersAttribute(const char *, const glitch::video::SColorf &, bool); // 0x326180
+
+    // sets all numbers to zero
+    FORCE_INLINE void reset()
+    {
+        if (m_isFloat) {
+            for (unsigned int i = 0; i < m_unk_28; ++i)
+                m_unk_1C[i] = 0.0f;
+        } else {
+            for (unsigned int i = 0; i < m_unk_28; ++i)
+                m_unk_10[i] = 0;
+        }
+    }
 
     std::vector<int, glitch::core::SAllocator<int> > m_unk_10; // +0x10
     std::vector<float, glitch::core::SAllocator<float> > m_unk_1C; // +0x1C

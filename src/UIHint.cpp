@@ -1,9 +1,27 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/FlashManager.h"
 #include "game/UIHint.h"
 
 namespace {
 
-extern const char *HintButtons[16];
+const char *HintButtons[16] = {
+    "hint_up",
+    "hint_down",
+    "hint_left",
+    "hint_right",
+    "hint_primary",
+    "hint_slomo",
+    "hint_sprint",
+    "hint_pad",
+    "success_up",
+    "success_left",
+    "hint_slomo_drag",
+    "hint_look",
+    "hint_arrows1",
+    "hint_arrows2",
+    "hint_crouch",
+    "hint_reload",
+};
 
 }
 
@@ -19,10 +37,8 @@ UIHint::UIHint()
 
 void UIHint::HideAll()
 {
-    FlashManager::GetInstance()->SetVisible(HintButtons[0], false, false);
-    for (int index = 1; index < 16; ++index) {
-        FlashManager::GetInstance()->SetVisible(HintButtons[index], false, false);
-    }
+    for (int i = 0; i < 16; ++i)
+        FlashManager::GetInstance()->SetVisible(HintButtons[i], false, false);
 }
 
 UIHint::~UIHint()

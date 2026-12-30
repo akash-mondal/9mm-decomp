@@ -49,6 +49,7 @@ struct CGameObject : EventManager, IEventRecv {
 
     CGameObject(short); // 0xecbe6
     IComponent *GetComponent(int); // 0xe82f2
+    const glitch::core::vector3df &GetScale() const { return m_scale; }
     void SetScale(const glitch::core::vector3df &); // 0xe8452
     void SetSceneNode(glitch::scene::ISceneNode *); // 0xe848a
     glitch::scene::ISceneNode *GetSceneNode(); // 0xe849c
@@ -126,13 +127,9 @@ struct CGameObject : EventManager, IEventRecv {
     glitch::core::stringc m_unk_88; // +0x88
     std::vector<glitch::scene::ISceneNode *> m_unk_8C; // +0x8C
     int m_unk_98; // +0x98
-    float m_unk_9C; // +0x9C
-    float m_unk_A0; // +0xA0
-    float m_unk_A4; // +0xA4
+    glitch::core::vector3df m_unk_9C; // +0x9C
     glitch::core::vector3df m_unk_A8; // +0xA8
-    float m_unk_B4; // +0xB4
-    float m_unk_B8; // +0xB8
-    float m_unk_BC; // +0xBC
+    glitch::core::vector3df m_unk_B4; // +0xB4
     glitch::core::vector3df m_unk_C0; // +0xC0
     CZone *m_unk_CC; // +0xCC
     CZone *m_unk_D0; // +0xD0

@@ -1,13 +1,14 @@
 #include "game/GS_IGP.h"
-#include "functions.h"
-#include "globals.h"
 #include "game/VoxSoundManager.h"
 #include "game/Application.h"
 #include "game/GS_MainMenuLoading.h"
 
+void OpenIGP();
+bool UpdateIGP();
+
 bool GS_IGP::isKindOf(int value)
 {
-    return value == 0x17;
+    return value == 23;
 }
 
 void GS_IGP::Render()
@@ -31,13 +32,17 @@ GS_IGP::~GS_IGP()
 {
 }
 
+int GS_IGP::Create()
+{
+    VoxSoundManager::GetInstance()->PauseAllSounds();
+    VoxSoundManager::GetInstance()->Resume("sfx_menu_confirm");
+    OpenIGP();
+    return 1;
+}
+
 void GS_IGP::Release()
 {
-    VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
-    }
-    (*voxSoundManager)->StopAllSounds(100);
+    VoxSoundManager::GetInstance()->StopAllSounds(100);
 }
 
 void GS_IGP::Update()

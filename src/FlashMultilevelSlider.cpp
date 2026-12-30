@@ -13,25 +13,20 @@ int FlashMultilevelSlider::GetCurrentLevel() const
 
 int FlashMultilevelSlider::GetNearestLevel(int position) const
 {
-    int count = m_unk_A0;
-    int divisor = count > 1 ? count - 1 : 1;
-    float halfStep = (float)((m_unk_18 - m_unk_10) / divisor) * 0.5f;
+    float halfStep = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1) * 0.5f;
     int nearest = 0;
     int bestDistance = 9999;
-
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_unk_A0; ++i)
     {
-        int distance = (int)std::fabs(m_unk_A8[i] - (float)position);
+        int distance = (int)std::fabs(m_unk_A8[i] - position);
         if (distance < bestDistance)
         {
-            bestDistance = distance;
             nearest = i;
+            bestDistance = distance;
         }
-
-        if ((float)bestDistance <= halfStep)
+        if (halfStep >= bestDistance)
             break;
     }
-
     return nearest;
 }
 
@@ -40,36 +35,28 @@ void FlashMultilevelSlider::UpdateLevels()
     m_unk_A8.clear();
     m_unk_A8.resize(m_unk_A0, 0.0f);
 
-    int divisor = m_unk_A0 > 1 ? m_unk_A0 - 1 : 1;
-    int step = (m_unk_18 - m_unk_10) / divisor;
-    int position = m_unk_10;
-
-    for (int i = 0; i < m_unk_A0; ++i, position += step)
-        m_unk_A8[i] = (float)position;
+    int step = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1);
+    int left = m_bounds.m_unk_0;
+    for (int i = 0; i < m_unk_A0; ++i)
+        m_unk_A8[i] = left + i * step;
 }
 
 void FlashMultilevelSlider::UpdateSliderPosition()
 {
-    if (m_unk_10 == m_unk_18)
-        return;
-
-    int y = (m_unk_14 + m_unk_1C) / 2;
-    float value = FloatValue();
-    int x = (int)((float)m_unk_10 + (float)(m_unk_18 - m_unk_10) * value);
-    m_unk_20.SetPosition(x, y);
+    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
+        m_unk_20.SetPosition((int)(m_bounds.m_unk_0 + FloatValue() * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
 }
 
 void FlashMultilevelSlider::SetCurrentLevel(int level)
 {
     if (level < 0)
         m_currentLevel = 0;
-    else if (level < m_unk_A0)
-        m_currentLevel = level;
-    else
+    else if (level >= m_unk_A0)
         m_currentLevel = m_unk_A0 - 1;
+    else
+        m_currentLevel = level;
 
-    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - (float)m_unk_10) /
-                     (float)(m_unk_18 - m_unk_10) * 100.0f);
+    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - m_bounds.m_unk_0) / (m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f);
     UpdateSliderPosition();
 }
 
@@ -92,8 +79,9 @@ void FlashMultilevelSlider::SetPos(int x, int y)
 void FlashMultilevelSlider::UpdateSliderText()
 {
     char text[1024];
+    int textId = m_unk_9C;
     CStrings *strings = Application::GetInstance()->m_unk_44;
-    const char *source = strings->m_unk_0 + strings->m_unk_4[m_unk_9C];
+    const char *source = strings->m_unk_0 + strings->m_unk_4[textId];
 
     GXCharToChar(text, source, true);
     m_unk_74.SetText(text, false);
@@ -102,22 +90,20 @@ void FlashMultilevelSlider::UpdateSliderText()
 
 void FlashMultilevelSlider::Update()
 {
-    if (!IsValueValid())
-    {
-        m_unk_20.SetVisible(false);
-        m_unk_48.SetVisible(true);
-    }
-    else
+    if (IsValueValid())
     {
         switch (m_unk_4)
         {
-        case FlashEventableObject::E_STATE_0:
-            m_unk_20.SetVisible(true);
-            m_unk_20.GotoFrame("activated", false);
+        case FlashEventableObject::E_STATE_4:
+            m_unk_20.SetVisible(false);
             break;
         case FlashEventableObject::E_STATE_1:
             m_unk_20.SetVisible(true);
             m_unk_20.GotoFrame("disabled", false);
+            break;
+        case FlashEventableObject::E_STATE_0:
+            m_unk_20.SetVisible(true);
+            m_unk_20.GotoFrame("activated", false);
             break;
         case FlashEventableObject::E_STATE_2:
         case FlashEventableObject::E_STATE_8:
@@ -126,14 +112,15 @@ void FlashMultilevelSlider::Update()
         case FlashEventableObject::E_STATE_3:
             m_unk_20.GotoFrame("activated", false);
             break;
-        case FlashEventableObject::E_STATE_4:
-            m_unk_20.SetVisible(false);
-            break;
         default:
             break;
         }
     }
-
+    else
+    {
+        m_unk_20.SetVisible(false);
+        m_unk_48.SetVisible(true);
+    }
 }
 
 FlashMultilevelSlider::~FlashMultilevelSlider()

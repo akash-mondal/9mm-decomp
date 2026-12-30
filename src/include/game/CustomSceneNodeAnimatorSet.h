@@ -1,5 +1,6 @@
 #pragma once
 #include "std.h"
+#include "glitch/core/vector3d.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
@@ -42,9 +43,7 @@ struct CustomSceneNodeAnimatorSet : glitch::collada::CSceneNodeAnimatorSet, Cust
     float m_unk_88; // +0x88
     float m_unk_8C; // +0x8C
     float m_unk_90; // +0x90
-    float m_unk_94; // +0x94
-    float m_unk_98; // +0x98
-    float m_unk_9C; // +0x9C
+    glitch::core::vector3df m_unk_94; // +0x94
     int m_unk_A0; // +0xA0
     int m_unk_A4; // +0xA4
     float m_unk_A8; // +0xA8

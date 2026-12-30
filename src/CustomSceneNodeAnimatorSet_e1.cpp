@@ -23,9 +23,9 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
     float deltaY = motion[1] - m_unk_8C;
     float deltaX = motion[0] - m_unk_88;
 
-    m_unk_94 = deltaX;
-    m_unk_98 = deltaY;
-    m_unk_9C = deltaZ;
+    m_unk_94.X = deltaX;
+    m_unk_94.Y = deltaY;
+    m_unk_94.Z = deltaZ;
     m_unk_88 = motion[0];
     m_unk_8C = motion[1];
     m_unk_90 = motion[2];
@@ -34,15 +34,15 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
     if (frame == 1 || frame == -1)
     {
         float frameValue = static_cast<float>(frame);
-        m_unk_94 = (m_unk_7C - m_unk_70) * frameValue + deltaX;
-        m_unk_98 = deltaY + (m_unk_80 - m_unk_74) * frameValue;
-        m_unk_9C = deltaZ + (m_unk_84 - m_unk_78) * frameValue;
+        m_unk_94.X = (m_unk_7C - m_unk_70) * frameValue + deltaX;
+        m_unk_94.Y = deltaY + (m_unk_80 - m_unk_74) * frameValue;
+        m_unk_94.Z = deltaZ + (m_unk_84 - m_unk_78) * frameValue;
     }
 
     if ((m_motionParam & 1) == 0)
     {
         motion[0] = motion[0] - m_unk_70;
-        m_unk_94 = 0.0f;
+        m_unk_94.X = 0.0f;
     }
     else
     {
@@ -52,7 +52,7 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
     if ((m_motionParam & 2) == 0)
     {
         motion[1] = motion[1] - m_unk_74;
-        m_unk_98 = 0.0f;
+        m_unk_94.Y = 0.0f;
     }
     else
     {
@@ -60,7 +60,7 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
     }
 
     if ((m_motionParam & 4) == 0)
-        m_unk_9C = 0.0f;
+        m_unk_94.Z = 0.0f;
     else
         motion[2] = m_unk_78;
 }
@@ -109,11 +109,7 @@ void CustomSceneNodeAnimatorSet::setDeltaAnimator(bool deltaAnimator)
 
 glitch::core::vector3df CustomSceneNodeAnimatorSet::getMotionNodeOffset()
 {
-    glitch::core::vector3df offset;
-    offset.X = m_unk_94;
-    offset.Y = m_unk_98;
-    offset.Z = m_unk_9C;
-    return offset;
+    return m_unk_94;
 }
 
 void CustomSceneNodeAnimatorSet::removeBuffers()

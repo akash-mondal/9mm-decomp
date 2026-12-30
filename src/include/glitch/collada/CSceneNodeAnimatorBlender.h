@@ -24,6 +24,12 @@ struct CSceneNodeAnimatorBlender : glitch::collada::ISceneNodeAnimator {
     virtual void compile(std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > *); // slot +0x88 0x2ebd38
 
     HEADER_INLINE CSceneNodeAnimatorBlender(); // 0xb59e0
+    FORCE_INLINE void addAnimator(glitch::collada::ISceneNodeAnimator *animator)
+    {
+        m_unk_24 = true;
+        animator->grab();
+        m_unk_28.push_back(animator);
+    }
     HEADER_INLINE void normalizeWeights(); // 0x11c032
 
     bool m_unk_24; // +0x24

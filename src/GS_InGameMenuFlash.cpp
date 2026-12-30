@@ -3,8 +3,6 @@
 #include "game/MpManager.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
-#include "functions.h"
-#include "globals.h"
 
 extern "C" void ActivateStatusBar(int activate);
 
@@ -13,40 +11,37 @@ bool GS_InGameMenuFlash::isKindOf(int kind)
     return kind == 2;
 }
 
+int GS_InGameMenuFlash::Create()
+{
+    if (MpManager::GetInstance()->IsMultiplayerGame())
+    {
+        FlashManager::GetInstance()->PushMenu("MpInGameMenu", false);
+        VoxSoundManager::GetInstance()->Play("sfx_pause", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    }
+    else
+    {
+        FlashManager::GetInstance()->PushMenu("InGameMenuState", false);
+        VoxSoundManager::GetInstance()->PauseAllSounds();
+        VoxSoundManager::GetInstance()->Play("sfx_pause", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    }
+    ActivateStatusBar(1);
+    return 1;
+}
+
 void GS_InGameMenuFlash::Release()
 {
-    glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
-
-    if (!VoxSoundManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/IO/Audio/VoxSoundManager.h");
-    }
-    VoxSoundManager::Singleton->Play("sfx_unpause", pos, 0, false);
-
-    if (!MpManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, "../../src/MultiplayerManager/MpManager.h");
-    }
-    if (!MpManager::Singleton->IsMultiplayerGame()) {
-        if (!VoxSoundManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->ResumeAllSounds();
-    }
-
-    if (FlashManager::GetInstance()->GetDepth() > 0) {
+    VoxSoundManager::GetInstance()->Play("sfx_unpause", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    if (!MpManager::GetInstance()->IsMultiplayerGame())
+        VoxSoundManager::GetInstance()->ResumeAllSounds();
+    if (FlashManager::GetInstance()->GetDepth() > 0)
         FlashManager::GetInstance()->PopMenu(false);
-    }
     ActivateStatusBar(0);
 }
 
 void GS_InGameMenuFlash::Update()
 {
-    if (!MpManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, "../../src/MultiplayerManager/MpManager.h");
-    }
-
-    if (MpManager::Singleton->IsMultiplayerGame()) {
+    if (MpManager::GetInstance()->IsMultiplayerGame())
         GetParent(0)->Update();
-    }
 }
 
 GS_InGameMenuFlash::~GS_InGameMenuFlash()

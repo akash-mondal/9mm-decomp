@@ -26,13 +26,14 @@ struct MainMenuCustomizeControls : MenuState, IEventRecv {
     bool IsValidKeycode(int) const; // 0xa13b0
     void UpdateButtonText(int, const char *); // 0xa1548
     void Load(); // 0xa1660
-    int EnterKeyMode(); // 0xa207c
+    void EnterKeyMode(); // 0xa207c
     void Save(); // 0xa21d4
-    int ExitKeyMode(); // 0xa24da
+    void ExitKeyMode(); // 0xa24da
     void SetDefaultControls(); // 0xa278a
 
     const char *m_unk_C8[15]; // +0xC8
-    int m_unk_104[16]; // +0x104
+    int m_unk_104[15]; // +0x104
+    int m_unk_140; // +0x140
     bool m_unk_144; // +0x144
     bool m_unk_145; // +0x145
     FlashButton *m_unk_148; // +0x148

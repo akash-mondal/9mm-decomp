@@ -9,7 +9,7 @@ namespace glitch { namespace core {
 // size 0xC, from glitch::core::vector3df
 template<typename T0> struct vector3d {
     // inlined everywhere in the original (from Irrlicht 1.5.1)
-    inline vector3d() {}
+    inline vector3d() : X((T0)0), Y((T0)0), Z((T0)0) {}
     inline vector3d(T0 nx, T0 ny, T0 nz) : X(nx), Y(ny), Z(nz) {}
     inline explicit vector3d(T0 n) : X(n), Y(n), Z(n) {}
     inline vector3d(const vector3d<T0>& other) : X(other.X), Y(other.Y), Z(other.Z) {}

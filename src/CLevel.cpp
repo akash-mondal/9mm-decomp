@@ -63,10 +63,10 @@ struct DevicePVSLike
 static inline glitch::video::SColor makeSColor(unsigned int argb)
 {
     glitch::video::SColor col;
-    col.c[0] = static_cast<unsigned char>(argb & 0xff);
-    col.c[1] = static_cast<unsigned char>((argb >> 8) & 0xff);
-    col.c[2] = static_cast<unsigned char>((argb >> 16) & 0xff);
-    col.c[3] = static_cast<unsigned char>((argb >> 24) & 0xff);
+    col.Red = static_cast<unsigned char>(argb & 0xff);
+    col.Green = static_cast<unsigned char>((argb >> 8) & 0xff);
+    col.Blue = static_cast<unsigned char>((argb >> 16) & 0xff);
+    col.Alpha = static_cast<unsigned char>((argb >> 24) & 0xff);
     return col;
 }
 static inline Menus::HudState *getHud()

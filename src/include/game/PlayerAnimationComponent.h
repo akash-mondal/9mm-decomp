@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/collada/CAnimationSet.h"
+#include "glitch/core/vector3d.h"
 #include "game/CComponentListenerArray.h"
 #include "game/IComponent.h"
 
@@ -26,7 +27,7 @@ struct PlayerAnimationComponent : IComponent {
     static void ShootAnimFinishedCallback(glitch::scene::ITimelineController *, void *); // 0xb716e
     void SetHeadRotationTarget(CGameObject *); // 0xb71ba
     void StateAnimStart(int, float, int); // 0xb71da
-    float *StateAnimStop(int); // 0xb724a
+    void StateAnimStop(int); // 0xb724a
     bool StateAnimFinished(); // 0xb72ae
     void SetShootAnimScale(float); // 0xb72be
     void TorsoAnimStop(int); // 0xb72e8
@@ -71,7 +72,7 @@ struct PlayerAnimationComponent : IComponent {
     void ConstructAnimators(); // 0xbac86
 
     glitch::scene::ISceneNode *m_unk_10; // +0x10
-    boost::intrusive_ptr<glitch::collada::CAnimationSet> m_animationSet; // +0x14
+    glitch::collada::CAnimationSet *m_animationSet; // +0x14
     CustomSceneNodeAnimatorMixer *m_customSceneNodeAnimatorMixer; // +0x18
     std::vector<CustomSceneNodeAnimatorSet *> m_unk_1C; // +0x1C
     std::vector<CustomSceneNodeAnimatorBlender *> m_unk_28; // +0x28
@@ -94,9 +95,7 @@ struct PlayerAnimationComponent : IComponent {
     glitch::scene::ISceneNode *m_unk_144; // +0x144
     int m_unk_148; // +0x148
     int m_unk_14C; // +0x14C
-    float m_unk_150; // +0x150
-    float m_unk_154; // +0x154
-    float m_unk_158; // +0x158
+    glitch::core::vector3df m_unk_150; // +0x150
     std::vector<std::string> m_unk_15C; // +0x15C
     unsigned int m_unk_168; // +0x168
     bool m_unk_16C; // +0x16C
@@ -124,5 +123,4 @@ struct PlayerAnimationComponent : IComponent {
 };
 SIZE_IS(PlayerAnimationComponent, 0x1B4);
 AT(PlayerAnimationComponent, m_unk_10, 0x10);
-AT(PlayerAnimationComponent, m_unk_154, 0x154);
 AT(PlayerAnimationComponent, m_componentPlayerAnimation, 0x1B0);

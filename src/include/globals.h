@@ -78,11 +78,11 @@ extern int g_BtnsSequence[16]; // 0x516840 size 0x40
 extern const char *g_buttonsNames[12]; // 0x516880 size 0x30
 extern const char *FALL_ANIMS[9]; // 0x5168c0 size 0x24
 extern const char *FALL_SOUNDS[7]; // 0x5168e4 size 0x1c
-extern const char *MOVE_ANIM_NAMES[992]; // 0x516900 size 0xf80
+extern const char *MOVE_ANIM_NAMES[13][76]; // 0x516900 size 0xf80
 extern const char *NPC_SHOOT_ANIM_NAMES[39]; // 0x517880 size 0x9c
 extern const char *NPC_IDLE_STANDING_ANIM_NAMES[9]; // 0x51791c size 0x24
 extern const char *NPC_HURT_ANIM_NAMES[32]; // 0x517940 size 0x80
-extern const char *STATE_ANIM_NAMES[1008]; // 0x5179c0 size 0xfc0
+extern const char *STATE_ANIM_NAMES[14][72]; // 0x5179c0 size 0xfc0
 extern const char *SHOOT_ANIM_NAMES[88]; // 0x518980 size 0x160
 extern const char *HURT_ANIM_NAMES[28]; // 0x518ae0 size 0x70
 extern const char *SHOTGUN_RELOAD_ANIM_NAMES[4]; // 0x518b50 size 0x10

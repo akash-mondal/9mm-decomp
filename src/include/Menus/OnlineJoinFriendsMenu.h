@@ -28,7 +28,7 @@ struct OnlineJoinFriendsMenu : MenuState {
     std::string IntToString(int); // 0x19be26
     void SelectOne(int); // 0x19c0a0
     void ProcessSelection(int); // 0x19c332
-    int ShowFriendsPage(); // 0x19c46e
+    void ShowFriendsPage(); // 0x19c46e
 
     std::vector<sFriendData> m_unk_C4; // +0xC4
     std::vector<sFieldData> m_unk_D0; // +0xD0

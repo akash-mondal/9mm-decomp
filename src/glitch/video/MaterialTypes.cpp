@@ -1,8 +1,11 @@
+#include "glitch/ps/PSConstants.h"
 #include "std.h"
 #include "fwd.h"
 
-namespace glitch { namespace video {
 
+
+namespace glitch {
+namespace video {
 const char *const *getStringsInternal(E_MATERIAL_TYPE *)
 {
     static const char *const strings[] = {
@@ -27,5 +30,5 @@ const char *const *getStringsInternal(E_MATERIAL_TYPE *)
     };
     return strings;
 }
-
-}}
+}
+}

@@ -23,7 +23,6 @@ void Application::StopTitleMusic(int value)
 
 void Application::PlayTitleMusic()
 {
-    glitch::core::vector3d<float> a_vector3d;
     VoxSoundManager **voxSoundManager = static_cast<VoxSoundManager **>(&VoxSoundManager::Singleton);
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
@@ -32,9 +31,7 @@ void Application::PlayTitleMusic()
     if (voxSoundManager2->IsPlaying("m_title")) {
         return;
     }
-    a_vector3d.X = 0.0f;
-    a_vector3d.Y = 0.0f;
-    a_vector3d.Z = 0.0f;
+    glitch::core::vector3d<float> a_vector3d;
     if (!*voxSoundManager) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
     }

@@ -120,6 +120,7 @@ class Obj:
             cut=[c for c in cut if c<z or c in D]
             for c,e in zip(cut,[*cut[1:],z]):
                 N=D.get(c,[]); s.atoms.append([i,c,e,[n for n,_,_ in N],any(k&0x80 for _,k,_ in N),any(t&1 or t&16 for _,_,t in N)])
+        s.atoms.sort(key=lambda x:(x[1],x[2]))
         s.by={}; s.starts=[x[1] for x in s.atoms]; s.R=collections.defaultdict(list)
         for i,x in enumerate(s.sec):
             k=0
@@ -163,17 +164,30 @@ def difference(n,a,q,b,code):
     for t,i,j,x,y in difflib.SequenceMatcher(None,*k,autojunk=False).get_opcodes():
         if t!='equal':
             for s in range(max(j-i,y-x)): print('   ',(X[0][i+s] if i+s<j else '').ljust(60),X[1][x+s] if x+s<y else '')
+def cause(a,q,b):
+    """why a function that is identical alone may differ inside its file"""
+    A,B=[[(i.mnemonic,i.op_str) for i in m9.md.disasm(z,a)] for z in(q,b)]; n=lambda s:re.sub(r'\b(e?[abcd]x|[abcd][lh]|e?[sd]i|xmm\d)\b','R',s)
+    if len(A)==len(B):
+        D=[(x,y) for x,y in zip(A,B) if x!=y]
+        if not D: return 'encoding',''
+        if all(x[0]==y[0] and x[0] in('call','jmp') and 'ptr' not in x[1]+y[1] for x,y in D): return 'call',D[0][0][1]+' '+D[0][1][1]
+        if all(x[0]=='cmp' or x[0][0]=='j' or x[0][:3] in('set','cmo') for x,y in D): return 'cmp order',str(D[0])
+        if all(x[0]==y[0] and re.sub(r'0x[0-9a-f]+|\b\d\b','N',x[1])==re.sub(r'0x[0-9a-f]+|\b\d\b','N',y[1]) for x,y in D): return 'address or number',str(D[0])
+        if all(x[0]==y[0] and n(re.sub(r'0x[0-9a-f]+','N',x[1]))==n(re.sub(r'0x[0-9a-f]+','N',y[1])) for x,y in D): return 'registers',str(D[0])
+    a_={x[1] for x in A if x[0]=='call'}; b_={x[1] for x in B if x[0]=='call'}
+    return ('inlined' if len([x for x in A if x[0]=='call'])>len([x for x in B if x[0]=='call']) else 'not inlined' if len([x for x in A if x[0]=='call'])<len([x for x in B if x[0]=='call']) else 'other'),f'{len(A)} {len(B)}'
 def link(u,obj):
     """-> (problems, {address: bytes} that the object puts into the program, statistics)"""
     o=orig(); s=Obj(obj); S,E=u['start'],u['end']; pos={}; bad=[]; ref=collections.defaultdict(set)
     kind=lambda k:s.sec[s.atoms[k][0]]
     eh={i for i,x in enumerate(s.sec) if x[0]=='__eh_frame'}; own={n:k for k,x in enumerate(s.atoms) for n in x[3]}
-    todo=[]; elsewhere=set(); extra=[]
+    todo=[]; elsewhere=set(); extra=[]; why={}
     def put(k,a,why):
         if k in pos:
             if pos[k]!=a and kind(k)[8]&255 not in(2,3,4,14): bad.append(f'{name(k)} would have to be at {pos[k]:x} and at {a:x} ({why})')
             return
         pos[k]=a; todo.append(k)
+        if os.environ.get('LINKTRACE'): print('   put',name(k),hex(a),why)
     def name(k): return (s.atoms[k][3] or [f'{kind(k)[0]}+{s.atoms[k][1]-kind(k)[2]:x}'])[0]
     for k,x in enumerate(s.atoms):
         if x[0] in eh or not x[3]: continue
@@ -188,11 +202,16 @@ def link(u,obj):
                 put(k,L[0],'name'); break
         else:
             if tx: extra.append(k)
-    def target(t,add):
+    def target(t,add,pc=False):
         """value that a reference has in the original; atom index if it goes to one that is not placed yet"""
         if t[0]=='sym':
             n=t[1]
-            if n in own: k=own[n]; return (pos.get(k),k)
+            if n in own:
+                k=own[n]
+                if pc and s.atoms[k][4] and n in o.stub: return o.stub[n],None # a coalesced copy is called through its stub
+                return (pos.get(k),k)
+            if pc and n in o.stub: return o.stub[n],None # imported, or a coalesced copy of another file
+            if n=='___dso_handle': return next(x[2] for x in o.sec if x[0]=='__text')&~0xfff,None # the start of the program, from the linker
             for D in(o.G,o.stub):
                 if n in D: return D[n],None
             if n+'$UNIX2003' in o.stub: return o.stub[n+'$UNIX2003'],None
@@ -200,6 +219,9 @@ def link(u,obj):
             if m: return int(m[1],16),None
             return None,None
         k=s.atom(t[1])
+        if pc and k is not None and s.atoms[k][4] and s.atoms[k][1]==t[1]:
+            for n in s.atoms[k][3]:
+                if n in o.stub: return o.stub[n],None
         while k is not None and s.atoms[k][1]!=t[1] and k and s.atoms[k][1]>t[1]: k-=1
         return (pos[k]+t[1]-s.atoms[k][1] if k in pos else None),k
     def refs(k):
@@ -221,13 +243,13 @@ def link(u,obj):
                     if o.of(z) or o.of(z-1): put(q0,z,'reference')
                 continue
             if ty=='diff' or ln!=2: continue
-            v,q=target(t,add)
+            v,q=target(t,add,ty=='pc')
             if v is None and q is not None:
                 z=o.u(w)
                 if z is None: continue
                 if ty=='pc': z=(z+w+4)&0xffffffff
                 z=(z-add-(t[1]-s.atoms[q][1] if t[0]=='loc' else 0))&0xffffffff
-                if o.of(z) or o.of(z-1): put(q,z,'reference')
+                if o.of(z) or o.of(z-1): put(q,z,f'reference in {name(k)}+{of:x}')
     out={}; miss=set(); W=lambda a,n:o.b(a,n)
     for k in sorted(pos):
         if k in elsewhere: continue
@@ -244,7 +266,7 @@ def link(u,obj):
                 if None in A: miss.add('?'); continue
                 v=(A[0]-A[1]+add)&0xffffffff
             else:
-                v,q=target(t,add)
+                v,q=target(t,add,ty=='pc')
                 if t[0]=='sym' and ty=='abs' and o.bind.get(w)==t[1]: v=0
                 if v is None: miss.add(t[1] if t[0]=='sym' else name(q) if q is not None else '?'); continue
                 v=(v+add)&0xffffffff
@@ -260,6 +282,7 @@ def link(u,obj):
         if not same and len(b)>1 and kind(k)[0]!='__text' and len(b.rstrip(b'\0'))<len(b) and q[:len(b.rstrip(b'\0'))]==b.rstrip(b'\0') and a+len(b)>o.end(a): same=True; b=b.rstrip(b'\0')
         if not same:
             i=next((i for i in range(min(len(q),len(b))) if q[i]!=b[i]),min(len(q),len(b))); bad.append(f'{name(k)} at {a:x}: differs from byte {i:x} of {len(b):x}')
+            if kind(k)[0]=='__text': why[a]=cause(a,q,bytes(b))
             if os.environ.get('LINKDIFF')=='all' or os.environ.get('LINKDIFF','') and os.environ['LINKDIFF'] in name(k): difference(name(k),a,q,bytes(b),kind(k)[0]=='__text')
         else: out[a]=bytes(b)
     # unwind entries and exception tables
@@ -307,7 +330,7 @@ def link(u,obj):
             r=o.b(a+len(out[a]),I['NEXT'][a]-a-len(out[a]))
             if r.strip(b'\0\x90'): bad.append(f'{I["F"][a][0]}: our code ends early')
     T2=[a for a in T if a in out]
-    return bad,out,dict(stripped=len(dead),text=sum(len(out[a]) for a in T2),data=sum(len(v) for a,v in out.items() if a not in T2),functions=len(T2),of=len(T))
+    return bad,out,dict(stripped=len(dead),text=sum(len(out[a]) for a in T2),data=sum(len(v) for a,v in out.items() if a not in T2),functions=len(T2),of=len(T),why=why)
 def asm(F,text,k,start=0):
     """with the header image; a file that declares something in its own way gets only the headers that it names"""
     e0,x=F.asm(text,k,start)
@@ -333,13 +356,26 @@ def defs(text):
                 q=n.child_by_field_name('body'); nm=n.child_by_field_name('name')
                 if nm is None: o.append(('decl',pre+t+post,'')); continue
                 walk(b,q.named_children,pre+'namespace '+b[nm.start_byte:nm.end_byte].decode()+' {\n','\n}'+post); continue
+            if n.type=='linkage_specification' and n.child_by_field_name('body') is not None and n.child_by_field_name('body').type=='declaration_list':
+                walk(b,n.child_by_field_name('body').named_children,pre+'extern "C" {\n','\n}'+post); continue
             if n.type=='function_definition':
                 f=next((x for x in iter_(n) if x.type=='function_declarator'),None); d=f.child_by_field_name('declarator') if f else None
-                nm=b[d.start_byte:d.end_byte].decode() if d else ''; o.append(('fn' if not re.match(r'\s*(static|inline|template)\b',t) else 'decl',pre+t+post,nm)); continue
+                nm=b[d.start_byte:d.end_byte].decode() if d else ''; o.append(('fn' if not re.match(r'\s*(static|inline|template)\b',t) else 'decl',pre+t+post,nm,signature(b,f,pre) if f else pre+t)); continue
             if n.type=='preproc_include': o.append(('inc',t.strip(),'')); continue
             if n.type=='comment': o.append(('comment',t,'')); continue
+            if n.type in('struct_specifier','class_specifier','enum_specifier','union_specifier') and not t.rstrip().endswith(';'): t+=';' # the parser leaves it out
+            if n.type==';' or t.strip()==';': continue
             o.append(('decl',pre+t+post,''))
     b,r=parts(text); walk(b,r.named_children,'',''); return o
+def signature(b,f,pre):
+    """namespaces, name and parameter types of a definition, without the names of the parameters"""
+    o=[]; P=f.child_by_field_name('parameters'); T=lambda n:b[n.start_byte:n.end_byte].decode('utf8','replace')
+    for q in (P.named_children if P else []):
+        if 'parameter' not in q.type: continue
+        n=q; s=T(q); v=q.child_by_field_name('default_value')
+        while n is not None and n.type!='identifier': n=n.child_by_field_name('declarator') or next((c for c in n.named_children if n is not q and ('declarator' in c.type or c.type=='identifier')),None)
+        e=(v.start_byte if v else q.end_byte)-q.start_byte; x=s.encode(); x=x[:n.start_byte-q.start_byte]+x[n.end_byte-q.start_byte:e] if n is not None else x[:e]; o.append(re.sub(r'\s|=$|struct\b|class\b|enum\b','',x.decode('utf8','replace')))
+    return re.sub(r'\s','',pre+T(f.child_by_field_name('declarator')))+'('+','.join(o)+')'+('const' if re.search(r'\)\s*const\s*$',T(f)) else '')
 def iter_(n):
     yield n
     for c in n.named_children: yield from iter_(c)
@@ -388,7 +424,7 @@ def merged(F,u):
             elif p[0]=='decl': dec.append(p[1]) if p[1] not in dec else None
             elif p[0]=='fn':
                 a=m.get(i)
-                sg=re.sub(r'\s|const|\b\w+(?=[,)])','',p[1][:p[1].index('{')].split(')')[0]) if '{' in p[1] else p[1]
+                sg=p[3]
                 if sg in seen: continue
                 seen.add(sg)
                 if a is None: loose.append(p[1]); continue
@@ -401,12 +437,51 @@ def variants(u,t):
     a=u['init'][0]; w=o.b(a,o.end(a)-a); H=any(struct.pack('<I',v) in w for v in o.L['__ZN6glitch2psL5vHalfE']); X=any(struct.pack('<I',v) in w for v in o.L['__ZStL8__ioinit'])
     return [('#include <iostream>\n' if X and '<iostream>' not in t else '')+(VH if H and 'PSConstants.h' not in t else '')+t]
 IOS='''static std::ios_base::Init __ioinit;\n'''
+def own_labels(x):
+    """tables of a switch have local labels, which the assembler forgets: with a name every table is a piece of its own"""
+    s=''; N=set(); O_=[]
+    for l in x.split('\n'):
+        if l.startswith('\t.'):
+            w=l.strip().split()[0]; c=s.strip().startswith(('.const','.section __TEXT,__const'))
+            if w in('.text','.const','.section','.data','.const_data','.cstring','.static_data','.literal4','.literal8','.literal16','.mod_init_func','.constructor','.destructor'): s=l
+            elif w=='.align' and c: O_.append(f'lP{len(O_)}:') # the padding in front of the next table does not belong to the one before
+        elif l[:1]=='L' and l.endswith(':') and l[1:-1].isdigit() and s.strip().startswith(('.const','.section __TEXT,__const')): N.add(l[:-1])
+        O_.append(l)
+    x='\n'.join(O_)
+    return re.sub(r'(?<![\w$])L\d+\b',lambda m:'lT'+m[0][1:] if m[0] in N else m[0],x) if N else x
 def build(F,u,text,start=0):
     k=fast.okey(u['start']); e,x=asm(F,text,k,start)
     if e: return None,e
+    x=own_labels(x)
     x=re.sub(r'(?<!\w)LC(\d+)\b',r'lC\1',x).replace('___stack_chk_fail_local','___stack_chk_fail'); p=F.w+f'/tu{u["id"]}'; open(p+'.s','w').write(t9.as_apple(x))
     r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',p+'.s','-o',p+'.o'],capture_output=True,text=True,timeout=120)
     return (p+'.o',None) if not r.returncode else (None,'assembler: '+r.stderr[:400])
+CLASH=re.compile(r"redefinition|conflict|new declaration|ambiguates|two or more data types|redeclar|previously|before '=' token|expected unqualified-id before (string|numeric) constant|expected initializer before")
+def drop(q,e):
+    """a text whose own declaration clashes with the shared headers (or stands there twice): without that declaration"""
+    P=[]; at=0; D=defs(q)
+    for p in D:
+        i=q.find(p[1],at)
+        if i<0: i=q.find(p[1])
+        if i>=0: P.append((q.count('\n',0,i)+1,q.count('\n',0,i+len(p[1]))+1,i,p)); at=i
+    for m in re.finditer(r"error: '(\w+)' was not declared in this scope",e): # defined further down in the original order
+        f=next((x for x in P if x[3][0]=='fn' and x[3][2]==m[1]),None)
+        if f:
+            s=f[3][1]; c=s[:s.index('{',s.index('('))].rstrip(); k=c.count('{'); w=c+';'+'\n}'*k; i=min(x[2] for x in P if x[3][0]=='fn')
+            if w not in q: return q[:i]+w+'\n'+q[i:]
+    for m in re.finditer(r'y\.cpp:(\d+): error: (.*)',e):
+        if not CLASH.search(m[2]): continue
+        n=int(m[1]); L=[x for x in P if x[0]<=n<=x[1] and x[3][0]=='decl'] or [x for x in P if x[0]<=n+1<=x[1] and x[3][0]=='decl']
+        if L: i=L[-1][2]; return q[:i]+q[i+len(L[-1][3][1]):]
+    return None
+def build_(F,u,q):
+    p,e=build(F,u,q); q0,e0=q,e
+    for _ in range(25):
+        if not e: return p,None,q
+        q=drop(q,e)
+        if q is None: break
+        p,e=build(F,u,q)
+    return None,e0,q0
 def one(u,F=None):
     F=F or fast.Fast()
     try:
@@ -414,10 +489,10 @@ def one(u,F=None):
         if e: return u['id'],[e],{},{},t
         best=None
         for q in variants(u,t):
-            p,e=build(F,u,q)
+            p,e,q=build_(F,u,q)
             if e:
                 q2='\n'.join(('#include "all.h"','#include "functions.h"','#include "globals.h"',*[l for l in q.split('\n') if l.startswith('#include <')],*([VH.strip()] if VH in q else [])))+'\n\n'+'\n\n'.join(p[1] for p in defs(q) if p[0] not in('inc','comment') and not(p[0]=='decl' and re.match(r'(namespace \w+ \{\s*)*(extern\b|(struct|class)\s+[\w:]+(\s*:[^{;]*)?\s*(\{|;)|void \w+\([^{]*;$)',p[1])))
-                p,e2=build(F,u,q2)
+                p,e2,q2=build_(F,u,q2)
                 if not e2: q,e=q2,None
             if e: r=([e],{},{})
             else: r=link(u,p)

@@ -194,54 +194,19 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
 }
 
 CGameObject::CGameObject(short type)
-    : m_unk_1A0(glitch::core::matrix4::E_CONSTRUCTOR_2)
+    : m_pool(NULL), m_unk_7C(type), m_team(-1), m_sceneNode(NULL), m_unk_CC(NULL), m_unk_D0(NULL), m_animationComponent(NULL),
+      m_playerAnimationComponent(NULL), m_unk_EC(NULL), m_unk_F0(NULL), m_enemySpawnPointComponent(NULL), m_motionComponent(NULL),
+      m_targetableComponent(NULL), m_healthComponent(NULL), m_actorsCollisionComponent(NULL), m_awarenessComponent(NULL),
+      m_unk_10C(NULL), m_interactiveComponent(NULL), m_debugDrawComponent(NULL), m_unk_118(NULL), m_destroyableComponent(NULL),
+      m_affectableComponent(NULL), m_componentBase(NULL), m_unk_128(false), m_unk_13C(true), m_unk_174(false), m_unk_175(false),
+      m_gameObject(NULL), m_unk_19C(NULL), m_unk_1E4(false), m_unk_200(false), m_unk_204(0), m_unk_208(0)
 {
-    m_pool = 0;
     m_unk_54 = -1;
-    m_unk_58 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_64 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_scale = glitch::core::vector3df(1.0f, 1.0f, 1.0f);
-    m_unk_9C = 0.0f;
-    m_unk_A0 = 0.0f;
-    m_unk_A4 = 0.0f;
-    m_unk_A8 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_B4 = 0.0f;
-    m_unk_B8 = 0.0f;
-    m_unk_BC = 0.0f;
-    m_unk_C0 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_7C = type;
+    m_unk_58.set(0.0f, 0.0f, 0.0f);
+    m_unk_64.set(0.0f, 0.0f, 0.0f);
+    m_scale.set(1.0f, 1.0f, 1.0f);
+    m_unk_C0.set(0.0f, 0.0f, 0.0f);
     m_isVisible = true;
-    m_team = -1;
-    m_sceneNode = 0;
-    m_unk_CC = 0;
-    m_unk_D0 = 0;
-    m_animationComponent = 0;
-    m_playerAnimationComponent = 0;
-    m_unk_EC = 0;
-    m_unk_F0 = 0;
-    m_enemySpawnPointComponent = 0;
-    m_motionComponent = 0;
-    m_targetableComponent = 0;
-    m_healthComponent = 0;
-    m_actorsCollisionComponent = 0;
-    m_awarenessComponent = 0;
-    m_unk_10C = 0;
-    m_interactiveComponent = 0;
-    m_debugDrawComponent = 0;
-    m_unk_118 = 0;
-    m_destroyableComponent = 0;
-    m_affectableComponent = 0;
-    m_componentBase = 0;
-    m_unk_128 = false;
-    m_unk_13C = true;
-    m_unk_174 = false;
-    m_unk_175 = false;
-    m_gameObject = 0;
-    m_unk_19C = 0;
-    m_unk_1E4 = false;
-    m_unk_200 = false;
-    m_unk_204 = 0;
-    m_unk_208 = 0;
     ResetObject();
 }
 
@@ -280,36 +245,16 @@ void CGameObject::RotateRoll(float delta)
 
 void CGameObject::UpdateRotation()
 {
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
+    glitch::core::matrix4 mat;
+    mat.setRotationDegrees(m_unk_64);
+    glitch::core::quaternion quat(mat);
 
-    glitch::core::vector3df rad;
-    rad.X = m_unk_64.X * kDegToRad;
-    rad.Y = m_unk_64.Y * kDegToRad;
-    rad.Z = m_unk_64.Z * kDegToRad;
-    mat.setRotationRadians(rad);
+    m_unk_9C = quat * glitch::core::vector3df(1.0f, 0.0f, 0.0f);
+    m_unk_A8 = quat * glitch::core::vector3df(0.0f, 1.0f, 0.0f);
+    m_unk_B4 = quat * glitch::core::vector3df(0.0f, 0.0f, 1.0f);
 
-    glitch::core::quaternion quat;
-    quat = mat;
-
-    glitch::core::vector3df rightAxis = {1.0f, 0.0f, 0.0f};
-    glitch::core::vector3df right = quat * rightAxis;
-    m_unk_9C = right.X;
-    m_unk_A0 = right.Y;
-    m_unk_A4 = right.Z;
-
-    glitch::core::vector3df upAxis = {0.0f, 1.0f, 0.0f};
-    m_unk_A8 = quat * upAxis;
-
-    glitch::core::vector3df forwardAxis = {0.0f, 0.0f, 1.0f};
-    glitch::core::vector3df forward = quat * forwardAxis;
-    m_unk_B4 = forward.X;
-    m_unk_B8 = forward.Y;
-    m_unk_BC = forward.Z;
-
-    if (m_sceneNode) {
+    if (m_sceneNode)
         m_sceneNode->setRotation(quat);
-    }
 }
 
 void CGameObject::Init(CZone* zone)
@@ -450,35 +395,18 @@ void CGameObject::UpdateAttachToObject()
 void CGameObject::SetRotation(const glitch::core::vector3df &rotation)
 {
     m_unk_64 = rotation;
+    m_unk_9C.set(1.0f, 0.0f, 0.0f);
+    m_unk_A8.set(0.0f, 1.0f, 0.0f);
+    m_unk_B4.set(0.0f, 0.0f, 1.0f);
 
-    m_unk_9C = 1.0f;
-    m_unk_A0 = 0.0f;
-    m_unk_A4 = 0.0f;
-    m_unk_A8.X = 0.0f;
-    m_unk_A8.Y = 1.0f;
-    m_unk_A8.Z = 0.0f;
-    m_unk_B4 = 0.0f;
-    m_unk_B8 = 0.0f;
-    m_unk_BC = 1.0f;
+    glitch::core::matrix4 mat;
+    mat.setRotationDegrees(m_unk_64);
+    mat.rotateVect(m_unk_A8);
+    mat.rotateVect(m_unk_9C);
+    mat.rotateVect(m_unk_B4);
 
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
-
-    glitch::core::vector3df rad;
-    rad.X = rotation.X * kDegToRad;
-    rad.Y = rotation.Y * kDegToRad;
-    rad.Z = rotation.Z * kDegToRad;
-    mat.setRotationRadians(rad);
-
-    RotateBasisVector(mat, m_unk_A8.X, m_unk_A8.Y, m_unk_A8.Z);
-    RotateBasisVector(mat, m_unk_9C, m_unk_A0, m_unk_A4);
-    RotateBasisVector(mat, m_unk_B4, m_unk_B8, m_unk_BC);
-
-    if (m_sceneNode) {
-        glitch::core::quaternion quat;
-        quat = mat;
-        m_sceneNode->setRotation(quat);
-    }
+    if (m_sceneNode)
+        m_sceneNode->setRotation(glitch::core::quaternion(mat));
 }
 
 void CGameObject::AttachToObject(CGameObject* object, const char* name)
@@ -505,29 +433,15 @@ void CGameObject::AttachToObject(CGameObject* object, const char* name)
 void CGameObject::SetRotationInternal(const glitch::core::vector3df &rotation)
 {
     m_unk_64 = rotation;
+    m_unk_9C.set(1.0f, 0.0f, 0.0f);
+    m_unk_A8.set(0.0f, 1.0f, 0.0f);
+    m_unk_B4.set(0.0f, 0.0f, 1.0f);
 
-    m_unk_9C = 1.0f;
-    m_unk_A0 = 0.0f;
-    m_unk_A4 = 0.0f;
-    m_unk_A8.X = 0.0f;
-    m_unk_A8.Y = 1.0f;
-    m_unk_A8.Z = 0.0f;
-    m_unk_B4 = 0.0f;
-    m_unk_B8 = 0.0f;
-    m_unk_BC = 1.0f;
-
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
-
-    glitch::core::vector3df rad;
-    rad.X = rotation.X * kDegToRad;
-    rad.Y = rotation.Y * kDegToRad;
-    rad.Z = rotation.Z * kDegToRad;
-    mat.setRotationRadians(rad);
-
-    RotateBasisVector(mat, m_unk_A8.X, m_unk_A8.Y, m_unk_A8.Z);
-    RotateBasisVector(mat, m_unk_9C, m_unk_A0, m_unk_A4);
-    RotateBasisVector(mat, m_unk_B4, m_unk_B8, m_unk_BC);
+    glitch::core::matrix4 mat;
+    mat.setRotationDegrees(m_unk_64);
+    mat.rotateVect(m_unk_A8);
+    mat.rotateVect(m_unk_9C);
+    mat.rotateVect(m_unk_B4);
 }
 
 void CGameObject::InitComponentCover(CComponentBuiltinCover *cover)
@@ -586,13 +500,13 @@ void CGameObject::SetRotationQauternion(const glitch::core::quaternion &quat)
     m_unk_A8.Y = mat.M[1] * 0.0f + mat.M[5] + mat.M[9] * 0.0f;
     m_unk_A8.Z = mat.M[2] * 0.0f + mat.M[6] + mat.M[10] * 0.0f;
 
-    m_unk_9C = mat.M[0] + mat.M[4] * 0.0f + mat.M[8] * 0.0f;
-    m_unk_A0 = mat.M[1] + mat.M[5] * 0.0f + mat.M[9] * 0.0f;
-    m_unk_A4 = mat.M[2] + mat.M[6] * 0.0f + mat.M[10] * 0.0f;
+    m_unk_9C.X = mat.M[0] + mat.M[4] * 0.0f + mat.M[8] * 0.0f;
+    m_unk_9C.Y = mat.M[1] + mat.M[5] * 0.0f + mat.M[9] * 0.0f;
+    m_unk_9C.Z = mat.M[2] + mat.M[6] * 0.0f + mat.M[10] * 0.0f;
 
-    m_unk_B4 = mat.M[0] * 0.0f + mat.M[4] * 0.0f + mat.M[8];
-    m_unk_B8 = mat.M[1] * 0.0f + mat.M[5] * 0.0f + mat.M[9];
-    m_unk_BC = mat.M[2] * 0.0f + mat.M[6] * 0.0f + mat.M[10];
+    m_unk_B4.X = mat.M[0] * 0.0f + mat.M[4] * 0.0f + mat.M[8];
+    m_unk_B4.Y = mat.M[1] * 0.0f + mat.M[5] * 0.0f + mat.M[9];
+    m_unk_B4.Z = mat.M[2] * 0.0f + mat.M[6] * 0.0f + mat.M[10];
 
     if (m_sceneNode) {
         m_sceneNode->setRotation(quat);
@@ -614,28 +528,15 @@ void CGameObject::SetNode(glitch::scene::ISceneNode* node)
     m_sceneNode = node;
 }
 
-void CGameObject::GetQuaternionRotation(glitch::core::quaternion& rotation) const
+void CGameObject::GetQuaternionRotation(glitch::core::quaternion &rotation) const
 {
-    if (m_sceneNode != 0) {
+    if (m_sceneNode) {
         rotation = m_sceneNode->getRotation();
-        return;
+    } else {
+        glitch::core::matrix4 mat;
+        mat.setRotationDegrees(m_unk_64);
+        rotation = glitch::core::quaternion(mat);
     }
-
-    glitch::core::matrix4 matrix(glitch::core::matrix4::E_CONSTRUCTOR_0);
-    for (int i = 0; i < 16; ++i)
-        matrix.M[i] = 0.0f;
-    matrix.M[0] = 1.0f;
-    matrix.M[5] = 1.0f;
-    matrix.M[10] = 1.0f;
-    matrix.M[15] = 1.0f;
-    matrix.definitelyIdentityMatrix = true;
-
-    const float degreesToRadians = 0.017453292f;
-    glitch::core::vector3df radians(m_unk_64.X * degreesToRadians,
-                                   m_unk_64.Y * degreesToRadians,
-                                   m_unk_64.Z * degreesToRadians);
-    matrix.setRotationRadians(radians);
-    rotation = matrix;
 }
 
 int CGameObject::AddMaterialToAllNodes(const char *colladaFile, const char *materialName)
@@ -646,8 +547,7 @@ int CGameObject::AddMaterialToAllNodes(const char *colladaFile, const char *mate
 
     glitch::collada::CColladaDatabase db(
         colladaFile,
-        reinterpret_cast<glitch::collada::CColladaFactory *>(
-            glitch::collada::CColladaDatabase::DefaultFactory));
+        &glitch::collada::CColladaDatabase::DefaultFactory);
 
     if (!db.m_resFile) {
         return -1;
@@ -781,13 +681,11 @@ void CGameObject::OnEvent(int event, const void* data)
 void CGameObject::SnapToCollision()
 {
     glitch::core::vector3df position = m_unk_58;
-    glitch::core::vector3df hitPosition(0.0f, 0.0f, 0.0f);
-    glitch::core::triangle3df hitTriangle = {};
-    glitch::core::vector3df end(position.X, position.Y, position.Z - 10000.0f);
+    glitch::core::vector3df hitPosition;
+    glitch::core::triangle3df hitTriangle;
     ECollisionTypes collisionType;
-
-    CLevel::GetLevel()->CollisionCheck(position, m_unk_CC, end, hitPosition,
-                                       hitTriangle, collisionType, true);
+    glitch::core::vector3df end = position + glitch::core::vector3df(0.0f, 0.0f, -10000.0f);
+    CLevel::GetLevel()->CollisionCheck(position, m_unk_CC, end, hitPosition, hitTriangle, collisionType, true);
     position.Z = hitPosition.Z;
     SetPosition(position);
 }
@@ -799,26 +697,20 @@ void CGameObject::SetPosition(const glitch::core::vector3df& position)
         m_sceneNode->setPosition(position);
 }
 
-void CGameObject::SetPositionInternal(const glitch::core::vector3df& position)
+void CGameObject::SetPositionInternal(const glitch::core::vector3df &position)
 {
     m_unk_C0 = m_unk_58;
     m_unk_58 = position;
-
-    if (m_unk_CC == 0)
+    if (!m_unk_CC)
         return;
 
-    glitch::core::vector3df start(m_unk_C0.X + 0.0f, m_unk_C0.Y + 0.0f,
-                                 m_unk_C0.Z + 10.0f);
-    glitch::core::vector3df end(position.X + 0.0f, position.Y + 0.0f,
-                               position.Z + 10.0f);
-
-    CZone* newZone = m_unk_CC->CheckChangedZone(start, end, 0);
-    if (newZone == m_unk_CC)
-        return;
-
-    if (GetComponent(0x21) == 0)
-        GetComponent(0x22);
-    ChangeZone(newZone);
+    CZone *zone = m_unk_CC->CheckChangedZone(m_unk_C0 + glitch::core::vector3df(0.0f, 0.0f, 10.0f),
+                                             m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, 10.0f), 0);
+    if (zone != m_unk_CC) {
+        if (!GetComponent(0x21))
+            GetComponent(0x22);
+        ChangeZone(zone);
+    }
 }
 
 void CGameObject::ChangeZone(CZone* zone)
@@ -935,53 +827,24 @@ void CGameObject::OnReceiverDetached(unsigned int eventId, bool detached)
     manager->detach(eventId, static_cast<IEventRecv *>(this));
 }
 
-void CGameObject::SetOrientation(
-    const glitch::core::vector3df &up,
-    const glitch::core::vector3df &forward)
+void CGameObject::SetOrientation(const glitch::core::vector3df &up, const glitch::core::vector3df &forward)
 {
     m_unk_A8 = up;
     m_unk_A8.normalize();
+    m_unk_9C = m_unk_A8.crossProduct(forward);
+    m_unk_B4 = m_unk_9C.crossProduct(m_unk_A8);
 
-    float rightX = m_unk_A8.Y * forward.Z - forward.Y * m_unk_A8.Z;
-    float rightY = forward.X * m_unk_A8.Z - forward.Z * m_unk_A8.X;
-    float rightZ = m_unk_A8.X * forward.Y - m_unk_A8.Y * forward.X;
-    m_unk_9C = rightX;
-    m_unk_A0 = rightY;
-    m_unk_A4 = rightZ;
-
-    float fwdX = rightY * m_unk_A8.Z - m_unk_A8.Y * rightZ;
-    float fwdY = m_unk_A8.X * rightZ - m_unk_A8.Z * rightX;
-    float fwdZ = m_unk_A8.Y * rightX - m_unk_A8.X * rightY;
-    m_unk_B4 = fwdX;
-    m_unk_B8 = fwdY;
-    m_unk_BC = fwdZ;
-
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
-    mat.M[0] = rightX;
-    mat.M[1] = rightY;
-    mat.M[2] = rightZ;
-    mat.M[3] = 0.0f;
-    mat.M[4] = m_unk_A8.X;
-    mat.M[5] = m_unk_A8.Y;
-    mat.M[6] = m_unk_A8.Z;
-    mat.M[7] = 0.0f;
-    mat.M[8] = fwdX;
-    mat.M[9] = fwdY;
-    mat.M[10] = fwdZ;
-    mat.M[11] = 0.0f;
-    mat.M[12] = 0.0f;
-    mat.M[13] = 0.0f;
-    mat.M[14] = 0.0f;
-    mat.M[15] = 1.0f;
-    mat.definitelyIdentityMatrix = false;
-
+    float axes[16] = {
+        m_unk_9C.X, m_unk_9C.Y, m_unk_9C.Z, 0.0f,
+        m_unk_A8.X, m_unk_A8.Y, m_unk_A8.Z, 0.0f,
+        m_unk_B4.X, m_unk_B4.Y, m_unk_B4.Z, 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f
+    };
+    glitch::core::matrix4 mat;
+    mat.setM(axes);
     m_unk_64 = mat.getRotationDegrees();
-    if (m_sceneNode) {
-        glitch::core::quaternion quat;
-        quat = mat;
-        m_sceneNode->setRotation(quat);
-    }
+    if (m_sceneNode)
+        m_sceneNode->setRotation(glitch::core::quaternion(mat));
 }
 
 bool CGameObject::SetMaterialParamsFromRTT(boost::intrusive_ptr<glitch::video::CMaterial> &material)
@@ -1465,15 +1328,15 @@ bool CGameObject::ForceUpdate()
 
 void CGameObject::ResetObject()
 {
-    m_unk_9C = 1.0f;
-    m_unk_A0 = 0.0f;
-    m_unk_A4 = 0.0f;
+    m_unk_9C.X = 1.0f;
+    m_unk_9C.Y = 0.0f;
+    m_unk_9C.Z = 0.0f;
     m_unk_A8.X = 0.0f;
     m_unk_A8.Y = 1.0f;
     m_unk_A8.Z = 0.0f;
-    m_unk_B4 = 0.0f;
-    m_unk_B8 = 0.0f;
-    m_unk_BC = 1.0f;
+    m_unk_B4.X = 0.0f;
+    m_unk_B4.Y = 0.0f;
+    m_unk_B4.Z = 1.0f;
 
     for (std::vector<IComponent *>::iterator it = m_unk_D4.begin();
          it != m_unk_D4.end();
@@ -1531,6 +1394,41 @@ TMaterial &TMaterial::operator=(const TMaterial &other)
 
 CGameObject::~CGameObject()
 {
+    for (std::vector<IComponent *>::iterator it = m_unk_D4.begin(); it != m_unk_D4.end(); ++it)
+        delete *it;
+    if (m_unk_128)
+        delete m_componentBase;
+
+    int coverPoints = m_unk_178.size();
+    for (int i = 0; i < coverPoints; ++i) {
+        if (m_unk_178[i]) {
+            delete m_unk_178[i];
+            m_unk_178[i] = NULL;
+        }
+    }
+    m_unk_178.clear();
+
+    if (m_sceneNode) {
+        m_sceneNode->remove();
+        m_sceneNode->drop();
+    }
+
+    m_animationComponent = NULL;
+    m_npcAnimationComponent = NULL;
+    m_unk_EC = NULL;
+    m_unk_F0 = NULL;
+    m_enemySpawnPointComponent = NULL;
+    m_targetableComponent = NULL;
+    m_actorsCollisionComponent = NULL;
+    m_awarenessComponent = NULL;
+    m_healthComponent = NULL;
+    m_motionComponent = NULL;
+    m_unk_10C = NULL;
+    m_interactiveComponent = NULL;
+    m_debugDrawComponent = NULL;
+    m_destroyableComponent = NULL;
+    m_affectableComponent = NULL;
+    DetachPlayerEventsFromGlobalEventManager();
 }
 
 void CGameObject::onEvent(const IEvent* event, const EventManager*)

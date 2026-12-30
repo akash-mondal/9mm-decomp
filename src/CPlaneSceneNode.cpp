@@ -119,22 +119,22 @@ void CPlaneSceneNode::GenerateBoxVertices()
     vertices[0].y = -halfHeight;
     vertices[0].x = -halfWidth;
     vertices[0].z = 0.0f;
-    vertices[0].color = *reinterpret_cast<unsigned int *>(m_gameObject.c);
+    vertices[0].color = m_gameObject.raw();
 
     vertices[1].x = halfWidth;
     vertices[1].y = -halfHeight;
     vertices[1].z = 0.0f;
-    vertices[1].color = *reinterpret_cast<unsigned int *>(m_gameObject.c);
+    vertices[1].color = m_gameObject.raw();
 
     vertices[2].x = halfWidth;
     vertices[2].y = halfHeight;
     vertices[2].z = 0.0f;
-    vertices[2].color = *reinterpret_cast<unsigned int *>(m_gameObject.c);
+    vertices[2].color = m_gameObject.raw();
 
     vertices[3].x = -halfWidth;
     vertices[3].y = halfHeight;
     vertices[3].z = 0.0f;
-    vertices[3].color = *reinterpret_cast<unsigned int *>(m_gameObject.c);
+    vertices[3].color = m_gameObject.raw();
 
     vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
     m_unk_14C.get()->bind(true);
@@ -233,7 +233,7 @@ CPlaneSceneNode::CPlaneSceneNode(int type)
 
 boost::intrusive_ptr<glitch::video::CMaterial> CPlaneSceneNode::getMaterial(unsigned int) const
 {
-    return m_gameObject.c[3] != 0xff ? m_unk_144 : m_unk_140;
+    return m_gameObject.Alpha != 0xff ? m_unk_144 : m_unk_140;
 }
 
 bool CPlaneSceneNode::getMaterialCount()

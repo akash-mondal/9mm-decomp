@@ -30,20 +30,12 @@ CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
 
 void CAffectableComponent::GetHit()
 {
-    CZone *zone = m_gameObject->m_unk_CC;
-    std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin();
-    while (it != zone->m_unk_54.end()) {
+    for (std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin(); m_gameObject->m_unk_CC->m_unk_54.end() != it; ++it) {
         CSoldierAIComponent *soldier = static_cast<CSoldierAIComponent *>((*it)->GetComponent(0x2d));
-        if (soldier != 0) {
-            glitch::core::vector3df position = (*it)->m_unk_58;
-            float deltaX = position.X - m_gameObject->m_unk_58.X;
-            float deltaY = position.Y - m_gameObject->m_unk_58.Y;
-            float deltaZ = position.Z - m_gameObject->m_unk_58.Z;
-            float distance = __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
-            if (distance <= m_componentAffectable->m_unk_4)
+        if (soldier != NULL) {
+            if (((*it)->m_unk_58 - m_gameObject->m_unk_58).getLength() <= m_componentAffectable->m_unk_4)
                 soldier->m_unk_84 = true;
         }
-        ++it;
     }
 }
 

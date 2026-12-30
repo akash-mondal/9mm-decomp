@@ -4,9 +4,10 @@
 #include "game/GlobalEventManager.h"
 #include <stdio.h>
 
-extern int *g_005146a8;
-extern int *g_005146c8;
-extern GlobalEventManager **g_005146e0;
+extern int g_ScreenW;
+extern int g_ScreenH;
+
+enum { EVENT_QUICK_TAP_FINISHED = 0x22 };
 
 QuickTapMinigame *QuickTapMinigame::Singleton;
 
@@ -55,14 +56,7 @@ void QuickTapMinigame::StopGame()
     else
         m_unk_18 = false;
 
-    EvGeneric event;
-    event.m_unk_4 = 0x22;
-
-    GlobalEventManager **manager = g_005146e0;
-    if (!*manager)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-               "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    (*manager)->raiseSync(event);
+    GlobalEventManager::GetInstance()->raiseSync(EvGeneric(EVENT_QUICK_TAP_FINISHED));
 
     m_unk_10 = 0;
     m_unk_14 = 0;
@@ -98,8 +92,8 @@ void QuickTapMinigame::StartGame(bool twoButtons, int gameDuration, int targetCo
     m_unk_10 = gameDuration;
     m_unk_14 = targetCount;
 
-    m_unk_4->SetPos(50, *g_005146a8 / 2);
-    m_unk_8->SetPos(*g_005146c8 - 50, *g_005146a8 / 2);
+    m_unk_4->SetPos(50, g_ScreenH / 2);
+    m_unk_8->SetPos(g_ScreenW - 50, g_ScreenH / 2);
 
     m_unk_4->m_unk_74 = 0;
     m_unk_4->m_unk_70 = targetCount;

@@ -1,6 +1,4 @@
 #include "glitch/gui/CGUITable.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/gui/CGUIScrollBar.h"
 
 int glitch::gui::CGUITable::getSelectedColumn() const

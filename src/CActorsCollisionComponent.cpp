@@ -42,12 +42,9 @@ void CActorsCollisionComponent::SetCrouching(bool crouching)
 {
     m_unk_18 = crouching;
 
+    const glitch::core::vector3df &position = m_gameObject->m_unk_58;
     const char *sound = crouching ? "sfx_mc_crouch_down" : "sfx_mc_crouch_up";
-    if (VoxSoundManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-               "../../src/IO/Audio/VoxSoundManager.h");
-    }
-    VoxSoundManager::Singleton->Play(sound, m_gameObject->m_unk_58, 0, false);
+    VoxSoundManager::GetInstance()->Play(sound, position, 0, false);
 }
 
 float CActorsCollisionComponent::GetHeight() const
@@ -84,4 +81,9 @@ CActorsCollisionComponent::~CActorsCollisionComponent()
 {
     if (m_componentActorsCollision && m_componentActorsCollision != m_unk_8)
         delete m_componentActorsCollision;
+}
+
+CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_18(false)
+{
 }

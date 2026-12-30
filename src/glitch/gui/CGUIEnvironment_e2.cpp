@@ -1,7 +1,5 @@
 #include "glitch/gui/CGUIEnvironment.h"
 #include "glitch/io/IReadFile.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/gui/IGUIElementFactory.h"
 
 bool glitch::gui::CGUIEnvironment::removeTTFont(const char *text, unsigned int value)

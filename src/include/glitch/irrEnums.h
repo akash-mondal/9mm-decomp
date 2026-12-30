@@ -301,27 +301,6 @@ enum EMOUSE_INPUT_EVENT {
 };
 }
 namespace glitch { namespace io {
-enum ETEXT_FORMAT {
-    ETF_ASCII = 0,
-    ETF_UTF8 = 1,
-    ETF_UTF16_BE = 2,
-    ETF_UTF16_LE = 3,
-    ETF_UTF32_BE = 4,
-    ETF_UTF32_LE = 5,
-};
-}}
-namespace glitch { namespace io {
-enum EXML_NODE {
-    EXN_NONE = 0,
-    EXN_ELEMENT = 1,
-    EXN_ELEMENT_END = 2,
-    EXN_TEXT = 3,
-    EXN_COMMENT = 4,
-    EXN_CDATA = 5,
-    EXN_UNKNOWN = 6,
-};
-}}
-namespace glitch { namespace io {
 enum E_ATTRIBUTE_READ_WRITE_FLAGS {
     EARWF_FOR_FILE = 1,
     EARWF_FOR_EDITOR = 2,

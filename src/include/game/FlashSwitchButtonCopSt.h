@@ -14,7 +14,7 @@ struct FlashSwitchButtonCopSt : FlashSwitchButton {
 
     FlashSwitchButtonCopSt(bool, int, const char *, const char *, const char *, const char *, int, int, bool); // 0x14d81a
     void SetVisible(bool, bool); // 0x14d2f8
-    int SetSwitcherText(bool); // 0x14d4e2
+    void SetSwitcherText(bool); // 0x14d4e2
     void PrepSwitcher(); // 0x14d676
 
     std::string m_unk_2C; // +0x2C

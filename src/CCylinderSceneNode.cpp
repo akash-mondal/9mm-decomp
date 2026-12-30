@@ -68,25 +68,25 @@ void CCylinderSceneNode::Init()
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
         0, NULL, true);
 
-    m_unk_118.c[3] = 0xff;
-    m_unk_118.c[2] = 0xff;
-    m_unk_118.c[1] = 0;
-    m_unk_118.c[0] = 0;
+    m_unk_118.Alpha = 0xff;
+    m_unk_118.Blue = 0xff;
+    m_unk_118.Green = 0;
+    m_unk_118.Red = 0;
 
-    m_unk_11C.c[3] = 0xff;
-    m_unk_11C.c[2] = 0xff;
-    m_unk_11C.c[1] = 0;
-    m_unk_11C.c[0] = 0;
+    m_unk_11C.Alpha = 0xff;
+    m_unk_11C.Blue = 0xff;
+    m_unk_11C.Green = 0;
+    m_unk_11C.Red = 0;
 
-    m_unk_120.c[3] = 0xff;
-    m_unk_120.c[2] = 0xff;
-    m_unk_120.c[1] = 0;
-    m_unk_120.c[0] = 0xff;
+    m_unk_120.Alpha = 0xff;
+    m_unk_120.Blue = 0xff;
+    m_unk_120.Green = 0;
+    m_unk_120.Red = 0xff;
 
-    m_unk_124.c[3] = 0xff;
-    m_unk_124.c[2] = 0xff;
-    m_unk_124.c[1] = 0xff;
-    m_unk_124.c[0] = 0;
+    m_unk_124.Alpha = 0xff;
+    m_unk_124.Blue = 0xff;
+    m_unk_124.Green = 0xff;
+    m_unk_124.Red = 0;
 
     m_unk_128 = 1;
     m_unk_12C = 1;
@@ -201,7 +201,7 @@ void CCylinderSceneNode::GenerateCylinderVertices()
     verts[0].x = 0.0f;
     verts[0].y = 0.0f;
     verts[0].z = height;
-    verts[0].color = *reinterpret_cast<unsigned int *>(m_unk_118.c);
+    verts[0].color = m_unk_118.raw();
 
     int idx = 1;
     for (int i = 0; i < m_unk_140; ++i, ++idx) {
@@ -213,7 +213,7 @@ void CCylinderSceneNode::GenerateCylinderVertices()
         verts[idx].x = pt.X;
         verts[idx].y = pt.Y;
         verts[idx].z = pt.Z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>(m_unk_118.c);
+        verts[idx].color = m_unk_118.raw();
     }
 
     glitch::core::vector3df bottomCenter;
@@ -224,7 +224,7 @@ void CCylinderSceneNode::GenerateCylinderVertices()
     verts[idx].x = 0.0f;
     verts[idx].y = 0.0f;
     verts[idx].z = 0.0f;
-    verts[idx].color = *reinterpret_cast<unsigned int *>(m_unk_11C.c);
+    verts[idx].color = m_unk_11C.raw();
     ++idx;
 
     for (int i = 0; i < m_unk_140; ++i, ++idx) {
@@ -236,7 +236,7 @@ void CCylinderSceneNode::GenerateCylinderVertices()
         verts[idx].x = pt.X;
         verts[idx].y = pt.Y;
         verts[idx].z = pt.Z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>(m_unk_11C.c);
+        verts[idx].color = m_unk_11C.raw();
     }
 
     for (int i = 0; i < m_unk_140; ++i) {
@@ -247,25 +247,25 @@ void CCylinderSceneNode::GenerateCylinderVertices()
         verts[idx].x = verts[i + 1].x;
         verts[idx].y = verts[i + 1].y;
         verts[idx].z = verts[i + 1].z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>((i & 1) ? m_unk_124.c : m_unk_120.c);
+        verts[idx].color = ((i & 1) ? m_unk_124 : m_unk_120).raw();
         ++idx;
 
         verts[idx].x = verts[nextTop].x;
         verts[idx].y = verts[nextTop].y;
         verts[idx].z = verts[nextTop].z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>((i & 1) ? m_unk_124.c : m_unk_120.c);
+        verts[idx].color = ((i & 1) ? m_unk_124 : m_unk_120).raw();
         ++idx;
 
         verts[idx].x = verts[nextBot].x;
         verts[idx].y = verts[nextBot].y;
         verts[idx].z = verts[nextBot].z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>((i & 1) ? m_unk_124.c : m_unk_120.c);
+        verts[idx].color = ((i & 1) ? m_unk_124 : m_unk_120).raw();
         ++idx;
 
         verts[idx].x = verts[curBot].x;
         verts[idx].y = verts[curBot].y;
         verts[idx].z = verts[curBot].z;
-        verts[idx].color = *reinterpret_cast<unsigned int *>((i & 1) ? m_unk_124.c : m_unk_120.c);
+        verts[idx].color = ((i & 1) ? m_unk_124 : m_unk_120).raw();
         ++idx;
     }
 

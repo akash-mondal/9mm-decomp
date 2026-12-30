@@ -8,6 +8,7 @@
 namespace glitch { namespace io {
 // size 0x30
 struct CVector3DAttribute : glitch::io::CNumbersAttribute {
+    FORCE_INLINE CVector3DAttribute(const char *name, const glitch::core::vector3df &value, bool userDefined) : CNumbersAttribute(name, value, userDefined) {}
     HEADER_INLINE virtual ~CVector3DAttribute(); // slot +0x00 0x326e08
     HEADER_INLINE virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x32649e
     HEADER_INLINE virtual glitch::io::E_ATTRIBUTE_TYPE getType() const; // slot +0x104 0x321ba6

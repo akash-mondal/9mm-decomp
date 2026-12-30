@@ -77,10 +77,10 @@ void GS_IngameLoading::Render()
     rect.m_unk_C = g_ScreenH;
 
     glitch::video::SColor color;
-    color.c[0] = 0;
-    color.c[1] = 0;
-    color.c[2] = 0;
-    color.c[3] = static_cast<unsigned char>(alpha);
+    color.Red = 0;
+    color.Green = 0;
+    color.Blue = 0;
+    color.Alpha = static_cast<unsigned char>(alpha);
     Application::GetInstance()->DrawRectangle(color, rect);
     endScene(driver);
 

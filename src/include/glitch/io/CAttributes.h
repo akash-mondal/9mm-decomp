@@ -21,7 +21,7 @@ struct CAttributes : glitch::io::IAttributes {
         glitch::core::stringc m_unk_8; // +0x8
         std::vector<glitch::io::IAttribute *, glitch::core::SAllocator<glitch::io::IAttribute *> > m_unk_C; // +0xC
         std::vector<glitch::io::CAttributes::SContext *, glitch::core::SAllocator<glitch::io::CAttributes::SContext *> > m_unk_18; // +0x18
-        int m_unk_24; // +0x24
+        glitch::io::CAttributes::SContext *m_unk_24; // +0x24
     };
     virtual ~CAttributes(); // slot +0x00 0x320fd6
     virtual unsigned int getAttributeCount() const; // slot +0x0C 0x31c408
@@ -39,9 +39,9 @@ struct CAttributes : glitch::io::IAttributes {
     virtual void pop(); // slot +0x3C 0x31c320
     virtual int getGroupsCount(); // slot +0x40 0x31d438
     virtual void setGroup(unsigned int); // slot +0x44 0x31d040
-    virtual glitch::IReferenceCounted *getGroupName(); // slot +0x48 0x31c338
-    virtual void addInt(const char *, int, bool = false); // slot +0x4C 0x320808
-    virtual void addStringAsInt(const char *, const wchar_t *, bool = false); // slot +0x50 0x32078e
+    virtual const glitch::core::stringc &getGroupName(); // slot +0x48 0x31c338
+    virtual void addInt(const char *, int, bool); // slot +0x4C 0x320808
+    virtual void addStringAsInt(const char *, const wchar_t *, bool); // slot +0x50 0x32078e
     virtual void setAttribute(const char *, int); // slot +0x54 0x32070c
     virtual int getInt(const char *); // slot +0x58 0x31ddbe
     virtual int getInt(int); // slot +0x5C 0x31c588
@@ -216,7 +216,7 @@ struct CAttributes : glitch::io::IAttributes {
     glitch::io::IAttribute *getAttributeP(const char *); // 0x31d54a
 
     glitch::io::CAttributes::SContext m_context; // +0x8
-    glitch::IReferenceCounted *m_referenceCounted; // +0x30
+    glitch::io::CAttributes::SContext *m_referenceCounted; // +0x30
     std::vector<glitch::io::IAttribute *, glitch::core::SAllocator<glitch::io::IAttribute *> > *m_unk_34; // +0x34
     std::vector<glitch::core::stringc, glitch::core::SAllocator<glitch::core::stringc> > m_unk_38; // +0x38
     glitch::video::IVideoDriver *m_videoDriver; // +0x44

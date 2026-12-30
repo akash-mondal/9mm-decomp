@@ -21,14 +21,14 @@ GS_MissionFailed::GS_MissionFailed()
 {
     m_flashCharacter = new FlashCharacter("txt_fail", false);
 
-    m_unk_20.c[0] = 0;
-    m_unk_20.c[1] = 0;
-    m_unk_20.c[2] = 0;
-    m_unk_20.c[3] = 0xC0;
-    m_unk_1C.c[0] = 0;
-    m_unk_1C.c[1] = 0;
-    m_unk_1C.c[2] = 0;
-    m_unk_1C.c[3] = 0;
+    m_unk_20.Red = 0;
+    m_unk_20.Green = 0;
+    m_unk_20.Blue = 0;
+    m_unk_20.Alpha = 0xC0;
+    m_unk_1C.Red = 0;
+    m_unk_1C.Green = 0;
+    m_unk_1C.Blue = 0;
+    m_unk_1C.Alpha = 0;
 }
 
 GS_MissionFailed::~GS_MissionFailed()

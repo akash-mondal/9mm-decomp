@@ -19,9 +19,9 @@ CustomSceneNodeAnimatorSet::CustomSceneNodeAnimatorSet(
     m_unk_88 = 0.0f;
     m_unk_8C = 0.0f;
     m_unk_90 = 0.0f;
-    m_unk_94 = 0.0f;
-    m_unk_98 = 0.0f;
-    m_unk_9C = 0.0f;
+    m_unk_94.X = 0.0f;
+    m_unk_94.Y = 0.0f;
+    m_unk_94.Z = 0.0f;
     m_unk_A0 = -1;
     m_unk_A4 = 4;
     m_unk_A8 = 0.0f;

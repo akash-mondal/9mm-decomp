@@ -18,16 +18,29 @@ else:
         git('fetch','-q',d+'/b','+master:refs/heads/other')
         dirty=git('status','--porcelain','-uno').stdout.splitlines()
         if dirty: git('commit','-qam','work in progress, before the merge')
-        m=git('merge','-q','--no-edit','-m','merge of the other machine','other',ok=False)
+        m=git('merge','--no-commit','--no-ff','other',ok=False); note=[]
+        if m.returncode and 'CONFLICT' not in m.stdout+m.stderr: raise SystemExit('merge refused: '+(m.stdout+m.stderr)[-600:])
         if m.returncode:
-            # .cpp files: the incoming side wins (a file may have moved into its original source file there); m9all shows afterwards what that costs. Headers: by hand
-            U=[l for l in git('status','--porcelain','-uno').stdout.splitlines() if l[:2] in('UU','AA','DU','UD','AU','UA','DD')]; u=[l[3:] for l in U]
-            if not U or any(not f.endswith('.cpp') or f.startswith('include/') for f in u):
-                git('merge','--abort',ok=False); raise SystemExit('CONFLICT, nothing merged: '+' '.join(u)+'\n'+(m.stdout+m.stderr)[-800:])
-            for l,f in zip(U,u):
-                if l[:2] in('UD','DD'): git('rm','-q','--cached','--ignore-unmatch',f); os.path.exists(SRC+'/'+f) and os.remove(SRC+'/'+f)
+            # headers: conflicting places only, from the side that owns the class (notes/theirs: folders of include/ that the other machine owns).
+            # .cpp files: the incoming side (a file may have moved into its original source file there). m9all shows afterwards what that costs.
+            try: O=tuple('include/'+x for x in open(R+'/notes/theirs').read().split())
+            except OSError: O=()
+            for l in git('status','--porcelain','-uno').stdout.splitlines():
+                k,f=l[:2],l[3:]
+                if k not in('UU','AA','DU','UD','AU','UA','DD'): continue
+                head=f.startswith('include/'); th=f.startswith(O) if head else True; note.append(f+(' <' if th else ' ='))
+                if head and k in('UU','AA'):
+                    t=tempfile.mkdtemp()
+                    for n in(1,2,3): open(f'{t}/{n}','wb').write(sp.run(['git','-C',SRC,'show',f':{n}:{f}'],capture_output=True).stdout)
+                    x=sp.run(['git','merge-file','-p','--theirs' if th else '--ours',t+'/2',t+'/1',t+'/3'],capture_output=True).stdout; open(SRC+'/'+f,'wb').write(x); git('add','--',f)
+                elif k in('UD','DD') and th or k=='DU' and not th: git('rm','-q','--cached','--ignore-unmatch','--',f); os.path.exists(SRC+'/'+f) and os.remove(SRC+'/'+f)
+                elif k=='UD': git('add','--',f)
                 else: git('checkout','--theirs','--',f); git('add','--',f)
-            git('commit','-q','-m','merge of the other machine ('+', '.join(u)[:300]+': its version)'); print('taken from the other side:',*u)
+        sys.path.insert(0,R+'/tools'); import m9
+        q=d+'/all.cpp'; open(q,'w').write('#include "all.h"\n#include "functions.h"\n#include "globals.h"\n')
+        try: shutil.rmtree(m9.compile_(q,SRC+'/include'),ignore_errors=True)
+        except m9.GccError as e: git('merge','--abort',ok=False); raise SystemExit('the merged headers do not compile, nothing merged ('+', '.join(note)+'):\n'+str(e)[:1500])
+        r=git('commit','-q','-m','merge of the other machine'+(' ('+', '.join(note)[:600]+')' if note else ''),ok=False); print('merged;',len(note),'conflicts settled:',*note[:40])
     db=sqlite3.connect(R+'/work.db',timeout=60); H={a:(b,f) for a,b,f in db.execute('select addr,bm,file from fn')}; n=0
     for r in json.load(open(d+'/r')):
         b,f=H.get(r[0],(None,None))

@@ -137,16 +137,10 @@ void LeaderBoardMenu::HandleEvent(const SEventInfo &event)
     if (event.m_unk_C != 2)
         return;
 
-    glitch::core::vector3df soundPos;
-    glitch::core::vector3df backSoundPos;
 
     switch (event.m_unk_20) {
     case 0x1d3: {
-        soundPos = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", soundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(), 0, false);
 
         FlashMultiTextButton *button = static_cast<FlashMultiTextButton *>(
             fn_0014df1d()->GetObject(event.m_unk_20));
@@ -178,11 +172,7 @@ void LeaderBoardMenu::HandleEvent(const SEventInfo &event)
         break;
     }
     case 0x104: {
-        backSoundPos = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
-                   "../../src/IO/Audio/VoxSoundManager.h");
-        VoxSoundManager::Singleton->Play("sfx_menu_back", backSoundPos, 0, false);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(), 0, false);
         FLASH_DBG(8, "BACK");
         FlashManager::GetInstance()->PopMenu(false);
         break;

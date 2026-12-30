@@ -25,14 +25,15 @@ struct IgmCustomizeControls : MenuState, IEventRecv {
     IgmCustomizeControls(); // 0x9f646
     bool IsValidKeycode(int) const; // 0x9f0f8
     void UpdateButtonText(int, const char *); // 0x9f290
-    int EnterKeyMode(); // 0x9f3a8
+    void EnterKeyMode(); // 0x9f3a8
     void Load(); // 0x9f508
     void Save(); // 0x9ff24
-    int ExitKeyMode(); // 0xa022a
+    void ExitKeyMode(); // 0xa022a
     void SetDefaultControls(); // 0xa04da
 
     const char *m_unk_C8[15]; // +0xC8
-    int m_unk_104[16]; // +0x104
+    int m_unk_104[15]; // +0x104
+    int m_unk_140; // +0x140
     bool m_unk_144; // +0x144
     bool m_unk_145; // +0x145
     FlashButton *m_unk_148; // +0x148

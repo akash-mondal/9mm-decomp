@@ -73,8 +73,9 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/io/CXMLWriter.h"
+#include "glitch/io/CXMLReaderImpl.h"
+#include "glitch/io/CWriteFile.h"
 
 namespace glitch { namespace gui {
 

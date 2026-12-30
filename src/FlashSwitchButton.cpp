@@ -1,8 +1,39 @@
 #include "game/FlashSwitchButton.h"
-#include "functions.h"
-#include "globals.h"
 #include "game/FlashManager.h"
-#include "glitch/core/position2d.h"
+
+// inline in the header of the original
+HEADER_INLINE void FlashEventableObject::SetState(int state)
+{
+    switch (m_unk_8)
+    {
+    case 1:
+    case 2:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        m_unk_4 = E_STATE_4;
+        return;
+    }
+
+    eState previousState = m_unk_4;
+    if (state != previousState)
+    {
+        m_unk_4 = static_cast<eState>(state);
+        OnStateChange(previousState);
+    }
+}
+
+FlashSwitchButton::FlashSwitchButton(bool on, int id, const char *onClip, const char *offClip)
+{
+    m_unk_10 = !on;
+    m_unk_8 = id;
+    m_unk_14 = onClip;
+    m_unk_18 = offClip;
+    SetState(E_STATE_0);
+    m_unk_C = 5;
+}
 
 void FlashSwitchButton::Move(int value, int value2)
 {
@@ -45,13 +76,82 @@ void FlashSwitchButton::SetPos(int value, int value2)
     SetBounds(value, value2, m_bounds.m_unk_8 - m_bounds.m_unk_0, m_bounds.m_unk_C - m_bounds.m_unk_4, 0);
 }
 
+bool FlashSwitchButton::IsPointIn(int x, int y) const
+{
+    return m_bounds.isPointInside(glitch::core::position2d<int>(x, y));
+}
+
 glitch::core::position2d<int> FlashSwitchButton::GetPos() const
 {
-    glitch::core::position2d<int> result;
-    result.X = 0;
-    result.Y = 0;
-    int number = m_bounds.m_unk_0;
-    result.X = (m_bounds.m_unk_8 - number) / 2 + number;
-    result.Y = (m_bounds.m_unk_C - m_bounds.m_unk_4) / 2 + m_bounds.m_unk_0;
-    return result;
+    glitch::core::position2d<int> pos;
+    pos.X = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / 2 + m_bounds.m_unk_0;
+    pos.Y = (m_bounds.m_unk_C - m_bounds.m_unk_4) / 2 + m_bounds.m_unk_0;
+    return pos;
+}
+
+void FlashSwitchButton::Update()
+{
+    if (!m_unk_10) {
+        switch (m_unk_4) {
+        case E_STATE_1:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), true, false);
+            FlashManager::GetInstance()->GotoFrame(m_unk_14.c_str(), "disabled", true);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            return;
+        case E_STATE_0:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), true, false);
+            FlashManager::GetInstance()->GotoFrame(m_unk_14.c_str(), "activated", true);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            return;
+        case E_STATE_2:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), true, false);
+            FlashManager::GetInstance()->GotoFrame(m_unk_14.c_str(), "pressed", true);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            return;
+        case E_STATE_3:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), true, false);
+            FlashManager::GetInstance()->GotoFrame(m_unk_14.c_str(), "released", true);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            m_unk_4 = E_STATE_0;
+            m_unk_10 = !m_unk_10;
+            return;
+        case E_STATE_4:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            return;
+        default:
+            return;
+        }
+    }
+
+    switch (m_unk_4) {
+    case E_STATE_4:
+        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+        return;
+    case E_STATE_1:
+        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+        FlashManager::GetInstance()->GotoFrame(m_unk_18.c_str(), "disabled", true);
+        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+        return;
+    case E_STATE_0:
+        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+        FlashManager::GetInstance()->GotoFrame(m_unk_18.c_str(), "activated", true);
+        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+        return;
+    case E_STATE_2:
+        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+        FlashManager::GetInstance()->GotoFrame(m_unk_18.c_str(), "pressed", true);
+        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+        return;
+    case E_STATE_3:
+        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+        FlashManager::GetInstance()->GotoFrame(m_unk_18.c_str(), "released", true);
+        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+        m_unk_4 = E_STATE_0;
+        m_unk_10 = !m_unk_10;
+        return;
+    default:
+        return;
+    }
 }

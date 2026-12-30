@@ -20,6 +20,6 @@ struct FlashSliderCopSt : FlashSlider {
     int m_unk_9C; // +0x9C
 };
 SIZE_IS(FlashSliderCopSt, 0xA0);
-AT(FlashSliderCopSt, m_unk_10, 0x10);
+AT(FlashSliderCopSt, m_bounds, 0x10);
 AT(FlashSliderCopSt, m_unk_20, 0x20);
 AT(FlashSliderCopSt, m_unk_9C, 0x9C);

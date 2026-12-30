@@ -8,6 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x10 (never allocated alone)
 struct IAttribute : glitch::IReferenceCounted {
+    FORCE_INLINE IAttribute(bool userDefined = false) : m_unk_C(false) { m_unk_C = userDefined; }
     HEADER_INLINE virtual ~IAttribute(); // slot +0x00 0x3269ac
     HEADER_INLINE virtual int getInt(); // slot +0x0C 0x3217d4
     HEADER_INLINE virtual float getFloat(); // slot +0x10 0x3217dc
@@ -25,15 +26,15 @@ struct IAttribute : glitch::IReferenceCounted {
     HEADER_INLINE virtual glitch::core::quaternion getQuaternion(); // slot +0x40 0x321800
     HEADER_INLINE virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x3274e8
     HEADER_INLINE virtual glitch::core::triangle3df getTriangle(); // slot +0x48 0x323e82
-    HEADER_INLINE virtual glitch::core::vector2di getVector2d(); // slot +0x4C 0x321e86
+    HEADER_INLINE virtual glitch::core::vector2df getVector2d(); // slot +0x4C 0x321e86
     HEADER_INLINE virtual glitch::core::vector2di getVector2di(); // slot +0x50 0x321e98
-    HEADER_INLINE virtual glitch::core::vector3df getVector3di(); // slot +0x54 0x321eb0
-    HEADER_INLINE virtual glitch::core::vector4d<float> getVector4di(); // slot +0x58 0x321ece
+    HEADER_INLINE virtual glitch::core::vector3di getVector3di(); // slot +0x54 0x321eb0
+    HEADER_INLINE virtual glitch::core::vector4d<int> getVector4di(); // slot +0x58 0x321ece
     HEADER_INLINE virtual glitch::core::line2df getLine2d(); // slot +0x5C 0x323fce
     HEADER_INLINE virtual glitch::core::line2d<int> getLine2di(); // slot +0x60 0x321ef4
-    HEADER_INLINE virtual glitch::core::aabbox3df getLine3d(); // slot +0x64 0x321f1a
-    HEADER_INLINE virtual glitch::core::aabbox3df getLine3di(); // slot +0x68 0x321f3c
-    HEADER_INLINE virtual bool getDimension2d(); // slot +0x6C 0x321f70
+    HEADER_INLINE virtual glitch::core::line3df getLine3d(); // slot +0x64 0x321f1a
+    HEADER_INLINE virtual glitch::core::line3d<int> getLine3di(); // slot +0x68 0x321f3c
+    HEADER_INLINE virtual glitch::core::dimension2di getDimension2d(); // slot +0x6C 0x321f70
     HEADER_INLINE virtual glitch::core::aabbox3df getBBox(); // slot +0x70 0x321e12
     HEADER_INLINE virtual glitch::core::plane3df getPlane(); // slot +0x74 0x321f7a
     HEADER_INLINE virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(); // slot +0x78 0x321f9e

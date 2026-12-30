@@ -6,6 +6,17 @@
 #include "vox/SAllocator.h"
 #include "game/MpPlayer.h"
 
+// size 0x1A
+struct MpPlayerInfo {
+    unsigned char m_unk_0; // +0x0
+    unsigned char m_name[20]; // +0x1
+    unsigned char m_unk_15; // +0x15
+    unsigned char m_unk_16; // +0x16
+    unsigned char m_unk_17; // +0x17
+    char m_unk_18; // +0x18
+    unsigned char m_unk_19; // +0x19
+};
+
 // size 0x4544
 struct MpManager {
     MpManager(); // 0x2fa24
@@ -145,18 +156,23 @@ struct MpManager {
     int m_unk_64; // +0x64
     int m_unk_68; // +0x68
     char pad_6C[812]; // +0x6C
-    unsigned char m_unk_398; // +0x398
-    unsigned char m_unk_399[4]; // +0x399
-    unsigned char m_unk_39D[4]; // +0x39D
-    unsigned char m_unk_3A1[4]; // +0x3A1
-    unsigned char m_unk_3A5[4]; // +0x3A5
-    unsigned char m_unk_3A9[4]; // +0x3A9
-    unsigned char m_unk_3AD; // +0x3AD
-    unsigned char m_unk_3AE; // +0x3AE
-    unsigned char m_unk_3AF; // +0x3AF
-    char m_unk_3B0; // +0x3B0
-    unsigned char m_unk_3B1; // +0x3B1
-    char pad_3B2[286]; // +0x3B2
+    union {
+        struct {
+            unsigned char m_unk_398; // +0x398
+            unsigned char m_unk_399[4]; // +0x399
+            unsigned char m_unk_39D[4]; // +0x39D
+            unsigned char m_unk_3A1[4]; // +0x3A1
+            unsigned char m_unk_3A5[4]; // +0x3A5
+            unsigned char m_unk_3A9[4]; // +0x3A9
+            unsigned char m_unk_3AD; // +0x3AD
+            unsigned char m_unk_3AE; // +0x3AE
+            unsigned char m_unk_3AF; // +0x3AF
+            char m_unk_3B0; // +0x3B0
+            unsigned char m_unk_3B1; // +0x3B1
+            char pad_3B2[286]; // +0x3B2
+        };
+        MpPlayerInfo m_playerInfos[12]; // +0x398, the same bytes per player
+    };
     Comms *m_comms; // +0x4D0
     int m_unk_4D4; // +0x4D4
     bool m_unk_4D8; // +0x4D8

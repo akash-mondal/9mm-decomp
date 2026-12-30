@@ -6,7 +6,7 @@
 
 // size about 0x34 (never allocated alone)
 struct CComponentListenerArray {
-    HEADER_INLINE CComponentListenerArray(); // 0x84f9a
+    HEADER_INLINE CComponentListenerArray() throw(); // 0x84f9a
     HEADER_INLINE void AddComponent(IComponentEventListener *); // 0x6c3e4
     HEADER_INLINE void RemoveComponent(IComponentEventListener *); // 0x8a960
 

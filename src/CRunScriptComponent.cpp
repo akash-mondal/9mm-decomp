@@ -46,12 +46,10 @@ void CRunScriptComponent::ReInit()
 
 void CRunScriptComponent::OnEvent(int event, const void *)
 {
-    if (event == 10 && m_unk_14 >= 0) {
-        if (CLuaScriptManager::Singleton == 0) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-                   "../../src/Gameplay/Core/Scripts/LuaScript.h");
-        }
-        CLuaScriptManager::Singleton->StartFunction(m_unk_14, 0, 0);
+    if (event == 10) {
+        int function = m_unk_14;
+        if (function >= 0)
+            CLuaScriptManager::GetInstance()->StartFunction(function, 0, 0);
     }
 }
 
@@ -92,4 +90,9 @@ void CRunScriptComponent::Init()
 void CRunScriptComponent::ResetComponent()
 {
     m_unk_14 = -1;
+}
+
+CRunScriptComponent::CRunScriptComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(-1)
+{
 }

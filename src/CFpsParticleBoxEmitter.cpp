@@ -230,16 +230,16 @@ void CFpsParticleBoxEmitter::Serialize(CMemoryStream &stream)
     stream.WriteFloat(static_cast<float>(m_particleHeight));
     stream.WriteInt(m_sizeVariation);
 
-    unsigned int minColor = (static_cast<unsigned int>(m_minStartColor.c[3]) << 24)
-        | (static_cast<unsigned int>(m_minStartColor.c[0]) << 16)
-        | (static_cast<unsigned int>(m_minStartColor.c[1]) << 8)
-        | static_cast<unsigned int>(m_minStartColor.c[2]);
+    unsigned int minColor = (static_cast<unsigned int>(m_minStartColor.Alpha) << 24)
+        | (static_cast<unsigned int>(m_minStartColor.Red) << 16)
+        | (static_cast<unsigned int>(m_minStartColor.Green) << 8)
+        | static_cast<unsigned int>(m_minStartColor.Blue);
     stream.WriteInt(static_cast<int>(minColor));
 
-    unsigned int maxColor = (static_cast<unsigned int>(m_maxStartColor.c[3]) << 24)
-        | (static_cast<unsigned int>(m_maxStartColor.c[0]) << 16)
-        | (static_cast<unsigned int>(m_maxStartColor.c[1]) << 8)
-        | static_cast<unsigned int>(m_maxStartColor.c[2]);
+    unsigned int maxColor = (static_cast<unsigned int>(m_maxStartColor.Alpha) << 24)
+        | (static_cast<unsigned int>(m_maxStartColor.Red) << 16)
+        | (static_cast<unsigned int>(m_maxStartColor.Green) << 8)
+        | static_cast<unsigned int>(m_maxStartColor.Blue);
     stream.WriteInt(static_cast<int>(maxColor));
 
     stream.WriteInt(static_cast<int>(m_minLifeTime));
@@ -284,16 +284,16 @@ void CFpsParticleBoxEmitter::Deserialize(CMemoryStream &stream)
     m_sizeVariation = stream.ReadInt();
 
     int minColor = stream.ReadInt();
-    m_minStartColor.c[3] = static_cast<unsigned char>(minColor >> 24);
-    m_minStartColor.c[0] = static_cast<unsigned char>((static_cast<unsigned int>(minColor) >> 16) & 0xff);
-    m_minStartColor.c[1] = static_cast<unsigned char>((static_cast<unsigned int>(minColor) & 0xff00) >> 8);
-    m_minStartColor.c[2] = static_cast<unsigned char>(minColor);
+    m_minStartColor.Alpha = static_cast<unsigned char>(minColor >> 24);
+    m_minStartColor.Red = static_cast<unsigned char>((static_cast<unsigned int>(minColor) >> 16) & 0xff);
+    m_minStartColor.Green = static_cast<unsigned char>((static_cast<unsigned int>(minColor) & 0xff00) >> 8);
+    m_minStartColor.Blue = static_cast<unsigned char>(minColor);
 
     int maxColor = stream.ReadInt();
-    m_maxStartColor.c[3] = static_cast<unsigned char>(maxColor >> 24);
-    m_maxStartColor.c[0] = static_cast<unsigned char>((static_cast<unsigned int>(maxColor) >> 16) & 0xff);
-    m_maxStartColor.c[1] = static_cast<unsigned char>((static_cast<unsigned int>(maxColor) & 0xff00) >> 8);
-    m_maxStartColor.c[2] = static_cast<unsigned char>(maxColor);
+    m_maxStartColor.Alpha = static_cast<unsigned char>(maxColor >> 24);
+    m_maxStartColor.Red = static_cast<unsigned char>((static_cast<unsigned int>(maxColor) >> 16) & 0xff);
+    m_maxStartColor.Green = static_cast<unsigned char>((static_cast<unsigned int>(maxColor) & 0xff00) >> 8);
+    m_maxStartColor.Blue = static_cast<unsigned char>(maxColor);
 
     m_minLifeTime = static_cast<unsigned int>(stream.ReadInt());
     m_maxLifeTime = static_cast<unsigned int>(stream.ReadInt());

@@ -23,25 +23,17 @@ void CEnemySoundsComponent::Update(int)
 
 void CEnemySoundsComponent::PlayDieSound() const
 {
-    glitch::core::vector3df position = m_gameObject->m_unk_58;
-    int soundId = m_componentEnemySounds->m_unk_4;
-    EnemySoundsManager::GetInstance()->PlayDieSound(soundId, position, m_gameObject);
+    EnemySoundsManager::GetInstance()->PlayDieSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, m_gameObject);
 }
 
 void CEnemySoundsComponent::PlayHurtSound() const
 {
-    glitch::core::vector3df position = m_gameObject->m_unk_58;
-    int soundId = m_componentEnemySounds->m_unk_4;
-    EnemySoundsManager::GetInstance()->PlayHurtSound(soundId, position);
+    EnemySoundsManager::GetInstance()->PlayHurtSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58);
 }
 
 void CEnemySoundsComponent::PlayTalkSound() const
 {
-    bool playTaunt = m_componentEnemySounds->m_unk_8;
-    CGameObject *gameObject = m_gameObject;
-    glitch::core::vector3df position = gameObject->m_unk_58;
-    int soundId = m_componentEnemySounds->m_unk_4;
-    EnemySoundsManager::GetInstance()->PlayTalkSound(soundId, position, -1, gameObject, playTaunt);
+    EnemySoundsManager::GetInstance()->PlayTalkSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, -1, m_gameObject, m_componentEnemySounds->m_unk_8);
 }
 
 __attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)

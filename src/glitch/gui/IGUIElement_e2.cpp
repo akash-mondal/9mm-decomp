@@ -1,7 +1,5 @@
 #define OWNS_IGUIELEMENT
 #include "glitch/gui/IGUIElement.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/core/SAllocator.h"
 #include "glitch/SEvent.h"
 

@@ -9,7 +9,6 @@
 
 void Menus::HudState::SniperZoomIn()
 {
-    glitch::core::vector3d<float> a_vector3d;
     if (CLevel::GetLevel()) {
         CLevel *level = CLevel::GetLevel();
         if (level->GetPlayer()) {
@@ -30,9 +29,7 @@ void Menus::HudState::SniperZoomIn()
     }
     VoxSoundManager *voxSoundManager2 = *voxSoundManager;
     if (!voxSoundManager2->IsPlaying("sfx_dsr1_zoom_in")) {
-        a_vector3d.X = 0.0f;
-        a_vector3d.Y = 0.0f;
-        a_vector3d.Z = 0.0f;
+        glitch::core::vector3d<float> a_vector3d;
         if (!*voxSoundManager) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
         }
