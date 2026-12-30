@@ -1,3 +1,4 @@
+#define SIDED_COLLECTION_BODIES
 #include "glitch/video/ICodeShaderManager.h"
 #include "glitch/collada/SMesh.h"
 #include "functions.h"
@@ -21,6 +22,8 @@ glitch::collada::SMesh *glitch::video::ICodeShaderManager::makeShaderCodeName(co
     return makeShaderCodeName(text, len_3, text2, len_2, text3, len, values);
 }
 
-template<> glitch::core::detail::SIDedCollection<boost::intrusive_ptr<glitch::video::IShaderCode>, unsigned short, false, glitch::core::detail::sidedcollection::SEmptyProperties, glitch::core::detail::sidedcollection::SValueTraits>::~SIDedCollection()
-{
-}
+namespace glitch { namespace core { namespace detail {
+
+template struct SIDedCollection<boost::intrusive_ptr<video::IShaderCode>, unsigned short, false, sidedcollection::SEmptyProperties, sidedcollection::SValueTraits>;
+
+}}}

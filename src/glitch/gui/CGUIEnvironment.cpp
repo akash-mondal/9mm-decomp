@@ -3,6 +3,8 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIEnvironment.h"
+#include "glitch/io/CXMLAttributesReader.h"
+#include "glitch/io/CXMLAttributesWriter.h"
 #include "glitch/gui/CDefaultGUIElementFactory.h"
 #include "glitch/gui/CGUIButton.h"
 #include "glitch/gui/CGUICheckBox.h"
@@ -38,7 +40,7 @@
 #include "glitch/gui/IGUIComboBox.h"
 #include "glitch/gui/IGUIContextMenu.h"
 #include "glitch/gui/IGUIEditBox.h"
-#include "glitch/gui/IGUIElement.h"
+#include "glitch/gui/IGUIElement_bodies.h"
 #include "glitch/gui/IGUIElementFactory.h"
 #include "glitch/gui/IGUIFileOpenDialog.h"
 #include "glitch/gui/IGUIFont.h"
@@ -78,9 +80,9 @@
 
 namespace glitch { namespace gui {
 
-const wchar_t* IRR_XML_FORMAT_GUI_ENV			= L"irr_gui";
-const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT		= L"element";
-const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE	= L"type";
+const wchar_t* GLITCH_XML_FORMAT_GUI_ENV			= L"irr_gui";
+const wchar_t* GLITCH_XML_FORMAT_GUI_ELEMENT		= L"element";
+const wchar_t* GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE	= L"type";
 
 glitch::gui::IGUISpriteBank *CGUIEnvironment::addEmptySpriteBank(const char *name)
 {
@@ -1036,7 +1038,8 @@ void CGUIEnvironment::serializeAttributes(glitch::io::IAttributes *out, glitch::
 	{
 		out->addEnum("Skin", static_cast<int>(getSkin()->getType()), GUISkinTypeNames);
 		skin->serializeAttributes(out, options);
-	}
+
+}
 }
 
 void CGUIEnvironment::clear()
@@ -1210,6 +1213,204 @@ bool CGUIEnvironment::removeFocus(glitch::gui::IGUIElement *element)
 glitch::gui::IGUIElement *CGUIEnvironment::getFocus() const
 {
 	return m_focus;
+}
+
+glitch::gui::CGUIImage *CGUIEnvironment::addImage(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, const wchar_t *text)
+{
+	IGUIImage* img = new CGUIImage(this, parent ? parent : this,
+		id, rectangle);
+
+	if (text)
+		img->setText(text);
+
+	img->drop();
+	return img;
+}
+
+glitch::gui::CGUIImage *CGUIEnvironment::addImage(const boost::intrusive_ptr<glitch::video::ITexture> &image, glitch::core::position2d<int> pos, bool useAlphaChannel, glitch::gui::IGUIElement *parent, int id, const wchar_t *text)
+{
+	core::dimension2d<int> sz(0,0);
+	if (image)
+		sz = image->getSize();
+
+	IGUIImage* img = new CGUIImage(this, parent ? parent : this,
+		id, core::recti(pos, sz));
+
+	if (text)
+		img->setText(text);
+
+	if (useAlphaChannel)
+		img->setUseAlphaChannel(true);
+
+	if (image)
+		img->setImage(image);
+
+	img->drop();
+	return img;
+}
+
+void CGUIEnvironment::writeGUIElement(glitch::io::IXMLWriter *writer, glitch::gui::IGUIElement *node)
+{
+	if (!writer || !node )
+		return;
+
+	const wchar_t* name = 0;
+
+	// write properties
+
+	io::IAttributes* attr = m_fileSystem->createEmptyAttributes();
+	node->serializeAttributes(attr);
+
+	// all gui elements must have at least one attribute
+	// if they have nothing then we ignore them.
+	if (attr->getAttributeCount() != 0)
+	{
+		if (node == this)
+		{
+			name = GLITCH_XML_FORMAT_GUI_ENV;
+			writer->writeElement(name, false);
+		}
+		else
+		{
+			name = GLITCH_XML_FORMAT_GUI_ELEMENT;
+			writer->writeElement(name, false, GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE,
+				core::stringc2stringw(node->getTypeName()).c_str());
+		}
+
+		writer->writeLineBreak();
+		writer->writeLineBreak();
+
+		io::CXMLAttributesWriter attributesWriter(writer, true, 0);
+		attributesWriter.write(attr);
+		writer->writeLineBreak();
+	}
+
+	// write children
+
+	std::list<IGUIElement*, glitch::core::SAllocator<IGUIElement*> >::const_iterator it = node->getChildren().begin();
+	for (; it != node->getChildren().end(); ++it)
+	{
+		if (!(*it)->isSubElement())
+			writeGUIElement(writer, (*it));
+	}
+
+	// write closing brace if required
+	if (attr->getAttributeCount() != 0)
+	{
+		writer->writeClosingTag(name);
+		writer->writeLineBreak();
+		writer->writeLineBreak();
+	}
+
+	attr->drop();
+}
+
+void CGUIEnvironment::readGUIElement(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *reader, glitch::gui::IGUIElement *parent)
+{
+	if (!reader)
+		return;
+
+	gui::IGUIElement* node = 0;
+
+	io::EXML_NODE nodeType = reader->getNodeType();
+
+	if (nodeType == io::EXN_NONE || nodeType == io::EXN_UNKNOWN || nodeType == io::EXN_ELEMENT_END)
+		return;
+
+	if (!parent && !wcscmp(GLITCH_XML_FORMAT_GUI_ENV, reader->getNodeName()))
+	{
+		node = this; // root
+	}
+	else if	(!wcscmp(GLITCH_XML_FORMAT_GUI_ELEMENT, reader->getNodeName()))
+	{
+		// find node type and create it
+		core::stringc attrName = core::stringw2stringc(reader->getAttributeValue(GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE));
+
+		node = addGUIElement(attrName.c_str(), parent);
+
+		if (!node)
+			os::Printer::log("Could not create GUI element of unknown type", attrName.c_str(), ELOGL_1);
+	}
+
+	// read attributes
+
+	while(reader->read())
+	{
+		bool endreached = false;
+
+		switch (reader->getNodeType())
+		{
+		case io::EXN_ELEMENT_END:
+			if (!wcscmp(GLITCH_XML_FORMAT_GUI_ELEMENT,  reader->getNodeName()) ||
+				!wcscmp(GLITCH_XML_FORMAT_GUI_ENV, reader->getNodeName()))
+			{
+				endreached = true;
+			}
+			break;
+		case io::EXN_ELEMENT:
+			if (!wcscmp(L"attributes", reader->getNodeName()))
+			{
+				// read attributes
+				io::IAttributes* attr = m_fileSystem->createEmptyAttributes(m_videoDriver);
+				io::CXMLAttributesReader attributesReader(reader, true, 0);
+				attributesReader.read(attr);
+
+				if (node)
+					node->deserializeAttributes(attr);
+
+				attr->drop();
+			}
+			else
+			if (!wcscmp(GLITCH_XML_FORMAT_GUI_ELEMENT, reader->getNodeName()) ||
+				!wcscmp(GLITCH_XML_FORMAT_GUI_ENV, reader->getNodeName()))
+			{
+				readGUIElement(reader, node);
+			}
+			else
+			{
+				os::Printer::log("Found unknown element in glitch GUI file",
+								 core::stringw2stringc(reader->getNodeName()).c_str(), ELOGL_1);
+			}
+
+			break;
+		default:
+			break;
+		}
+
+		if (endreached)
+			break;
+	}
+}
+
+bool CGUIEnvironment::getTTFont(const char *text, unsigned int value)
+{
+    return false;
+}
+
+bool CGUIEnvironment::getTTFont(glitch::io::IReadFile *readFile, unsigned int value)
+{
+    return false;
+}
+
+bool CGUIEnvironment::removeTTFontFace(const char *text)
+{
+    return true;
+}
+
+
+bool CGUIEnvironment::removeTTFont(const char *text, unsigned int value)
+{
+    return true;
+}
+
+bool CGUIEnvironment::removeTTFontFace(glitch::io::IReadFile *readFile)
+{
+    return true;
+}
+
+bool CGUIEnvironment::removeTTFont(glitch::io::IReadFile *readFile, unsigned int value)
+{
+    return true;
 }
 
 }}

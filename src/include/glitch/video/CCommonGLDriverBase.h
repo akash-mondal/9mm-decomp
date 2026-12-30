@@ -59,10 +59,6 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
 
         CFramebufferBase(glitch::video::CCommonGLDriverBase *, const glitch::core::dimension2di &); // 0x366596
 
-        int m_unk_2C; // +0x2C
-        int m_unk_30; // +0x30
-        int m_unk_34; // +0x34
-        int m_unk_38; // +0x38
         int m_unk_3C; // +0x3C
     };
     // size about 0x14 (never allocated alone)

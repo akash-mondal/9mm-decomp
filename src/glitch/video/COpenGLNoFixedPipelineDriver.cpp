@@ -2131,7 +2131,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::commitCurrentMaterialImpl(unsigned char pass)
 {
     detail::applyRenderStates(m_unk_C4, m_unk_D0, pass, this);
-    const CGLSLShader *shader = static_cast<const CGLSLShader *>(m_unk_C4->m_unk_4->getRenderPass(m_unk_D0, pass).m_shader);
+    const CGLSLShader *shader = static_cast<const CGLSLShader *>(m_unk_C4->m_unk_4->getRenderPass(m_unk_D0, pass).m_shader.get());
     if (shader != m_cglslShader) {
         glUseProgram(shader->m_unk_38);
         m_cglslShader = shader;

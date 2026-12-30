@@ -1,4 +1,5 @@
 // glitch/video/CGlobalMaterialParameterManager.cpp: the parameter functions that stood in this file
+#define SIDED_COLLECTION_BODIES
 #include "glitch/video/CGlobalMaterialParameterManager.h"
 #include "glitch/video/detail/IMaterialParametersImpl.h"
 #include "glitch/video/detail/globalmaterialparametermanager.h"
@@ -6,7 +7,10 @@
 namespace glitch { namespace core { namespace detail {
 
 typedef SIDedCollection<video::SShaderParameterDef, unsigned short, false, video::detail::globalmaterialparametermanager::SPropeties, video::detail::globalmaterialparametermanager::SValueTraits> GlobalParameterCollection;
-template<> video::SShaderParameterDef GlobalParameterCollection::Invalid = video::SShaderParameterDef();
+template video::SShaderParameterDef GlobalParameterCollection::Invalid;
+template GlobalParameterCollection::~SIDedCollection();
+template unsigned short GlobalParameterCollection::getId(const char *) const;
+template unsigned short GlobalParameterCollection::insert(const char *, const video::SShaderParameterDef &, bool);
 
 }}}
 

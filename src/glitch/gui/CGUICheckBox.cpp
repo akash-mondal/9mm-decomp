@@ -18,6 +18,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUICheckBox::IGUICheckBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_CHECK_BOX, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUICheckBox::~IGUICheckBox()
+{
+}
+
 void CGUICheckBox::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	m_unk_BD = in->getBool("Checked");

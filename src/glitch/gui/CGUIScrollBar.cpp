@@ -20,6 +20,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIScrollBar::IGUIScrollBar(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_SCROLL_BAR, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIScrollBar::~IGUIScrollBar()
+{
+}
+
 CGUIScrollBar::~CGUIScrollBar()
 {
 	if (m_unk_BC)

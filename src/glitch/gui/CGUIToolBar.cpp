@@ -19,6 +19,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIToolBar::IGUIToolBar(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_TOOL_BAR, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIToolBar::~IGUIToolBar()
+{
+}
+
 CGUIToolBar::~CGUIToolBar()
 {
 }

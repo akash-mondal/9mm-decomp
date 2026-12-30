@@ -18,6 +18,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIWindow::IGUIWindow(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_WINDOW, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIWindow::~IGUIWindow()
+{
+}
+
 CGUIWindow::~CGUIWindow()
 {
 	if (m_minimizeButton)

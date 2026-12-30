@@ -29,7 +29,7 @@ struct CMaterialRenderer {
     enum { TracksParameterChanges = false };
     void setParametersDirty() {}
 
-    boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_0; // +0x0
+    int m_unk_0; // +0x0, the references
     glitch::video::IVideoDriver *m_videoDriver; // +0x4
     const char *m_unk_8; // +0x8
     unsigned short m_unk_C; // +0xC

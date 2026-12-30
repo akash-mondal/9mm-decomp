@@ -7,6 +7,10 @@
 #include "functions.h"
 #include <algorithm>
 #include <mach/mach_time.h>
+#include "game/TiXmlHandle.h"
+#include "game/TiXmlElement.h"
+#include "game/TiXmlNode.h"
+#include "globals.h"
 
 extern "C" void VoxFree_c(void *ptr)
 {
@@ -382,4 +386,15 @@ void VoxEngine::SuspendEngine()
     }
 }
 
+}
+
+TiXmlElement *TiXmlHandle::ToElement() const
+{
+    TiXmlNode *tiXmlNode = m_unk_0;
+    if (tiXmlNode) {
+        if (tiXmlNode->ToElement()) {
+            return m_unk_0->ToElement();
+        }
+    }
+    return 0;
 }

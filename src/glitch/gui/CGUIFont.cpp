@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIFont.h"
+#include "glitch/video/CTextureManager.h"
 #include "glitch/video/CImage.h"
 #include "glitch/gui/IGUIEnvironment.h"
 #include "glitch/gui/IGUISpriteBank.h"
@@ -25,6 +26,12 @@
 #include "globals.h"
 
 namespace glitch { namespace gui {
+
+namespace {
+
+const unsigned int CREATE_MIP_MAPS = 0x10; // option of the video driver
+
+}
 
 CGUIFont::~CGUIFont()
 {
@@ -71,7 +78,8 @@ void CGUIFont::draw(const wchar_t *text, const glitch::core::recti &position, gl
 		offset.X += area.m_unk_8 + area.m_unk_4 + m_kerningWidth;
 
 		++text;
-	}
+
+}
 }
 
 glitch::core::dimension2d<int> CGUIFont::getDimension(const wchar_t *text) const
@@ -211,16 +219,398 @@ CGUIFont::CGUIFont(glitch::gui::IGUIEnvironment *env, const char *filename)
 		m_videoDriver->grab();
 }
 
+int CGUIFont::getAreaFromCharacter(wchar_t c) const
+{
+	std::map<wchar_t, int, std::less<wchar_t>, core::SAllocator<std::pair<const wchar_t, int> > >::const_iterator n = m_unk_14.find(c);
+	if (n != m_unk_14.end())
+		return n->second;
+	else
+		return m_unk_38;
+}
+
+void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CImage> &image, int &lowerRightPositions)
+{
+	core::dimension2d<int> size = image->m_unk_10;
+
+	unsigned short *p = reinterpret_cast<unsigned short *>(image->m_unk_8);
+	if (!p)
+	{
+		os::Printer::log("Could not lock texture while preparing texture for a font.", ELOGL_3);
+		return;
+	}
+
+	// fix half alpha of top left pixel in some font textures
+	p[0] |= 0x0001;
+
+	unsigned short colorTopLeft = p[0];
+	unsigned short colorLowerRight = *(p+1);
+	unsigned short colorBackGround = *(p+2);
+	unsigned short colorBackGroundTransparent = 0;
+
+	*(p+1) = colorBackGround;
+
+	// start parsing
+
+	core::position2d<int> pos(0,0);
+	for (pos.Y=0; pos.Y<size.Height; ++pos.Y)
+	{
+		for (pos.X=0; pos.X<size.Width; ++pos.X)
+		{
+			if (*p == colorTopLeft)
+			{
+				*p = colorBackGroundTransparent;
+				m_spriteBank->getPositions().push_back(core::recti(pos, pos));
+			}
+			else
+			if (*p == colorLowerRight)
+			{
+				// too many lower right points
+				if (m_spriteBank->getPositions().size()<=(unsigned int)lowerRightPositions)
+				{
+					lowerRightPositions = 0;
+					return;
+				}
+
+				*p = colorBackGroundTransparent;
+				m_spriteBank->getPositions()[lowerRightPositions].m_unk_8 = pos.X;
+				m_spriteBank->getPositions()[lowerRightPositions].m_unk_C = pos.Y;
+				// add frame to sprite bank
+				SGUISpriteFrame f;
+				f.m_unk_4 = lowerRightPositions;
+				f.m_unk_0 = 0;
+				SGUISprite s;
+				s.m_unk_0.push_back(f);
+				s.m_unk_C = 0;
+				m_spriteBank->getSprites().push_back(s);
+				// add character to font
+				SFontArea a;
+				a.m_unk_4 = 0;
+				a.m_unk_0 = 0;
+				a.m_unk_C = lowerRightPositions;
+				a.m_unk_8 = m_spriteBank->getPositions()[lowerRightPositions].getWidth();
+				m_unk_8.push_back(a);
+				// map letter to character
+				wchar_t ch = (wchar_t)(lowerRightPositions + 32);
+				m_unk_14[ch] = lowerRightPositions;
+
+				++lowerRightPositions;
+			}
+			else
+			if (*p == colorBackGround)
+				*p = colorBackGroundTransparent;
+			++p;
+		}
+	}
+
+}
+
+void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CImage> &image, int &lowerRightPositions)
+{
+	const core::dimension2d<int> size = image->m_unk_10;
+
+	unsigned int *p = reinterpret_cast<unsigned int *>(image->m_unk_8);
+	if (!p)
+	{
+		os::Printer::log("Could not lock texture while preparing texture for a font.", ELOGL_3);
+		return;
+	}
+
+	// fix half alpha of top left pixel in some font textures
+	p[0] |= 0x000000FF;
+
+	unsigned int colorTopLeft = p[0];
+	unsigned int colorLowerRight = *(p+1);
+	unsigned int colorBackGround = *(p+2);
+	unsigned int colorBackGroundTransparent = 0;
+
+	*(p+1) = colorBackGround;
+
+	// start parsing
+
+	core::position2d<int> pos(0,0);
+	for (pos.Y=0; pos.Y<size.Height; ++pos.Y)
+	{
+		for (pos.X=0; pos.X<size.Width; ++pos.X)
+		{
+			if ( *p == colorTopLeft)
+			{
+				*p = colorBackGroundTransparent;
+				m_spriteBank->getPositions().push_back(core::recti(pos, pos));
+			}
+			else
+			if (*p == colorLowerRight)
+			{
+				if (m_spriteBank->getPositions().size()<=(unsigned int)lowerRightPositions)
+				{
+					lowerRightPositions = 0;
+					return;
+				}
+
+				*p = colorBackGroundTransparent;
+				m_spriteBank->getPositions()[lowerRightPositions].m_unk_8 = pos.X;
+				m_spriteBank->getPositions()[lowerRightPositions].m_unk_C = pos.Y;
+				// add frame to sprite bank
+				SGUISpriteFrame f;
+				f.m_unk_4 = lowerRightPositions;
+				f.m_unk_0 = 0;
+				SGUISprite s;
+				s.m_unk_0.push_back(f);
+				s.m_unk_C = 0;
+				m_spriteBank->getSprites().push_back(s);
+				// add character to font
+				SFontArea a;
+				a.m_unk_4 = 0;
+				a.m_unk_0 = 0;
+				a.m_unk_C = lowerRightPositions;
+				a.m_unk_8 = m_spriteBank->getPositions()[lowerRightPositions].getWidth();
+				m_unk_8.push_back(a);
+				// map letter to character
+				wchar_t ch = (wchar_t)(lowerRightPositions + 32);
+				m_unk_14[ch] = lowerRightPositions;
+
+				++lowerRightPositions;
+			}
+			else
+			if (*p == colorBackGround)
+			{
+				*p = colorBackGroundTransparent;
+			}
+			++p;
+		}
+	}
+
+}
+
+bool CGUIFont::loadTexture(const boost::intrusive_ptr<glitch::video::CImage> &image, const char *name)
+{
+	if (!image)
+		return false;
+
+	int lowerRightPositions = 0;
+
+	boost::intrusive_ptr<video::CImage> tmpImage = image;
+	switch(image->m_unk_20)
+	{
+	case video::EPF_R5_G6_B5:
+	case video::EPF_A1_R5_G5_B5:
+		tmpImage = new video::CImage(video::EPF_R5_G5_B5_A1, image);
+	case video::EPF_R5_G5_B5_A1:
+		readPositions16bit(tmpImage, lowerRightPositions);
+		break;
+	case video::EPF_R8_G8_B8:
+		tmpImage = new video::CImage(video::EPF_A8_R8_G8_B8, image);
+	case video::EPF_A8_R8_G8_B8:
+	case video::EPF_B8_G8_R8_A8:
+	case video::EPF_R8_G8_B8_A8:
+		readPositions32bit(tmpImage, lowerRightPositions);
+		break;
+	default:
+		os::Printer::log("CGUIFont::loadTexture : unsupported image type", ELOGL_3);
+		return false;
+	}
+
+	m_unk_38 = getAreaFromCharacter(L' ');
+
+	// output warnings
+	if (!lowerRightPositions || !m_spriteBank->getSprites().size())
+		os::Printer::log("Either no upper or lower corner pixels in the font file. If this font was made using the new font tool, please load the XML file instead. If not, the font may be corrupted.", ELOGL_3);
+	else
+	if (lowerRightPositions != (int)m_spriteBank->getPositions().size())
+		os::Printer::log("The amount of upper corner pixels and the lower corner pixels is not equal, font file may be corrupted.", ELOGL_3);
+
+	bool ret = ( !m_spriteBank->getSprites().empty() && lowerRightPositions );
+
+
+	if ( ret )
+	{
+		m_spriteBank->addTexture(m_videoDriver->m_textureManager->addTexture(name, tmpImage, true, static_cast<video::E_TEXTURE_LAYOUT>(0)));
+	}
+	setMaxHeight();
+
+	return ret;
+}
+
+bool CGUIFont::load(const char *filename)
+{
+	if (!m_videoDriver)
+		return false;
+	return loadTexture(m_videoDriver->m_textureManager->createImageFromFile( filename ),
+				filename);
+}
+
+bool CGUIFont::load(glitch::io::IReadFile *file)
+{
+	if (!m_videoDriver)
+		return false;
+
+	return loadTexture(m_videoDriver->m_textureManager->createImageFromFile(file),
+				file->getFileName());
+}
+
+bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *xml)
+{
+	if (!m_spriteBank)
+		return false;
+
+	while (xml->read())
+	{
+		if (io::EXN_ELEMENT == xml->getNodeType())
+		{
+			if (core::stringw(L"Texture") == xml->getNodeName())
+			{
+				// add a texture
+				core::stringc fn = core::stringw2stringc(xml->getAttributeValue(L"filename"));
+				unsigned int i = (unsigned int)xml->getAttributeValueAsInt(L"index");
+				core::stringw alpha = xml->getAttributeValue(L"hasAlpha");
+
+				while (i+1 > m_spriteBank->getTextureCount())
+					m_spriteBank->addTexture(0);
+
+				// disable mipmaps+filtering
+				const bool mipmap = (m_videoDriver->m_unk_60 & CREATE_MIP_MAPS) != 0;
+				m_videoDriver->setOption(CREATE_MIP_MAPS, false);
+
+				// load texture
+				m_spriteBank->setTexture(i, m_videoDriver->m_textureManager->getTexture(fn.c_str(), static_cast<const char *>(0)));
+
+				// set previous mip-map+filter state
+				m_videoDriver->setOption(CREATE_MIP_MAPS, mipmap);
+
+				// couldn't load texture, abort.
+				if (!m_spriteBank->getTexture(i))
+				{
+					os::Printer::log("Unable to load all textures in the font, aborting", ELOGL_3);
+										return false;
+				}
+				else
+				{
+					// colorkey texture rather than alpha channel?
+					if (alpha == core::stringc2stringw("false"))
+						m_videoDriver->m_textureManager->makeColorKeyTexture(m_spriteBank->getTexture(i), core::position2d<int>(0,0));
+				}
+			} 
+			else if (core::stringw(L"c") == xml->getNodeName())
+			{
+				// adding a character to this font
+				SFontArea a;
+				SGUISpriteFrame f;
+				SGUISprite s;
+				core::recti rectangle;
+
+				a.m_unk_0		= xml->getAttributeValueAsInt(L"u");
+				a.m_unk_4		= xml->getAttributeValueAsInt(L"o");
+				a.m_unk_C		= m_spriteBank->getSprites().size();
+				int texno		= xml->getAttributeValueAsInt(L"i");
+
+				// parse rectangle
+				core::stringc rectstr	= core::stringw2stringc(xml->getAttributeValue(L"r"));
+				wchar_t ch				= xml->getAttributeValue(L"c")[0];
+
+				const char *c = rectstr.c_str();
+				int val;
+				val = 0;
+				while (*c >= '0' && *c <= '9') 
+				{ 
+					val *= 10; 
+					val += *c - '0'; 
+					c++;
+				}
+				rectangle.m_unk_0 = val;
+				while (*c == L' ' || *c == L',') c++;
+
+				val = 0;
+				while (*c >= '0' && *c <= '9') 
+				{ 
+					val *= 10; 
+					val += *c - '0'; 
+					c++;
+				}
+				rectangle.m_unk_4 = val;
+				while (*c == L' ' || *c == L',') c++;
+
+				val = 0;
+				while (*c >= '0' && *c <= '9') 
+				{ 
+					val *= 10; 
+					val += *c - '0'; 
+					c++;
+				}
+				rectangle.m_unk_8 = val;
+				while (*c == L' ' || *c == L',') c++;
+
+				val = 0;
+				while (*c >= '0' && *c <= '9') 
+				{ 
+					val *= 10; 
+					val += *c - '0'; 
+					c++;
+				}
+				rectangle.m_unk_C = val;
+
+				m_unk_14[ch] = m_unk_8.size();
+
+				// make frame
+				f.m_unk_4 = 	m_spriteBank->getPositions().size();
+				f.m_unk_0 = texno;
+
+				// add frame to sprite
+				s.m_unk_0.push_back(f);
+				s.m_unk_C = 0;
+
+				// add rectangle to sprite bank
+				m_spriteBank->getPositions().push_back(rectangle);
+				a.m_unk_8 = rectangle.getWidth();
+
+				// add sprite to sprite bank
+				m_spriteBank->getSprites().push_back(s);
+
+				// add character to font
+				m_unk_8.push_back(a);
+			}
+		}
+	}
+
+	// set bad character
+	m_unk_38 = getAreaFromCharacter(L' ');
+
+	setMaxHeight();
+
+	return true;
+}
+
+void CGUIFont::drawInTexture(const char *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
+{
+}
+
+void CGUIFont::drawInTexture(const wchar_t *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
+{
+}
+
+void CGUIFont::draw(const char *text, const glitch::core::recti &recti2, glitch::video::SColor color, bool enabled, bool enabled2, const glitch::core::recti *recti3)
+{
+}
+
+void CGUIFont::setTracking(int value)
+{
+}
+
+bool CGUIFont::getTracking() const
+{
+    return false;
+}
+
+EGUI_FONT_TYPE CGUIFont::getType() const
+{
+    return EGFT_BITMAP;
+}
+
+void CGUIFont::setBorder(unsigned int value, glitch::video::SColor color)
+{
+}
+
+EGUI_FONT_TYPE IGUIFont::getType() const
+{
+    return EGFT_CUSTOM;
+}
+
 }}
-
-void glitch::gui::CGUIFont::drawInTexture(const char *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
-{
-}
-
-void glitch::gui::CGUIFont::drawInTexture(const wchar_t *a1, const boost::intrusive_ptr<glitch::video::ITexture> &a2, glitch::core::recti a3, glitch::video::SColor a4, bool a5, bool a6)
-{
-}
-
-void glitch::gui::CGUIFont::draw(const char *text, const glitch::core::recti &recti2, glitch::video::SColor color, bool enabled, bool enabled2, const glitch::core::recti *recti3)
-{
-}

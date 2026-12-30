@@ -351,8 +351,8 @@ extern int initSharedStringHeapDummy; // 0x55c170 size 0x4, type not known
 namespace glitch { namespace gui {
 extern unsigned char BuiltInFontData[8268]; // 0x51ab20 size 0x204c
 extern int BuiltInFontDataSize; // 0x51cb6c size 0x4, type not known
-extern const char *GLITCH_XML_FORMAT_GUI_ENV; // 0x51cb70 size 0x4
-extern const char *GLITCH_XML_FORMAT_GUI_ELEMENT; // 0x51cb74 size 0x4
+extern const wchar_t *GLITCH_XML_FORMAT_GUI_ENV; // 0x51cb70 size 0x4
+extern const wchar_t *GLITCH_XML_FORMAT_GUI_ELEMENT; // 0x51cb74 size 0x4
 extern const wchar_t *GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE; // 0x51cb78 size 0x4
 }}
 namespace glitch { namespace io {

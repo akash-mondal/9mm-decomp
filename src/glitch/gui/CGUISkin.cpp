@@ -620,4 +620,174 @@ void CGUISkin::setColor(glitch::gui::EGUI_DEFAULT_COLOR which, glitch::video::SC
 		m_unk_4[which] = newColor;
 }
 
+void CGUISkin::draw3DToolBar(glitch::gui::IGUIElement *element, const glitch::core::recti &r, const glitch::core::recti *clip)
+{
+	if (!m_unk_114)
+		return;
+
+	core::recti rect = r;
+
+	rect.m_unk_0 = r.m_unk_0;
+	rect.m_unk_4 = r.m_unk_C - 1;
+	rect.m_unk_C = r.m_unk_C;
+	rect.m_unk_8 = r.m_unk_8;
+	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
+
+	rect = r;
+	rect.m_unk_C -= 1;
+
+	if (!m_unk_118)
+	{
+		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DFACE), rect, clip);
+	}
+	else
+	if ( m_type == EGUIST_BURNING )
+	{
+		video::SColor c1 = getColor(EGUIDC_3_DFACE);
+		video::SColor c2 = getColor(EGUIDC_3_DSHADOW);
+		c1.setAlpha(c1.getAlpha() | 0xF0);
+		c2.setAlpha(c2.getAlpha() | 0xF0);
+
+		rect.m_unk_C += 1;
+		video::C2DDriver::draw2DRectangle(m_unk_114, rect, c1, c2, c1, c2, clip);
+	}
+	else
+	{
+		const video::SColor c1 = getColor(EGUIDC_3_DFACE);
+		const video::SColor c2 = getColor(EGUIDC_3_DSHADOW);
+		video::C2DDriver::draw2DRectangle(m_unk_114, rect, c1, c1, c2, c2, clip);
+	}
+}
+
+CGUISkin::CGUISkin(glitch::gui::EGUI_SKIN_TYPE type, glitch::video::IVideoDriver *driver)
+: m_spriteBank(0), m_unk_114(driver), m_type(type)
+{
+
+	if (	(m_type == EGUIST_WINDOWS_CLASSIC) |
+			(m_type == EGUIST_WINDOWS_METALLIC)
+		)
+	{
+		m_unk_4[EGUIDC_3_DDARK_SHADOW]   = video::SColor(101,50,50,50);
+		m_unk_4[EGUIDC_3_DSHADOW]        = video::SColor(101,130,130,130);
+		m_unk_4[EGUIDC_3_DFACE]          = video::SColor(101,210,210,210);
+		m_unk_4[EGUIDC_3_DHIGHLIGHT]    = video::SColor(101,255,255,255);
+		m_unk_4[EGUIDC_3_DLIGHT]         =	video::SColor(101,210,210,210);
+		m_unk_4[EGUIDC_ACTIVE_BORDER]    = video::SColor(101,16,14,115);
+		m_unk_4[EGUIDC_ACTIVE_CAPTION]   = video::SColor(200,255,255,255);
+		m_unk_4[EGUIDC_APP_WORKSPACE]    = video::SColor(101,100,100,100);
+		m_unk_4[EGUIDC_BUTTON_TEXT]      = video::SColor(240,10,10,10);
+		m_unk_4[EGUIDC_GRAY_TEXT]        = video::SColor(240,130,130,130);
+		m_unk_4[EGUIDC_HIGHLIGHT]       = video::SColor(101,8,36,107);
+		m_unk_4[EGUIDC_HIGHLIGHT_TEXT]  = video::SColor(240,255,255,255);
+		m_unk_4[EGUIDC_INACTIVE_BORDER]  = video::SColor(101,165,165,165);
+		m_unk_4[EGUIDC_INACTIVE_CAPTION] = video::SColor(101,210,210,210);
+		m_unk_4[EGUIDC_TOOL_TIP]          = video::SColor(200,0,0,0);
+		m_unk_4[EGUIDC_TOOL_TIP_BACKGROUND]= video::SColor(200,255,255,225);
+		m_unk_4[EGUIDC_SCROLL_BAR]        = video::SColor(101,230,230,230);
+		m_unk_4[EGUIDC_WINDOW]           = video::SColor(101,255,255,255);
+		m_unk_4[EGUIDC_WINDOW_SYMBOL]    = video::SColor(200,10,10,10);
+		m_unk_4[EGUIDC_ICON]             = video::SColor(200,255,255,255);
+		m_unk_4[EGUIDC_ICON_HIGHLIGHT]  = video::SColor(200,8,36,107);
+
+		m_unk_58[EGUIDS_SCROLL_BAR_SIZE] = 14;
+		m_unk_58[EGUIDS_MENU_HEIGHT] = 30;
+		m_unk_58[EGUIDS_WINDOW_BUTTON_WIDTH] = 15;
+		m_unk_58[EGUIDS_CHECK_BOX_WIDTH] = 18;
+		m_unk_58[EGUIDS_MESSAGE_BOX_WIDTH] = 500;
+		m_unk_58[EGUIDS_MESSAGE_BOX_HEIGHT] = 200;
+		m_unk_58[EGUIDS_BUTTON_WIDTH] = 80;
+		m_unk_58[EGUIDS_BUTTON_HEIGHT] = 30;
+	
+		m_unk_58[EGUIDS_TEXT_DISTANCE_X] = 2;
+		m_unk_58[EGUIDS_TEXT_DISTANCE_Y] = 0;
+	}
+	else
+	{
+		//0x80a6a8af
+		m_unk_4[EGUIDC_3_DDARK_SHADOW] =	video::SColor(0x60, 0x76, 0x79, 0x82);
+		//Colors[EGDC_3D_FACE]		=	0xc0c9ccd4;		// tab background
+		m_unk_4[EGUIDC_3_DFACE]		=	video::SColor(0xc0, 0xcb, 0xd2, 0xd9);		// tab background
+		m_unk_4[EGUIDC_3_DSHADOW]		=	video::SColor(0x50, 0xe4, 0xe8, 0xf1);		// tab background, and left-top highlight
+		m_unk_4[EGUIDC_3_DHIGHLIGHT]	=	video::SColor(0x40, 0xc7, 0xcc, 0xdc);	
+		m_unk_4[EGUIDC_3_DLIGHT]		=	video::SColor(0x80, 0x2e, 0x31, 0x3a);
+		m_unk_4[EGUIDC_ACTIVE_BORDER]	=	video::SColor(0x80, 0x40, 0x40, 0x40);		// window title
+		m_unk_4[EGUIDC_ACTIVE_CAPTION] =	video::SColor(0xf0, 0xd0, 0xd0, 0xd0);
+		m_unk_4[EGUIDC_APP_WORKSPACE]	=	video::SColor(0xc0, 0x64, 0x64, 0x64);		// unused
+		m_unk_4[EGUIDC_BUTTON_TEXT]	=	video::SColor(0xd0, 0x16, 0x16, 0x16);
+		m_unk_4[EGUIDC_GRAY_TEXT]		=	video::SColor(0x3c, 0x14, 0x14, 0x14);
+		m_unk_4[EGUIDC_HIGHLIGHT]		=	video::SColor(0x6c, 0x60, 0x60, 0x60);
+		m_unk_4[EGUIDC_HIGHLIGHT_TEXT]=	video::SColor(0xd0, 0xe0, 0xe0, 0xe0);
+		m_unk_4[EGUIDC_INACTIVE_BORDER]=	video::SColor(0xf0, 0xa5, 0xa5, 0xa5);
+		m_unk_4[EGUIDC_INACTIVE_CAPTION]=	video::SColor(0xf0, 0xd2, 0xd2, 0xd2);
+		m_unk_4[EGUIDC_TOOL_TIP]		=	video::SColor(0xf0, 0x0f, 0x20, 0x33);
+		m_unk_4[EGUIDC_TOOL_TIP_BACKGROUND]=video::SColor(192, 203, 210, 217);
+		m_unk_4[EGUIDC_SCROLL_BAR]		=	video::SColor(0xf0, 0xe0, 0xe0, 0xe0);
+		m_unk_4[EGUIDC_WINDOW]			=	video::SColor(0xf0, 0xf0, 0xf0, 0xf0);
+		m_unk_4[EGUIDC_WINDOW_SYMBOL]	=	video::SColor(0xd0, 0x16, 0x16, 0x16);
+		m_unk_4[EGUIDC_ICON]			=	video::SColor(0xd0, 0x16, 0x16, 0x16);
+		m_unk_4[EGUIDC_ICON_HIGHLIGHT]=	video::SColor(0xd0, 0x60, 0x60, 0x60);
+
+		m_unk_58[EGUIDS_SCROLL_BAR_SIZE] = 14;
+		m_unk_58[EGUIDS_MENU_HEIGHT] = 48;
+		m_unk_58[EGUIDS_WINDOW_BUTTON_WIDTH] = 15;
+		m_unk_58[EGUIDS_CHECK_BOX_WIDTH] = 18;
+		m_unk_58[EGUIDS_MESSAGE_BOX_WIDTH] = 500;
+		m_unk_58[EGUIDS_MESSAGE_BOX_HEIGHT] = 200;
+		m_unk_58[EGUIDS_BUTTON_WIDTH] = 80;
+		m_unk_58[EGUIDS_BUTTON_HEIGHT] = 30;
+
+		m_unk_58[EGUIDS_TEXT_DISTANCE_X] = 3;
+		m_unk_58[EGUIDS_TEXT_DISTANCE_Y] = 2;
+	}
+
+	m_unk_F4[EGUIDT_MESSAGE_BOX_OKAY] = L"OK";
+	m_unk_F4[EGUIDT_MESSAGE_BOX_CANCEL] = L"Cancel";
+	m_unk_F4[EGUIDT_MESSAGE_BOX_YES] = L"Yes";
+	m_unk_F4[EGUIDT_MESSAGE_BOX_NO] = L"No";
+	m_unk_F4[EGUIDT_WINDOW_BUTTON_CLOSE] = L"Close";
+	m_unk_F4[EGUIDT_WINDOW_BUTTON_RESTORE] = L"Restore";
+	m_unk_F4[EGUIDT_WINDOW_BUTTON_MINIMIZE] = L"Minimize";
+	m_unk_F4[EGUIDT_WINDOW_BUTTON_MAXIMIZE] = L"Maximize";
+
+	m_unk_80[EGUIDI_WINDOW_MAXIMIZE] = 225;
+	m_unk_80[EGUIDI_WINDOW_RESTORE] = 226;
+	m_unk_80[EGUIDI_WINDOW_CLOSE] = 227;
+	m_unk_80[EGUIDI_WINDOW_MINIMIZE] = 228;
+	m_unk_80[EGUIDI_CURSOR_UP] = 229;
+	m_unk_80[EGUIDI_CURSOR_DOWN] = 230;
+	m_unk_80[EGUIDI_CURSOR_LEFT] = 231;
+	m_unk_80[EGUIDI_CURSOR_RIGHT] = 232;
+	m_unk_80[EGUIDI_MENU_MORE] = 232;
+	m_unk_80[EGUIDI_CHECK_BOX_CHECKED] = 233;
+	m_unk_80[EGUIDI_DROP_DOWN] = 234;
+	m_unk_80[EGUIDI_SMALL_CURSOR_UP] = 235;
+	m_unk_80[EGUIDI_SMALL_CURSOR_DOWN] = 236;
+	m_unk_80[EGUIDI_RADIO_BUTTON_CHECKED] = 237;
+	m_unk_80[EGUIDI_MORE_LEFT] = 238;
+	m_unk_80[EGUIDI_MORE_RIGHT] = 239;
+	m_unk_80[EGUIDI_MORE_UP] = 240;
+	m_unk_80[EGUIDI_MORE_DOWN] = 241;
+	m_unk_80[EGUIDI_WINDOW_RESIZE] = 242;
+	m_unk_80[EGUIDI_EXPAND] = 243;
+	m_unk_80[EGUIDI_COLLAPSE] = 244;
+
+	m_unk_80[EGUIDI_FILE] = 245;
+	m_unk_80[EGUIDI_DIRECTORY] = 246;
+
+	for (unsigned int i=0; i<EGDF_COUNT; ++i)
+		m_unk_DC[i] = 0;
+
+	m_unk_118 = (m_type == EGUIST_WINDOWS_METALLIC) ||
+				  (m_type == EGUIST_BURNING) ;
+}
+
+EGUI_SKIN_TYPE IGUISkin::getType() const
+{
+    return EGUIST_UNKNOWN;
+}
+
+IGUISkin::~IGUISkin()
+{
+}
+
 }}

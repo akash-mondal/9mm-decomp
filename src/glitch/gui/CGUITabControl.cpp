@@ -24,6 +24,25 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUITab::IGUITab(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_TAB, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUITab::~IGUITab()
+{
+}
+
+HEADER_INLINE IGUITabControl::IGUITabControl(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_TAB_CONTROL, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUITabControl::~IGUITabControl()
+{
+}
+
 FORCE_INLINE void CGUITabControl::scrollLeft()
 {
 	if ( m_unk_E4 > 0 )

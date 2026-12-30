@@ -7,6 +7,7 @@
 #include "glitch/core/dimension2d.h"
 #include "glitch/video/CFPSCounter.h"
 #include "glitch/video/IRenderTarget.h"
+#include "glitch/video/IBatchBaker.h"
 
 namespace glitch { namespace video {
 // size about 0x138 (never allocated alone)
@@ -14,9 +15,16 @@ struct IVideoDriver : glitch::IReferenceCounted {
     struct ICompileData;
     struct IFramebuffer;
     template<typename T0> struct SIdValidScreenPosCoordType;
-    // size about 0x2C (never allocated alone)
+    // size about 0x3C (never allocated alone)
     struct IFramebuffer : glitch::video::IRenderTarget {
         HEADER_INLINE virtual ~IFramebuffer(); // slot +0x00 0x3821a4
+
+        IFramebuffer(glitch::video::IVideoDriver *driver, const glitch::core::dimension2di &size) : glitch::video::IRenderTarget(driver, size), m_unk_2C(0), m_unk_30(0), m_unk_34(0), m_unk_38(0) {}
+
+        int m_unk_2C; // +0x2C, the part of the screen that is used: its position ...
+        int m_unk_30; // +0x30
+        int m_unk_34; // +0x34, ... and what is left over of the width and of the height
+        int m_unk_38; // +0x38
     };
     virtual ~IVideoDriver(); // slot +0x00 0x396e4a
     virtual bool beginScene(); // slot +0x0C 0x394c0a
@@ -133,8 +141,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
     virtual void setViewportImpl(const glitch::core::recti &) = 0; // slot +0x1C8
     virtual int getMaxUserClipPlanes() const = 0; // slot +0x1CC
     virtual glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, unsigned int, unsigned int, unsigned int, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, glitch::video::CDriverBinding **, bool); // slot +0x1D0 0x397b4a
-    virtual bool releaseProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, unsigned int, unsigned int, glitch::video::CDriverBinding *); // slot +0x1D4 0x397a0a
-    virtual glitch::core::stringw *createBinding(); // slot +0x1D8 0x394faa
+    virtual void releaseProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, unsigned int, unsigned int, glitch::video::CDriverBinding *); // slot +0x1D4 0x397a0a
+    virtual glitch::video::CDriverBinding *createBinding(); // slot +0x1D8 0x394faa
     virtual void flush(); // slot +0x1DC 0x39664c
     virtual bool drawImpl(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **) = 0; // slot +0x1E0
     virtual boost::intrusive_ptr<glitch::video::ITexture> createTextureImpl(const char *, const glitch::video::STextureDesc &) = 0; // slot +0x1E4
@@ -152,20 +160,21 @@ struct IVideoDriver : glitch::IReferenceCounted {
     HEADER_INLINE glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, bool); // 0x2db2da
     HEADER_INLINE void removeBatchBaker(); // 0x37dc1a
     HEADER_INLINE void unregisterRenderBuffer(glitch::video::IRenderBuffer *); // 0x38273a
+    glitch::IDevice *getDevice() const { return m_device; } // only inlined in the original
     void resetDefaultDynamicLight(); // 0x394b9e
-    int setFramebufferScreenInternal(const glitch::core::recti &); // 0x394c5a
+    glitch::core::dimension2di setFramebufferScreenInternal(const glitch::core::recti &); // 0x394c5a
     int getTextureBindingCount() const; // 0x395010
     int getDrawCall2DCount() const; // 0x39501e
     int getDrawCallCount() const; // 0x39502c
     unsigned int getPrimitiveCountDrawn(unsigned int) const; // 0x39503a
     int getFPS() const; // 0x39506e
-    int getDynamicLight(unsigned short) const; // 0x39562c
+    const boost::intrusive_ptr<glitch::video::CLight> &getDynamicLight(unsigned short) const; // 0x39562c
     void addDynamicLight(const boost::intrusive_ptr<glitch::video::CLight> &); // 0x3956e6
     void fixUpProjectionMatrixOrientation(glitch::core::matrix4 &) const; // 0x39572c
     static bool clip(glitch::core::recti &, glitch::core::rectf &, const glitch::core::recti &, glitch::video::SColor *); // 0x395838
     boost::intrusive_ptr<glitch::video::ITexture> createTexture(const char *, const glitch::video::STextureDesc &); // 0x395b34
     void deleteAllDynamicLights(); // 0x395fae
-    int init(unsigned short, unsigned short, unsigned char); // 0x396004
+    void init(unsigned short, unsigned short, unsigned char); // 0x396004
     void setOrientation(glitch::video::E_ORIENTATION); // 0x396450
     bool appendBatch(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const glitch::video::CPrimitiveStream &, glitch::video::CDriverBinding **); // 0x396656
     void setMaterial(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned char, const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *); // 0x396a58
@@ -234,8 +243,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
     int m_unk_F4; // +0xF4
     glitch::scene::CAppendMeshBuffer *m_appendMeshBuffer; // +0xF8
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_FC; // +0xFC
-    glitch::IReferenceCounted *m_referenceCounted; // +0x100
-    glitch::collada::SMesh *m_mesh; // +0x104
+    boost::intrusive_ptr<glitch::video::IBatchBaker> m_referenceCounted; // +0x100
+    glitch::video::CMaterial *m_unk_104; // +0x104
     glitch::video::CMaterial *m_unk_108; // +0x108
     unsigned char m_unk_10C; // +0x10C
     unsigned char m_unk_10D; // +0x10D
@@ -251,4 +260,4 @@ SIZE_IS(glitch::video::IVideoDriver, 0x138); // estimated
 AT(glitch::video::IVideoDriver, m_unk_8, 0x8);
 AT(glitch::video::IVideoDriver, m_shaderManager, 0xB0);
 AT(glitch::video::IVideoDriver, m_unk_12C, 0x12C);
-SIZE_IS(glitch::video::IVideoDriver::IFramebuffer, 0x2C); // estimated
+SIZE_IS(glitch::video::IVideoDriver::IFramebuffer, 0x3C); // estimated

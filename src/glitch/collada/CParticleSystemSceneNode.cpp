@@ -310,7 +310,7 @@ void CParticleSystemSceneNode::init()
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)
-            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), getText(color->m_data));
+            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), getText(color->m_data.get()));
         if (!colorTrack)
             colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x19), static_cast<unsigned char>(0xff));
         if (!colorTrack)

@@ -7,9 +7,11 @@
 namespace glitch { namespace video { namespace detail { namespace materialrenderermanager {
 // size not seen
 struct SProperties {
-    SProperties() {}
-    int m_unk_0; // insert() stores 0
+    SProperties() : m_unk_4(-1), m_unk_8(EMT_COUNT) {}
+    template<typename T> void onRemove(T &collection); // stands with the manager, whose table of material types it clears
+
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // the instance that getMaterialInstance() hands out
     int m_unk_4; // -1
-    unsigned short m_unk_8; // 0x11
+    unsigned short m_unk_8; // the material type, if it is one of the engine's own
 };
 }}}}

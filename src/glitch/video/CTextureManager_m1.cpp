@@ -1,4 +1,5 @@
 // glitch/video/CTextureManager_m1.cpp
+#define SIDED_COLLECTION_BODIES
 #include "glitch/video/CTextureManager.h"
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/ITexture.h"
@@ -10,6 +11,9 @@
 #include "glitch/io/IReadFile.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/io/CZipReader.h"
+#include "glitch/core/detail/SIDedCollection.h"
+#include "glitch/core/detail/sidedcollection/SValueTraits.h"
+#include "glitch/video/detail/texturemanager/STextureProperties.h"
 #include "glitch/os/Printer.h"
 #include "glitch/core/position2d.h"
 #include "glitch/IReferenceCounted.h"
@@ -274,3 +278,9 @@ boost::intrusive_ptr<ITexture> CTextureManager::getTextureInternal(io::IReadFile
 }
 
 }}
+
+namespace glitch { namespace core { namespace detail {
+
+template struct SIDedCollection<boost::intrusive_ptr<video::ITexture>, unsigned short, false, video::detail::texturemanager::STextureProperties, sidedcollection::SValueTraits>;
+
+}}}

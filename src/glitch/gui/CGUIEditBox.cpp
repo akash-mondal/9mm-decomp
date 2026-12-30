@@ -18,7 +18,21 @@
 #include "glitch/irrString.h"
 #include "glitch/IOSOperator.h"
 
+namespace glitch { namespace core {
+stringw stringc2stringw(const char *);
+}}
+
 namespace glitch { namespace gui {
+
+// inline in the headers of the original
+HEADER_INLINE IGUIEditBox::IGUIEditBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_EDIT_BOX, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIEditBox::~IGUIEditBox()
+{
+}
 
 CGUIEditBox::CGUIEditBox(const wchar_t *text, bool border, glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, const glitch::core::recti &rectangle)
 : IGUIEditBox(environment, parent, id, rectangle), m_unk_BC(false),
@@ -32,7 +46,7 @@ CGUIEditBox::CGUIEditBox(const wchar_t *text, bool border, glitch::gui::IGUIEnvi
 
 {
 
-	m_text = text;
+	m_text = text ? text : L"";
 
 	m_iosOperator = environment->getOSOperator();
 
@@ -811,6 +825,491 @@ void CGUIEditBox::setOverrideColor(glitch::video::SColor color)
 {
 	m_overrideColor = color;
 	m_unk_BE = true;
+}
+
+void CGUIEditBox::inputChar(wchar_t c)
+{
+	if (!m_enabled)
+		return;
+
+	if (c != 0)
+	{
+		if (m_text.size() < m_max || m_max == 0)
+		{
+			core::stringw s;
+
+			if (m_unk_C0 != m_unk_C4)
+			{
+				// replace marked text
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				s = m_text.substr(0, realmbgn);
+				const wchar_t text[2] = { c, 0 };
+				s.append(text);
+				s.append( m_text.substr(realmend, m_text.size()-realmend) );
+				m_text = s;
+				m_unk_DC = realmbgn+1;
+			}
+			else
+			{
+				// add new character
+				s = m_text.substr(0, m_unk_DC);
+				const wchar_t text[2] = { c, 0 };
+				s.append(text);
+				s.append( m_text.substr(m_unk_DC, m_text.size()-m_unk_DC) );
+				m_text = s;
+				++m_unk_DC;
+			}
+
+			m_unk_D8 = os::Timer::getTime();
+			m_unk_C0 = 0;
+			m_unk_C4 = 0;
+		}
+	}
+	breakText();
+}
+
+bool CGUIEditBox::processKey(const glitch::SEvent &event)
+{
+	if (!event.m_isKeyPressed)
+		return false;
+
+	bool textChanged = false;
+
+	// control shortcut handling
+
+	if (event.m_isControl)
+	{
+		switch(event.m_key)
+		{
+		case KEY_KEY_A:
+			// select all
+			m_unk_C0 = 0;
+			m_unk_C4 = m_text.size();
+			break;
+		case KEY_KEY_C:
+			// copy to clipboard
+			if (!m_isPasswordBox && m_iosOperator && m_unk_C0 != m_unk_C4)
+			{
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				core::stringc s;
+				s = m_text.substr(realmbgn, realmend - realmbgn).c_str();
+				m_iosOperator->copyToClipboard(s.c_str());
+			}
+			break;
+		case KEY_KEY_X:
+			// cut to the clipboard
+			if (!m_isPasswordBox && m_iosOperator && m_unk_C0 != m_unk_C4)
+			{
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				// copy
+				core::stringc sc;
+				sc = m_text.substr(realmbgn, realmend - realmbgn).c_str();
+				m_iosOperator->copyToClipboard(sc.c_str());
+
+				if (m_enabled)
+				{
+					// delete
+					core::stringw s;
+					s = m_text.substr(0, realmbgn);
+					s.append( m_text.substr(realmend, m_text.size()-realmend) );
+					m_text = s;
+
+					m_unk_DC = realmbgn;
+					m_unk_C0 = 0;
+					m_unk_C4 = 0;
+					textChanged = true;
+				}
+			}
+			break;
+		case KEY_KEY_V:
+			if ( !m_enabled )
+				break;
+
+			// paste from the clipboard
+			if (m_iosOperator)
+			{
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				// add new character
+				const char* p = m_iosOperator->getTextFromClipboard();
+				if (p)
+				{
+					const core::stringw text = core::stringc2stringw(p);
+					if (m_unk_C0 == m_unk_C4)
+					{
+						// insert text
+						core::stringw s = m_text.substr(0, m_unk_DC);
+						s.append(text);
+						s.append( m_text.substr(m_unk_DC, m_text.size()-m_unk_DC) );
+
+						if (!m_max || s.size()<=m_max) // thx to Fish FH for fix
+						{
+							m_text = s;
+							s = text;
+							m_unk_DC += s.size();
+						}
+					}
+					else
+					{
+						// replace text
+
+						core::stringw s = m_text.substr(0, realmbgn);
+						s.append(text);
+						s.append( m_text.substr(realmend, m_text.size()-realmend) );
+
+						if (!m_max || s.size()<=m_max)  // thx to Fish FH for fix
+						{
+							m_text = s;
+							s = text;
+							m_unk_DC = realmbgn + s.size();
+						}
+					}
+				}
+
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+				textChanged = true;
+			}
+			break;
+		case KEY_HOME:
+			// move/highlight to start of text
+			if (event.m_isShift)
+			{
+				m_unk_C4 = m_unk_DC;
+				m_unk_C0 = 0;
+				m_unk_DC = 0;
+			}
+			else
+			{
+				m_unk_DC = 0;
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+			break;
+		case KEY_END:
+			// move/highlight to end of text
+			if (event.m_isShift)
+			{
+				m_unk_C0 = m_unk_DC;
+				m_unk_C4 = m_text.size();
+				m_unk_DC = 0;
+			}
+			else
+			{
+				m_unk_DC = m_text.size();
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+			break;
+		default:
+			return false;
+		}
+	}
+
+	// default keyboard handling
+
+	if (!event.m_isControl)
+	switch(event.m_key)
+	{
+	case KEY_END:
+		{
+			int p = m_text.size();
+			if (m_isWordWrapEnabled || m_multiLine)
+			{
+				p = getLineFromPos(m_unk_DC);
+				p = m_unk_108[p] + (int)m_unk_FC[p].size();
+				if (p > 0 && (m_text[p-1] == L'\r' || m_text[p-1] == L'\n' ))
+					p-=1;
+			}
+
+			if (event.m_isShift)
+			{
+				if (m_unk_C0 == m_unk_C4)
+					m_unk_C0 = m_unk_DC;
+
+				m_unk_C4 = p;
+			}
+			else
+			{
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+			m_unk_DC = p;
+			m_unk_D8 = os::Timer::getTime();
+		}
+		break;
+	case KEY_HOME:
+		{
+
+			int p = 0;
+			if (m_isWordWrapEnabled || m_multiLine)
+			{
+				p = getLineFromPos(m_unk_DC);
+				p = m_unk_108[p];
+			}
+
+			if (event.m_isShift)
+			{
+				if (m_unk_C0 == m_unk_C4)
+					m_unk_C0 = m_unk_DC;
+				m_unk_C4 = p;
+			}
+			else
+			{
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+			m_unk_DC = p;
+			m_unk_D8 = os::Timer::getTime();
+		}
+		break;
+	case KEY_RETURN:
+		if (m_multiLine)
+		{
+			inputChar(L'\n');
+		}
+		else
+		{
+			SEvent e;
+			e.m_unk_0 = EET_GUI_EVENT;
+			e.m_iguiElement = this;
+			e.m_cguiModalScreen = 0;
+			e.m_unk_10 = EGET_EDITBOX_ENTER;
+			m_iguiElement->onEvent(e);
+		}
+		break;
+	case KEY_LEFT:
+
+		if (event.m_isShift)
+		{
+			if (m_unk_DC > 0)
+			{
+				if (m_unk_C0 == m_unk_C4)
+					m_unk_C0 = m_unk_DC;
+
+				m_unk_C4 = m_unk_DC-1;
+			}
+		}
+		else
+		{
+			m_unk_C0 = 0;
+			m_unk_C4 = 0;
+		}
+
+		if (m_unk_DC > 0) m_unk_DC--;
+		m_unk_D8 = os::Timer::getTime();
+		break;
+
+	case KEY_RIGHT:
+		if (event.m_isShift)
+		{
+			if (m_text.size() > (unsigned int)m_unk_DC)
+			{
+				if (m_unk_C0 == m_unk_C4)
+					m_unk_C0 = m_unk_DC;
+
+				m_unk_C4 = m_unk_DC+1;
+			}
+		}
+		else
+		{
+			m_unk_C0 = 0;
+			m_unk_C4 = 0;
+		}
+
+		if (m_text.size() > (unsigned int)m_unk_DC) m_unk_DC++;
+		m_unk_D8 = os::Timer::getTime();
+		break;
+	case KEY_UP:
+		if (m_multiLine || (m_isWordWrapEnabled && m_unk_FC.size() > 1) )
+		{
+			int lineNo = getLineFromPos(m_unk_DC);
+			int mb = (m_unk_C0 == m_unk_C4) ? m_unk_DC : (m_unk_C0 > m_unk_C4 ? m_unk_C0 : m_unk_C4);
+			if (lineNo > 0)
+			{
+				int cp = m_unk_DC - m_unk_108[lineNo];
+				if ((int)m_unk_FC[lineNo-1].size() < cp)
+					m_unk_DC = m_unk_108[lineNo-1] + (int)m_unk_FC[lineNo-1].size()-1;
+				else
+					m_unk_DC = m_unk_108[lineNo-1] + cp;
+			}
+
+			if (event.m_isShift)
+			{
+				m_unk_C0 = mb;
+				m_unk_C4 = m_unk_DC;
+			}
+			else
+			{
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+
+		}
+		else
+		{
+			return false;
+		}
+		break;
+	case KEY_DOWN:
+		if (m_multiLine || (m_isWordWrapEnabled && m_unk_FC.size() > 1) )
+		{
+			int lineNo = getLineFromPos(m_unk_DC);
+			int mb = (m_unk_C0 == m_unk_C4) ? m_unk_DC : (m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4);
+			if (lineNo < (int)m_unk_FC.size()-1)
+			{
+				int cp = m_unk_DC - m_unk_108[lineNo];
+				if ((int)m_unk_FC[lineNo+1].size() < cp)
+					m_unk_DC = m_unk_108[lineNo+1] + m_unk_FC[lineNo+1].size()-1;
+				else
+					m_unk_DC = m_unk_108[lineNo+1] + cp;
+			}
+
+			if (event.m_isShift)
+			{
+				m_unk_C0 = mb;
+				m_unk_C4 = m_unk_DC;
+			}
+			else
+			{
+				m_unk_C0 = 0;
+				m_unk_C4 = 0;
+			}
+
+		}
+		else
+		{
+			return false;
+		}
+		break;
+
+	case KEY_BACK:
+		if ( !this->m_enabled )
+			break;
+
+		if (m_text.size())
+		{
+			core::stringw s;
+
+			if (m_unk_C0 != m_unk_C4)
+			{
+				// delete marked text
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				s = m_text.substr(0, realmbgn);
+				s.append( m_text.substr(realmend, m_text.size()-realmend) );
+				m_text = s;
+
+				m_unk_DC = realmbgn;
+			}
+			else
+			{
+				// delete text behind cursor
+				if (m_unk_DC>0)
+					s = m_text.substr(0, m_unk_DC-1);
+				else
+					s = L"";
+				s.append( m_text.substr(m_unk_DC, m_text.size()-m_unk_DC) );
+				m_text = s;
+				--m_unk_DC;
+			}
+
+			if (m_unk_DC < 0)
+				m_unk_DC = 0;
+			m_unk_D8 = os::Timer::getTime();
+			m_unk_C0 = 0;
+			m_unk_C4 = 0;
+			textChanged = true;
+		}
+		break;
+	case KEY_DELETE:
+		if ( !this->m_enabled )
+			break;
+
+		if (m_text.size() != 0)
+		{
+			core::stringw s;
+
+			if (m_unk_C0 != m_unk_C4)
+			{
+				// delete marked text
+				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
+				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
+
+				s = m_text.substr(0, realmbgn);
+				s.append( m_text.substr(realmend, m_text.size()-realmend) );
+				m_text = s;
+
+				m_unk_DC = realmbgn;
+			}
+			else
+			{
+				// delete text before cursor
+				s = m_text.substr(0, m_unk_DC);
+				s.append( m_text.substr(m_unk_DC+1, m_text.size()-m_unk_DC-1) );
+				m_text = s;
+			}
+
+			if (m_unk_DC > (int)m_text.size())
+				m_unk_DC = (int)m_text.size();
+
+			m_unk_D8 = os::Timer::getTime();
+			m_unk_C0 = 0;
+			m_unk_C4 = 0;
+			textChanged = true;
+		}
+		break;
+
+	case KEY_ESCAPE:
+	case KEY_TAB:
+	case KEY_SHIFT:
+	case KEY_F1:
+	case KEY_F2:
+	case KEY_F3:
+	case KEY_F4:
+	case KEY_F5:
+	case KEY_F6:
+	case KEY_F7:
+	case KEY_F8:
+	case KEY_F9:
+	case KEY_F10:
+	case KEY_F11:
+	case KEY_F12:
+	case KEY_F13:
+	case KEY_F14:
+	case KEY_F15:
+	case KEY_F16:
+	case KEY_F17:
+	case KEY_F18:
+	case KEY_F19:
+	case KEY_F20:
+	case KEY_F21:
+	case KEY_F22:
+	case KEY_F23:
+	case KEY_F24:
+		// ignore these keys
+		return false;
+
+	default:
+		inputChar(event.m_keyChar);
+		break;
+	}
+
+	// break the text if it has changed
+	if (textChanged)
+		breakText();
+
+	calculateScrollPos();
+
+	return true;
 }
 
 }}

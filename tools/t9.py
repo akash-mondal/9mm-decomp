@@ -273,6 +273,13 @@ def gen(a,secs=1.0,force=False):
     json.dump(r,open(p+'.json.tmp','w')); os.rename(p+'.json.tmp',p+'.json'); return r
 # ---- linker
 class LinkError(Exception): pass
+_IM={}
+def imported(n):
+    """a library function that the original only names in its data (vtables of <sstream>): an address of its own that no code of the original can have"""
+    if n not in _IM:
+        if not _IM: _IM['']=open(f'{R}/game/9mm','rb').read()
+        _IM[n]=0xf0000000+16*len(_IM) if (re.match(r'__Z(T[VTISv]|N|NK|Z|ZN|ZNK)?S[a-z]',n) or b'\0'+n.encode()+b'\0' in _IM['']) and n not in info()['N2A'] else None # names of the standard library: only calling one is a difference
+    return _IM[n]
 def resolve(n):
     I=info()
     if n.endswith('$self'): return SELF
@@ -291,7 +298,7 @@ def resolve(n):
     if m: return int(m[1],16)
     m=re.match(r'_{1,2}Z(?:L|N\d*)?\d*(?:g|sub|fn|k|s)_([0-9a-f]{8})',n)
     if m: return int(m[1],16)
-    return None
+    return imported(n)
 def stubs_of(a):
     """stub addresses that the original function (with the inline code it reaches) calls"""
     if a in _ST: return _ST[a]

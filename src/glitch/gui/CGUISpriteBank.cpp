@@ -21,12 +21,6 @@ void CGUISpriteBank::setTexture(unsigned int index, const boost::intrusive_ptr<g
 	while (index > m_unk_20.size())
 		m_unk_20.push_back(0);
 
-	if (m_unk_20[index])
-		m_unk_20[index]->drop();
-
-	if (texture)
-		texture->grab();
-
 	m_unk_20[index] = texture;
 }
 
@@ -34,12 +28,7 @@ CGUISpriteBank::~CGUISpriteBank()
 {
 	// drop textures
 	for (unsigned int i=0; i<m_unk_20.size(); ++i)
-		if (m_unk_20[i])
-			m_unk_20[i]->drop();
-
-	// drop video driver
-	if (m_videoDriver)
-		m_videoDriver->drop();
+		m_unk_20[i] = 0;
 }
 
 boost::intrusive_ptr<glitch::video::ITexture> CGUISpriteBank::getTexture(unsigned int index) const
@@ -74,14 +63,51 @@ CGUISpriteBank::CGUISpriteBank(glitch::gui::IGUIEnvironment *env)
 		m_videoDriver = m_iguiEnvironment->getVideoDriver();
 		if (m_videoDriver)
 			m_videoDriver->grab();
+
+}
+}
+
+void CGUISpriteBank::draw2DSprite(unsigned int index, const glitch::core::position2d<int> &pos, const glitch::core::recti *clip, const glitch::video::SColor &color, unsigned int starttime, unsigned int currenttime, bool loop, bool center)
+{
+	if (m_sprites[index].m_unk_0.empty() || index >= m_sprites.size())
+		return;
+
+	// work out frame number
+	unsigned int frame = 0;
+	if (m_sprites[index].m_unk_C)
+	{
+		unsigned int f = ((currenttime - starttime) / m_sprites[index].m_unk_C);
+		if (loop)
+			frame = f % m_sprites[index].m_unk_0.size();
+		else
+			frame = (f >= m_sprites[index].m_unk_0.size()) ? m_sprites[index].m_unk_0.size()-1 : f;
+	}
+
+	boost::intrusive_ptr<video::ITexture> tex = m_unk_20[m_sprites[index].m_unk_0[frame].m_unk_0];
+	if (!tex)
+		return;
+
+	const unsigned int rn = m_sprites[index].m_unk_0[frame].m_unk_4;
+	if (rn >= m_positions.size())
+		return;
+
+	const core::recti& r = m_positions[rn];
+
+	if (center)
+	{
+		core::position2d<int> p = pos;
+		p -= r.getSize() / 2;
+		video::C2DDriver::draw2DImage(m_videoDriver, tex, p, r, clip, color, true);
+	}
+	else
+	{
+		video::C2DDriver::draw2DImage(m_videoDriver, tex, pos, r, clip, color, true);
 	}
 }
 
-}}
-
-
-
-void glitch::gui::CGUISpriteBank::addTexture(const boost::intrusive_ptr<glitch::video::ITexture> &intrusive_ptr2)
+void CGUISpriteBank::addTexture(const boost::intrusive_ptr<glitch::video::ITexture> &texture)
 {
-    m_unk_20.push_back(intrusive_ptr2);
+	m_unk_20.push_back(texture);
 }
+
+}}

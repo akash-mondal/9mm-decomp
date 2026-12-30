@@ -29,10 +29,6 @@ struct CNullDriver : glitch::video::IVideoDriver {
         virtual void bind(); // slot +0x10 0x37f344
         virtual void unbind(); // slot +0x14 0x37f34a
 
-        int m_unk_2C; // +0x2C
-        int m_unk_30; // +0x30
-        int m_unk_34; // +0x34
-        int m_unk_38; // +0x38
     };
     // size 0x40
     struct CTexture : glitch::video::ITexture {

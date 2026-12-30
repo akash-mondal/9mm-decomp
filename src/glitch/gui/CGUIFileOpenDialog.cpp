@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIFileOpenDialog.h"
+#include "functions.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
@@ -21,6 +22,16 @@
 #include "glitch/gui/IGUIStaticText.h"
 
 namespace glitch { namespace gui {
+
+// inline in the headers of the original
+HEADER_INLINE IGUIFileOpenDialog::IGUIFileOpenDialog(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_FILE_OPEN_DIALOG, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIFileOpenDialog::~IGUIFileOpenDialog()
+{
+}
 
 const int FOD_WIDTH = 350;
 const int FOD_HEIGHT = 250;
@@ -165,6 +176,142 @@ void CGUIFileOpenDialog::draw()
 const wchar_t *CGUIFileOpenDialog::getFileName() const
 {
 	return m_fileName.c_str();
+}
+
+void CGUIFileOpenDialog::fillListBox()
+{
+	IGUISkin *skin = m_cguiEnvironment->getSkin();
+
+	if (!m_fileSystem || !m_cguiListBox || !skin)
+		return;
+
+	if (m_fileList)
+		m_fileList->drop();
+
+	m_cguiListBox->clear();
+
+	m_fileList = reinterpret_cast<io::IFileList *>(m_fileSystem->createFileList());
+	core::stringw s;
+
+	for (unsigned int i=0; i<m_fileList->getFileCount(); ++i)
+	{
+		s = core::stringc2stringw(m_fileList->getFileName(i));
+		m_cguiListBox->addItem(s.c_str(), skin->getIcon(m_fileList->isDirectory(i) ? EGUIDI_DIRECTORY : EGUIDI_FILE));
+	}
+
+	if (m_cguiStaticText)
+	{
+		s = core::stringc2stringw(m_fileSystem->getWorkingDirectory());
+		m_cguiStaticText->setText(s.c_str());
+	}
+}
+
+bool CGUIFileOpenDialog::onEvent(const glitch::SEvent &event)
+{
+	if (m_enabled)
+	{
+		switch(event.m_unk_0)
+		{
+		case EET_GUI_EVENT:
+			switch(event.m_unk_10)
+			{
+			case EGET_ELEMENT_FOCUS_LOST:
+				m_unk_C8 = false;
+				break;
+			case EGET_BUTTON_CLICKED:
+				if (event.m_iguiElement == m_unk_CC ||
+					event.m_iguiElement == m_unk_D4)
+				{
+					sendCancelEvent();
+					remove();
+					return true;
+				}
+				else
+				if (event.m_iguiElement == m_unk_D0 && m_fileName != L"")
+				{
+					sendSelectedEvent();
+					remove();
+					return true;
+				}
+				break;
+
+			case EGET_LISTBOX_CHANGED:
+				{
+					int selected = m_cguiListBox->getSelected();
+					if (m_fileList && m_fileSystem)
+					{
+						if (m_fileList->isDirectory(selected))
+							m_fileName = L"";
+						else
+							m_fileName = core::stringc2stringw(m_fileList->getFullFileName(selected));
+					}
+				}
+				break;
+
+			case EGET_LISTBOX_SELECTED_AGAIN:
+				{
+					const int selected = m_cguiListBox->getSelected();
+					if (m_fileList && m_fileSystem)
+					{
+						if (m_fileList->isDirectory(selected))
+						{
+							m_fileSystem->changeWorkingDirectoryTo(m_fileList->getFileName(selected));
+							fillListBox();
+							m_fileName = L"";
+						}
+						else
+						{
+							m_fileName = core::stringc2stringw(m_fileList->getFullFileName(selected));
+							return true;
+						}
+					}
+				}
+				break;
+			default:
+				break;
+			}
+			break;
+		case EET_MOUSE_INPUT_EVENT:
+			switch(event.m_mouseEvent)
+			{
+			case EMIE_MOUSE_WHEEL:
+				return m_cguiListBox->onEvent(event);
+			case EMIE_LMOUSE_PRESSED_DOWN:
+				m_unk_BC.X = event.m_mouseX;
+				m_unk_BC.Y = event.m_mouseY;
+				m_unk_C8 = true;
+				m_cguiEnvironment->setFocus(this);
+				return true;
+			case EMIE_LMOUSE_LEFT_UP:
+				m_unk_C8 = false;
+				return true;
+			case EMIE_MOUSE_MOVED:
+				if (m_unk_C8)
+				{
+					// gui window should not be dragged outside its parent
+					if (m_iguiElement)
+						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().m_unk_0 +1 ||
+							event.m_mouseY < m_iguiElement->getAbsolutePosition().m_unk_4 +1 ||
+							event.m_mouseX > m_iguiElement->getAbsolutePosition().m_unk_8 -1 ||
+							event.m_mouseY > m_iguiElement->getAbsolutePosition().m_unk_C -1)
+
+							return true;
+
+					move(core::position2d<int>(event.m_mouseX - m_unk_BC.X, event.m_mouseY - m_unk_BC.Y));
+					m_unk_BC.X = event.m_mouseX;
+					m_unk_BC.Y = event.m_mouseY;
+					return true;
+				}
+				break;
+			default:
+				break;
+			}
+		default:
+			break;
+		}
+	}
+
+	return IGUIElement::onEvent(event);
 }
 
 }}

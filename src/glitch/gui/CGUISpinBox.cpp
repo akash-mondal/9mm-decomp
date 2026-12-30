@@ -3,6 +3,9 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUISpinBox.h"
+#include "functions.h"
+#include <cwchar>
+#include <cfloat>
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIEditBox.h"
 #include "glitch/gui/IGUIElement.h"
@@ -18,6 +21,16 @@
 #include "glitch/gui/IGUIButton.h"
 
 namespace glitch { namespace gui {
+
+// inline in the headers of the original
+HEADER_INLINE IGUISpinBox::IGUISpinBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_SPIN_BOX, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUISpinBox::~IGUISpinBox()
+{
+}
 
 CGUISpinBox::~CGUISpinBox()
 {
@@ -165,6 +178,84 @@ void CGUISpinBox::setRange(float min, float max)
 glitch::gui::IGUIEditBox *CGUISpinBox::getEditBox() const
 {
 	return m_unk_BC;
+}
+
+CGUISpinBox::CGUISpinBox(const wchar_t *text, glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, const glitch::core::recti &rectangle)
+: IGUISpinBox(environment, parent, id, rectangle),
+	m_unk_BC(0), m_unk_C0(0), m_unk_C4(0), m_stepSize(1.f),
+	m_min(-FLT_MAX), m_max(FLT_MAX), m_unk_D4(L"%f"),
+	m_decimalPlaces(-1)
+{
+	int ButtonWidth = 16;
+	IGUISpriteBank *sb = 0;
+	if (environment && environment->getSkin())
+	{
+		ButtonWidth = environment->getSkin()->getSize(EGUIDS_SCROLL_BAR_SIZE);
+		sb = environment->getSkin()->getSpriteBank();
+	}
+
+	m_unk_C4 = m_cguiEnvironment->addButton(
+		core::recti(rectangle.getWidth() - ButtonWidth, rectangle.getHeight()/2 +1,
+						rectangle.getWidth(), rectangle.getHeight()), this);
+	m_unk_C4->grab();
+	m_unk_C4->setSubElement(true);
+	m_unk_C4->setTabStop(false);
+	m_unk_C4->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_CENTER, EGUIA_LOWER_RIGHT);
+
+	m_unk_C0 = m_cguiEnvironment->addButton(
+		core::recti(rectangle.getWidth() - ButtonWidth, 0,
+						rectangle.getWidth(), rectangle.getHeight()/2), this);
+	m_unk_C0->grab();
+	m_unk_C0->setSubElement(true);
+	m_unk_C0->setTabStop(false);
+	m_unk_C0->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_CENTER);
+	if (sb)
+	{
+		IGUISkin *skin = environment->getSkin();
+		m_unk_C4->setSpriteBank(sb);
+		m_unk_C4->setSprite(EGUIBS_0, skin->getIcon(EGUIDI_SMALL_CURSOR_DOWN), skin->getColor(EGUIDC_WINDOW_SYMBOL));
+		m_unk_C4->setSprite(static_cast<EGUI_BUTTON_STATE>(1), skin->getIcon(EGUIDI_SMALL_CURSOR_DOWN), skin->getColor(EGUIDC_WINDOW_SYMBOL));
+		m_unk_C0->setSpriteBank(sb);
+		m_unk_C0->setSprite(EGUIBS_0, skin->getIcon(EGUIDI_SMALL_CURSOR_UP), skin->getColor(EGUIDC_WINDOW_SYMBOL));
+		m_unk_C0->setSprite(static_cast<EGUI_BUTTON_STATE>(1), skin->getIcon(EGUIDI_SMALL_CURSOR_UP), skin->getColor(EGUIDC_WINDOW_SYMBOL));
+	}
+	else
+	{
+		m_unk_C4->setText(L"-");
+		m_unk_C0->setText(L"+");
+	}
+
+	const core::recti rectEdit(0, 0, rectangle.getWidth() - ButtonWidth - 1, rectangle.getHeight());
+	m_unk_BC = m_cguiEnvironment->addEditBox(text, rectEdit, true, this, -1);
+	m_unk_BC->grab();
+	m_unk_BC->setSubElement(true);
+	m_unk_BC->setAlignment(EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT);
+}
+
+void CGUISpinBox::setDecimalPlaces(int places)
+{
+	m_decimalPlaces = places;
+	if (places == -1)
+		m_unk_D4 = L"%f";
+	else
+	{
+		wchar_t digits[256];
+		swprintf(digits, 256, L"%d", places);
+		m_unk_D4 = L"%.";
+		m_unk_D4 += digits;
+		m_unk_D4 += L"f";
+	}
+	setValue(getValue());
+}
+
+float CGUISpinBox::getValue() const
+{
+	const wchar_t* val = m_unk_BC->getText();
+	if ( !val )
+		return 0.f;
+	float value;
+	core::fast_atof_move(core::stringw2stringc(val).c_str(), value);
+	return value;
 }
 
 }}

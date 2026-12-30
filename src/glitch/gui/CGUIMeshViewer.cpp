@@ -3,6 +3,9 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIMeshViewer.h"
+#include "glitch/video/IRenderTarget.h"
+#include "glitch/scene/CMeshBuffer.h"
+#include "glitch/core/CMatrix4.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/scene/IAnimatedMesh.h"
 #include "glitch/gui/IGUIElement.h"
@@ -20,6 +23,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIMeshViewer::IGUIMeshViewer(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_MESH_VIEWER, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIMeshViewer::~IGUIMeshViewer()
+{
+}
+
 CGUIMeshViewer::~CGUIMeshViewer()
 {
 }
@@ -33,10 +46,6 @@ void CGUIMeshViewer::setMesh(const boost::intrusive_ptr<glitch::scene::IAnimated
 {
 
 	m_mesh = mesh;
-	if (!m_mesh)
-		return;
-	else
-		m_mesh->grab();
 
 	/* This might be used for proper transformation etc.
 	core::vector3df center(0.0f,0.0f,0.0f);
@@ -65,6 +74,81 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CGUIMeshViewer::getMesh() con
 boost::intrusive_ptr<glitch::video::CMaterial> CGUIMeshViewer::getMaterial() const
 {
 	return m_unk_BC;
+}
+
+void CGUIMeshViewer::draw()
+{
+	if (!m_visible)
+		return;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+	video::IVideoDriver* driver = m_cguiEnvironment->getVideoDriver();
+	core::recti viewPort = m_unk_24;
+	viewPort.m_unk_8 -= 1;
+	viewPort.m_unk_C -= 1;
+	viewPort.m_unk_0 += 1;
+	viewPort.m_unk_4 += 1;
+
+	viewPort.clipAgainst(m_unk_34);
+
+	// draw the frame
+
+	core::recti frameRect(m_unk_24);
+	frameRect.m_unk_C = frameRect.m_unk_4 + 1;
+	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), frameRect, &m_unk_34);
+
+	frameRect.m_unk_C = m_unk_24.m_unk_C;
+	frameRect.m_unk_8 = frameRect.m_unk_0 + 1;
+	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), frameRect, &m_unk_34);
+
+	frameRect = m_unk_24;
+	frameRect.m_unk_0 = frameRect.m_unk_8 - 1;
+	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), frameRect, &m_unk_34);
+
+	frameRect = m_unk_24;
+	frameRect.m_unk_4 = m_unk_24.m_unk_C - 1;
+	frameRect.m_unk_C = m_unk_24.m_unk_C;
+	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), frameRect, &m_unk_34);
+
+	// draw the mesh
+
+	if (m_mesh)
+	{
+		//TODO: if outside of screen, dont draw.
+		// - why is the absolute clipping rect not already the screen?
+
+		core::recti oldViewPort = driver->m_unk_A0.back()->m_unk_1C;
+
+		driver->setViewport(viewPort);
+
+		core::matrix4 mat;
+
+		//CameraControl->calculateProjectionMatrix(mat);
+		//driver->setTransform(video::TS_PROJECTION, mat);
+
+		mat.makeIdentity();
+		mat.setTranslation(core::vector3df(0,0,0));
+		driver->setTransform(video::ETS_WORLD, mat);
+
+		//CameraControl->calculateViewMatrix(mat);
+		//driver->setTransform(video::TS_VIEW, mat);
+
+		driver->setMaterial(m_unk_BC, 0);
+
+		unsigned int frame = 0;
+		if(m_mesh->getFrameCount())
+			frame = (os::Timer::getTime()/20)%m_mesh->getFrameCount();
+		boost::intrusive_ptr<scene::IMesh> m = m_mesh->getMesh(frame);
+		for (unsigned int i=0; i<m->getMeshBufferCount(); ++i)
+		{
+			boost::intrusive_ptr<scene::CMeshBuffer> mb = m->getMeshBuffer(i);
+			driver->drawMeshBuffer(mb);
+		}
+
+		driver->setViewport(oldViewPort);
+	}
+
+	IGUIElement::draw();
 }
 
 }}

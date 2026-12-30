@@ -36,3 +36,9 @@ void glitch::collada::CSceneNodeAnimatorSet::animateNode(glitch::scene::ISceneNo
 {
     applyAnimationValues(value);
 }
+
+const char *glitch::collada::CSceneNodeAnimatorSet::getBindURI(int value)
+{
+    glitch::collada::CAnimationSet *animationSet = m_animationSet.get();
+    return animationSet->getChannel(value)->m_unk_4;
+}

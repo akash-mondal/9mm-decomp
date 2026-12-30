@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **7,749** | **1,008 KB** |
-| Rewritten, every branch tested or bytes identical | 8,698 | 1,237 KB |
-| Rewritten, some branches not reached by the test | 565 | 394 KB |
-| Rewritten, cannot be run by the test yet | 117 | 108 KB |
-| **To write in all** | **13,052** | **2,764 KB** |
+| **Byte for byte the original** | **8,260** | **1,154 KB** |
+| Rewritten, every branch tested or bytes identical | 8,834 | 1,269 KB |
+| Rewritten, some branches not reached by the test | 619 | 429 KB |
+| Rewritten, cannot be run by the test yet | 139 | 120 KB |
+| **To write in all** | **13,054** | **2,764 KB** |
 
-Of the original's 716 source files, **224 are fully linked**: 75 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 4,862 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **224 are fully linked**: 75 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 4,558 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **71.0 %** of the functions, **59.0 %** of the code.
+Tested so far: **72.4 %** of the functions, **61.4 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -47,10 +47,10 @@ Classes with the most finished functions:
 | `vox::VoxEngineInternal` | 59 | 65 |
 | `glitch::gui::CGUIEnvironment` | 55 | 70 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
+| `glitch::scene::CSceneManager` | 52 | 54 |
 | `vox::VoxEngine` | 52 | 52 |
 | `render_handler_glitch` | 46 | 49 |
 | `glitch::scene::ISceneNode` | 44 | 73 |
-| `CMemoryStream` | 43 | 43 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 
@@ -122,6 +122,7 @@ Parts of the game's engine descend from open-source projects, and the rewritten 
 - `gameswf`: gameswf by Thatcher Ulrich and others, public domain
 - `libs/tinyxml`: TinyXML by Lee Thomason, Yves Berquin and Andrew Ellerton, zlib licence
 - Some menu, Flash and app classes (`RenderFX`, `MenuFX`, `MenuState`, `MenuWidget`, `Application`, `PostEffects`): the [OpenGangstar](https://github.com/OpenGangstar) decompilations of other games on the same engine served as a guide. MIT licence, Copyright (c) 2026 the Gangstar: Miami Vindication, Gangstar Rio: City of Saints and Gangstar: West Coast Hustle decompilation contributors. The licence text is in `LICENSE.OpenGangstar`
+- Parts of the engine, sound and Flash code (`glitch`, `vox`, `gameswf`): the [Dungeon Hunter 2 reconstruction](https://github.com/AdamCelermajer/DH_sc) by AdamCelermajer and the [Gangstar Vegas decompilation](https://github.com/Jaiden051/gangstar-vegas-decomp) by Jaiden051
 
 - `tools/mutate.py`: from [Byte Tactics](https://github.com/gibbo101/ra2-decomp), MIT licence, Copyright (c) 2026 Hector Bailey. The licence text is in the file
 

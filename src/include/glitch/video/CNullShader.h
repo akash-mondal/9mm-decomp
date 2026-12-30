@@ -19,9 +19,6 @@ struct CNullShader : glitch::video::IShader {
     CNullShader(glitch::video::CNullDriver *); // 0x39f15c
     CNullShader(unsigned short, const char *, glitch::video::CNullDriver *); // 0x39f192
 
-    int m_unk_24; // +0x24
-    char pad_28[4]; // +0x28
-    unsigned short m_unk_2C; // +0x2C
     int m_unk_30; // +0x30
     bool m_unk_34; // +0x34
     int m_unk_38; // +0x38

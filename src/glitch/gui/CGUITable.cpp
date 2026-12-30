@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUITable.h"
+#include "functions.h"
 #include "glitch/video/C2DDriver.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
@@ -20,6 +21,16 @@
 #include "glitch/irrString.h"
 
 namespace glitch { namespace gui {
+
+// inline in the headers of the original
+HEADER_INLINE IGUITable::IGUITable(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_TABLE, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUITable::~IGUITable()
+{
+}
 
 #define ARROW_PAD 15
 
@@ -278,10 +289,10 @@ void CGUITable::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SA
 
 		// Height currently not used and could be recalculated anyway
 		//label = "Row"; label += i; label += "height";
-		//out->addInt(label.c_str(), Rows[i].Height );
+		//out->addInt(label.c_str(), m_unk_C8[i].Height );
 
 		//label = "Row"; label += i; label += "ItemCount";
-		//out->addInt(label.c_str(), Rows[i].Items.size());
+		//out->addInt(label.c_str(), m_unk_C8[i].Items.size());
 		unsigned int c;
 		for ( c=0; c < m_unk_C8[i].Items.size(); ++c )
 		{
@@ -1022,6 +1033,239 @@ glitch::gui::EGUI_ORDERING_MODE CGUITable::getActiveColumnOrdering() const
 int CGUITable::getActiveColumn() const
 {
 	return m_activeColumn;
+}
+
+void CGUITable::removeColumn(unsigned int columnIndex)
+{
+	if ( columnIndex < m_unk_BC.size() )
+	{
+		m_unk_BC.erase(m_unk_BC.begin() + columnIndex);
+		for ( unsigned int i=0; i < m_unk_C8.size(); ++i )
+		{
+			m_unk_C8[i].Items.erase(m_unk_C8[i].Items.begin() + columnIndex);
+		}
+	}
+	if ( (int)columnIndex <= m_activeColumn )
+		m_activeColumn = m_unk_BC.size() ? 0 : -1;
+
+	recalculateWidths();
+}
+
+void CGUITable::addColumn(const wchar_t *caption, int columnIndex)
+{
+	Column tabHeader;
+	tabHeader.m_unk_0 = caption;
+	tabHeader.m_unk_8 = m_referenceCounted->getDimension(caption).Width + (m_cellWidthPadding * 2) + ARROW_PAD;
+	tabHeader.m_unk_C = EGUICO_NONE;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+	if (skin)
+	{
+		tabHeader.m_unk_4 = skin->getColor(EGUIDC_BUTTON_TEXT);
+	}
+
+	if ( columnIndex < 0 || columnIndex >= (int)m_unk_BC.size() )
+	{
+		m_unk_BC.push_back(tabHeader);
+		for ( unsigned int i=0; i < m_unk_C8.size(); ++i )
+		{
+			Cell cell;
+			m_unk_C8[i].Items.push_back(cell);
+		}
+	}
+	else
+	{
+		m_unk_BC.insert(m_unk_BC.begin() + columnIndex, tabHeader);
+		for ( unsigned int i=0; i < m_unk_C8.size(); ++i )
+		{
+			Cell cell;
+			m_unk_C8[i].Items.insert(m_unk_C8[i].Items.begin() + columnIndex, cell);
+		}
+	}
+
+	if (m_activeColumn == -1)
+		m_activeColumn = 0;
+
+	recalculateWidths();
+}
+
+void CGUITable::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	IGUITable::deserializeAttributes(in, options);
+
+	m_unk_BC.clear();
+	unsigned int columnCount = in->getInt("ColumnCount");
+	unsigned int i;
+	for (i=0;i<columnCount; ++i)
+	{
+		core::stringc label;
+		Column column;
+
+		label = "Column"; label += i; label += "name";
+		column.m_unk_0 = core::stringc2stringw(in->getString(label.c_str()).c_str());
+		label = "Column"; label += i; label += "color";
+		column.m_unk_4 = in->getColor(label.c_str());
+		label = "Column"; label += i; label += "width";
+		column.m_unk_8 = in->getInt(label.c_str());
+		label = "Column"; label += i; label += "OrderingMode";
+
+		column.m_unk_C = EGUICO_NONE;
+		int co = in->getEnum(label.c_str(), GUIColumnOrderingNames);
+		if (co > 0)
+			column.m_unk_C = EGUI_COLUMN_ORDERING(co);
+
+		m_unk_BC.push_back(column);
+	}
+
+	m_unk_C8.clear();
+	unsigned int rowCount = in->getInt("RowCount");
+	for (i=0; i<rowCount; ++i)
+	{
+		core::stringc label;
+
+		Row row;
+
+		// Height currently not used and could be recalculated anyway
+		//label = "Row"; label += i; label += "height";
+		//row.Height = in->getInt(label.c_str() );
+
+		m_unk_C8.push_back(row);
+
+		//label = "Row"; label += i; label += "ItemCount";
+		//unsigned int itemCount = in->getInt(label.c_str());
+		unsigned int c;
+		for ( c=0; c < columnCount; ++c )
+		{
+			Cell cell;
+
+			label = "Row"; label += i; label += "cell"; label += c; label += "text";
+			cell.m_unk_0 = core::stringc2stringw(in->getString(label.c_str()).c_str());
+			breakText( cell.m_unk_0, cell.m_unk_4, m_unk_BC[c].m_unk_8 );
+			label = "Row"; label += i; label += "cell"; label += c; label += "color";
+			cell.m_unk_8 = in->getColor(label.c_str());
+			cell.m_unk_C = NULL;
+
+			m_unk_C8[m_unk_C8.size()-1].Items.push_back(cell);
+		}
+	}
+
+	m_unk_F0 = 0;		// calculated
+	m_unk_F4 = 0;	// calculated
+	m_unk_F8 = 0;	// calculated
+
+	// force font recalculation
+	if ( m_referenceCounted )
+	{
+		m_referenceCounted->drop();
+		m_referenceCounted = 0;
+	}
+
+	m_clip = in->getBool("Clip");
+	m_drawBack = in->getBool("DrawBack");
+	m_moveOverSelect = in->getBool("MoveOverSelect");
+
+	m_unk_E4 = -1;
+	m_unk_E8 = 0;
+	m_resizableColumns = in->getBool("ResizableColumns");
+
+	m_selected = -1;
+	m_cellWidthPadding = in->getInt("CellWidthPadding");
+	m_cellHeightPadding = in->getInt("CellHeightPadding");
+	m_activeColumn = -1;
+	m_unk_E3 = false;
+
+	m_activeColumnOrdering = (EGUI_ORDERING_MODE) in->getEnum("CurrentOrdering", GUIOrderingModeNames);
+	m_drawFlags = in->getInt("DrawFlags");
+
+	refreshControls();
+}
+
+// Gameloft: a table whose columns can be chosen
+void CGUITable::selectColumn(int xpos, bool onlyHover)
+{
+	if (!m_selectableColumn)
+		return;
+
+	int pos = m_unk_24.m_unk_0 + 1;
+
+	if (m_unk_DC && m_unk_DC->isVisible())
+		pos -= m_unk_DC->getPos();
+
+	for (unsigned int i = 0; i < m_unk_BC.size(); ++i)
+	{
+		const int colWidth = m_unk_BC[i].m_unk_8;
+
+		if (xpos >= pos && xpos < pos + colWidth)
+		{
+			m_selectedColumn = i;
+
+			// post the news
+			if (m_iguiElement && !onlyHover)
+			{
+				SEvent event;
+				event.m_unk_0 = EET_GUI_EVENT;
+				event.m_iguiElement = this;
+				event.m_unk_10 = (m_selectedColumn == 1) ? EGET_TABLE_SELECTED_AGAIN : EGET_TABLE_CHANGED;
+				m_iguiElement->onEvent(event);
+			}
+			return;
+		}
+
+		pos += colWidth;
+	}
+}
+
+void CGUITable::getRowColumn(unsigned int xpos, unsigned int ypos, int &row, int &column)
+{
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+	if (!skin)
+		return;
+
+	if ((int)ypos < m_unk_24.m_unk_4 + m_unk_F0)
+		return;
+
+	int selected = 0;
+	if (m_unk_F0 != 0)
+		selected = ((ypos - m_unk_24.m_unk_4 - m_unk_F0 - 1) + m_unk_D8->getPos()) / m_unk_F0;
+
+	if (selected >= (int)m_unk_C8.size())
+		selected = -1;
+	else if (selected < 0)
+		selected = -1;
+	row = selected;
+
+	int pos = m_unk_24.m_unk_0 + 1;
+
+	if (m_unk_DC && m_unk_DC->isVisible())
+		pos -= m_unk_DC->getPos();
+
+	pos += m_unk_F8;
+
+	for (int i = m_unk_BC.size() - 1; i >= 0; --i)
+	{
+		const int left = pos - m_unk_BC[i].m_unk_8;
+		if ((int)xpos >= left && (int)xpos < pos)
+		{
+			column = i;
+			return;
+		}
+		pos = left;
+	}
+}
+
+int CGUITable::getSelectedColumn() const
+{
+	return m_selectedColumn;
+}
+
+void CGUITable::setSelectableColumn(bool selectable)
+{
+	m_selectableColumn = selectable;
+}
+
+bool CGUITable::getSelectableColumn()
+{
+	return m_selectableColumn;
 }
 
 }}

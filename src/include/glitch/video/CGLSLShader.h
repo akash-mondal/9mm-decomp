@@ -19,11 +19,6 @@ struct CGLSLShader : glitch::video::IShader {
     bool linkProgram(); // 0x367b7c
     void releaseShaderCode(); // 0x3682dc
 
-    int m_unk_24; // +0x24
-    unsigned char m_unk_28; // +0x28
-    unsigned char m_unk_29; // +0x29
-    bool m_unk_2A; // +0x2A
-    unsigned short m_unk_2C; // +0x2C
     boost::intrusive_ptr<glitch::video::CGLSLShaderCode> m_unk_30; // +0x30
     boost::intrusive_ptr<glitch::video::CGLSLShaderCode> m_unk_34; // +0x34
     int m_unk_38; // +0x38

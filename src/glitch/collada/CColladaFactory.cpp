@@ -315,7 +315,7 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
     const video::SShaderParameterDef *def = material->getParameterDef(id);
     const unsigned int count = def->m_arraySize;
     if (*param.m_dimensions < count) {
-        os::Printer::logf(ELOGL_3, "Not enough elements in parameter array \"%s/%s\"", getMaterialName(*material), getName(def->m_data));
+        os::Printer::logf(ELOGL_3, "Not enough elements in parameter array \"%s/%s\"", getMaterialName(*material), getName(def->m_data.get()));
         return false;
     }
 
@@ -323,7 +323,7 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
     if (!isParameterTypeValidSourceFor(type, param.m_type)) {
         const char *source = ParameterTypeNames[param.m_type];
         const char *wanted = type == video::ESPVT_255 ? "unknown" : video::getStringsInternal(static_cast<video::E_SHADER_PARAMETER_VALUE_TYPE *>(0))[type];
-        os::Printer::logf(ELOGL_3, "parameter type mismatch when setting \"%s/%s\": want %s, got %s", getMaterialName(*material), getName(def->m_data), wanted, source);
+        os::Printer::logf(ELOGL_3, "parameter type mismatch when setting \"%s/%s\": want %s, got %s", getMaterialName(*material), getName(def->m_data.get()), wanted, source);
         return false;
     }
 
@@ -461,7 +461,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                         const int bindCount = pass.m_bindCount;
                         const unsigned char passIndex = j;
                         for (int k = 0; k < bindCount; ++k) {
-                            const video::IShader *shader = created->m_renderPass[passIndex].m_shader;
+                            const video::IShader *shader = created->m_renderPass[passIndex].m_shader.get();
                             const typename SRenderStates::SBind &bind = pass.m_binds[k];
                             const video::E_SHADER_STAGE stage = static_cast<video::E_SHADER_STAGE>(bind.m_stage);
                             const unsigned short id = T0::getParameterID(*shader, bind);
@@ -512,7 +512,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
             int i = 0;
             for (; id < parameterCount; ++id) {
                 const video::SShaderParameterDef *def = renderer->getParameterDef(id);
-                while (i < newParameterCount && strcmp(profile.m_parameters[i].m_name, getName(def->m_data)) != 0)
+                while (i < newParameterCount && strcmp(profile.m_parameters[i].m_name, getName(def->m_data.get())) != 0)
                     ++i;
                 if (i >= newParameterCount)
                     break;

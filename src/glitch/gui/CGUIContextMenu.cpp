@@ -19,6 +19,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIContextMenu::IGUIContextMenu(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_CONTEXT_MENU, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIContextMenu::~IGUIContextMenu()
+{
+}
+
 void CGUIContextMenu::removeAllItems()
 {
 	for (unsigned int i=0; i<m_unk_C0.size(); ++i)

@@ -19,6 +19,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIStaticText::IGUIStaticText(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_STATIC_TEXT, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIStaticText::~IGUIStaticText()
+{
+}
+
 void CGUIStaticText::draw()
 {
 	if (!m_visible)

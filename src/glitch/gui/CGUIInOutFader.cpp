@@ -18,6 +18,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIInOutFader::IGUIInOutFader(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_IN_OUT_FADER, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIInOutFader::~IGUIInOutFader()
+{
+}
+
 CGUIInOutFader::~CGUIInOutFader()
 {
 }

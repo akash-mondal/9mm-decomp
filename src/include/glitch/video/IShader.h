@@ -16,7 +16,7 @@ struct IShader : glitch::IReferenceCounted {
     IShader(unsigned short, const char *, glitch::video::IVideoDriver *); // 0x392f9c
     unsigned short getParameterID(const char *, glitch::video::E_SHADER_STAGE, unsigned short) const; // 0x392daa
     unsigned short getParameterID(glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_STAGE, unsigned short) const; // 0x392e72
-    UnknownRet getBatchBaker() const; // 0x392eb4
+    boost::intrusive_ptr<glitch::video::IBatchBaker> getBatchBaker() const; // 0x392eb4
     void removeBatchBaker() const; // 0x392eea
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
@@ -29,9 +29,14 @@ struct IShader : glitch::IReferenceCounted {
     };
     glitch::video::SShaderVertexAttributeDef *m_unk_10; // +0x10
     glitch::video::IShader::SParameterList m_parameterLists[2]; // +0x14
+    int m_unk_24; // +0x24
+    bool m_unk_28; // +0x28
+    unsigned char m_unk_29; // +0x29, the first light of the shader
+    bool m_unk_2A; // +0x2A
+    unsigned short m_unk_2C; // +0x2C, the id in the shader manager
 };
 }}
-SIZE_IS(glitch::video::IShader, 0x24); // estimated
+SIZE_IS(glitch::video::IShader, 0x30); // estimated
 AT(glitch::video::IShader, m_videoDriver, 0x8);
 AT(glitch::video::IShader, m_unk_10, 0x10);
 AT(glitch::video::IShader, m_parameterLists, 0x14);

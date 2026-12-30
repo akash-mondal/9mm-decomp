@@ -19,6 +19,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIImage::IGUIImage(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_IMAGE, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIImage::~IGUIImage()
+{
+}
+
 CGUIImage::~CGUIImage()
 {
 }

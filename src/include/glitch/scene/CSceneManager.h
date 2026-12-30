@@ -21,7 +21,6 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     // a node of the render lists with what its render function gets, the name is a guess
     struct SRenderedNode {
         SRenderedNode() : m_sceneNode(0), m_unk_4(0), m_unk_8(0) {}
-        SRenderedNode(glitch::scene::ISceneNode *node, void *data, int layer) : m_sceneNode(node), m_unk_4(data), m_unk_8(layer) {}
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x0
         void *m_unk_4; // +0x4
@@ -30,7 +29,9 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     // size about 0x10 (never allocated alone)
     struct SDefaultNodeEntry {
         SDefaultNodeEntry() : m_unk_0(0), m_unk_4(0), m_unk_C(0) {}
-        SRenderedNode getRenderedNode() const { return SRenderedNode(m_unk_0, m_unk_4, m_unk_C); }
+        glitch::scene::ISceneNode *getNode() const { return m_unk_0; }
+        void *getData() const { return m_unk_4; }
+        int getLayer() const { return m_unk_C; }
         HEADER_INLINE SDefaultNodeEntry(glitch::scene::ISceneNode *, boost::intrusive_ptr<glitch::video::CMaterial>, void *, int); // 0x1c932a
         HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::SDefaultNodeEntry &) const; // 0x1c9238
 
@@ -42,7 +43,9 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     // size about 0x10 (never allocated alone)
     struct SDistanceNodeEntry {
         SDistanceNodeEntry() : m_unk_0(0), m_unk_4(0), m_unk_8(0) {}
-        SRenderedNode getRenderedNode() const { return SRenderedNode(m_unk_0, m_unk_4, 0); }
+        glitch::scene::ISceneNode *getNode() const { return m_unk_0; }
+        void *getData() const { return m_unk_4; }
+        int getLayer() const { return 0; }
         bool operator<(const SDistanceNodeEntry &other) const { return m_unk_8 < other.m_unk_8; }
         HEADER_INLINE SDistanceNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, void *); // 0x352c02
 
@@ -54,7 +57,9 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     struct SRenderDataSortNodeEntry {
         SRenderDataSortNodeEntry() : m_sceneNode(0), m_unk_4(0) {}
         SRenderDataSortNodeEntry(glitch::scene::ISceneNode *node, void *data) : m_sceneNode(node), m_unk_4(data) {}
-        SRenderedNode getRenderedNode() const { return SRenderedNode(m_sceneNode, m_unk_4, 0); }
+        glitch::scene::ISceneNode *getNode() const { return m_sceneNode; }
+        void *getData() const { return m_unk_4; }
+        int getLayer() const { return 0; }
         bool operator<(const SRenderDataSortNodeEntry &other) const { return m_unk_4 < other.m_unk_4; }
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x0
@@ -72,7 +77,9 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     struct SUnsortedNodeEntry {
         SUnsortedNodeEntry() : m_sceneNode(0), m_meshLoader(0) {}
         SUnsortedNodeEntry(glitch::scene::ISceneNode *node, void *data) : m_sceneNode(node), m_meshLoader(data) {}
-        SRenderedNode getRenderedNode() const { return SRenderedNode(m_sceneNode, m_meshLoader, 0); }
+        glitch::scene::ISceneNode *getNode() const { return m_sceneNode; }
+        void *getData() const { return m_meshLoader; }
+        int getLayer() const { return 0; }
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x0
         void *m_meshLoader; // +0x4
@@ -156,10 +163,14 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     std::vector<glitch::scene::CSceneManager::SDefaultNodeEntry, glitch::core::SAllocator<glitch::scene::CSceneManager::SDefaultNodeEntry> > m_unk_78; // +0x78
     std::vector<glitch::scene::CSceneManager::STransparentNodeEntry, glitch::core::SAllocator<glitch::scene::CSceneManager::STransparentNodeEntry> > m_unk_84; // +0x84
     std::vector<boost::intrusive_ptr<glitch::scene::IShadowReceiverTarget>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::IShadowReceiverTarget> > > m_unk_90; // +0x90
-    void setNextRenderedNode(const SRenderedNode &node) // only inlined in the original
+    void setNextRenderedNode(glitch::scene::ISceneNode *node, void *data, int layer) // only inlined in the original
     {
-        m_unk_9C = m_unk_A8;
-        m_unk_A8 = node;
+        m_unk_9C.m_sceneNode = m_unk_A8.m_sceneNode;
+        m_unk_9C.m_unk_4 = m_unk_A8.m_unk_4;
+        m_unk_9C.m_unk_8 = m_unk_A8.m_unk_8;
+        m_unk_A8.m_sceneNode = node;
+        m_unk_A8.m_unk_4 = data;
+        m_unk_A8.m_unk_8 = layer;
     }
     void setShadowColor(glitch::video::SColor color) // only inlined in the original
     {

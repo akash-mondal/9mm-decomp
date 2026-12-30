@@ -23,6 +23,16 @@
 
 namespace glitch { namespace gui {
 
+// inline in the headers of the original
+HEADER_INLINE IGUIButton::IGUIButton(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_BUTTON, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIButton::~IGUIButton()
+{
+}
+
 void CGUIButton::setPressedImage(const boost::intrusive_ptr<glitch::video::ITexture> &image, const glitch::core::recti &pos)
 {
 
@@ -36,7 +46,7 @@ void CGUIButton::setImage(const boost::intrusive_ptr<glitch::video::ITexture> &i
 
 	m_unk_114 = image;
 	if (image)
-		m_imageRect = core::recti(core::position2d<int>(0,0), image->getSize());
+		m_imageRect = core::recti(0, 0, image->getSize().Width, image->getSize().Height);
 
 
 	if (!m_unk_118)
@@ -226,7 +236,7 @@ void CGUIButton::setPressedImage(const boost::intrusive_ptr<glitch::video::IText
 
 	m_unk_118 = image;
 	if (image)
-		m_pressedImageRect = core::recti(core::position2d<int>(0,0), image->getSize());
+		m_pressedImageRect = core::recti(0, 0, image->getSize().Width, image->getSize().Height);
 
 }
 

@@ -7,5 +7,6 @@
 namespace glitch { namespace core { namespace detail { namespace sidedcollection {
 // size not seen
 struct SEmptyProperties {
+    template<typename T> void onRemove(T &) {}
 };
 }}}}

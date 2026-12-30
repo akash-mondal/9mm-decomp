@@ -2657,11 +2657,6 @@ void MpManager::MP_ResumeMusic()
     m_unk_40 = MP_MUSIC_RESUMED;
 }
 
-const char *MpManager::MP_GetOutroMusic() const
-{
-    return MP_MUSIC[m_unk_8 * 10 + 9];
-}
-
 bool MpManager::MP_MatchStarted()
 {
     return !m_unk_36 && m_unk_38 < 1000;
@@ -2710,4 +2705,9 @@ Comms *MpManager::GetComms()
 bool MpManager::IsServer()
 {
     return m_comms->m_unk_3C;
+}
+
+const char *MpManager::MP_GetOutroMusic() const
+{
+    return *reinterpret_cast<char **>(m_unk_8 * 0x28 + 0x51e8c4);
 }

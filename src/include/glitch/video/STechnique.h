@@ -7,8 +7,9 @@
 namespace glitch { namespace video {
 // size about 0xC (never allocated alone)
 struct STechnique {
+    STechnique(const glitch::core::SSharedString &name, unsigned char passCount, glitch::video::SRenderPass *passes) : m_unk_0(name), m_unk_4(passCount), m_renderPass(passes) {}
 
-    int m_unk_0; // +0x0
+    glitch::core::SSharedString m_unk_0; // +0x0, the name
     unsigned char m_unk_4; // +0x4
     bool m_unk_5; // +0x5
     glitch::video::SRenderPass *m_renderPass; // +0x8

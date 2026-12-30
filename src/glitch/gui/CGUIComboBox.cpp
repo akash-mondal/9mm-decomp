@@ -17,8 +17,20 @@
 #include "glitch/irrString.h"
 #include "glitch/gui/IGUIButton.h"
 #include "glitch/gui/IGUIStaticText.h"
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace gui {
+
+// inline in the headers of the original
+HEADER_INLINE IGUIComboBox::IGUIComboBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_COMBO_BOX, environment, parent, id, rectangle)
+{
+}
+
+HEADER_INLINE IGUIComboBox::~IGUIComboBox()
+{
+}
 
 FORCE_INLINE void CGUIComboBox::sendSelectionChangedEvent()
 {
@@ -417,3 +429,7 @@ void CGUIComboBox::setTextAlignment(glitch::gui::EGUI_ALIGNMENT horizontal, glit
 }
 
 }}
+
+glitch::gui::CGUIComboBox::~CGUIComboBox()
+{
+}

@@ -18,6 +18,11 @@ struct IBuffer : glitch::IReferenceCounted {
 
     IBuffer(glitch::video::E_BUFFER_TYPE, glitch::video::E_BUFFER_USAGE, unsigned int, void *, unsigned char); // 0x392a98
     HEADER_INLINE void unmap() const; // 0x117244
+    void markChanged() // only inlined in the original
+    {
+        if (m_unk_11 != 4 && m_vertex)
+            m_unk_12 |= 2;
+    }
     HEADER_INLINE unsigned char bind(bool); // 0x1294ee
     void reset(unsigned int, void *, bool); // 0x392ae4
     const Vertex *map(glitch::video::E_BUFFER_MAP_ACCESS); // 0x392c2c

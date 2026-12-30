@@ -15,9 +15,9 @@ struct CGUITable : glitch::gui::IGUITable {
     // size about 0x10 (never allocated alone)
     struct Cell {
         FORCE_INLINE Cell() : m_unk_C(0) {}
-        HEADER_INLINE Cell(const glitch::gui::CGUITable::Cell &); // 0x318c58
+        HEADER_IMPLICIT(HEADER_INLINE Cell(const glitch::gui::CGUITable::Cell &);) // 0x318c58
         HEADER_IMPLICIT(HEADER_INLINE ~Cell();) // 0x318de0
-        HEADER_INLINE glitch::gui::CGUITable::Cell &operator=(const glitch::gui::CGUITable::Cell &); // 0x318abe
+        HEADER_IMPLICIT(HEADER_INLINE glitch::gui::CGUITable::Cell &operator=(const glitch::gui::CGUITable::Cell &);) // 0x318abe
 
         glitch::core::stringw m_unk_0; // +0x0
         glitch::core::stringw m_unk_4; // +0x4
