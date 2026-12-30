@@ -320,7 +320,7 @@ typedef std::_Vector_base<CContainerWeaponVariation, std::allocator<CContainerWe
 void op3_use5046(op3_t<__gnu_cxx::new_allocator<CContainerGroup> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use5047(op3_t<CContainerGroup* >::t *a0, op3_t<CContainerGroup* >::t *a1, op3_t<CContainerGroup* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerGroup*, CContainerGroup*>(*a0, *a1, *a2, *a3); } 
 
-// 1f9fc 1fbb2 1fc00 1fe5e 1ff38 1ff94 20008 20052 20129 20322 20370 203e7 20440 20482 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
+// 1f9fc 1fbb2 1fc00 1fe5e 1ff38 20008 20052 20129 20322 20370 203e7 20440 20482 207e8 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerAmmo*, std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > > >::t *a0, op3_t<CContainerAmmo const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
 void op3_use1(op3_t<std::vector<CContainerAmmo, std::allocator<CContainerAmmo> > >::t *o, op3_t<CContainerAmmo const >::t *a0) { o->push_back(*a0); } 
@@ -429,7 +429,7 @@ void op3_use5050(op3_t<std::__copy_backward<false, std::random_access_iterator_t
 void op3_use5051(op3_t<__gnu_cxx::new_allocator<CContainerAmbient> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<CContainerAmbient, std::allocator<CContainerAmbient> > op3_c5052; void op3_use5052(op3_c5052 *o) { o->~_Vector_base(); } 
 
-// 1fc31  start 0
+// 1fc31 1ff94  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<CContainerAmmo* >::t *a0, op3_t<CContainerAmmo* >::t *a1, op3_t<CContainerAmmo* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAmmo*, CContainerAmmo*>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<CContainerWeaponVariation* >::t *a0, op3_t<CContainerWeaponVariation* >::t *a1, op3_t<CContainerWeaponVariation* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerWeaponVariation*, CContainerWeaponVariation*>(*a0, *a1, *a2, *a3); } 
@@ -547,6 +547,13 @@ void op3_use5049(op3_t<__gnu_cxx::new_allocator<CContainerSounds__> >::t *o, op3
 void op3_use5050(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerAmbient* >::t *a0, op3_t<CContainerAmbient* >::t *a1, op3_t<CContainerAmbient* >::t *a2) { o->__copy_b<CContainerAmbient*, CContainerAmbient*>(*a0, *a1, *a2); } 
 void op3_use5051(op3_t<__gnu_cxx::new_allocator<CContainerAmbient> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<CContainerAmbient, std::allocator<CContainerAmbient> > op3_c5052; void op3_use5052(op3_c5052 *o) { o->~_Vector_base(); } 
+
+// 1feac  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerWeaponVariation* >::t *a0, op3_t<CContainerWeaponVariation* >::t *a1, op3_t<CContainerWeaponVariation* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerWeaponVariation*, CContainerWeaponVariation*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<CContainerAmbient* >::t *a0, op3_t<CContainerAmbient* >::t *a1, op3_t<CContainerAmbient* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAmbient*, CContainerAmbient*>(*a0, *a1, *a2, *a3); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 
 // 2016a  start 2
 template<class T> struct op3_t { typedef T t; };

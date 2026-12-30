@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 
 namespace glitch { namespace video { namespace detail { namespace renderpass {
 // size about 0x20 (never allocated alone)
@@ -12,7 +13,7 @@ struct SRenderState {
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    glitch::video::SColor m_unk_8; // +0x8
     float m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14

@@ -1,4 +1,4 @@
-// 15b2c0 15b3c8 15b3ea 15b430 15b4b0 15b4d2 15b4f3 15b525 15b557 15b586 15b75a 15b7bc 15b976 15b9cc 15ba6c  start 0
+// 15b2c0 15b3c8 15b3ea 15b430 15b4b0 15b4d2 15b4f3 15b525 15b557 15b586 15b75a 15b7bc 15b976 15b9cc 15ba6c 15bbe6  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::__normal_iterator<unsigned int*, std::vector<unsigned int, std::allocator<unsigned int> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<unsigned int*, std::vector<unsigned int, std::allocator<unsigned int> > > >::t *a1, op3_t<int const >::t *a2) { std::lower_bound<__gnu_cxx::__normal_iterator<unsigned int*, std::vector<unsigned int, std::allocator<unsigned int> > >, int>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<std::_Rb_tree_node<std::pair<unsigned long long const, unsigned int> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 

@@ -38,7 +38,7 @@ struct CMaterialRenderer {
     bool m_unk_11; // +0x11
     unsigned int m_unk_14; // +0x14
     glitch::video::STechnique *m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
+    glitch::video::SRenderPass *m_unk_1C; // +0x1C
     glitch::video::SShaderParameterDef *m_unk_20; // +0x20
     const unsigned char *m_unk_24; // +0x24
 };

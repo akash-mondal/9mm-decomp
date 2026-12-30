@@ -16,13 +16,7 @@ struct CWindForceSceneNode : glitch::collada::particle_system::CForceSceneNode {
 
     HEADER_INLINE CWindForceSceneNode(const glitch::collada::CColladaDatabase &, const glitch::collada::SForce &); // 0x2d4968
 
-    const glitch::core::matrix4 *m_unk_128; // +0x128
-    float m_unk_12C; // +0x12C
-    float m_unk_130; // +0x130
-    float m_unk_134; // +0x134
-    float m_unk_138; // +0x138
-    float m_unk_13C; // +0x13C
-    float m_unk_140; // +0x140
+    glitch::ps::PWind::Parameters m_parameters; // +0x128
 };
 }}}
 SIZE_IS(glitch::collada::particle_system::CWindForceSceneNode, 0x14C);

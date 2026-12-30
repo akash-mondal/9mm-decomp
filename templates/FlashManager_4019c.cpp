@@ -65,7 +65,7 @@ void op3_use5029(op3_t<std::_Rb_tree<char const*, std::pair<char const* const, f
 void op3_use5030() { std::__throw_bad_alloc(); } 
 void op3_use5031(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
 
-// 46356 4704a 4726e 472ba 4759e 47638 4778c 477ba 4783a 4786c 47a26 47a7c 47b78 47bb4 47c00 47c72 47de8 47e30 47f9c 48000 480e2  start 0
+// 46356 4704a 4726e 472ba 47518 4759e 47638 4778c 477ba 4783a 4786c 47a26 47a7c 47b78 47bb4 47c00 47c72 47de8 47e30 47f9c 48000 480e2  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t const *o, op3_t<char >::t *a0, op3_t<unsigned long >::t *a1) { o->find(*a0, *a1); } 
 void op3_use1(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<char >::t *a1) { o->append(*a0, *a1); } 

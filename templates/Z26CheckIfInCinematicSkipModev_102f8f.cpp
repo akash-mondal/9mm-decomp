@@ -1,4 +1,4 @@
-// 10d828 10d84c 10d880 10d8a2 10d9e6 10da22 10da3a 10da44 10da72 10db50 10dbc8 10dc54  start 0
+// 10d828 10d84c 10d880 10d8a2 10d9e6 10da22 10da3a 10da44 10da72 10dadc 10db50 10dbc8 10dc54  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<std::_Rb_tree_node<CZonePortal const*> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<std::_Rb_tree<CZonePortal const*, CZonePortal const*, std::_Identity<CZonePortal const*>, std::less<CZonePortal const*>, std::allocator<CZonePortal const*> > >::t *o, op3_t<CZonePortal const* const >::t *a0) { o->_M_create_node(*a0); } 

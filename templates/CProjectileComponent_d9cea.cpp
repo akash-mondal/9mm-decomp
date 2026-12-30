@@ -1,4 +1,4 @@
-// da77e da7a0 da7b9 da7f6 da966 da9e6 dabc6  start 0
+// da77e da7a0 da7b9 da7f6 da9e6 dabc6  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<CContainerSounds> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<CContainerSounds, std::allocator<CContainerSounds> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
@@ -24,4 +24,13 @@ void op3_use5008(op3_t<std::basic_string<char, std::char_traits<char>, glitch::c
 void op3_use5009(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5010; struct op3_d5010 : op3_b5010 { op3_d5010(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5010::op3_d5010(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5010(*a0) {} 
 void op3_use5011(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+
+// da966  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerSounds* >::t *a0, op3_t<CContainerSounds* >::t *a1, op3_t<CContainerSounds* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerSounds*, CContainerSounds*>(*a0, *a1, *a2, *a3); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b1; struct op3_d1 : op3_b1 { op3_d1(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d1::op3_d1(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b1(*a0) {} 
+void op3_use2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use5000(op3_t<CContainerSounds* >::t *a0, op3_t<CContainerSounds* >::t *a1, op3_t<CContainerSounds* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerSounds*, CContainerSounds*>(*a0, *a1, *a2, *a3); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5001; struct op3_d5001 : op3_b5001 { op3_d5001(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5001::op3_d5001(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5001(*a0) {} 
+void op3_use5002(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 

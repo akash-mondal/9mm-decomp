@@ -3,30 +3,49 @@
 #include "Menus/LevelsState.h"
 
 #include "game/Application.h"
+
 #include "game/CArmorManager.h"
+
 #include "game/CBulletTime.h"
+
 #include "game/CGameProgress.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CStrings.h"
+
 #include "game/FlashButton.h"
+
 #include "game/FlashEventManager.h"
+
 #include "game/FlashManager.h"
+
 #include "game/GS_Loading.h"
+
 #include "game/LevelInfo.h"
+
 #include "game/MenuWidget.h"
+
 #include "game/RotateJoystick.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "gameswf/character.h"
+
 #include "glitch/core/vector3d.h"
 
 #include <algorithm>
+
 #include <cstdio>
+
 #include <cstdlib>
 
 extern int g_ScreenW;
+
 extern int g_ScreenH;
 
 void GXCharToChar(char *, const char *, bool);
+
 void FLASH_DBG(int, char *, ...);
 
 enum
@@ -66,12 +85,30 @@ static FlashEventManager *GetFlashEventManager()
 }
 
 namespace Menus {
+static inline int GetNearestLevel(const LevelsState *menu)
+{
+    int count = menu->m_unk_5C.size();
+    int smallestDistance = 9999;
+    int nearest = -1;
+    for (int i = 0; i != count - (OTHER_BUTTON_COUNT - 1); ++i) {
+        int distance = abs(i * menu->m_unk_C4 - menu->m_unk_C8);
+        if (smallestDistance > distance) {
+            smallestDistance = distance;
+            nearest = i;
+        }
+    }
+    return nearest;
+}
+}
 
+namespace Menus {
 bool LevelsState::Notify(const MenuWidget *, int)
 {
     return false;
 }
+}
 
+namespace Menus {
 void LevelsState::UpdateLevelIndexAfterRelease()
 {
     int distance = abs(m_unk_FC - m_unk_100);
@@ -90,7 +127,9 @@ void LevelsState::UpdateLevelIndexAfterRelease()
     }
     FocusButton(m_unk_104);
 }
+}
 
+namespace Menus {
 void LevelsState::FocusLeftControl()
 {
     m_eventInfo.m_unk_C = EVENT_RELEASE;
@@ -99,7 +138,9 @@ void LevelsState::FocusLeftControl()
         FocusButton(m_unk_104);
     }
 }
+}
 
+namespace Menus {
 void LevelsState::FocusRightControl()
 {
     m_eventInfo.m_unk_C = EVENT_RELEASE;
@@ -108,17 +149,23 @@ void LevelsState::FocusRightControl()
         FocusButton(m_unk_104);
     }
 }
+}
 
+namespace Menus {
 void LevelsState::FocusLowerControl()
 {
     MenuState::FocusRightControl();
 }
+}
 
+namespace Menus {
 void LevelsState::FocusUpperControl()
 {
     MenuState::FocusRightControl();
 }
+}
 
+namespace Menus {
 void LevelsState::SetButtonPosition(int index, int x)
 {
     FlashButton *button = static_cast<FlashButton *>(m_unk_5C[index]);
@@ -131,7 +178,9 @@ void LevelsState::SetButtonPosition(int index, int x)
     button->m_unk_14.SetPosition(x, g_ScreenH / 2);
     button->m_unk_14.SetScaleAndRotation(scale, scale, 0.0f);
 }
+}
 
+namespace Menus {
 void LevelsState::InitButtons()
 {
     for (int index = 0; index != m_unk_10C.size(); ++index) {
@@ -144,14 +193,18 @@ void LevelsState::InitButtons()
     m_unk_5C.push_back(new FlashButton("btn_unlock", BUTTON_UNLOCK, "txt_unlock_level", 800, false, false));
     m_unk_5C.push_back(new RotateJoystick());
 }
+}
 
+namespace Menus {
 void LevelsState::LostFocus()
 {
     MenuState::LostFocus();
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(NULL);
 }
+}
 
+namespace Menus {
 void LevelsState::HandleMouseMoveEvent(const SEventInfo &event)
 {
     if (event.m_unk_20 == BUTTON_SPLASH)
@@ -179,23 +232,9 @@ void LevelsState::HandleMouseMoveEvent(const SEventInfo &event)
         VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
     }
 }
-
-// the level whose picture is closest to the middle of the screen
-static inline int GetNearestLevel(const LevelsState *menu)
-{
-    int count = menu->m_unk_5C.size();
-    int smallestDistance = 9999;
-    int nearest = -1;
-    for (int i = 0; i != count - (OTHER_BUTTON_COUNT - 1); ++i) {
-        int distance = abs(i * menu->m_unk_C4 - menu->m_unk_C8);
-        if (smallestDistance > distance) {
-            smallestDistance = distance;
-            nearest = i;
-        }
-    }
-    return nearest;
 }
 
+namespace Menus {
 void LevelsState::UpdateButtonPositions()
 {
     int nearest = GetNearestLevel(this);
@@ -207,13 +246,17 @@ void LevelsState::UpdateButtonPositions()
 
     TakeBounds();
 }
+}
 
+namespace Menus {
 void LevelsState::UpdateLockedLevels()
 {
     for (int i = 0; i < m_unk_118.size(); ++i)
         FlashManager::GetInstance()->SetVisible(m_unk_118[i].c_str(), !CGameProgress::GetInstance()->m_unk_8[i], false);
 }
+}
 
+namespace Menus {
 void LevelsState::GotFocus()
 {
     MenuState::GotFocus();
@@ -264,7 +307,9 @@ void LevelsState::GotFocus()
     GetFlashEventManager()->GetObject(BUTTON_UNLOCK)->SetVisible(false);
     CGameSettings::GetInstance()->m_unk_4 = false;
 }
+}
 
+namespace Menus {
 void LevelsState::StartLevel(int level)
 {
     LevelInfo *levelInfo = GetLevelInfoSP(level);
@@ -293,7 +338,9 @@ void LevelsState::StartLevel(int level)
     Application::GetInstance()->m_gxStateStack.ClearStateStack();
     Application::GetInstance()->m_gxStateStack.PushState(loading);
 }
+}
 
+namespace Menus {
 void LevelsState::Update()
 {
     int deltaTime = CBulletTime::GetInstance()->GetTimeDelta();
@@ -326,7 +373,9 @@ void LevelsState::Update()
         }
     }
 }
+}
 
+namespace Menus {
 void LevelsState::HandleEvent(const SEventInfo &event)
 {
     if (MenuState::m_eventInfo.m_unk_4 == 0)
@@ -409,11 +458,15 @@ void LevelsState::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
 LevelsState::~LevelsState()
 {
 }
+}
 
+namespace Menus {
 LevelsState::LevelsState()
     : MenuState("LevelsMenu")
     , m_unk_C4((g_ScreenW * 3) / 7)
@@ -446,5 +499,4 @@ LevelsState::LevelsState()
     m_eventInfo.m_unk_C = EVENT_NOTHING;
     InitButtons();
 }
-
 }

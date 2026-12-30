@@ -127,7 +127,7 @@ struct PostEffects {
         float m_unk_8; // +0x8
         float m_unk_C; // +0xC
         float m_unk_10; // +0x10
-        int m_unk_14; // +0x14
+        float m_unk_14; // +0x14
         glitch::core::vector3df m_unk_18; // +0x18
         glitch::core::vector3df m_unk_24; // +0x24
         glitch::core::vector3df m_unk_30; // +0x30
@@ -229,6 +229,7 @@ struct PostEffects {
     void PreDraw(); // 0x113f92
     void PostDraw(bool); // 0x116252
 
+    static int nTargetCounter;
     static glitch::core::dimension2di k_dstSize; // 0x58dd20
     static glitch::core::dimension2di k_srcSize; // 0x58dd18
 

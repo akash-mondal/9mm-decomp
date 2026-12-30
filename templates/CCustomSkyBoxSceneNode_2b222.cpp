@@ -1,4 +1,4 @@
-// 2bb92 2bc0f 2bc6b 2bcca 2bd53 2bd7b 2bda3 2bddc 2be3a 2be95 2becc 2bf5e 2bf76 2c056 2c078 2c25e 2c2b4 2c3c6 2c402 2c550 2c5e7 2c698  start 0
+// 2bb92 2bc0f 2bc6b 2bcca 2bd53 2bd7b 2bda3 2bddc 2be3a 2be95 2becc 2bf5e 2bf76 2c056 2c078 2c25e 2c2b4 2c3c6 2c550 2c5e7 2c698  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<SkyboxNodeEntry const >::t *a0, op3_t<SkyboxNodeEntry const >::t *a1, op3_t<SkyboxNodeEntry const >::t *a2) { std::__median<SkyboxNodeEntry>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > > >::t *a1, op3_t<SkyboxNodeEntry >::t *a2) { std::__unguarded_partition<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > >, SkyboxNodeEntry>(*a0, *a1, *a2); } 
@@ -48,4 +48,8 @@ void op3_use5020(op3_t<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vecto
 typedef glitch::io::IAttributeExchangingObject op3_c5021; void op3_use5021(op3_c5021 *o) { o->~IAttributeExchangingObject(); } 
 void op3_use5022() { std::__throw_bad_alloc(); } 
 void op3_use5023(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+
+// 2c402  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > > >::t *a1) { std::__insertion_sort<__gnu_cxx::__normal_iterator<SkyboxNodeEntry*, std::vector<SkyboxNodeEntry, std::allocator<SkyboxNodeEntry> > > >(*a0, *a1); } 
 

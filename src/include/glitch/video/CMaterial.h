@@ -45,6 +45,7 @@ struct CMaterial {
     unsigned short getParameterCount() const { return m_unk_4->getParameterCount(); }
     char *getParameterBlock() const { return reinterpret_cast<char *>(const_cast<unsigned char *>(&m_unk_14)); }
     enum { TracksParameterChanges = true };
+    void setTechnique(unsigned char technique) { m_stateWithoutRenderState.m_unk_0 = technique; } // only inlined in the original
     void setParametersDirty() { m_stateWithoutRenderState.m_unk_2 = 0xff; m_stateWithoutRenderState.m_unk_1 = 0xff; }
 
     int m_unk_0; // +0x0

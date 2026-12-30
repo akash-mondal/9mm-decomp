@@ -11,12 +11,12 @@ bool glitch::scene::CSceneManager::createMeshWriter(glitch::scene::EMESH_WRITER_
     return 0;
 }
 
-void glitch::scene::CSceneManager::getSceneNodeFromUID(const char *text, glitch::scene::ISceneNode *sceneNode)
+glitch::scene::ISceneNode *glitch::scene::CSceneManager::getSceneNodeFromUID(const char *text, glitch::scene::ISceneNode *sceneNode)
 {
     if (!sceneNode) {
         sceneNode = m_name;
     }
-    sceneNode->getSceneNodeFromUID(text);
+    return sceneNode->getSceneNodeFromUID(text);
 }
 
 void glitch::scene::CSceneManager::registerSceneNodeFactory(glitch::scene::ISceneNodeFactory *sceneNodeFactory)

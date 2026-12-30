@@ -78,7 +78,7 @@ enum E_ENDIAN { EE_0 = 0 }; // values seen in the code, names unknown
 }}
 namespace glitch { namespace scene {
 enum E_SCENE_NODE_RENDER_PASS { // values seen in the code, names unknown
-    ESNRP_0 = 0, ESNRP_1 = 1, ESNRP_2 = 2, ESNRP_4 = 4, ESNRP_5 = 5, ESNRP_6 = 6,
+    ESNRP_0 = 0, ESNRP_1 = 1, ESNRP_2 = 2, ESNRP_3 = 3, ESNRP_4 = 4, ESNRP_5 = 5, ESNRP_6 = 6,
     ESNRP_7 = 7, ESNRP_8 = 8, ESNRP_9 = 9,
 };
 enum E_SCENE_NODE_ANIMATOR_TYPE { // names from the string table in the binary
@@ -88,6 +88,7 @@ enum E_SCENE_NODE_ANIMATOR_TYPE { // names from the string table in the binary
 enum E_SCENE_NODE_TYPE { // four letters each; values from the getType functions
     ESNT_0 = 0,
     ESNT_SKY_BOX = 0x5f796b73, // 'sky_'
+    ESNT_ANY = 0x5f796e61, // 'any_'
     ESNT_EMPTY = 0x79746d65, // 'emty'
     ESNT_PARTICLE_SYSTEM = 0x6c637470, // 'ptcl'
     ESNT_ANIMATED_MESH = 0x68736d61, // 'amsh'
@@ -1629,6 +1630,7 @@ struct ISceneNodeAnimatorCollisionResponse;
 struct ISceneNodeAnimatorFactory;
 struct ISceneNodeFactory;
 struct ISceneUserDataSerializer;
+struct IEndOfBatchCallback;
 struct ISegmentCompileCallback;
 struct IShadowReceiverTarget;
 struct IShadowVolumeSceneNode;

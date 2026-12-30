@@ -14,11 +14,11 @@ bool vox::DecoderRawCursor::AllowBufferReference()
 
 int vox::DecoderRawCursor::Seek(unsigned int value)
 {
-    if (static_cast<unsigned int>(m_unk_10) < value) {
+    if (static_cast<unsigned int>(m_trackParams.m_numSamples) < value) {
         printf("[VOX W%d] %s\n", 4, "Decoder seek failed : position is outside stream");
         return -1;
     }
-    m_streamCursor->Seek((m_unk_C >> 3) * reinterpret_cast<int>(m_unk_4) * value, 0);
+    m_streamCursor->Seek((m_trackParams.m_bitsPerSample >> 3) * m_trackParams.m_numChannels * value, 0);
     return 0;
 }
 

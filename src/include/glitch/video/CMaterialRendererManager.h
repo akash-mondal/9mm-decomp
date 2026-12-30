@@ -61,12 +61,12 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
     ~CMaterialRendererManager(); // 0x37b6ea
     HEADER_INLINE boost::intrusive_ptr<glitch::video::CMaterial> getMaterialInstance(glitch::video::E_MATERIAL_TYPE, bool); // 0x11374
     HEADER_INLINE int removeUnused(); // 0x11416
-    HEADER_INLINE std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *getParameterID(const char *) const; // 0x2d4d9a
-    glitch::video::CMaterialRendererManager::STemporaryID getTechnique(glitch::video::CMaterialRendererManager::STemporaryID) const; // 0x37a2ca
+    HEADER_INLINE glitch::video::CMaterialRendererManager::STemporaryID getParameterID(const char *) const; // 0x2d4d9a
+    const glitch::video::STechnique *getTechnique(glitch::video::CMaterialRendererManager::STemporaryID) const; // 0x37a2ca
     bool isCreatingTechnique(const char *) const; // 0x37a346
     boost::intrusive_ptr<glitch::video::IShader> createPinkWireFrameShader(); // 0x37a3ae
     bool beginMaterialRenderer(const char *, bool); // 0x37a7fe
-    glitch::video::STechnique *getTechniqueID(const char *) const; // 0x37a94a
+    glitch::video::CMaterialRendererManager::STemporaryID getTechniqueID(const char *) const; // 0x37a94a
     void clearCreationState(); // 0x37a992
     bool bindParameter(const glitch::video::SShaderParameterDef *, unsigned short, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::SRenderPass &, unsigned short, glitch::video::E_SHADER_STAGE); // 0x37a9c8
     bool bindGlobalParameter(unsigned short, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::CMaterialRendererManager::STemporaryID, unsigned char, unsigned short, glitch::video::E_SHADER_STAGE); // 0x37ad46
@@ -79,18 +79,18 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
     boost::intrusive_ptr<glitch::video::CMaterial> createMaterialInstance(glitch::video::E_MATERIAL_TYPE); // 0x37b56e
     void clearUnusedInstance(unsigned short); // 0x37b622
     void clearUnusedInstances(); // 0x37b6b0
-    std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *addParameterInternal(const glitch::core::SSharedString &, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE, unsigned int, bool); // 0x37bae4
+    glitch::video::CMaterialRendererManager::STemporaryID addParameterInternal(const glitch::core::SSharedString &, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE, unsigned int, bool); // 0x37bae4
     void createPinkWireFrameRenderPass(); // 0x37bb66
     bool addRenderPass(const boost::intrusive_ptr<const glitch::video::IShader> &, const glitch::video::detail::renderpass::SRenderState &, const glitch::video::detail::material::SRenderState &); // 0x37bc7e
-    std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *getParameterIDInternal(const glitch::core::SSharedString &) const; // 0x37bce8
+    glitch::video::CMaterialRendererManager::STemporaryID getParameterIDInternal(const glitch::core::SSharedString &) const; // 0x37bce8
     unsigned short autoAddAndBindParameter(glitch::video::SRenderPass &, unsigned short, glitch::video::E_SHADER_STAGE, unsigned short, unsigned short); // 0x37bd3e
-    glitch::video::STechnique *endTechnique(bool, unsigned short); // 0x37c10e
+    glitch::video::CMaterialRendererManager::STemporaryID endTechnique(bool, unsigned short); // 0x37c10e
     void createPinkWireFrameTechnique(const char *); // 0x37c2a0
     unsigned short endMaterialRenderer(); // 0x37c2e8
-    boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialRenderer> > createPinkWireFrameMaterialRenderer(const char *); // 0x37d038
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> createPinkWireFrameMaterialRenderer(const char *); // 0x37d038
     HEADER_INLINE bool bindParameter(glitch::video::CMaterialRendererManager::STemporaryID, glitch::video::CMaterialRendererManager::STemporaryID, unsigned char, unsigned short, glitch::video::E_SHADER_STAGE); // 0x37e574
     HEADER_INLINE bool remove(unsigned short); // 0x37ec4a
-    HEADER_INLINE std::_Rb_tree_node<std::pair<const glitch::core::SSharedString, glitch::video::CMaterialRendererManager::SCreationState::SParameterDef> > *addParameterInternal(const char *, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE, unsigned int, bool); // 0x37f074
+    HEADER_INLINE glitch::video::CMaterialRendererManager::STemporaryID addParameterInternal(const char *, glitch::video::E_SHADER_PARAMETER_TYPE, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE, unsigned int, bool); // 0x37f074
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
     unsigned short m_unk_2C[42]; // +0x2C

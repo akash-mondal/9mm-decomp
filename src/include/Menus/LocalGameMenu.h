@@ -16,7 +16,7 @@ struct LocalGameMenu : MenuState {
     virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x142600
 
     LocalGameMenu(); // 0x142272
-    int ShowTexts(bool); // 0x1420cc
+    void ShowTexts(bool); // 0x1420cc
 
     bool m_unk_C1; // +0xC1
     bool m_unk_C2; // +0xC2

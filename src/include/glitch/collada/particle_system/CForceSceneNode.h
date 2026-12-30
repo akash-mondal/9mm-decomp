@@ -8,7 +8,7 @@
 
 namespace glitch { namespace collada { namespace particle_system {
 // size about 0x130 (never allocated alone)
-struct CForceSceneNode : glitch::scene::ISceneNode {
+struct CForceSceneNode : glitch::scene::ISceneNode, glitch::collada::IObject {
     HEADER_INLINE virtual ~CForceSceneNode(); // slot +0x08 0x2d63dc
     HEADER_INLINE virtual void render(void *); // slot +0x1C 0x2d3ee8
     HEADER_INLINE virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x2d4858
@@ -18,11 +18,9 @@ struct CForceSceneNode : glitch::scene::ISceneNode {
 
     HEADER_INLINE CForceSceneNode(const glitch::collada::CColladaDatabase &, const glitch::collada::SForce &); // 0x2d48b2
 
-    int m_unk_118; // +0x118
-    glitch::collada::CColladaDatabase m_colladaDatabase; // +0x11C
+
     const glitch::collada::SForce *m_force; // +0x124
 };
 }}}
 SIZE_IS(glitch::collada::particle_system::CForceSceneNode, 0x130); // estimated
-AT(glitch::collada::particle_system::CForceSceneNode, m_unk_118, 0x118);
 AT(glitch::collada::particle_system::CForceSceneNode, m_force, 0x124);

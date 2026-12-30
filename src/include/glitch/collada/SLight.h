@@ -8,7 +8,7 @@ namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)
 struct SLight {
 
-    int m_unk_0; // +0x0
+    const char *m_unk_0; // +0x0
     char pad_4[4]; // +0x4
     int m_unk_8; // +0x8
     unsigned char m_unk_C; // +0xC

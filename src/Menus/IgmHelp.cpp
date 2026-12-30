@@ -350,10 +350,10 @@ void IgmHelp::FormatHelpString(char *text, int page, int line)
         if (lineId == TEXT_MOVEMENT_KEYS)
         {
             char actionKey[32];
-            char upKey[128];
+            char rightKey[128];
             char downKey[32];
             char leftKey[32];
-            char rightKey[128];
+            char upKey[128];
             GetStringForKeycode(actionKey, CGameSettings::GetInstance()->m_unk_4FC);
             GetStringForKeycode(upKey, CGameSettings::GetInstance()->m_unk_518);
             GetStringForKeycode(downKey, CGameSettings::GetInstance()->m_unk_520);

@@ -1,4 +1,4 @@
-// 152158 152194 1521b8 1521cf 152228  start 0
+// 152158 152194 1521b8 1521cf 152228 152588  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::pair<std::string, glitch::core::rect<int> > op3_b0; struct op3_d0 : op3_b0 { op3_d0(); int op3_x; }; op3_d0::op3_d0() : op3_b0() {} 
 typedef std::pair<std::string, glitch::core::rect<int> > op3_b1; struct op3_d1 : op3_b1 { op3_d1(op3_t<std::pair<std::string, glitch::core::rect<int> > const >::t *a0); int op3_x; }; op3_d1::op3_d1(op3_t<std::pair<std::string, glitch::core::rect<int> > const >::t *a0) : op3_b1(*a0) {} 

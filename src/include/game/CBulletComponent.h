@@ -36,21 +36,15 @@ struct CBulletComponent : IComponent, CBullet, IEventRecv {
     CGameObject *m_unk_74; // +0x74
     unsigned int m_unk_78; // +0x78
     glitch::core::vector3df m_unk_7C; // +0x7C
-    float m_unk_88; // +0x88
-    float m_unk_8C; // +0x8C
-    float m_unk_90; // +0x90
-    float m_unk_94; // +0x94
-    float m_unk_98; // +0x98
-    float m_unk_9C; // +0x9C
-    int m_unk_A0; // +0xA0
-    int m_unk_A4; // +0xA4
-    int m_unk_A8; // +0xA8
+    glitch::core::vector3df m_unk_88; // +0x88
+    glitch::core::vector3df m_unk_94; // +0x94
+    glitch::core::vector3df m_unk_A0; // +0xA0
     bool m_unk_AC; // +0xAC
     bool m_unk_AD; // +0xAD
-    CGameObject *m_unk_B0; // +0xB0
+    int m_unk_B0; // +0xB0
     int m_unk_B4; // +0xB4
     int m_unk_B8; // +0xB8
-    int m_unk_BC; // +0xBC
+    float m_unk_BC; // +0xBC
     int m_weaponType; // +0xC0
     bool m_unk_C4; // +0xC4
     bool m_hasDodgedThisBullet; // +0xC5
@@ -59,5 +53,5 @@ struct CBulletComponent : IComponent, CBullet, IEventRecv {
 };
 SIZE_IS(CBulletComponent, 0xCC);
 AT(CBulletComponent, m_componentBullet, 0x6C);
-AT(CBulletComponent, m_unk_A4, 0xA4);
+AT(CBulletComponent, m_unk_A0, 0xA0);
 AT(CBulletComponent, m_unk_C8, 0xC8);

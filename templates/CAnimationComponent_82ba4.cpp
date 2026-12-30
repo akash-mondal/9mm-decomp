@@ -1,4 +1,4 @@
-// 84a1b 84ddc 84df4 84e7e 84ea2 84ef6 84f57 84fc8 850d0 85122 851a8 8520a 85280 85336 85419 854a0 855cd 8560e 857c4 85812 85a20  start 0
+// 84a1b 84ddc 84df4 84e7e 84ea2 84ef6 84f57 84fc8 850d0 851a8 8520a 85280 852c2 85336 854a0 855cd 8560e 857c4 85812 85a20  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerFilterNode const* >::t *a0, op3_t<CContainerFilterNode const* >::t *a1, op3_t<CContainerFilterNode* >::t *a2) { o->copy<CContainerFilterNode const*, CContainerFilterNode*>(*a0, *a1, *a2); } 
 typedef std::_Vector_base<CContainerFilterNode, std::allocator<CContainerFilterNode> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
@@ -56,4 +56,11 @@ void op3_use5024(op3_t<std::basic_string<char, std::char_traits<char>, glitch::c
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5025; struct op3_d5025 : op3_b5025 { op3_d5025(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5025::op3_d5025(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5025(*a0) {} 
 void op3_use5026(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 void op3_use5027(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+
+// 85122  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<__gnu_cxx::__normal_iterator<CContainerFilterNode const*, std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<CContainerFilterNode const*, std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > > >::t *a1, op3_t<CContainerFilterNode* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<__gnu_cxx::__normal_iterator<CContainerFilterNode const*, std::vector<CContainerFilterNode, std::allocator<CContainerFilterNode> > >, CContainerFilterNode*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<CContainerFilterNode* >::t *a0, op3_t<CContainerFilterNode* >::t *a1, op3_t<CContainerFilterNode* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerFilterNode*, CContainerFilterNode*>(*a0, *a1, *a2, *a3); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 

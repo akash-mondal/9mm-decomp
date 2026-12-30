@@ -3,11 +3,12 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
-#include "glitch/IReferenceCounted.h"
+#include "glitch/scene/ISceneNodeFactory.h"
+#include "glitch/scene/CCameraSceneNode.h"
 
 namespace glitch { namespace scene {
 // size 0x20
-struct CDefaultSceneNodeFactory : glitch::IReferenceCounted {
+struct CDefaultSceneNodeFactory : glitch::scene::ISceneNodeFactory {
     struct SSceneNodeTypePair;
     // size about 0x8 (never allocated alone)
     struct SSceneNodeTypePair {

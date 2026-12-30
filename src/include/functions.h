@@ -806,7 +806,7 @@ float distanceKdTree(const std::pair<unsigned int, glitch::core::aabbox3df> &, c
 float distanceKdTree(const std::pair<unsigned int, glitch::core::aabbox3df> &, const glitch::core::aabbox3df &); // 0x3a9767
 }
 namespace glitch { namespace collada {
-boost::intrusive_ptr<glitch::video::CMaterial> createMaterialRenderer(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, const char *, const glitch::collada::SEffectList &, glitch::collada::CRootSceneNode *); // 0x2d2aef
+boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, const char *, const glitch::collada::SEffectList &, glitch::collada::CRootSceneNode *); // 0x2d2aef
 boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, glitch::collada::SMaterial &, glitch::collada::CRootSceneNode *); // 0x2d2d09
 template<typename M0> boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRendererForProfile(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, const char *, const glitch::collada::SEffectList &, glitch::collada::CRootSceneNode *); // 0x2d50bf
 template<typename M0> void addWeightedVertex(M0 *, unsigned int, const M0 *, unsigned int, float, unsigned int); // 0x2dd3dc
@@ -816,7 +816,7 @@ void FxEchoNotHandledEvents(const glitch::collada::STriggeredEvent &, void *); /
 void intrusive_ptr_release(glitch::collada::CAnimationBlock *); // 0x3c5213
 }}
 namespace glitch { namespace collada { namespace {
-bool getExternalLightSceneNodeDefault(const char *); // 0x2d1a8e
+glitch::scene::ISceneNode *getExternalLightSceneNodeDefault(const char *); // 0x2d1a8e
 template<typename M0, typename M1> bool setMaterialParameter(const M0 &, unsigned short, M1 &, glitch::collada::CRootSceneNode *); // 0x2d260e
 }}}
 namespace glitch { namespace collada { namespace detail {

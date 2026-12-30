@@ -1,4 +1,4 @@
-// 158790 1587b4 1587cc 158828 1588db 1589c2 1589f4 158ace 158b0e 158daa  start 0
+// 158790 1587b4 1587cc 158828 15894d 1589c2 1589f4 158ace 158b0e 158daa  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<std::vector<bool, std::allocator<bool> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

@@ -1,4 +1,4 @@
-// 938a0 938b8 938c2 938da 938fc 93a7e 93aca 93b1e 93b60 93bbc 93c92 93cd4 93d5a 93fee  start 0
+// 938a0 938b8 938c2 938da 938fc 93a7e 93aca 93b1e 93b60 93bbc 93c92 93cd4 93fee  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<SCollisionTriangleInfo, std::allocator<SCollisionTriangleInfo> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::vector<SCollisionTriangleInfo, std::allocator<SCollisionTriangleInfo> > op3_c1; void op3_use1(op3_c1 *o) { o->~vector(); } 
@@ -42,6 +42,25 @@ void op3_use5017(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); }
 void op3_use5018(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
 void op3_use5019(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5020; struct op3_d5020 : op3_b5020 { op3_d5020(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5020::op3_d5020(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5020(*a0) {} 
+
+// 93d5a  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<CContainerCollisionLink* >::t *a0, op3_t<CContainerCollisionLink* >::t *a1, op3_t<CContainerCollisionLink* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerCollisionLink*, CContainerCollisionLink*>(*a0, *a1, *a2, *a3); } 
+void op3_use1(op3_t<std::vector<CContainerCollisionLink, std::allocator<CContainerCollisionLink> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerCollisionLink*, std::vector<CContainerCollisionLink, std::allocator<CContainerCollisionLink> > > >::t *a0, op3_t<CContainerCollisionLink const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b2; struct op3_d2 : op3_b2 { op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d2::op3_d2(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b2(*a0) {} 
+void op3_use3(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use4(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerCollisionLink* >::t *a0, op3_t<CContainerCollisionLink* >::t *a1, op3_t<CContainerCollisionLink* >::t *a2) { o->__copy_b<CContainerCollisionLink*, CContainerCollisionLink*>(*a0, *a1, *a2); } 
+void op3_use5(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
+void op3_use6(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use7(op3_t<__gnu_cxx::new_allocator<CContainerCollisionLink> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+void op3_use5000(op3_t<CContainerCollisionLink* >::t *a0, op3_t<CContainerCollisionLink* >::t *a1, op3_t<CContainerCollisionLink* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerCollisionLink*, CContainerCollisionLink*>(*a0, *a1, *a2, *a3); } 
+void op3_use5001(op3_t<std::vector<CContainerCollisionLink, std::allocator<CContainerCollisionLink> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerCollisionLink*, std::vector<CContainerCollisionLink, std::allocator<CContainerCollisionLink> > > >::t *a0, op3_t<CContainerCollisionLink const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5002; struct op3_d5002 : op3_b5002 { op3_d5002(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5002::op3_d5002(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5002(*a0) {} 
+void op3_use5003(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
+void op3_use5004(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<CContainerCollisionLink* >::t *a0, op3_t<CContainerCollisionLink* >::t *a1, op3_t<CContainerCollisionLink* >::t *a2) { o->__copy_b<CContainerCollisionLink*, CContainerCollisionLink*>(*a0, *a1, *a2); } 
+void op3_use5005(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->assign(*a0); } 
+void op3_use5006(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use5007(op3_t<__gnu_cxx::new_allocator<CContainerCollisionLink> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 
 // 93de0  start 14
 template<class T> struct op3_t { typedef T t; };

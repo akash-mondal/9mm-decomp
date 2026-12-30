@@ -15,13 +15,13 @@ template<typename T0> struct AlphaSort {
 };
 
 template<typename T0> struct SortPriorityForce {
-    bool operator()(const PForce<T0> *a, const PForce<T0> *b) const { return a->m_unk_8 < b->m_unk_8; }
+    bool operator()(const PForce<T0> *a, const PForce<T0> *b) const { return a->m_priority < b->m_priority; }
 };
 
 // finds the force with the same kind of parameters
 template<typename T0> struct CompareForce {
     explicit CompareForce(const PForce<T0> *force) : m_force(force) {}
-    bool operator()(const PForce<T0> *other) const { return m_force->m_parameters_type == other->m_parameters_type; }
+    bool operator()(const PForce<T0> *other) const { return m_force->m_parameters == other->m_parameters; }
 
     const PForce<T0> *m_force;
 };

@@ -3,11 +3,22 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/res/SFixedVec.h"
 #include "glitch/core/vector3d.h"
 
 namespace glitch { namespace collada {
 // size about 0xC8 (never allocated alone)
 struct SGNPSEmitter {
+    // how the particles turn to the camera
+    struct SBillboard {
+        bool m_enabled; // +0x0
+        unsigned char m_mode; // +0x1
+        bool m_unk_2; // +0x2
+        bool m_lockSide; // +0x3
+        bool m_lockUp; // +0x4
+        glitch::core::vector3df m_side; // +0x8
+        glitch::core::vector3df m_up; // +0x14
+    };
 
     const char *m_unk_0; // +0x0
     char pad_4[4]; // +0x4
@@ -19,8 +30,8 @@ struct SGNPSEmitter {
     int m_unk_1C; // +0x1C
     float m_unk_20; // +0x20
     float m_unk_24; // +0x24
-    bool m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
+    unsigned char m_unk_28; // +0x28
+    const SBillboard *m_billboard; // +0x2C
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38
@@ -55,9 +66,10 @@ struct SGNPSEmitter {
     char pad_C5[1]; // +0xC5
     unsigned char m_unk_C6; // +0xC6
     char pad_C7[1]; // +0xC7
+    char pad_C8[0x20]; // +0xC8
 };
 }}
-SIZE_IS(glitch::collada::SGNPSEmitter, 0xC8); // estimated
+SIZE_IS(glitch::collada::SGNPSEmitter, 0xE8);
 AT(glitch::collada::SGNPSEmitter, m_unk_0, 0x0);
 AT(glitch::collada::SGNPSEmitter, m_unk_5C, 0x5C);
 AT(glitch::collada::SGNPSEmitter, m_unk_C6, 0xC6);

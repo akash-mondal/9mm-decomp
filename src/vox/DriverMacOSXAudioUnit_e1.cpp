@@ -11,7 +11,7 @@ void vox::DriverMacOSXAudioUnit::PrintDebug()
 {
 }
 
-vox::DriverMacOSXAudioUnit::~DriverMacOSXAudioUnit()
+vox::DriverMacOSXAudioUnit::~DriverMacOSXAudioUnit() throw()
 {
     vox::DriverMacOSXAudioUnit::Shutdown();
     m_mutex.Lock();

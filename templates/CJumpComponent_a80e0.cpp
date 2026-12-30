@@ -1,4 +1,4 @@
-// a86f6 a870e a876e a87ba a8b0e  start 0
+// a86f6 a870e a876e a87ba a884f a8b0e  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<CContainerJump, std::allocator<CContainerJump> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<CContainerJump> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 

@@ -18,6 +18,11 @@ int CEnemySoundsComponent::GetType() const
     return 0x2e;
 }
 
+__attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+}
+
 void CEnemySoundsComponent::PlayTalkSound() const
 {
     EnemySoundsManager::GetInstance()->PlayTalkSound(m_componentEnemySounds->m_unk_4, m_gameObject->m_unk_58, -1, m_gameObject, m_componentEnemySounds->m_unk_8);
@@ -69,11 +74,5 @@ void CEnemySoundsComponent::ReInit()
 }
 
 void CEnemySoundsComponent::Init()
-{
-}
-
-// place unknown
-__attribute__((flatten)) CEnemySoundsComponent::CEnemySoundsComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
 {
 }

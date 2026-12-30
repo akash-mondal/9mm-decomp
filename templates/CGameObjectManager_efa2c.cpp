@@ -1,4 +1,4 @@
-// f0954 f0976 f0998 f09ba f09dc f0a16 f0a2e f0a38 f0a5a f0e0c f0ee8 f0f86 f10ea f1292 f1314 f1392 f140a f1482 f150e f15e6 f161a f1750 f17c8 f1840  start 0
+// f0954 f0976 f0998 f09ba f09dc f0a16 f0a2e f0a38 f0a5a f0e0c f0ee8 f0f86 f10ea f1292 f1314 f1392 f140a f1482 f150e f15e6 f161a f1658 f1750 f17c8 f1840  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<CContainerCoverPoint* >::t *a0, op3_t<CContainerCoverPoint* >::t *a1, op3_t<CContainerCoverPoint* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerCoverPoint*, CContainerCoverPoint*>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<std::_Rb_tree_node<std::pair<int const, CGameObjectManager::TObjectData> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
@@ -179,4 +179,15 @@ void op3_use8(op3_t<std::_Rb_tree<int, std::pair<int const, std::vector<int, std
 void op3_use9(op3_t<std::_Rb_tree<int, std::pair<int const, std::vector<int, std::allocator<int> > >, std::_Select1st<std::pair<int const, std::vector<int, std::allocator<int> > > >, std::less<int>, std::allocator<std::pair<int const, std::vector<int, std::allocator<int> > > > > >::t *o, op3_t<std::pair<int const, std::vector<int, std::allocator<int> > > const >::t *a0) { o->_M_insert_unique(*a0); } 
 typedef std::vector<int, std::allocator<int> > op3_b10; struct op3_d10 : op3_b10 { op3_d10(op3_t<std::vector<int, std::allocator<int> > const >::t *a0); int op3_x; }; op3_d10::op3_d10(op3_t<std::vector<int, std::allocator<int> > const >::t *a0) : op3_b10(*a0) {} 
 typedef std::vector<int, std::allocator<int> > op3_c11; void op3_use11(op3_c11 *o) { o->~vector(); } 
+
+// f19a4  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::map<int, std::vector<int, std::allocator<int> >, std::less<int>, std::allocator<std::pair<int const, std::vector<int, std::allocator<int> > > > > >::t *o, op3_t<int const >::t *a0) { o->operator[](*a0); } 
+typedef std::vector<int, std::allocator<int> > op3_b1; struct op3_d1 : op3_b1 { op3_d1(op3_t<std::vector<int, std::allocator<int> > const >::t *a0); int op3_x; }; op3_d1::op3_d1(op3_t<std::vector<int, std::allocator<int> > const >::t *a0) : op3_b1(*a0) {} 
+void op3_use2(op3_t<std::_Rb_tree<int, std::pair<int const, std::vector<int, std::allocator<int> > >, std::_Select1st<std::pair<int const, std::vector<int, std::allocator<int> > > >, std::less<int>, std::allocator<std::pair<int const, std::vector<int, std::allocator<int> > > > > >::t *o, op3_t<std::_Rb_tree_iterator<std::pair<int const, std::vector<int, std::allocator<int> > > > >::t *a0, op3_t<std::pair<int const, std::vector<int, std::allocator<int> > > const >::t *a1) { o->_M_insert_unique(*a0, *a1); } 
+typedef std::vector<int, std::allocator<int> > op3_c3; void op3_use3(op3_c3 *o) { o->~vector(); } 
+void op3_use5000(op3_t<std::map<int, std::vector<int, std::allocator<int> >, std::less<int>, std::allocator<std::pair<int const, std::vector<int, std::allocator<int> > > > > >::t *o, op3_t<int const >::t *a0) { o->operator[](*a0); } 
+typedef std::vector<int, std::allocator<int> > op3_b5001; struct op3_d5001 : op3_b5001 { op3_d5001(op3_t<std::vector<int, std::allocator<int> > const >::t *a0); int op3_x; }; op3_d5001::op3_d5001(op3_t<std::vector<int, std::allocator<int> > const >::t *a0) : op3_b5001(*a0) {} 
+void op3_use5002(op3_t<std::_Rb_tree<int, std::pair<int const, std::vector<int, std::allocator<int> > >, std::_Select1st<std::pair<int const, std::vector<int, std::allocator<int> > > >, std::less<int>, std::allocator<std::pair<int const, std::vector<int, std::allocator<int> > > > > >::t *o, op3_t<std::_Rb_tree_iterator<std::pair<int const, std::vector<int, std::allocator<int> > > > >::t *a0, op3_t<std::pair<int const, std::vector<int, std::allocator<int> > > const >::t *a1) { o->_M_insert_unique(*a0, *a1); } 
+typedef std::vector<int, std::allocator<int> > op3_c5003; void op3_use5003(op3_c5003 *o) { o->~vector(); } 
 

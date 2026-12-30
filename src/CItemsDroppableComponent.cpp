@@ -14,12 +14,6 @@
 int random(int, int);
 int getRand(int, int);
 
-void CContainerItemsToDrop::Load(CMemoryStream* stream)
-{
-    m_unk_0 = stream->ReadInt();
-    m_unk_4 = stream->ReadInt();
-}
-
 void CItemsDroppableComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
@@ -36,6 +30,19 @@ void CItemsDroppableComponent::Load(CMemoryStream *stream)
     }
 }
 
+void CComponentItemsDroppable::Load(CMemoryStream *stream)
+{
+    m_unk_4 = stream->ReadChar() != '\0';
+
+    int count = stream->ReadInt();
+    m_unk_8.clear();
+    for (int i = 0; i < count; ++i)
+    {
+        m_unk_8.push_back(CContainerItemsToDrop());
+        m_unk_8.back().Load(stream);
+    }
+}
+
 CComponentItemsDroppable::~CComponentItemsDroppable()
 {
 }
@@ -48,6 +55,11 @@ void CItemsDroppableComponent::Enable(bool enabled)
 int CItemsDroppableComponent::GetType() const
 {
     return 0x37;
+}
+
+CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
 }
 
 void CItemsDroppableComponent::DropItems()
@@ -98,17 +110,10 @@ void CItemsDroppableComponent::DropItems()
     }
 }
 
-void CComponentItemsDroppable::Load(CMemoryStream *stream)
+void CContainerItemsToDrop::Load(CMemoryStream* stream)
 {
-    m_unk_4 = stream->ReadChar() != '\0';
-
-    int count = stream->ReadInt();
-    m_unk_8.clear();
-    for (int i = 0; i < count; ++i)
-    {
-        m_unk_8.push_back(CContainerItemsToDrop());
-        m_unk_8.back().Load(stream);
-    }
+    m_unk_0 = stream->ReadInt();
+    m_unk_4 = stream->ReadInt();
 }
 
 CItemsDroppableComponent::~CItemsDroppableComponent()
@@ -151,11 +156,5 @@ void CItemsDroppableComponent::ReInit()
 }
 
 void CItemsDroppableComponent::Init()
-{
-}
-
-// place unknown
-CItemsDroppableComponent::CItemsDroppableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
 {
 }

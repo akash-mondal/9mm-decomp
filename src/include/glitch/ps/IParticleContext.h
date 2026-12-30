@@ -47,7 +47,8 @@ template<typename T0> struct IParticleContext {
     virtual void applyPRenderData(ParticleItt, ParticleItt) = 0; // slot +0x90
 
     HEADER_INLINE IParticleContext(); // 0x2e53f6
-    HEADER_INLINE static void lockAxis(unsigned int, glitch::core::vector3df); // 0x2d44ee
+    HEADER_INLINE void lockAxis(unsigned int, glitch::core::vector3df); // 0x2d44ee
+    void faceCamera() { m_unk_20 = true; m_unk_4[0] = false; m_unk_4[1] = true; }
     HEADER_INLINE unsigned int hashString(const char *); // 0x2df954
     HEADER_INLINE void *getParameter(const char *); // 0x2e1870
     template<typename M0> void registerPParameter(M0 &, const char *); // 0x2dffca

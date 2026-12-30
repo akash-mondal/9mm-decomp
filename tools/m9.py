@@ -244,3 +244,4 @@ def match(path,inc,A,extra=(),starts=STARTS):
             if not L: break
             take(k,match1(path,inc,L,extra,k))
     return {a:r[:3] for a,r in o.items()}
+# compiler with the qsort of Mac OS X since 30 December 18:43 UTC (gcc42/b/gcc/applesort.so)

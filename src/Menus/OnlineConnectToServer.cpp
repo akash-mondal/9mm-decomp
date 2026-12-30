@@ -1,67 +1,37 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/OnlineConnectToServer.h"
-
 #include "Menus/MainMenuConfirm.h"
-
 #include "game/Application.h"
-
 #include "game/CLobbyParameterAndQuery.h"
-
 #include "game/CLobbySkin.h"
-
 #include "game/COnline.h"
-
 #include "game/CStrings.h"
-
 #include "game/Comms.h"
-
 #include "game/FlashButton.h"
-
 #include "game/FlashEventManager.h"
-
 #include "game/FlashManager.h"
-
 #include "game/GS_Loading.h"
-
 #include "game/GamePacket.h"
-
 #include "game/MpManager.h"
-
 #include "game/VoxSoundManager.h"
-
 #include "game/XPlayerLeaderBoard.h"
-
 #include "game/XPlayerManager.h"
-
 #include "game/_ROOM_INFO.h"
-
 #include "game/gxStateStack.h"
-
 #include "glitch/core/vector3d.h"
-
 #include <cstdio>
-
 #include <cstring>
 
 void FLASH_DBG(int, char *, ...);
-
 void GXCharToChar(char *, const char *, bool);
-
 int S_GetTime();
-
 int random(int);
-
 extern "C" void XP_API_MEMSET(void *, int, unsigned int);
-
 struct SLevelInfoMP
 {
     const char *m_mapPath;
 };
-
 const SLevelInfoMP *GetLevelInfoMP(int);
-
-
 enum
 {
     LEVEL_COUNT = 4,
@@ -92,150 +62,21 @@ enum
     STATE_LOAD = 7,
     STATE_FAILED = 8
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-bool OnlineConnectToServer::Notify(const MenuWidget *, int)
+void OnlineConnectToServer::Update()
 {
-    return true;
-}
-}
-
-namespace Menus {
-void OnlineConnectToServer::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-}
-
-namespace Menus {
-void OnlineConnectToServer::GotFocus()
-{
-    MenuState::GotFocus();
-    FlashManager::GetInstance()->SetVisible("txt_ConnectingToServer", false, false);
-    GetFlashEventManager()->SetHandler(this);
-
-    m_unk_C4 = STATE_JOIN;
-    m_unk_CC = false;
-    m_unk_CD = false;
-    XPlayerManager::GetInstance()->m_unk_4->m_unk_4 = false;
-    m_unk_C8 = S_GetTime();
-}
-}
-
-namespace Menus {
-OnlineConnectToServer::~OnlineConnectToServer()
-{
-}
-}
-
-namespace Menus {
-OnlineConnectToServer::OnlineConnectToServer()
-    : MenuState("OnlineConnectToServer")
-{
-    m_unk_C4 = 0;
-    m_unk_C8 = 0;
-    m_unk_CC = false;
-    m_unk_CD = false;
-
-    m_unk_90.push_back(23);
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
-}
-}
-
-namespace Menus {
-void OnlineConnectToServer::HandleEvent(const SEventInfo &event)
-{
-    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C != EVENT_CLICK)
-        return;
-
-    switch (event.m_unk_20)
-    {
-    case BUTTON_BACK:
-        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-        XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
-        XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
-        MpManager::GetInstance()->m_unk_4D9 = false;
-        MpManager::GetInstance()->MP_EndCommunication();
-        FlashManager::GetInstance()->PopMenu(false);
-        FLASH_DBG(8, "FlashButton::BACK");
-        break;
-    }
-}
-}
-
-namespace Menus {
-void OnlineConnectToServer::HandleIncomingMessages()
-{
-    unsigned int size;
-    unsigned char device;
-    unsigned char *data;
-    while ((data = reinterpret_cast<unsigned char *>(MpManager::GetInstance()->GetComms()->RecvData(size, device))) != NULL)
-    {
-        GamePacket *packet = new GamePacket(data, size);
-        unsigned char message = packet->getByte();
-        switch (message)
-        {
-        case MESSAGE_GAME_INFO:
-            MpManager::GetInstance()->m_unk_4 = packet->getByte();
-            MpManager::GetInstance()->m_unk_8 = packet->getByte();
-            MpManager::GetInstance()->m_unk_C = packet->getByte();
-            MpManager::GetInstance()->m_unk_18 = packet->getByte();
-            MpManager::GetInstance()->m_unk_10 = packet->getByte();
-            MpManager::GetInstance()->m_unk_14 = packet->getByte();
-            MpManager::GetInstance()->m_unk_1C = packet->getByte();
-            MpManager::GetInstance()->m_unk_24 = packet->getByte();
-            MpManager::GetInstance()->m_unk_28 = packet->getByte();
-            MpManager::GetInstance()->GetComms()->CommsLog(1, "JoinGameMenu::HandleincomingMessage() game info received!\n");
-            m_unk_CC = true;
-            break;
-        case MESSAGE_PLAYER_INFO:
-            for (int i = 0; i < 12; ++i)
-            {
-                MpManager::GetInstance()->m_playerInfos[i].m_unk_0 = packet->getByte();
-                MpManager::GetInstance()->m_playerInfos[i].m_unk_15 = packet->getByte();
-                MpManager::GetInstance()->m_playerInfos[i].m_unk_17 = packet->getByte();
-                MpManager::GetInstance()->m_playerInfos[i].m_unk_18 = 0;
-                MpManager::GetInstance()->m_playerInfos[i].m_unk_19 = 0;
-                packet->getBytes(MpManager::GetInstance()->m_playerInfos[i].m_name, 20);
-            }
-            MpManager::GetInstance()->GetComms()->CommsLog(1, "JoinGameMenu::HandleincomingMessage() player info received!\n");
-            m_unk_CD = true;
-            break;
-        case MESSAGE_QUIT:
-            MpManager::GetInstance()->m_unk_4D9 = false;
-            XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
-            XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
-            FlashManager::GetInstance()->PushMenu("MainMenuConfirm", false);
-            FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(21);
-            FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
-            break;
-        case MESSAGE_SERVER_FULL:
-            MpManager::GetInstance()->m_unk_4D9 = false;
-            XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
-            XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
-            FlashManager::GetInstance()->PushMenu("MainMenuConfirm", false);
-            FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(22);
-            FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
-            break;
-        }
-    }
+    if (!UpdateLobbyConnectionStatus())
+        UpdateInternalState();
 }
 }
 
@@ -434,9 +275,136 @@ void OnlineConnectToServer::UpdateInternalState()
 }
 
 namespace Menus {
-void OnlineConnectToServer::Update()
+void OnlineConnectToServer::HandleIncomingMessages()
 {
-    if (!UpdateLobbyConnectionStatus())
-        UpdateInternalState();
+    unsigned int size;
+    unsigned char device;
+    unsigned char *data;
+    while ((data = reinterpret_cast<unsigned char *>(MpManager::GetInstance()->GetComms()->RecvData(size, device))) != NULL)
+    {
+        GamePacket *packet = new GamePacket(data, size);
+        unsigned char message = packet->getByte();
+        switch (message)
+        {
+        case MESSAGE_GAME_INFO:
+            MpManager::GetInstance()->m_unk_4 = packet->getByte();
+            MpManager::GetInstance()->m_unk_8 = packet->getByte();
+            MpManager::GetInstance()->m_unk_C = packet->getByte();
+            MpManager::GetInstance()->m_unk_18 = packet->getByte();
+            MpManager::GetInstance()->m_unk_10 = packet->getByte();
+            MpManager::GetInstance()->m_unk_14 = packet->getByte();
+            MpManager::GetInstance()->m_unk_1C = packet->getByte();
+            MpManager::GetInstance()->m_unk_24 = packet->getByte();
+            MpManager::GetInstance()->m_unk_28 = packet->getByte();
+            MpManager::GetInstance()->GetComms()->CommsLog(1, "JoinGameMenu::HandleincomingMessage() game info received!\n");
+            m_unk_CC = true;
+            break;
+        case MESSAGE_PLAYER_INFO:
+            for (int i = 0; i < 12; ++i)
+            {
+                MpManager::GetInstance()->m_playerInfos[i].m_unk_0 = packet->getByte();
+                MpManager::GetInstance()->m_playerInfos[i].m_unk_15 = packet->getByte();
+                MpManager::GetInstance()->m_playerInfos[i].m_unk_17 = packet->getByte();
+                MpManager::GetInstance()->m_playerInfos[i].m_unk_18 = 0;
+                MpManager::GetInstance()->m_playerInfos[i].m_unk_19 = 0;
+                packet->getBytes(MpManager::GetInstance()->m_playerInfos[i].m_name, 20);
+            }
+            MpManager::GetInstance()->GetComms()->CommsLog(1, "JoinGameMenu::HandleincomingMessage() player info received!\n");
+            m_unk_CD = true;
+            break;
+        case MESSAGE_QUIT:
+            MpManager::GetInstance()->m_unk_4D9 = false;
+            XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
+            XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
+            FlashManager::GetInstance()->PushMenu("MainMenuConfirm", false);
+            FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(21);
+            FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
+            break;
+        case MESSAGE_SERVER_FULL:
+            MpManager::GetInstance()->m_unk_4D9 = false;
+            XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
+            XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
+            FlashManager::GetInstance()->PushMenu("MainMenuConfirm", false);
+            FlashManager::GetInstance()->ConfirmForActionMainMenu()->SetConfirmActionType(22);
+            FlashManager::GetInstance()->ConfirmForActionMainMenu()->ShowConfirmText();
+            break;
+        }
+    }
+}
+}
+
+namespace Menus {
+void OnlineConnectToServer::HandleEvent(const SEventInfo &event)
+{
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C != EVENT_CLICK)
+        return;
+
+    switch (event.m_unk_20)
+    {
+    case BUTTON_BACK:
+        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
+        XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
+        MpManager::GetInstance()->m_unk_4D9 = false;
+        MpManager::GetInstance()->MP_EndCommunication();
+        FlashManager::GetInstance()->PopMenu(false);
+        FLASH_DBG(8, "FlashButton::BACK");
+        break;
+    }
+}
+}
+
+namespace Menus {
+OnlineConnectToServer::OnlineConnectToServer()
+    : MenuState("OnlineConnectToServer")
+{
+    m_unk_C4 = 0;
+    m_unk_C8 = 0;
+    m_unk_CC = false;
+    m_unk_CD = false;
+
+    m_unk_90.push_back(23);
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
+}
+}
+
+namespace Menus {
+OnlineConnectToServer::~OnlineConnectToServer()
+{
+}
+}
+
+namespace Menus {
+void OnlineConnectToServer::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager::GetInstance()->SetVisible("txt_ConnectingToServer", false, false);
+    GetFlashEventManager()->SetHandler(this);
+
+    m_unk_C4 = STATE_JOIN;
+    m_unk_CC = false;
+    m_unk_CD = false;
+    XPlayerManager::GetInstance()->m_unk_4->m_unk_4 = false;
+    m_unk_C8 = S_GetTime();
+}
+}
+
+namespace Menus {
+void OnlineConnectToServer::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+bool OnlineConnectToServer::Notify(const MenuWidget *, int)
+{
+    return true;
 }
 }

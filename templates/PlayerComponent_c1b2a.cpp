@@ -1,4 +1,4 @@
-// cbe5a cbe7e cbeb2 cbefe cbf56 cbf88 cbfb8 cc030 cc0bc cc0f8 cc37c  start 0
+// cbe5a cbe7e cbeb2 cbefe cbf56 cbf88 cbfb8 cc030 cc0bc cc0f8 cc37c cc3e6  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<std::_Rb_tree_node<CGameObject*> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<std::_Rb_tree<CGameObject*, CGameObject*, std::_Identity<CGameObject*>, std::less<CGameObject*>, std::allocator<CGameObject*> > >::t *o, op3_t<CGameObject* const >::t *a0) { o->_M_create_node(*a0); } 

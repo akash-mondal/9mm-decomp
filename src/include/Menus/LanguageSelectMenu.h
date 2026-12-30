@@ -25,29 +25,14 @@ struct LanguageSelectMenu : MenuState {
     bool m_unk_C1; // +0xC1
     bool m_unk_C2; // +0xC2
     bool m_unk_C3; // +0xC3
-    int m_unk_C4; // +0xC4
-    int m_unk_C8; // +0xC8
-    int m_unk_CC; // +0xCC
-    int m_unk_D0; // +0xD0
-    int m_unk_D4; // +0xD4
-    int m_unk_D8; // +0xD8
-    int m_unk_DC; // +0xDC
-    int m_unk_E0; // +0xE0
-    int m_unk_E4; // +0xE4
-    int m_unk_E8; // +0xE8
-    int m_unk_EC; // +0xEC
-    int m_unk_F0; // +0xF0
-    int m_unk_F4; // +0xF4
-    int m_unk_F8; // +0xF8
-    int m_unk_FC; // +0xFC
-    int m_unk_100; // +0x100
-    int m_unk_104; // +0x104
-    int m_unk_108; // +0x108
-    int m_unk_10C; // +0x10C
-    int m_unk_110; // +0x110
+    // for each language the button that the keys left and right select
+    struct Neighbours
+    {
+        int left;
+        int right;
+    };
+    Neighbours m_unk_C4[10]; // +0xC4
 };
 }
 SIZE_IS(Menus::LanguageSelectMenu, 0x114);
 AT(Menus::LanguageSelectMenu, m_unk_C1, 0xC1);
-AT(Menus::LanguageSelectMenu, m_unk_E4, 0xE4);
-AT(Menus::LanguageSelectMenu, m_unk_110, 0x110);

@@ -22,7 +22,7 @@ struct IShadowVolumeSceneNode : glitch::scene::ISceneNode {
     static unsigned char TechniqueDraw; // 0x51ce88
     static unsigned char TechniqueZFail[2]; // 0x51ce86
     static unsigned char TechniqueZPass[2]; // 0x51ce84
-    static glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *Material; // 0x598c5c
+    static boost::intrusive_ptr<glitch::video::CMaterial> Material; // 0x598c5c
 
     bool m_unk_118; // +0x118
     char pad_119[3]; // +0x119

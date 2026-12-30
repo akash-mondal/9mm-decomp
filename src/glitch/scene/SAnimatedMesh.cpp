@@ -47,7 +47,7 @@ void glitch::scene::SAnimatedMesh::recalculateBoundingBox()
         m_boundingBox.addInternalBox(m_unk_20[i]->getBoundingBox());
 }
 
-boost::intrusive_ptr<glitch::IReferenceCounted> glitch::scene::SAnimatedMesh::getMeshBuffer(unsigned int index) const
+boost::intrusive_ptr<glitch::scene::CMeshBuffer> glitch::scene::SAnimatedMesh::getMeshBuffer(unsigned int index) const
 {
     if (m_unk_20.empty())
         return 0;

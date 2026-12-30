@@ -249,7 +249,7 @@ void op3_use5044(op3_t<std::_Deque_iterator<SReloadTask, SReloadTask&, SReloadTa
 typedef std::_Deque_base<SReloadTask, std::allocator<SReloadTask> > op3_b5045; struct op3_d5045 : op3_b5045 { op3_d5045(op3_t<std::allocator<SReloadTask> const >::t *a0, op3_t<unsigned long >::t *a1); int op3_x; }; op3_d5045::op3_d5045(op3_t<std::allocator<SReloadTask> const >::t *a0, op3_t<unsigned long >::t *a1) : op3_b5045(*a0, *a1) {} 
 void op3_use5046(op3_t<std::_Deque_iterator<ReplicatedObject, ReplicatedObject&, ReplicatedObject*> const >::t *a0, op3_t<std::_Deque_iterator<ReplicatedObject, ReplicatedObject&, ReplicatedObject*> const >::t *a1) { std::operator-<ReplicatedObject, ReplicatedObject&, ReplicatedObject*>(*a0, *a1); } 
 
-// 11f38 11f9c 1207e 120e8 12122 121c9 1224d 122d1 12356 12592 12676 128a8  start 0
+// 11f38 11f9c 1207e 120e8 12122 121c9 1224d 122d1 12356 12592 125eb 12676 128a8  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Deque_base<ReplicatedObject, std::allocator<ReplicatedObject> > >::t *o, op3_t<ReplicatedObject** >::t *a0, op3_t<ReplicatedObject** >::t *a1) { o->_M_create_nodes(*a0, *a1); } 
 void op3_use1(op3_t<std::_Deque_base<ReplicatedObject, std::allocator<ReplicatedObject> > >::t *o, op3_t<unsigned long >::t *a0) { o->_M_initialize_map(*a0); } 

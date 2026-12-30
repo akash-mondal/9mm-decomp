@@ -11,7 +11,7 @@ struct IMesh : glitch::IReferenceCounted {
     HEADER_INLINE virtual ~IMesh() HEADER_EMPTY_BODY // slot +0x00 0x3637f8
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const = 0; // slot +0x0C
     virtual unsigned int getMeshBufferCount() const = 0; // slot +0x10
-    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const = 0; // slot +0x14
+    virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getMeshBuffer(unsigned int) const = 0; // slot +0x14
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const = 0; // slot +0x18
     virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const = 0; // slot +0x1C
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &) = 0; // slot +0x20

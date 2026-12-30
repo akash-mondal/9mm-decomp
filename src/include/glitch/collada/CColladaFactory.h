@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/collada/SBufferConfig.h"
 
 namespace glitch { namespace collada {
 // size about 0x4 (never allocated alone)
@@ -15,9 +16,9 @@ struct CColladaFactory {
     HEADER_INLINE virtual bool createMaterialRenderer(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SEffect *, glitch::collada::CRootSceneNode *); // slot +0x18 0x2b174
     virtual boost::intrusive_ptr<glitch::video::CMaterialRenderer> createMaterialRenderer(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SEffect *, const char *, const char *, glitch::collada::CRootSceneNode *); // slot +0x1C 0x2d2bbc
     virtual boost::intrusive_ptr<glitch::video::CMaterial> createMaterial(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SMaterial *, glitch::collada::CRootSceneNode *); // slot +0x20 0x2d3336
-    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > createMaterialVertexAttributeMap(const glitch::collada::CColladaDatabase &, glitch::collada::SInstanceMaterial *, const boost::intrusive_ptr<glitch::collada::IMesh> &, const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned int, bool); // slot +0x24 0x2d2244
-    virtual int getVertexBufferConfig(const glitch::collada::CColladaDatabase &, glitch::collada::SGeometry *); // slot +0x28 0x2d1a72
-    virtual int getIndexBufferConfig(const glitch::collada::CColladaDatabase &, glitch::collada::SGeometry *); // slot +0x2C 0x2d2232
+    virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> createMaterialVertexAttributeMap(const glitch::collada::CColladaDatabase &, glitch::collada::SInstanceMaterial *, const boost::intrusive_ptr<glitch::collada::IMesh> &, const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned int, bool); // slot +0x24 0x2d2244
+    virtual glitch::collada::SBufferConfig getVertexBufferConfig(const glitch::collada::CColladaDatabase &, glitch::collada::SGeometry *); // slot +0x28 0x2d1a72
+    virtual glitch::collada::SBufferConfig getIndexBufferConfig(const glitch::collada::CColladaDatabase &, glitch::collada::SGeometry *); // slot +0x2C 0x2d2232
     virtual bool isSharingMeshBuffers(const glitch::collada::CColladaDatabase &, glitch::collada::SGeometry *); // slot +0x30 0x2d1a84
     virtual boost::intrusive_ptr<glitch::collada::CMesh> createGeometry(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SGeometry *); // slot +0x34 0x2d1df2
     virtual boost::intrusive_ptr<glitch::collada::CMorphingMesh> createMorph(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SController *, glitch::collada::CRootSceneNode *); // slot +0x38 0x2d1d9c
@@ -36,8 +37,8 @@ struct CColladaFactory {
     virtual glitch::collada::particle_system::CGravityForceSceneNode *createParticleSystemGravityForce(const glitch::collada::CColladaDatabase &, glitch::collada::SForce *); // slot +0x6C 0x2d1b72
     virtual glitch::collada::particle_system::CWindForceSceneNode *createParticleSystemWindForce(const glitch::collada::CColladaDatabase &, glitch::collada::SForce *); // slot +0x70 0x2d1b3e
     virtual glitch::collada::particle_system::CDeflectorForceSceneNode *createParticleSystemDeflectorForce(const glitch::collada::CColladaDatabase &, glitch::collada::SForce *); // slot +0x74 0x2d1ba6
-    virtual void getExternalLightSceneNode(const glitch::collada::CColladaDatabase &, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short, unsigned int, const char *); // slot +0x78 0x2d1b00
-    virtual void getExternalLightSceneNode(const glitch::collada::CColladaDatabase &, const boost::intrusive_ptr<const glitch::video::CMaterialRenderer> &, unsigned short, unsigned int, const char *); // slot +0x7C 0x2d1af4
+    virtual glitch::collada::CLightSceneNode *getExternalLightSceneNode(const glitch::collada::CColladaDatabase &, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short, unsigned int, const char *); // slot +0x78 0x2d1b00
+    virtual glitch::collada::CLightSceneNode *getExternalLightSceneNode(const glitch::collada::CColladaDatabase &, const boost::intrusive_ptr<const glitch::video::CMaterialRenderer> &, unsigned short, unsigned int, const char *); // slot +0x7C 0x2d1af4
 };
 }}
 SIZE_IS(glitch::collada::CColladaFactory, 0x4); // estimated

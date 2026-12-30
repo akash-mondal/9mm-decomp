@@ -1,4 +1,4 @@
-// 39a6f4 39a718 39a7b0 39a88a  start 0
+// 39a6f4 39a718 39a7b0 39a88a 39aa8e  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<std::_Rb_tree_node<std::pair<int const, int> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<std::_Rb_tree<int, std::pair<int const, int>, std::_Select1st<std::pair<int const, int> >, std::less<int>, std::allocator<std::pair<int const, int> > > >::t *o, op3_t<std::_Rb_tree_node_base* >::t *a0, op3_t<std::_Rb_tree_node_base* >::t *a1, op3_t<std::pair<int const, int> const >::t *a2) { o->_M_insert(*a0, *a1, *a2); } 

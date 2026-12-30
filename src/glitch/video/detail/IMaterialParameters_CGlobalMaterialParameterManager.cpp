@@ -1,4 +1,5 @@
 // glitch/video/detail/IMaterialParameters_CGlobalMaterialParameterManager.cpp
+#define SIDED_COLLECTION_BODIES // this file creates the collection of the global parameters
 #include "glitch/video/CGlobalMaterialParameterManager.h"
 #include "glitch/video/detail/IMaterialParametersImpl.h"
 #include "glitch/video/detail/globalmaterialparametermanager.h"

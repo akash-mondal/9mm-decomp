@@ -140,7 +140,7 @@ void op3_use5034(op3_t<std::basic_string<char, std::char_traits<char>, glitch::c
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5035; struct op3_d5035 : op3_b5035 { op3_d5035(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5035::op3_d5035(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5035(*a0) {} 
 void op3_use5036(op3_t<std::_Rb_tree_node_base* >::t *a0, op3_t<std::_Rb_tree_node_base >::t *a1) { std::_Rb_tree_rebalance_for_erase(*a0, *a1); } 
 
-// 37e3d4 37e6e4 37e746 37e8fa 37e940 37ebe2 37ec88 37ed24  start 0
+// 37e3d4 37e6e4 37e746 37e8fa 37e940 37ebe2 37ec88 37ed24 37f104  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Rb_tree<glitch::core::SSharedString, std::pair<glitch::core::SSharedString const, unsigned int>, std::_Select1st<std::pair<glitch::core::SSharedString const, unsigned int> >, std::less<glitch::core::SSharedString>, glitch::core::SAllocator<std::pair<glitch::core::SSharedString const, unsigned int>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::_Rb_tree_node<std::pair<glitch::core::SSharedString const, unsigned int> >* >::t *a0) { o->_M_erase(*a0); } 
 void op3_use1(op3_t<std::_List_base<glitch::video::STechnique, glitch::core::SProcessBufferAllocator<glitch::video::STechnique> > >::t *o) { o->_M_clear(); } 

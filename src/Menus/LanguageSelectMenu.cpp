@@ -1,12 +1,66 @@
+#include "glitch/ps/PSConstants.h"
+
 #include "Menus/LanguageSelectMenu.h"
+
+#include "game/Application.h"
 #include "game/CGameSettings.h"
+#include "game/CStrings.h"
 #include "game/FlashButton.h"
-#include "game/FlashEventableObject.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
+#include "game/GS_FlashMainMenu.h"
+#include "game/GS_MainMenuLoading.h"
+#include "game/MenuWidget.h"
+#include "game/VoxSoundManager.h"
+#include "game/gxStateStack.h"
+#include "gameswf/character.h"
 #include "glitch/core/position2d.h"
+#include "glitch/core/vector3d.h"
 
-extern FlashEventManager *fn_0017c56b();
+void GXCharToChar(char *, const char *, bool);
+void SetBlackScreen(bool);
+
+enum
+{
+    MENU_LANGUAGE_SELECT = 19,
+
+    EVENT_CLICK = 2,
+    BUTTON_BACK = 260,
+    BUTTON_ENGLISH = 282,
+    BUTTON_GERMAN = 283,
+    BUTTON_FRENCH = 284,
+    BUTTON_ITALIAN = 285,
+    BUTTON_SPANISH = 286,
+    BUTTON_BRAZILIAN = 287,
+    BUTTON_CHINESE = 288,
+    BUTTON_JAPANESE = 289,
+    BUTTON_KOREAN = 290,
+    BUTTON_RUSSIAN = 291,
+    OBJECT_HIGHLIGHT = 292,
+
+    LANGUAGE_ENGLISH = 0,
+    LANGUAGE_FRENCH = 1,
+    LANGUAGE_GERMAN = 2,
+    LANGUAGE_ITALIAN = 3,
+    LANGUAGE_SPANISH = 4,
+    LANGUAGE_JAPANESE = 5,
+    LANGUAGE_KOREAN = 6,
+    LANGUAGE_CHINESE = 7,
+    LANGUAGE_BRAZILIAN = 8,
+    LANGUAGE_RUSSIAN = 9,
+
+    // positions in the list of buttons
+    LAST_LANGUAGE_BUTTON = 9,
+    BACK_BUTTON = 10,
+
+    STRING_LANGUAGE_TITLE = 0x410,
+    STRING_BACK = 764
+};
+
+static FlashEventManager *GetFlashEventManager()
+{
+    return FlashManager::GetInstance()->GetEvManager();
+}
 
 namespace Menus {
 
@@ -34,56 +88,24 @@ void LanguageSelectMenu::FocusLowerControl()
 void LanguageSelectMenu::FocusRightControl()
 {
     int next;
-    if (m_unk_A4 > 9) {
+    if (m_unk_A4 > LAST_LANGUAGE_BUTTON)
         next = m_unk_A8;
-    } else {
-        switch (m_unk_A4) {
-        case -1:
-            next = static_cast<unsigned char>(m_unk_C0) |
-                   (static_cast<unsigned char>(m_unk_C1) << 8) |
-                   (static_cast<unsigned char>(m_unk_C2) << 16) |
-                   (static_cast<unsigned char>(m_unk_C3) << 24);
-            break;
-        case 0: next = m_unk_C8; break;
-        case 1: next = m_unk_D0; break;
-        case 2: next = m_unk_D8; break;
-        case 3: next = m_unk_E0; break;
-        case 4: next = m_unk_E8; break;
-        case 5: next = m_unk_F0; break;
-        case 6: next = m_unk_F8; break;
-        case 7: next = m_unk_100; break;
-        case 8: next = m_unk_108; break;
-        case 9: next = m_unk_110; break;
-        default: next = m_unk_A8; break;
-        }
-    }
+    else
+        next = m_unk_C4[m_unk_A4].right;
 
-    if (m_unk_C2 || next != 10)
+    if (m_unk_C2 || next != BACK_BUTTON)
         FocusButton(next);
 }
 
 void LanguageSelectMenu::FocusLeftControl()
 {
     int next;
-    if (m_unk_A4 > 9) {
+    if (m_unk_A4 > LAST_LANGUAGE_BUTTON)
         next = m_unk_A8;
-    } else {
-        switch (m_unk_A4) {
-        case 0: next = m_unk_C4; break;
-        case 1: next = m_unk_CC; break;
-        case 2: next = m_unk_D4; break;
-        case 3: next = m_unk_DC; break;
-        case 4: next = m_unk_E4; break;
-        case 5: next = m_unk_EC; break;
-        case 6: next = m_unk_F4; break;
-        case 7: next = m_unk_FC; break;
-        case 8: next = m_unk_104; break;
-        case 9: next = m_unk_10C; break;
-        default: next = m_unk_A8; break;
-        }
-    }
+    else
+        next = m_unk_C4[m_unk_A4].left;
 
-    if (m_unk_C2 || next != 10)
+    if (m_unk_C2 || next != BACK_BUTTON)
         FocusButton(next);
 }
 
@@ -104,8 +126,8 @@ void LanguageSelectMenu::ShowHighlight(int objectId)
 {
     m_unk_C1 = true;
 
-    FlashButton *button = static_cast<FlashButton *>(fn_0017c56b()->GetObject(0x124));
-    FlashButton *object = static_cast<FlashButton *>(fn_0017c56b()->GetObject(objectId));
+    FlashButton *button = static_cast<FlashButton *>(GetFlashEventManager()->GetObject(OBJECT_HIGHLIGHT));
+    FlashButton *object = static_cast<FlashButton *>(GetFlashEventManager()->GetObject(objectId));
     button->SetPos(object->GetPos().X, object->GetPos().Y, true);
     button->SetVisible(true);
     FlashManager::GetInstance()->GotoFrame("language_highlight", "start", true);
@@ -118,21 +140,207 @@ LanguageSelectMenu::~LanguageSelectMenu()
 LanguageSelectMenu::LanguageSelectMenu()
     : MenuState("LanguageSelectMenu")
 {
+    m_unk_90.push_back(MENU_LANGUAGE_SELECT);
+    m_unk_5C.push_back(new FlashButton("btn_en", BUTTON_ENGLISH, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_jp", BUTTON_JAPANESE, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_sp", BUTTON_SPANISH, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_it", BUTTON_ITALIAN, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_ch", BUTTON_CHINESE, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_fr", BUTTON_FRENCH, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_de", BUTTON_GERMAN, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_ru", BUTTON_RUSSIAN, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_br", BUTTON_BRAZILIAN, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_kr", BUTTON_KOREAN, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", STRING_BACK, false, false));
+    m_unk_5C.push_back(new FlashButton("language_highlight", OBJECT_HIGHLIGHT, NULL, -1, false, false));
+
+    m_unk_C4[0].left = 8;
+    m_unk_C4[1].left = 9;
+    m_unk_C4[2].left = 0;
+    m_unk_C4[3].left = 1;
+    m_unk_C4[4].left = 7;
+    m_unk_C4[5].left = 2;
+    m_unk_C4[6].left = 3;
+    m_unk_C4[7].left = 4;
+    m_unk_C4[8].left = 5;
+    m_unk_C4[9].left = 6;
+    m_unk_C4[0].right = 2;
+    m_unk_C4[1].right = 3;
+    m_unk_C4[2].right = 5;
+    m_unk_C4[3].right = 6;
+    m_unk_C4[4].right = 7;
+    m_unk_C4[5].right = 8;
+    m_unk_C4[6].right = 9;
+    m_unk_C4[7].right = 4;
+    m_unk_C4[8].right = 0;
+    m_unk_C4[9].right = 1;
+}
+
+void LanguageSelectMenu::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager::GetInstance()->SetVisible("btn_back", true, false);
+
+    FlashManager *flashManager = FlashManager::GetInstance();
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    char buffer[1024];
+    GXCharToChar(buffer, strings->m_unk_0 + strings->m_unk_4[STRING_LANGUAGE_TITLE], false);
+    flashManager->SetText("txt_title_language", buffer, false);
+    flashManager->SetVisible("txt_title_language", true, false);
+    flashManager->SetVisible("btn_moregames", false, false);
+    flashManager->SetVisible("btn_gllive", false, false);
+
+    if (Application::GetInstance()->m_unk_88 == -1) {
+        GetFlashEventManager()->GetObject(BUTTON_BACK)->SetVisible(false);
+        m_unk_C2 = false;
+    } else {
+        m_unk_C2 = true;
+    }
+
+    static_cast<FlashButton *>(GetFlashEventManager()->GetObject(OBJECT_HIGHLIGHT))->SetVisible(false);
+    m_unk_C1 = false;
+    m_unk_C3 = true;
+    GetFlashEventManager()->SetHandler(this);
+}
+
+void LanguageSelectMenu::Update()
+{
+    MenuState::Update();
+    FlashManager::GetInstance()->SetVisible("txt_title_language", true, false);
+
+    if (m_unk_C1) {
+        gameswf::character *highlight = FlashManager::GetInstance()->FindElement("language_highlight");
+        if (!highlight || highlight->get_play_state() == 1) {
+            FlashManager::GetInstance()->PopMenu(false);
+            if (CGameSettings::GetInstance()->m_unk_8 != 2) {
+                Application::GetInstance()->m_gxStateStack.ClearStateStack();
+                GS_FlashMainMenu::s_showSplash = true;
+                GS_MainMenuLoading *loading = new GS_MainMenuLoading(false);
+                Application::GetInstance()->m_gxStateStack.PushState(loading);
+                SetBlackScreen(false);
+                CGameSettings::GetInstance()->m_unk_8 = 0;
+            }
+        }
+    }
+
+    if (CGameSettings::GetInstance()->m_unk_8 == 2) {
+        Application::GetInstance()->m_gxStateStack.ClearStateStack();
+        GS_MainMenuLoading *loading = new GS_MainMenuLoading(false);
+        Application::GetInstance()->m_gxStateStack.PushState(loading);
+        SetBlackScreen(false);
+    }
 }
 
 void LanguageSelectMenu::LostFocus()
 {
     MenuState::LostFocus();
-    fn_0017c56b()->RemoveAllObjects();
-    fn_0017c56b()->SetHandler(0);
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(0);
 
-    if (!CGameSettings::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53,
-               "../../src/GameSettings.h");
+    if (CGameSettings::GetInstance()->m_unk_8 == 0 && m_unk_C1)
+        CGameSettings::GetInstance()->m_unk_8 = 2;
+}
+
+void LanguageSelectMenu::HandleEvent(const SEventInfo &event)
+{
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (!m_unk_C3)
+        return;
+    if (event.m_unk_C != EVENT_CLICK)
+        return;
+
+    switch (event.m_unk_20) {
+    case BUTTON_ENGLISH:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_ENGLISH;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_ENGLISH);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_GERMAN:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_GERMAN;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_GERMAN);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_FRENCH:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_FRENCH;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_FRENCH);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_ITALIAN:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_ITALIAN;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_ITALIAN);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_SPANISH:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_SPANISH;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_SPANISH);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_BRAZILIAN:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_BRAZILIAN;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_BRAZILIAN);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_CHINESE:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_CHINESE;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_CHINESE);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_JAPANESE:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_JAPANESE;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_JAPANESE);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_KOREAN:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_KOREAN;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_KOREAN);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_RUSSIAN:
+        SetBlackScreen(true);
+        Application::GetInstance()->m_unk_88 = LANGUAGE_RUSSIAN;
+        Application::GetInstance()->LoadStrings("MAIN");
+        ShowHighlight(BUTTON_RUSSIAN);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        m_unk_C3 = false;
+        break;
+    case BUTTON_BACK:
+        if (!m_unk_C1) {
+            VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+            FlashManager::GetInstance()->PopMenu(false);
+        }
+        break;
     }
-
-    if (CGameSettings::Singleton->m_unk_8 == 0 && m_unk_C1)
-        CGameSettings::Singleton->m_unk_8 = 2;
+    CGameSettings::GetInstance()->Save();
 }
 
 }

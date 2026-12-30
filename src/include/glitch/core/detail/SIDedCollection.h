@@ -46,5 +46,7 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> struct SID
     unsigned char m_count[2]; // +0x26
 };
 
+#ifdef SIDED_COLLECTION_BODIES // the program has it only in the files that instantiate the class
 template<typename T0, typename T1, bool T2, typename T3, typename T4> T0 SIDedCollection<T0, T1, T2, T3, T4>::Invalid;
+#endif
 }}}

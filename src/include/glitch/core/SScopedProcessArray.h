@@ -22,7 +22,12 @@ template<typename T0> struct SScopedProcessArray {
             glitch::core::releaseProcessBuffer(buffer);
         buffer = 0;
     }
-    HEADER_INLINE void reset(int); // 0x37d654
+    HEADER_INLINE void reset(int count) // 0x37d654
+    {
+        if (m_data)
+            glitch::core::releaseProcessBuffer(m_data);
+        m_data = static_cast<T0 *>(glitch::core::allocProcessBuffer(count * sizeof(T0)));
+    }
 
     T0 *m_data; // +0x0
 };

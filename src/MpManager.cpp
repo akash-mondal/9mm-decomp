@@ -173,7 +173,7 @@ const int PLAYER_LEVEL_REQUIREMENT[MP_MAX_LEVEL] = {
 };
 
 // intro, eight pieces while the match runs, outro for every map
-const char *MP_MUSIC[40] = {
+const char *const MP_MUSIC[40] = {
     "m_mp_suburbs_intro", "m_mp_ambiant_1", "m_mp_ambiant_2", "m_mp_ambiant_3", "m_mp_ambiant_4",
     "m_mp_ambiant_5", "m_mp_ambiant_6", "m_mp_ambiant_7", "m_mp_ambiant_8", "m_mp_suburbs_outro",
     "m_mp_train_depot_intro", "m_mp_ambiant_1", "m_mp_ambiant_2", "m_mp_ambiant_3", "m_mp_ambiant_4",
@@ -186,7 +186,7 @@ const char *MP_MUSIC[40] = {
 
 }
 
-const int MpManager::POSITION_SYNC_INTERVAL;
+const int MpManager::POSITION_SYNC_INTERVAL = 66;
 MpManager *MpManager::Singleton;
 
 bool MpManager::MP_ClientSync()

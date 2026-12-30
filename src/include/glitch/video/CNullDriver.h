@@ -75,7 +75,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void setBlendFunc(glitch::video::E_BLEND_FACTOR, glitch::video::E_BLEND_FACTOR); // slot +0xAC 0x37f524
     virtual void getColorMask(bool &, bool &, bool &, bool &) const; // slot +0xB0 0x37f3ae
     virtual void setColorMask(bool, bool, bool, bool); // slot +0xB4 0x37f52a
-    virtual int getClearColor() const; // slot +0xB8 0x37f3cc
+    virtual glitch::video::SColor getClearColor() const; // slot +0xB8 0x37f3cc
     virtual void setClearColor(glitch::video::SColor); // slot +0xBC 0x37f530
     virtual bool getCullFaceEnable() const; // slot +0xC0 0x37f3dc
     virtual void setCullFaceEnable(bool); // slot +0xC4 0x37f536

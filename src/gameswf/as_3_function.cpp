@@ -41,7 +41,7 @@ as_3_function::as_3_function(abc_def *abc, int method, player *player)
     builtin_member("prototype", prototype);
 }
 
-as_3_function::~as_3_function()
+as_3_function::~as_3_function() throw()
 {
 }
 

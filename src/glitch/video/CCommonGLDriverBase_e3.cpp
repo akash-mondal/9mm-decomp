@@ -27,7 +27,7 @@ float glitch::video::CCommonGLDriverBase::getPointSize() const
     return m_blendEnable.m_unk_58;
 }
 
-int glitch::video::CCommonGLDriverBase::getClearColor() const
+glitch::video::SColor glitch::video::CCommonGLDriverBase::getClearColor() const
 {
     return m_blendEnable.m_unk_44;
 }

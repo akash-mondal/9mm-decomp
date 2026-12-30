@@ -38,7 +38,7 @@ gameswf::root *gameswf::player::get_root()
 
 void gameswf::player::clear_unused_instances()
 {
-    reinterpret_cast<gameswf::array<gameswf::smart_ptr<gameswf::character> > *>(&m_display_list.m_unk_4)->resize(0);
+    m_unk_AC.resize(0);
     m_unk_BC.resize(0);
     m_unk_CC.resize(0);
 }

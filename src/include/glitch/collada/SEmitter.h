@@ -9,6 +9,17 @@
 namespace glitch { namespace collada {
 // size about 0x90 (never allocated alone)
 struct SEmitter {
+    // the thing that is drawn for each particle
+    struct SShape {
+        int m_type; // +0x0
+        union {
+            unsigned int m_axisFlags; // +0x4
+            const char *const *m_geometryNode; // the second word is the address of the geometry
+        };
+        int m_axisMode; // +0x8
+        glitch::core::vector3df m_side; // +0xC
+        glitch::core::vector3df m_up; // +0x18
+    };
     // a direction and how far it may differ
     struct SAxis {
         glitch::res::SFixedVec<float, 3> m_direction; // +0x0
@@ -35,7 +46,7 @@ struct SEmitter {
     int m_unk_48; // +0x48
     const SAxis *m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
-    int m_unk_54; // +0x54
+    const SShape *m_shape; // +0x54
     char pad_58[4]; // +0x58
     float m_unk_5C; // +0x5C
     float m_unk_60; // +0x60

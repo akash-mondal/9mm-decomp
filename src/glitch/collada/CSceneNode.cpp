@@ -5,7 +5,7 @@
 int glitch::collada::CSceneNode::getUserProperty() const
 {
     if (m_node) {
-        return m_node->m_unk_48;
+        return reinterpret_cast<int>(m_node->m_unk_48);
     }
     return 0;
 }
@@ -26,7 +26,7 @@ glitch::scene::E_SCENE_NODE_TYPE glitch::collada::CSceneNode::getType() const
 char *glitch::collada::CSceneNode::getUID() const
 {
     if (m_node) {
-        return reinterpret_cast<char *>(m_node->m_unk_0);
+        return const_cast<char *>(m_node->m_unk_0);
     }
     return "";
 }

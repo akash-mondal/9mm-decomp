@@ -17,17 +17,7 @@ struct CDeflectorForceSceneNode : glitch::collada::particle_system::CForceSceneN
 
     HEADER_INLINE CDeflectorForceSceneNode(const glitch::collada::CColladaDatabase &, const glitch::collada::SForce &); // 0x2d4ab8
 
-    glitch::ps::PDeflector::parameters_type m_parameters_type; // +0x128
-    float m_bounce; // +0x12C
-    float m_variation; // +0x130
-    float m_chaos; // +0x134
-    float m_friction; // +0x138
-    float m_inheritVelocity; // +0x13C
-    float m_width; // +0x140
-    float m_length; // +0x144
+    glitch::ps::PDeflector::Parameters m_parameters; // +0x128
 };
 }}}
 SIZE_IS(glitch::collada::particle_system::CDeflectorForceSceneNode, 0x150);
-AT(glitch::collada::particle_system::CDeflectorForceSceneNode, m_parameters_type, 0x128);
-AT(glitch::collada::particle_system::CDeflectorForceSceneNode, m_friction, 0x138);
-AT(glitch::collada::particle_system::CDeflectorForceSceneNode, m_length, 0x144);

@@ -1,4 +1,4 @@
-// 3060de 306118 30628c 306450 30649c 3065c4 306604 30661c 306634 3066c4 306766 3068c2 306910 306a16 306a56 306aaa 306b04 306c98  start 0
+// 3060de 306118 30628c 306450 30649c 3065c4 306604 30661c 306634 3066c4 306766 30685a 3068c2 306a16 306a56 306aaa 306b04 306c98  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Rb_tree<wchar_t, std::pair<wchar_t const, int>, std::_Select1st<std::pair<wchar_t const, int> >, std::less<wchar_t>, glitch::core::SAllocator<std::pair<wchar_t const, int>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::_Rb_tree_node<std::pair<wchar_t const, int> >* >::t *a0) { o->_M_erase(*a0); } 
 void op3_use1(op3_t<std::vector<glitch::gui::CGUIFont::SFontArea, glitch::core::SAllocator<glitch::gui::CGUIFont::SFontArea, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::gui::CGUIFont::SFontArea*, std::vector<glitch::gui::CGUIFont::SFontArea, glitch::core::SAllocator<glitch::gui::CGUIFont::SFontArea, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<glitch::gui::CGUIFont::SFontArea const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
@@ -107,4 +107,11 @@ void op3_use5022(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); }
 void op3_use5023(op3_t<bool >::t *a0, op3_t<std::_Rb_tree_node_base* >::t *a1, op3_t<std::_Rb_tree_node_base* >::t *a2, op3_t<std::_Rb_tree_node_base >::t *a3) { std::_Rb_tree_insert_and_rebalance(*a0, *a1, *a2, *a3); } 
 void op3_use5024(op3_t<std::_Rb_tree_node_base* >::t *a0) { std::_Rb_tree_decrement(*a0); } 
 void op3_use5025(op3_t<std::_Rb_tree_node_base* >::t *a0) { std::_Rb_tree_increment(*a0); } 
+
+// 306910  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::map<wchar_t, int, std::less<wchar_t>, glitch::core::SAllocator<std::pair<wchar_t const, int>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<wchar_t const >::t *a0) { o->operator[](*a0); } 
+void op3_use1(op3_t<std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) { o->operator=(*a0); } 
+void op3_use2(op3_t<std::_Rb_tree<wchar_t, std::pair<wchar_t const, int>, std::_Select1st<std::pair<wchar_t const, int> >, std::less<wchar_t>, glitch::core::SAllocator<std::pair<wchar_t const, int>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<std::_Rb_tree_iterator<std::pair<wchar_t const, int> > >::t *a0, op3_t<std::pair<wchar_t const, int> const >::t *a1) { o->_M_insert_unique(*a0, *a1); } 
+void op3_use3(op3_t<std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<__gnu_cxx::__normal_iterator<glitch::gui::SGUISpriteFrame const*, std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a1, op3_t<__gnu_cxx::__normal_iterator<glitch::gui::SGUISpriteFrame const*, std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a2) { o->_M_allocate_and_copy<__gnu_cxx::__normal_iterator<glitch::gui::SGUISpriteFrame const*, std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame, (glitch::memory::E_MEMORY_HINT)0> > > >(*a0, *a1, *a2); } 
 

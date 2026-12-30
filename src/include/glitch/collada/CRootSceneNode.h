@@ -55,7 +55,7 @@ struct CRootSceneNode : glitch::collada::CSceneNode {
     glitch::collada::IParticleSystemSceneNode *getParticleSystem(const char *); // 0x2e99b4
     void removeMorphingMesh(glitch::collada::CMorphingMesh *); // 0x2e9aa4
     glitch::collada::CMorphingMesh *getMorphingMesh(const char *); // 0x2e9c18
-    UnknownRet hasMaterial(const char *) const; // 0x2e9c5e
+    boost::intrusive_ptr<glitch::video::CMaterial> hasMaterial(const char *) const; // 0x2e9c5e
     void addURLToResolve(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, unsigned short, unsigned int, const glitch::res::String &); // 0x2e9cbc
     void resolveURLs(); // 0x2e9d04
     void attachSkin(); // 0x2e9e94

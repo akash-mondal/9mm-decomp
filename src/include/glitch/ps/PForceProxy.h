@@ -7,8 +7,11 @@
 
 namespace glitch { namespace ps {
 // size 0x10, from glitch::ps::PForceProxy<glitch::ps::SParticle, glitch::ps::PWind>
-template<typename T0, typename T1> struct PForceProxy : glitch::ps::PForce<T0> {
-    virtual ~PForceProxy(); // slot +0x00
-    HEADER_INLINE virtual void apply(typename glitch::ps::IParticleContext<T0>::ParticleItt, typename glitch::ps::IParticleContext<T0>::ParticleItt, glitch::ps::IParticleContext<T0> *); // slot +0x08 0x2d6e5a
+template<typename T0, typename T1> struct PForceProxy : glitch::ps::PForce<T0>, T1 {
+    explicit PForceProxy(typename T1::parameters_type &parameters) : glitch::ps::PForce<T0>(&parameters, T1::Priority), T1(parameters) {}
+    virtual void apply(typename glitch::ps::IParticleContext<T0>::ParticleItt it, typename glitch::ps::IParticleContext<T0>::ParticleItt end, glitch::ps::IParticleContext<T0> *context) // slot +0x08 0x2d6e5a
+    {
+        T1::apply(it, end, context);
+    }
 };
 }}

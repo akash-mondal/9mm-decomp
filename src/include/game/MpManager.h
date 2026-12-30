@@ -126,7 +126,7 @@ struct MpManager {
     void MP_HandleIncomingMessages(); // 0x35c1c
     bool MP_ClientSync(); // 0x384a8
 
-    static const int POSITION_SYNC_INTERVAL = 66; // 0x4753b0
+    static const int POSITION_SYNC_INTERVAL; // 0x4753b0
     static MpManager *Singleton; // 0x51669c
     static MpManager *GetInstance()
     {

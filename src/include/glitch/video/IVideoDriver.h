@@ -62,7 +62,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     virtual void setBlendFunc(glitch::video::E_BLEND_FACTOR, glitch::video::E_BLEND_FACTOR) = 0; // slot +0xAC
     virtual void getColorMask(bool &, bool &, bool &, bool &) const = 0; // slot +0xB0
     virtual void setColorMask(bool, bool, bool, bool) = 0; // slot +0xB4
-    virtual int getClearColor() const = 0; // slot +0xB8
+    virtual glitch::video::SColor getClearColor() const = 0; // slot +0xB8
     virtual void setClearColor(glitch::video::SColor) = 0; // slot +0xBC
     virtual bool getCullFaceEnable() const = 0; // slot +0xC0
     virtual void setCullFaceEnable(bool) = 0; // slot +0xC4

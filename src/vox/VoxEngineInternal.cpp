@@ -96,7 +96,7 @@ typedef std::map<long long, Handlable *, HandleIdCompStruct, SAllocator<std::pai
 
 VoxEngineInternal *VoxEngineInternal::s_voxEngineInternal = NULL;
 
-PriorityBankManager::~PriorityBankManager()
+PriorityBankManager::~PriorityBankManager() throw()
 {
     m_banks.clear();
 }
@@ -342,7 +342,7 @@ void VoxEngineInternal::UpdateEmitters(float elapsed)
     }
 }
 
-HandlableContainer::~HandlableContainer()
+HandlableContainer::~HandlableContainer() throw()
 {
     Clear();
 }

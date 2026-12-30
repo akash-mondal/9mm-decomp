@@ -6,12 +6,15 @@
 #include "glitch/IReferenceCounted.h"
 
 namespace glitch { namespace collada {
+void FxEchoNotHandledEvents(const glitch::collada::STriggeredEvent &, void *);
+
 // size about 0x18 (never allocated alone)
 struct IEventsManager : glitch::IReferenceCounted {
+    FORCE_INLINE IEventsManager() : m_unk_8(FxEchoNotHandledEvents), m_component(0) {}
     HEADER_INLINE virtual ~IEventsManager() HEADER_EMPTY_BODY // slot +0x00 0x2ba91c
     virtual void onUpdate(int, int) = 0; // slot +0x0C
     virtual void onUpdate(int, int, int, int) = 0; // slot +0x10
-    virtual bool getEventTimeFromEventName(const char *) = 0; // slot +0x14
+    virtual int getEventTimeFromEventName(const char *) = 0; // slot +0x14
 
     typedef void (*EventCallback)(const glitch::collada::STriggeredEvent &, void *);
 

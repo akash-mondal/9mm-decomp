@@ -22,7 +22,7 @@ struct CMesh : glitch::collada::IMesh {
     virtual ~CMesh(); // slot +0x00 0x2d8ad6
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2d8f12
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x2d8b48
-    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2d8b08
+    virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getMeshBuffer(unsigned int) const; // slot +0x14 0x2d8b08
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2d8a66
     virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2d8b60
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x2d8c2c

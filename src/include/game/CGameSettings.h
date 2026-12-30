@@ -33,6 +33,12 @@ struct CGameSettings {
         return Singleton;
     }
 
+    // the gamepad mappings are kept in slots, one for each known gamepad
+    void SetGamepadId(int slot, int id) { m_unk_7C[slot] = id; }
+    void SetGamepadAxis(int slot, int axis, int control) { m_unk_B8[slot][axis] = control; }
+    void SetGamepadButton(int slot, int button, int control) { m_unk_130[slot][button] = control; }
+    int GetGamepadButton(int slot, int button) const { return m_unk_130[slot][button]; }
+
     glitch::video::E_ORIENTATION m_unk_0; // +0x0
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8

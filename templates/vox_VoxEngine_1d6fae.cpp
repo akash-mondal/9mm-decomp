@@ -362,7 +362,7 @@ void op3_use5044(op3_t<char const* >::t *a0) { std::__throw_logic_error(*a0); }
 void op3_use5045(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> >::_Rep >::t *o, op3_t<unsigned long >::t *a0, op3_t<unsigned long >::t *a1, op3_t<vox::SAllocator<char, (vox::VoxMemHint)0> const >::t *a2) { o->_S_create(*a0, *a1, *a2); } 
 void op3_use5046(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> >::_Rep >::t *o, op3_t<vox::SAllocator<char, (vox::VoxMemHint)0> const >::t *a0) { o->_M_dispose(*a0); } 
 
-// 1dc2ba 1dc37a 1dc3a6 1dc43e 1dc50a 1dc708 1dc772 1dc7a0 1dc7de 1dc95c 1dc99e 1dca40 1dca7a 1dcaac  start 0
+// 1dc2ba 1dc37a 1dc3a6 1dc43e 1dc50a 1dc680 1dc708 1dc772 1dc7a0 1dc7de 1dc95c 1dc99e 1dca40 1dca7a 1dcaac  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<char const* >::t *a0, op3_t<unsigned long >::t *a1) { o->assign(*a0, *a1); } 
 void op3_use1(op3_t<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char, (vox::VoxMemHint)0> > >::t *o, op3_t<char const* >::t *a0) { o->assign(*a0); } 

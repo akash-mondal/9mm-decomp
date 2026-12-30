@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/OnlineLoggingInScrn.h"
-
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
 #include "game/CGLLive.h"
@@ -26,16 +24,13 @@
 #include "glitch/video/CNullDriver.h"
 #include "glitch/video/CTextureManager.h"
 #include "glitch/video/ITexture.h"
-
 #include <cstdio>
 #include <cstring>
 #include <string>
 
 extern glitch::IDevice *g_device;
-
 void FLASH_DBG(int, char *, ...);
 void GXCharToChar(char *, const char *, bool);
-
 enum
 {
     EVENT_CLICK = 2,
@@ -80,91 +75,27 @@ enum
     AUTO_ADVANCED_MENU = 1,
     AUTO_JOIN_ROOM = 2
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
-
-// asks for the manager twice, as the original does wherever it reads this state
 #define GetRankingState() (XPlayerManager::GetInstance(), XPlayerManager::GetInstance()->m_online->m_unk_4->getLeaderboardState())
 
+
 namespace Menus {
-
-bool OnlineLoggingInScrn::Notify(const MenuWidget *, int)
+void OnlineLoggingInScrn::Update()
 {
-    return true;
+    MenuState::Update();
+    UpdateInternalState();
+}
 }
 
-void OnlineLoggingInScrn::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-OnlineLoggingInScrn::~OnlineLoggingInScrn()
-{
-}
-
-OnlineLoggingInScrn::OnlineLoggingInScrn()
-    : MenuState("OnlineLoggingInScrn")
-    , m_unk_C4(STATE_NONE)
-    , m_unk_C8(LOGIN_PENDING)
-{
-    m_unk_90.push_back(MENU_ONLINE);
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
-}
-
-void OnlineLoggingInScrn::GotFocus()
-{
-    MenuState::GotFocus();
-
-    FlashManager *flash = FlashManager::GetInstance();
-    char text[1024];
-    GXCharToChar(text, GetString(1048), false);
-    flash->SetText("txt_loggingin", text, false);
-    flash->SetVisible("txt_loggingin", true, false);
-    GetFlashEventManager()->SetHandler(this);
-
-    m_unk_C4 = STATE_START;
-    m_unk_C8 = LOGIN_PENDING;
-    CServerConfig *config = XPlayerManager::GetInstance()->m_serverConfig;
-    if (config && config->m_unk_C != CONFIG_NEW_VERSION)
-        config->m_unk_C = 0;
-}
-
-void OnlineLoggingInScrn::HandleEvent(const SEventInfo &event)
-{
-    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C != EVENT_CLICK || event.m_unk_20 != BUTTON_BACK)
-        return;
-
-    Application::GetInstance()->m_unk_7C = 0;
-    if (XPlayerManager::GetInstance()->IsAvailable() && XPlayerManager::GetInstance()->m_cglLive)
-        XPlayerManager::GetInstance()->m_cglLive->IsHandleEventBack(true);
-    if (XPlayerManager::GetInstance()->m_online) {
-        delete XPlayerManager::GetInstance()->m_online;
-        XPlayerManager::GetInstance()->m_online = NULL;
-    }
-    if (XPlayerManager::GetInstance()->m_unk_4) {
-        delete XPlayerManager::GetInstance()->m_unk_4;
-        XPlayerManager::GetInstance()->m_unk_4 = NULL;
-    }
-    VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    FlashManager::GetInstance()->PopMenu(false);
-    FLASH_DBG(8, "FlashButton::BACK");
-}
-
+namespace Menus {
 void OnlineLoggingInScrn::UpdateInternalState()
 {
     switch (m_unk_C4) {
@@ -351,11 +282,84 @@ void OnlineLoggingInScrn::UpdateInternalState()
         break;
     }
 }
-
-void OnlineLoggingInScrn::Update()
-{
-    MenuState::Update();
-    UpdateInternalState();
 }
 
+namespace Menus {
+void OnlineLoggingInScrn::HandleEvent(const SEventInfo &event)
+{
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C != EVENT_CLICK || event.m_unk_20 != BUTTON_BACK)
+        return;
+
+    Application::GetInstance()->m_unk_7C = 0;
+    if (XPlayerManager::GetInstance()->IsAvailable() && XPlayerManager::GetInstance()->m_cglLive)
+        XPlayerManager::GetInstance()->m_cglLive->IsHandleEventBack(true);
+    if (XPlayerManager::GetInstance()->m_online) {
+        delete XPlayerManager::GetInstance()->m_online;
+        XPlayerManager::GetInstance()->m_online = NULL;
+    }
+    if (XPlayerManager::GetInstance()->m_unk_4) {
+        delete XPlayerManager::GetInstance()->m_unk_4;
+        XPlayerManager::GetInstance()->m_unk_4 = NULL;
+    }
+    VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    FlashManager::GetInstance()->PopMenu(false);
+    FLASH_DBG(8, "FlashButton::BACK");
+}
+}
+
+namespace Menus {
+void OnlineLoggingInScrn::GotFocus()
+{
+    MenuState::GotFocus();
+
+    FlashManager *flash = FlashManager::GetInstance();
+    char text[1024];
+    GXCharToChar(text, GetString(1048), false);
+    flash->SetText("txt_loggingin", text, false);
+    flash->SetVisible("txt_loggingin", true, false);
+    GetFlashEventManager()->SetHandler(this);
+
+    m_unk_C4 = STATE_START;
+    m_unk_C8 = LOGIN_PENDING;
+    CServerConfig *config = XPlayerManager::GetInstance()->m_serverConfig;
+    if (config && config->m_unk_C != CONFIG_NEW_VERSION)
+        config->m_unk_C = 0;
+}
+}
+
+namespace Menus {
+OnlineLoggingInScrn::OnlineLoggingInScrn()
+    : MenuState("OnlineLoggingInScrn")
+    , m_unk_C4(STATE_NONE)
+    , m_unk_C8(LOGIN_PENDING)
+{
+    m_unk_90.push_back(MENU_ONLINE);
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
+}
+}
+
+namespace Menus {
+OnlineLoggingInScrn::~OnlineLoggingInScrn()
+{
+}
+}
+
+namespace Menus {
+void OnlineLoggingInScrn::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+bool OnlineLoggingInScrn::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

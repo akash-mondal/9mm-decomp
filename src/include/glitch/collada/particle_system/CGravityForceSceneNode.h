@@ -17,12 +17,7 @@ struct CGravityForceSceneNode : glitch::collada::particle_system::CForceSceneNod
 
     HEADER_INLINE CGravityForceSceneNode(const glitch::collada::CColladaDatabase &, const glitch::collada::SForce &); // 0x2d4a22
 
-    glitch::ps::PGravity::parameters_type m_parameters_type; // +0x128
-    float m_strength; // +0x12C
-    float m_decay; // +0x130
-    int m_type; // +0x134
+    glitch::ps::PGravity::Parameters m_parameters; // +0x128
 };
 }}}
 SIZE_IS(glitch::collada::particle_system::CGravityForceSceneNode, 0x140);
-AT(glitch::collada::particle_system::CGravityForceSceneNode, m_parameters_type, 0x128);
-AT(glitch::collada::particle_system::CGravityForceSceneNode, m_type, 0x134);

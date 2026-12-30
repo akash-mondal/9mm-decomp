@@ -21,8 +21,8 @@ struct CBatchDriver : glitch::video::CNullDriver {
 
     unsigned int m_unk_204; // +0x204
     unsigned int m_unk_208; // +0x208
-    int m_unk_20C; // +0x20C
-    int m_unk_210; // +0x210
+    glitch::scene::IEndOfBatchCallback *m_unk_20C; // +0x20C
+    glitch::scene::ISegmentCompileCallback *m_unk_210; // +0x210
     glitch::scene::ISplitSegmentChoiceCallback *m_splitSegmentChoiceCallback; // +0x214
     glitch::scene::SCompileInfo m_compileInfo; // +0x218
     glitch::core::vector3df m_unk_228; // +0x228

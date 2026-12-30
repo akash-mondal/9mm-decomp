@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "game/CGameObject.h"
 #include "game/SmoothValue.h"
+#include "glitch/scene/ICameraSceneNode.h"
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector3d.h"
 
@@ -48,35 +49,29 @@ struct CGameCamera : CGameObject {
     void StartKillCamera(CGameObject *, bool); // 0xfa2cc
     void LookTo(const glitch::core::vector3df &, int); // 0xfa734
 
-    static float DEFAULT_FOV; // 0x477310
+    static const float DEFAULT_FOV; // 0x477310
     static CGameObject *s_animObject; // 0x518c30
     static float FOV; // 0x518c24
     static float ZFAR; // 0x518c2c
     static float ZNEAR; // 0x518c28
 
-    glitch::scene::ISceneNode *m_unk_20C; // +0x20C
+    glitch::scene::ICameraSceneNode *m_unk_20C; // +0x20C
     CGameObject *m_unk_210; // +0x210
     float m_unk_214; // +0x214
-    float m_unk_218; // +0x218
-    float m_unk_21C; // +0x21C
-    float m_unk_220; // +0x220
+    glitch::core::vector3df m_unk_218; // +0x218
     glitch::core::quaternion m_unk_224; // +0x224
     glitch::core::quaternion m_unk_234; // +0x234
     int m_unk_244; // +0x244
     int m_unk_248; // +0x248
     bool m_unk_24C; // +0x24C
-    int m_unk_250; // +0x250
-    int m_unk_254; // +0x254
-    int m_unk_258; // +0x258
+    glitch::core::vector3df m_unk_250; // +0x250
     float m_unk_25C; // +0x25C
     float m_unk_260; // +0x260
     float m_unk_264; // +0x264
     int m_unk_268; // +0x268
     std::deque<glitch::core::vector3df> m_unk_26C; // +0x26C
     std::vector<CGameCamera::ShakeEffect> m_unk_294; // +0x294
-    int m_unk_2A0; // +0x2A0
-    int m_unk_2A4; // +0x2A4
-    int m_unk_2A8; // +0x2A8
+    glitch::core::vector3df m_unk_2A0; // +0x2A0
     glitch::core::vector3df m_unk_2AC; // +0x2AC
     SmoothValue<glitch::core::vector3df> m_unk_2B8; // +0x2B8
     SmoothValue<float> m_unk_2EC; // +0x2EC

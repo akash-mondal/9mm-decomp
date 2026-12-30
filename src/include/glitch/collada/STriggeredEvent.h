@@ -8,7 +8,7 @@ namespace glitch { namespace collada {
 // size about 0x8 (never allocated alone)
 struct STriggeredEvent {
 
-    char pad_0[4]; // +0x0
+    int m_unk_0; // time since the event in ms, +0x0
     const char *m_unk_4; // +0x4
 };
 }}

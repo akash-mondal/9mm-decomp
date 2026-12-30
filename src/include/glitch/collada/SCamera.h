@@ -8,7 +8,7 @@ namespace glitch { namespace collada {
 // size about 0x1C (never allocated alone)
 struct SCamera {
 
-    int m_unk_0; // +0x0
+    const char *m_unk_0; // +0x0
     int m_unk_4; // +0x4
     float m_unk_8; // +0x8
     float m_unk_C; // +0xC

@@ -3,11 +3,12 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
-#include "glitch/IReferenceCounted.h"
+#include "glitch/scene/ISceneNodeAnimatorFactory.h"
+#include "glitch/scene/CSceneNodeAnimatorCameraMaya.h"
 
 namespace glitch { namespace scene {
 // size 0x10
-struct CDefaultSceneNodeAnimatorFactory : glitch::IReferenceCounted {
+struct CDefaultSceneNodeAnimatorFactory : glitch::scene::ISceneNodeAnimatorFactory {
     virtual ~CDefaultSceneNodeAnimatorFactory(); // slot +0x00 0x33d5c4
     virtual glitch::scene::CSceneNodeAnimatorCameraMaya *createSceneNodeAnimator(glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE, glitch::scene::ISceneNode *); // slot +0x0C 0x33d5ec
     virtual glitch::scene::ISceneNodeAnimator *createSceneNodeAnimator(const char *, glitch::scene::ISceneNode *); // slot +0x10 0x33d9ac

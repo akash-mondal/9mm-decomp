@@ -7,9 +7,10 @@
 namespace glitch { namespace scene {
 // size about 0x4 (never allocated alone)
 struct ISceneUserDataSerializer {
-
-    int m_unk_0; // +0x0
+    virtual ~ISceneUserDataSerializer() {} // slot +0x00
+    virtual void onCreateNode(glitch::scene::ISceneNode *) = 0; // slot +0x08
+    virtual void onReadUserData(glitch::scene::ISceneNode *, glitch::io::IAttributes *) = 0; // slot +0x0C
+    virtual glitch::io::IAttributes *createUserData(const glitch::scene::ISceneNode *) = 0; // slot +0x10
 };
 }}
 SIZE_IS(glitch::scene::ISceneUserDataSerializer, 0x4); // estimated
-AT(glitch::scene::ISceneUserDataSerializer, m_unk_0, 0x0);

@@ -21,15 +21,11 @@ struct MpChangeNick : MenuState {
 
     FlashCharacter m_unk_C4; // +0xC4
     FlashCharacter m_unk_EC; // +0xEC
-    unsigned char m_unk_114; // +0x114
-    char pad_115[3]; // +0x115
-    unsigned short m_unk_118; // +0x118
-    bool m_unk_11A; // +0x11A
-    char pad_11B[13]; // +0x11B
-    int m_unk_128; // +0x128
+    char m_unk_114[20]; // +0x114
+    glitch::video::E_ORIENTATION m_unk_128; // +0x128
 };
 }
 SIZE_IS(Menus::MpChangeNick, 0x12C);
 AT(Menus::MpChangeNick, m_unk_C4, 0xC4);
-AT(Menus::MpChangeNick, m_unk_118, 0x118);
+AT(Menus::MpChangeNick, m_unk_114, 0x114);
 AT(Menus::MpChangeNick, m_unk_128, 0x128);

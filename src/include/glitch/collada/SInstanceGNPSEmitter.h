@@ -11,10 +11,10 @@ namespace glitch { namespace collada {
 struct SInstanceGNPSEmitter {
 
     char pad_0[4]; // +0x0
-    int m_unk_4; // +0x4
+    const char *m_unk_4; // +0x4
     char pad_8[4]; // +0x8
     int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
+    glitch::collada::SInstanceMaterial *m_unk_10; // +0x10
     char pad_14[4]; // +0x14
     glitch::res::vector<glitch::res::String> m_unk_18; // +0x18
 };

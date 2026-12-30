@@ -2,7 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::core::stringw glitch::video::CVertexStreams::allocate(unsigned int value)
+boost::intrusive_ptr<glitch::video::CVertexStreams> glitch::video::CVertexStreams::allocate(unsigned int value)
 {
     value |= 1;
     unsigned char i = 0;

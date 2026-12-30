@@ -9,7 +9,7 @@ namespace glitch { namespace collada {
 struct SInstanceGeometry {
 
     const char *m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+    const char *m_unk_4; // +0x4
     char pad_8[4]; // +0x8
     int m_unk_C; // +0xC
     glitch::collada::SInstanceMaterial *m_instanceMaterial; // +0x10

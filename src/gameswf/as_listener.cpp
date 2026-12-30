@@ -44,7 +44,7 @@ bool as_listener::get_member(const tu_stringi &name, as_value *val)
     return true;
 }
 
-void as_listener::enumerate(as_environment *env)
+void as_listener::enumerate(as_environment *env) throw()
 {
     m_listener.enumerate(env);
 }

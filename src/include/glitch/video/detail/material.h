@@ -7,6 +7,6 @@
 namespace glitch { namespace video { namespace detail {
 // size not seen
 struct material {
-    struct SRenderState;
+    struct SRenderState {};
 };
 }}}

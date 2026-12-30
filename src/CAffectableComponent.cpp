@@ -24,6 +24,11 @@ int CAffectableComponent::GetType() const
     return 0x35;
 }
 
+CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+}
+
 void CAffectableComponent::GetHit()
 {
     std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin();
@@ -73,11 +78,5 @@ void CAffectableComponent::ReInit()
 }
 
 void CAffectableComponent::Init()
-{
-}
-
-// place unknown
-CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
 {
 }

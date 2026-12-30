@@ -1,4 +1,4 @@
-// 721e0 72244 722a4 72320 7255e 7268a  start 0
+// 721e0 72244 722a4 72320 7255e 7259c 7268a  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Rb_tree<std::string, std::pair<std::string const, std::string>, std::_Select1st<std::pair<std::string const, std::string> >, std::less<std::string>, std::allocator<std::pair<std::string const, std::string> > > >::t *o, op3_t<std::string const >::t *a0) { o->find(*a0); } 
 typedef std::pair<std::string const, std::string> op3_b1; struct op3_d1 : op3_b1 { op3_d1(op3_t<std::string const >::t *a0, op3_t<std::string const >::t *a1); int op3_x; }; op3_d1::op3_d1(op3_t<std::string const >::t *a0, op3_t<std::string const >::t *a1) : op3_b1(*a0, *a1) {} 

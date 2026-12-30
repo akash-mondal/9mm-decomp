@@ -12,7 +12,7 @@ struct SChannel {
     char pad_0[4]; // +0x0
     const char *m_unk_4; // +0x4
     unsigned long m_unk_8; // +0x8
-    union { bool m_unk_C; const char *m_parameterName; }; // +0xC, the index of a target or the name of a material parameter
+    union { bool m_unk_C; unsigned char m_index; const char *m_parameterName; }; // +0xC, the index of a target or the name of a material parameter
 };
 }}
 SIZE_IS(glitch::collada::SChannel, 0x10); // estimated

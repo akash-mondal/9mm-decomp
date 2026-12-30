@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/CMatrix4.h"
@@ -152,7 +153,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
         glitch::video::E_BLEND_EQUATION m_unk_38; // +0x38
         int m_unk_3C; // +0x3C
         int m_unk_40; // +0x40
-        int m_unk_44; // +0x44
+        glitch::video::SColor m_unk_44; // +0x44, the clear colour
         float m_unk_48; // +0x48
         float m_unk_4C; // +0x4C
         float m_unk_50; // +0x50
@@ -177,7 +178,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
     virtual bool getBlendEquation() const; // slot +0xA0 0x366ab2
     virtual void getBlendFunc(glitch::video::E_BLEND_FACTOR &, glitch::video::E_BLEND_FACTOR &) const; // slot +0xA8 0x366a92
     virtual void getColorMask(bool &, bool &, bool &, bool &) const; // slot +0xB0 0x366a5a
-    virtual int getClearColor() const; // slot +0xB8 0x366a4c
+    virtual glitch::video::SColor getClearColor() const; // slot +0xB8 0x366a4c
     virtual bool getCullFaceEnable() const; // slot +0xC0 0x366a3c
     virtual bool getCullFace() const; // slot +0xC8 0x366a2e
     virtual bool getFrontFace() const; // slot +0xD0 0x366a20

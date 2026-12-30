@@ -12,7 +12,7 @@ struct CNullShaderManager : glitch::video::IShaderManager {
     virtual int removeUnusedShaders(); // slot +0x0C 0x39f254
     virtual boost::intrusive_ptr<glitch::video::CGLSLShader> createEmptyShader(const char *); // slot +0x14 0x39f210
 
-    boost::intrusive_ptr<glitch::IReferenceCounted> createShader(const char *); // 0x39f26a
+    boost::intrusive_ptr<glitch::video::IShader> createShader(const char *); // 0x39f26a
 };
 }}
 SIZE_IS(glitch::video::CNullShaderManager, 0x40); // estimated

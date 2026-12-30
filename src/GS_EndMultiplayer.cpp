@@ -1,29 +1,51 @@
+#include "glitch/ps/PSConstants.h"
+
 #include "game/GS_EndMultiplayer.h"
+
+#include "Menus/HudState.h"
 #include "game/Application.h"
+#include "game/CGameProgress.h"
 #include "game/CGameSettings.h"
+#include "game/CLevel.h"
+#include "game/CLobbySkin.h"
+#include "game/COnline.h"
+#include "game/FlashManager.h"
 #include "game/GlobalEventManager.h"
 #include "game/IEvent.h"
+#include "game/MpManager.h"
+#include "game/MpPlayer.h"
+#include "game/TrackingLog.h"
+#include "game/VoxSoundManager.h"
+#include "game/XPlayerLeaderBoard.h"
+#include "game/XPlayerManager.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/rect.h"
+#include "glitch/core/vector3d.h"
 #include "glitch/video/CNullDriver.h"
 #include "glitch/video/SColor.h"
-#include <stdio.h>
-#include "functions.h"
-#include "globals.h"
 
+#include <cstdio>
+
+extern glitch::IDevice *g_device;
 extern int g_ScreenW;
 extern int g_ScreenH;
-extern glitch::IDevice **g_00514658;
-extern int *g_005146a8;
-extern int *g_005146c8;
 
-GS_EndMultiplayer::~GS_EndMultiplayer()
+enum
 {
-}
+    FADE_TIME = 3000,
+    ONLINE_WAIT_TIME = 10000,
 
-bool GS_EndMultiplayer::isKindOf(int kind)
+    RANKING_1 = 1,
+    RANKING_3 = 3,
+
+    TRACK_END_MULTIPLAYER = 1950
+};
+
+// asks for the manager twice, as the original does wherever it reads this state
+#define GetRankingState() (XPlayerManager::GetInstance(), XPlayerManager::GetInstance()->m_online->m_unk_4->getLeaderboardState())
+
+void GS_EndMultiplayer::onEvent(const IEvent *, const EventManager *)
 {
-    return kind == 12;
 }
 
 int GS_EndMultiplayer::GetTimer()
@@ -31,62 +53,100 @@ int GS_EndMultiplayer::GetTimer()
     return m_timer;
 }
 
-void GS_EndMultiplayer::onEvent(const IEvent *, const EventManager *)
-{
-}
-
 void GS_EndMultiplayer::Render()
 {
-    if (GetParent(0)) {
+    if (GetParent(0))
         GetParent(0)->Render();
-    }
 
-    glitch::video::CNullDriver *driver = (*g_00514658)->m_nullDriver;
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     driver->beginScene2D();
-
-    glitch::core::recti rect;
-    rect.m_unk_0 = 0;
-    rect.m_unk_4 = 0;
-    rect.m_unk_8 = *g_005146c8;
-    rect.m_unk_C = *g_005146a8;
-
-    glitch::video::SColor color = m_unk_18.getInterpolated(
-        m_unk_14, static_cast<float>(m_timer) / 3000.0f);
-    Application::GetInstance()->DrawRectangle(color, rect);
-
+    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
+    Application::GetInstance()->DrawRectangle(m_unk_18.getInterpolated(m_unk_14, m_timer / static_cast<float>(FADE_TIME)), screen);
     driver->endScene2D();
 }
 
-void GS_EndMultiplayer::Release()
+GS_EndMultiplayer::~GS_EndMultiplayer()
 {
-    if (!CGameSettings::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53,
-            "../../src/GameSettings.h");
-    }
-    CGameSettings::Singleton->m_unk_E = false;
-
-    if (!GlobalEventManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
-            "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->detach(EVENT_TOUCH_MOVE, this);
-
-    if (!GlobalEventManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
-            "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->detach(EVENT_TOUCH_PRESS, this);
 }
 
 GS_EndMultiplayer::GS_EndMultiplayer()
 {
-    m_timer = 3000;
-    m_unk_18.Alpha = 0;
-    m_unk_18.Blue = 0;
-    m_unk_18.Green = 0;
-    m_unk_18.Red = 0;
-    m_unk_14.Alpha = 0xff;
-    m_unk_14.Blue = 0;
-    m_unk_14.Green = 0;
-    m_unk_14.Red = 0;
+    m_timer = FADE_TIME;
+    m_unk_18.set(0, 0, 0, 0);
+    m_unk_14.set(255, 0, 0, 0);
+}
+
+void GS_EndMultiplayer::Release()
+{
+    CGameSettings::GetInstance()->m_unk_E = false;
+    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_MOVE, this);
+    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_PRESS, this);
+}
+
+void GS_EndMultiplayer::Update()
+{
+    if (m_timer <= 0)
+        return;
+
+    m_timer -= Application::GetInstance()->m_unk_74;
+    if (!MpManager::GetInstance()->IsOnline())
+        return;
+
+    if (!m_unk_21) {
+        if (!m_unk_20 && (GetRankingState() == RANKING_1 || GetRankingState() == RANKING_3))
+            m_unk_20 = true;
+        if (m_unk_20 && XPlayerManager::GetInstance()->m_unk_4->GetOnlineState() == LOBBY_STATE_13
+            && !XPlayerManager::GetInstance()->m_unk_4->m_unk_14)
+            m_unk_21 = true;
+    }
+
+    if (m_timer <= 0) {
+        XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
+        XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
+    }
+}
+
+int GS_EndMultiplayer::Create()
+{
+    // the closing music goes on where it was
+    const char *music = MpManager::GetInstance()->MP_GetOutroMusic();
+    float cursor = VoxSoundManager::GetInstance()->GetPlayCursor(music);
+    VoxSoundManager::GetInstance()->StopAllSounds(100);
+    VoxSoundManager::GetInstance()->Play(music, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    VoxSoundManager::GetInstance()->SetPlayCursor(music, cursor);
+    CLevel::GetLevel()->StopPostEffect(false, -1);
+
+    if (MpManager::GetInstance()->IsOnline()) {
+        m_timer = ONLINE_WAIT_TIME;
+        m_unk_20 = false;
+        m_unk_21 = false;
+        XPlayerManager::GetInstance()->m_unk_4->OnMPGameOver();
+    } else {
+        m_timer = FADE_TIME;
+    }
+
+    if (FlashManager::GetInstance()->GetHud()) {
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ShowCrosshair(false);
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideAll();
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideTextHint();
+    }
+
+    MpManager::GetInstance()->MP_UpdatePlayerStatistics();
+    TrackingLog::GetInstance()->AddEntry(TRACK_END_MULTIPLAYER, -1, MpManager::GetInstance()->m_unk_8, MpManager::GetInstance()->m_unk_0, CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[0],
+                                         MpManager::GetInstance()->MP_GetPlayerLevel(MpManager::GetInstance()->m_unk_4510[MpManager::GetInstance()->m_unk_4]->m_unk_34), -1, -1, -1, -1, -1,
+                                         CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[7], -1);
+
+    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_PRESS, this);
+    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_MOVE, this);
+
+    FlashManager::GetInstance()->PushMenu("MpInGameMenu", false);
+    if (MpManager::GetInstance()->m_unk_10 == 0)
+        MpManager::GetInstance()->MP_PlayMusic(1);
+    CGameSettings::GetInstance()->m_unk_E = true;
+    return 1;
+}
+
+bool GS_EndMultiplayer::isKindOf(int kind)
+{
+    return kind == 12;
 }

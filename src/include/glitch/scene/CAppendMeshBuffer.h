@@ -11,10 +11,10 @@ struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
     HEADER_INLINE virtual ~CAppendMeshBuffer(); // slot +0x00 0x3af6da
 
     CAppendMeshBuffer(unsigned int, unsigned int, glitch::video::IVideoDriver *, glitch::video::E_BUFFER_USAGE, unsigned int); // 0x3af2c0
-    HEADER_INLINE UnknownRet getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54
+    HEADER_INLINE glitch::video::CPrimitiveStream getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54
     HEADER_INLINE void copyIndexData(void *) const; // 0x35391c
     HEADER_INLINE void copyVertexData(void *) const; // 0x353966
-    HEADER_INLINE glitch::core::stringw allocateConfiguredVertexStreams(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x354d4c
+    HEADER_INLINE boost::intrusive_ptr<glitch::video::CVertexStreams> allocateConfiguredVertexStreams(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x354d4c
     HEADER_INLINE void setup(); // 0x39872c
     HEADER_INLINE void endAppend(); // 0x39877c
     HEADER_INLINE bool compareUsedStreams(const glitch::scene::CAppendMeshBuffer *) const; // 0x3987b8

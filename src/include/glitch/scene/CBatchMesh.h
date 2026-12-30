@@ -57,7 +57,7 @@ struct CBatchMesh : glitch::scene::IMesh {
     virtual ~CBatchMesh(); // slot +0x00 0x3357ae
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x334afe
     virtual unsigned int getMeshBufferCount() const; // slot +0x10 0x335120
-    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x334ada
+    virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getMeshBuffer(unsigned int) const; // slot +0x14 0x334ada
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x33515c
     virtual boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x335138
     virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x335860
@@ -71,6 +71,11 @@ struct CBatchMesh : glitch::scene::IMesh {
     HEADER_INLINE virtual void loadSegmentExtraData(void *, glitch::io::IReadFile *, bool); // slot +0x44 0x3379f4
 
     CBatchMesh(); // 0x3349e0
+    SSegment &getSegment(unsigned int index) // only inlined in the original
+    {
+        const SSegmentInfo &info = m_unk_14[index];
+        return reinterpret_cast<SSegment &>(m_unk_8[(m_unk_20[info.m_unk_0].m_unk_C + info.m_unk_4) * m_unk_70]);
+    }
     void updateBoundingBox() const; // 0x334e36
     int addSegment(unsigned short, unsigned int, short); // 0x335180
     void initStaticSegmentBoundingBoxes(); // 0x335314

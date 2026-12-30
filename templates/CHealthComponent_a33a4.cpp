@@ -1,4 +1,4 @@
-// a4da0 a4dc2 a4de4 a4e06 a4e1e a4e36 a4ee5 a4f27 a4f69 a4fac a4fee a513c a534a a53a8 a542e a55a2 a57b0 a580e a5a1c  start 0
+// a4da0 a4dc2 a4de4 a4e06 a4e1e a4e36 a4ee5 a4f27 a4f69 a4fac a4fee a502f a50b5 a513c a534a a542e a55a2 a57b0 a580e a5a1c  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<CContainerAnimation__> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<CContainerAnimation_> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
