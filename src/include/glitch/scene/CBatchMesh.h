@@ -1,0 +1,111 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
+#include "glitch/scene/IMesh.h"
+
+namespace glitch { namespace scene {
+// size 0x7C
+struct CBatchMesh : glitch::scene::IMesh {
+    struct SBatch;
+    struct SSegment;
+    struct SSegmentInfo;
+    // size about 0x14 (never allocated alone)
+    struct SBatch {
+        ~SBatch(); // 0x33576c
+        glitch::scene::CBatchMesh::SBatch &operator=(const glitch::scene::CBatchMesh::SBatch &); // 0x338be2
+
+        glitch::IReferenceCounted *m_referenceCounted; // +0x0
+        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_4[2]; // +0x4
+        unsigned short m_unk_C; // +0xC
+        unsigned short m_unk_E; // +0xE
+        unsigned short m_unk_10; // +0x10
+        char pad_12[2]; // +0x12
+    };
+    // size about 0x2C (never allocated alone)
+    struct SSegment {
+        void save(glitch::io::IWriteFile *, bool) const; // 0x334b0e
+        void clone(const glitch::scene::CBatchMesh::SSegment &); // 0x335426
+        void load(glitch::io::IReadFile *, bool); // 0x3354d2
+        void setSourceBuffer(const glitch::scene::CMeshBuffer *, const glitch::core::aabbox3df *); // 0x35460a
+
+        int m_unk_0; // +0x0
+        int m_unk_4; // +0x4
+        const glitch::scene::CMeshBuffer *m_meshBuffer; // +0x8
+        const glitch::core::aabbox3df *m_unk_C; // +0xC
+        int m_unk_10; // +0x10
+        int m_unk_14; // +0x14
+        int m_unk_18; // +0x18
+        int m_unk_1C; // +0x1C
+        bool m_unk_20; // +0x20
+        bool m_unk_21; // +0x21
+        unsigned short m_unk_22; // +0x22
+        unsigned short m_unk_24; // +0x24
+        unsigned short m_unk_26; // +0x26
+        unsigned short m_unk_28; // +0x28
+        char pad_2A[2]; // +0x2A
+    };
+    // size about 0x8 (never allocated alone)
+    struct SSegmentInfo {
+
+        int m_unk_0; // +0x0
+        int m_unk_4; // +0x4
+    };
+    virtual ~CBatchMesh(); // slot +0x00 0x3357ae
+    virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x334afe
+    virtual int getMeshBufferCount() const; // slot +0x10 0x335120
+    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x334ada
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x33515c
+    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x335138
+    virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x335860
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x3350ec
+    virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x334aa2
+    virtual void load(glitch::io::IReadFile *, glitch::video::IVideoDriver *, glitch::io::IFileSystem *, glitch::collada::CRootSceneNode *, glitch::collada::CColladaFactory *); // slot +0x30 0x336456
+    virtual void save(glitch::io::IWriteFile *, glitch::video::IVideoDriver *, glitch::os::E_ENDIAN, bool, bool) const; // slot +0x34 0x337022
+    virtual void getIndexRange(unsigned int &, unsigned int &, const glitch::scene::CBatchMesh::SSegment *) const; // slot +0x38 0x3379d0
+    virtual void init(); // slot +0x3C 0x3379e8
+    virtual void saveSegmentExtraData(const void *, glitch::io::IWriteFile *, bool) const; // slot +0x40 0x3379ee
+    virtual void loadSegmentExtraData(void *, glitch::io::IReadFile *, bool); // slot +0x44 0x3379f4
+
+    CBatchMesh(); // 0x3349e0
+    void updateBoundingBox() const; // 0x334e36
+    int addSegment(unsigned short, unsigned int, short); // 0x335180
+    void initStaticSegmentBoundingBoxes(); // 0x335314
+    int sortBatches(const glitch::video::IVideoDriver *, unsigned int *); // 0x3358f0
+    int sort(const glitch::video::IVideoDriver *); // 0x33598e
+    int addBatch(); // 0x336ea2
+    void setBuffer(unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, const boost::intrusive_ptr<glitch::video::CMaterial> &); // 0x336f0c
+    void getSegmentBoundingBox(unsigned int, unsigned int, glitch::core::aabbox3df &) const; // 0x337d98
+    void getSegmentBoundingBox(void *, glitch::core::aabbox3df &) const; // 0x33aa0e
+    glitch::core::vector3df getSegmentCenter(void *) const; // 0x33aaee
+
+    std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > m_unk_8; // +0x8
+    std::vector<glitch::scene::CBatchMesh::SSegmentInfo, glitch::core::SAllocator<glitch::scene::CBatchMesh::SSegmentInfo> > m_unk_14; // +0x14
+    std::vector<glitch::scene::CBatchMesh::SBatch, glitch::core::SAllocator<glitch::scene::CBatchMesh::SBatch> > m_unk_20; // +0x20
+    std::vector<glitch::core::aabbox3df, glitch::core::SAllocator<glitch::core::aabbox3df> > m_unk_2C; // +0x2C
+    glitch::core::aabbox3df m_unk_38; // +0x38
+    glitch::core::aabbox3df m_unk_50; // +0x50
+    int m_unk_68; // +0x68
+    int m_unk_6C; // +0x6C
+    int m_unk_70; // +0x70
+    bool m_unk_74; // +0x74
+    int m_unk_78; // +0x78
+};
+}}
+SIZE_IS(glitch::scene::CBatchMesh, 0x7C);
+AT(glitch::scene::CBatchMesh, m_unk_8, 0x8);
+AT(glitch::scene::CBatchMesh, m_unk_50, 0x50);
+AT(glitch::scene::CBatchMesh, m_unk_78, 0x78);
+SIZE_IS(glitch::scene::CBatchMesh::SBatch, 0x14); // estimated
+AT(glitch::scene::CBatchMesh::SBatch, m_referenceCounted, 0x0);
+AT(glitch::scene::CBatchMesh::SBatch, m_unk_C, 0xC);
+AT(glitch::scene::CBatchMesh::SBatch, m_unk_10, 0x10);
+SIZE_IS(glitch::scene::CBatchMesh::SSegment, 0x2C); // estimated
+AT(glitch::scene::CBatchMesh::SSegment, m_unk_0, 0x0);
+AT(glitch::scene::CBatchMesh::SSegment, m_unk_1C, 0x1C);
+AT(glitch::scene::CBatchMesh::SSegment, m_unk_28, 0x28);
+SIZE_IS(glitch::scene::CBatchMesh::SSegmentInfo, 0x8); // estimated
+AT(glitch::scene::CBatchMesh::SSegmentInfo, m_unk_0, 0x0);
+AT(glitch::scene::CBatchMesh::SSegmentInfo, m_unk_4, 0x4);

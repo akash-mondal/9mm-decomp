@@ -1,0 +1,37 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace vox {
+// size about 0x20 (never allocated alone)
+struct DecoderCursorInterface {
+    virtual ~DecoderCursorInterface() {} // slot +0x00
+    virtual void Init(); // slot +0x08 0x1e2c2e
+    virtual void Shutdown(); // slot +0x0C 0x1e2c34
+    virtual int Decode(void *, int) = 0; // slot +0x10
+    virtual int DecodeRef(void *&, int); // slot +0x14 0x1e2c3a
+    virtual bool HasData() = 0; // slot +0x18
+    virtual void Reset(); // slot +0x1C 0x1e2c50
+    virtual int GetRewindLimit(); // slot +0x20 0x1e2c6c
+    virtual void Rewind(int); // slot +0x24 0x1e2c74
+    virtual int Seek(unsigned int) = 0; // slot +0x28
+    virtual void SetLoop(bool); // slot +0x2C 0x1e2c7a
+    virtual vox::StreamCursorInterface *GetStreamCursor(); // slot +0x30 0x1e2c88
+    virtual bool AllowBufferReference(); // slot +0x34 0x1e2c94
+
+    stb_vorbis *m_unk_4; // +0x4
+    stb_vorbis *m_unk_8; // +0x8
+    int m_unk_C; // +0xC
+    int m_unk_10; // +0x10
+    vox::DecoderInterface *m_decoderInterface; // +0x14
+    vox::StreamCursorInterface *m_streamCursor; // +0x18
+    bool m_loop; // +0x1C
+    char pad_1D[3]; // +0x1D
+};
+}
+SIZE_IS(vox::DecoderCursorInterface, 0x20); // estimated
+AT(vox::DecoderCursorInterface, m_unk_4, 0x4);
+AT(vox::DecoderCursorInterface, m_unk_10, 0x10);
+AT(vox::DecoderCursorInterface, m_loop, 0x1C);

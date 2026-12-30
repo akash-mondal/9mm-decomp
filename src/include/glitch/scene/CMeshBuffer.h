@@ -1,0 +1,27 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/IReferenceCounted.h"
+#include "glitch/video/CPrimitiveStream.h"
+
+namespace glitch { namespace scene {
+// size 0x2C
+struct CMeshBuffer : glitch::IReferenceCounted {
+    virtual ~CMeshBuffer(); // slot +0x00 0x39ba96
+    virtual bool onDelete(); // slot +0x08 0x39ba7c
+
+    CMeshBuffer(unsigned int, const glitch::video::CPrimitiveStream &, bool); // 0x2d4b7e
+    CMeshBuffer(glitch::video::IVideoDriver *, glitch::collada::SMesh &, unsigned int, const glitch::collada::SBufferConfig &, const glitch::collada::SBufferConfig &); // 0x39bd12
+
+    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_8; // +0x8
+    glitch::video::CPrimitiveStream m_primitiveStream; // +0xC
+    int m_unk_24; // +0x24
+    bool m_unk_28; // +0x28
+    char pad_29[3]; // +0x29
+};
+}}
+SIZE_IS(glitch::scene::CMeshBuffer, 0x2C);
+AT(glitch::scene::CMeshBuffer, m_unk_8, 0x8);
+AT(glitch::scene::CMeshBuffer, m_unk_28, 0x28);

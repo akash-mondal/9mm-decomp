@@ -1,0 +1,18 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/scene/CEmptySceneNode.h"
+
+// size 0x13C
+struct CZoneSceneNode : glitch::scene::CEmptySceneNode {
+    virtual ~CZoneSceneNode(); // slot +0x08 0x2d388
+    virtual bool onRegisterSceneNode(); // slot +0x10 0x2d214
+
+    CZoneSceneNode(int, std::vector<glitch::scene::SViewFrustum> *); // 0x2d23e
+
+    int m_unk_138; // +0x138
+};
+SIZE_IS(CZoneSceneNode, 0x13C);
+AT(CZoneSceneNode, m_unk_138, 0x138);

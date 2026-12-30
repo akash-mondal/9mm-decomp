@@ -1,0 +1,28 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/scene/IParticleSpinAffector.h"
+
+namespace glitch { namespace scene {
+// size 0x18
+struct CParticleSpinAffector : glitch::scene::IParticleSpinAffector {
+    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348866
+    virtual ~CParticleSpinAffector(); // slot +0x08 0x348e5c
+    virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int); // slot +0x10 0x348a00
+    virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x3488d4
+    virtual void setSpinTime(float); // slot +0x24 0x348bbc
+    virtual void setVariation(float); // slot +0x28 0x348c10
+    virtual float getSpinTime() const; // slot +0x2C 0x348c1e
+    virtual float getVariation() const; // slot +0x30 0x348c52
+
+    CParticleSpinAffector(unsigned int, float); // 0x348afc
+
+    unsigned int m_unk_8; // +0x8
+    float m_variation; // +0xC
+};
+}}
+SIZE_IS(glitch::scene::CParticleSpinAffector, 0x18);
+AT(glitch::scene::CParticleSpinAffector, m_unk_8, 0x8);
+AT(glitch::scene::CParticleSpinAffector, m_variation, 0xC);

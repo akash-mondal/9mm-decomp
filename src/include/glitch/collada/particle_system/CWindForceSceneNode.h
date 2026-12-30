@@ -1,0 +1,22 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/collada/particle_system/CForceSceneNode.h"
+
+namespace glitch { namespace collada { namespace particle_system {
+// size 0x14C
+struct CWindForceSceneNode : glitch::collada::particle_system::CForceSceneNode {
+    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2d404e
+    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2d42c4
+    virtual ~CWindForceSceneNode(); // slot +0x08 0x2d6620
+    virtual void bind(glitch::collada::CParticleSystemSceneNode *); // slot +0xF4 0x2d4eba
+    virtual void bind(glitch::collada::CGlitchNewParticleSystemSceneNode *); // slot +0xF8 0x2d4e76
+
+    CWindForceSceneNode(const glitch::collada::CColladaDatabase &, const glitch::collada::SForce &); // 0x2d4968
+
+    char pad_128[28]; // +0x128
+};
+}}}
+SIZE_IS(glitch::collada::particle_system::CWindForceSceneNode, 0x14C);

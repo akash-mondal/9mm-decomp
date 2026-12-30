@@ -1,0 +1,20 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "game/IComponentBase.h"
+
+// size 0x1C
+struct CComponentSpawnManager : IComponentBase {
+    virtual ~CComponentSpawnManager(); // slot +0x00 0xf6d48
+
+    CComponentSpawnManager(); // 0xf5f1e
+    void Load(CMemoryStream *); // 0xf79c8
+
+    std::vector<CContainerEnemySpawn> m_unk_4; // +0x4
+    std::vector<CContainerWave> m_unk_10; // +0x10
+};
+SIZE_IS(CComponentSpawnManager, 0x1C);
+AT(CComponentSpawnManager, m_unk_4, 0x4);
+AT(CComponentSpawnManager, m_unk_10, 0x10);

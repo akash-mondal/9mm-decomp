@@ -1,0 +1,18 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace video {
+// size about 0x8 (never allocated alone)
+struct SScopedDriverOrientation {
+    void reset(glitch::video::IVideoDriver *, glitch::video::E_ORIENTATION); // 0x38426a
+
+    glitch::video::IVideoDriver *m_videoDriver; // +0x0
+    glitch::video::E_ORIENTATION m_unk_4; // +0x4
+};
+}}
+SIZE_IS(glitch::video::SScopedDriverOrientation, 0x8); // estimated
+AT(glitch::video::SScopedDriverOrientation, m_videoDriver, 0x0);
+AT(glitch::video::SScopedDriverOrientation, m_unk_4, 0x4);

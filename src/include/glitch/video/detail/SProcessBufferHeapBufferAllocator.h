@@ -1,0 +1,17 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace video { namespace detail {
+// size about 0x4 (never allocated alone)
+struct SProcessBufferHeapBufferAllocator {
+    glitch::video::detail::SProcessBufferHeapBufferAllocator *allocate(unsigned int) const; // 0x3989ae
+    void release(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x3996f6
+
+    glitch::video::IBuffer *m_buffer; // +0x0
+};
+}}}
+SIZE_IS(glitch::video::detail::SProcessBufferHeapBufferAllocator, 0x4); // estimated
+AT(glitch::video::detail::SProcessBufferHeapBufferAllocator, m_buffer, 0x0);

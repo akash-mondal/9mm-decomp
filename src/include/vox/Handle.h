@@ -1,0 +1,26 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace vox {
+// size about 0x18 (never allocated alone)
+struct Handle {
+    virtual ~Handle(); // slot +0x00 0x70092
+    virtual int GetId() const; // slot +0x08 0x6feac
+    virtual vox::Handlable *GetObjectPointer() const; // slot +0x0C 0x6feba
+    virtual void GetTimeStamp(unsigned int &, unsigned int &) const; // slot +0x10 0x6fec6
+    virtual void SetTimeStamp(unsigned int, unsigned int); // slot +0x14 0x6fede
+
+    int m_id; // +0x4
+    int m_unk_8; // +0x8
+    unsigned int m_unk_C; // +0xC
+    unsigned int m_unk_10; // +0x10
+    vox::Handlable *m_objectPointer; // +0x14
+};
+}
+SIZE_IS(vox::Handle, 0x18); // estimated
+AT(vox::Handle, m_id, 0x4);
+AT(vox::Handle, m_unk_C, 0xC);
+AT(vox::Handle, m_objectPointer, 0x14);

@@ -1,0 +1,16 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace core {
+// size about 0x1 (never allocated alone)
+struct SScopedEnableProcessBufferHeapExcess {
+    SScopedEnableProcessBufferHeapExcess(bool); // 0x37d4d8
+
+    bool m_unk_0; // +0x0
+};
+}}
+SIZE_IS(glitch::core::SScopedEnableProcessBufferHeapExcess, 0x1); // estimated
+AT(glitch::core::SScopedEnableProcessBufferHeapExcess, m_unk_0, 0x0);

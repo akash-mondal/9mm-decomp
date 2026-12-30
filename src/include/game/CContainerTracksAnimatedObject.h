@@ -1,0 +1,26 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+// size 0x4C
+struct CContainerTracksAnimatedObject {
+    CContainerTracksAnimatedObject(); // 0x897b6
+    ~CContainerTracksAnimatedObject(); // 0x8f398
+    CContainerTracksAnimatedObject(const CContainerTracksAnimatedObject &); // 0x90026
+    CContainerTracksAnimatedObject &operator=(const CContainerTracksAnimatedObject &); // 0x9113a
+    void Load(CMemoryStream *); // 0x919a0
+
+    int m_unk_0; // +0x0
+    std::vector<CContainerTrackAnimatedEvent> m_unk_4; // +0x4
+    std::vector<CContainerTracksAnimatedPos> m_unk_10; // +0x10
+    std::vector<CContainerTracksAnimatedRot> m_unk_1C; // +0x1C
+    std::vector<CContainerTracksAnimatedScale> m_unk_28; // +0x28
+    std::vector<CContainerTrackAnimatedScript> m_unk_34; // +0x34
+    std::vector<CContainerTrackAnimatedSound> m_unk_40; // +0x40
+};
+SIZE_IS(CContainerTracksAnimatedObject, 0x4C);
+AT(CContainerTracksAnimatedObject, m_unk_0, 0x0);
+AT(CContainerTracksAnimatedObject, m_unk_1C, 0x1C);
+AT(CContainerTracksAnimatedObject, m_unk_40, 0x40);

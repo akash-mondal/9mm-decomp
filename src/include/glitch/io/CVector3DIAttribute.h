@@ -1,0 +1,17 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/io/CNumbersAttribute.h"
+
+namespace glitch { namespace io {
+// size 0x30
+struct CVector3DIAttribute : glitch::io::CNumbersAttribute {
+    virtual ~CVector3DIAttribute(); // slot +0x00 0x326eda
+    virtual glitch::core::matrix4 getMatrix(); // slot +0x44 0x327a92
+    virtual int getType() const; // slot +0x104 0x321be2
+    virtual int getTypeString() const; // slot +0x108 0x321bec
+};
+}}
+SIZE_IS(glitch::io::CVector3DIAttribute, 0x30);

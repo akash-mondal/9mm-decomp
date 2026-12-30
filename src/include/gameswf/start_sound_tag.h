@@ -1,0 +1,25 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "gameswf/array.h"
+#include "gameswf/execute_tag.h"
+
+namespace gameswf {
+// size 0x20
+struct start_sound_tag : gameswf::execute_tag {
+    virtual ~start_sound_tag(); // slot +0x00 0x41bb14
+    virtual void execute(gameswf::character *); // slot +0x08 0x41b9ae
+
+    void read(gameswf::stream *, int, gameswf::movie_definition_sub *, const gameswf::sound_sample *); // 0x41bb5e
+
+    unsigned short m_unk_4; // +0x4
+    int m_unk_8; // +0x8
+    bool m_unk_C; // +0xC
+    gameswf::array<gameswf::sound_envelope> m_unk_10; // +0x10
+};
+}
+SIZE_IS(gameswf::start_sound_tag, 0x20);
+AT(gameswf::start_sound_tag, m_unk_4, 0x4);
+AT(gameswf::start_sound_tag, m_unk_10, 0x10);

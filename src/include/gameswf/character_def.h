@@ -1,0 +1,34 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "gameswf/as_object_interface.h"
+#include "gameswf/smart_ptr_proxy.h"
+
+namespace gameswf {
+// size about 0x20 (never allocated alone)
+struct character_def : gameswf::as_object_interface {
+    virtual ~character_def(); // slot +0x00 0x4352b6
+    virtual bool is(int) const; // slot +0x08 0x43435c
+    virtual void display(gameswf::character *); // slot +0x0C 0x43436a
+    virtual bool point_test_local(float, float); // slot +0x10 0x434370
+    virtual void get_bound(gameswf::rect *); // slot +0x14 0x434378
+    virtual gameswf::character *create_character_instance(gameswf::character *, int); // slot +0x18 0x401c36
+    virtual void output_cached_data(gameswf::tu_file *, const gameswf::cache_options &); // slot +0x1C 0x43437e
+    virtual void input_cached_data(gameswf::tu_file *); // slot +0x20 0x434384
+    virtual void csm_textsetting(gameswf::stream *, int); // slot +0x24 0x43438a
+    virtual gameswf::as_function *instanciate_class(gameswf::character *) const; // slot +0x28 0x434390
+
+    character_def(gameswf::player *); // 0x4351c0
+    void set_registered_class_constructor(const gameswf::as_value &); // 0x3ff31e
+    void instanciate_registered_class(gameswf::character *); // 0x4017b4
+
+    int m_unk_C; // +0xC
+    gameswf::smart_ptr_proxy m_unk_10; // +0x10
+    gameswf::smart_ptr_proxy m_unk_18; // +0x18
+};
+}
+SIZE_IS(gameswf::character_def, 0x20); // estimated
+AT(gameswf::character_def, m_unk_C, 0xC);
+AT(gameswf::character_def, m_unk_18, 0x18);

@@ -1,0 +1,19 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "game/IComponentBase.h"
+
+// size 0x14
+struct CComponentFootStepSoundsComponent : IComponentBase {
+    virtual ~CComponentFootStepSoundsComponent(); // slot +0x00 0x9cbfa
+
+    void Load(CMemoryStream *); // 0x9d538
+
+    int m_unk_4; // +0x4
+    std::vector<CContainerSoundsForSurfaces> m_unk_8; // +0x8
+};
+SIZE_IS(CComponentFootStepSoundsComponent, 0x14);
+AT(CComponentFootStepSoundsComponent, m_unk_4, 0x4);
+AT(CComponentFootStepSoundsComponent, m_unk_8, 0x8);

@@ -1,0 +1,22 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace video {
+// size 0x10
+struct SVertexStreamData {
+    glitch::video::SVertexStreamData &operator=(glitch::video::SVertexStream &); // 0x2dbb3a
+
+    glitch::IReferenceCounted *m_referenceCounted; // +0x0
+    glitch::video::IBuffer *m_buffer; // +0x4
+    int m_unk_8; // +0x8
+    unsigned short m_unk_C; // +0xC
+    unsigned short m_unk_E; // +0xE
+};
+}}
+SIZE_IS(glitch::video::SVertexStreamData, 0x10);
+AT(glitch::video::SVertexStreamData, m_referenceCounted, 0x0);
+AT(glitch::video::SVertexStreamData, m_unk_8, 0x8);
+AT(glitch::video::SVertexStreamData, m_unk_E, 0xE);

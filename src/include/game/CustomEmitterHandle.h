@@ -1,0 +1,12 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "vox/EmitterHandle.h"
+
+// size about 0x20 (never allocated alone)
+struct CustomEmitterHandle : vox::EmitterHandle {
+    virtual ~CustomEmitterHandle(); // slot +0x00 0x702b6
+};
+SIZE_IS(CustomEmitterHandle, 0x20); // estimated

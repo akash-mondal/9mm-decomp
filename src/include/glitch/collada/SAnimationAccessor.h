@@ -1,0 +1,41 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace collada {
+// size about 0xC (never allocated alone)
+struct SAnimationAccessor {
+    bool hasDefaultValue() const; // 0x3c2824
+    int getOffsets() const; // 0x3c283a
+    int getScales() const; // 0x3c284a
+    int getOutput(int) const; // 0x3c285a
+    int getDefaultValue() const; // 0x3c2878
+    int getChannelsCount() const; // 0x3c2888
+    void getValue(int, void *, int &, bool) const; // 0x3c2896
+    void applyValue(int, int, void *, glitch::collada::animation_track::CApplicatorInfo *, int &, bool) const; // 0x3c28d4
+    void applyValue(int, void *, glitch::collada::animation_track::CApplicatorInfo *, int &, bool) const; // 0x3c2924
+    void getValue(int, int, void *, int &, bool) const; // 0x3c296a
+    int getType(int) const; // 0x3c29b0
+    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &, int) const; // 0x3c29c8
+    float findKeyFrameNo(int, int, int &, float &, int) const; // 0x3c2b74
+    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &) const; // 0x3c2bcc
+    float findKeyFrameNo(int, int, int &) const; // 0x3c2d2a
+    float findKeyFrameNo(int, const glitch::res::vector<int> &, int, int &, float &) const; // 0x3c2d74
+    float findKeyFrameNo(int, int, int &, float &) const; // 0x3c2eee
+    int getLength(int) const; // 0x3c2f3e
+    template<typename M0, int M1> bool findKeyFrameNo(const glitch::res::vector<int> &, int, int &) const; // 0x3c2fea
+    template<typename M0, int M1> bool findKeyFrameNo(const glitch::res::vector<int> &, int, int &, int) const; // 0x3c305e
+    template<typename M0, int M1> bool findKeyFrameNoEx(int, const glitch::res::vector<int> &, int, int &, float &, int) const; // 0x3c3174
+    template<typename M0, int M1> bool findKeyFrameNoEx(int, const glitch::res::vector<int> &, int, int &) const; // 0x3c34b2
+    template<typename M0, int M1> bool findKeyFrameNoEx(int, const glitch::res::vector<int> &, int, int &, float &) const; // 0x3c3522
+
+    int m_unk_0; // +0x0
+    int m_unk_4; // +0x4
+    float *m_unk_8; // +0x8
+};
+}}
+SIZE_IS(glitch::collada::SAnimationAccessor, 0xC); // estimated
+AT(glitch::collada::SAnimationAccessor, m_unk_0, 0x0);
+AT(glitch::collada::SAnimationAccessor, m_unk_8, 0x8);

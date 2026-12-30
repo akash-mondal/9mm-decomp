@@ -1,0 +1,19 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/io/CNumbersAttribute.h"
+
+namespace glitch { namespace io {
+// size 0x30
+struct CTriangleAttribute : glitch::io::CNumbersAttribute {
+    virtual ~CTriangleAttribute(); // slot +0x00 0x32710a
+    virtual glitch::core::plane3df getPlane(); // slot +0x74 0x324e94
+    virtual int getType() const; // slot +0x104 0x321c82
+    virtual int getTypeString() const; // slot +0x108 0x321c8c
+
+    CTriangleAttribute(const char *, glitch::core::triangle3df, bool); // 0x3258a6
+};
+}}
+SIZE_IS(glitch::io::CTriangleAttribute, 0x30);

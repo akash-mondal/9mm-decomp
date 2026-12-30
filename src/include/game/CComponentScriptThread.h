@@ -1,0 +1,12 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "game/IComponentBase.h"
+
+// size about 0x4 (never allocated alone)
+struct CComponentScriptThread : IComponentBase {
+    virtual ~CComponentScriptThread(); // slot +0x00 0xf6d9c
+};
+SIZE_IS(CComponentScriptThread, 0x4); // estimated

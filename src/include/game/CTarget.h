@@ -1,0 +1,21 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
+
+// size 0x20
+struct CTarget {
+
+    CGameObject *m_gameObject; // +0x0
+    unsigned int m_unk_4; // +0x4
+    float m_unk_8; // +0x8
+    float m_unk_C; // +0xC
+    glitch::core::vector3df m_unk_10; // +0x10
+    CZone *m_zone; // +0x1C
+};
+SIZE_IS(CTarget, 0x20);
+AT(CTarget, m_gameObject, 0x0);
+AT(CTarget, m_unk_C, 0xC);
+AT(CTarget, m_zone, 0x1C);

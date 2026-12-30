@@ -1,0 +1,30 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/io/IAttribute.h"
+
+namespace glitch { namespace io {
+// size 0x18
+struct CLightAttribute : glitch::io::IAttribute {
+    virtual ~CLightAttribute(); // slot +0x00 0x326bd4
+    virtual glitch::core::stringc getString(); // slot +0x1C 0x325394
+    virtual glitch::core::stringw getStringW(); // slot +0x20 0x326312
+    virtual bool getBool(); // slot +0x28 0x321fbe
+    virtual boost::intrusive_ptr<glitch::video::CLight> getLight(); // slot +0x7C 0x323fb4
+    virtual void setString(const char *); // slot +0x90 0x321d64
+    virtual int getType() const; // slot +0x104 0x321d6a
+    virtual int getTypeString() const; // slot +0x108 0x321d74
+    virtual void getString(char *); // slot +0x10C 0x323ea8
+    virtual void setLight(const boost::intrusive_ptr<glitch::video::CLight> &); // slot +0x110 0x324e64
+
+    CLightAttribute(const char *, const boost::intrusive_ptr<glitch::video::CLight> &, glitch::video::IVideoDriver *, bool); // 0x325446
+
+    boost::intrusive_ptr<glitch::video::CLight> m_light; // +0x10
+    glitch::video::IVideoDriver *m_videoDriver; // +0x14
+};
+}}
+SIZE_IS(glitch::io::CLightAttribute, 0x18);
+AT(glitch::io::CLightAttribute, m_light, 0x10);
+AT(glitch::io::CLightAttribute, m_videoDriver, 0x14);

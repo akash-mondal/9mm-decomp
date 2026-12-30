@@ -1,0 +1,28 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/io/IAttributeExchangingObject.h"
+
+namespace glitch { namespace scene {
+// size about 0xC (never allocated alone)
+struct IParticleEmitter : virtual glitch::io::IAttributeExchangingObject {
+    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348098
+    virtual ~IParticleEmitter(); // slot +0x08 0x34865a
+    virtual bool emitt(unsigned int, unsigned int, glitch::scene::SParticle *&) = 0; // slot +0x10
+    virtual void setDirection(const glitch::core::vector3df &) = 0; // slot +0x14
+    virtual void setMinParticlesPerSecond(unsigned int) = 0; // slot +0x18
+    virtual void setMaxParticlesPerSecond(unsigned int) = 0; // slot +0x1C
+    virtual void setMinStartColor(const glitch::video::SColor &) = 0; // slot +0x20
+    virtual void setMaxStartColor(const glitch::video::SColor &) = 0; // slot +0x24
+    virtual const glitch::core::vector3df &getDirection() const = 0; // slot +0x28
+    virtual unsigned int getMinParticlesPerSecond() const = 0; // slot +0x2C
+    virtual unsigned int getMaxParticlesPerSecond() const = 0; // slot +0x30
+    virtual CGameObject **getMinStartColor() const = 0; // slot +0x34
+    virtual CGameObject **getMaxStartColor() const = 0; // slot +0x38
+    virtual bool deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x34809e
+    virtual int getType() const; // slot +0x40 0x3480a6
+};
+}}
+SIZE_IS(glitch::scene::IParticleEmitter, 0xC); // estimated

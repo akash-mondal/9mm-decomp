@@ -1,0 +1,20 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/gui/IGUIToolBar.h"
+
+namespace glitch { namespace gui {
+// size 0xCC
+struct CGUIToolBar : glitch::gui::IGUIToolBar {
+    virtual ~CGUIToolBar(); // slot +0x00 0x319f26
+    virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x319c6a
+    virtual void updateAbsolutePosition(); // slot +0x0C 0x319994
+    virtual void draw(); // slot +0x20 0x31992c
+    virtual glitch::gui::CGUIButton *addButton(int, const wchar_t *, const wchar_t *, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, bool, bool); // slot +0x7C 0x3199be
+
+    CGUIToolBar(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x319afa
+};
+}}
+SIZE_IS(glitch::gui::CGUIToolBar, 0xCC);

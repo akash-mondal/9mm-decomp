@@ -1,0 +1,19 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace collada { namespace animation_track {
+// size 0xC
+struct CMaterialApplicatorInfo {
+    virtual ~CMaterialApplicatorInfo(); // slot +0x00 0x2f2352
+    virtual void clone() const; // slot +0x08 0x2f2360
+
+    int m_unk_4; // +0x4
+    int m_unk_8; // +0x8
+};
+}}}
+SIZE_IS(glitch::collada::animation_track::CMaterialApplicatorInfo, 0xC);
+AT(glitch::collada::animation_track::CMaterialApplicatorInfo, m_unk_4, 0x4);
+AT(glitch::collada::animation_track::CMaterialApplicatorInfo, m_unk_8, 0x8);

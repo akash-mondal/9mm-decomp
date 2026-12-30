@@ -1,0 +1,16 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/io/CNumbersAttribute.h"
+
+namespace glitch { namespace io {
+// size 0x30
+struct CLine2dAttribute : glitch::io::CNumbersAttribute {
+    virtual ~CLine2dAttribute(); // slot +0x00 0x327150
+    virtual int getType() const; // slot +0x104 0x321c96
+    virtual int getTypeString() const; // slot +0x108 0x321ca0
+};
+}}
+SIZE_IS(glitch::io::CLine2dAttribute, 0x30);

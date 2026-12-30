@@ -1,0 +1,59 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/scene/CBatchMesh.h"
+#include "glitch/scene/IMeshSceneNode.h"
+
+namespace glitch { namespace scene {
+// size 0x150
+struct CBatchSceneNode : glitch::scene::IMeshSceneNode {
+    virtual bool serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x339350
+    virtual bool deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3392ba
+    virtual ~CBatchSceneNode(); // slot +0x08 0x339b5c
+    virtual bool onRegisterSceneNode(); // slot +0x10 0x33a3ee
+    virtual void render(void *); // slot +0x1C 0x33a2d8
+    virtual float *getBoundingBox() const; // slot +0x30 0x3391e0
+    virtual int getTransformedBoundingBox() const; // slot +0x34 0x33901a
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x339270
+    virtual int getMaterialCount() const; // slot +0x88 0x3392a2
+    virtual int getType() const; // slot +0xBC 0x33a64a
+    virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &); // slot +0xF4 0x339028
+    virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x33902e
+    virtual void setup(bool, glitch::video::IVideoDriver *); // slot +0xFC 0x3391f8
+    virtual void postCompile(); // slot +0x100 0x33974a
+    virtual void preRegisterSceneNode(); // slot +0x104 0x33a654
+    virtual bool isSegmentVisible(const glitch::scene::CBatchMesh::SSegment &); // slot +0x108 0x33a65a
+    virtual bool updateIndices(unsigned int, const boost::intrusive_ptr<glitch::video::IBuffer> &, const boost::intrusive_ptr<const glitch::video::IBuffer> &); // slot +0x10C 0x339460
+
+    CBatchSceneNode(int); // 0x339534
+    void invalidateVisibleIndexCache(unsigned int); // 0x33904c
+    void setVisibleIndexCache(bool); // 0x339164
+    void registerSolidBatches(); // 0x339674
+    void registerTransparentBatches(); // 0x339948
+    void renderSolidBatch(glitch::video::IVideoDriver *, unsigned int); // 0x339bec
+    void flushTransparentBatch(glitch::video::IVideoDriver *); // 0x339f8c
+    void renderTransparentSegment(glitch::video::IVideoDriver *, glitch::scene::CBatchMesh::SSegment &); // 0x33a23c
+    void addVisibleSegmentRaw(glitch::scene::CBatchMesh::SSegment &); // 0x33a666
+    glitch::scene::CBatchMesh *allocateDefaultBatchMesh() const; // 0x33aac8
+    template<typename M0> void addVisibleSegments(unsigned int, M0); // 0x33a6e2
+
+    glitch::scene::CBatchMesh *m_batchMesh; // +0x118
+    int m_unk_11C; // +0x11C
+    glitch::gui::EGUI_ALIGNMENT m_segmentAutomaticCulling; // +0x120
+    int m_unk_124; // +0x124
+    int m_unk_128; // +0x128
+    int m_unk_12C; // +0x12C
+    bool m_registerSolidBatchesOnce; // +0x130
+    boost::intrusive_ptr<glitch::video::IBuffer> m_unk_134; // +0x134
+    bool m_hasVisibleIndexCache; // +0x138
+    glitch::core::stringw *m_unk_13C; // +0x13C
+    glitch::core::stringw *m_unk_140; // +0x140
+    int m_unk_144; // +0x144
+};
+}}
+SIZE_IS(glitch::scene::CBatchSceneNode, 0x150);
+AT(glitch::scene::CBatchSceneNode, m_batchMesh, 0x118);
+AT(glitch::scene::CBatchSceneNode, m_registerSolidBatchesOnce, 0x130);
+AT(glitch::scene::CBatchSceneNode, m_unk_144, 0x144);

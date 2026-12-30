@@ -1,0 +1,14 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace ps {
+// size not seen, from glitch::ps::PSBillboardTexCoordsBaker<glitch::ps::SParticle>
+template<typename T0> struct PSBillboardTexCoordsBaker {
+    static void getPerParticleTexCoords(const glitch::ps::IParticleContext<T0> *, __gnu_cxx::__normal_iterator<const T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >); // 0x3c1cc6
+
+    static unsigned char TexCoords[32]; // 0x598cc0
+};
+}}

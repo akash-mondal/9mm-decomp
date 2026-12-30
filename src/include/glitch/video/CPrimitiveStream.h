@@ -1,0 +1,31 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+
+namespace glitch { namespace video {
+// size about 0x18 (never allocated alone)
+struct CPrimitiveStream {
+    template<typename T0> struct SMapBuffer;
+    // size about 0x8 (never allocated alone), from glitch::video::CPrimitiveStream::SMapBuffer<const unsigned short>
+    template<typename T0> struct SMapBuffer {
+
+        char pad_0[4]; // +0x0
+        int m_unk_4; // +0x4
+    };
+    unsigned long getPrimitiveCount() const; // 0x387e2c
+
+    glitch::video::IBuffer *m_buffer; // +0x0
+    int m_unk_4; // +0x4
+    unsigned long m_unk_8; // +0x8
+    int m_unk_C; // +0xC
+    unsigned long m_unk_10; // +0x10
+    unsigned short m_unk_14; // +0x14
+    unsigned short m_unk_16; // +0x16
+};
+}}
+SIZE_IS(glitch::video::CPrimitiveStream, 0x18); // estimated
+AT(glitch::video::CPrimitiveStream, m_buffer, 0x0);
+AT(glitch::video::CPrimitiveStream, m_unk_C, 0xC);
+AT(glitch::video::CPrimitiveStream, m_unk_16, 0x16);

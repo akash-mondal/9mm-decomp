@@ -1,0 +1,57 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/core/detail/SSharedStringHeapEntry.h"
+#include "glitch/video/detail/material.h"
+
+namespace glitch { namespace video {
+// size about 0x18 (never allocated alone)
+struct CMaterial {
+    struct SStateWithoutRenderState;
+    // size about 0x4 (never allocated alone)
+    struct SStateWithoutRenderState {
+
+        bool m_unk_0; // +0x0
+        bool m_unk_1; // +0x1
+        bool m_unk_2; // +0x2
+        bool m_unk_3; // +0x3
+    };
+    ~CMaterial(); // 0x36fed0
+    CMaterial(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370696
+    bool equals(unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x1c8fc6
+    bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
+    bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
+    int getBlendEnable() const; // 0x3538b8
+    bool getTechnique() const; // 0x36c104
+    void updateParametersHashCode(unsigned char) const; // 0x36c168
+    bool compare(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f4a4
+    bool areParametersEqual(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f6de
+    void updateHashCode(unsigned char) const; // 0x3700c6
+    void init(const unsigned char *, const glitch::video::detail::material::SRenderState *, bool); // 0x3705fe
+    void reset(const glitch::video::detail::material::SRenderState *); // 0x37065a
+    static glitch::collada::SMesh *allocateProcessBufferHeap(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370780
+    glitch::collada::SMesh *cloneHeap(const char *) const; // 0x3707ee
+    static glitch::core::stringw allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370848
+    static boost::intrusive_ptr<glitch::video::CMaterial> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, unsigned char); // 0x3708d8
+    glitch::core::stringw clone(const char *) const; // 0x37092c
+    void unsetParametersDirty(unsigned char); // 0x398aaa
+    unsigned int getHashCode() const; // 0x3a46d6
+
+    int m_unk_0; // +0x0
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_4; // +0x4
+    glitch::video::CMaterial::SStateWithoutRenderState m_stateWithoutRenderState; // +0x8
+    int m_unk_C; // +0xC
+    glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x10
+    unsigned char m_unk_14; // +0x14
+    char pad_15[3]; // +0x15
+};
+}}
+SIZE_IS(glitch::video::CMaterial, 0x18); // estimated
+AT(glitch::video::CMaterial, m_unk_0, 0x0);
+AT(glitch::video::CMaterial, m_unk_C, 0xC);
+AT(glitch::video::CMaterial, m_unk_14, 0x14);
+SIZE_IS(glitch::video::CMaterial::SStateWithoutRenderState, 0x4); // estimated
+AT(glitch::video::CMaterial::SStateWithoutRenderState, m_unk_0, 0x0);
+AT(glitch::video::CMaterial::SStateWithoutRenderState, m_unk_3, 0x3);

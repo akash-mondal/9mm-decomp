@@ -1,0 +1,18 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/ps/IParticleContext.h"
+
+namespace glitch { namespace ps {
+// size about 0x6C (never allocated alone), from glitch::ps::IParticleSystem<glitch::ps::SParticle>
+template<typename T0> struct IParticleSystem : glitch::ps::IParticleContext<T0> {
+    virtual int *getPRand(); // slot +0x00 0x2df9d0
+    virtual ~IParticleSystem(); // slot +0x04
+    virtual void init(); // slot +0x0C 0x2df898
+    virtual void update(float); // slot +0x10 0x2e6f12
+    virtual float *getWorldMatrixPtr() const; // slot +0x14 0x2df88c
+    template<typename M0> int bindForce(typename M0::parameters_type &); // 0x2d3eee
+};
+}}

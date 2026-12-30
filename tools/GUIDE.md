@@ -1,0 +1,54 @@
+# How to write 9mm functions (everything goes through the command `nine`)
+
+Goal: the game as readable C++ that provably behaves like the original machine code and later compiles for the browser. You take a unit (a few functions, mostly of one class), write them, test them, hand them in, and take the next one. `nine` alone lists its commands.
+
+## Rules that are never broken
+- Private work: no push, no uploads, no web search for this code. Never use leaked or proprietary source, not even from memory. The open-source ancestors that `nine show` prints are allowed and useful.
+- Work only through `nine` and only on your own unit. Do not edit `~/9mm-private/tools`, `work.db`, `game`. No git, no other agents, no questions. No heavy scripts: the machine is shared.
+- Never trick the test. An honest `nine skip` is better than code that only fits the test.
+
+## Loop
+1. `nine claim --agent NAME --tier TIER`: a unit with its functions and the file to write.
+2. `nine class CLASS` shows the class with its fields and methods. `nine show ADDR ADDR ...` shows all functions of the unit at once: draft, machine code, callers, sometimes the open-source ancestor. Read them ALL before writing.
+3. Write the whole file in one go. `nine check FILE` tests every function in it (about a second).
+4. Repair what fails. The message names the call, argument, field or result that differs. After about 5 failed tries on one function: `nine skip ADDR --agent NAME --why "exact reason"`, and take that function out of the file.
+5. `nine submit FILE --agent NAME`, `nine done --agent NAME`, then claim again. Go on until `nine claim` says STOP or that no unit is left. Do not stop earlier to report.
+
+## A file
+```cpp
+// Menus/HudState.cpp
+#include "Menus/HudState.h"          // the shared header that `nine class` names
+#include "glitch/core/vector3d.h"
+
+namespace Menus {
+
+bool HudState::IsPointIn(int x, int y) const
+{
+    return x >= m_left && y >= m_top && x <= m_right && y <= m_bottom;
+}
+
+}
+```
+- Functions are found by their exact symbol: same class, namespace, `const`, `static` and parameter types as in the name `nine show` prints. The result type is not part of the name: read it from the machine code (al = bool/char, eax = int or pointer, st0 = float/double) and from the line `result:`.
+- Write ordinary C++: `new`, `delete`, virtual calls (`object->Update()`), constructors with base classes and initialiser lists, `std::string`, `std::vector`, `std::map` (the original's old library headers are used, so inlined string and vector code becomes one normal call), `boost::intrusive_ptr`, `reinterpret_cast` only where the original really reinterprets data.
+- What the original compiled into a class automatically (vtable pointers, base constructors, destruction of members, reference counting of smart pointers) comes from the declarations. Do not write it by hand. A destructor is often just `{}`: the deleting version is generated.
+- Small helpers that the original has inlined: call them by their name if they exist (`nine find NAME`); the tester accepts both the call and the inlined form. Compiler tricks become normal code again: multiplication by a magic number is a division, `sar`/`shr 31` pairs are `/ 2^n`, jump tables are `switch`.
+- Assertions are calls with file and line in the original. Write them the same way with the literal values, if they are there.
+- A global without a name: `extern Type g_0052b6c8;` (address with 8 digits; also `fn_`, `k_`, `vt_`), declared in your file. Named ones: `nine refs` and `nine find` help.
+- Constants: write the value (`0.5f`), not an extern.
+
+## Types and headers
+- The headers in `src/include` were generated from the program: offsets are right, but field types and names are often only guesses (`m_1C`). Keep the names in the code. If you know what a field means, record it: `nine name HudState::m_1C m_ammoCount --why "printed as ammo in UpdateAmmo"`. The rename is done everywhere later.
+- If a field's type is wrong or missing (padding), correct it in the header: read the file again right before editing, change only that line, keep every offset and the class size, never rename, never reformat. Many agents use these files now.
+- If a type has no header, declare the few things you need at the top of your .cpp, with real names if you know them.
+- Do not turn offsets into pointer arithmetic with casts: add the field instead. Such code, names from the draft (`iVar1`, `param_1`, `local_10`), `goto` and assembly are refused.
+
+## What `nine check` says
+- PASS: behaves the same in all test inputs.
+- FAIL `call 2: goes to X, original calls Y`, `argument word 1 is ...` (word 0 is `this`), `memory object+0x1c becomes ...` (offset within the object), `returns ...`: compare with the machine code. Frequent reasons: signed/unsigned, `<` against `<=`, order of calls, float against double, a condition that is evaluated too early, a value read again after a call.
+- FAIL `ended with crash`: a missing null check or wrong field. `ended with return (original: throw)`: the original calls abort or assert there.
+- NOINPUT: the tester could not run the original. Compare every line with the machine code yourself, then submit; a reviewer reads these.
+- ERROR `unknown names`: a function or global that does not exist under that exact name; look at `nine show` for the right parameter types.
+
+## Style
+Write what a good game programmer would have written: early returns, clear loops, enums or named constants for repeated numbers, meaningful local names. Comments only where the reason is not obvious. No restating of instructions, no addresses in comments.

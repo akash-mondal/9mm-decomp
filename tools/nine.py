@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""nine: the shared work queue of the 9mm decompilation. All agents take, test and hand in work through it.
+  nine claim --agent NAME --tier easy|medium|hard   next unit: neighbouring functions, usually of one class
+  nine show NAME|ADDR ...        everything known about functions: draft, machine code, callers, open-source ancestor
+  nine class NAME                the class as declared in the shared headers, and its finished functions
+  nine check FILE [FUNCTION]     test the functions of a file against the original (nothing is stored)
+  nine submit FILE --agent NAME  test and store
+  nine skip NAME|ADDR --agent NAME --why TEXT     give a function back with the exact reason
+  nine done --agent NAME         finish the unit
+  nine name CLASS::FIELD NEWNAME --why TEXT       propose a good name for a field or placeholder method (applied everywhere later)
+  nine asm|draft|refs NAME|ADDR  whole listing | whole draft | callers and users of a function or a global
+  nine find TEXT                 search function names      nine status    progress in numbers"""
+import sys,os,re,json,time,sqlite3,subprocess,fcntl,argparse,random,bisect,collections
+from pathlib import Path
+sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import t9,todo
+R=Path(t9.R); SRC=R/'src'; RAM=Path('/dev/shm/9mm'); INC=['-I',str(SRC/'include'),'-I',str(SRC)]
+LEASE=2.5*3600; TIERS=('easy','medium','hard')
+def W():
+    d=sqlite3.connect(R/'work.db',timeout=120,isolation_level=None); d.row_factory=sqlite3.Row; d.execute('pragma journal_mode=wal'); d.execute('pragma synchronous=normal')
+    d.executescript("""create table if not exists fn(addr integer primary key,unit text,cls text,size integer,state text not null default 'open',agent text,file text,ret integer,cov text,why text,tries integer default 0,at real);
+create table if not exists unit(unit text primary key,cls text,tier text,prio real,size integer,n integer,file text,state text not null default 'open',agent text,at real);
+create table if not exists ev(at real,agent text,what text,addr integer,info text);
+create table if not exists fieldname(at real,agent text,old text,new text,why text);
+create index if not exists fu on fn(unit); create index if not exists us on unit(state,tier,prio);"""); return d
+def ev(d,ag,w,a=None,info=''): d.execute('insert into ev values(?,?,?,?,?)',(time.time(),ag,w,a,info[:900]))
+_T={}
+def dem(a): return todo.FN.get(a) or t9.info()['F'][a][0]
+def depth0(s):
+    o=[];k=0
+    for c in s:
+        if c=='<': k+=1
+        elif c=='>': k-=1
+        elif k==0: o.append(c)
+    return ''.join(o)
+def qual(a):
+    s=dem(a)
+    if s.startswith(('-[','+[')): return s[2:].split()[0]
+    s=re.sub(r'^(non-virtual thunk to |virtual thunk to )','',s).replace('operator<<','operator_shl').replace('operator>>','operator_shr').replace('operator<=','operator_le').replace('operator>=','operator_ge').replace('operator->','operator_arrow').replace('operator<','operator_lt').replace('operator>','operator_gt').replace('(anonymous namespace)','anon'); s=depth0(s).split('(')[0]; s=s.split(' ')[-1] if 'operator ' not in s else s
+    return '::'.join(s.split('::')[:-1])
+def addrs(x):
+    I=t9.info(); x=x.strip()
+    if x in I['N2A']: return [I['N2A'][x]]
+    if re.fullmatch(r'(0x)?[0-9a-fA-F]{3,8}',x) and int(x,16) in I['F']: return [int(x,16)]
+    q=_T.get('byname')
+    if q is None:
+        q=_T['byname']=collections.defaultdict(list)
+        for a in I['A']: s=dem(a); q[s].append(a); q[depth0(s).split('(')[0].split(' ')[-1]].append(a)
+    if x in q: return q[x]
+    m=[a for a in I['A'] if x in dem(a)]
+    if 0<len(m)<=6: return m
+    raise SystemExit(f"'{x}': "+(f'{len(m)} functions match, be more exact: '+'; '.join(f'{a:x} {dem(a)[:90]}' for a in m[:12]) if m else 'no such function'))
+def ddb():
+    if 'd' not in _T: _T['d']=sqlite3.connect(f'file:{RAM}/drafts.db?mode=ro&immutable=1',uri=True); _T['d'].row_factory=sqlite3.Row
+    return _T['d']
+def draft(a):
+    r=ddb().execute('select * from draft where addr=?',(a,)).fetchone(); c=(r['c'] or '') if r else ''; c=re.sub(r'/\*.*?\*/\s*','',c,count=1,flags=re.S); return re.sub(r'\n\s*\n+','\n',c).strip(),r
+def asm(a,mx=100000):
+    import capstone
+    I=t9.info(); md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); o=[]
+    L=_T.setdefault('lib',{v:k for k,v in I['D'].items()})
+    for x in md.disasm(I['real'][a-0x1000:I['NEXT'][a]-0x1000],a):
+        c=''
+        for h in re.findall(r'0x[0-9a-f]{4,8}',x.op_str):
+            v=int(h,16)
+            if v in I['F']: c=dem(v)[:110]
+            elif v in I['stubs']: c=I['stubs'][v]
+            elif v in L: c=L[v]
+            elif 0x44e000<=v<0x514000:
+                b=I['real'][v-0x1000:v-0x1000+60].split(b'\0')[0]
+                if len(b)>2 and all(31<q<127 for q in b): c=json.dumps(b.decode())
+                elif v>0: 
+                    import struct
+                    f=struct.unpack('<f',I['real'][v-0x1000:v-0xffc])[0]; c=f'float {f:.7g}' if 1e-6<abs(f)<1e9 else ''
+        o.append(f'{x.address:x}  {x.mnemonic} {x.op_str}'+(f'   ; {c}' if c else ''))
+        if len(o)>=mx: o.append('... (nine asm for the rest)'); break
+    return '\n'.join(o)
+def lib(a):
+    if 'libs' not in _T: _T['libs']={x['addr']:x for x in json.load(open(R/'libs/libs.json')) if x.get('file')}
+    x=_T['libs'].get(a)
+    if not x: return ''
+    m=re.search(r'line (\d+)',x['note'])
+    if not m or not os.path.exists(x['file']): return ''
+    L=open(x['file'],encoding='latin1').read().split('\n'); n=int(m[1])-1; o=[]; k=0; st=False
+    for l in L[n:n+90]:
+        o.append(l); k+=l.count('{')-l.count('}'); st|='{' in l
+        if (st and k<=0) or (not st and ';' in l): break
+    return f"OPEN-SOURCE ANCESTOR ({os.path.relpath(x['file'],R)}:{n+1}); the game's version may differ, the machine code decides:\n"+'\n'.join(o)
+RET=lambda:_T.setdefault('ret',json.load(open(t9.O+'/retuse.json')))
+def show(x,full=False):
+    I=t9.info()
+    for a in addrs(x):
+        z=I['NEXT'][a]-a; c,r=draft(a); u=RET().get(str(a),[0,0,0]); w=W().execute('select * from fn where addr=?',(a,)).fetchone()
+        print(f"===== {a:x}  {dem(a)}\nsymbol {I['F'][a][0]}   {z} bytes   kind: {todo.cls(a)}"+(f"   state: {w['state']} {w['file'] or ''} {('('+w['why']+')') if w['why'] else ''}" if w and w['state']!='open' else ''))
+        if u[2]: print(f'result: {u[2]} calls, used as a full register {u[0]} times, as a byte {u[1]} times'+(' -> probably void' if not u[0]+u[1] and u[2]>2 else ''))
+        if I['INF'][a]['fr']: print('result: float/double')
+        if I['INF'][a]['ret']==4: print('returns a class object by hidden pointer')
+        for k in('callers','callees','globals','strings'):
+            if r and r[k] and r[k] not in('[]','{}'):
+                s=r[k]
+                try:
+                    l=json.loads(s) if s[0] in'[{' else [q.strip() for q in s.split(',')]; l=l if isinstance(l,list) else list(l.items())
+                except Exception: l=[s]
+                l=[(f'{int(q,16) if isinstance(q,str) else q:x} {dem(int(q,16) if isinstance(q,str) else q)[:100]}' if k in('callers','callees') and (isinstance(q,int) or re.fullmatch(r'0x[0-9a-f]+',str(q))) and (int(q,16) if isinstance(q,str) else q) in I['F'] else I['stubs'].get(int(q,16) if isinstance(q,str) and re.fullmatch(r'0x[0-9a-f]+',q) else q,str(q)[:110])) for q in l if not re.fullmatch(r'g_000[0-9a-f]{5}',str(q))]
+                if l: print(f'{k}: '+('\n   ' if len(l)>2 else '')+('\n   ' if len(l)>2 else '; ').join(l[:14])+(f'\n   ... {len(l)} in all' if len(l)>14 else ''))
+        l=lib(a)
+        if l: print(l)
+        if w and w['state'] in('pass','partial') and w['file'] and not full: print(f"already written: {SRC/w['file']}")
+        n=c.count('\n'); print('DRAFT (by a tool; types and names are often wrong):\n'+(c if full or n<260 else '\n'.join(c.split('\n')[:260])+'\n... (nine draft for the rest)'))
+        if z<=700 or full: print('MACHINE CODE (the truth; Intel syntax, arguments from [ebp+8], this first):\n'+asm(a))
+        else: print(f'machine code: nine asm {a:x}')
+def kls(n):
+    I=t9.info(); s=n.split('::')[-1]; F=_T.get('hdr'); k=max([p.stat().st_mtime_ns for p in (SRC/'include').rglob('*.h*')] or [0])
+    if not F or F[0]!=k:
+        ix=collections.defaultdict(list)
+        for p in (SRC/'include').rglob('*.h*'):
+            t=p.read_text()
+            for m in re.finditer(r'^[ \t]*(?:template\s*<[^;{]*?>\s*)?(?:class|struct|union|enum(?: class)?)\s+(\w+)[^;(){}]*\{',t,re.M): ix[m[1]].append((p,m.start()))
+        F=_T['hdr']=(k,ix)
+    H=F[1].get(s,[])
+    for p,o in H[:4]:
+        t=p.read_text(); k=0; e=o
+        for e in range(t.index('{',o),len(t)):
+            k+=(t[e]=='{')-(t[e]=='}')
+            if k==0: break
+        b=t[o:e+2]; print(f'// {p.relative_to(SRC)}:{t[:o].count(chr(10))+1}\n'+b[:9000]+('\n... cut, read the file' if len(b)>9000 else ''))
+    if not H: print(f'no declaration of {s} in {SRC}/include; if you need it, add a small header (see the guide)')
+    d=W().execute("select addr,state,file from fn where cls=? order by addr",(n,)).fetchall()
+    if d: print('\nfunctions: '+', '.join(f"{x['addr']:x} {depth0(dem(x['addr'])).split('(')[0].split('::')[-1]}[{x['state']}]" for x in d)[:3500]); print('files: '+', '.join(sorted({x['file'] for x in d if x['file']})))
+BAD=[(r'\b(asm|__asm__|goto)\b','{} is not allowed'),(r'\b([a-z]{1,3}Var\d+|local_[0-9a-f]+|param_\d+|in_[A-Z]{2,4}\w*|unaff_\w+|extraout_\w+|undefined\d*|[a-z]*Stack_[0-9a-f]+|uStack\w*|CONCAT\d+|SUB\d\d|LAB_\w+|code \*)\b','name left over from the drafting tool: {}'),(r'\b(?:e?[abcd]x|e[sd]i|e[bs]p|xmm\d)\b','register name: {}'),
+ (r'\*\s*(?:\(|reinterpret_cast<|static_cast<)[^;(){}]*\*\s*[)>]\s*\(+\s*(?:\(|reinterpret_cast<)\s*(?:unsigned |signed )?(?:char|int|long|u?int\w*|uchar|byte|void)\s*\*?\s*[)>]\s*[^;]*?[+-]','raw offset access through casts ({}): use the field of the class, or add it to the header')]
+def style(t):
+    c=re.sub(r'//[^\n]*|/\*.*?\*/','',t,flags=re.S); c=re.sub(r'"(?:\\.|[^"\\\n])*"','""',c); e=[]
+    for rx,m in BAD:
+        q=re.search(rx,c)
+        if q: e.append(f"line ~{c[:q.start()].count(chr(10))+1}: "+m.format(q.group(0).strip()[:70]))
+    return e
+class slot:
+    N=15
+    def __enter__(s):
+        d=RAM/'slots'; d.mkdir(exist_ok=True); o=list(range(s.N))
+        while True:
+            random.shuffle(o)
+            for i in o:
+                s.f=open(d/str(i),'w')
+                try: fcntl.flock(s.f,fcntl.LOCK_EX|fcntl.LOCK_NB); return s
+                except OSError: s.f.close()
+            time.sleep(.03)
+    def __exit__(s,*a): s.f.close()
+KN={0:'void',1:'bool/char',2:'short',3:'int/pointer',4:'64 bit',5:'float'}
+def run(path,only=None):
+    """tests every original function that the file defines -> [(addr,result,ret)]"""
+    I=t9.info(); out=[]
+    with slot():
+        try: d,T=t9.objs(str(path),INC)
+        except t9.LinkError as e: raise SystemExit('ERROR '+str(e))
+        try:
+            for n,rt in T.items():
+                a=I['N2A'].get(n)
+                if a is None or todo.cls(a) in('official library','std'): continue
+                if a in I['W'] and not re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'\b',Path(path).read_text()): continue
+                if only and a not in only: continue
+                if a in I['W'] and not W().execute('select 1 from fn where addr=?',(a,)).fetchone(): continue
+                r=t9.testobj(a,d,rt); u=RET().get(str(a),[0,0,0])
+                if r['verdict'] in('PASS','NOINPUT') and rt==0 and u[0]+u[1]>0 and not n.endswith(('C1Ev','C2Ev')) and I['INF'][a]['ret']!=4 and not re.search(r'[CD][012]E',n): r={'verdict':'FAIL','fails':[f'declared void, but {u[0]+u[1]} of {u[2]} callers use the result'],'failed':1}
+                if r['verdict'] in('PASS','NOINPUT') and rt!=5 and I['INF'][a]['fr'] and not re.search(r'[CD][012]E',n): r={'verdict':'FAIL','fails':['the original returns float or double'],'failed':1}
+                out.append((a,r,rt))
+        finally: t9.drop(d)
+    if not out: raise SystemExit('ERROR the file defines no function of the original program. It defines: '+', '.join(list(T)[:10])+'\n(the symbol must match exactly: class, namespace, const and parameter types)')
+    return out
+def line(a,r,rt):
+    g=r.get('gen') or {}; v=r['verdict']; s=f"{a:x} {depth0(dem(a)).split('(')[0][-60:]}: {v}"
+    if v=='PASS': s+=f" ({g['inputs']} inputs, {g['covered']}/{g['blocks']} branches, returns {KN[rt]})"
+    if v=='FAIL': s+=(f" with {r.get('opt','')}, {r['failed']} of {g.get('inputs','?')} inputs" if g else '')+''.join('\n     '+annotate(x) for x in r['fails'][:4])+('\n     no known caller uses the result: declare it void (correct the header too)' if any(': returns ' in x for x in r['fails']) and RET().get(str(a),[0,0,0])[2] and not sum(RET().get(str(a))[:2]) else '')
+    if v=='ERROR': s+=' '+r['error'][:1500]
+    if v=='NOINPUT': s+=' the tester has no inputs for this function: compare carefully with the machine code, then submit'
+    return s
+def annotate(x):
+    I=t9.info(); L=_T.setdefault('lib',{v:k for k,v in I['D'].items()})
+    def f(m):
+        v=int(m[0],16)
+        if v==t9.SELF: return '<itself>'
+        return m[0]+(f' <{depth0(dem(v)).split("(")[0][-50:]}>' if v in I['F'] else f" <{I['stubs'][v]}>" if v in I['stubs'] else f' <{L[v]}>' if v in L else ' <virtual or pointer call>' if 0x80000000<=v<0x90000000 and 'call' in x else '')
+    return re.sub(r'\b[0-9a-f]{8}\b',f,x)
+def git(*a): return subprocess.run(['git','-C',str(SRC),'-c','user.name=decomp','-c','user.email=decomp@localhost',*a],capture_output=True,text=True)
+def check(path,fn=None):
+    o=run(path,set(addrs(fn)) if fn else None)
+    for x in o: print(line(*x))
+    e=style(Path(path).read_text())
+    if e: print('style, blocks a submit:\n  '+'\n  '.join(e))
+def submit(path,ag):
+    p=Path(path).resolve(); t=p.read_text()
+    if SRC not in p.parents or (SRC/'include') in p.parents: raise SystemExit(f'REJECTED: the file must be under {SRC}, not in include')
+    e=style(t)
+    if e: raise SystemExit('REJECTED, style:\n  '+'\n  '.join(e))
+    d=W(); rel=str(p.relative_to(SRC)); n=0; bad=0
+    for a,r,rt in run(p):
+        v=r['verdict']; g=r.get('gen') or {}; w=d.execute('select * from fn where addr=?',(a,)).fetchone()
+        if w is None: continue
+        if w['agent'] not in(None,ag) and w['state'] in('claimed','pass','partial','untested') and w['file']!=rel and time.time()-(w['at'] or 0)<LEASE and v!='FAIL': print(f"{a:x} belongs to {w['agent']}: not stored"); continue
+        if v in('FAIL','ERROR'): bad+=1; print(line(a,r,rt)); d.execute('update fn set tries=tries+1 where addr=?',(a,)); continue
+        st='untested' if v=='NOINPUT' else 'pass' if g['covered']==g['blocks'] and g['killed']>=.6*g['mutants'] or g['covered']==g['blocks'] and g['mutants']<6 else 'partial'
+        d.execute('update fn set state=?,agent=?,file=?,ret=?,cov=?,why=null,at=? where addr=?',(st,ag,rel,rt,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),time.time(),a)); ev(d,ag,'submit',a,st); n+=1
+    with open(R/'tools/git.lock','w') as l: fcntl.flock(l,2); git('add','-A','--',rel,'include'); git('commit','-q','-m',f'{rel}: {n} functions')
+    print(f'STORED {n} functions'+(f', {bad} NOT stored (see above): repair or skip them' if bad else ''))
+def pend(d,ag):
+    u=d.execute("select * from unit where state='claimed' and agent=?",(ag,)).fetchone()
+    return u,(d.execute("select * from fn where unit=? and state in('open','claimed') order by addr",(u['unit'],)).fetchall() if u else [])
+def brief(d,u,fs):
+    I=t9.info(); print(f"UNIT {u['unit']}: write these {len(fs)} functions into {SRC/u['file']}"+(' (the file exists already: add to it)' if (SRC/u['file']).exists() else ''))
+    for f in fs: a=f['addr']; print(f"  {a:x}  {I['NEXT'][a]-a:5d} bytes  {dem(a)}")
+    print('next: nine class '+(u['cls'] or '-')+' ; nine show '+' '.join(f"{f['addr']:x}" for f in fs[:14]))
+def claim(ag,tier):
+    if (R/'STOP').exists(): print('STOP: no more work now. End your task with a two-line report.'); return
+    d=W(); u,fs=pend(d,ag)
+    if u and fs: d.execute('update unit set at=? where unit=?',(time.time(),u['unit'])); print('You still have an open unit.'); brief(d,u,fs); return
+    if u: d.execute("update unit set state='done' where unit=?",(u['unit'],))
+    d.execute('begin immediate')
+    try:
+        for x in d.execute("select unit from unit where state='claimed' and at<?",(time.time()-LEASE,)).fetchall():
+            d.execute("update unit set state='open',agent=null where unit=?",(x['unit'],)); d.execute("update fn set state='open',agent=null where unit=? and state='claimed'",(x['unit'],))
+        u=None
+        last=d.execute("select cls from unit where agent=? order by at desc limit 1",(ag,)).fetchone()
+        for t in TIERS[TIERS.index(tier)::-1]:
+            if last: u=d.execute("select * from unit where state='open' and tier=? and cls=? order by prio limit 1",(t,last['cls'])).fetchone()
+            u=u or d.execute("select * from unit where state='open' and tier=? and cls not in(select cls from unit where state='claimed' and cls!='') order by prio limit 1",(t,)).fetchone() or d.execute("select * from unit where state='open' and tier=? order by prio limit 1",(t,)).fetchone()
+            if u: break
+        if u: d.execute("update unit set state='claimed',agent=?,at=? where unit=?",(ag,time.time(),u['unit'])); d.execute("update fn set state='claimed',agent=?,at=? where unit=? and state='open'",(ag,time.time(),u['unit'])); ev(d,ag,'claim',None,u['unit'])
+        d.execute('commit')
+    except BaseException: d.execute('rollback'); raise
+    if not u: print('No unit left for this tier. End your task with a two-line report.'); return
+    brief(d,u,d.execute("select * from fn where unit=? and state='claimed' order by addr",(u['unit'],)).fetchall())
+def done(ag):
+    d=W(); u,fs=pend(d,ag)
+    if not u: print('no open unit; nine claim'); return
+    if fs: print('NOT DONE: neither stored nor skipped: '+', '.join(f"{f['addr']:x} {depth0(dem(f['addr'])).split('(')[0]}" for f in fs)); return
+    d.execute("update unit set state='done',at=? where unit=?",(time.time(),u['unit'])); ev(d,ag,'done',None,u['unit']); print('unit finished. Next: nine claim')
+def status():
+    d=W(); T=d.execute('select count(*),sum(size) from fn').fetchone(); print(f'functions to write: {T[0]}, {T[1]} bytes')
+    for r in d.execute("select state,count(*) n,sum(size) z from fn group by state order by 2 desc"): print(f"  {r['state']:9} {r['n']:6} {100*r['n']/T[0]:5.1f} %   {r['z']:9} bytes {100*r['z']/T[1]:5.1f} %")
+    print('open units: '+', '.join(f"{r['tier']} {r['n']}" for r in d.execute("select tier,count(*) n from unit where state='open' group by tier")))
+    n=time.time(); print('last hour: '+str(d.execute("select count(distinct addr) from ev where what='submit' and at>?",(n-3600,)).fetchone()[0])+' functions; last 10 min: '+str(d.execute("select count(distinct addr) from ev where what='submit' and at>?",(n-600,)).fetchone()[0])+'; agents active: '+str(d.execute("select count(distinct agent) from ev where at>?",(n-1200,)).fetchone()[0]))
+def refs(x):
+    I=t9.info()
+    try: A=addrs(x)
+    except SystemExit:
+        v=I['D'].get(x) or (int(x,16) if re.fullmatch(r'(0x)?[0-9a-f]+',x) else 0); U=[a for a in I['A'] if any(g==v for g,_ in I['INF'][a]['glob'])]; print(f'{len(U)} users of {x}:'); [print(f'  {a:x} {dem(a)[:130]}') for a in U[:60]]; return
+    for a in A:
+        U=[b for b in I['A'] if a in {t for t,*_ in I['INF'][b]['sites'].values()} or a in I['INF'][b]['tail']]; print(f'{len(U)} callers of {a:x} {dem(a)}:'); [print(f'  {b:x} {dem(b)[:130]}') for b in U[:60]]
+def build(reset=False):
+    """units: functions of one class and one difficulty, neighbours together"""
+    I=t9.info(); d=W(); X=collections.defaultdict(list); have={r['addr'] for r in d.execute('select addr from fn')}
+    for a in I['A']:
+        if a in have: continue
+        c=todo.cls(a); s=dem(a)
+        if c=='own' or (c=='template/inline' and '<' not in re.sub(r'operator\s*<+=?','',s) ): X[(qual(a),)].append(a)
+    d.execute('begin')
+    for (c,),L in sorted(X.items()):
+        for t in TIERS:
+            z=lambda a:I['NEXT'][a]-a; G=[a for a in sorted(L) if (0 if z(a)<350 else 1 if z(a)<1300 else 2)==TIERS.index(t)]; mx=(14,2600) if t=='easy' else (6,4500) if t=='medium' else (2,6500); U=[]
+            for a in G:
+                if not U or len(U[-1])>=mx[0] or sum(map(z,U[-1]))+z(a)>mx[1] or (not c and a-U[-1][-1]>0x3000): U.append([])
+                U[-1].append(a)
+            for i,u in enumerate(U):
+                b=re.sub(r'[^\w:]','_',c).replace('::','/') if c else f'free/at_{u[0]:06x}'; f=b+('' if t=='easy' and len(U)==1 and c else f"_{t[0]}{i+1}" if c else '')+'.cpp'
+                n=f'{c or "free"}#{t[0]}{i+1}' if c else f'free#{u[0]:x}{t[0]}'; pr=random.random()+(0 if c and not c.startswith(('glitch','gameswf','vox')) else 1)
+                d.execute('insert or ignore into unit(unit,cls,tier,prio,size,n,file) values(?,?,?,?,?,?,?)',(n,c,t,pr,sum(map(z,u)),len(u),f)); d.executemany('insert or ignore into fn(addr,unit,cls,size) values(?,?,?,?)',[(a,n,c,z(a)) for a in u])
+    d.execute('commit'); status()
+def main():
+    p=argparse.ArgumentParser(add_help=False); p.add_argument('cmd',nargs='?'); p.add_argument('x',nargs='*'); p.add_argument('--agent'); p.add_argument('--tier',default='easy',choices=TIERS); p.add_argument('--why',default=''); p.add_argument('-v',action='store_true'); o=p.parse_args(); c=o.cmd; x=o.x
+    if c in('claim','submit','skip','done') and not o.agent: raise SystemExit('--agent NAME is missing')
+    if c=='claim': claim(o.agent,o.tier)
+    elif c=='show': [show(y,o.v) for y in x]
+    elif c=='class': [kls(y) for y in x]
+    elif c=='check': check(x[0],x[1] if len(x)>1 else None)
+    elif c=='submit': [submit(y,o.agent) for y in x]
+    elif c=='done': done(o.agent)
+    elif c=='status': status()
+    elif c=='asm': [print(asm(a)) for y in x for a in addrs(y)]
+    elif c=='draft': [print(draft(a)[0]) for y in x for a in addrs(y)]
+    elif c=='refs': [refs(y) for y in x]
+    elif c=='find': m=[a for a in t9.info()['A'] if all(y.lower() in dem(a).lower() for y in x)]; print(f'{len(m)} functions'); [print(f'  {a:x} {dem(a)[:170]}') for a in m[:50]]
+    elif c=='skip':
+        d=W()
+        if len(o.why)<15: raise SystemExit('--why needs the exact reason')
+        for y in x:
+            for a in addrs(y): d.execute("update fn set state='skipped',why=?,at=? where addr=? and state in('open','claimed')",(o.why[:600],time.time(),a)); ev(d,o.agent,'skip',a,o.why); print(f'{a:x} skipped')
+    elif c=='name':
+        if len(x)!=2 or '::' not in x[0] or not re.fullmatch(r'\w+',x[1]) or len(o.why)<8: raise SystemExit('nine name Class::m_1C m_ammoCount --why "evidence"')
+        W().execute('insert into fieldname values(?,?,?,?,?)',(time.time(),o.agent,x[0],x[1],o.why[:300])); print('noted; keep using the present name in the code')
+    elif c=='build': build()
+    else: print(__doc__)
+if __name__=='__main__': main()

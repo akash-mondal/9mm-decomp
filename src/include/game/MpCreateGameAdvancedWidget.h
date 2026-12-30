@@ -1,0 +1,14 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "game/MenuWidget.h"
+
+// size 0x14
+struct MpCreateGameAdvancedWidget : MenuWidget {
+    virtual ~MpCreateGameAdvancedWidget(); // slot +0x00 0x50410
+
+    MpCreateGameAdvancedWidget(); // 0x4fdd2
+};
+SIZE_IS(MpCreateGameAdvancedWidget, 0x14);

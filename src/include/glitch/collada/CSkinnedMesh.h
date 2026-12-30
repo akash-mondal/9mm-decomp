@@ -1,0 +1,49 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "glitch/collada/ISkinnedMesh.h"
+
+namespace glitch { namespace collada {
+// size 0x8C
+struct CSkinnedMesh : glitch::collada::ISkinnedMesh {
+    virtual ~CSkinnedMesh(); // slot +0x00 0x2ef44a
+    virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2eeafc
+    virtual int getMeshBufferCount() const; // slot +0x10 0x2eec58
+    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshBuffer(unsigned int) const; // slot +0x14 0x2eeb60
+    virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x18 0x2eee04
+    virtual boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterialVertexAttributeMap> > getMaterialVertexAttributeMap(unsigned int) const; // slot +0x1C 0x2eede0
+    virtual void setMaterial(unsigned int, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &); // slot +0x20 0x2eee28
+    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x2eeada
+    virtual int getType() const; // slot +0x30 0x2eea88
+    virtual void onAnimate(unsigned int); // slot +0x34 0x2eec6c
+    virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, unsigned int); // slot +0x38 0x2eefa4
+    virtual void releaseProcessBuffer(glitch::video::IVideoDriver *, unsigned int); // slot +0x3C 0x2eec96
+    virtual void init(glitch::video::IVideoDriver *, bool); // slot +0x40 0x2ef2c2
+    virtual void setTransform(glitch::video::IVideoDriver *, const glitch::core::matrix4 &); // slot +0x44 0x2eeece
+    virtual void updateTechnique(unsigned int); // slot +0x48 0x2eecf4
+    virtual void skin(unsigned int); // slot +0x4C 0x2ef80c
+    virtual bool needOutputBuffer() const; // slot +0x50 0x2eec08
+    virtual void setIsSkinningEnabled(bool); // slot +0x54 0x2ef152
+    virtual glitch::core::matrix4 getTransform(const glitch::core::matrix4 &) const; // slot +0x58 0x2eef4a
+
+    CSkinnedMesh(const glitch::collada::CColladaDatabase &, glitch::video::IVideoDriver *, glitch::collada::SController &, glitch::collada::CRootSceneNode *); // 0x2ef5fc
+    void computeBoundingBox(); // 0x2eea92
+    void attach(glitch::scene::ISceneNode *); // 0x2eeb0c
+    void reverifySkinTechnique(const glitch::collada::SSkinBuffer &) const; // 0x2eeb94
+    void instanciateMesh(glitch::video::IVideoDriver *, glitch::collada::CRootSceneNode *); // 0x2ef4b4
+
+    float m_unk_24; // +0x24
+    float m_unk_28; // +0x28
+    float m_unk_2C; // +0x2C
+    float m_unk_30; // +0x30
+    float m_unk_34; // +0x34
+    float m_unk_38; // +0x38
+    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_3C[20]; // +0x3C
+};
+}}
+SIZE_IS(glitch::collada::CSkinnedMesh, 0x8C);
+AT(glitch::collada::CSkinnedMesh, m_unk_24, 0x24);
+AT(glitch::collada::CSkinnedMesh, m_unk_30, 0x30);
+AT(glitch::collada::CSkinnedMesh, m_unk_3C, 0x3C);

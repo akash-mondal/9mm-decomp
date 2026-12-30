@@ -1,0 +1,12 @@
+#pragma once
+#include "std.h"
+#include "fwd.h"
+#include "glitch/core/SAllocator.h"
+#include "vox/SAllocator.h"
+#include "game/MenuWidget.h"
+
+// size 0x14
+struct IgmUnlockShotgunsWidget : MenuWidget {
+    virtual ~IgmUnlockShotgunsWidget(); // slot +0x00 0x467cc
+};
+SIZE_IS(IgmUnlockShotgunsWidget, 0x14);
