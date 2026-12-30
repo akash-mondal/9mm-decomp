@@ -287,7 +287,7 @@ enum VoxFileSeekOrigin { VOX_FILE_SEEK_ORIGIN_0 = 0 }; // values seen in the cod
 enum VoxMemHint { VOX_MEM_HINT_0 = 0 }; // values seen in the code, names unknown
 enum PriorityBankBehavior { PRIORITY_BANK_BEHAVIOR_0 = 0 }; // values seen in the code, names unknown
 enum VoxSourceLoadingFlags { VOX_SOURCE_LOADING_FLAGS_1 = 1, VOX_SOURCE_LOADING_FLAGS_2 = 2 }; // values seen in the code, names unknown
-enum GroupPeekMode { GROUP_PEEK_MODE_0 = 0 }; // values seen in the code, names unknown
+enum GroupPeekMode { GROUP_PEEK_MODE_0 = 0, GROUP_PEEK_MODE_1 = 1 }; // values seen in the code, names unknown
 enum VoxOutputMode { VOX_OUTPUT_MODE_0 = 0 }; // values seen in the code, names unknown
 }
 struct AccelerometerBase;

@@ -34,22 +34,12 @@ struct CCollisionManager {
     std::vector<CCollisionZone *> m_unk_18; // +0x18
     char pad_24[4]; // +0x24
     CZone *m_zone; // +0x28
-    float m_unk_2C; // +0x2C
-    float m_unk_30; // +0x30
-    float m_unk_34; // +0x34
-    float m_unk_38; // +0x38
-    float m_unk_3C; // +0x3C
-    float m_unk_40; // +0x40
+    glitch::core::vector3df m_unk_2C; // +0x2C
+    glitch::core::vector3df m_unk_38; // +0x38
     glitch::core::vector3df m_unk_44; // +0x44
-    float m_unk_50; // +0x50
-    float m_unk_54; // +0x54
-    float m_unk_58; // +0x58
-    float m_unk_5C; // +0x5C
-    float m_unk_60; // +0x60
-    float m_unk_64; // +0x64
-    float m_unk_68; // +0x68
-    float m_unk_6C; // +0x6C
-    float m_unk_70; // +0x70
+    glitch::core::vector3df m_unk_50; // +0x50
+    glitch::core::vector3df m_unk_5C; // +0x5C
+    glitch::core::vector3df m_unk_68; // +0x68
     glitch::core::triangle3df m_unk_74; // +0x74
     float m_unk_98; // +0x98
     bool m_unk_9C; // +0x9C
@@ -61,5 +51,5 @@ struct CCollisionManager {
 };
 SIZE_IS(CCollisionManager, 0xCC);
 AT(CCollisionManager, m_unk_0, 0x0);
-AT(CCollisionManager, m_unk_58, 0x58);
+AT(CCollisionManager, m_unk_68, 0x68);
 AT(CCollisionManager, m_unk_C8, 0xC8);

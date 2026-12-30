@@ -3,7 +3,11 @@
 
 extern void *g_0052a4a8;
 
-DEFINED_IN_HEADER(FireButton::~FireButton() {})
+FireButton::FireButton(const char *name, int id)
+    : FlashButton(name, id, 0, -1, false, false)
+    , m_flashCharacter("hint_primary", false)
+{
+}
 
 void FireButton::SetPos(int x, int y)
 {
@@ -33,11 +37,4 @@ void FireButton::OnStateChange(FlashEventableObject::eState)
         SetState(0);
         break;
     }
-}
-
-// place unknown
-FireButton::FireButton(const char *name, int id)
-    : FlashButton(name, id, 0, -1, false, false)
-    , m_flashCharacter("hint_primary", false)
-{
 }

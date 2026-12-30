@@ -11,7 +11,7 @@ namespace vox {
 // size 0x1A8
 struct VoxNativeSubDecoderMSADPCM : vox::VoxNativeSubDecoder {
     virtual ~VoxNativeSubDecoderMSADPCM(); // slot +0x00 0x1fadc8
-    HEADER_INLINE virtual bool Seek(unsigned int); // slot +0x0C 0x1fbe0e
+    HEADER_INLINE virtual int Seek(unsigned int); // slot +0x0C 0x1fbe0e
     virtual void Reset(); // slot +0x10 0x1fabe0
     virtual int DecodeCurrentSegmentWithOffset(void *, int); // slot +0x14 0x1fbb8a
     virtual int DecodeSegment(void *, int, vox::SegmentState *); // slot +0x18 0x1fb93c
@@ -30,34 +30,14 @@ struct VoxNativeSubDecoderMSADPCM : vox::VoxNativeSubDecoder {
     void GetState(vox::NativeSubDecoderMSADPCMState *); // 0x1facc4
     int DecodeBlock(void *, vox::SegmentState *); // 0x1fb47a
 
-    unsigned short m_unk_8; // +0x8
-    unsigned short m_unk_A; // +0xA
-    int m_unk_C; // +0xC
-    short m_unk_10; // +0x10
-    unsigned short m_unk_12; // +0x12
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    char pad_1C[16]; // +0x1C
-    int m_unk_2C; // +0x2C
-    char pad_30[140]; // +0x30
-    int m_unk_BC; // +0xBC
-    char pad_C0[24]; // +0xC0
-    bool m_unk_D8; // +0xD8
-    char pad_D9[39]; // +0xD9
-    int m_unk_100; // +0x100
-    char pad_104[24]; // +0x104
-    bool m_unk_11C; // +0x11C
-    vox::SegmentState m_segmentState; // +0x120
-    char pad_164[4]; // +0x164
-    int m_unk_168; // +0x168
-    char pad_16C[8]; // +0x16C
-    glitch::core::stringw *m_unk_174; // +0x174
-    int m_unk_178[3]; // +0x178
-    int m_unk_184[3]; // +0x184
-    int m_unk_190[6]; // +0x190
+    int m_unk_170; // +0x170
+    void **m_decodingBuffers; // +0x174
+    int m_decodedSamples[3]; // +0x178
+    int m_decodedPosition[3]; // +0x184
+    int m_bufferUsed[3]; // +0x190
+    unsigned char *m_blockBuffer; // +0x19C
+    int m_unk_1A0; // +0x1A0
+    vox::FmtExtendedInfos *m_formatInfos; // +0x1A4
 };
 }
 SIZE_IS(vox::VoxNativeSubDecoderMSADPCM, 0x1A8);
-AT(vox::VoxNativeSubDecoderMSADPCM, m_unk_8, 0x8);
-AT(vox::VoxNativeSubDecoderMSADPCM, m_unk_D8, 0xD8);
-AT(vox::VoxNativeSubDecoderMSADPCM, m_unk_190, 0x190);

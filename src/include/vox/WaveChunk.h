@@ -24,7 +24,7 @@ struct WaveChunk {
     char pad_2C[4]; // +0x2C
     int m_unk_30; // +0x30
     int m_unk_34; // +0x34
-    std::_List_node_base *m_unk_38; // +0x38
+    vox::DataNode *m_unk_38; // +0x38
 };
 }
 SIZE_IS(vox::WaveChunk, 0x3C); // estimated

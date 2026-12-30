@@ -14,6 +14,7 @@ struct DecoderStbVorbis : vox::DecoderInterface {
     HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e446c
     HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e4476
 
+    stb_vorbis *m_param; // +0x4
     char pad_8[4]; // +0x8
 };
 }

@@ -6,6 +6,8 @@
 #include "glitch/IReferenceCounted.h"
 #include "glitch/core/dimension2d.h"
 #include "glitch/video/CFPSCounter.h"
+#include "glitch/video/CGlobalMaterialParameterManager.h"
+#include "glitch/video/CLight.h"
 #include "glitch/video/IRenderTarget.h"
 #include "glitch/video/IBatchBaker.h"
 
@@ -166,7 +168,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     int getDrawCallCount() const; // 0x39502c
     unsigned int getPrimitiveCountDrawn(unsigned int) const; // 0x39503a
     int getFPS() const; // 0x39506e
-    const boost::intrusive_ptr<glitch::video::CLight> &getDynamicLight(unsigned short) const; // 0x39562c
+    const boost::intrusive_ptr<glitch::video::CLight> &getDynamicLight(unsigned short) const; // 0x39562c, inline below
     void addDynamicLight(const boost::intrusive_ptr<glitch::video::CLight> &); // 0x3956e6
     void fixUpProjectionMatrixOrientation(glitch::core::matrix4 &) const; // 0x39572c
     static bool clip(glitch::core::recti &, glitch::core::rectf &, const glitch::core::recti &, glitch::video::SColor *); // 0x395838
@@ -254,6 +256,18 @@ struct IVideoDriver : glitch::IReferenceCounted {
     std::vector<glitch::video::IRenderBuffer *, glitch::core::SAllocator<glitch::video::IRenderBuffer *> > m_unk_12C; // +0x12C
 };
 template<> struct IVideoDriver::SIdValidScreenPosCoordType<int> { enum { value = true }; };
+
+#ifndef __clang__ // in the header of the original: its static object takes ___tcf_1 in every file that includes this
+inline const boost::intrusive_ptr<CLight> &IVideoDriver::getDynamicLight(unsigned short index) const
+{
+    static const boost::intrusive_ptr<CLight> nullLight;
+    if (m_unk_12 <= index)
+        return nullLight;
+
+    const char *values = m_globalMaterialParameterManager->getParameterBlock();
+    return reinterpret_cast<const boost::intrusive_ptr<CLight> *>(values + m_globalMaterialParameterManager->getParameterDef(m_unk_10)->m_index)[index];
+}
+#endif
 }}
 SIZE_IS(glitch::video::IVideoDriver, 0x138); // estimated
 AT(glitch::video::IVideoDriver, m_unk_8, 0x8);

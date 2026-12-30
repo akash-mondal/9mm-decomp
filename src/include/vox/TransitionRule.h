@@ -5,20 +5,18 @@
 #include "vox/SAllocator.h"
 
 namespace vox {
-// size about 0x20 (never allocated alone)
+// How the music goes from one state to another.
 struct TransitionRule {
-
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    float m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    float m_unk_18; // +0x18
-    float m_unk_1C; // +0x1C
+    int m_playlistMode; // +0x0
+    int m_type; // +0x4
+    int m_entryPoint; // +0x8
+    int m_exitPoint; // +0xC
+    float m_fadeInStart; // +0x10
+    float m_fadeInEnd; // +0x14
+    float m_fadeOutLength; // +0x18
+    float m_fadeOutDelay; // +0x1C
+    int m_unk_20; // +0x20
 };
 }
-SIZE_IS(vox::TransitionRule, 0x20); // estimated
-AT(vox::TransitionRule, m_unk_0, 0x0);
-AT(vox::TransitionRule, m_unk_10, 0x10);
-AT(vox::TransitionRule, m_unk_1C, 0x1C);
+SIZE_IS(vox::TransitionRule, 0x24);
+AT(vox::TransitionRule, m_fadeInStart, 0x10);

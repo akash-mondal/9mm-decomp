@@ -6,6 +6,8 @@
 
 // size about 0x10 (never allocated alone)
 struct CCollisionZone {
+    CCollisionZone(CZone *zone) : m_unk_C(zone) {} // inlined in the original
+    void AddCollisionObject(CCollisionComponent *component) { m_unk_0.push_back(component); } // inlined in the original
     void RemoveCollisionObject(CCollisionComponent *); // 0x7d65c
 
     std::vector<CCollisionComponent *> m_unk_0; // +0x0

@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/MainMenuFirstTimeState.h"
-
 #include "Menus/MainMenuConfirm.h"
 #include "Menus/MainMenuFirstTimeIntroState.h"
 #include "game/Application.h"
@@ -20,7 +18,6 @@
 
 void FLASH_DBG(int, char *, ...);
 extern "C" bool HasGyroscope();
-
 enum
 {
     MENU_FIRST_TIME_INTRO = 30,
@@ -39,14 +36,12 @@ enum
 
     OBJECT_HIDDEN = 4
 };
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
 void MainMenuFirstTimeState::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -102,7 +97,9 @@ void MainMenuFirstTimeState::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeIntroState::GotFocus()
 {
     MenuState::GotFocus();
@@ -127,7 +124,9 @@ void MainMenuFirstTimeIntroState::GotFocus()
     FlashManager::GetInstance()->GotoFrame("widgetIntro", "fade_in", true);
     m_unk_C1 = true;
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeState::GotFocus()
 {
     MenuState::GotFocus();
@@ -174,7 +173,9 @@ void MainMenuFirstTimeState::GotFocus()
     }
     CGameSettings::GetInstance()->m_unk_4 = true;
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeState::Update()
 {
     if (!m_unk_C2) {
@@ -193,7 +194,9 @@ void MainMenuFirstTimeState::Update()
         flashManager2->ConfirmForActionMainMenu()->ShowConfirmText();
     }
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeIntroState::Update()
 {
     MenuState::Update();
@@ -203,7 +206,9 @@ void MainMenuFirstTimeIntroState::Update()
         FlashManager::GetInstance()->PushMenu("MainMenu", false);
     }
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeState::LostFocus()
 {
     MenuState::LostFocus();
@@ -213,7 +218,9 @@ void MainMenuFirstTimeState::LostFocus()
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(NULL);
 }
+}
 
+namespace Menus {
 MainMenuFirstTimeIntroState::MainMenuFirstTimeIntroState()
     : MenuState("MMIntroFirstTime")
 {
@@ -222,7 +229,9 @@ MainMenuFirstTimeIntroState::MainMenuFirstTimeIntroState()
     m_unk_90.push_back(MENU_FIRST_TIME_INTRO);
     flashManager->m_unk_1F0 = 0;
 }
+}
 
+namespace Menus {
 MainMenuFirstTimeState::MainMenuFirstTimeState()
     : MenuState("MainMenuFirstTime")
 {
@@ -260,27 +269,37 @@ MainMenuFirstTimeState::MainMenuFirstTimeState()
     y = hitZone.m_unk_4 + y + (hitZone.m_unk_C - hitZone.m_unk_4) / 2;
     multiplayerButton->SetBounds(x, y, width, height, false);
 }
+}
 
+namespace Menus {
 MainMenuFirstTimeIntroState::~MainMenuFirstTimeIntroState()
 {
 }
+}
 
+namespace Menus {
 MainMenuFirstTimeState::~MainMenuFirstTimeState()
 {
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeIntroState::LostFocus()
 {
     MenuState::LostFocus();
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(0);
 }
+}
 
-bool MainMenuFirstTimeState::Notify(const MenuWidget *, int)
+namespace Menus {
+bool MainMenuFirstTimeIntroState::Notify(const MenuWidget *, int)
 {
     return false;
 }
+}
 
+namespace Menus {
 void MainMenuFirstTimeIntroState::HandleEvent(const SEventInfo &event)
 {
     if (!m_unk_C1) {
@@ -290,10 +309,11 @@ void MainMenuFirstTimeIntroState::HandleEvent(const SEventInfo &event)
         m_eventInfo.m_unk_4 = 0;
     }
 }
+}
 
-bool MainMenuFirstTimeIntroState::Notify(const MenuWidget *, int)
+namespace Menus {
+bool MainMenuFirstTimeState::Notify(const MenuWidget *, int)
 {
     return false;
 }
-
 }

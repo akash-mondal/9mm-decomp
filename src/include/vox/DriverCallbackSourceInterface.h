@@ -9,21 +9,20 @@
 #include "vox/Mutex.h"
 
 namespace vox {
+// size 0x18
+struct ListenerOrientation {
+    ListenerOrientation() {}
+    ListenerOrientation(const vox::VoxVector3f &front, const vox::VoxVector3f &up) : m_front(front), m_up(up) {}
+
+    vox::VoxVector3f m_front; // +0x0
+    vox::VoxVector3f m_up; // +0xC
+};
+
 // size 0x30
 struct ListenerParameters {
     vox::VoxVector3f m_position; // +0x0
     vox::VoxVector3f m_velocity; // +0xC
-    vox::VoxVector3f m_front; // +0x18
-    vox::VoxVector3f m_up; // +0x24
-};
-
-// size 0x40
-struct General3DParameters {
-    float m_dopplerFactor; // +0x0
-    float m_speedOfSound; // +0x4
-    int m_distanceModel; // +0x8
-    int m_enable3dSimulation; // +0xC
-    vox::ListenerParameters m_listener; // +0x10
+    vox::ListenerOrientation m_orientation; // +0x18
 };
 
 // size about 0xE0 (never allocated alone)
@@ -66,16 +65,16 @@ struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     void FillBufferMono16NoInter(int *, int); // 0x1df0be
     void FillBufferMono16(int *, int); // 0x1df3a8
 
-    static void SetGeneral3DParameters(vox::General3DParameters parameters)
+    static void SetGeneral3DParameters(vox::ListenerParameters listener, int distanceModel, float dopplerFactor,
+                                       int enable3dSimulation, float speedOfSound)
     {
-        s_listenerParameters = parameters.m_listener;
-        s_distanceModel = parameters.m_distanceModel;
-        s_dopplerFactor = parameters.m_dopplerFactor;
-        s_enable3dSimulation = parameters.m_enable3dSimulation;
-        if (parameters.m_dopplerFactor > 0.0f)
-            s_alteredSpeedOfSound = parameters.m_speedOfSound / parameters.m_dopplerFactor;
-        else
-            s_alteredSpeedOfSound = parameters.m_speedOfSound;
+        s_listenerParameters = listener;
+        s_distanceModel = distanceModel;
+        s_dopplerFactor = dopplerFactor;
+        s_enable3dSimulation = enable3dSimulation;
+        if (dopplerFactor > 0.0f)
+            speedOfSound /= dopplerFactor;
+        s_alteredSpeedOfSound = speedOfSound;
     }
 
     static bool enableNeon; // 0x51924c
@@ -126,7 +125,7 @@ struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     float m_unk_CC; // +0xCC
     float m_unk_D0; // +0xD0
     float m_unk_D4; // +0xD4
-    int m_unk_D8; // +0xD8
+    float m_unk_D8; // +0xD8
     int m_unk_DC; // +0xDC
 };
 }

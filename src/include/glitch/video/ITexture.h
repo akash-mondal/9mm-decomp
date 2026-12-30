@@ -34,9 +34,15 @@ struct ITexture : glitch::IReferenceCounted {
         }
     }
     HEADER_INLINE void setWrap(glitch::video::E_TEXTURE_CLAMP); // 0x35f172
+    FORCE_INLINE unsigned char getFaceCount() const { return (m_unk_24 & 3) == ETT_CUBE_MAP ? 6 : 1; }
     HEADER_INLINE int getSizeInBytes() const; // 0x389d72
     HEADER_INLINE int getPitch(unsigned char) const; // 0x389e66
     void bind(bool); // 0x3c6e36
+    FORCE_INLINE void unbind()
+    {
+        if (m_unk_2B & 8)
+            unbindImpl();
+    }
     FORCE_INLINE glitch::core::dimension2di getSize() const { return m_unk_C; }
     void unmap() const; // 0x3c6e60
     void setData(void *, bool, bool); // 0x3c6ea2

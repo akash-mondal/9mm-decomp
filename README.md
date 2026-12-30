@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **8,659** | **1,270 KB** |
-| Rewritten, every branch tested or bytes identical | 9,143 | 1,368 KB |
-| Rewritten, some branches not reached by the test | 571 | 430 KB |
-| Rewritten, cannot be run by the test yet | 158 | 142 KB |
+| **Byte for byte the original** | **8,748** | **1,308 KB** |
+| Rewritten, every branch tested or bytes identical | 9,296 | 1,412 KB |
+| Rewritten, some branches not reached by the test | 587 | 439 KB |
+| Rewritten, cannot be run by the test yet | 164 | 143 KB |
 | **To write in all** | **13,055** | **2,764 KB** |
 
-Of the original's 716 source files, **233 are fully linked**: 84 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,106 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **220 are fully linked**: 71 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,272 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **74.4 %** of the functions, **65.1 %** of the code.
+Tested so far: **75.7 %** of the functions, **66.9 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 

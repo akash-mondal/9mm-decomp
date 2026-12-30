@@ -38,7 +38,11 @@ struct DriverCallbackInterface : vox::DriverInterface {
     bool m_unk_30; // +0x30
     unsigned int m_unk_34; // +0x34
     std::list<vox::DriverCallbackSourceInterface *, vox::SAllocator<vox::DriverCallbackSourceInterface *> > m_unk_38; // +0x38
-    vox::General3DParameters m_unk_40; // +0x40
+    float m_unk_40; // +0x40
+    float m_unk_44; // +0x44
+    int m_unk_48; // +0x48
+    int m_unk_4C; // +0x4C
+    vox::ListenerParameters m_unk_50; // +0x50
 };
 }
 SIZE_IS(vox::DriverCallbackInterface, 0x80); // estimated

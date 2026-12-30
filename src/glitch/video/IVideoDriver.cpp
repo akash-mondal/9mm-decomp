@@ -1029,6 +1029,10 @@ void IVideoDriver::addDynamicLight(const boost::intrusive_ptr<CLight> &light)
     }
 }
 
+#ifndef __clang__
+// inline in the header; the original has its copy in this file
+const boost::intrusive_ptr<CLight> &(IVideoDriver::*const g_getDynamicLight)(unsigned short) const __attribute__((used)) = &IVideoDriver::getDynamicLight;
+#else
 const boost::intrusive_ptr<CLight> &IVideoDriver::getDynamicLight(unsigned short index) const
 {
     static const boost::intrusive_ptr<CLight> nullLight;
@@ -1038,6 +1042,7 @@ const boost::intrusive_ptr<CLight> &IVideoDriver::getDynamicLight(unsigned short
     const char *values = m_globalMaterialParameterManager->getParameterBlock();
     return reinterpret_cast<const boost::intrusive_ptr<CLight> *>(values + m_globalMaterialParameterManager->getParameterDef(m_unk_10)->m_index)[index];
 }
+#endif
 
 void IVideoDriver::draw3DTriangle(const core::triangle3df &triangle, SColor color)
 {

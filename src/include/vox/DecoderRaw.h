@@ -16,6 +16,7 @@ struct DecoderRaw : vox::DecoderInterface {
 
     DecoderRaw(vox::TrackParams *); // 0x1e3c98
 
+    stb_vorbis *m_param; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10

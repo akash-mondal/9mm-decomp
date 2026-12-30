@@ -74,9 +74,7 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch {
-
-namespace ps {
+namespace glitch { namespace ps {
 
 template<typename T0> void IParticleContext<T0>::lockAxis(unsigned int axis, core::vector3df direction)
 {
@@ -242,9 +240,9 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
     m_previousMatrix = matrix;
 }
 
-}
+}}
 
-namespace collada {
+namespace glitch { namespace collada {
 
 namespace {
 
@@ -525,294 +523,278 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
     return renderer;
 }
 
-boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, const char *name, const SEffectList &effects, CRootSceneNode *root)
+}}
+
+namespace glitch { namespace collada { namespace particle_system {
+
+const core::aabbox3df &CForceSceneNode::getBoundingBox() const
 {
-    boost::intrusive_ptr<video::CMaterialRenderer> renderer;
-    const unsigned int driverType = driver->getDriverType();
-    if (driverType & 7) {
-    } else if (driverType & 0x18) {
-        renderer = createMaterialRendererForProfile<SProfileGLES2Traits>(database, driver, name, effects, root);
-    } else if (driverType & 0x60) {
-    } else if (driverType & 0x300) {
-    } else if (driverType == 0x800) {
-    } else if (driverType == 0) {
-        renderer = createMaterialRendererForProfile<SProfileNullTraits>(database, driver, name, effects, root);
-    }
-    return renderer;
+    static const core::aabbox3df empty(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f);
+    return empty;
 }
 
-boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &database, video::IVideoDriver *driver, const boost::intrusive_ptr<video::CMaterialRenderer> &renderer, SMaterial &description, CRootSceneNode *root)
-{
-    boost::intrusive_ptr<video::CMaterial> material;
-    if (!renderer)
-        return material;
+}}}
 
-    material = video::CMaterial::allocate(renderer, description.m_unk_0, 0);
-    const int parameterCount = description.m_parameterCount;
-    for (int i = 0; i < parameterCount; ++i) {
-        SSetParam &param = description.m_parameters[i];
-        const unsigned short id = renderer->getParameterID(param.m_name, 0);
-        if (id != 0xffff) {
-            setMaterialParameter(material, id, param, root);
-        } else if (param.m_type == EPT_TECHNIQUE) {
-            const unsigned char technique = renderer->getTechniqueID(static_cast<const res::String *>(param.m_data)[1].m_unk_0);
-            if (technique != 0xff)
-                material->m_stateWithoutRenderState.m_unk_0 = technique;
-        }
-    }
-    return material;
+namespace glitch { namespace scene {
+
+DEFINED_IN_HEADER(CMeshBuffer::CMeshBuffer(unsigned int streams, const video::CPrimitiveStream &primitives, bool value)
+    : IReferenceCounted(0), m_unk_8(video::CVertexStreams::allocate(streams)), m_primitiveStream(primitives), m_unk_24(0), m_unk_28(value)
+{
+})
+
 }
 
-void CColladaFactory::getAdditionalEffects(const CColladaDatabase &database, SEffect *effect, SEffectList &effects)
+namespace video {
+
+CMaterialRendererManager::STemporaryID CMaterialRendererManager::getParameterID(const char *name) const
+{
+    return getParameterIDInternal(core::SSharedString(name, false));
+}
+
+}}
+
+namespace glitch { namespace collada { namespace particle_system {
+
+CWindForceSceneNode::~CWindForceSceneNode()
 {
 }
 
-SBufferConfig CColladaFactory::getVertexBufferConfig(const CColladaDatabase &database, SGeometry *geometry)
-{
-    return SBufferConfig(video::EBU_4, false, false);
-}
-
-bool CColladaFactory::isSharingMeshBuffers(const CColladaDatabase &database, SGeometry *geometry)
-{
-    return true;
-}
-
-CLightSceneNode *CColladaFactory::getExternalLightSceneNode(const CColladaDatabase &database, const boost::intrusive_ptr<const video::CMaterialRenderer> &renderer, unsigned short parameter, unsigned int index, const char *url)
-{
-    return static_cast<CLightSceneNode *>(getExternalLightSceneNodeDefault(url));
-}
-
-CLightSceneNode *CColladaFactory::getExternalLightSceneNode(const CColladaDatabase &database, const boost::intrusive_ptr<const video::CMaterial> &material, unsigned short parameter, unsigned int index, const char *url)
-{
-    return static_cast<CLightSceneNode *>(getExternalLightSceneNodeDefault(url));
-}
-
-CColladaFactory::~CColladaFactory()
+CGravityForceSceneNode::~CGravityForceSceneNode()
 {
 }
 
-bool CColladaFactory::createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, CRootSceneNode *root)
+CDeflectorForceSceneNode::~CDeflectorForceSceneNode()
 {
-    return false;
 }
 
-particle_system::CWindForceSceneNode *CColladaFactory::createParticleSystemWindForce(const CColladaDatabase &database, SForce *force)
+CForceSceneNode::~CForceSceneNode()
 {
-    return new particle_system::CWindForceSceneNode(database, *force);
 }
 
-particle_system::CGravityForceSceneNode *CColladaFactory::createParticleSystemGravityForce(const CColladaDatabase &database, SForce *force)
+}}}
+
+namespace glitch { namespace collada {
+
+boost::intrusive_ptr<video::IShader> SProfileGLES2Traits::createShader(video::IShaderManager *manager, SPass<SRenderStatesProgrammable> &pass)
 {
-    return new particle_system::CGravityForceSceneNode(database, *force);
+    core::stringc name;
+    name.append(pass.m_vertexShader);
+    name.append(pass.m_vertexOptions);
+    name.append(pass.m_fragmentShader);
+    name.append(pass.m_fragmentOptions);
+    return static_cast<video::CGLSLShaderManager *>(manager)->createShader(name.c_str(), pass.m_vertexShader, pass.m_vertexOptions, pass.m_fragmentShader, pass.m_fragmentOptions, 0, 0);
 }
 
-particle_system::CDeflectorForceSceneNode *CColladaFactory::createParticleSystemDeflectorForce(const CColladaDatabase &database, SForce *force)
+}}
+
+namespace glitch { namespace collada { namespace particle_system {
+
+void CDeflectorForceSceneNode::bind(CParticleSystemSceneNode *system)
 {
-    return new particle_system::CDeflectorForceSceneNode(database, *force);
+    system->m_unk_160->bindForce<ps::PDeflector>(m_parameters);
 }
 
-CCoronasSceneNode *CColladaFactory::createCoronas(const CColladaDatabase &database, video::IVideoDriver *driver, SCoronas *coronas, CRootSceneNode *root)
+void CGravityForceSceneNode::bind(CParticleSystemSceneNode *system)
 {
-    return new CCoronasSceneNode(database, driver, *coronas, root);
+    system->m_unk_160->bindForce<ps::PGravity>(m_parameters);
 }
 
-boost::intrusive_ptr<CModularSkinnedMesh> CColladaFactory::createModularSkin(const CColladaDatabase &database, SInstanceModularSkin *skin, CRootSceneNode *root)
+void CWindForceSceneNode::bind(CParticleSystemSceneNode *system)
 {
-    return new CModularSkinnedMesh(database, skin, root, -1, true, 0);
+    system->m_unk_160->bindForce<ps::PWind>(m_parameters);
 }
 
-boost::intrusive_ptr<CSkinnedMesh> CColladaFactory::createSkin(const CColladaDatabase &database, video::IVideoDriver *driver, SController *controller, CRootSceneNode *root)
+void CGravityForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
 {
-    return new CSkinnedMesh(database, driver, *controller, root);
+    system->m_unk_160->bindForce<ps::PGravity>(m_parameters);
 }
 
-CRootSceneNode *CColladaFactory::createScene(const CColladaDatabase &database)
+void CWindForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
 {
-    return new CRootSceneNode(database);
+    system->m_unk_160->bindForce<ps::PWind>(m_parameters);
 }
 
-CCameraSceneNode *CColladaFactory::createCameraNode(const CColladaDatabase &database, SCamera *camera)
+}}}
+
+namespace glitch { namespace collada {
+
+boost::intrusive_ptr<video::IShader> SProfileNullTraits::createShader(video::IShaderManager *manager, SPass<SRenderStatesGLES> &pass)
 {
-    return new CCameraSceneNode(database, *camera);
+    static int shaderName = 0;
+    char name[8];
+    snprintf(name, sizeof(name) - 1, "%d", shaderName++);
+    return static_cast<video::CNullShaderManager *>(manager)->createShader(name);
 }
 
-CSceneNode *CColladaFactory::createNode(const CColladaDatabase &database, SNode *node)
+SEffectList::SEffectList(const CColladaDatabase &database, SEffect *effect)
 {
-    return new CSceneNode(database, node);
+    m_unk_0.push_back(SEntry(database, effect));
 }
 
-CBillboardSceneNode *CColladaFactory::createBillboard(const CColladaDatabase &database, SNode *node)
+CBillboardSceneNode::CBillboardSceneNode(const CColladaDatabase &database, SNode *node)
+    : CSceneNode(database, node)
 {
-    return new CBillboardSceneNode(database, node);
 }
 
-boost::intrusive_ptr<CMorphingMesh> CColladaFactory::createMorph(const CColladaDatabase &database, video::IVideoDriver *driver, SController *controller, CRootSceneNode *root)
+}}
+
+namespace glitch { namespace collada { namespace particle_system {
+
+CDeflectorForceSceneNode::CDeflectorForceSceneNode(const CColladaDatabase &database, const SForce &force)
+    : CForceSceneNode(database, force)
 {
-    return new CMorphingMesh(database, driver, *controller, root);
+    m_parameters.m_matrix = &m_absoluteTransformation;
+    m_parameters.m_bounce = m_force->m_deflector->m_bounce;
+    m_parameters.m_variation = m_force->m_deflector->m_variation;
+    m_parameters.m_chaos = m_force->m_deflector->m_chaos;
+    m_parameters.m_friction = m_force->m_deflector->m_friction;
+    m_parameters.m_inheritVelocity = m_force->m_deflector->m_inheritVelocity;
+    m_parameters.m_width = m_force->m_deflector->m_width;
+    m_parameters.m_length = m_force->m_deflector->m_length;
 }
 
-boost::intrusive_ptr<CMesh> CColladaFactory::createGeometry(const CColladaDatabase &database, video::IVideoDriver *driver, SGeometry *geometry)
+CGravityForceSceneNode::CGravityForceSceneNode(const CColladaDatabase &database, const SForce &force)
+    : CForceSceneNode(database, force)
 {
-    const SBufferConfig vertexConfig = getVertexBufferConfig(database, geometry);
-    const SBufferConfig indexConfig = getIndexBufferConfig(database, geometry);
-    const bool isShared = isSharingMeshBuffers(database, geometry);
-    return new CMesh(database, driver, *geometry, vertexConfig, indexConfig, isShared);
+    m_parameters.m_matrix = &m_absoluteTransformation;
+    m_parameters.m_strength = m_force->m_gravity->m_strength;
+    m_parameters.m_decay = m_force->m_gravity->m_decay;
+    m_parameters.m_type = m_force->m_gravity->m_type;
 }
 
-core::stringc CColladaFactory::getEffectName(const CColladaDatabase &database, const char *material, const char *effect)
+CWindForceSceneNode::CWindForceSceneNode(const CColladaDatabase &database, const SForce &force)
+    : CForceSceneNode(database, force)
 {
-    return material;
+    m_parameters.m_matrix = &m_absoluteTransformation;
+    m_parameters.m_strength = m_force->m_wind->m_strength;
+    m_parameters.m_decay = m_force->m_wind->m_decay;
+    m_parameters.m_turbulence = m_force->m_wind->m_turbulence;
+    m_parameters.m_frequency = m_force->m_wind->m_frequency;
+    m_parameters.m_scale = m_force->m_wind->m_scale;
+    m_parameters.m_type = m_force->m_wind->m_type;
 }
 
-CLightSceneNode *CColladaFactory::createLight(const CColladaDatabase &database, SLight *light)
+CForceSceneNode::CForceSceneNode(const CColladaDatabase &database, const SForce &force)
+    : ISceneNode(-1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1)), collada::IObject(database), m_force(&force)
 {
-    return new CLightSceneNode(database, *light);
 }
 
-CSceneNodeAnimator *CColladaFactory::createAnimator(const CColladaDatabase &database, SLibraryAnimationClips *clips)
+void CDeflectorForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
 {
-    return new CSceneNodeAnimator(database, *clips);
+    system->m_unk_160->bindForce<ps::PDeflector>(m_parameters);
 }
 
-CMeshSceneNode *CColladaFactory::createMeshNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+}}}
+
+namespace glitch { namespace ps {
+
+PDeflector::PDeflector(Parameters &parameters)
+    : m_parameters(&parameters), m_previousMatrix(core::matrix4::EM4CONST_IDENTITY)
 {
-    return new CMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+    m_previousMatrix = *m_parameters->m_matrix;
 }
 
-CGlitchNewParticleSystemSceneNode *CColladaFactory::createGlitchNewParticleSystem(const CColladaDatabase &database, video::IVideoDriver *driver, SGNPSEmitter *emitter, res::vector<res::String> *forces, CRootSceneNode *root)
+float PDeflector::GetFrictionCoefficient(float friction, float normalSpeed, float tangentSpeed, float time)
 {
-    CGlitchNewParticleSystemSceneNode *node = new CGlitchNewParticleSystemSceneNode(database, *emitter, forces, root);
-    switch (emitter->m_unk_28) {
-    case 0:
-        node->initParticleSystem(driver, true);
-        if (emitter->m_billboard->m_enabled) {
-            if (emitter->m_billboard->m_mode == 0) {
-                node->m_unk_160->faceCamera();
-            } else if (emitter->m_billboard->m_mode == 1) {
-                node->m_unk_160->lockAxis(1, emitter->m_billboard->m_up);
-            } else if (emitter->m_billboard->m_mode == 2) {
-                if (emitter->m_billboard->m_lockSide) {
-                    node->m_unk_160->lockAxis(0, emitter->m_billboard->m_side);
-                }
-                if (emitter->m_billboard->m_lockUp) {
-                    node->m_unk_160->lockAxis(1, emitter->m_billboard->m_up);
-                }
-                if (emitter->m_billboard->m_unk_2)
-                    node->m_unk_160->m_unk_21 = true;
-                else
-                    node->m_unk_160->m_unk_21 = false;
-            }
-        }
-        break;
-    case 1:
-        node->initParticleSystem(driver, false);
-        break;
-    }
-    return node;
+    // the angle of the impact decides how strong the friction is
+    const float STEEP = 0.07f;
+    const float FLAT = 0.035f;
+
+    if (friction == 0.0f)
+        return 1.0f;
+    if (friction == 1.0f)
+        return 0.0f;
+    if (normalSpeed >= tangentSpeed * STEEP)
+        return 1.0f - friction;
+    if (tangentSpeed * FLAT > normalSpeed)
+        return exp(time * log(1.0f - friction));
+    const float blend = normalSpeed / tangentSpeed / FLAT - 1.0f;
+    return (1.0f - friction) * blend + (1.0f - blend) * exp(time * log(1.0f - friction));
 }
 
-CModularSkinnedMeshSceneNode *CColladaFactory::createModularSkinNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+}}
+
+namespace glitch { namespace collada { namespace particle_system {
+
+void CDeflectorForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
-    return new CModularSkinnedMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+    ISceneNode::deserializeAttributes(in, options);
+    m_parameters.m_bounce = in->getFloat("bounce");
+    m_parameters.m_variation = in->getFloat("variation");
+    m_parameters.m_chaos = in->getFloat("chaos");
+    m_parameters.m_friction = in->getFloat("friction");
+    m_parameters.m_inheritVelocity = in->getFloat("inheritVelocity");
+    m_parameters.m_width = in->getFloat("width");
+    m_parameters.m_length = in->getFloat("length");
 }
 
-CSkinnedMeshSceneNode *CColladaFactory::createSkinNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+void CGravityForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
-    return new CSkinnedMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+    ISceneNode::deserializeAttributes(in, options);
+    m_parameters.m_decay = in->getFloat("decay");
+    m_parameters.m_strength = in->getFloat("strength");
 }
 
-SBufferConfig CColladaFactory::getIndexBufferConfig(const CColladaDatabase &database, SGeometry *geometry)
+void CWindForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
-    return SBufferConfig(video::EBU_4, false, false);
+    ISceneNode::deserializeAttributes(in, options);
+    m_parameters.m_strength = in->getFloat("strength");
+    m_parameters.m_decay = in->getFloat("decay");
+    m_parameters.m_turbulence = in->getFloat("turbulence");
+    m_parameters.m_frequency = in->getFloat("frequency");
+    m_parameters.m_scale = in->getFloat("scale");
 }
 
-boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CColladaFactory::createMaterialVertexAttributeMap(const CColladaDatabase &database, SInstanceMaterial *instance, const boost::intrusive_ptr<IMesh> &mesh, const boost::intrusive_ptr<video::CMaterial> &material, unsigned int meshBuffer, bool isForced)
+void CDeflectorForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
-    enum { PROFILE_CG, PROFILE_COMMON, PROFILE_GLES2, PROFILE_GLSL };
-
-    boost::intrusive_ptr<video::CMaterialVertexAttributeMap> map = instance->m_unk_34;
-    if (!instance->m_unk_34 || isForced) {
-        boost::intrusive_ptr<video::CMaterialRenderer> renderer = material->m_unk_4;
-        const unsigned int driverType = renderer->m_videoDriver->getDriverType();
-        const SInstanceMaterial::SProfileBinding *binding = 0;
-        if (driverType & 7)
-            binding = &instance->m_profileBindings[PROFILE_COMMON];
-        else if (driverType & 0x18)
-            binding = &instance->m_profileBindings[PROFILE_GLES2];
-        else if (driverType & 0x60)
-            binding = &instance->m_profileBindings[PROFILE_CG];
-        else if (driverType & 0x300)
-            binding = &instance->m_profileBindings[PROFILE_GLSL];
-        if (!binding)
-            return 0;
-
-        map = video::CMaterialVertexAttributeMap::allocate(renderer);
-        if (!instance->m_unk_34) {
-            instance->m_unk_34 = map;
-            database.linkInstanceMaterial(instance);
-        }
-
-        const boost::intrusive_ptr<const video::CVertexStreams> streams = mesh->getMeshBuffer(meshBuffer)->m_unk_8;
-        const int techniqueCount = binding->m_techniqueCount;
-        for (int i = 0; i < techniqueCount; ++i) {
-            const unsigned char technique = renderer->getTechniqueID(binding->m_techniques[i].m_name);
-            if (technique == 0xff)
-                continue;
-            const int passCount = binding->m_techniques[i].m_passCount;
-            for (int pass = 0; pass < passCount; ++pass) {
-                boost::intrusive_ptr<video::CVertexAttributeMap> attributes = new video::CVertexAttributeMap(streams);
-                const SInstanceMaterial::SPassBinding &passBinding = binding->m_techniques[i].m_passes[pass];
-                attributes->set(streams, passBinding.m_attributeCount, passBinding.m_attributes, false);
-                map->set(technique, pass, attributes);
-            }
-        }
-
-        // passes without a binding take the streams as they are
-        boost::intrusive_ptr<video::CVertexAttributeMap> defaultAttributes;
-        const unsigned char rendererTechniqueCount = renderer->m_unk_10;
-        for (unsigned char technique = 0; technique != rendererTechniqueCount; ++technique) {
-            const unsigned char passCount = renderer->m_unk_18[technique].m_unk_4;
-            for (unsigned char pass = 0; pass != passCount; ++pass) {
-                if (!map->get(technique, pass)) {
-                    if (!defaultAttributes)
-                        defaultAttributes = new video::CVertexAttributeMap(streams);
-                    map->set(technique, pass, defaultAttributes);
-                }
-            }
-        }
-    }
-    return map;
+    ISceneNode::serializeAttributes(out, options);
+    out->addFloat("bounce", m_parameters.m_bounce);
+    out->addFloat("variation", m_parameters.m_variation);
+    out->addFloat("chaos", m_parameters.m_chaos);
+    out->addFloat("friction", m_parameters.m_friction);
+    out->addFloat("inheritVelocity", m_parameters.m_inheritVelocity);
+    out->addFloat("width", m_parameters.m_width);
+    out->addFloat("length", m_parameters.m_length);
 }
 
-boost::intrusive_ptr<video::CMaterialRenderer> CColladaFactory::createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *materialName, const char *effectName, CRootSceneNode *root)
+void CGravityForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
-    if (!effect) {
-        os::Printer::logf(ELOGL_3, "Effect could not be loaded, using pink wireframe.");
-        return driver->m_unk_B4->createPinkWireFrameMaterialRenderer("Material PinkWireFrame");
-    }
-
-    const core::stringc name = getEffectName(database, materialName, effectName);
-    const unsigned short id = driver->m_unk_B4->getId(name.c_str());
-    if (id != 0xffff)
-        return driver->m_unk_B4->get(id);
-
-    SEffectList effects(database, effect);
-    getAdditionalEffects(database, effect, effects);
-    return collada::createMaterialRenderer(database, driver, name.c_str(), effects, root);
+    ISceneNode::serializeAttributes(out, options);
+    out->addFloat("decay", m_parameters.m_decay);
+    out->addFloat("strength", m_parameters.m_strength);
+    out->addInt("type", m_parameters.m_type);
 }
 
-boost::intrusive_ptr<video::CMaterial> CColladaFactory::createMaterial(const CColladaDatabase &database, video::IVideoDriver *driver, SMaterial *material, CRootSceneNode *root)
+void CWindForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
-    boost::intrusive_ptr<video::CMaterial> result = root ? root->hasMaterial(material->m_unk_0) : boost::intrusive_ptr<video::CMaterial>();
-    if (result)
-        return result;
-
-    // the address of the effect starts with '#'
-    boost::intrusive_ptr<video::CMaterialRenderer> renderer = createMaterialRenderer(database, driver, material->m_effect, material->m_unk_C + 1, material->m_unk_8, root);
-    if (renderer)
-        result = collada::createMaterial(database, driver, renderer, *material, root);
-    return result;
+    ISceneNode::serializeAttributes(out, options);
+    out->addFloat("strength", m_parameters.m_strength);
+    out->addFloat("decay", m_parameters.m_decay);
+    out->addFloat("turbulence", m_parameters.m_turbulence);
+    out->addFloat("frequency", m_parameters.m_frequency);
+    out->addFloat("scale", m_parameters.m_scale);
 }
+
+void CForceSceneNode::render(void *data)
+{
+}
+
+scene::E_SCENE_NODE_TYPE CForceSceneNode::getType() const
+{
+    return static_cast<scene::E_SCENE_NODE_TYPE>(0x66656164); // 'daef'
+}
+
+void CForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
+{
+}
+
+void CForceSceneNode::bind(CParticleSystemSceneNode *system)
+{
+}
+
+}}}
+
+namespace glitch { namespace collada {
 
 CParticleSystemSceneNode *CColladaFactory::createParticleSystem(const CColladaDatabase &database, video::IVideoDriver *driver, SEmitter *emitter, res::vector<res::String> *forces, CRootSceneNode *root)
 {
@@ -952,251 +934,293 @@ CParticleSystemSceneNode *CColladaFactory::createParticleSystem(const CColladaDa
     return node;
 }
 
-namespace particle_system {
+boost::intrusive_ptr<video::CMaterial> CColladaFactory::createMaterial(const CColladaDatabase &database, video::IVideoDriver *driver, SMaterial *material, CRootSceneNode *root)
+{
+    boost::intrusive_ptr<video::CMaterial> result = root ? root->hasMaterial(material->m_unk_0) : boost::intrusive_ptr<video::CMaterial>();
+    if (result)
+        return result;
 
-void CForceSceneNode::bind(CParticleSystemSceneNode *system)
+    // the address of the effect starts with '#'
+    boost::intrusive_ptr<video::CMaterialRenderer> renderer = createMaterialRenderer(database, driver, material->m_effect, material->m_unk_C + 1, material->m_unk_8, root);
+    if (renderer)
+        result = collada::createMaterial(database, driver, renderer, *material, root);
+    return result;
+}
+
+boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &database, video::IVideoDriver *driver, const boost::intrusive_ptr<video::CMaterialRenderer> &renderer, SMaterial &description, CRootSceneNode *root)
+{
+    boost::intrusive_ptr<video::CMaterial> material;
+    if (!renderer)
+        return material;
+
+    material = video::CMaterial::allocate(renderer, description.m_unk_0, 0);
+    const int parameterCount = description.m_parameterCount;
+    for (int i = 0; i < parameterCount; ++i) {
+        SSetParam &param = description.m_parameters[i];
+        const unsigned short id = renderer->getParameterID(param.m_name, 0);
+        if (id != 0xffff) {
+            setMaterialParameter(material, id, param, root);
+        } else if (param.m_type == EPT_TECHNIQUE) {
+            const unsigned char technique = renderer->getTechniqueID(static_cast<const res::String *>(param.m_data)[1].m_unk_0);
+            if (technique != 0xff)
+                material->m_stateWithoutRenderState.m_unk_0 = technique;
+        }
+    }
+    return material;
+}
+
+boost::intrusive_ptr<video::CMaterialRenderer> CColladaFactory::createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, const char *materialName, const char *effectName, CRootSceneNode *root)
+{
+    if (!effect) {
+        os::Printer::logf(ELOGL_3, "Effect could not be loaded, using pink wireframe.");
+        return driver->m_unk_B4->createPinkWireFrameMaterialRenderer("Material PinkWireFrame");
+    }
+
+    const core::stringc name = getEffectName(database, materialName, effectName);
+    const unsigned short id = driver->m_unk_B4->getId(name.c_str());
+    if (id != 0xffff)
+        return driver->m_unk_B4->get(id);
+
+    SEffectList effects(database, effect);
+    getAdditionalEffects(database, effect, effects);
+    return collada::createMaterialRenderer(database, driver, name.c_str(), effects, root);
+}
+
+boost::intrusive_ptr<video::CMaterialRenderer> createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, const char *name, const SEffectList &effects, CRootSceneNode *root)
+{
+    boost::intrusive_ptr<video::CMaterialRenderer> renderer;
+    const unsigned int driverType = driver->getDriverType();
+    if (driverType & 7) {
+    } else if (driverType & 0x18) {
+        renderer = createMaterialRendererForProfile<SProfileGLES2Traits>(database, driver, name, effects, root);
+    } else if (driverType & 0x60) {
+    } else if (driverType & 0x300) {
+    } else if (driverType == 0x800) {
+    } else if (driverType == 0) {
+        renderer = createMaterialRendererForProfile<SProfileNullTraits>(database, driver, name, effects, root);
+    }
+    return renderer;
+}
+
+boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CColladaFactory::createMaterialVertexAttributeMap(const CColladaDatabase &database, SInstanceMaterial *instance, const boost::intrusive_ptr<IMesh> &mesh, const boost::intrusive_ptr<video::CMaterial> &material, unsigned int meshBuffer, bool isForced)
+{
+    enum { PROFILE_CG, PROFILE_COMMON, PROFILE_GLES2, PROFILE_GLSL };
+
+    boost::intrusive_ptr<video::CMaterialVertexAttributeMap> map = instance->m_unk_34;
+    if (!instance->m_unk_34 || isForced) {
+        boost::intrusive_ptr<video::CMaterialRenderer> renderer = material->m_unk_4;
+        const unsigned int driverType = renderer->m_videoDriver->getDriverType();
+        const SInstanceMaterial::SProfileBinding *binding = 0;
+        if (driverType & 7)
+            binding = &instance->m_profileBindings[PROFILE_COMMON];
+        else if (driverType & 0x18)
+            binding = &instance->m_profileBindings[PROFILE_GLES2];
+        else if (driverType & 0x60)
+            binding = &instance->m_profileBindings[PROFILE_CG];
+        else if (driverType & 0x300)
+            binding = &instance->m_profileBindings[PROFILE_GLSL];
+        if (!binding)
+            return 0;
+
+        map = video::CMaterialVertexAttributeMap::allocate(renderer);
+        if (!instance->m_unk_34) {
+            instance->m_unk_34 = map;
+            database.linkInstanceMaterial(instance);
+        }
+
+        const boost::intrusive_ptr<const video::CVertexStreams> streams = mesh->getMeshBuffer(meshBuffer)->m_unk_8;
+        const int techniqueCount = binding->m_techniqueCount;
+        for (int i = 0; i < techniqueCount; ++i) {
+            const unsigned char technique = renderer->getTechniqueID(binding->m_techniques[i].m_name);
+            if (technique == 0xff)
+                continue;
+            const int passCount = binding->m_techniques[i].m_passCount;
+            for (int pass = 0; pass < passCount; ++pass) {
+                boost::intrusive_ptr<video::CVertexAttributeMap> attributes = new video::CVertexAttributeMap(streams);
+                const SInstanceMaterial::SPassBinding &passBinding = binding->m_techniques[i].m_passes[pass];
+                attributes->set(streams, passBinding.m_attributeCount, passBinding.m_attributes, false);
+                map->set(technique, pass, attributes);
+            }
+        }
+
+        // passes without a binding take the streams as they are
+        boost::intrusive_ptr<video::CVertexAttributeMap> defaultAttributes;
+        const unsigned char rendererTechniqueCount = renderer->m_unk_10;
+        for (unsigned char technique = 0; technique != rendererTechniqueCount; ++technique) {
+            const unsigned char passCount = renderer->m_unk_18[technique].m_unk_4;
+            for (unsigned char pass = 0; pass != passCount; ++pass) {
+                if (!map->get(technique, pass)) {
+                    if (!defaultAttributes)
+                        defaultAttributes = new video::CVertexAttributeMap(streams);
+                    map->set(technique, pass, defaultAttributes);
+                }
+            }
+        }
+    }
+    return map;
+}
+
+SBufferConfig CColladaFactory::getIndexBufferConfig(const CColladaDatabase &database, SGeometry *geometry)
+{
+    return SBufferConfig(video::EBU_4, false, false);
+}
+
+CSkinnedMeshSceneNode *CColladaFactory::createSkinNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+{
+    return new CSkinnedMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+}
+
+CModularSkinnedMeshSceneNode *CColladaFactory::createModularSkinNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+{
+    return new CModularSkinnedMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+}
+
+CGlitchNewParticleSystemSceneNode *CColladaFactory::createGlitchNewParticleSystem(const CColladaDatabase &database, video::IVideoDriver *driver, SGNPSEmitter *emitter, res::vector<res::String> *forces, CRootSceneNode *root)
+{
+    CGlitchNewParticleSystemSceneNode *node = new CGlitchNewParticleSystemSceneNode(database, *emitter, forces, root);
+    switch (emitter->m_unk_28) {
+    case 0:
+        node->initParticleSystem(driver, true);
+        if (emitter->m_billboard->m_enabled) {
+            if (emitter->m_billboard->m_mode == 0) {
+                node->m_unk_160->faceCamera();
+            } else if (emitter->m_billboard->m_mode == 1) {
+                node->m_unk_160->lockAxis(1, emitter->m_billboard->m_up);
+            } else if (emitter->m_billboard->m_mode == 2) {
+                if (emitter->m_billboard->m_lockSide) {
+                    node->m_unk_160->lockAxis(0, emitter->m_billboard->m_side);
+                }
+                if (emitter->m_billboard->m_lockUp) {
+                    node->m_unk_160->lockAxis(1, emitter->m_billboard->m_up);
+                }
+                if (emitter->m_billboard->m_unk_2)
+                    node->m_unk_160->m_unk_21 = true;
+                else
+                    node->m_unk_160->m_unk_21 = false;
+            }
+        }
+        break;
+    case 1:
+        node->initParticleSystem(driver, false);
+        break;
+    }
+    return node;
+}
+
+CMeshSceneNode *CColladaFactory::createMeshNode(const CColladaDatabase &database, const boost::intrusive_ptr<IMesh> &mesh, void *data)
+{
+    return new CMeshSceneNode(mesh, 0, -1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1));
+}
+
+CSceneNodeAnimator *CColladaFactory::createAnimator(const CColladaDatabase &database, SLibraryAnimationClips *clips)
+{
+    return new CSceneNodeAnimator(database, *clips);
+}
+
+CLightSceneNode *CColladaFactory::createLight(const CColladaDatabase &database, SLight *light)
+{
+    return new CLightSceneNode(database, *light);
+}
+
+core::stringc CColladaFactory::getEffectName(const CColladaDatabase &database, const char *material, const char *effect)
+{
+    return material;
+}
+
+boost::intrusive_ptr<CMesh> CColladaFactory::createGeometry(const CColladaDatabase &database, video::IVideoDriver *driver, SGeometry *geometry)
+{
+    const SBufferConfig vertexConfig = getVertexBufferConfig(database, geometry);
+    const SBufferConfig indexConfig = getIndexBufferConfig(database, geometry);
+    const bool isShared = isSharingMeshBuffers(database, geometry);
+    return new CMesh(database, driver, *geometry, vertexConfig, indexConfig, isShared);
+}
+
+boost::intrusive_ptr<CMorphingMesh> CColladaFactory::createMorph(const CColladaDatabase &database, video::IVideoDriver *driver, SController *controller, CRootSceneNode *root)
+{
+    return new CMorphingMesh(database, driver, *controller, root);
+}
+
+CBillboardSceneNode *CColladaFactory::createBillboard(const CColladaDatabase &database, SNode *node)
+{
+    return new CBillboardSceneNode(database, node);
+}
+
+CSceneNode *CColladaFactory::createNode(const CColladaDatabase &database, SNode *node)
+{
+    return new CSceneNode(database, node);
+}
+
+CCameraSceneNode *CColladaFactory::createCameraNode(const CColladaDatabase &database, SCamera *camera)
+{
+    return new CCameraSceneNode(database, *camera);
+}
+
+CRootSceneNode *CColladaFactory::createScene(const CColladaDatabase &database)
+{
+    return new CRootSceneNode(database);
+}
+
+boost::intrusive_ptr<CSkinnedMesh> CColladaFactory::createSkin(const CColladaDatabase &database, video::IVideoDriver *driver, SController *controller, CRootSceneNode *root)
+{
+    return new CSkinnedMesh(database, driver, *controller, root);
+}
+
+boost::intrusive_ptr<CModularSkinnedMesh> CColladaFactory::createModularSkin(const CColladaDatabase &database, SInstanceModularSkin *skin, CRootSceneNode *root)
+{
+    return new CModularSkinnedMesh(database, skin, root, -1, true, 0);
+}
+
+CCoronasSceneNode *CColladaFactory::createCoronas(const CColladaDatabase &database, video::IVideoDriver *driver, SCoronas *coronas, CRootSceneNode *root)
+{
+    return new CCoronasSceneNode(database, driver, *coronas, root);
+}
+
+particle_system::CDeflectorForceSceneNode *CColladaFactory::createParticleSystemDeflectorForce(const CColladaDatabase &database, SForce *force)
+{
+    return new particle_system::CDeflectorForceSceneNode(database, *force);
+}
+
+particle_system::CGravityForceSceneNode *CColladaFactory::createParticleSystemGravityForce(const CColladaDatabase &database, SForce *force)
+{
+    return new particle_system::CGravityForceSceneNode(database, *force);
+}
+
+particle_system::CWindForceSceneNode *CColladaFactory::createParticleSystemWindForce(const CColladaDatabase &database, SForce *force)
+{
+    return new particle_system::CWindForceSceneNode(database, *force);
+}
+
+CColladaFactory::~CColladaFactory()
 {
 }
 
-void CForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
+CLightSceneNode *CColladaFactory::getExternalLightSceneNode(const CColladaDatabase &database, const boost::intrusive_ptr<const video::CMaterial> &material, unsigned short parameter, unsigned int index, const char *url)
+{
+    return static_cast<CLightSceneNode *>(getExternalLightSceneNodeDefault(url));
+}
+
+CLightSceneNode *CColladaFactory::getExternalLightSceneNode(const CColladaDatabase &database, const boost::intrusive_ptr<const video::CMaterialRenderer> &renderer, unsigned short parameter, unsigned int index, const char *url)
+{
+    return static_cast<CLightSceneNode *>(getExternalLightSceneNodeDefault(url));
+}
+
+bool CColladaFactory::isSharingMeshBuffers(const CColladaDatabase &database, SGeometry *geometry)
+{
+    return true;
+}
+
+SBufferConfig CColladaFactory::getVertexBufferConfig(const CColladaDatabase &database, SGeometry *geometry)
+{
+    return SBufferConfig(video::EBU_4, false, false);
+}
+
+void CColladaFactory::getAdditionalEffects(const CColladaDatabase &database, SEffect *effect, SEffectList &effects)
 {
 }
 
-scene::E_SCENE_NODE_TYPE CForceSceneNode::getType() const
+bool CColladaFactory::createMaterialRenderer(const CColladaDatabase &database, video::IVideoDriver *driver, SEffect *effect, CRootSceneNode *root)
 {
-    return static_cast<scene::E_SCENE_NODE_TYPE>(0x66656164); // 'daef'
+    return false;
 }
 
-void CForceSceneNode::render(void *data)
-{
-}
-
-void CWindForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
-{
-    ISceneNode::serializeAttributes(out, options);
-    out->addFloat("strength", m_parameters.m_strength);
-    out->addFloat("decay", m_parameters.m_decay);
-    out->addFloat("turbulence", m_parameters.m_turbulence);
-    out->addFloat("frequency", m_parameters.m_frequency);
-    out->addFloat("scale", m_parameters.m_scale);
-}
-
-void CGravityForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
-{
-    ISceneNode::serializeAttributes(out, options);
-    out->addFloat("decay", m_parameters.m_decay);
-    out->addFloat("strength", m_parameters.m_strength);
-    out->addInt("type", m_parameters.m_type);
-}
-
-void CDeflectorForceSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
-{
-    ISceneNode::serializeAttributes(out, options);
-    out->addFloat("bounce", m_parameters.m_bounce);
-    out->addFloat("variation", m_parameters.m_variation);
-    out->addFloat("chaos", m_parameters.m_chaos);
-    out->addFloat("friction", m_parameters.m_friction);
-    out->addFloat("inheritVelocity", m_parameters.m_inheritVelocity);
-    out->addFloat("width", m_parameters.m_width);
-    out->addFloat("length", m_parameters.m_length);
-}
-
-void CWindForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
-{
-    ISceneNode::deserializeAttributes(in, options);
-    m_parameters.m_strength = in->getFloat("strength");
-    m_parameters.m_decay = in->getFloat("decay");
-    m_parameters.m_turbulence = in->getFloat("turbulence");
-    m_parameters.m_frequency = in->getFloat("frequency");
-    m_parameters.m_scale = in->getFloat("scale");
-}
-
-void CGravityForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
-{
-    ISceneNode::deserializeAttributes(in, options);
-    m_parameters.m_decay = in->getFloat("decay");
-    m_parameters.m_strength = in->getFloat("strength");
-}
-
-void CDeflectorForceSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
-{
-    ISceneNode::deserializeAttributes(in, options);
-    m_parameters.m_bounce = in->getFloat("bounce");
-    m_parameters.m_variation = in->getFloat("variation");
-    m_parameters.m_chaos = in->getFloat("chaos");
-    m_parameters.m_friction = in->getFloat("friction");
-    m_parameters.m_inheritVelocity = in->getFloat("inheritVelocity");
-    m_parameters.m_width = in->getFloat("width");
-    m_parameters.m_length = in->getFloat("length");
-}
-
-void CDeflectorForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PDeflector>(m_parameters);
-}
-
-const core::aabbox3df &CForceSceneNode::getBoundingBox() const
-{
-    static const core::aabbox3df empty(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f);
-    return empty;
-}
-
-CForceSceneNode::CForceSceneNode(const CColladaDatabase &database, const SForce &force)
-    : ISceneNode(-1, core::vector3df(0, 0, 0), core::quaternion(0, 0, 0, 1), core::vector3df(1, 1, 1)), collada::IObject(database), m_force(&force)
-{
-}
-
-CWindForceSceneNode::CWindForceSceneNode(const CColladaDatabase &database, const SForce &force)
-    : CForceSceneNode(database, force)
-{
-    m_parameters.m_matrix = &m_absoluteTransformation;
-    m_parameters.m_strength = m_force->m_wind->m_strength;
-    m_parameters.m_decay = m_force->m_wind->m_decay;
-    m_parameters.m_turbulence = m_force->m_wind->m_turbulence;
-    m_parameters.m_frequency = m_force->m_wind->m_frequency;
-    m_parameters.m_scale = m_force->m_wind->m_scale;
-    m_parameters.m_type = m_force->m_wind->m_type;
-}
-
-CGravityForceSceneNode::CGravityForceSceneNode(const CColladaDatabase &database, const SForce &force)
-    : CForceSceneNode(database, force)
-{
-    m_parameters.m_matrix = &m_absoluteTransformation;
-    m_parameters.m_strength = m_force->m_gravity->m_strength;
-    m_parameters.m_decay = m_force->m_gravity->m_decay;
-    m_parameters.m_type = m_force->m_gravity->m_type;
-}
-
-CDeflectorForceSceneNode::CDeflectorForceSceneNode(const CColladaDatabase &database, const SForce &force)
-    : CForceSceneNode(database, force)
-{
-    m_parameters.m_matrix = &m_absoluteTransformation;
-    m_parameters.m_bounce = m_force->m_deflector->m_bounce;
-    m_parameters.m_variation = m_force->m_deflector->m_variation;
-    m_parameters.m_chaos = m_force->m_deflector->m_chaos;
-    m_parameters.m_friction = m_force->m_deflector->m_friction;
-    m_parameters.m_inheritVelocity = m_force->m_deflector->m_inheritVelocity;
-    m_parameters.m_width = m_force->m_deflector->m_width;
-    m_parameters.m_length = m_force->m_deflector->m_length;
-}
-
-void CWindForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PWind>(m_parameters);
-}
-
-void CGravityForceSceneNode::bind(CGlitchNewParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PGravity>(m_parameters);
-}
-
-void CWindForceSceneNode::bind(CParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PWind>(m_parameters);
-}
-
-void CGravityForceSceneNode::bind(CParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PGravity>(m_parameters);
-}
-
-void CDeflectorForceSceneNode::bind(CParticleSystemSceneNode *system)
-{
-    system->m_unk_160->bindForce<ps::PDeflector>(m_parameters);
-}
-
-CForceSceneNode::~CForceSceneNode()
-{
-}
-
-CDeflectorForceSceneNode::~CDeflectorForceSceneNode()
-{
-}
-
-CGravityForceSceneNode::~CGravityForceSceneNode()
-{
-}
-
-CWindForceSceneNode::~CWindForceSceneNode()
-{
-}
-
-}
-
-CBillboardSceneNode::CBillboardSceneNode(const CColladaDatabase &database, SNode *node)
-    : CSceneNode(database, node)
-{
-}
-
-SEffectList::SEffectList(const CColladaDatabase &database, SEffect *effect)
-{
-    m_unk_0.push_back(SEntry(database, effect));
-}
-
-boost::intrusive_ptr<video::IShader> SProfileNullTraits::createShader(video::IShaderManager *manager, SPass<SRenderStatesGLES> &pass)
-{
-    static int shaderName = 0;
-    char name[8];
-    snprintf(name, sizeof(name) - 1, "%d", shaderName++);
-    return static_cast<video::CNullShaderManager *>(manager)->createShader(name);
-}
-
-boost::intrusive_ptr<video::IShader> SProfileGLES2Traits::createShader(video::IShaderManager *manager, SPass<SRenderStatesProgrammable> &pass)
-{
-    core::stringc name;
-    name.append(pass.m_vertexShader);
-    name.append(pass.m_vertexOptions);
-    name.append(pass.m_fragmentShader);
-    name.append(pass.m_fragmentOptions);
-    return static_cast<video::CGLSLShaderManager *>(manager)->createShader(name.c_str(), pass.m_vertexShader, pass.m_vertexOptions, pass.m_fragmentShader, pass.m_fragmentOptions, 0, 0);
-}
-
-}
-
-namespace ps {
-
-float PDeflector::GetFrictionCoefficient(float friction, float normalSpeed, float tangentSpeed, float time)
-{
-    // the angle of the impact decides how strong the friction is
-    const float STEEP = 0.07f;
-    const float FLAT = 0.035f;
-
-    if (friction == 0.0f)
-        return 1.0f;
-    if (friction == 1.0f)
-        return 0.0f;
-    if (normalSpeed >= tangentSpeed * STEEP)
-        return 1.0f - friction;
-    if (tangentSpeed * FLAT > normalSpeed)
-        return exp(time * log(1.0f - friction));
-    const float blend = normalSpeed / tangentSpeed / FLAT - 1.0f;
-    return (1.0f - friction) * blend + (1.0f - blend) * exp(time * log(1.0f - friction));
-}
-
-PDeflector::PDeflector(Parameters &parameters)
-    : m_parameters(&parameters), m_previousMatrix(core::matrix4::EM4CONST_IDENTITY)
-{
-    m_previousMatrix = *m_parameters->m_matrix;
-}
-
-}
-
-namespace scene {
-
-DEFINED_IN_HEADER(CMeshBuffer::CMeshBuffer(unsigned int streams, const video::CPrimitiveStream &primitives, bool value)
-    : IReferenceCounted(0), m_unk_8(video::CVertexStreams::allocate(streams)), m_primitiveStream(primitives), m_unk_24(0), m_unk_28(value)
-{
-})
-
-}
-
-namespace video {
-
-CMaterialRendererManager::STemporaryID CMaterialRendererManager::getParameterID(const char *name) const
-{
-    return getParameterIDInternal(core::SSharedString(name, false));
-}
-
-}
-
-}
+}}

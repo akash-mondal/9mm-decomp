@@ -7,6 +7,13 @@
 namespace vox {
 // size about 0x8 (never allocated alone)
 struct RandomGroupElement {
+    RandomGroupElement() : m_unk_0(0), m_unk_4(0) {}
+    RandomGroupElement &operator=(const RandomGroupElement &other)
+    {
+        m_unk_0 = other.m_unk_0;
+        m_unk_4 = other.m_unk_4;
+        return *this;
+    }
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

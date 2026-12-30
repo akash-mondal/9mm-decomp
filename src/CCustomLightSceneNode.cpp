@@ -2,7 +2,7 @@
 #include "game/CCustomLightSceneNode.h"
 #include "glitch/video/SColorf.h"
 
-DEFINED_IN_HEADER(CCustomLightSceneNode::~CCustomLightSceneNode() {})
+
 
 
 

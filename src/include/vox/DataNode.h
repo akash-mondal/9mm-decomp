@@ -10,8 +10,9 @@ struct DataNode {
     HEADER_INLINE void AddNode(int, int); // 0x1e12b2
     HEADER_INLINE void DropNodes(); // 0x1e12f6
 
-    char pad_0[8]; // +0x0
-    std::_List_node_base *m_unk_8; // +0x8
+    int m_offset; // +0x0
+    int m_size; // +0x4
+    vox::DataNode *m_unk_8; // +0x8
 };
 }
 SIZE_IS(vox::DataNode, 0xC); // estimated

@@ -7,6 +7,10 @@
 namespace glitch { namespace video {
 // size about 0x20 (never allocated alone)
 struct STextureDesc {
+    FORCE_INLINE STextureDesc()
+        : m_unk_0(0), m_unk_4(EPF_A8_R8_G8_B8), m_unk_8(0), m_unk_C(0), m_unk_10(1), m_unk_14(1), m_unk_18(1), m_unk_1C(false), m_unk_1D(false), m_unk_1E(false)
+    {
+    }
 
     int m_unk_0; // +0x0
     glitch::video::E_PIXEL_FORMAT m_unk_4; // +0x4

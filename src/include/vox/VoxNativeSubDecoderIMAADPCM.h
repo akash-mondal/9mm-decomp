@@ -6,12 +6,13 @@
 #include "vox/SegmentState.h"
 #include "vox/StringCompare.h"
 #include "vox/VoxNativeSubDecoder.h"
+#include "game/AdpcmState.h"
 
 namespace vox {
 // size 0x1C0
 struct VoxNativeSubDecoderIMAADPCM : vox::VoxNativeSubDecoder {
     virtual ~VoxNativeSubDecoderIMAADPCM(); // slot +0x00 0x1e688e
-    HEADER_INLINE virtual bool Seek(unsigned int); // slot +0x0C 0x1e7454
+    HEADER_INLINE virtual int Seek(unsigned int); // slot +0x0C 0x1e7454
     virtual void Reset(); // slot +0x10 0x1e6684
     virtual int DecodeCurrentSegmentWithOffset(void *, int); // slot +0x14 0x1e6bd6
     virtual int DecodeSegment(void *, int, vox::SegmentState *); // slot +0x18 0x1e71e0
@@ -30,35 +31,13 @@ struct VoxNativeSubDecoderIMAADPCM : vox::VoxNativeSubDecoder {
     void SetState(vox::NativeSubDecoderIMAADPCMState *); // 0x1e66ee
     void GetState(vox::NativeSubDecoderIMAADPCMState *); // 0x1e6768
 
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    short m_unk_10; // +0x10
-    unsigned short m_unk_12; // +0x12
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    char pad_1C[16]; // +0x1C
-    int m_unk_2C; // +0x2C
-    char pad_30[140]; // +0x30
-    int m_unk_BC; // +0xBC
-    char pad_C0[24]; // +0xC0
-    bool m_unk_D8; // +0xD8
-    char pad_D9[39]; // +0xD9
-    int m_unk_100; // +0x100
-    char pad_104[24]; // +0x104
-    bool m_unk_11C; // +0x11C
-    vox::SegmentState m_segmentState; // +0x120
-    char pad_164[4]; // +0x164
-    int m_unk_168; // +0x168
-    char pad_16C[4]; // +0x16C
-    unsigned int m_unk_170; // +0x170
-    glitch::core::stringw *m_unk_174; // +0x174
-    int m_unk_178[3]; // +0x178
-    int m_unk_184[3]; // +0x184
-    int m_unk_190[4]; // +0x190
-    int m_unk_1A0[8]; // +0x1A0
+    unsigned int m_samplesPerBlock; // +0x170
+    void **m_decodingBuffers; // +0x174
+    int m_decodedSamples[3]; // +0x178
+    int m_decodedPosition[3]; // +0x184
+    int m_bufferUsed[3]; // +0x190
+    unsigned char *m_blockBuffer; // +0x19C
+    AdpcmState m_adpcmStates[8]; // +0x1A0
 };
 }
 SIZE_IS(vox::VoxNativeSubDecoderIMAADPCM, 0x1C0);
-AT(vox::VoxNativeSubDecoderIMAADPCM, m_unk_8, 0x8);
-AT(vox::VoxNativeSubDecoderIMAADPCM, m_unk_100, 0x100);
-AT(vox::VoxNativeSubDecoderIMAADPCM, m_unk_1A0, 0x1A0);

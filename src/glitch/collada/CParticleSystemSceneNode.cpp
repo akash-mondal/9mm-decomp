@@ -1,5 +1,6 @@
 // glitch/collada/CParticleSystemSceneNode.cpp
 #include "glitch/collada/CParticleSystemSceneNode.h"
+
 #include "globals.h"
 #include "glitch/collada/CAnimationBlock.h"
 #include "glitch/collada/CAnimationStreamingManager.h"
@@ -17,24 +18,8 @@
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/detail/IMaterialParameters.h"
 
-namespace glitch { namespace ps {
-
-void *PS_NEW(unsigned long size)
-{
-    return GlitchAlloc(size, memory::EMH_0);
-}
-
-void PS_FREE(void *data)
-{
-    GlitchFree(data);
-}
-
-}}
-
 namespace glitch { namespace collada {
-
 typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > CMaterialParameters;
-
 const video::E_BUFFER_TYPE VERTEX_BUFFER = static_cast<video::E_BUFFER_TYPE>(0);
 const video::E_BUFFER_TYPE INDEX_BUFFER = static_cast<video::E_BUFFER_TYPE>(1);
 const video::E_TRANSFORMATION_STATE WORLD_TRANSFORMATION = static_cast<video::E_TRANSFORMATION_STATE>(1);
@@ -93,6 +78,27 @@ inline boost::intrusive_ptr<video::CVertexStreams> share(const boost::intrusive_
 boost::intrusive_ptr<scene::CMeshBuffer> CParticleSystemSceneNode::BillboardMeshBuffer;
 boost::intrusive_ptr<video::IBuffer> CParticleSystemSceneNode::OutBillboardIndexBuffer;
 int CParticleSystemSceneNode::BillboardMaxParticles = 0;
+
+const core::aabbox3df &CParticleSystemSceneNode::getBoundingBox() const
+{
+    static core::aabbox3df bbox;
+    core::vector3df origin(0.0f, 0.0f, 0.0f);
+    m_absoluteTransformation.transformVect(origin);
+    const core::aabbox3df world = *m_transformedBoundingBox;
+    bbox.MaxEdge = world.MaxEdge - origin;
+    bbox.MinEdge = world.MinEdge - origin;
+    return bbox;
+}
+
+const core::aabbox3df &CParticleSystemSceneNode::getTransformedBoundingBox() const
+{
+    return *m_transformedBoundingBox;
+}
+
+void *CParticleSystemSceneNode::getParticleSystemParameter(const char *name)
+{
+    return m_unk_160->getParameter(name);
+}
 
 void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, bool isBillboard)
 {
@@ -339,17 +345,6 @@ CParticleSystemSceneNode::~CParticleSystemSceneNode()
     delete m_unk_160;
 }
 
-const core::aabbox3df &CParticleSystemSceneNode::getBoundingBox() const
-{
-    static core::aabbox3df bbox;
-    core::vector3df origin(0.0f, 0.0f, 0.0f);
-    m_absoluteTransformation.transformVect(origin);
-    const core::aabbox3df world = *m_transformedBoundingBox;
-    bbox.MaxEdge = world.MaxEdge - origin;
-    bbox.MinEdge = world.MinEdge - origin;
-    return bbox;
-}
-
 void CParticleSystemSceneNode::attach(scene::ISceneNode *root)
 {
     const int count = m_unk_138->m_unk_0;
@@ -374,6 +369,24 @@ CParticleSystemSceneNode::CParticleSystemSceneNode(const CColladaDatabase &datab
     setAutomaticCulling(scene::ECT_FRUSTUM_BOX);
 }
 
+}}
+
+namespace glitch { namespace ps {
+
+void PS_FREE(void *data)
+{
+    GlitchFree(data);
+}
+
+void *PS_NEW(unsigned long size)
+{
+    return GlitchAlloc(size, memory::EMH_0);
+}
+
+}}
+
+namespace glitch { namespace collada {
+
 void CParticleSystemSceneNode::onAnimate(unsigned int time)
 {
     scene::ISceneNode::onAnimate(time);
@@ -388,11 +401,6 @@ int CParticleSystemSceneNode::getParticleCount() const
     return m_unk_160->m_unk_24.size();
 }
 
-const core::aabbox3df &CParticleSystemSceneNode::getTransformedBoundingBox() const
-{
-    return *m_transformedBoundingBox;
-}
-
 scene::E_SCENE_NODE_TYPE CParticleSystemSceneNode::getType() const
 {
     return PARTICLE_SYSTEM_NODE;
@@ -401,11 +409,6 @@ scene::E_SCENE_NODE_TYPE CParticleSystemSceneNode::getType() const
 char *CParticleSystemSceneNode::getUID() const
 {
     return const_cast<char *>(m_emitter->m_unk_0);
-}
-
-void *CParticleSystemSceneNode::getParticleSystemParameter(const char *name)
-{
-    return m_unk_160->getParameter(name);
 }
 
 }}

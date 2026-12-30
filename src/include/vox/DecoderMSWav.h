@@ -14,7 +14,7 @@ struct DecoderMSWav : vox::DecoderInterface {
     HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e12a0
     HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e12aa
 
-    char pad_8[52]; // +0x8
+    char pad_4[56]; // +0x4
     vox::DataNode *m_dataNode; // +0x3C
     bool m_unk_40; // +0x40
 };

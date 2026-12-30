@@ -11,7 +11,7 @@ namespace vox {
 // size 0x170
 struct VoxNativeSubDecoderPCM : vox::VoxNativeSubDecoder {
     virtual ~VoxNativeSubDecoderPCM(); // slot +0x00 0x1e7544
-    HEADER_INLINE virtual bool Seek(unsigned int); // slot +0x0C 0x1e7d9c
+    HEADER_INLINE virtual int Seek(unsigned int); // slot +0x0C 0x1e7d9c
     virtual void Reset(); // slot +0x10 0x1e7510
     virtual int DecodeCurrentSegmentWithOffset(void *, int); // slot +0x14 0x1e7598
     virtual int DecodeSegment(void *, int, vox::SegmentState *); // slot +0x18 0x1e7b5c
@@ -27,20 +27,6 @@ struct VoxNativeSubDecoderPCM : vox::VoxNativeSubDecoder {
     void SetState(vox::NativeSubDecoderPCMState *); // 0x1e751a
     void GetState(vox::NativeSubDecoderPCMState *); // 0x1e7524
 
-    char pad_8[8]; // +0x8
-    unsigned short m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    char pad_1C[16]; // +0x1C
-    int m_unk_2C; // +0x2C
-    char pad_30[240]; // +0x30
-    vox::SegmentState m_segmentState; // +0x120
-    char pad_164[4]; // +0x164
-    int m_unk_168; // +0x168
-    char pad_16C[4]; // +0x16C
 };
 }
 SIZE_IS(vox::VoxNativeSubDecoderPCM, 0x170);
-AT(vox::VoxNativeSubDecoderPCM, m_unk_10, 0x10);
-AT(vox::VoxNativeSubDecoderPCM, m_unk_2C, 0x2C);
-AT(vox::VoxNativeSubDecoderPCM, m_unk_168, 0x168);

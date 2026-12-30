@@ -36,10 +36,10 @@ struct RemotePlayerComponent : IComponent, IEventRecv {
     void SwapWeapon(int); // 0xd5d1a
     void UpdateRollIntensity(glitch::core::vector2df); // 0xd5e3c
     void ReloadWeapon(); // 0xd61aa
-    int PlayBodyRollSound(); // 0xd65f8
+    void PlayBodyRollSound(); // 0xd65f8
     void PlayJumpStartSound(); // 0xd67ce
     void StartJumpShoot(glitch::core::vector2df &); // 0xd68b4
-    int PlayFootstepSound(); // 0xd69de
+    void PlayFootstepSound(); // 0xd69de
     void UpdateRandomTalkSounds(int); // 0xd6f06
     void UpdateSprintAnim(float); // 0xd71a2
     void UpdateRunAnim(float); // 0xd730a

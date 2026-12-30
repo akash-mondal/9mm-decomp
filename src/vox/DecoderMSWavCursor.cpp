@@ -1,20 +1,20 @@
 #include "vox/DecoderMSWavCursor.h"
-#include "vox/VoxMSWavSubDecoderPCM.h"
+#include "vox/VoxMSWavSubDecoder.h"
 #include "functions.h"
 #include "globals.h"
 
 vox::DecoderMSWavCursor::~DecoderMSWavCursor()
 {
-    vox::VoxMSWavSubDecoderPCM *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
+    vox::VoxMSWavSubDecoder *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
     if (voxMSWavSubDecoderPCM) {
-        voxMSWavSubDecoderPCM->~VoxMSWavSubDecoderPCM();
+        voxMSWavSubDecoderPCM->~VoxMSWavSubDecoder();
         VoxFree(m_voxMSWavSubDecoderPCM);
     }
 }
 
 void vox::DecoderMSWavCursor::SetLoop(bool value)
 {
-    vox::VoxMSWavSubDecoderPCM *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
+    vox::VoxMSWavSubDecoder *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
     if (!voxMSWavSubDecoderPCM) {
         printf("[VOX W%d] Assertion failed (%s:%d): Not MSWav subdecoder, cannot SetLoop\n\n", 1, "SetLoop", 0x77);
         voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
@@ -27,7 +27,7 @@ void vox::DecoderMSWavCursor::SetLoop(bool value)
 
 int vox::DecoderMSWavCursor::Seek(unsigned int value)
 {
-    vox::VoxMSWavSubDecoderPCM *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
+    vox::VoxMSWavSubDecoder *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
     if (!voxMSWavSubDecoderPCM) {
         printf("[VOX W%d] Assertion failed (%s:%d): Not MSWav subdecoder, cannot Seek\n\n", 1, "Seek", 0x6d);
         voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
@@ -40,7 +40,7 @@ int vox::DecoderMSWavCursor::Seek(unsigned int value)
 
 bool vox::DecoderMSWavCursor::HasData()
 {
-    vox::VoxMSWavSubDecoderPCM *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
+    vox::VoxMSWavSubDecoder *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
     if (!voxMSWavSubDecoderPCM) {
         return 0;
     }

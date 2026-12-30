@@ -1,5 +1,6 @@
 // glitch/collada/CGlitchNewParticleSystemSceneNode.cpp
 #include "glitch/collada/CGlitchNewParticleSystemSceneNode.h"
+
 #include "globals.h"
 #include "glitch/collada/CAnimationBlock.h"
 #include "glitch/collada/CAnimationStreamingManager.h"
@@ -19,9 +20,7 @@
 #include "glitch/video/detail/IMaterialParameters.h"
 
 namespace glitch { namespace collada {
-
 typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > CMaterialParameters;
-
 const video::E_BUFFER_TYPE VERTEX_BUFFER = static_cast<video::E_BUFFER_TYPE>(0);
 const video::E_BUFFER_TYPE INDEX_BUFFER = static_cast<video::E_BUFFER_TYPE>(1);
 const video::E_TRANSFORMATION_STATE WORLD_TRANSFORMATION = static_cast<video::E_TRANSFORMATION_STATE>(1);
@@ -79,6 +78,22 @@ inline boost::intrusive_ptr<video::CVertexStreams> share(const boost::intrusive_
 boost::intrusive_ptr<scene::CMeshBuffer> CGlitchNewParticleSystemSceneNode::BillboardMeshBuffer;
 boost::intrusive_ptr<video::IBuffer> CGlitchNewParticleSystemSceneNode::OutBillboardIndexBuffer;
 int CGlitchNewParticleSystemSceneNode::BillboardMaxParticles = 0;
+
+const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getBoundingBox() const
+{
+    static core::aabbox3df bbox;
+    core::vector3df origin(0.0f, 0.0f, 0.0f);
+    m_absoluteTransformation.transformVect(origin);
+    const core::aabbox3df world = *m_transformedBoundingBox;
+    bbox.MaxEdge = world.MaxEdge - origin;
+    bbox.MinEdge = world.MinEdge - origin;
+    return bbox;
+}
+
+const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getTransformedBoundingBox() const
+{
+    return *m_transformedBoundingBox;
+}
 
 void CGlitchNewParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, bool isBillboard)
 {
@@ -198,12 +213,6 @@ void CGlitchNewParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *
     m_unk_160->m_worldMatrixPtr = &m_absoluteTransformation;
 }
 
-void CGlitchNewParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMeshBuffer> mesh)
-{
-    m_referenceCounted = mesh;
-    m_unk_160->setParameter("RenderMesh", m_referenceCounted.get());
-}
-
 void CGlitchNewParticleSystemSceneNode::render(void *)
 {
     video::IVideoDriver *driver = m_sceneManager->m_unk_14;
@@ -296,27 +305,26 @@ void CGlitchNewParticleSystemSceneNode::init()
     m_unk_160->init();
 }
 
-bool CGlitchNewParticleSystemSceneNode::onRegisterSceneNode()
-{
-    if (m_unk_160->m_unk_24.size())
-        m_sceneManager->registerNodeForRendering(this, getMaterial(0), 0, static_cast<scene::E_SCENE_NODE_RENDER_PASS>(8), 0, 0x7fffffff);
-    return true;
-}
-
 CGlitchNewParticleSystemSceneNode::~CGlitchNewParticleSystemSceneNode()
 {
     delete m_unk_160;
 }
 
-const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getBoundingBox() const
+void CGlitchNewParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMeshBuffer> mesh)
 {
-    static core::aabbox3df bbox;
-    core::vector3df origin(0.0f, 0.0f, 0.0f);
-    m_absoluteTransformation.transformVect(origin);
-    const core::aabbox3df world = *m_transformedBoundingBox;
-    bbox.MaxEdge = world.MaxEdge - origin;
-    bbox.MinEdge = world.MinEdge - origin;
-    return bbox;
+    m_referenceCounted = mesh;
+    m_unk_160->setParameter("RenderMesh", m_referenceCounted.get());
+}
+
+void CGlitchNewParticleSystemSceneNode::onAnimate(unsigned int time)
+{
+    scene::ISceneNode::onAnimate(time);
+    m_unk_12C = time;
+    if (scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode)
+        *m_unk_168 = reinterpret_cast<const core::matrix4 &>(camera->getViewFrustum().m_unk_84);
+    else
+        *m_unk_168 = core::matrix4();
+    m_unk_160->update(m_unk_12C / 1000.0f);
 }
 
 void CGlitchNewParticleSystemSceneNode::attach(scene::ISceneNode *root)
@@ -336,6 +344,23 @@ void CGlitchNewParticleSystemSceneNode::attach(scene::ISceneNode *root)
     }
 }
 
+void *CGlitchNewParticleSystemSceneNode::getParticleSystemParameter(const char *name)
+{
+    return m_unk_160->getParameter(name);
+}
+
+int CGlitchNewParticleSystemSceneNode::getParticleCount() const
+{
+    return m_unk_160->m_unk_24.size();
+}
+
+bool CGlitchNewParticleSystemSceneNode::onRegisterSceneNode()
+{
+    if (m_unk_160->m_unk_24.size())
+        m_sceneManager->registerNodeForRendering(this, getMaterial(0), 0, static_cast<scene::E_SCENE_NODE_RENDER_PASS>(8), 0, 0x7fffffff);
+    return true;
+}
+
 CGlitchNewParticleSystemSceneNode::CGlitchNewParticleSystemSceneNode(const CColladaDatabase &database, SGNPSEmitter &emitter, res::vector<res::String> *forces, CRootSceneNode *root)
     : IParticleSystemSceneNode(database, forces, root), m_sgnpsEmitter(&emitter)
 {
@@ -348,27 +373,6 @@ CGlitchNewParticleSystemSceneNode::CGlitchNewParticleSystemSceneNode(const CColl
     setAutomaticCulling(scene::ECT_FRUSTUM_BOX);
 }
 
-void CGlitchNewParticleSystemSceneNode::onAnimate(unsigned int time)
-{
-    scene::ISceneNode::onAnimate(time);
-    m_unk_12C = time;
-    if (scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode)
-        *m_unk_168 = reinterpret_cast<const core::matrix4 &>(camera->getViewFrustum().m_unk_84);
-    else
-        *m_unk_168 = core::matrix4();
-    m_unk_160->update(m_unk_12C / 1000.0f);
-}
-
-int CGlitchNewParticleSystemSceneNode::getParticleCount() const
-{
-    return m_unk_160->m_unk_24.size();
-}
-
-const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getTransformedBoundingBox() const
-{
-    return *m_transformedBoundingBox;
-}
-
 scene::E_SCENE_NODE_TYPE CGlitchNewParticleSystemSceneNode::getType() const
 {
     return PARTICLE_SYSTEM_NODE;
@@ -377,11 +381,6 @@ scene::E_SCENE_NODE_TYPE CGlitchNewParticleSystemSceneNode::getType() const
 char *CGlitchNewParticleSystemSceneNode::getUID() const
 {
     return const_cast<char *>(m_sgnpsEmitter->m_unk_0);
-}
-
-void *CGlitchNewParticleSystemSceneNode::getParticleSystemParameter(const char *name)
-{
-    return m_unk_160->getParameter(name);
 }
 
 }}

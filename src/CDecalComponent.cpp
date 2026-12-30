@@ -9,42 +9,6 @@
 float getRand(float, float);
 int getRand(int, int);
 
-void CComponentDecal::Load(CMemoryStream* stream)
-{
-    m_unk_4 = stream->ReadFloat();
-    m_unk_8 = stream->ReadFloat();
-    m_unk_C = stream->ReadFloat();
-    m_unk_10 = stream->ReadInt();
-    m_unk_14 = stream->ReadInt();
-}
-
-DEFINED_IN_HEADER(CComponentDecal::~CComponentDecal() {})
-
-void CDecalComponent::Enable(bool enabled)
-{
-    m_unk_D = enabled;
-}
-
-int CDecalComponent::GetType() const
-{
-    return 0x1f;
-}
-
-__attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-{
-    m_unk_14 = 0.0f;
-    m_unk_18 = 0.0f;
-}
-
-void CDecalComponent::Update(int dt)
-{
-    if (m_gameObject->GetScale().X < m_unk_14) {
-        float scale = m_gameObject->GetScale().X + dt * (m_unk_18 / 1000.0f);
-        m_gameObject->SetScale(glitch::core::vector3df(scale, scale, scale));
-    }
-}
-
 void CDecalComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
@@ -66,6 +30,33 @@ void CDecalComponent::Load(CMemoryStream *stream)
              / (static_cast<float>(duration) / 1000.0f);
     if (m_unk_18 < 0.0f)
         m_unk_18 = -m_unk_18;
+}
+
+void CDecalComponent::Enable(bool enabled)
+{
+    m_unk_D = enabled;
+}
+
+int CDecalComponent::GetType() const
+{
+    return 0x1f;
+}
+
+void CDecalComponent::Update(int dt)
+{
+    if (m_gameObject->GetScale().X < m_unk_14) {
+        float scale = m_gameObject->GetScale().X + dt * (m_unk_18 / 1000.0f);
+        m_gameObject->SetScale(glitch::core::vector3df(scale, scale, scale));
+    }
+}
+
+void CComponentDecal::Load(CMemoryStream* stream)
+{
+    m_unk_4 = stream->ReadFloat();
+    m_unk_8 = stream->ReadFloat();
+    m_unk_C = stream->ReadFloat();
+    m_unk_10 = stream->ReadInt();
+    m_unk_14 = stream->ReadInt();
 }
 
 CDecalComponent::~CDecalComponent()
@@ -112,4 +103,12 @@ void CDecalComponent::ResetComponent()
 void CDecalComponent::ReInit()
 {
     Init();
+}
+
+// place unknown
+__attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+    m_unk_14 = 0.0f;
+    m_unk_18 = 0.0f;
 }

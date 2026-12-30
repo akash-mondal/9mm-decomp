@@ -7,6 +7,8 @@
 
 // size 0x10
 struct PlayerPosition {
+    PlayerPosition() {}
+    PlayerPosition(const glitch::core::vector3df &position, int time) : m_unk_0(position), m_unk_C(time) {}
 
     glitch::core::vector3df m_unk_0; // +0x0
     int m_unk_C; // +0xC

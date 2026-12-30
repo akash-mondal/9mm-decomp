@@ -13,6 +13,8 @@ struct DecoderMPC8 : vox::DecoderInterface {
     virtual void DestroyCursor(vox::DecoderCursorInterface *); // slot +0x14 0x1e051a
     HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e0a42
     HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e0a4c
+
+    char pad_4[4]; // +0x4
 };
 }
 SIZE_IS(vox::DecoderMPC8, 0x8);

@@ -1,8 +1,8 @@
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
 // For conditions of distribution and use, see copyright notice in irrlicht.h
-
 #include "glitch/gui/CGUIModalScreen.h"
+
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
@@ -17,6 +17,10 @@
 #include "glitch/irrString.h"
 #include "functions.h"
 #include "globals.h"
+
+glitch::gui::CGUIModalScreen::~CGUIModalScreen()
+{
+}
 
 namespace glitch { namespace gui {
 
@@ -147,7 +151,3 @@ void CGUIModalScreen::serializeAttributes(glitch::io::IAttributes *out, glitch::
 }
 
 }}
-
-glitch::gui::CGUIModalScreen::~CGUIModalScreen()
-{
-}

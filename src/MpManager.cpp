@@ -174,7 +174,7 @@ const int PLAYER_LEVEL_REQUIREMENT[MP_MAX_LEVEL] = {
 };
 
 // intro, eight pieces while the match runs, outro for every map
-const char *const MP_MUSIC[40] = {
+extern const char *const MP_MUSIC[40] = {
     "m_mp_suburbs_intro", "m_mp_ambiant_1", "m_mp_ambiant_2", "m_mp_ambiant_3", "m_mp_ambiant_4",
     "m_mp_ambiant_5", "m_mp_ambiant_6", "m_mp_ambiant_7", "m_mp_ambiant_8", "m_mp_suburbs_outro",
     "m_mp_train_depot_intro", "m_mp_ambiant_1", "m_mp_ambiant_2", "m_mp_ambiant_3", "m_mp_ambiant_4",
@@ -187,7 +187,6 @@ const char *const MP_MUSIC[40] = {
 
 }
 
-const int MpManager::POSITION_SYNC_INTERVAL = 66;
 MpManager *MpManager::Singleton;
 
 static inline bool IsInactive(MpPlayer *player)
@@ -302,7 +301,8 @@ void MpManager::MP_HandleIncomingMessages()
                 int ping = packet->getByte();
                 int pingDevice = packet->getByte();
                 for (int j = 0; j < MP_MAX_PLAYERS; ++j) {
-                    if (pingDevice == m_playerInfos[j].m_unk_15)
+                    int playerDevice = m_playerInfos[j].m_unk_15;
+                    if (pingDevice == playerDevice)
                         m_playerInfos[j].m_unk_16 = ping;
                 }
             }
@@ -347,7 +347,7 @@ void MpManager::MP_HandleIncomingMessages()
 
         case MP_MESSAGE_POSITION: {
             int time = packet->getInt();
-            int playerId = packet->getByte();
+            unsigned int playerId = packet->getByte();
             int stance = packet->getByte();
             int zone = playerId >> 4;
             playerId &= 0xf;
@@ -456,7 +456,7 @@ void MpManager::MP_HandleIncomingMessages()
                     glitch::core::line3df ray = trajectory;
                     if (random(0, 100) >= weaponComponent->m_componentWeapon->m_unk_50) {
                         float spread = getRand(-weaponComponent->m_componentWeapon->m_unk_54, weaponComponent->m_componentWeapon->m_unk_54);
-                        float radius = sin(spread * 0.01745329f) * distance;
+                        float radius = sin(spread * glitch::core::DEGTORAD) * distance;
                         glitch::core::vector3df offset(getRand(-1.0f, 1.0f), getRand(-1.0f, 1.0f), getRand(-1.0f, 1.0f));
                         offset.normalize();
                         offset *= radius;
@@ -915,8 +915,9 @@ void MpManager::MP_ServerSyncPlayers()
             int bestRtt = 0x7fffffff;
             int best = -1;
             for (int i = 0; i < MP_CLOCK_SAMPLES; ++i) {
-                if (m_unk_528[device][i] > 0 && m_unk_528[device][i] < bestRtt) {
-                    bestRtt = m_unk_528[device][i];
+                int rtt = m_unk_528[device][i];
+                if (rtt > 0 && rtt < bestRtt) {
+                    bestRtt = rtt;
                     best = i;
                 }
             }
@@ -1062,7 +1063,8 @@ void MpManager::MP_RemoveGamePlayer(int playerId)
 {
     if (playerId < GetInstance()->m_unk_4510.size() && playerId >= 0) {
         for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
-            if (m_playerInfos[i].m_unk_17 == playerId) {
+            int index = m_playerInfos[i].m_unk_17;
+            if (playerId == index) {
                 m_playerInfos[i].m_unk_0 = 1;
                 m_playerInfos[i].m_unk_15 = -1;
                 m_playerInfos[i].m_unk_16 = -1;
@@ -1257,7 +1259,8 @@ void MpManager::MP_ServerAddDeadMessage(CGameObject *victimObject, CGameObject *
     m_unk_3504->addByte(flags);
 
     if (FlashManager::GetInstance()->GetHud()) {
-        if (m_unk_4 == killerId && killerId != victimId)
+        int localPlayer = m_unk_4;
+        if (killerId == localPlayer && killerId != victimId)
             static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->AddXPNotification(xp, flags);
 
         if (killerId == victimId)
@@ -1341,11 +1344,13 @@ void MpManager::MP_UpdatePlayerStatistics()
             MpPlayer *best = m_unk_4510[0];
             int bestKills = best->m_unk_38;
             for (std::vector<MpPlayer *>::iterator it = m_unk_4510.begin(); it != m_unk_4510.end(); ++it) {
-                if ((*it)->m_unk_38 > bestKills) {
-                    bestKills = (*it)->m_unk_38;
-                    best = *it;
-                } else if ((*it)->m_unk_C == m_unk_4 && (*it)->m_unk_38 == bestKills) {
-                    best = *it;
+                MpPlayer *player = *it;
+                int kills = player->m_unk_38;
+                if (bestKills < kills) {
+                    best = player;
+                    bestKills = kills;
+                } else if (player->m_unk_C == m_unk_4 && bestKills == kills) {
+                    best = player;
                 }
             }
             won = best->m_unk_C == m_unk_4;
@@ -1582,8 +1587,9 @@ void MpManager::MP_ServerSendStartGame(int device)
 void MpManager::MP_SetRenderDelay(int device, unsigned int roundTripTime)
 {
     int playerId = m_comms->m_unk_3C ? MP_GetPlayerIndexForDevice(device) : m_unk_4;
-    m_unk_4510[playerId]->m_unk_4C = (roundTripTime + 100) / 2 + 75;
-    m_unk_4510[playerId]->m_unk_4C = m_unk_4510[playerId]->m_unk_4C > 310 ? 310 : m_unk_4510[playerId]->m_unk_4C;
+    MpPlayer *player = m_unk_4510[playerId];
+    player->m_unk_4C = (roundTripTime + 100) / 2 + 75;
+    player->m_unk_4C = player->m_unk_4C > 310 ? 310 : player->m_unk_4C;
     m_comms->CommsLog(1, "Render delay for player %d is %d\n", playerId, m_unk_4510[playerId]->m_unk_4C);
 }
 
@@ -1866,22 +1872,24 @@ int MpManager::MP_GetPlayerDefaultTeam(int playerId)
 {
     int team1 = 0;
     int team2 = 0;
-    if (m_unk_C != MP_MODE_TEAM)
-        return 0;
+    int defaultTeam = 0;
+    if (m_unk_C == MP_MODE_TEAM) {
+        MP_GetNumberOfPlayersPerTeam(team1, team2);
+        if (playerId > 0) {
+            if (m_unk_4510[playerId]->m_unk_18 == 1)
+                team1--;
+            else if (m_unk_4510[playerId]->m_unk_18 == 2)
+                team2--;
+        }
 
-    MP_GetNumberOfPlayersPerTeam(team1, team2);
-    if (playerId > 0) {
-        if (m_unk_4510[playerId]->m_unk_18 == 1)
-            team1--;
-        else if (m_unk_4510[playerId]->m_unk_18 == 2)
-            team2--;
+        if (team1 > team2)
+            defaultTeam = 2;
+        else if (team1 < team2)
+            defaultTeam = 1;
+        else
+            defaultTeam = m_unk_30 > m_unk_2C ? 1 : 2;
     }
-
-    if (team1 > team2)
-        return 2;
-    if (team1 < team2)
-        return 1;
-    return m_unk_30 > m_unk_2C ? 1 : 2;
+    return defaultTeam;
 }
 
 bool MpManager::MP_CheckEndGame()
@@ -1941,9 +1949,10 @@ void MpManager::MP_GetClosestEnemyAndFriendDistTo(int team, const glitch::core::
     enemyDistance = 3.4028235e+38f;
     friendDistance = 3.4028235e+38f;
 
+    int i;
     if (m_unk_C == MP_MODE_TEAM) {
         int enemyTeam = team == 1 ? 2 : 1;
-        for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
+        for (i = 0; i < MP_MAX_PLAYERS; ++i) {
             if (!MP_IsPlayerAssigned(i))
                 continue;
             MpPlayer *player = m_unk_4510[i];
@@ -1959,7 +1968,7 @@ void MpManager::MP_GetClosestEnemyAndFriendDistTo(int team, const glitch::core::
             }
         }
     } else {
-        for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
+        for (i = 0; i < MP_MAX_PLAYERS; ++i) {
             if (!MP_IsPlayerAssigned(i))
                 continue;
             MpPlayer *player = m_unk_4510[i];
@@ -2058,7 +2067,8 @@ void MpManager::MP_ServerSendPings(int device)
             packet->addByte(m_comms->m_unk_14C[i]);
             int ping = m_comms->m_unk_14C[i];
             for (int j = 0; j < MP_MAX_PLAYERS; ++j) {
-                if (i == m_playerInfos[j].m_unk_15)
+                int playerDevice = m_playerInfos[j].m_unk_15;
+                if (i == playerDevice)
                     m_playerInfos[j].m_unk_16 = ping;
             }
         }
@@ -2127,7 +2137,9 @@ void MpManager::MP_ClientSendPositionsMessage()
 
 bool MpManager::MP_CheckLevelUp(int xp, int gainedXp) const
 {
-    return MP_GetPlayerLevel(xp) < MP_GetPlayerLevel(xp + gainedXp);
+    int level = MP_GetPlayerLevel(xp);
+    int newLevel = MP_GetPlayerLevel(xp + gainedXp);
+    return level < newLevel;
 }
 
 void MpManager::MP_GetLevelCap(int xp, int &lower, int &upper)
@@ -2173,8 +2185,10 @@ void MpManager::MP_AddPlayerDetails(char *name, int device, int playerId, int te
             m_playerInfos[i].m_unk_17 = playerId;
             m_playerInfos[i].m_unk_18 = team;
             m_playerInfos[i].m_unk_19 = level;
-            if (name)
-                strncpy(reinterpret_cast<char *>(m_playerInfos[i].m_name), name, std::max<int>(strlen(name), MP_NAME_LENGTH));
+            if (name) {
+                int length = strlen(name);
+                strncpy(reinterpret_cast<char *>(m_playerInfos[i].m_name), name, std::max<int>(length, MP_NAME_LENGTH));
+            }
             m_comms->CommsLog(1, "MpManager: MP_AddPlayerDetails %s, device %d, player %d\n", name, device, playerId);
             return;
         }
@@ -2222,7 +2236,7 @@ void MpManager::MP_UpdateHealthRegeneration()
             float factor = m_unk_4510[playerId]->GetHealthRegenFactor();
             CGameObject *object = m_unk_4510[playerId]->m_gameObject;
             float maxHealth = object->GetMaxHealth();
-            float health = object->GetHealth() + elapsed * (factor * 1.5f) * 0.001f;
+            float health = object->GetHealth() + (factor * 1.5f) * elapsed * 0.001f;
             object->SetHealth(std::min(maxHealth, health));
         }
     }
@@ -2589,7 +2603,8 @@ void MpManager::MP_ClientSendHelpTauntMessage(int playerId, int character, int s
 unsigned char MpManager::MP_GetPlayerIndexForDevice(int device)
 {
     for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
-        if (m_playerInfos[i].m_unk_15 == device)
+        int playerDevice = m_playerInfos[i].m_unk_15;
+        if (playerDevice == device)
             return m_playerInfos[i].m_unk_17;
     }
     m_comms->CommsLog(3, "MpManager: MP_GetPlayerIndexForDevice no playerId for device %d!\n", device);
@@ -2599,7 +2614,8 @@ unsigned char MpManager::MP_GetPlayerIndexForDevice(int device)
 char *MpManager::MP_GetPlayerNameForDevice(int device)
 {
     for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
-        if (m_playerInfos[i].m_unk_15 == device)
+        int playerDevice = m_playerInfos[i].m_unk_15;
+        if (playerDevice == device)
             return reinterpret_cast<char *>(m_playerInfos[i].m_name);
     }
     m_comms->CommsLog(3, "MpManager: MP_GetPlayerNameForDevice no playerId for device %d!\n", device);
@@ -2712,3 +2728,5 @@ bool MpManager::IsServer()
 {
     return m_comms->m_unk_3C;
 }
+
+const int MpManager::POSITION_SYNC_INTERVAL = 66;

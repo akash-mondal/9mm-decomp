@@ -16,6 +16,12 @@ template<typename T0> struct SScopedProcessArray {
     T0 *get() const { return m_data; }
     T0 &operator[](int index) const { return m_data[index]; }
     void reset() { release(reinterpret_cast<void *&>(m_data)); }
+    void reset(T0 *data)
+    {
+        if (m_data)
+            glitch::core::releaseProcessBuffer(m_data);
+        m_data = data;
+    }
     static void release(void *&buffer)
     {
         if (buffer)

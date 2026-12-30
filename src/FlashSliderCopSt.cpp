@@ -6,6 +6,26 @@
 
 void GXCharToChar(char *, const char *, bool);
 
+FlashSliderCopSt::FlashSliderCopSt(const char *handle, const char *background, const char *label, int id, int value, int labelId)
+    : FlashSlider(handle, background, id, value)
+{
+    m_unk_74 = label;
+    m_unk_9C = labelId;
+    m_unk_70 = value < 1 ? 1 : value;
+    UpdateSliderPosition();
+
+    glitch::core::recti bounds;
+    m_unk_48.GetBounds(bounds);
+    SetBounds(bounds);
+    UpdateSliderText();
+    if (IsValueValid())
+    {
+        m_unk_20.SetVisible(true);
+        m_unk_48.SetVisible(true);
+    }
+    m_unk_C = 10;
+}
+
 void FlashSliderCopSt::UpdateSliderPosition()
 {
     if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
@@ -79,25 +99,4 @@ void FlashSliderCopSt::UpdateSliderText()
     GXCharToChar(text, source, true);
     m_unk_74.SetText(text, false);
     m_unk_74.SetVisible(true);
-}
-
-// place unknown
-FlashSliderCopSt::FlashSliderCopSt(const char *handle, const char *background, const char *label, int id, int value, int labelId)
-    : FlashSlider(handle, background, id, value)
-{
-    m_unk_74 = label;
-    m_unk_9C = labelId;
-    m_unk_70 = value < 1 ? 1 : value;
-    UpdateSliderPosition();
-
-    glitch::core::recti bounds;
-    m_unk_48.GetBounds(bounds);
-    SetBounds(bounds);
-    UpdateSliderText();
-    if (IsValueValid())
-    {
-        m_unk_20.SetVisible(true);
-        m_unk_48.SetVisible(true);
-    }
-    m_unk_C = 10;
 }

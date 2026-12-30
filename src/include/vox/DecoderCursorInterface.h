@@ -22,6 +22,9 @@ struct DecoderCursorInterface {
     HEADER_INLINE virtual vox::StreamCursorInterface *GetStreamCursor(); // slot +0x30 0x1e2c88
     HEADER_INLINE virtual bool AllowBufferReference(); // slot +0x34 0x1e2c94
 
+    DecoderCursorInterface() {}
+    DecoderCursorInterface(vox::DecoderInterface *decoder, vox::StreamCursorInterface *stream) : m_decoderInterface(decoder), m_streamCursor(stream), m_loop(false) {}
+
     vox::TrackParams m_trackParams; // +0x4
     vox::DecoderInterface *m_decoderInterface; // +0x14
     vox::StreamCursorInterface *m_streamCursor; // +0x18

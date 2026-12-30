@@ -9,6 +9,14 @@ namespace vox {
 struct TrackParams {
     TrackParams() : m_numChannels(0), m_samplingRate(0), m_bitsPerSample(0), m_numSamples(0) {}
 
+    void Reset()
+    {
+        m_numChannels = 0;
+        m_samplingRate = 0;
+        m_bitsPerSample = 0;
+        m_numSamples = 0;
+    }
+
     // size of the whole sound in bytes
     int GetDataSize() const { return (m_bitsPerSample >> 3) * m_numSamples * static_cast<unsigned int>(m_numChannels); }
 

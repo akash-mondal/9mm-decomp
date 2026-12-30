@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/LanguageSelectMenu.h"
-
 #include "game/Application.h"
 #include "game/CGameSettings.h"
 #include "game/CStrings.h"
@@ -19,7 +17,6 @@
 
 void GXCharToChar(char *, const char *, bool);
 void SetBlackScreen(bool);
-
 enum
 {
     MENU_LANGUAGE_SELECT = 19,
@@ -56,14 +53,12 @@ enum
     STRING_LANGUAGE_TITLE = 0x410,
     STRING_BACK = 764
 };
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
 void LanguageSelectMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -165,7 +160,9 @@ void LanguageSelectMenu::HandleEvent(const SEventInfo &event)
     }
     CGameSettings::GetInstance()->Save();
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::LostFocus()
 {
     MenuState::LostFocus();
@@ -175,7 +172,9 @@ void LanguageSelectMenu::LostFocus()
     if (CGameSettings::GetInstance()->m_unk_8 == 0 && m_unk_C1)
         CGameSettings::GetInstance()->m_unk_8 = 2;
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::Update()
 {
     MenuState::Update();
@@ -203,7 +202,9 @@ void LanguageSelectMenu::Update()
         SetBlackScreen(false);
     }
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::GotFocus()
 {
     MenuState::GotFocus();
@@ -230,7 +231,9 @@ void LanguageSelectMenu::GotFocus()
     m_unk_C3 = true;
     GetFlashEventManager()->SetHandler(this);
 }
+}
 
+namespace Menus {
 LanguageSelectMenu::LanguageSelectMenu()
     : MenuState("LanguageSelectMenu")
 {
@@ -269,11 +272,15 @@ LanguageSelectMenu::LanguageSelectMenu()
     m_unk_C4[8].right = 0;
     m_unk_C4[9].right = 1;
 }
+}
 
+namespace Menus {
 LanguageSelectMenu::~LanguageSelectMenu()
 {
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::ShowHighlight(int objectId)
 {
     m_unk_C1 = true;
@@ -284,7 +291,9 @@ void LanguageSelectMenu::ShowHighlight(int objectId)
     button->SetVisible(true);
     FlashManager::GetInstance()->GotoFrame("language_highlight", "start", true);
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::FocusUpperControl()
 {
     const int current = m_unk_A4;
@@ -297,7 +306,9 @@ void LanguageSelectMenu::FocusUpperControl()
     if (next != current && (m_unk_C2 || next != 10))
         FocusButton(next);
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::FocusLeftControl()
 {
     int next;
@@ -309,7 +320,9 @@ void LanguageSelectMenu::FocusLeftControl()
     if (m_unk_C2 || next != BACK_BUTTON)
         FocusButton(next);
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::FocusRightControl()
 {
     int next;
@@ -321,7 +334,9 @@ void LanguageSelectMenu::FocusRightControl()
     if (m_unk_C2 || next != BACK_BUTTON)
         FocusButton(next);
 }
+}
 
+namespace Menus {
 void LanguageSelectMenu::FocusLowerControl()
 {
     const int current = m_unk_A4;
@@ -337,10 +352,11 @@ void LanguageSelectMenu::FocusLowerControl()
     if (next != current && (m_unk_C2 || next != 10))
         FocusButton(next);
 }
+}
 
+namespace Menus {
 bool LanguageSelectMenu::Notify(const MenuWidget *, int)
 {
     return true;
 }
-
 }

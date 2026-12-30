@@ -17,6 +17,7 @@ struct SequentialGroup : vox::SegmentGroup {
     virtual void SetState(vox::SequentialGroup &); // slot +0x20 0x1e53a2
     virtual void SetState(vox::SequentialGroupState *); // slot +0x24 0x1e464a
 
+    SequentialGroup(vox::GroupInfos *infos, int playEachGroupOnce) : SegmentGroup(infos, playEachGroupOnce), m_unk_30(0), m_unk_34(0) {}
     SequentialGroup(vox::SequentialGroup &); // 0x1e4d42
 
     std::vector<int, vox::SAllocator<int> > m_unk_24; // +0x24

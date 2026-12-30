@@ -16,7 +16,7 @@ template<typename T0> struct SmoothValue {
     HEADER_INLINE SmoothValue<T0> *smooth(const T0 &value, int time, float factor, int timeLimit) // 0xd8f88
     {
         m_samples.push_front(std::pair<T0, int>(value, time));
-        while (!m_samples.empty() && time - m_samples.back().second > timeLimit)
+        while (!m_samples.empty() && time - m_samples.rbegin()->second > timeLimit)
             m_samples.pop_back();
         m_value = m_samples[0].first;
         float weight = factor;

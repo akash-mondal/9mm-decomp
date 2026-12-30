@@ -31,6 +31,12 @@ struct CPlayerBaseComponent : IComponent {
     void RegenerateHealth(int); // 0xc0cca
     void UpdateBase(int); // 0xc0e14
 
+    struct HurtEffect {
+        HurtEffect() : m_time(0) {}
+        FlashCharacter m_character; // +0x0
+        int m_time; // +0x28
+    };
+
     int m_unk_10; // +0x10
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
@@ -41,12 +47,7 @@ struct CPlayerBaseComponent : IComponent {
     int m_unk_2C; // +0x2C
     int m_unk_30; // +0x30
     bool m_unk_34; // +0x34
-    FlashCharacter m_unk_38; // +0x38
-    int m_unk_60; // +0x60
-    FlashCharacter m_unk_64; // +0x64
-    int m_unk_8C; // +0x8C
-    FlashCharacter m_unk_90; // +0x90
-    int m_unk_B8; // +0xB8
+    HurtEffect m_hurtEffects[3]; // +0x38
     FlashCharacter m_unk_BC; // +0xBC
     FlashCharacter m_unk_E4; // +0xE4
     int m_unk_10C; // +0x10C

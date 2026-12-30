@@ -5,12 +5,11 @@
 #include "vox/SAllocator.h"
 
 namespace vox {
-// size about 0x8 (never allocated alone)
 struct States {
+    States() : m_count(0), m_playlists(0) {}
 
-    char pad_0[4]; // +0x0
-    int m_unk_4; // +0x4
+    int m_count; // +0x0
+    int *m_playlists; // +0x4
 };
 }
-SIZE_IS(vox::States, 0x8); // estimated
-AT(vox::States, m_unk_4, 0x4);
+SIZE_IS(vox::States, 0x8);

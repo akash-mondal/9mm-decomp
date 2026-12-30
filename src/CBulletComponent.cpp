@@ -25,6 +25,7 @@
 #include "game/RemotePlayerComponent.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/IDevice.h"
+#include "glitch/video/IVideoDriver.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/line3d.h"
 #include "glitch/core/quaternion.h"

@@ -1,8 +1,8 @@
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
 // For conditions of distribution and use, see copyright notice in irrlicht.h
-
 #include "glitch/gui/CGUIComboBox.h"
+
 #include "glitch/gui/CGUIListBox.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIComboBox.h"
@@ -22,16 +22,6 @@
 
 namespace glitch { namespace gui {
 
-// inline in the headers of the original
-HEADER_INLINE IGUIComboBox::IGUIComboBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
-	: IGUIElement(EGUIET_COMBO_BOX, environment, parent, id, rectangle)
-{
-}
-
-HEADER_INLINE IGUIComboBox::~IGUIComboBox()
-{
-}
-
 FORCE_INLINE void CGUIComboBox::sendSelectionChangedEvent()
 {
 	if (IGUIElement::m_iguiElement)
@@ -44,6 +34,37 @@ FORCE_INLINE void CGUIComboBox::sendSelectionChangedEvent()
 		event.m_unk_10 = EGET_COMBO_BOX_CHANGED;
 		IGUIElement::m_iguiElement->onEvent(event);
 	}
+}
+
+const wchar_t *CGUIComboBox::getItem(unsigned int idx) const
+{
+	if (idx >= m_unk_C8.size())
+		return 0;
+
+	return m_unk_C8[idx].c_str();
+}
+
+const wchar_t *CGUIComboBox::getText() const
+{
+	return getItem(m_selected);
+}
+
+}}
+
+glitch::gui::CGUIComboBox::~CGUIComboBox()
+{
+}
+
+namespace glitch { namespace gui {
+
+HEADER_INLINE IGUIComboBox::~IGUIComboBox()
+{
+}
+
+// inline in the headers of the original
+HEADER_INLINE IGUIComboBox::IGUIComboBox(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
+	: IGUIElement(EGUIET_COMBO_BOX, environment, parent, id, rectangle)
+{
 }
 
 unsigned int CGUIComboBox::addItem(const wchar_t *text)
@@ -342,14 +363,6 @@ void CGUIComboBox::draw()
 	IGUIElement::draw();
 }
 
-const wchar_t *CGUIComboBox::getItem(unsigned int idx) const
-{
-	if (idx >= m_unk_C8.size())
-		return 0;
-
-	return m_unk_C8[idx].c_str();
-}
-
 void CGUIComboBox::setSelected(int idx)
 {
 	if (idx < -1 || idx >= (int)m_unk_C8.size())
@@ -416,11 +429,6 @@ int CGUIComboBox::getSelected() const
 	return m_selected;
 }
 
-const wchar_t *CGUIComboBox::getText() const
-{
-	return getItem(m_selected);
-}
-
 void CGUIComboBox::setTextAlignment(glitch::gui::EGUI_ALIGNMENT horizontal, glitch::gui::EGUI_ALIGNMENT vertical)
 {
 	m_hTextAlign = horizontal;
@@ -429,7 +437,3 @@ void CGUIComboBox::setTextAlignment(glitch::gui::EGUI_ALIGNMENT horizontal, glit
 }
 
 }}
-
-glitch::gui::CGUIComboBox::~CGUIComboBox()
-{
-}

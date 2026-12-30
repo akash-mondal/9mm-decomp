@@ -18,7 +18,7 @@ struct DecoderMSWavCursor : vox::DecoderCursorInterface {
     bool ParseFile(); // 0x1e0a98
 
     vox::WaveChunk *m_waveChunk; // +0x20
-    vox::VoxMSWavSubDecoderPCM *m_voxMSWavSubDecoderPCM; // +0x24
+    vox::VoxMSWavSubDecoder *m_voxMSWavSubDecoderPCM; // +0x24
 };
 }
 SIZE_IS(vox::DecoderMSWavCursor, 0x28);

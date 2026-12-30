@@ -497,7 +497,7 @@ boost::intrusive_ptr<ITexture> getTextureParameter(const unsigned char *paramete
     boost::intrusive_ptr<ITexture> texture(*reinterpret_cast<ITexture *const *>(parameters + def.m_index));
     if (!texture || (texture->m_unk_2B & ETF_ERROR)) {
         const CTextureManager::E_PLACE_HOLDER placeHolder = static_cast<CTextureManager::E_PLACE_HOLDER>(texture ? 1 : 0);
-        texture = reinterpret_cast<ITexture *>(driver->m_textureManager->getPlaceHolder(placeHolder, static_cast<E_TEXTURE_TYPE>(def.m_valueType - ESPVT_SAMPLER2_D)));
+        texture = driver->m_textureManager->getPlaceHolder(placeHolder, static_cast<E_TEXTURE_TYPE>(def.m_valueType - ESPVT_SAMPLER2_D));
     }
     return texture;
 }
