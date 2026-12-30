@@ -84,26 +84,26 @@ void CFpsParticleSystemSceneNode::SetRandomLifeTime()
     m_unk_16C = 0;
     m_unk_170 = 0;
 
-    if (m_sysMinLifeTime != m_sysMaxLifeTime)
+    if (m_sysMinLifeTime == m_sysMaxLifeTime)
+    {
+        m_unk_164 = m_sysMinLifeTime;
+    }
+    else
     {
         m_unk_164 = glitch::os::Randomizer::rand() %
                         (m_sysMaxLifeTime - m_sysMinLifeTime) +
                     m_sysMinLifeTime;
     }
-    else
-    {
-        m_unk_164 = m_sysMinLifeTime;
-    }
 
-    if (m_restartTimeMin != m_restartTimeMax)
+    if (m_restartTimeMin == m_restartTimeMax)
+    {
+        m_unk_168 = m_restartTimeMin;
+    }
+    else
     {
         m_unk_168 = glitch::os::Randomizer::rand() %
                         (m_restartTimeMax - m_restartTimeMin) +
                     m_restartTimeMin;
-    }
-    else
-    {
-        m_unk_168 = m_restartTimeMin;
     }
 }
 
@@ -134,7 +134,9 @@ void CFpsParticleSystemSceneNode::removeAffector(IFpsParticleAffector *affector)
 
 bool CFpsParticleSystemSceneNode::onRegisterSceneNode()
 {
-    if ((m_unk_108 & 1) == 0 || m_particleArray.size() == 0)
+    if ((m_unk_108 & 1) == 0)
+        return false;
+    if (m_particleArray.size() == 0)
         return false;
 
     m_sceneManager->registerNodeForRendering(
@@ -149,10 +151,9 @@ void CFpsParticleSystemSceneNode::removeAllSizeAffectors()
     std::list<IFpsParticleAffector *>::iterator it = m_affectors.begin();
     while (it != m_affectors.end())
     {
-        IFpsParticleAffector *affector = *it;
-        if (affector->getType() == 5)
+        if ((*it)->getType() == 5)
         {
-            affector->drop();
+            (*it)->drop();
             it = m_affectors.erase(it);
         }
         else

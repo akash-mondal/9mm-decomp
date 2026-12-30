@@ -10,8 +10,6 @@
 #include "glitch/core/vector3d.h"
 #include <cstdio>
 
-extern char g_00528628[];
-
 void CPlayerObjectiveComponent::ReInit()
 {
     Init();
@@ -27,8 +25,8 @@ void CPlayerObjectiveComponent::SetAsCurrentObjective()
     if (!FlashManager::GetInstance()->GetHud())
         return;
 
-    glitch::core::vector3df position = m_gameObject->m_unk_58;
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->SetTargetObjective(position);
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->
+        SetTargetObjective(m_gameObject->m_unk_58);
 
     int objectiveId = m_gameObject->m_unk_54;
     CLevel::GetLevel()->GetPlayerComponent()->m_unk_484 = objectiveId;
@@ -51,11 +49,11 @@ bool CPlayerObjectiveComponent::PlayerIsInObjectiveRadius() const
     const glitch::core::vector3df &playerPosition = player->m_unk_58;
     const glitch::core::vector3df &objectPosition = owner->m_unk_58;
 
-    float deltaX = playerPosition.X - objectPosition.X;
-    float deltaY = playerPosition.Y - objectPosition.Y;
     float deltaZ = playerPosition.Z - objectPosition.Z;
-    float distance = __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
-    return distance <= m_componentPlayerObjective->m_unk_C;
+    float deltaY = playerPosition.Y - objectPosition.Y;
+    float deltaX = playerPosition.X - objectPosition.X;
+    return __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) <=
+           m_componentPlayerObjective->m_unk_C;
 }
 
 void CPlayerObjectiveComponent::Update(int)
@@ -63,13 +61,17 @@ void CPlayerObjectiveComponent::Update(int)
     if (m_unk_15 || !m_unk_14)
         return;
 
-    if (m_componentPlayerObjective->m_unk_8 <= 0 && PlayerIsInObjectiveRadius()) {
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetRadar()->ShowObjective(false);
+    if (!(m_componentPlayerObjective->m_unk_8 > 0 || !PlayerIsInObjectiveRadius())) {
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->
+            GetRadar()->ShowObjective(false);
         m_unk_14 = false;
         return;
     }
 
-    if (!m_unk_14 || m_componentPlayerObjective->m_unk_8 <= 0 || !PlayerIsInObjectiveRadius())
+    if (!(m_unk_14 && m_componentPlayerObjective->m_unk_8 > 0))
+        return;
+
+    if (!PlayerIsInObjectiveRadius())
         return;
 
     CGameObject *objectiveObject =
@@ -102,8 +104,6 @@ void CPlayerObjectiveComponent::SaveSave(CMemoryStream *stream)
 
 CPlayerObjectiveComponent::~CPlayerObjectiveComponent()
 {
-    void *vtable = g_00528628;
-    __builtin_memcpy(this, &vtable, sizeof(vtable));
     if (m_componentPlayerObjective && m_componentPlayerObjective != m_unk_8) {
         delete m_componentPlayerObjective;
         m_componentPlayerObjective = 0;
@@ -112,7 +112,7 @@ CPlayerObjectiveComponent::~CPlayerObjectiveComponent()
 
 void CPlayerObjectiveComponent::Load(CMemoryStream *stream)
 {
-    if (stream) {
+    if (stream != 0) {
         m_componentPlayerObjective = new CComponentPlayerObjective;
         m_componentPlayerObjective->Load(stream);
     } else {

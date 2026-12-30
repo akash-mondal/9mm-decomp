@@ -10,7 +10,7 @@
 struct CCinematicComponent : IComponent {
     virtual ~CCinematicComponent(); // slot +0x00 0x8826e
     virtual void OnEvent(int, const void *); // slot +0x08 0x87a5c
-    virtual int GetType() const; // slot +0x0C 0x8983c
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x8983c
     virtual void Load(CMemoryStream *); // slot +0x10 0x8911c
     virtual void Init(); // slot +0x14 0x884fa
     virtual void ReInit(); // slot +0x18 0x88cca

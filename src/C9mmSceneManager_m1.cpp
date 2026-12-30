@@ -1,6 +1,7 @@
 #include "game/C9mmSceneManager.h"
 #include "game/CGlobalRootSceneNode.h"
 #include "glitch/core/aabbox3d.h"
+#include "glitch/io/IFileSystem.h"
 #include "glitch/scene/CCameraSceneNode.h"
 #include "glitch/scene/CCustomSceneNodeFactory.h"
 #include "glitch/scene/CEmptySceneNode.h"

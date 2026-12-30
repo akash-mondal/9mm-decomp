@@ -7,8 +7,8 @@
 namespace glitch { namespace video { namespace detail { namespace renderpass {
 // size about 0x20 (never allocated alone)
 struct SRenderState {
-    SRenderState(); // 0x352bc4
-    SRenderState(const glitch::video::SRenderState &); // 0x37d130
+    HEADER_INLINE SRenderState(); // 0x352bc4
+    HEADER_INLINE SRenderState(const glitch::video::SRenderState &); // 0x37d130
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

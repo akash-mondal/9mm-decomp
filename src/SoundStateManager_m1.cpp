@@ -26,7 +26,7 @@ struct MusicStateCopy {
     std::string restoreState;
     std::string actionState;
 
-    MusicStateCopy(const std::string &sound, const std::string &state)
+    MusicStateCopy(const std::string &state, const std::string &sound)
         : restoreState(state), actionState(sound) {}
 };
 
@@ -83,7 +83,7 @@ void SoundStateManager::OnInteractiveMusicStateChange(
         }
     }
 
-    MusicStateCopy copies(sound, state);
+    MusicStateCopy copies(state, sound);
     std::pair<std::string, std::string> newEntry(copies.actionState, copies.restoreState);
     m_unk_4.push_back(newEntry);
 }

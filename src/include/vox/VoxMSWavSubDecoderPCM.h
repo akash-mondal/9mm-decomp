@@ -7,7 +7,7 @@
 namespace vox {
 // size 0x2C
 struct VoxMSWavSubDecoderPCM {
-    virtual ~VoxMSWavSubDecoderPCM(); // slot +0x00 0x1f23fe
+    HEADER_INLINE virtual ~VoxMSWavSubDecoderPCM(); // slot +0x00 0x1f23fe
     virtual bool Decode(void *, int); // slot +0x08 0x1f2224
     virtual int Seek(unsigned int); // slot +0x0C 0x1f215c
     virtual bool HasData(); // slot +0x10 0x1f2118

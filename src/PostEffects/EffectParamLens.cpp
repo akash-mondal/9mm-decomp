@@ -4,7 +4,7 @@
 #include "glitch/video/detail/IMaterialParameters.h"
 
 typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial,
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial>> CMaterialParameters;
+    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
 
 void PostEffects::EffectParamLens::Init(boost::intrusive_ptr<glitch::video::CMaterial> material)
 {

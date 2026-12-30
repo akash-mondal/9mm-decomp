@@ -86,6 +86,17 @@ def lib(a):
         o.append(l); k+=l.count('{')-l.count('}'); st|='{' in l
         if (st and k<=0) or (not st and ';' in l): break
     return f"OPEN-SOURCE ANCESTOR ({os.path.relpath(x['file'],R)}:{n+1}); the game's version may differ, the machine code decides:\n"+'\n'.join(o)
+def sister(a):
+    """what the MIT-licensed OpenGangstar projects know about the function of the same name (og/hints.json)"""
+    if 'og' not in _T:
+        try: _T['og']=json.load(open(R/'og/hints.json'))
+        except OSError: _T['og']={}
+    h=_T['og'].get(str(a)); o=[]
+    if not h: return ''
+    if 'file' in h: o.append(f"original source file: {h['file']}"+(f"; next to it there: {', '.join(h['near'])}" if h.get('near') else ''))
+    if 'src' in h: o.append(f"SAME FUNCTION IN A SISTER GAME, rewritten by OpenGangstar ({h['src_from']}; for ARM, another version of the engine: field names, offsets, constants and calls may differ, the machine code here decides):\n{h['src']}")
+    if 'gsw' in h: o.append(f"OPEN-SOURCE ANCESTOR, public domain, November 2008, the closest version known ({h['gsw_from']}); the game's version may differ, the machine code decides:\n{h['gsw']}")
+    return '\n'.join(o)
 RET=lambda:_T.setdefault('ret',json.load(open(t9.O+'/retuse.json')))
 def show(x,full=False):
     I=t9.info()
@@ -103,8 +114,9 @@ def show(x,full=False):
                 except Exception: l=[s]
                 l=[(f'{int(q,16) if isinstance(q,str) else q:x} {dem(int(q,16) if isinstance(q,str) else q)[:100]}' if k in('callers','callees') and (isinstance(q,int) or re.fullmatch(r'0x[0-9a-f]+',str(q))) and (int(q,16) if isinstance(q,str) else q) in I['F'] else I['stubs'].get(int(q,16) if isinstance(q,str) and re.fullmatch(r'0x[0-9a-f]+',q) else q,str(q)[:110])) for q in l if not re.fullmatch(r'g_000[0-9a-f]{5}',str(q))]
                 if l: print(f'{k}: '+('\n   ' if len(l)>2 else '')+('\n   ' if len(l)>2 else '; ').join(l[:14])+(f'\n   ... {len(l)} in all' if len(l)>14 else ''))
-        l=lib(a)
-        if l: print(l)
+        s=sister(a); l=lib(a)
+        if l and not('November 2008' in s and 'gameswf' in l): print(l)
+        if s: print(s)
         if w and w['state'] in('pass','partial') and w['file'] and not full: print(f"already written: {SRC/w['file']}")
         k=_T.get('typed',{}).get(a)
         if k and k.count('\n')>1:
@@ -161,10 +173,12 @@ def run(path,only=None):
             for n,rt in T.items():
                 a=I['N2A'].get(n)
                 if a is None or todo.cls(a) in('official library','std'): continue
-                if a in I['W'] and not re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'\b',Path(path).read_text()): continue
-                if only and a not in only: continue
+                if a in I['W'] and not re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'(?!\w)',Path(path).read_text()): continue
+                if only is not None and a not in only: continue
                 if a in I['W'] and not W().execute('select 1 from fn where addr=?',(a,)).fetchone(): continue
-                r=t9.testobj(a,d,rt); u=RET().get(str(a),[0,0,0])
+                r=t9.testobj(a,d,rt)
+                if r['verdict']=='ERROR' and n.startswith('__ZT'): continue   # a thunk that the compiler dropped again
+                u=RET().get(str(a),[0,0,0])
                 if r['verdict']=='FAIL' and rt in(1,2,3) and not u[0]+u[1] and any(': returns ' in x for x in r['fails']):
                     q=t9.testobj(a,d,0) # nobody is known to use the result, and in the original it may be whatever a register held
                     if q['verdict']=='PASS': r=q; r['void']=1
@@ -172,7 +186,7 @@ def run(path,only=None):
                 if r['verdict'] in('PASS','NOINPUT') and rt!=5 and I['INF'][a]['fr'] and not re.search(r'[CD][012]E',n): r={'verdict':'FAIL','fails':['the original returns float or double'],'failed':1}
                 out.append((a,r,rt))
         finally: t9.drop(d)
-    if not out: raise SystemExit('ERROR the file defines no function of the original program. It defines: '+', '.join(list(T)[:10])+'\n(the symbol must match exactly: class, namespace, const and parameter types)')
+    if not out and only is None: raise SystemExit('ERROR the file defines no function of the original program. It defines: '+', '.join(list(T)[:10])+'\n(the symbol must match exactly: class, namespace, const and parameter types)')
     return out
 def line(a,r,rt):
     g=r.get('gen') or {}; v=r['verdict']; s=f"{a:x} {depth0(dem(a)).split('(')[0][-60:]}: {v}"
@@ -192,11 +206,29 @@ def git(*a): return subprocess.run(['git','-C',str(SRC),'-c','user.name=decomp',
 def bytes_(path,A):
     import m9
     with slot(): return m9.match(path,INC[1],A)
+def both(path,only=None):
+    """bytes first; the slow behaviour test runs only for functions that are not identical -> [(addr,result,ret)], {addr: byte result}"""
+    try:
+        with slot(): M=m9.match(path,INC[1],None)
+    except m9.GccError: M={}
+    d=W(); t=Path(path).read_text(); I=t9.info(); S={}
+    for a,m in M.items():
+        if not m[0] or only is not None and a not in only or todo.cls(a) in('official library','std'): continue
+        r=d.execute('select ret from fn where addr=?',(a,)).fetchone()
+        if r is None or a in I['W'] and not re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'(?!\w)',t): continue
+        S[a]=(a,{'verdict':'PASS'},r['ret'] or 0)
+    if not S: o=run(path,only)
+    else:
+        w=lambda a:a in M and not M[a][0] and (only is None or a in only)
+        X={a for a in M if w(a)}; o=list(S.values())+(run(path,X) if X else [])
+    o.sort(key=lambda x:x[0]); N=[x[0] for x in o if x[0] not in M]
+    if N: M.update(bytes_(path,N))
+    return o,M
 def check(path,fn=None):
-    o=run(path,set(addrs(fn)) if fn else None); M=bytes_(path,[x[0] for x in o])
+    o,M=both(path,set(addrs(fn)) if fn else None)
     for x in o:
         m=M[x[0]]; print(f"{x[0]:x} {depth0(dem(x[0])).split('(')[0][-60:]}: BYTES IDENTICAL - finished" if m[0] else line(*x)+'\n     '+m9.text(m,16 if len(o)<4 else 10))
-    print(f"-- {sum(m[0] for m in M.values())} of {len(o)} functions are byte for byte the original")
+    print(f"-- {sum(M[x[0]][0] for x in o)} of {len(o)} functions are byte for byte the original")
     e=style(Path(path).read_text())
     if e: print('style, blocks a submit:\n  '+'\n  '.join(e))
 def submit(path,ag):
@@ -205,7 +237,7 @@ def submit(path,ag):
     e=style(t)
     if e: raise SystemExit('REJECTED, style:\n  '+'\n  '.join(e))
     d=W(); rel=str(p.relative_to(SRC)); n=0; bad=0; same_n=0
-    o=run(p); M=bytes_(p,[x[0] for x in o])
+    o,M=both(p)
     x=next((m[2] for m in M.values() if isinstance(m[2],str) and m[2].startswith('does not compile')),None)
     if x: raise SystemExit('REJECTED, '+x+'\nThe original compiler knows C++98 only: no auto, lambdas, brace initialisation, range for, move, in-class member values.')
     for a,r,rt in o:
@@ -259,7 +291,8 @@ def audit1(f):
     A=[r['addr'] for r in W().execute("select addr from fn where file=? and state in('pass','partial','untested')",(f,))]
     try: M=bytes_(SRC/f,A)
     except Exception as e: M={}
-    try: return f,[(a,r['verdict'],r.get('gen') or {},(r.get('fails') or [r.get('error','')])[0][:300],rt) for a,r,rt in run(SRC/f)],'',M
+    X={a for a in A if not(a in M and M[a][0])}
+    try: return f,[(a,r['verdict'],r.get('gen') or {},(r.get('fails') or [r.get('error','')])[0][:300],rt) for a,r,rt in (run(SRC/f,X) if X else [])],'',M
     except SystemExit as e: return f,[],str(e)[:1500],M
 def audit(files):
     """tests every stored function again, with the headers and inputs of now"""

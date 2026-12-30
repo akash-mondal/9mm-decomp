@@ -9,7 +9,7 @@ namespace vox {
 // size 0x3C
 struct PriorityBankManager {
     PriorityBankManager(int); // 0x1d4354
-    ~PriorityBankManager(); // 0x1d6f5a
+    HEADER_INLINE ~PriorityBankManager(); // 0x1d6f5a
     bool _CanAddEmitter(int, int); // 0x1ceccc
     bool SetPriorityBank(int, int, int, vox::PriorityBankBehavior); // 0x1cfda4
     void Update(); // 0x1d1d58

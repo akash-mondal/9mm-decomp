@@ -7,10 +7,10 @@
 
 // size 0x14
 struct CComponentBuiltinEffect : IComponentBase {
-    virtual ~CComponentBuiltinEffect(); // slot +0x00 0x9adfa
+    HEADER_INLINE virtual ~CComponentBuiltinEffect(); // slot +0x00 0x9adfa
 
-    CComponentBuiltinEffect(); // 0x9aba8
-    void Load(CMemoryStream *); // 0x9ada8
+    HEADER_INLINE CComponentBuiltinEffect(); // 0x9aba8
+    HEADER_INLINE void Load(CMemoryStream *); // 0x9ada8
 
     glitch::core::stringc m_unk_4; // +0x4
     int m_unk_8; // +0x8

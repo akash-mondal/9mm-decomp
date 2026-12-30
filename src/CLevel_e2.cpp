@@ -15,7 +15,7 @@ typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CGlobalMaterialParameterManager,
     glitch::video::detail::globalmaterialparametermanager::SEmptyBase> CGlobalMaterialParameters;
 
-extern glitch::IDevice **g_00514658;
+extern glitch::IDevice *g_device;
 
 void CLevel::SetEffectBrightnessParams(float brightness)
 {
@@ -85,19 +85,19 @@ CLightComponent *CLevel::getLight(int index)
 
 int CLevel::LoadInterface(glitch::io::IReadFile *file)
 {
-    int interfaceHeader[4];
+    int interfaceHeader;
     int entryCount;
-    file->read(interfaceHeader, 4);
+    file->read(&interfaceHeader, 4);
     file->read(&entryCount, 4);
 
     m_unk_324.clear();
     for (int index = 0; index < entryCount; ++index) {
-        glitch::core::position2d<int> entry = {0, 0};
+        glitch::core::position2d<int> entry;
         file->read(&entry, 8);
         m_unk_324.push_back(entry);
     }
 
-    return interfaceHeader[0] == 0x13;
+    return interfaceHeader == 0x13;
 }
 
 void CLevel::SetFogDistance(float nearDistance, float farDistance)
@@ -106,7 +106,7 @@ void CLevel::SetFogDistance(float nearDistance, float farDistance)
     m_unk_68 = farDistance;
 
     glitch::core::vector2df fogRange = {nearDistance, farDistance};
-    glitch::video::IVideoDriver *driver = (*g_00514658)->m_nullDriver;
+    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
     CGlobalMaterialParameters *parameters = reinterpret_cast<CGlobalMaterialParameters *>(
         driver->m_globalMaterialParameterManager);
     parameters->setParameter(static_cast<unsigned short>(driver->m_unk_D2[0] + 2), 0, fogRange);
@@ -116,7 +116,7 @@ void CLevel::SetFogColor(const glitch::video::SColor &color)
 {
     m_fogColor = color;
 
-    glitch::video::IVideoDriver *driver = (*g_00514658)->m_nullDriver;
+    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
     CGlobalMaterialParameters *parameters = reinterpret_cast<CGlobalMaterialParameters *>(
         driver->m_globalMaterialParameterManager);
     parameters->setParameter(driver->m_unk_D2[0], 0, color);

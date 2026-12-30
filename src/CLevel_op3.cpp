@@ -30,42 +30,6 @@ extern const char **GetLevelInfoSP(int level);
 
 static const int LAST_SP_LEVEL = 11;
 
-static inline void assertSingleton(const void *singleton, const char *file, int line)
-{
-    if (!singleton)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", line, file);
-}
-
-static inline CGameProgress *getGameProgress()
-{
-    assertSingleton(CGameProgress::Singleton[0], "../../src/GameProgress.h", 27);
-    return CGameProgress::Singleton[0];
-}
-
-static inline CGameSettings *getGameSettings()
-{
-    assertSingleton(CGameSettings::Singleton, "../../src/GameSettings.h", 53);
-    return CGameSettings::Singleton;
-}
-
-static inline CZonesManager *getZonesManager()
-{
-    assertSingleton(CZonesManager::Singleton, "../../src/Gameplay/Core/Zones/ZonesManager.h", 86);
-    return CZonesManager::Singleton;
-}
-
-static inline VoxSoundManager *getSoundManager()
-{
-    assertSingleton(VoxSoundManager::Singleton, "../../src/IO/Audio/VoxSoundManager.h", 61);
-    return VoxSoundManager::Singleton;
-}
-
-static inline MpManager *getMpManager()
-{
-    assertSingleton(MpManager::Singleton, "../../src/MultiplayerManager/MpManager.h", 110);
-    return MpManager::Singleton;
-}
-
 void CLevel::ProecessEndLevelRequest()
 {
     if (!m_unk_168)
@@ -73,12 +37,12 @@ void CLevel::ProecessEndLevelRequest()
     m_unk_168 = false;
 
     if (m_unk_6C != "us_level_004.lvc")
-        getSoundManager()->StopAllSounds(100);
+        VoxSoundManager::GetInstance()->StopAllSounds(100);
 
     static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ShowCrosshair(false);
     m_fingerSlideTrace.Reset();
 
-    CZonesManager *zones = getZonesManager();
+    CZonesManager *zones = CZonesManager::GetInstance();
     for (std::vector<CZone *>::iterator zone = zones->m_unk_24.begin(); zone != zones->m_unk_24.end(); ++zone)
     {
         std::vector<CGameObject *> &objects = (*zone)->m_unk_54;
@@ -89,23 +53,23 @@ void CLevel::ProecessEndLevelRequest()
         }
     }
 
-    const bool levelWon = m_unk_169;
-    if (!levelWon)
+    if (m_unk_169)
     {
-        getGameProgress()->m_trophyManager.OnSpLevelFail();
-        FailLevel();
-        return;
+        CGameProgress *progress = CGameProgress::GetInstance();
+        progress->m_upgradesManager.GiveRewardLevelWin(progress->m_unk_0);
+        CGameProgress::GetInstance()->m_trophyManager.OnSpLevelSuccess();
+        CGameProgress::GetInstance()->UpdateNextLevelStartingWeapons();
+        if (m_unk_6C == "final_battle.lvc")
+            CGameSettings::GetInstance()->m_unk_5D = true;
+        CGameSettings::GetInstance()->IncreaseCompletedLevelsCounter();
+        Menus::MakeSingleplayerSummary();
+        FlashManager::GetInstance()->PushMenu("IgmSummaryScreen", false);
     }
-
-    CGameProgress *progress = getGameProgress();
-    progress->m_upgradesManager.GiveRewardLevelWin(progress->m_unk_0);
-    getGameProgress()->m_trophyManager.OnSpLevelSuccess();
-    getGameProgress()->UpdateNextLevelStartingWeapons();
-    if (m_unk_6C == "final_battle.lvc")
-        getGameSettings()->m_unk_5D = true;
-    getGameSettings()->IncreaseCompletedLevelsCounter();
-    Menus::MakeSingleplayerSummary();
-    FlashManager::GetInstance()->PushMenu("IgmSummaryScreen", false);
+    else
+    {
+        CGameProgress::GetInstance()->m_trophyManager.OnSpLevelFail();
+        FailLevel();
+    }
 }
 
 void CLevel::UpdatePostEffect_Hurt(float elapsed, bool strong)
@@ -114,11 +78,12 @@ void CLevel::UpdatePostEffect_Hurt(float elapsed, bool strong)
     static float k_minAmplitude = strong ? 0.001f : 0.002f;
     static float k_maxAmplitude = strong ? 0.01f : 0.008f;
 
+    const float totalTime = k_totalTime;
     if (elapsed == 0.0f)
         m_postEffects->ActivateEffect(PostEffects::EPOST_EFFECTS_1);
 
     PostEffects::EffectParamRadialBlur *blur = static_cast<PostEffects::EffectParamRadialBlur *>(m_postEffects->m_unk_C[1]);
-    float amplitude = k_maxAmplitude * sin(double(elapsed / k_totalTime * 3.1415927f));
+    float amplitude = k_maxAmplitude * sin(double(elapsed / totalTime * 3.1415927f));
     blur->m_unk_8.X = amplitude;
     blur->m_unk_8.Y = amplitude;
 
@@ -135,7 +100,7 @@ void CLevel::StartNextLevel()
 {
     const int level = Application::GetInstance()->GetLevelIndexSP(m_unk_6C.c_str());
 
-    MpManager *multiplayer = getMpManager();
+    MpManager *multiplayer = MpManager::GetInstance();
     if ((multiplayer && multiplayer->IsMultiplayerGame()) || level == -1)
     {
         QuitToMainMenu(false);
@@ -145,29 +110,30 @@ void CLevel::StartNextLevel()
     Application::GetInstance()->DeleteSaveGame();
 
     const int nextLevel = level + 1;
-    if (level < 0 || nextLevel > LAST_SP_LEVEL)
+    if (level >= 0 && nextLevel <= LAST_SP_LEVEL)
     {
-        getGameProgress()->m_unk_4 = 0;
-        getGameProgress()->Save();
+        GS_Loading *loading = new GS_Loading();
+        loading->m_unk_18 = *GetLevelInfoSP(nextLevel);
+
+        CGameProgress::GetInstance()->m_unk_8[level + 1] = true;
+        CGameProgress::GetInstance()->m_unk_0 = nextLevel;
+        CGameProgress::GetInstance()->m_unk_4 = 0;
+        CGameProgress::GetInstance()->Save();
+        CGameProgress::GetInstance()->m_trophyManager.OnSpLevelStart();
+        CGameProgress::GetInstance()->m_upgradesManager.m_armorManager->ActivateArmor(1);
+
+        FlashManager::GetInstance()->PopAll();
+        Application::GetInstance()->m_gxStateStack.ClearStateStack();
+        Application::GetInstance()->m_gxStateStack.PushState(loading);
+        Application::GetInstance()->m_gxStateStack.ResetTouch();
+    }
+    else
+    {
+        CGameProgress::GetInstance()->m_unk_4 = 0;
+        CGameProgress::GetInstance()->Save();
         GS_FlashMainMenu::s_showCredits = true;
         QuitToMainMenu(true);
-        return;
     }
-
-    GS_Loading *loading = new GS_Loading();
-    loading->m_unk_18 = *GetLevelInfoSP(nextLevel);
-
-    getGameProgress()->pad_9[level] = true;
-    getGameProgress()->m_unk_0 = nextLevel;
-    getGameProgress()->m_unk_4 = 0;
-    getGameProgress()->Save();
-    getGameProgress()->m_trophyManager.OnSpLevelStart();
-    getGameProgress()->m_upgradesManager.m_armorManager->ActivateArmor(1);
-
-    FlashManager::GetInstance()->PopAll();
-    Application::GetInstance()->m_gxStateStack.ClearStateStack();
-    Application::GetInstance()->m_gxStateStack.PushState(loading);
-    Application::GetInstance()->m_gxStateStack.ResetTouch();
 }
 
 void CLevel::SetZoneGroup(int groupIndex, bool reload, bool reloadArgument)

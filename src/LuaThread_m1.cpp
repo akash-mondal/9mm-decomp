@@ -5,6 +5,7 @@
 #include "game/CLuaScriptManager.h"
 #include "game/CMotionComponent.h"
 #include "game/GlobalEventManager.h"
+#include "game/IEvent.h"
 
 struct ScriptParam {
     char type;
@@ -34,9 +35,24 @@ int lua_resume(lua_State *, int);
 
 void lua_stackDump(lua_State *);
 
+extern char g_00522be8;
+extern char g_00522c04;
+
 struct EvGameObject : IEvent {
     CGameObject *m_gameObject;
 };
+
+struct LuaThreadVTableSlots {
+    void *eventRecv;
+    void *componentEventListener;
+};
+
+static void SetLuaThreadVtables(LuaThread *thread)
+{
+    LuaThreadVTableSlots *slots = reinterpret_cast<LuaThreadVTableSlots *>(thread);
+    slots->eventRecv = &g_00522be8;
+    slots->componentEventListener = &g_00522c04;
+}
 
 static const int kLuaRegistryIndex = -10000;
 static const int kLuaGlobalsIndex = -10002;
@@ -151,6 +167,131 @@ void LuaThread::Update(int dt)
     }
 }
 
-void LuaThread::GetType() const
+int LuaThread::GetType() const
 {
+    return 0x30;
+}
+
+LuaThread::LuaThread()
+{
+    SetLuaThreadVtables(this);
+    SetStatus(0);
+    m_unk_10 = 0;
+    m_unk_1C = 0;
+    m_lua_State = NULL;
+    m_unk_14 = 0xffffffffu;
+    m_unk_34 = 0;
+    GetGlobalEventManager()->attach(0x25, this);
+}
+
+LuaThread::~LuaThread()
+{
+    SetLuaThreadVtables(this);
+    detachEvent();
+    GetGlobalEventManager()->detach(0x25, this);
+    if (m_unk_8) {
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+    }
+}
+
+void LuaThread::detachEvent()
+{
+    if (m_unk_14 == 0xffffffffu) {
+        return;
+    }
+
+    if (m_gameObject) {
+        if (m_unk_14 == 4) {
+            if (m_gameObject->m_motionComponent) {
+                m_gameObject->m_motionComponent->m_componentListenerArray.RemoveComponent(this);
+            }
+        } else if (m_unk_14 == 5) {
+            if (m_gameObject->m_animationComponent) {
+                m_gameObject->m_animationComponent->m_unk_1D8.RemoveComponent(this);
+            }
+        }
+        m_gameObject = NULL;
+    } else {
+        GetGlobalEventManager()->detach(m_unk_14, this);
+    }
+
+    m_unk_14 = 0xffffffffu;
+}
+
+void LuaThread::SetStatus(int status)
+{
+    int previousStatus = m_unk_8;
+    m_unk_C = previousStatus;
+    m_unk_8 = status;
+    GetLuaScriptManager()->ThreadStatusChangeCallback(this, previousStatus, status);
+}
+
+void LuaThread::Stop()
+{
+    detachEvent();
+    if (m_unk_8) {
+        m_unk_10 = 0;
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+        SetStatus(0);
+    }
+    m_unk_C = 0;
+}
+
+void LuaThread::Resume(int argumentCount)
+{
+    SetStatus(1);
+    int result = lua_resume(reinterpret_cast<lua_State *>(m_unk_1C), argumentCount);
+    if (result != 1) {
+        if (result != 0) {
+            if (result > 1) {
+                lua_stackDump(m_lua_State);
+            }
+        }
+        SetStatus(0);
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+    } else {
+        HandleYield();
+    }
+}
+
+void LuaThread::OnEvent(int eventId, const void *data)
+{
+    if (m_unk_14 != static_cast<unsigned int>(eventId)) {
+        return;
+    }
+
+    if (m_unk_14 == 5) {
+        const char *name = lua_tolstring(reinterpret_cast<lua_State *>(m_unk_1C), 2, NULL);
+        const char *expectedName = *reinterpret_cast<const char *const *>(data);
+        if (strcmp(name, expectedName) != 0) {
+            return;
+        }
+    }
+
+    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
+    detachEvent();
+    Resume(0);
+    lua_settop(m_lua_State, 0);
+}
+
+void LuaThread::onEvent(const IEvent *event, const EventManager *manager)
+{
+    if (event->m_unk_4 == 0x25) {
+        const EvGameObject *gameObjectEvent = static_cast<const EvGameObject *>(event);
+        if (m_gameObject == gameObjectEvent->m_gameObject) {
+            detachEvent();
+        }
+        return;
+    }
+
+    if (event->m_unk_4 != m_unk_14) {
+        return;
+    }
+
+    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
+    detachEvent();
+    Resume(0);
+    lua_settop(m_lua_State, 0);
 }

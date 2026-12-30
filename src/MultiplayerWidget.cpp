@@ -1,6 +1,10 @@
 #include "game/MultiplayerWidget.h"
 
-MultiplayerWidget::~MultiplayerWidget()
+MultiplayerWidget::MultiplayerWidget()
+    : MenuWidget("widgetMulti")
 {
 }
 
+MultiplayerWidget::~MultiplayerWidget()
+{
+}

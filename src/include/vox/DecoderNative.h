@@ -13,8 +13,8 @@ struct DecoderNative : vox::DecoderInterface {
     virtual ~DecoderNative(); // slot +0x00 0x1e1c3c
     virtual vox::DecoderCursorInterface *CreateNewCursor(vox::StreamCursorInterface *); // slot +0x10 0x1e2be6
     virtual void DestroyCursor(vox::DecoderCursorInterface *); // slot +0x14 0x1e1406
-    virtual int GetType(); // slot +0x18 0x1e2c9c
-    virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e2ca6
+    HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e2c9c
+    HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e2ca6
 
     DecoderNative(); // 0x1e16b8
     void CreateTransitionsContainer(int); // 0x1e1a5c

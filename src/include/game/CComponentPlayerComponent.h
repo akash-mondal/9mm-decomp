@@ -7,9 +7,9 @@
 
 // size 0x58
 struct CComponentPlayerComponent : IComponentBase {
-    virtual ~CComponentPlayerComponent(); // slot +0x00 0xcc210
+    HEADER_INLINE virtual ~CComponentPlayerComponent(); // slot +0x00 0xcc210
 
-    void Load(CMemoryStream *); // 0xcc244
+    HEADER_INLINE void Load(CMemoryStream *); // 0xcc244
 
     glitch::core::stringc m_unk_4; // +0x4
     float m_unk_8; // +0x8

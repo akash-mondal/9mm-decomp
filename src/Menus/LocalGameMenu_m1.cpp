@@ -45,54 +45,52 @@ void LocalGameMenu::HandleEvent(const SEventInfo &ev)
         return;
     }
 
+    glitch::core::vector3df createGameSoundPos;
+    glitch::core::vector3df joinGameSoundPos;
+    glitch::core::vector3df changeNickSoundPos;
+    glitch::core::vector3df backSoundPos;
+
     switch (ev.m_unk_20) {
-    case 0x104: {
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                        "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_back", zero, 0, false);
-        FLASH_DBG(8, const_cast<char *>("BACK"));
-        ShowTexts(false);
-        m_unk_C2 = true;
-        break;
-    }
     case 0x1c2:
-        FLASH_DBG(8, const_cast<char *>("QUICKMATCH"));
+        FLASH_DBG(8, "QUICKMATCH");
         break;
     case 0x1c3: {
         if (!MpManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                        "../../src/MultiplayerManager/MpManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                   "../../src/MultiplayerManager/MpManager.h");
         }
         MpManager::Singleton->MP_ResetGameDetails();
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+        createGameSoundPos.X = 0.0f;
+        createGameSoundPos.Y = 0.0f;
+        createGameSoundPos.Z = 0.0f;
         if (!VoxSoundManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                        "../../src/IO/Audio/VoxSoundManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                   "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", createGameSoundPos, 0, false);
         FlashManager::GetInstance()->PushMenu("CreateGameMenu", false);
         break;
     }
     case 0x1c4: {
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+        joinGameSoundPos.X = 0.0f;
+        joinGameSoundPos.Y = 0.0f;
+        joinGameSoundPos.Z = 0.0f;
         if (!VoxSoundManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                        "../../src/IO/Audio/VoxSoundManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                   "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
-        if (!MpManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                        "../../src/MultiplayerManager/MpManager.h");
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", joinGameSoundPos, 0, false);
+        MpManager *mpManager = MpManager::Singleton;
+        if (!mpManager) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                   "../../src/MultiplayerManager/MpManager.h");
         }
         if (MpManager::Singleton->IsBluetooth()) {
             FlashManager::GetInstance()->PushMenu("JoinGameMenuBT", false);
         } else {
             if (!MpManager::Singleton) {
-                std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                            "../../src/MultiplayerManager/MpManager.h");
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                       "../../src/MultiplayerManager/MpManager.h");
             }
             if (MpManager::Singleton->IsWiFi()) {
                 FlashManager::GetInstance()->PushMenu("JoinGameMenu", false);
@@ -101,14 +99,30 @@ void LocalGameMenu::HandleEvent(const SEventInfo &ev)
         break;
     }
     case 0x1c5: {
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+        changeNickSoundPos.X = 0.0f;
+        changeNickSoundPos.Y = 0.0f;
+        changeNickSoundPos.Z = 0.0f;
         if (!VoxSoundManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                        "../../src/IO/Audio/VoxSoundManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                   "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
-        FLASH_DBG(8, const_cast<char *>("MP_NICK"));
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", changeNickSoundPos, 0, false);
+        FLASH_DBG(8, "MP_NICK");
         FlashManager::GetInstance()->PushMenu("MpChangeNick", false);
+        break;
+    }
+    case 0x104: {
+        backSoundPos.X = 0.0f;
+        backSoundPos.Y = 0.0f;
+        backSoundPos.Z = 0.0f;
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                   "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play("sfx_menu_back", backSoundPos, 0, false);
+        FLASH_DBG(8, "BACK");
+        ShowTexts(false);
+        m_unk_C2 = true;
         break;
     }
     default:

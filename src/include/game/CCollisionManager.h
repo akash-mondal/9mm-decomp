@@ -25,7 +25,7 @@ struct CCollisionManager {
     void TransformCollisionTriangles(const glitch::core::vector3df &, const glitch::core::aabbox3df &, bool); // 0x7ed48
     bool CollideCameraWithWorld(const glitch::core::vector3df &, const glitch::core::vector3df &, float, glitch::core::vector3df &); // 0x7ef34
     bool CollideEllipsoidWithWorld(const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::vector3df &, glitch::core::vector3df &, bool &, bool, bool, bool); // 0x7f19a
-    bool GetLowestRoot(float, float, float, float, float *); // 0x80846
+    HEADER_INLINE bool GetLowestRoot(float, float, float, float, float *); // 0x80846
 
     static bool s_changeSlidingPlane; // 0x51682c
 

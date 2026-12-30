@@ -5,13 +5,11 @@
 #include "game/CustomSceneNodeAnimatorSet.h"
 #include "glitch/scene/ITimelineController.h"
 
-extern const char *g_00516a00[][76];
-
 int NPCAnimationComponent::GetCurrentAnimationLength()
 {
-    CustomSceneNodeAnimatorSet *animator =
-        m_unk_194 == 0 ? m_unk_18C : m_unk_190;
-    return animator->getTimelineCtrl()->getCurrentClipLength();
+    if (m_unk_194 == 0)
+        return m_unk_18C->getTimelineCtrl()->getCurrentClipLength();
+    return m_unk_190->getTimelineCtrl()->getCurrentClipLength();
 }
 
 int NPCAnimationComponent::GetType() const
@@ -21,12 +19,12 @@ int NPCAnimationComponent::GetType() const
 
 const char *NPCAnimationComponent::GetLeftJumpAnim()
 {
-    return g_00516a00[m_unk_1A0][0];
+    return reinterpret_cast<const char *const *>(0x516a00)[m_unk_1A0 * 76];
 }
 
 const char *NPCAnimationComponent::GetRightJumpAnim()
 {
-    return g_00516a00[m_unk_1A0][1];
+    return reinterpret_cast<const char *const *>(0x516a04)[m_unk_1A0 * 76];
 }
 
 void NPCAnimationComponent::SetCurrentAnimationLoop(bool loop)
@@ -66,13 +64,11 @@ void NPCAnimationComponent::StateAnimStart(int index, float weight,
 void NPCAnimationComponent::PlayAnimation(int animation, int clipIndex,
                                            bool loop, float speed)
 {
-    int set = m_unk_194 + 1;
-    if (set == 2)
-        set = 0;
-    m_unk_194 = set;
+    ++m_unk_194;
+    m_unk_194 = m_unk_194 == 2 ? 0 : m_unk_194;
 
     m_unk_19C = animation;
-    if (set == 0) {
+    if (m_unk_194 == 0) {
         m_unk_18C->setAnimation(animation, loop, speed);
         m_unk_198 = false;
     } else {

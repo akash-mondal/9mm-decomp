@@ -66,6 +66,32 @@ void DefaultDataPacket::Packet2String(char *packet, int &packetLength)
     packetLength += m_messageLen;
 }
 
+void DefaultDataPacket::addPacket(DataPacket *packet)
+{
+    int length = packet->getMessageLen();
+    int offset = m_messageLen;
+    unsigned char *message =
+        reinterpret_cast<unsigned char *>(this) + 4;
+
+    message[offset] = static_cast<unsigned char>(length >> 8);
+    message[offset + 1] = static_cast<unsigned char>(length);
+    m_messageLen = offset + 2;
+
+    glitch::core::stringw *body = packet->getMessageBody();
+    message = reinterpret_cast<unsigned char *>(this) + 4;
+    XP_API_MEMCPY(message + m_messageLen, body,
+                  static_cast<unsigned int>(length));
+    m_messageLen = m_messageLen + length;
+    if (*reinterpret_cast<unsigned int *>(message) == 0x61020000u)
+        *reinterpret_cast<unsigned int *>(message) =
+            static_cast<unsigned int>(length & 0xff) |
+            (static_cast<unsigned int>(offset & 0xff) << 8) |
+            (static_cast<unsigned int>(m_messageLen & 0xff) << 16) |
+            (static_cast<unsigned int>(
+                reinterpret_cast<unsigned char *>(body) -
+                reinterpret_cast<unsigned char *>(this)) << 24);
+}
+
 void DefaultDataPacket::setMessageBody(unsigned char *messageBody, int length)
 {
     unsigned char *message =

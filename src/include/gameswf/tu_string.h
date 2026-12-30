@@ -19,7 +19,7 @@ struct tu_string {
     ~tu_string()
     {
         if (reinterpret_cast<const unsigned char *>(this)[0] == 0xff) {
-            free_internal(const_cast<char *>(m_unk_C), static_cast<unsigned long>(reinterpret_cast<const unsigned int &>(m_unk_0.Z)));
+            free_internal(const_cast<char *>(m_unk_C), static_cast<unsigned long>(*reinterpret_cast<const unsigned int *>(m_unk_0 + 8)));
         }
     }
 
@@ -52,7 +52,7 @@ struct tu_string {
     void erase(int, int); // 0x42b49e
     void insert(int, char); // 0x42b664
 
-    glitch::core::vector3df m_unk_0; // +0x0
+    char m_unk_0[12]; // +0x0
     const char *m_unk_C; // +0xC
     int m_unk_10; // +0x10
 };

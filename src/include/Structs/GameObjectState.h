@@ -8,8 +8,8 @@
 namespace Structs {
 // size 0x38
 struct GameObjectState : Structs::SA_State {
-    GameObjectState(); // 0xe00b4
-    void Read(CMemoryStream *); // 0xe0552
+    HEADER_INLINE GameObjectState() throw(); // 0xe00b4
+    HEADER_INLINE void Read(CMemoryStream *); // 0xe0552
 
     glitch::core::stringc m_unk_1C; // +0x1C
     int m_unk_20; // +0x20

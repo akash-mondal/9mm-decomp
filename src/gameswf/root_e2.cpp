@@ -1,0 +1,15 @@
+#include "gameswf/root.h"
+#include "gameswf/character.h"
+#include "functions.h"
+#include "globals.h"
+
+void gameswf::root::call_method_args(const char *text, const char *text2, char *text3)
+{
+    gameswf::character *a_character = m_root_movie.m_traits_info;
+    a_character->call_method_args(text, text2, text3);
+}
+
+void gameswf::root::set_visible(bool value)
+{
+    m_root_movie.m_traits_info->m_unk_9B = value;
+}

@@ -81,7 +81,10 @@ void CLobbySkin::OnMPLoginSuccess(DataPacket *packet)
             return;
         if (m_unk_190 != 4) {
             if (m_onlineState == LOBBY_STATE_13 || m_onlineState == LOBBY_STATE_20) {
-                IsHandleEventRejoinRoom(!m_unk_224);
+                if (m_unk_224)
+                    IsHandleEventRejoinRoom(0);
+                else
+                    IsHandleEventRejoinRoom(1);
                 return;
             }
             if (m_onlineState != LOBBY_STATE_3 && m_onlineState != LOBBY_STATE_10 &&
@@ -98,41 +101,36 @@ void CLobbySkin::OnMPLoginSuccess(DataPacket *packet)
 
     if (m_onlineState != LOBBY_STATE_1)
         return;
-    if (!packet) {
-        m_unk_14 = 3;
-        return;
-    }
+    if (packet) {
+        m_unk_230 = 0;
 
-    m_unk_230 = 0;
+        short length = 0;
+        char *name = 0;
+        packet->getShortLenString(name, length);
+        if (static_cast<unsigned short>(length - 1) <= 0xe) {
+            XP_API_MEMSET(&m_unk_AC, 0, 0x10);
+            XP_API_STRCPY(&m_unk_AC, name);
+            if (name) {
+                delete name;
+                name = 0;
+            }
 
-    char *name = 0;
-    short length = 0;
-    packet->getShortLenString(name, length);
-    if (static_cast<unsigned short>(length - 1) > 0xe) {
-        m_unk_14 = 3;
-        return;
+            char *otherName = 0;
+            length = 0;
+            packet->getShortLenString(otherName, length);
+            if (static_cast<unsigned short>(length - 1) <= 0xe) {
+                XP_API_MEMSET(&m_unk_BC, 0, 0x10);
+                XP_API_STRCPY(&m_unk_BC, otherName);
+                if (otherName) {
+                    delete otherName;
+                    otherName = 0;
+                }
+                m_unk_14 = 2;
+                return;
+            }
+        }
     }
-    XP_API_MEMSET(&m_unk_AC, 0, 0x10);
-    XP_API_STRCPY(&m_unk_AC, name);
-    if (name) {
-        delete name;
-        name = 0;
-    }
-
-    char *otherName = 0;
-    length = 0;
-    packet->getShortLenString(otherName, length);
-    if (static_cast<unsigned short>(length - 1) > 0xe) {
-        m_unk_14 = 3;
-        return;
-    }
-    XP_API_MEMSET(&m_unk_BC, 0, 0x10);
-    XP_API_STRCPY(&m_unk_BC, otherName);
-    if (otherName) {
-        delete otherName;
-        otherName = 0;
-    }
-    m_unk_14 = 2;
+    m_unk_14 = 3;
 }
 
 void CLobbySkin::OnMPNetworkError(int errorID)
@@ -145,13 +143,11 @@ void CLobbySkin::OnMPNetworkError(int errorID)
         m_onlineState != LOBBY_STATE_26 && m_onlineState != LOBBY_STATE_19 &&
         m_onlineState != LOBBY_STATE_27 && m_onlineState != LOBBY_STATE_8 &&
         m_unk_148 != 0x4050 && m_unk_148 != 0x32) {
-        if (m_unk_230 == 0)
+        if (!m_unk_230)
             m_unk_230 = XP_API_GET_TIME();
         if (m_unk_234) {
-            const int retryDelay = m_onlineState == LOBBY_STATE_20 ? 120000 : 60000;
-            const int elapsed = static_cast<int>(
-                static_cast<unsigned int>(XP_API_GET_TIME()) - static_cast<unsigned int>(m_unk_230));
-            if (elapsed > retryDelay) {
+            const int retryDelay = m_onlineState != LOBBY_STATE_20 ? 60000 : 120000;
+            if (XP_API_GET_TIME() - m_unk_230 > retryDelay) {
                 m_unk_234 = false;
             } else if (m_unk_234) {
                 XP_DEBUG_OUT("CLobbySkin::OnMPNetworkError second connect error: %d\n", errorID);
@@ -183,6 +179,7 @@ void CLobbySkin::IsHandleEventJoinRankedGame(char *name, char *otherName, Ranked
 {
     m_unk_14 = 1;
 
+    _ROOM_INFO **slot = &m_unk_150[m_unk_158];
     _ROOM_INFO *room = new _ROOM_INFO;
     room->m_unk_C = 1;
     room->m_unk_D = 0;
@@ -193,7 +190,7 @@ void CLobbySkin::IsHandleEventJoinRankedGame(char *name, char *otherName, Ranked
     room->m_unk_4 = 0;
     room->m_unk_8 = 0;
     room->m_unk_20 = 0;
-    m_unk_150[m_unk_158] = room;
+    *slot = room;
     m__ROOM_INFO = m_unk_150[m_unk_158];
     m__ROOM_INFO->m_unk_E = rankedMode != 1 ? 4 : 2;
 
@@ -233,11 +230,17 @@ void CLobbySkin::IsHandleEventJoinRankedGame(char *name, char *otherName, Ranked
 
 void CLobbySkin::OnMPPushLeaveTeamSessionSuccess(DataPacket *packet)
 {
-    short length = 0;
-    char *name = 0;
+    short length;
+    char *name;
+    char *otherName;
+    unsigned char ignoredByte;
+    char *blob;
+    length = 0;
+    name = 0;
     packet->getShortLenString(name, length);
 
-    for (int index = 0; index < m_unk_174; ++index) {
+    int index = 0;
+    while (index < m_unk_174) {
         if (XP_API_STRCMP(name, m_unk_170[index]->m_unk_0) == 0) {
             _PLAYER_INFO *player = m_unk_170[index];
             if (player) {
@@ -249,6 +252,7 @@ void CLobbySkin::OnMPPushLeaveTeamSessionSuccess(DataPacket *packet)
             m_unk_170[m_unk_174] = 0;
             break;
         }
+        ++index;
     }
 
     if (name) {
@@ -256,24 +260,24 @@ void CLobbySkin::OnMPPushLeaveTeamSessionSuccess(DataPacket *packet)
         name = 0;
     }
 
-    char *otherName = 0;
+    otherName = 0;
     packet->getShortLenString(otherName, length);
     if (otherName) {
         delete otherName;
         otherName = 0;
     }
 
-    unsigned char ignoredByte = 0;
+    ignoredByte = 0;
     packet->getByte(ignoredByte);
 
-    char *blob = 0;
+    blob = 0;
     packet->getBlob(blob, length);
     if (blob) {
         delete blob;
         blob = 0;
     }
 
-    if (m_unk_174 == 0) {
+    if (!m_unk_174) {
         m_unk_10 = LOBBY_STATE_3;
         m_onlineState = LOBBY_STATE_3;
         m_unk_14 = 0;
@@ -292,7 +296,7 @@ void CLobbySkin::OnMPListSessionSuccess(DataPacket *packet, LobbyVersion version
     packet->getInt(roomCount);
     m_unk_158 = roomCount;
 
-    if ((m_unk_8 == 0) || (m_unk_8 == 1 && roomCount > 0)) {
+    if ((m_unk_8 == 1 && roomCount > 0) || m_unk_8 == 0) {
         m_unk_10 = LOBBY_STATE_3;
         m_onlineState = LOBBY_STATE_10;
         m_unk_14 = 0;
@@ -303,7 +307,7 @@ void CLobbySkin::OnMPListSessionSuccess(DataPacket *packet, LobbyVersion version
 
     for (int index = 0; index < m_unk_158; ++index) {
         short length = 0;
-        _ROOM_INFO **slot = &m_unk_150[index];
+        _ROOM_INFO **slot = m_unk_150 + index;
         _ROOM_INFO *oldRoom = *slot;
         if (oldRoom) {
             delete oldRoom;

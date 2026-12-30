@@ -21,7 +21,8 @@ void IgmShopAmmoMenu::GotFocus()
     ShowMoney();
     fn_0018324e()->SetHandler(this);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+    int i = 0;
+    while (m_unk_5C.size() > static_cast<unsigned int>(i))
     {
         if (m_unk_5C[i]->m_unk_8 == 0xf7)
         {
@@ -37,12 +38,13 @@ void IgmShopAmmoMenu::GotFocus()
                 if (!MpManager::Singleton)
                     printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
                            "../../src/MultiplayerManager/MpManager.h");
-                if (MpManager::Singleton->IsWiFi())
-                    m_unk_5C[i]->SetState(1);
-                else
+                if (!MpManager::Singleton->IsWiFi())
                     m_unk_5C[i]->SetState(0);
+                else
+                    m_unk_5C[i]->SetState(1);
             }
         }
+        ++i;
     }
 }
 
@@ -65,6 +67,10 @@ __attribute__((optnone)) IgmShopAmmoMenu::IgmShopAmmoMenu()
     m_unk_5C.push_back(new FlashButton("btn_acategory2", 0x8f, "txt_explosiveammo", 0x426, false, false));
     m_unk_5C.push_back(new FlashButton("btn_acategory3", 0x90, "txt_extendedmags", 0x506, false, false));
     m_unk_5C.push_back(new FlashButton("btn_igmback", 0x14, "txt_back", 0x54, false, false));
+}
+
+IgmShopAmmoMenu::~IgmShopAmmoMenu()
+{
 }
 
 }

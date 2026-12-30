@@ -25,10 +25,10 @@ struct DriverCallbackSourceInterface : vox::DriverSourceInterface {
     virtual float GetPitch(); // slot +0x38 0x1dddcc
     virtual void Set3DParameter(int, void *); // slot +0x3C 0x1de0cc
     virtual void Update(float); // slot +0x44 0x1dd784
-    virtual bool AllowBufferReference(); // slot +0x48 0x1fa266
+    HEADER_INLINE virtual bool AllowBufferReference(); // slot +0x48 0x1fa266
     virtual void FreeDisposableData(int, int &, int &); // slot +0x4C 0x1dfca8
     virtual void PrintDebug() = 0; // slot +0x50
-    virtual int GetBufferCount(); // slot +0x54 0x1fa270
+    HEADER_INLINE virtual int GetBufferCount(); // slot +0x54 0x1fa270
     virtual void Init(); // slot +0x58 0x1df932
     virtual void Cleanup(); // slot +0x5C 0x1ddd2c
     virtual void FillBuffer(int *, int); // slot +0x60 0x1dfb18

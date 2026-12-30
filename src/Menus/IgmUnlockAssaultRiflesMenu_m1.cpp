@@ -148,7 +148,7 @@ void IgmUnlockAssaultRiflesMenu::InitButtons()
     for (int index = 0; index < 5; ++index)
     {
         info = *GetUnlockAssaultRiflesInfoIGM(index);
-        buttonName = fn_00444f14("btn_", info.name);
+        buttonName.assign(fn_00444f14("btn_", info.name));
         FlashEventableObject *button = new FlashButton(buttonName.c_str(), index + m_unk_C8, 0, -1, false, false);
         fn_00047b78(&m_unk_5C, button);
         fn_00070872(&names, buttonName);

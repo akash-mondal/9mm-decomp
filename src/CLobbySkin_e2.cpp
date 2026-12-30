@@ -114,9 +114,9 @@ void CLobbySkin::IsHandleEventLeaveRoom()
 {
     ClearAllRoomAndPlayer(false);
     m_unk_14 = 1;
-    using LobbyMethod = void (CLobbySkin::*)();
+    typedef void (CLobbySkin::*LobbyMethod)();
     LobbyMethod sendLeaveLobby = reinterpret_cast<LobbyMethod>(&GLXPlayerMPLobby::mpSendLeaveLobby);
-    [[clang::musttail]] return (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*sendLeaveLobby)();
+    (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*sendLeaveLobby)();
 }
 
 void CLobbySkin::IsHandleEventJoinPredefineRoom(
@@ -163,9 +163,9 @@ void CLobbySkin::IsHandleEventJoinPredefineRoom(
 void CLobbySkin::IsHandleEventGetPlayerCounter()
 {
     m_unk_14 = 1;
-    using LobbyMethod = void (CLobbySkin::*)();
+    typedef void (CLobbySkin::*LobbyMethod)();
     LobbyMethod getPlayerCounter = reinterpret_cast<LobbyMethod>(&GLXPlayerMPLobby::mpSendGetPlayerCounter);
-    [[clang::musttail]] return (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*getPlayerCounter)();
+    (reinterpret_cast<CLobbySkin *>(m_glxPlayerMPLobby)->*getPlayerCounter)();
 }
 
 void CLobbySkin::IsHandleEventConnect()

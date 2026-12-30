@@ -8,7 +8,7 @@ typedef glitch::video::detail::IMaterialParameters<glitch::video::CMaterial,
 
 void PostEffects::EffectParamRadialBlur::Init(boost::intrusive_ptr<glitch::video::CMaterial> material)
 {
-    m_material = material;
+    m_material = material.get();
 
     m_unk_14 = m_material.get()->m_unk_4.get()->getParameterID("radiusSQ", 0);
     m_unk_10 = 1.0f;

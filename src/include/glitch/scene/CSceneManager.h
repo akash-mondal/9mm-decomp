@@ -82,7 +82,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     virtual void update(float, bool); // slot +0x60 0x34edc8
     virtual bool postEventFromUser(const glitch::SEvent &); // slot +0x64 0x34eaf4
     virtual void clear(); // slot +0x68 0x34f5c8
-    virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x6C 0x34f282
+    virtual glitch::scene::ICameraSceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x6C 0x34f282
     virtual glitch::scene::CSceneManager *createNewSceneManager(bool); // slot +0x70 0x35001e
     virtual bool saveScene(const char *, glitch::scene::ISceneUserDataSerializer *); // slot +0x74 0x34efa2
     virtual bool saveScene(glitch::io::IWriteFile *, glitch::scene::ISceneUserDataSerializer *); // slot +0x78 0x3516aa

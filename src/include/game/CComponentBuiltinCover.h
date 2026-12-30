@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentBuiltinCover : IComponentBase {
-    virtual ~CComponentBuiltinCover(); // slot +0x00 0xf0ac4
+    HEADER_INLINE virtual ~CComponentBuiltinCover(); // slot +0x00 0xf0ac4
 
-    void Load(CMemoryStream *); // 0xf0e7e
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf0e7e
 
     std::vector<CContainerCoverPoint> m_unk_4; // +0x4
 };

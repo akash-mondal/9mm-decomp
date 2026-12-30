@@ -23,12 +23,6 @@ static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_cur) =
 static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_last) == 16, "last offset");
 static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_finish._M_cur) == 24, "finish offset");
 
-template <>
-PositionDeque::~deque() __attribute__((noinline));
-template <>
-void PositionDeque::_M_destroy_data_aux(iterator, iterator) __attribute__((noinline));
-template <>
-void PositionDeque::_M_erase_at_end(iterator) __attribute__((noinline));
 
 FingerSlideTrace::~FingerSlideTrace()
 {

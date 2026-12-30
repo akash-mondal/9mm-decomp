@@ -7,10 +7,10 @@
 
 // size 0x40
 struct CComponentMotion : IComponentBase {
-    virtual ~CComponentMotion(); // slot +0x00 0xb1788
+    HEADER_INLINE virtual ~CComponentMotion(); // slot +0x00 0xb1788
 
-    CComponentMotion(); // 0xb14a8
-    void Load(CMemoryStream *); // 0xb16ae
+    HEADER_INLINE CComponentMotion() throw(); // 0xb14a8
+    HEADER_INLINE void Load(CMemoryStream *); // 0xb16ae
 
     glitch::core::stringc m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

@@ -7,7 +7,7 @@
 
 namespace Menus {
 // size 0xEC
-struct MainMenuDisplay : MenuState {
+struct __attribute__((visibility("hidden"))) MainMenuDisplay : MenuState {
     virtual ~MainMenuDisplay(); // slot +0x00 0x9d752
     virtual void GotFocus(); // slot +0x14 0x9dde8
     virtual void LostFocus(); // slot +0x18 0x9d6b0

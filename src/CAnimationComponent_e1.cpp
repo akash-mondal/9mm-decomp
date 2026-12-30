@@ -1,5 +1,7 @@
 #include "game/CAnimationComponent.h"
 #include "game/CCollisionComponent.h"
+#include "game/CContainerFilterNode.h"
+#include "game/CContainerFilter.h"
 #include "game/CComponentAnimated.h"
 #include "game/CGameObject.h"
 #include "game/CMemoryStream.h"
@@ -37,14 +39,16 @@ void CAnimationComponent::RotateHeadTo(CGameObject *target)
 
 bool CAnimationComponent::IsCurrentAnimationFinished(void *componentData)
 {
-    if (componentData == NULL)
-        return true;
-
-    CAnimationComponent *component = static_cast<CAnimationComponent *>(componentData);
-    if (component->m_unk_14 == 0)
-        return true;
-
-    return component->m_unk_40 && !component->m_unk_34;
+    bool finished = true;
+    if (componentData == NULL) {
+        finished = true;
+    } else {
+        CAnimationComponent *component = static_cast<CAnimationComponent *>(componentData);
+        finished = true;
+        if (component->m_unk_14 != 0)
+            finished = component->m_unk_40 && !component->m_unk_34;
+    }
+    return finished;
 }
 
 void CAnimationComponent::SaveSave(CMemoryStream *stream)
@@ -65,14 +69,14 @@ void CAnimationComponent::PlayAnimationOnController(int controllerIndex, int ani
 
     SAnimationController &controller = m_controllers[controllerIndex];
     if (controller.m_unk_20 != animationId) {
-        if (m_animationSet.get() != NULL) {
+        if (m_animationSet != NULL) {
             const glitch::collada::SLibraryAnimationClips *library =
                 m_animationSet->getDatabase(0)->getAnimationClipLibrary();
-            const glitch::collada::SAnimationClip &clip = library->m_unk_4[animationId];
 
-            controller.m_unk_28 = clip.m_unk_4;
-            controller.m_unk_2C = clip.m_unk_8;
-            controller.m_unk_24 = clip.m_unk_8 - clip.m_unk_4;
+            controller.m_unk_28 = library->m_unk_4[animationId].m_unk_4;
+            controller.m_unk_2C = library->m_unk_4[animationId].m_unk_8;
+            controller.m_unk_24 = library->m_unk_4[animationId].m_unk_8 -
+                                  library->m_unk_4[animationId].m_unk_4;
         }
 
         controller.m_unk_20 = animationId;
@@ -87,9 +91,12 @@ void CAnimationComponent::PlayAnimationOnController(int controllerIndex, int ani
             controller.m_customSceneNodeAnimatorSet->getAnimationValue(
                 m_unk_140, controller.m_unk_2C, &endValue);
 
-            controller.m_unk_44 = endValue.X - startValue.X;
-            controller.m_unk_48 = endValue.Y - startValue.Y;
-            controller.m_unk_4C = endValue.Z - startValue.Z;
+            float deltaZ = endValue.Z - startValue.Z;
+            float deltaY = endValue.Y - startValue.Y;
+            float deltaX = endValue.X - startValue.X;
+            controller.m_unk_44 = deltaX;
+            controller.m_unk_48 = deltaY;
+            controller.m_unk_4C = deltaZ;
         }
     }
 
@@ -152,30 +159,37 @@ void CAnimationComponent::SaveLoad(CMemoryStream *stream)
 
 int CAnimationComponent::GetAnimnationIdFromName(const char *animationName)
 {
-    if (m_unk_14 == 0 || animationName == NULL || m_animationSet.get() == NULL)
-        return -1;
+    if (m_unk_14 && animationName != NULL) {
+        if (m_animationSet == NULL)
+            return -1;
 
-    const glitch::collada::SLibraryAnimationClips *library =
-        m_animationSet->getDatabase(0)->getAnimationClipLibrary();
-    for (int i = 0; i < library->m_unk_0; ++i) {
-        if (strcmp(library->m_unk_4[i].pad_0, animationName) == 0)
-            return i;
+        const glitch::collada::SLibraryAnimationClips *library =
+            m_animationSet->getDatabase(0)->getAnimationClipLibrary();
+        for (int i = 0; i < library->m_unk_0; ++i) {
+            if (strcmp(library->m_unk_4[i].pad_0, animationName) == 0)
+                return i;
+        }
     }
     return -1;
 }
 
 CAnimationComponent::~CAnimationComponent()
 {
-    m_unk_10 = NULL;
-    m_animationSet = NULL;
-
-    if (m_unk_110[3] != NULL) {
-        m_unk_110[3]->drop();
-        m_unk_110[3] = NULL;
+    CAnimationComponent *self = this;
+    self->m_unk_10 = NULL;
+    if (self->m_animationSet != NULL) {
+        self->m_animationSet->drop();
+        self->m_animationSet = NULL;
     }
 
-    for (int i = 0; i < m_unk_14; ++i) {
-        SAnimationController &controller = m_controllers[i];
+    if (self->m_unk_110[3] != NULL) {
+        self->m_unk_110[3]->drop();
+        self->m_unk_110[3] = NULL;
+    }
+
+    int controllerIndex = 0;
+    while (controllerIndex < self->m_unk_14) {
+        SAnimationController &controller = self->m_controllers[controllerIndex];
 
         if (controller.m_timelineController != NULL) {
             controller.m_timelineController->drop();
@@ -189,17 +203,18 @@ CAnimationComponent::~CAnimationComponent()
             controller.m_eventsManager->drop();
             controller.m_eventsManager = NULL;
         }
+        ++controllerIndex;
     }
 
-    for (int i = 0; i < m_unk_18; ++i) {
-        if (m_unk_110[i] != NULL) {
-            m_unk_110[i]->drop();
-            m_unk_110[i] = NULL;
+    for (int i = 0; i < self->m_unk_18; ++i) {
+        if (self->m_unk_110[i] != NULL) {
+            self->m_unk_110[i]->drop();
+            self->m_unk_110[i] = NULL;
         }
     }
 
-    if (m_componentAnimated != NULL && m_componentAnimated != m_unk_8)
-        delete m_componentAnimated;
+    if (self->m_componentAnimated != NULL && self->m_componentAnimated != self->m_unk_8)
+        delete self->m_componentAnimated;
 }
 
 void CAnimationComponent::ReInit()
@@ -221,14 +236,14 @@ void CAnimationComponent::Init()
 
     float animationSpeed = m_componentAnimated->m_unk_C;
     if (m_unk_14 != 0) {
-        float oldSpeed = m_unk_30;
+        bool oldSpeedNegative = 0.0f > m_unk_30;
         m_unk_30 = animationSpeed;
-        if ((0.0f > oldSpeed) != (0.0f > animationSpeed))
+        if ((0.0f > animationSpeed) != oldSpeedNegative)
             m_unk_3C = m_unk_24 - 1 - m_unk_3C;
-
-        if (m_unk_14 != 0)
-            m_unk_34 = m_componentAnimated->m_unk_10;
     }
+    bool enabled = m_componentAnimated->m_unk_10;
+    if (m_unk_14 != 0)
+        m_unk_34 = enabled;
 
     Update(0);
     m_collisionComponent = static_cast<CCollisionComponent *>(

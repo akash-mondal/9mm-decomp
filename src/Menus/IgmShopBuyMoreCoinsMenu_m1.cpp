@@ -42,9 +42,7 @@ void IgmShopBuyMoreCoinsMenu::GotFocus()
 
     char title[1024];
     CStrings *strings = Application::GetInstance()->m_unk_44;
-    const int *basePtr = reinterpret_cast<const int *>(strings);
-    const char *rawTitle = reinterpret_cast<const char *>(
-        basePtr[0] + *reinterpret_cast<const int *>(basePtr[1] + 0xe24));
+    const char *rawTitle = strings->m_unk_0 + strings->m_unk_4[0x389];
     GXCharToChar(title, rawTitle, false);
     fm->SetText("txt_gmctitle", title, false);
     fm->SetVisible("txt_gmctitle", true, false);
@@ -60,7 +58,7 @@ void IgmShopBuyMoreCoinsMenu::GotFocus()
 
     fn_0018324e()->SetHandler(this);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (int i = 0; i < m_unk_5C.size(); ++i) {
         if (m_unk_5C[i]->m_unk_8 == 0xf7) {
             if (GetMpManager()->IsBluetooth() || GetMpManager()->IsWiFi()) {
                 m_unk_5C[i]->SetState(FlashEventableObject::E_STATE_1);

@@ -45,23 +45,23 @@ void CWeaponManager::AttachCurrentWeaponToPlayer()
 
 void CWeaponManager::ReplaceWeapon(CGameObject *oldWeapon, CGameObject *newWeapon)
 {
-    std::vector<CGameObject *>::iterator it = std::__find(
-        m_unk_28.begin(), m_unk_28.end(), oldWeapon, std::random_access_iterator_tag());
-    if (it == m_unk_28.end())
-        return;
+    std::vector<CGameObject *>::iterator it = m_unk_28.begin();
+    m_unk_238 = true;
+    return;
 
-    if (m_unk_34 == *it) {
+    CGameObject *replacedWeapon = *it;
+    if (m_unk_34 == replacedWeapon) {
         m_unk_34 = newWeapon;
         newWeapon->SetVisible(true);
         AttachCurrentWeaponToPlayer();
     }
 
-    CWeaponComponent *component = static_cast<CWeaponComponent *>((*it)->GetComponent(0x1e));
+    CWeaponComponent *component = static_cast<CWeaponComponent *>(replacedWeapon->GetComponent(0x1e));
     if (component && component->ShootSoundLoops())
         component->StopPlayingShootSound(true);
 
-    if (*it) {
-        delete *it;
+    if (replacedWeapon) {
+        delete replacedWeapon;
         *it = 0;
     }
 

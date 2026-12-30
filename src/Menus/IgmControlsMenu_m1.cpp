@@ -13,23 +13,6 @@
 extern FlashEventManager *fn_00165c01();
 extern void GXCharToChar(char *dst, const char *src, bool forceAscii);
 
-static CGameSettings *GetGameSettings()
-{
-    if (CGameSettings::Singleton == 0) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 53,
-                    "../../src/GameSettings.h");
-    }
-    return CGameSettings::Singleton;
-}
-
-static const char *GetStringByOffset(int offset)
-{
-    CStrings *strings = Application::GetInstance()->m_unk_44;
-    const int *basePtr = reinterpret_cast<const int *>(strings);
-    return reinterpret_cast<const char *>(
-        basePtr[0] + *reinterpret_cast<const int *>(basePtr[1] + offset));
-}
-
 namespace Menus {
 
 void IgmControlsMenu::GotFocus()
@@ -40,44 +23,71 @@ void IgmControlsMenu::GotFocus()
     FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
 
     char title[1024];
-    GXCharToChar(title, GetStringByOffset(0x204), true);
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(title, strings->m_unk_0 + strings->m_unk_4[0x204 / 4], true);
     fm->SetText("txt_title_controls", title, false);
     fm->SetVisible("txt_title_controls", true, false);
 
-    GXCharToChar(&m_unk_E8, GetStringByOffset(0x1620), false);
-    GXCharToChar(&m_unk_2E8, GetStringByOffset(0x161c), false);
+    strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(&m_unk_E8, strings->m_unk_0 + strings->m_unk_4[0x1620 / 4], false);
+    strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(&m_unk_2E8, strings->m_unk_0 + strings->m_unk_4[0x161c / 4], false);
 
     FlashManager::GetInstance()->SetVisible("txt_sw_crouch", false, false);
     FlashManager::GetInstance()->SetVisible("txt_sw_slowmo", false, false);
     FlashManager::GetInstance()->SetVisible("txt_sw_gamepad", false, false);
 
-    m_unk_C4->On(GetGameSettings()->m_unk_51);
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    m_unk_C4->On(CGameSettings::Singleton->m_unk_51);
     m_unk_C4->PrepSwitcher();
 
-    m_unk_C8->On(GetGameSettings()->m_unk_1F);
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    m_unk_C8->On(CGameSettings::Singleton->m_unk_1F);
     m_unk_C8->PrepSwitcher();
 
-    bool crouchToggle = GetGameSettings()->m_unk_6C;
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    bool crouchToggle = CGameSettings::Singleton->m_unk_6C;
     m_unk_CC->On(crouchToggle);
     m_unk_CC->PrepSwitcher();
-    FlashManager::GetInstance()->SetText("txt_crouch_togglehold",
-                                         crouchToggle ? &m_unk_2E8 : &m_unk_E8, false);
+    if (crouchToggle) {
+        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", &m_unk_2E8, false);
+    } else {
+        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", &m_unk_E8, false);
+    }
     FlashManager::GetInstance()->SetVisible("txt_crouch_togglehold", true, false);
 
-    bool slowmoToggle = GetGameSettings()->m_unk_6D;
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    bool slowmoToggle = CGameSettings::Singleton->m_unk_6D;
     m_unk_D0->On(slowmoToggle);
     m_unk_D0->PrepSwitcher();
-    FlashManager::GetInstance()->SetText("txt_slowmo_togglehold",
-                                         slowmoToggle ? &m_unk_2E8 : &m_unk_E8, false);
+    if (slowmoToggle) {
+        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", &m_unk_2E8, false);
+    } else {
+        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", &m_unk_E8, false);
+    }
     FlashManager::GetInstance()->SetVisible("txt_slowmo_togglehold", true, false);
 
     fm->SetVisible("txt_customcontrols", true, false);
     fm->SetVisible("txt_detectgamepad", true, false);
 
-    m_unk_D8->On(GetGameSettings()->m_unk_75);
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    m_unk_D8->On(CGameSettings::Singleton->m_unk_75);
     m_unk_D8->PrepSwitcher();
 
-    int sensitivity = static_cast<int>(100.0f * GetGameSettings()->m_unk_54);
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
+    int sensitivity = static_cast<int>(100.0f * CGameSettings::Singleton->m_unk_54);
     if (static_cast<float>(sensitivity) < 5.0f) {
         sensitivity = 5;
     }

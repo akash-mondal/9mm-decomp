@@ -10,7 +10,7 @@ struct CBullet {
     virtual ~CBullet(); // slot +0x00 0x129610
 
     CBullet(); // 0x1295ae
-    static void Launch(const glitch::core::vector3df &, const glitch::core::vector3df &, bool, float, glitch::core::vector3df, float, int, float); // 0x12961e
+    void Launch(const glitch::core::vector3df &, const glitch::core::vector3df &, bool, float, glitch::core::vector3df, float, int, float); // 0x12961e
     bool UpdateBullet(int); // 0x129756
 
     glitch::core::vector3df m_unk_4; // +0x4
@@ -27,7 +27,7 @@ struct CBullet {
     bool m_unk_48; // +0x48
     float m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
-    char pad_54[4]; // +0x54
+    float m_unk_54; // +0x54
 };
 SIZE_IS(CBullet, 0x58); // estimated
 AT(CBullet, m_unk_4, 0x4);

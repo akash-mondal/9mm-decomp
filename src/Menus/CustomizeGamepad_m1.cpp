@@ -21,19 +21,22 @@ void CustomizeGamepad::EnterListenerMode()
         return;
     }
 
-    if (!GlobalEventManager::Singleton) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->attach(4, static_cast<IEventRecv *>(this));
+    IEventRecv *receiver = this;
 
     if (!GlobalEventManager::Singleton) {
         std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                     "../../src/Gameplay/Core/EventsManager/EventManager.h");
     }
-    GlobalEventManager::Singleton->attach(0, static_cast<IEventRecv *>(this));
+    GlobalEventManager::Singleton->attach(4, receiver);
 
-    for (int i = 0; i < static_cast<int>(m_unk_5C.size()); ++i) {
+    if (!GlobalEventManager::Singleton) {
+        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
+    }
+    GlobalEventManager::Singleton->attach(0, receiver);
+
+    int i;
+    for (i = 0; i < static_cast<int>(m_unk_5C.size()); ++i) {
         if (m_unk_F4 != i) {
             m_unk_5C[i]->SetState(1);
         }
@@ -60,19 +63,22 @@ void CustomizeGamepad::ExitListenerMode()
         return;
     }
 
-    if (!GlobalEventManager::Singleton) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->detach(4, static_cast<IEventRecv *>(this));
+    IEventRecv *receiver = this;
 
     if (!GlobalEventManager::Singleton) {
         std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                     "../../src/Gameplay/Core/EventsManager/EventManager.h");
     }
-    GlobalEventManager::Singleton->detach(0, static_cast<IEventRecv *>(this));
+    GlobalEventManager::Singleton->detach(4, receiver);
 
-    for (int i = 0; i < static_cast<int>(m_unk_5C.size()); ++i) {
+    if (!GlobalEventManager::Singleton) {
+        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
+    }
+    GlobalEventManager::Singleton->detach(0, receiver);
+
+    int i;
+    for (i = 0; i < static_cast<int>(m_unk_5C.size()); ++i) {
         if (m_unk_F4 != i) {
             m_unk_5C[i]->SetState(0);
         }

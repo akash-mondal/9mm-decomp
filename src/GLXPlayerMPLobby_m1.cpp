@@ -157,14 +157,16 @@ bool GLXPlayerMPLobby::VerNumber2Int(int &result, std::string version)
                 parsedValue = twoDigitValue * 100;
             } else {
                 char suffix = text[pos + 2];
-                if (suffix < 'a' || suffix > 'z')
+                if (!((suffix >= 'a' && suffix <= 'z') ||
+                      (suffix >= 'A' && suffix <= 'Z')))
                     return false;
                 if (text[pos + 3] != '\0')
                     return false;
                 parsedValue = twoDigitValue * 100 + (suffix - 0x60);
             }
         } else {
-            if (second < 'a' || second > 'z')
+            if (!((second >= 'a' && second <= 'z') ||
+                  (second >= 'A' && second <= 'Z')))
                 return false;
             if (text[pos + 2] != '\0')
                 return false;
@@ -224,9 +226,9 @@ void GLXPlayerMPLobby::mpSendCreateLobbyWithGameCenter(
     }
 
     XP_DEBUG_OUT("Game client version:%s, %d\n", versionString.c_str(), version);
-    std::list<std::string> temp;
+    std::list<std::string> names(friendNames);
     m_connectionLobby->sendCreateLobbyPackageWithGameCenter(
-        m_unk_48, a1, a2, a3, a4, a5, a6, a7, a8, a9, temp, version);
+        m_unk_48, a1, a2, a3, a4, a5, a6, a7, a8, a9, names, version);
     m_connectionLobby->m_unk_2050 = XP_API_GET_TIME();
     m_unk_80 = true;
     m_unk_84 = 5;

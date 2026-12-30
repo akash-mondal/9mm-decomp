@@ -9,9 +9,7 @@ template<typename T, VoxMemHint HINT> struct SAllocator {
     typedef unsigned long size_type; typedef int difference_type;
     template<typename U> struct rebind { typedef SAllocator<U, HINT> other; };
     SAllocator() {}
-    SAllocator(const SAllocator&) {}
     template<typename U> SAllocator(const SAllocator<U, HINT>&) {}
-    ~SAllocator() {}
     pointer address(reference x) const { return &x; }
     const_pointer address(const_reference x) const { return &x; }
     pointer allocate(size_type n, const void* = 0) { return (pointer)VoxAlloc(n * sizeof(T), HINT); }

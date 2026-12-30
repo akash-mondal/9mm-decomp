@@ -8,7 +8,7 @@
 struct CContainerTracksAnimatedPos {
     CContainerTracksAnimatedPos(); // 0x89716
     CContainerTracksAnimatedPos(const CContainerTracksAnimatedPos &); // 0x8cc98
-    ~CContainerTracksAnimatedPos(); // 0x8ccf0
+    ~CContainerTracksAnimatedPos() throw(); // 0x8ccf0
     CContainerTracksAnimatedPos &operator=(const CContainerTracksAnimatedPos &); // 0x8bec2
     void Load(CMemoryStream *); // 0x8c18e
 

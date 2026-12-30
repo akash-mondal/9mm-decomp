@@ -20,7 +20,7 @@ PRE='''#ifndef PRE42
 #define __builtin_unreachable() __builtin_trap()
 #endif
 '''
-FL=['-Os','-m32','-mdynamic-no-pic','-mmacosx-version-min=10.7','-msse3','-mtune=core2','-fno-strict-aliasing','-w','-fpermissive','-fno-rtti','-D_GLIBCXX_EXTERN_TEMPLATE=0','-D__MACH__','-D__APPLE__']
+FL=['-Os','-m32','-mdynamic-no-pic','-mmacosx-version-min=10.7','-msse3','-mtune=core2','-fno-strict-aliasing','-w','-fpermissive','-fno-rtti','-D_GLIBCXX_EXTERN_TEMPLATE=1','-D__MACH__','-D__APPLE__']
 def conv(s):
     """the few newer C++ spellings in our older files, in C++98"""
     s=re.sub(r'static_assert\s*\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)\s*;','',s)
@@ -74,7 +74,7 @@ def compare(a,z,bl):
     X=list(md.disasm(w,a)); Y=list(md.disasm(m[o:o+z+4096],e))
     while len(X)>1 and X[-1].mnemonic=='nop' : X.pop()
     n=X[-1].address+len(X[-1].bytes)-a
-    def data(ao,ac,i):
+    def data(ao,ac,i,imm=False):
         if not B<=ac<B+len(m): return False
         q=ac-B; M=[k.size for k in i.operands if k.type==X86.X86_OP_MEM]
         if i.mnemonic.startswith('jmp'):
@@ -83,8 +83,11 @@ def compare(a,z,bl):
                 if not 0<=C<n: return k>0
                 if struct.unpack('<I',image(ao+4*k,4) or bytes(4))[0]-a!=C: return False
             return True
-        if M and i.mnemonic!='lea': return image(ao,max(M))==m[q:q+max(M)]
+        if M and not imm and i.mnemonic!='lea': return image(ao,max(M))==m[q:q+max(M)]
         x=m.find(b'\0',q); t=m[q:x+1]; return image(ao,len(t))==t
+    def pic(L): # address in the register of position independent code: call next; next: pop REG
+        return next((v.address for u,v in zip(L,L[1:]) if u.bytes==b'\xe8\0\0\0\0' and v.mnemonic=='pop'),0)
+    px=pic(X); py=pic(Y)
     def same(x,y,place=True):
         b,c=bytes(x.bytes),bytes(y.bytes)
         if place and x.address-a!=y.address-e or len(b)!=len(c): return False
@@ -93,8 +96,11 @@ def compare(a,z,bl):
             return b[:-4]==c[:-4] and (t==u or 0<=t-a<n and (not place or t-a==u-e) and 0<=u-e<n+4096 or u==t9.SELF and t==a)
         if b==c: return True
         if not place and len(b)==2 and (b[0]&0xf0==0x70 or b[0]==0xeb): return b[0]==c[0]
+        if px and py and x.disp_size==4 and any(k.type==X86.X86_OP_MEM and k.mem.base for k in x.operands):
+            f=x.disp_offset; ao,ac=[(p+struct.unpack_from('<I',v,f)[0])&0xffffffff for p,v in((px,b),(py,c))]
+            if b[:f]==c[:f] and b[f+4:]==c[f+4:] and (ao==ac or data(ao,ac,x)): return True
         for f in {x.disp_offset if x.disp_size==4 else 0,x.imm_offset if x.imm_size==4 else 0}-{0}:
-            if b[:f]==c[:f] and b[f+4:]==c[f+4:] and data(struct.unpack_from('<I',b,f)[0],struct.unpack_from('<I',c,f)[0],x): return True
+            if b[:f]==c[:f] and b[f+4:]==c[f+4:] and data(struct.unpack_from('<I',b,f)[0],struct.unpack_from('<I',c,f)[0],x,f==x.imm_offset and x.imm_size==4): return True
         return False
     if len(Y)>=len(X) and all(same(x,y) for x,y in zip(X,Y)): return True,1.0,[]
     # end of our function: the first ret/jmp that no earlier branch jumps over
@@ -124,26 +130,46 @@ def compare(a,z,bl):
     if not out: out.append(('position',[f'{len(X)} instructions, {n} bytes'],[f'{len(Y)} instructions; same instructions, but another encoding, jump target or placement']))
     return False,min(.999,2*eq/max(1,len(X)+len(Y))),out
 class GccError(Exception): pass
-def compile_(path,inc,extra=()):
+CC=G+'/cc1plus' # patched: PEEP_START sets the state of the scratch register search at the start of every function (TESTER_ISSUES 15)
+def compile_(path,inc,extra=(),start=None):
     """-> work folder with x.o; the caller removes it"""
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
     try:
         t=open(src,errors='replace').read(); open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(t))
         I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-I'+i,'-I'+os.path.dirname(src)]
-        r=subprocess.run([G+'/cc1plus','-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120)
+        r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
-        s=open(d+'/x.s').read(); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(s)
+        s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(s)
         r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
         if r.returncode: raise GccError('assembler: '+r.stderr[:600])
         return d
     except BaseException: shutil.rmtree(d,ignore_errors=True); raise
-def match(path,inc,A,extra=()):
+def options(a):
+    """the parts of the program were built with different options, see TESTER_ISSUES 17, 20 and 21"""
+    if os.environ.get('NOPT'): return ()
+    if a<0x1cceba: return ('-fno-regmove',)                             # game
+    if 0x1fbe16<=a<0x2193f0: return ()                                  # slim, GLXPlayer: see also pic_options
+    return ('-fno-exceptions','-fvisibility=hidden')                    # vox, glitch, gameswf: no exception tables; 298 of 305 vtables are private symbols
+def pic_options(a): # apart from options(), because fast.py has a header image only for the sets that options() returns
+    return ('-mno-dynamic-no-pic','-fPIC') if 0x1fbe16<=a<0x2193f0 and not os.environ.get('NOPT') else ()
+def defined(path,inc,extra=()):
+    d=compile_(path,inc,extra); I=t9.info()
+    try: return sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
+    finally: shutil.rmtree(d,ignore_errors=True)
+def match1(path,inc,A,extra=(),start=None):  # A None: every original function the file defines
     """{address: (identical, score, differences or text)} for the functions A of a file"""
     I=t9.info(); o={}
-    try: d=compile_(path,inc,extra)
-    except GccError as e: return {a:(False,0.0,'does not compile with GCC 4.2: '+str(e)) for a in A}
-    except subprocess.TimeoutExpired: return {a:(False,0.0,'GCC 4.2 took too long') for a in A}
+    if A is None: A=defined(path,inc,extra)
+    if A: extra=(*extra,*options(sorted(A)[len(A)//2]),*pic_options(sorted(A)[len(A)//2]))
+    try: d=compile_(path,inc,extra,start)
+    except GccError as e:
+        if A is None: raise
+        return {a:(False,0.0,'does not compile with GCC 4.2: '+str(e)) for a in A}
+    except subprocess.TimeoutExpired:
+        if A is None: raise GccError('took too long')
+        return {a:(False,0.0,'GCC 4.2 took too long') for a in A}
     try:
+        if A is None: A=sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
         for a in A:
             w=''
             for n in I['F'][a]:
@@ -154,7 +180,7 @@ def match(path,inc,A,extra=()):
     return o
 def text(r,mx=14):
     """differences for a reader"""
-    same,s,w=r
+    same,s,w=r[:3]
     if same: return 'BYTES IDENTICAL'
     if isinstance(w,str): return 'BYTES: '+w
     o=[f'BYTES {100*s:.0f} % the same, {len(w)} differences (original | yours):']; k=0
@@ -164,3 +190,16 @@ def text(r,mx=14):
             if k>=mx: break
             o.append(f"       {(x[i] if i<len(x) else '-'):46.46} | {y[i] if i<len(y) else '-'}"); k+=1
     return '\n'.join(o)
+def match(path,inc,A,extra=(),starts=(0,1,2,3,4,5)):
+    """the best result over the possible states of the scratch register search at the start of the function"""
+    if A is None: A=defined(path,inc,extra)
+    if not A: return {}
+    o=match1(path,inc,A,extra,starts[0]); o={a:r+(starts[0],) for a,r in o.items()}
+    g=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x))
+    for k in starts[1:]:
+        # another start can only help where the same instruction uses another register
+        L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2])]
+        if not L: break
+        for a,r in match1(path,inc,L,extra,k).items():
+            if (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r+(k,)
+    return {a:r[:3] for a,r in o.items()}

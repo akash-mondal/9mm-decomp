@@ -231,7 +231,7 @@ struct PostEffects {
     bool SkipDraw(); // 0x113884
     void OnResize(const glitch::core::dimension2di &, const glitch::core::dimension2di &); // 0x113ec6
     void PreDraw(); // 0x113f92
-    bool PostDraw(bool); // 0x116252
+    void PostDraw(bool); // 0x116252
 
     static unsigned char k_dstSize[32]; // 0x58dd20
     static unsigned char k_srcSize[8]; // 0x58dd18

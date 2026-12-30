@@ -13,7 +13,7 @@ struct MacSockAddrIn
     unsigned char sin_family;
     unsigned short sin_port;
     unsigned int sin_addr;
-    char sin_zero[8];
+    unsigned int sin_zero[2];
 };
 
 struct MacHostent
@@ -269,8 +269,13 @@ bool Comms::InitDiscoverOnlineServer()
         return false;
     }
 
-    MacSockAddrIn bindAddr = {};
+    MacSockAddrIn bindAddr;
+    *reinterpret_cast<unsigned int *>(&bindAddr.sin_len) = 0;
+    bindAddr.sin_zero[0] = 0;
+    bindAddr.sin_zero[1] = 0;
     bindAddr.sin_family = 2;
+    bindAddr.sin_addr = 0;
+    bindAddr.sin_port = 0;
     if (bind(static_cast<int>(m_unk_B30), &bindAddr, sizeof(bindAddr)) == -1)
     {
         CommsLog(3, "InitDiscoverOnlineServer bind failed: %d\n", *__error());
@@ -278,7 +283,11 @@ bool Comms::InitDiscoverOnlineServer()
         return false;
     }
 
-    MacSockAddrIn boundAddr = {};
+    MacSockAddrIn boundAddr;
+    *reinterpret_cast<unsigned int *>(&boundAddr.sin_len) = 0;
+    *reinterpret_cast<unsigned int *>(&boundAddr.sin_addr) = 0;
+    boundAddr.sin_zero[0] = 0;
+    boundAddr.sin_zero[1] = 0;
     unsigned int boundAddrLen = 0x10;
     if (getsockname(static_cast<int>(m_unk_B30), &boundAddr, &boundAddrLen) == -1)
     {
@@ -304,16 +313,20 @@ bool Comms::InitDiscoverOnlineServer()
     *deviceAddr = bindAddr;
     device->m_unk_1C = deviceAddr;
 
-    for (int i = 0; i < 30; ++i)
+    int i = 0;
+    while (i < 30)
     {
         if (m_unk_D4[i] == 0)
-        {
-            if (m_unk_5C[i] != 0)
-                ;
-            m_unk_5C[i] = device;
-            m_unk_D4[i] = 1;
             break;
-        }
+        ++i;
+    }
+    if (i < 30)
+    {
+        if (m_unk_5C[i] != 0)
+            printf("assert %s failed(%d) %s\n", "m_pDevices[iDeviceID] == NULL", 0x6c0,
+                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Network/Comms.cpp");
+        m_unk_5C[i] = device;
+        m_unk_D4[i] = 1;
     }
 
     return true;

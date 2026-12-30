@@ -40,10 +40,13 @@ int PlayEffectOnObject(lua_State *L)
         return 0;
     }
 
-    glitch::core::vector3df pos(
-        obj->m_unk_58.X + static_cast<float>(offsetX),
-        obj->m_unk_58.Y + static_cast<float>(offsetY),
-        obj->m_unk_58.Z + static_cast<float>(offsetZ));
+    float objectX = obj->m_unk_58.X;
+    float objectY = obj->m_unk_58.Y;
+    float objectZ = obj->m_unk_58.Z;
+    glitch::core::vector3df pos = obj->m_unk_58;
+    pos.X = static_cast<float>(offsetX) + objectX;
+    pos.Y = static_cast<float>(offsetY) + objectY;
+    pos.Z = static_cast<float>(offsetZ) + objectZ;
     effectObj->SetPosition(pos);
 
     glitch::core::quaternion rot;

@@ -16,32 +16,34 @@ extern int GetCurrentResolutionIndex();
 extern unsigned int GetCurrentGameResolution();
 extern unsigned int *GetSupportedResolutions(int &);
 extern FlashEventManager *fn_0009d69b();
-extern bool *g_00514950;
 
-template <typename T>
-static __attribute__((always_inline)) inline void PushBack(std::vector<T> &vector, const T &value)
-{
-    void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
-    (vector.*pushBack)(value);
-}
+template <>
+void std::vector<int>::push_back(const int &) __attribute__((noinline));
+template <>
+void std::vector<FlashEventableObject *>::push_back(
+    FlashEventableObject *const &) __attribute__((noinline));
 
 namespace Menus {
+
+inline __attribute__((used, noinline)) MainMenuDisplay::~MainMenuDisplay()
+{
+}
 
 MainMenuDisplay::MainMenuDisplay()
     : MenuState("MainMenuDisplay")
 {
     m_flashMultilevelSlider = 0;
-    PushBack(m_unk_90, 0x14);
+    m_unk_90.push_back(0x14);
 
     m_flashSliderCopSt = new FlashSliderCopSt(
         "btn_brightness_slider", "btn_brightness_slider_bg",
         "txt_brightness_label", 0x128, 0, 0x54d);
-    PushBack<FlashEventableObject *>(m_unk_5C, m_flashSliderCopSt);
+    m_unk_5C.push_back(m_flashSliderCopSt);
 
     m_flashSwitchButtonCopSt = new FlashSwitchButtonCopSt(
         false, 0x129, "btn_fullscreen_switchon", "btn_fullscreen_switchoff",
         "btn_fullscreen_switch_bg", "txt_fullscreen", 0x548, 0x549, false);
-    PushBack<FlashEventableObject *>(m_unk_5C, m_flashSwitchButtonCopSt);
+    m_unk_5C.push_back(m_flashSwitchButtonCopSt);
 
     int resolutionCount = 0;
     unsigned int *resolutions = GetSupportedResolutions(resolutionCount);
@@ -51,21 +53,22 @@ MainMenuDisplay::MainMenuDisplay()
     m_flashMultilevelSlider = new FlashMultilevelSlider(
         "btn_resolution_slider", "btn_resolution_slider_bg",
         "txt_resolution_slider", 0x12d, 0, 0x58a, resolutionCount);
-    PushBack<FlashEventableObject *>(m_unk_5C, m_flashMultilevelSlider);
+    m_unk_5C.push_back(m_flashMultilevelSlider);
 
     m_unk_E0 = new FlashButton("btn_change_res", 0x12e, "txt_change_res", 0x53, false, false);
-    PushBack<FlashEventableObject *>(m_unk_5C, m_unk_E0);
+    m_unk_5C.push_back(m_unk_E0);
 
     m_unk_D0 = new FlashButton("btn_back", 0x104, "txt_back", 0x54, false, false);
-    PushBack<FlashEventableObject *>(m_unk_5C, m_unk_D0);
+    m_unk_5C.push_back(m_unk_D0);
 
     m_unk_E5 = false;
 }
 
 void MainMenuDisplay::Update()
 {
-    m_flashSwitchButtonCopSt->On(*g_00514950);
-    m_flashSwitchButtonCopSt->SetSwitcherText(*g_00514950);
+    bool *fullscreen = *reinterpret_cast<bool **>(0x514950);
+    m_flashSwitchButtonCopSt->On(*fullscreen);
+    m_flashSwitchButtonCopSt->SetSwitcherText(*fullscreen);
     MenuState::Update();
 
     if (!m_unk_E4)
@@ -80,8 +83,8 @@ void MainMenuDisplay::Update()
     if (resolutions)
         delete[] resolutions;
 
-    FlashManager::GetInstance()->SetText("txt_screenresnum_label", "", false);
-    FlashManager::GetInstance()->SetText("txt_screenresnum_label", "", false);
+    FlashManager::GetInstance()->SetText("txt_screenresnum_label", reinterpret_cast<const char *>(0x44e404), false);
+    FlashManager::GetInstance()->SetText("txt_screenresnum_label", reinterpret_cast<const char *>(0x44e404), false);
     FlashManager::GetInstance()->SetText("txt_screenresnum_label2", buffer, false);
     FlashManager::GetInstance()->SetVisible("txt_screenresnum_label2", true, false);
 }
@@ -111,8 +114,8 @@ void MainMenuDisplay::GotFocus()
     unsigned int resolution = GetCurrentGameResolution();
     sprintf(buffer, "%d x %d", resolution >> 16, resolution & 0xffff);
 
-    FlashManager::GetInstance()->SetText("txt_screenresnum_label", "", false);
-    FlashManager::GetInstance()->SetText("txt_screenresnum_label2", "", false);
+    FlashManager::GetInstance()->SetText("txt_screenresnum_label", reinterpret_cast<const char *>(0x44e404), false);
+    FlashManager::GetInstance()->SetText("txt_screenresnum_label2", reinterpret_cast<const char *>(0x44e404), false);
     FlashManager::GetInstance()->SetText("txt_screenresnum_label2", buffer, false);
     FlashManager::GetInstance()->SetVisible("txt_screenresnum_label2", true, false);
     FlashManager::GetInstance()->SetVisible("btn_resolution_left", false, false);
@@ -122,7 +125,7 @@ void MainMenuDisplay::GotFocus()
     m_flashMultilevelSlider->SetCurrentLevel(resolutionIndex);
     m_unk_E4 = false;
 
-    m_flashSwitchButtonCopSt->On(*g_00514950);
+    m_flashSwitchButtonCopSt->On(**reinterpret_cast<bool **>(0x514950));
     m_flashSwitchButtonCopSt->PrepSwitcher();
 
     FlashManager::GetInstance()->SetVisible("btn_quality_switchon", false, false);

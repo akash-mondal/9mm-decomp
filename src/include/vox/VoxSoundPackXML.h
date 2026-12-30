@@ -10,7 +10,7 @@
 namespace vox {
 // size about 0x60 (never allocated alone)
 struct VoxSoundPackXML {
-    VoxSoundPackXML(); // 0x6fef2
+    HEADER_INLINE VoxSoundPackXML(); // 0x6fef2
     ~VoxSoundPackXML(); // 0x1d8f9c
     bool GetBankInfo(int, int &, int &, vox::PriorityBankBehavior &) const; // 0x1d8984
     bool GetGroupInfo(int, const char *&, vox::Vox3DSoundType &) const; // 0x1d89fa

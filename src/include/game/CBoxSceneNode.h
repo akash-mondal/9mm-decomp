@@ -11,11 +11,11 @@ struct CBoxSceneNode : glitch::scene::ISceneNode {
     virtual ~CBoxSceneNode(); // slot +0x08 0x11885c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x1176ee
     virtual void render(void *); // slot +0x1C 0x117858
-    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x118a9c
+    HEADER_INLINE virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x118a9c
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x117580
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x118a92
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x118a92
     virtual int getMaterialCount(); // slot +0xF4 0x117576
-    virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0xF8 0x118aaa
+    HEADER_INLINE virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0xF8 0x118aaa
 
     CBoxSceneNode(int); // 0x1175aa
     void UpdateVertexBuffer(); // 0x117502

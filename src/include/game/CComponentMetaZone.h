@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentMetaZone : IComponentBase {
-    virtual ~CComponentMetaZone(); // slot +0x00 0x1cca6
+    HEADER_INLINE virtual ~CComponentMetaZone(); // slot +0x00 0x1cca6
 
-    void Load(CMemoryStream *); // 0x1e2d8
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e2d8
 
     std::vector<CContainerZone> m_unk_4; // +0x4
 };

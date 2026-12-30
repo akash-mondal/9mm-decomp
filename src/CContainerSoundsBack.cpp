@@ -5,7 +5,6 @@
 #include "game/CContainerSoundsBack.h"
 #include "game/CMemoryStream.h"
 
-extern template class std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char> >;
 
 CContainerSoundsBack::CContainerSoundsBack()
     : m_unk_0()

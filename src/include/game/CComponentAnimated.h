@@ -7,10 +7,10 @@
 
 // size 0x24
 struct CComponentAnimated : IComponentBase {
-    virtual ~CComponentAnimated(); // slot +0x00 0x853c0
+    HEADER_INLINE virtual ~CComponentAnimated(); // slot +0x00 0x853c0
 
-    CComponentAnimated(); // 0x8499a
-    void Load(CMemoryStream *); // 0x85b42
+    HEADER_INLINE CComponentAnimated(); // 0x8499a
+    HEADER_INLINE void Load(CMemoryStream *); // 0x85b42
 
     glitch::core::stringc m_unk_4; // +0x4
     glitch::core::stringc m_unk_8; // +0x8

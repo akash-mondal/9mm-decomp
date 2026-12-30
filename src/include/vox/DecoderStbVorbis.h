@@ -11,8 +11,8 @@ struct DecoderStbVorbis : vox::DecoderInterface {
     virtual ~DecoderStbVorbis(); // slot +0x00 0x1e42d2
     virtual vox::DecoderCursorInterface *CreateNewCursor(vox::StreamCursorInterface *); // slot +0x10 0x1e4430
     virtual void DestroyCursor(vox::DecoderCursorInterface *); // slot +0x14 0x1e43de
-    virtual int GetType(); // slot +0x18 0x1e446c
-    virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e4476
+    HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e446c
+    HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e4476
 
     char pad_8[4]; // +0x8
 };

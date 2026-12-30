@@ -7,10 +7,10 @@
 namespace vox {
 // size about 0x10 (never allocated alone)
 struct GroupXMLDef {
-    GroupXMLDef(const vox::GroupXMLDef &); // 0x1db084
-    GroupXMLDef(); // 0x1dc0d2
-    ~GroupXMLDef(); // 0x1dca40
-    vox::GroupXMLDef &operator=(const vox::GroupXMLDef &); // 0x1db1b6
+    HEADER_INLINE GroupXMLDef(const vox::GroupXMLDef &); // 0x1db084
+    HEADER_INLINE GroupXMLDef(); // 0x1dc0d2
+    HEADER_INLINE ~GroupXMLDef(); // 0x1dca40
+    HEADER_INLINE vox::GroupXMLDef &operator=(const vox::GroupXMLDef &); // 0x1db1b6
 
     int m_unk_0; // +0x0
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_4; // +0x4

@@ -12,11 +12,11 @@ struct CBulletSceneNode : glitch::scene::ISceneNode {
     virtual bool onRegisterSceneNode(); // slot +0x10 0x118ba0
     virtual void onAnimate(unsigned int); // slot +0x14 0x118bf8
     virtual void render(void *); // slot +0x1C 0x119078
-    virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x119bc4
+    HEADER_INLINE virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x119bc4
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x118b82
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x118b78
-    virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x119bba
-    virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0xF4 0x119bd2
+    HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x119bba
+    HEADER_INLINE virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0xF4 0x119bd2
 
     CBulletSceneNode(glitch::scene::ISceneNode *); // 0x1194a6
     void setDirection(const glitch::core::vector3df &); // 0x118c02

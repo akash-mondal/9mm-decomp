@@ -41,14 +41,16 @@ CNavMesh::~CNavMesh()
         m_unk_3C = 0;
     }
     if (m_unk_40) {
-        for (unsigned int index = 0; index < static_cast<unsigned int>(m_unk_2C); ++index) {
-            if (m_unk_40[index]) {
-                delete[] m_unk_40[index];
-                m_unk_40[index] = 0;
-            }
+        for (unsigned int index = 0; index < static_cast<unsigned int>(m_unk_2C); index++) {
+            if (!m_unk_40[index])
+                continue;
+            delete[] m_unk_40[index];
+            m_unk_40[index] = 0;
         }
-        delete[] m_unk_40;
-        m_unk_40 = 0;
+        if (m_unk_40) {
+            delete[] m_unk_40;
+            m_unk_40 = 0;
+        }
     }
     if (m_unk_48) {
         delete[] m_unk_48;
@@ -104,7 +106,7 @@ int CNavMesh::GetNextMoveNeighbor(short crtCell, short destCell)
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/PathFind/NavMesh.cpp");
     }
 
-    int byteOffset = static_cast<int>(m_unk_44) * crtCell + (destCell >> 2);
-    unsigned int packed = m_unk_48[byteOffset];
-    return (packed >> ((destCell & 3) * 2)) & 3;
+    int shift = (destCell & 3) * 2;
+    int direction = m_unk_48[m_unk_44 * crtCell + (destCell >> 2)];
+    return (direction >> shift) & 3;
 }

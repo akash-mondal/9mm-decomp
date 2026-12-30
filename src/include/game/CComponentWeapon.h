@@ -3,7 +3,22 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CContainerSounds_.h"
 #include "game/IComponentBase.h"
+
+struct CContainerSoundsVector : std::vector<CContainerSounds_> {
+    void clear()
+    {
+        CContainerSounds_ *start = this->_M_impl._M_start;
+        CContainerSounds_ *it = start;
+        CContainerSounds_ *end = this->_M_impl._M_finish;
+        while (end != it) {
+            this->_M_get_Tp_allocator().destroy(it);
+            ++it;
+        }
+        this->_M_impl._M_finish = start;
+    }
+};
 
 // size 0x98
 struct CComponentWeapon : IComponentBase {
@@ -43,7 +58,7 @@ struct CComponentWeapon : IComponentBase {
     int m_unk_74; // +0x74
     glitch::core::stringc m_unk_78; // +0x78
     glitch::core::stringc m_unk_7C; // +0x7C
-    std::vector<CContainerSounds_> m_unk_80; // +0x80
+    CContainerSoundsVector m_unk_80; // +0x80
     glitch::core::stringc m_unk_8C; // +0x8C
     glitch::core::stringc m_unk_90; // +0x90
     glitch::core::stringc m_unk_94; // +0x94

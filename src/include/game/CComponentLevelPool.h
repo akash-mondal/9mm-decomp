@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentLevelPool : IComponentBase {
-    virtual ~CComponentLevelPool(); // slot +0x00 0x1ccfa
+    HEADER_INLINE virtual ~CComponentLevelPool(); // slot +0x00 0x1ccfa
 
-    void Load(CMemoryStream *); // 0x1e374
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e374
 
     std::vector<CContainerPool> m_unk_4; // +0x4
 };

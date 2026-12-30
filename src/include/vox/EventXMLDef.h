@@ -7,9 +7,9 @@
 namespace vox {
 // size about 0x2C (never allocated alone)
 struct EventXMLDef {
-    EventXMLDef(const vox::EventXMLDef &); // 0x1db83c
-    ~EventXMLDef(); // 0x1dbb3c
-    vox::EventXMLDef &operator=(const vox::EventXMLDef &); // 0x1dba4a
+    HEADER_INLINE EventXMLDef(const vox::EventXMLDef &); // 0x1db83c
+    HEADER_INLINE ~EventXMLDef(); // 0x1dbb3c
+    HEADER_INLINE vox::EventXMLDef &operator=(const vox::EventXMLDef &); // 0x1dba4a
 
     int m_unk_0; // +0x0
     vox::PlaylistElementInfos *m_unk_4; // +0x4

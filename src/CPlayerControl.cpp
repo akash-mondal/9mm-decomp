@@ -12,14 +12,22 @@
 #include <cstdio>
 #include <cstdlib>
 
-bool CPlayerControl::ControlActive()
+static inline float ApplySensitivity(const float &sensitivity, float scale)
 {
-    return m_unk_14 != 0.0f || m_unk_18 != 0.0f;
+    return sensitivity * scale;
 }
 
 bool CPlayerControl::ControlMovementActive()
 {
     return m_unk_14 * m_unk_14 + m_unk_18 * m_unk_18 > 4.0f;
+}
+
+bool CPlayerControl::ControlActive()
+{
+    if (m_unk_14 != 0.0f)
+        return 1;
+    int active = m_unk_18 != 0.0f;
+    return active;
 }
 
 bool CPlayerControl::ControlRunActive()
@@ -64,9 +72,12 @@ void CPlayerControl::RotateTo(float target, int speed)
         rotation += 360.0f;
 
     m_unk_128 = rotation;
-    int duration = __builtin_abs(static_cast<int>(rotation)) * 1000 / speed;
+    int angle = static_cast<int>(rotation);
+    angle = __builtin_abs(angle);
+    angle *= 1000;
+    int duration = angle / speed;
     m_unk_124 = duration;
-    m_unk_120 = duration;
+    m_unk_120 = m_unk_124;
 }
 
 void CPlayerControl::PitchTo(float target, int speed)
@@ -86,7 +97,10 @@ void CPlayerControl::PitchTo(float target, int speed)
         rotation += 360.0f;
 
     m_unk_134 = rotation;
-    int duration = __builtin_abs(static_cast<int>(rotation)) * 1000 / speed;
+    int angle = static_cast<int>(rotation);
+    angle = __builtin_abs(angle);
+    angle *= 1000;
+    int duration = angle / speed;
     m_unk_130 = duration;
     m_unk_12C = duration;
 }
@@ -101,7 +115,7 @@ void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int speed)
     float angle = static_cast<float>(
         atan2(static_cast<double>(verticalDistance),
               static_cast<double>(horizontalDistance)) *
-        57.295776);
+        static_cast<double>(57.295776f));
     PitchTo(angle, speed);
 }
 
@@ -112,10 +126,12 @@ void CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
                     "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/PlayerControl.cpp");
     }
 
+    const int rotationSpeed = speed;
     glitch::core::vector2df direction(
         target.X - m_unk_4->m_unk_58.X,
         target.Y - m_unk_4->m_unk_58.Y);
-    RotateTo(static_cast<float>(-90.0 - direction.getAngle()), speed);
+    float angle = static_cast<float>(-90.0 - direction.getAngle());
+    RotateTo(angle, rotationSpeed);
 }
 
 void CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
@@ -123,35 +139,44 @@ void CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
     RotateTo(target, speed);
 }
 
-float CPlayerControl::GetSensitivityY()
-{
-    float cameraScale = CLevel::GetLevel()->m_gameCamera->m_unk_264;
-    float weaponScale =
-        CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0 ? 0.35f : 1.0f;
-    float sensitivity = m_unk_24;
-    if (!CGameSettings::Singleton) {
-        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35,
-                    "../../src/GameSettings.h");
-    }
-    return sensitivity * CGameSettings::Singleton->m_unk_54 * cameraScale *
-           weaponScale;
-}
-
 float CPlayerControl::GetSensitivityX()
 {
     float cameraScale = CLevel::GetLevel()->m_gameCamera->m_unk_264;
-    float weaponScale =
-        CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0 ? 0.35f : 1.0f;
-    float sensitivity = m_unk_20;
-    if (!CGameSettings::Singleton) {
+    float weaponScale;
+    if (CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0)
+        weaponScale = 0.35f;
+    else
+        weaponScale = 1.0f;
+    const float sensitivity = m_unk_20;
+    if (CGameSettings::Singleton == 0) {
         std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35,
                     "../../src/GameSettings.h");
     }
-    return sensitivity * CGameSettings::Singleton->m_unk_54 * cameraScale *
-           weaponScale;
+    return ApplySensitivity(sensitivity, CGameSettings::Singleton->m_unk_54) *
+           cameraScale * weaponScale;
+}
+
+float CPlayerControl::GetSensitivityY()
+{
+    float cameraScale = CLevel::GetLevel()->m_gameCamera->m_unk_264;
+    float weaponScale;
+    if (CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0)
+        weaponScale = 0.35f;
+    else
+        weaponScale = 1.0f;
+    const float sensitivity = m_unk_24;
+    if (CGameSettings::Singleton == 0) {
+        std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35,
+                    "../../src/GameSettings.h");
+    }
+    float result = sensitivity * CGameSettings::Singleton->m_unk_54;
+    result *= cameraScale;
+    result *= weaponScale;
+    return result;
 }
 
 CPlayerControl::~CPlayerControl()
 {
     EnablePlayerControl(false);
 }
+

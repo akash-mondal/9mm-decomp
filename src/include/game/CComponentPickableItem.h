@@ -7,10 +7,10 @@
 
 // size 0x38
 struct CComponentPickableItem : IComponentBase {
-    virtual ~CComponentPickableItem(); // slot +0x00 0xb6dd6
+    HEADER_INLINE virtual ~CComponentPickableItem(); // slot +0x00 0xb6dd6
 
-    CComponentPickableItem(); // 0xb6cf6
-    void Load(CMemoryStream *); // 0xb6d20
+    HEADER_INLINE CComponentPickableItem(); // 0xb6cf6
+    HEADER_INLINE void Load(CMemoryStream *); // 0xb6d20
 
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8

@@ -4,10 +4,6 @@
 #include "game/CGameObject.h"
 
 
-template <>
-void std::vector<int>::push_back(const int &) __attribute__((noinline));
-template <>
-std::vector<int>::~vector() __attribute__((noinline));
 
 void CWeaponManager::SetPlayerObject(CGameObject *player)
 {

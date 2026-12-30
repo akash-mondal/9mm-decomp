@@ -18,6 +18,8 @@ static const glitch::video::E_BUFFER_MAP_ACCESS kMapWrite =
     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4);
 
 struct BoxVertex {
+    BoxVertex(float px, float py, float pz, unsigned int c) : x(px), y(py), z(pz), color(c) {}
+
     float x;
     float y;
     float z;
@@ -145,40 +147,40 @@ void CBoxSceneNode::GenerateBoxVertices()
     unsigned int *colors = reinterpret_cast<unsigned int *>(m_unk_124);
 
     // Top face (+Z)
-    verts[0] = { minX, minY, height, colors[0] };
-    verts[1] = { halfX, minY, height, colors[0] };
-    verts[2] = { halfX, halfY, height, colors[0] };
-    verts[3] = { minX, halfY, height, colors[0] };
+    verts[0] = BoxVertex(minX, minY, height, colors[0]);
+    verts[1] = BoxVertex(halfX, minY, height, colors[0]);
+    verts[2] = BoxVertex(halfX, halfY, height, colors[0]);
+    verts[3] = BoxVertex(minX, halfY, height, colors[0]);
 
     // Bottom face (Z = 0)
-    verts[4] = { minX, minY, 0.0f, colors[1] };
-    verts[5] = { minX, halfY, 0.0f, colors[1] };
-    verts[6] = { halfX, halfY, 0.0f, colors[1] };
-    verts[7] = { halfX, minY, 0.0f, colors[1] };
+    verts[4] = BoxVertex(minX, minY, 0.0f, colors[1]);
+    verts[5] = BoxVertex(minX, halfY, 0.0f, colors[1]);
+    verts[6] = BoxVertex(halfX, halfY, 0.0f, colors[1]);
+    verts[7] = BoxVertex(halfX, minY, 0.0f, colors[1]);
 
     // -X face
-    verts[8] = { minX, minY, 0.0f, colors[2] };
-    verts[9] = { minX, minY, height, colors[2] };
-    verts[10] = { minX, halfY, height, colors[2] };
-    verts[11] = { minX, halfY, 0.0f, colors[2] };
+    verts[8] = BoxVertex(minX, minY, 0.0f, colors[2]);
+    verts[9] = BoxVertex(minX, minY, height, colors[2]);
+    verts[10] = BoxVertex(minX, halfY, height, colors[2]);
+    verts[11] = BoxVertex(minX, halfY, 0.0f, colors[2]);
 
     // +Y face
-    verts[12] = { minX, halfY, 0.0f, colors[3] };
-    verts[13] = { minX, halfY, height, colors[3] };
-    verts[14] = { halfX, halfY, height, colors[3] };
-    verts[15] = { halfX, halfY, 0.0f, colors[3] };
+    verts[12] = BoxVertex(minX, halfY, 0.0f, colors[3]);
+    verts[13] = BoxVertex(minX, halfY, height, colors[3]);
+    verts[14] = BoxVertex(halfX, halfY, height, colors[3]);
+    verts[15] = BoxVertex(halfX, halfY, 0.0f, colors[3]);
 
     // +X face
-    verts[16] = { halfX, minY, 0.0f, colors[4] };
-    verts[17] = { halfX, halfY, 0.0f, colors[4] };
-    verts[18] = { halfX, halfY, height, colors[4] };
-    verts[19] = { halfX, minY, height, colors[4] };
+    verts[16] = BoxVertex(halfX, minY, 0.0f, colors[4]);
+    verts[17] = BoxVertex(halfX, halfY, 0.0f, colors[4]);
+    verts[18] = BoxVertex(halfX, halfY, height, colors[4]);
+    verts[19] = BoxVertex(halfX, minY, height, colors[4]);
 
     // -Y face
-    verts[20] = { minX, minY, 0.0f, colors[5] };
-    verts[21] = { halfX, minY, 0.0f, colors[5] };
-    verts[22] = { halfX, minY, height, colors[5] };
-    verts[23] = { minX, minY, height, colors[5] };
+    verts[20] = BoxVertex(minX, minY, 0.0f, colors[5]);
+    verts[21] = BoxVertex(halfX, minY, 0.0f, colors[5]);
+    verts[22] = BoxVertex(halfX, minY, height, colors[5]);
+    verts[23] = BoxVertex(minX, minY, height, colors[5]);
 
     vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
 }

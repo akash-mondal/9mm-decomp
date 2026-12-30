@@ -12,7 +12,6 @@ FlashJoystick::FlashJoystick(const char *first, const char *second,
     , m_unk_6C(third, false)
     , m_unk_94(fourth, false)
 {
-    m_unk_4 = E_STATE_N1;
     m_unk_BC = 2000;
     m_alpha = 0.75f;
 
@@ -29,7 +28,7 @@ FlashJoystick::FlashJoystick(const char *first, const char *second,
     eState previousState = m_unk_4;
     if (previousState) {
         m_unk_4 = E_STATE_0;
-        OnStateChange(previousState);
+        static_cast<FlashEventableObject *>(this)->OnStateChange(previousState);
     }
 
     m_unk_C = 1;
@@ -37,9 +36,10 @@ FlashJoystick::FlashJoystick(const char *first, const char *second,
     if (!CGameSettings::Singleton)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
 
-    m_leftBoarder = 0;
+    int leftBoarder = 0;
     if (CGameSettings::Singleton->m_unk_50)
-        m_leftBoarder = g_ScreenW;
+        leftBoarder = g_ScreenW;
+    m_leftBoarder = leftBoarder;
 
     m_unk_C8 = Is1024x768Res() ? 225 : 175;
 }

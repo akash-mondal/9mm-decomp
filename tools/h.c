@@ -48,7 +48,7 @@ enum{K_TAG,K_F32,K_F64,K_BYTE,K_WORD};
 // ---- job
 typedef struct{u32 magic,fn,size,nbb,nsite,ncal,nglob,nkind,nimm,nfimm,nmut,nargs,fret,retpop,nfix,nreg;}Hdr;
 typedef struct{u32 ret,mask;u32 fret;}Site;                 // sorted by return address
-typedef struct{u32 addr,flags,builtin,mask;u32 rd[4],wr[4];}Cal; // flags 1 fret 2 pop4 4 real(weak) 8 float32; rd/wr: bit per word offset 0..31 for args 0..3
+typedef struct{u32 addr,flags,builtin,mask;u32 rd[4],wr[4];u8 room[4];}Cal; // flags 1 fret 2 pop4 4 real(weak) 8 float32; rd/wr: bit per word offset 0..31 for args 0..3
 typedef struct{u32 disp,kind;}Kind;
 typedef struct{u32 off,len;u8 b[8];}Mut;
 static Hdr H; static u32*bb; static Site*site; static Cal*cal; static u32*glob; static Kind*kind; static u32*imm; static float*fimm; static Mut*mut; static u32*fix; static u8 argk[64];
@@ -126,6 +126,7 @@ static void callee(ucontext_t*u,u32 a,int virt){
    case 13:if(!needs(u,A[0]))return;rv=atoi((char*)A[0]);have=1;break;
    case 14:rv=tolower(A[0]&255);have=1;break; case 15:rv=toupper(A[0]&255);have=1;break;
    case 16:{if(A[2]>0x8000){stop(u,S_BAD);return;}if(!needs(u,A[1])||(A[2]&&!need(u,A[0],A[2])))return;strncpy((char*)A[0],(char*)A[1],A[2]);rv=A[0];have=1;break;}
+   case 17:if(!A[0])have=1;break;
    case 60:status=S_THROW;jump(u,L_abort);return; }
   if(have){g[REG_EAX]=rv;g[REG_ESP]+=4;g[REG_EIP]=ret;return;}
   if(b>=20&&b<60){f_val=bfl(b,A);f_ret=ret;g[REG_ESP]+=4;jump(u,L_fld);return;}
@@ -141,7 +142,7 @@ static void callee(ucontext_t*u,u32 a,int virt){
      for(int w=0;w<32;w++)if(c->wr[i]>>w&1&&okmem(q+w*4,4)&&(q>=RO_HI))*(u32*)(q+w*4)=(w&1)||(mix(ncall,w)&1)?(mix(ncall*4+i,w)&15):tagof(1*WORDS+512+((ncall*8+i*32+w)&8191));}
   // memory of the caller's stack that is still empty: the callee is there to fill it (results by hidden pointer, out parameters)
   for(int i=0;i<4;i++)if((i==0&&p0)||(mask>>i&1&&(i>=(int)cr))){u32 q=A[i];if(!instk(q)||q&3||q<(u32)sp+4)continue;u32 n=0;
-     if(x){n=x->fl[i];}else{while(n<(p0&&i==0?32:16)&&q+n*4+4<STK+STKSZ&&*(u32*)(q+n*4)==0xD5D5D5D5u)n++;}
+     if(x){n=x->fl[i];}else{while(n<(c?c->room[i]:16)&&q+n*4+4<STK+STKSZ&&*(u32*)(q+n*4)==0xD5D5D5D5u)n++;}
      L->fl[i]=n;for(u32 w=0;w<n;w++)if(q+w*4+4<STK+STKSZ&&*(u32*)(q+w*4)==0xD5D5D5D5u)*(u32*)(q+w*4)=(mix(ncall+w*7+i,cur.seed&3)&3)==0?(mix(ncall*4+i,w)&15):tagof(1*WORDS+512+((ncall*8+i*32+w)&8191));}
   u32 rs1=1*WORDS+ncall;ncall++;
   {static u32 psp,pa[16];if(!isnew&&!cr&&!(c&&c->flags&64)&&ncall>1&&psp==(u32)sp)for(int i=virt?1:0;i<16;i++)if((mask>>i&1)&&pa[i]==A[i])L->stale|=1u<<i;psp=(u32)sp;if(!cr)for(int i=0;i<16;i++)pa[i]=okmem((u32)&A[i],4)?A[i]:0;}
@@ -331,6 +332,10 @@ static int test(const char*cf,const char*bf,int rt){
   blob0=rd(bf,&bloblen);u32 entry=*(u32*)blob0;blob0+=16;bloblen-=16;u32 len=(bloblen+4095)&~4095u;mmap((void*)BLOB,len,PROT_READ|PROT_WRITE|PROT_EXEC,MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED,-1,0);memcpy((void*)BLOB,blob0,bloblen);
   if(getenv("STARTS")){u32 z;starts=(u32*)rd(getenv("STARTS"),&z);nstart=z/4;realimg=rd(getenv("REAL"),&z);}
   rettype=rt;isnew=1;u32 bad=0,al=0;printf("{\"inputs\":%u,\"fails\":[",nc);
-  for(u32 i=0;i<nc;i++){load(corp[i]);expect=res[i];runfull(entry,0);if(!cmp(res[i])){if(aliased(corp[i])){al++;continue;}if(bad<4)printf("%s\"input %u: %s\"",bad?",":"",i,why);bad++;}}
-  printf("],\"failed\":%u,\"overlap\":%u}\n",bad,al);return 0;}
+  u32 odd=0;for(u32 i=0;i<nc;i++){expect=res[i];
+    if(!H.nreg&&!getenv("NOSELF")){load(corp[i]);rettype=H.fret&1?5:3;runfull(H.fn,0);int same0=cmp(res[i]);rettype=rt;if(!same0){odd++;continue;}} // the original itself does not repeat this run (it read code bytes, or uninitialised memory): the input says nothing
+    load(corp[i]);runfull(entry,0);if(!cmp(res[i])){if(aliased(corp[i])){al++;continue;}if(getenv("DBGC")&&(int)i==atoi(getenv("DBGC"))){fprintf(stderr,"input %u: %s\nnov %u nobj %u\n",i,why,cur.nov,cur.nobj);for(u32 k=0;k<cur.nov;k++)fprintf(stderr,"  slot %u:%x = %08x\n",cur.ov[k].slot/WORDS,cur.ov[k].slot%WORDS,cur.ov[k].val);
+   for(u32 k=0;k<ncall||k<expect->ncall;k++){fprintf(stderr,"%3u ",k);if(k<ncall)fprintf(stderr,"%08x(%08x %08x %08x) ret %08x",calls[k].addr,calls[k].a[0],calls[k].a[1],calls[k].a[2],calls[k].ret);if(k<expect->ncall)fprintf(stderr,"   | %08x(%08x %08x %08x) mask %x ret %08x",expect->c[k].addr,expect->c[k].a[0],expect->c[k].a[1],expect->c[k].a[2],expect->c[k].mask,expect->c[k].ret);fprintf(stderr,"\n");}}
+   if(bad<4)printf("%s\"input %u: %s\"",bad?",":"",i,why);bad++;}}
+  printf("],\"failed\":%u,\"overlap\":%u,\"odd\":%u}\n",bad,al,odd);return 0;}
 int main(int c,char**v){if(c<6)return 2;setup(v[2],v[3]);bools();if(!strcmp(v[1],"gen"))return gen(v[4],atof(v[5]));return test(v[4],v[5],atoi(v[6]));}

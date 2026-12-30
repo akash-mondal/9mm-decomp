@@ -209,9 +209,10 @@ void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
         m_unk_49 = 0;
     stream.ReadData(&m_levelStatistics, 0x20);
 
-    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(AchievementPerLevelData::FILE_NAME);
+    const char *fileName = AchievementPerLevelData::FILE_NAME;
+    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(fileName);
     if (file) {
-        int fileSize = file->getSize();
+        const int fileSize = file->getSize();
         CMemoryStream data(fileSize);
         file->read(data.GetData(fileSize), fileSize);
         file->drop();

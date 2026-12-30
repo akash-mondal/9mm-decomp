@@ -48,26 +48,28 @@ void IgmShopSpecialMenu::UpdateButtonPositions()
     m_unk_C1 = false;
     m_unk_C4 = 0;
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
-        FlashEventableObject *obj = m_unk_5C[i];
-        int id = obj->m_unk_8;
-        if (obj->m_unk_C != 0 || id < 0x81 || id > 0x82) {
-            continue;
-        }
+    for (unsigned int index = 0; index < m_unk_5C.size(); ++index) {
+        FlashEventableObject *button = m_unk_5C[index];
+        if (button->m_unk_C == 0) {
+            int buttonId = button->m_unk_8;
+            if (static_cast<unsigned int>(buttonId - 0x81) < 2) {
+            glitch::core::recti &bounds = button->GetBounds();
+            glitch::core::position2d<int> pos = m_unk_5C[index]->GetPos();
+            m_unk_5C[index]->SetBounds(&bounds, pos.X, pos.Y);
 
-        glitch::core::recti &bounds = obj->GetBounds();
-        glitch::core::position2d<int> pos = obj->GetPos();
-        obj->SetBounds(&bounds, pos.X, pos.Y);
-
-        FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
-        unsigned int currentIndex = static_cast<unsigned int>(arrowMenu->GetCurrentMenuIndex());
-        if (i == currentIndex || i == currentIndex - 1 || i == currentIndex + 1) {
-            SpecialItemInfoIGM info = *GetSpecialItemInfoIGM(id - m_unk_C8);
-            if (m_unk_5C[i]->m_unk_4 != FlashEventableObject::E_STATE_8) {
-                m_unk_5C[i]->SetState(0);
+            FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
+            unsigned int currentIndex = static_cast<unsigned int>(arrowMenu->GetCurrentMenuIndex());
+            if (index == currentIndex || currentIndex - 1 == index || currentIndex + 1 == index) {
+                SpecialItemInfoIGM info = *GetSpecialItemInfoIGM(buttonId - m_unk_C8);
+                (void)info;
+                FlashEventableObject *item = m_unk_5C[index];
+                if (item->m_unk_4 != FlashEventableObject::E_STATE_8) {
+                    item->SetState(FlashEventableObject::E_STATE_0);
+                }
+            } else {
+                m_unk_5C[index]->SetState(FlashEventableObject::E_STATE_1);
             }
-        } else {
-            m_unk_5C[i]->SetState(1);
+            }
         }
     }
 }
@@ -96,7 +98,7 @@ void IgmShopSpecialMenu::GotFocus()
 
     fn_0018324e()->SetHandler(this);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (int i = 0; i < m_unk_5C.size(); ++i) {
         if (m_unk_5C[i]->m_unk_8 == 0xf7) {
             if (GetMpManager()->IsBluetooth() || GetMpManager()->IsWiFi()) {
                 m_unk_5C[i]->SetState(1);
@@ -109,11 +111,12 @@ void IgmShopSpecialMenu::GotFocus()
 
 void IgmShopSpecialMenu::ShowConfirmDialog(int buttonId)
 {
-    if (buttonId < 0x81 || buttonId > 0x82) {
+    const int id = buttonId;
+    if (static_cast<unsigned int>(id - 0x81) >= 2) {
         return;
     }
 
-    SpecialItemInfoIGM info = *GetSpecialItemInfoIGM(buttonId - m_unk_C8);
+    SpecialItemInfoIGM info = *GetSpecialItemInfoIGM(id - m_unk_C8);
     if (!GetGameProgress()->m_upgradesManager.IsItemAvailableForPurchase(info.itemId)) {
         return;
     }
@@ -124,7 +127,7 @@ void IgmShopSpecialMenu::ShowConfirmDialog(int buttonId)
         FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(4);
     } else {
         FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
-        FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(13);
+        FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0xd);
     }
 
     FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();

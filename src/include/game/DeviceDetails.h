@@ -6,7 +6,7 @@
 
 // size 0x24
 struct DeviceDetails {
-    DeviceDetails(); // 0x3dbb2
+    DeviceDetails() throw(); // 0x3dbb2
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

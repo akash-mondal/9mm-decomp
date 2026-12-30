@@ -7,7 +7,7 @@
 namespace vox {
 // size about 0x4C (never allocated alone)
 struct SoundXMLDef {
-    ~SoundXMLDef(); // 0x1dadc2
+    HEADER_INLINE ~SoundXMLDef(); // 0x1dadc2
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

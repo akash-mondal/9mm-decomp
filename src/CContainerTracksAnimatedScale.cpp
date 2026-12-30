@@ -3,11 +3,6 @@
 #include "glitch/core/SAllocator.h"
 #include "game/CContainerTrackAnimatedScaleEvent.h"
 
-template <>
-void std::basic_string<char, std::char_traits<char>,
-    glitch::core::SAllocator<char, glitch::memory::EMH_0> >::_Rep::_M_dispose(
-    const glitch::core::SAllocator<char, glitch::memory::EMH_0>&)
-    __attribute__((noinline));
 
 #include "game/CContainerTracksAnimatedScale.h"
 #include "game/CMemoryStream.h"
@@ -16,7 +11,6 @@ CContainerTracksAnimatedScale::CContainerTracksAnimatedScale()
 {
 }
 
-__attribute__((noinline, optnone))
 CContainerTracksAnimatedScale::CContainerTracksAnimatedScale(
     const CContainerTracksAnimatedScale& other)
     : glitch::core::stringc(other),
@@ -24,7 +18,7 @@ CContainerTracksAnimatedScale::CContainerTracksAnimatedScale(
 {
 }
 
-CContainerTracksAnimatedScale::~CContainerTracksAnimatedScale()
+CContainerTracksAnimatedScale::~CContainerTracksAnimatedScale() throw()
 {
 }
 

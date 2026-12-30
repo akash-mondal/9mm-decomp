@@ -8,7 +8,7 @@
 namespace vox {
 // size about 0x8 (never allocated alone)
 struct VoxNativeSubDecoder {
-    virtual ~VoxNativeSubDecoder(); // slot +0x00 0x1e9cc8
+    HEADER_INLINE virtual ~VoxNativeSubDecoder(); // slot +0x00 0x1e9cc8
     virtual bool HasData(); // slot +0x08 0x1e7f8c
     virtual bool Seek(unsigned int) = 0; // slot +0x0C
     virtual void Reset(); // slot +0x10 0x1e870c

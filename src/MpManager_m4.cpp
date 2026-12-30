@@ -17,6 +17,16 @@
 extern CGameProgress **g_005146a0;
 extern MpProfile **g_005146ac;
 
+namespace {
+
+struct PositionVectorLayout
+{
+    PlayerPosition *start;
+    PlayerPosition *finish;
+};
+
+}
+
 void MpManager::MP_UpdatePlayerActiveSkill()
 {
     if (!*g_005146ac) {
@@ -243,7 +253,11 @@ void MpManager::MP_AddLaunchBulletMessage(const glitch::core::vector3df &positio
     if (!player)
         return;
 
-    int positionCount = player->m_unk_5C.size();
+    PositionVectorLayout *positions =
+        reinterpret_cast<PositionVectorLayout *>(&player->m_unk_5C);
+    int positionCount = static_cast<int>(
+        reinterpret_cast<int>(positions->finish) -
+        reinterpret_cast<int>(positions->start)) >> 4;
     if (positionCount <= 0)
         return;
 

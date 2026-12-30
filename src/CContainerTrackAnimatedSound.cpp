@@ -2,11 +2,19 @@
 #include "game/CContainerTrackAnimatedSoundEvent.h"
 #include "game/CMemoryStream.h"
 
+static inline void ClearAnimatedSounds(
+    std::vector<CContainerTrackAnimatedSoundEvent> &sounds)
+{
+    sounds.clear();
+}
+
 void CContainerTrackAnimatedSound::Load(CMemoryStream *stream)
 {
     int count = stream->ReadInt();
-    m_unk_0.clear();
-    for (int i = 0; i < count; ++i)
+    int i = 0;
+    ClearAnimatedSounds(m_unk_0);
+
+    for (; i < count; ++i)
     {
         m_unk_0.push_back(CContainerTrackAnimatedSoundEvent());
         m_unk_0.back().Load(stream);

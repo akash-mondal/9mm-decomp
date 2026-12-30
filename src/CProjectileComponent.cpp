@@ -35,17 +35,14 @@ void CProjectileComponent::onEvent(const IEvent *event, const EventManager *)
 
 void CProjectileComponent::OnEvent(int event, const void *)
 {
-    if (event != 0)
-        return;
-    if (IComponent::m_gameObject->m_animationComponent == 0)
+    if (event != 0 || IComponent::m_gameObject->m_animationComponent == 0)
         return;
 
     IComponent::m_gameObject->m_animationComponent->m_unk_170.RemoveComponent(this);
     IComponent::m_gameObject->m_animationComponent->PlayAnimation(m_unk_80, 0);
 
     CAnimationComponent *animation = IComponent::m_gameObject->m_animationComponent;
-    int controller = animation->m_unk_14;
-    if (controller) {
+    if (animation->m_unk_14) {
         float oldSpeed = animation->m_unk_30;
         animation->m_unk_30 = 1.0f;
         if (oldSpeed < 0.0f)
@@ -53,23 +50,21 @@ void CProjectileComponent::OnEvent(int event, const void *)
     }
 
     animation = IComponent::m_gameObject->m_animationComponent;
-    controller = animation->m_unk_14;
-    if (controller)
+    if (animation->m_unk_14)
         animation->m_unk_34 = true;
 }
 
 CProjectileComponent::CProjectileComponent(CGameObject *gameObject)
-    : IComponent(gameObject), CBullet(), IEventRecv()
+    : IComponent(gameObject)
+    , CBullet()
+    , IEventRecv()
+    , m_component(0)
+    , m_unk_84(0.0f, 0.0f, 0.0f)
+    , m_unk_90(false)
 {
     *reinterpret_cast<void **>(this) = &g_00522388;
     *reinterpret_cast<void **>(static_cast<CBullet *>(this)) = &g_005223d0;
     *reinterpret_cast<void **>(static_cast<IEventRecv *>(this)) = &g_005223e0;
-
-    m_component = 0;
-    m_unk_84.X = 0.0f;
-    m_unk_84.Y = 0.0f;
-    m_unk_84.Z = 0.0f;
-    m_unk_90 = false;
 
     if (!GlobalEventManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
@@ -101,7 +96,7 @@ void CProjectileComponent::ReInit()
 
     const int soundCount = static_cast<int>(m_componentProjectile->m_unk_30.size());
     m_unk_A0.clear();
-    for (int i = 0; i < soundCount; ++i) {
+    for (int i = 0; i != soundCount; ++i) {
         m_unk_A0.push_back(
             m_componentProjectile->m_unk_30[i].m_unk_0.c_str());
     }

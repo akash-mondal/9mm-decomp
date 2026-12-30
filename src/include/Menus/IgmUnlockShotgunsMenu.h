@@ -19,7 +19,7 @@ struct IgmUnlockShotgunsMenu : MenuState {
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x184a10
 
     IgmUnlockShotgunsMenu(); // 0x19b1a0
-    int ShowMoney(); // 0x185d68
+    void ShowMoney(); // 0x185d68
     void SetItemTexts(); // 0x18f5ac
     void UpdateButtonPositions(); // 0x18fffc
     void ShowConfirmDialog(int); // 0x190458

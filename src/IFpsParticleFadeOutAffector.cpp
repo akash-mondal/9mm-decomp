@@ -1,4 +1,4 @@
-#pragma GCC visibility push(internal)
+#pragma GCC visibility push(default)
 #include "game/IFpsParticleFadeOutAffector.h"
 #pragma GCC visibility pop
 

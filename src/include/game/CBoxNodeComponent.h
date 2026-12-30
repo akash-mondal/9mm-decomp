@@ -9,7 +9,7 @@
 // size 0x50
 struct CBoxNodeComponent : IComponent {
     virtual ~CBoxNodeComponent(); // slot +0x00 0x94cf6
-    virtual int GetType() const; // slot +0x0C 0x94e08
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x94e08
     virtual void Load(CMemoryStream *); // slot +0x10 0x94cc2
     virtual void Init(); // slot +0x14 0x949b8
     virtual void Update(int); // slot +0x20 0x949b2

@@ -1,3 +1,5 @@
+#undef _GLIBCXX_EXTERN_TEMPLATE
+#define _GLIBCXX_EXTERN_TEMPLATE 1
 #include "game/sFieldData.h"
 
 sFieldData::sFieldData()

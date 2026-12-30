@@ -8,9 +8,9 @@ namespace vox {
 // size about 0x10 (never allocated alone)
 struct StreamInterface {
     virtual ~StreamInterface() {} // slot +0x00
-    virtual void Init(); // slot +0x08 0x1dd6f6
-    virtual void Shutdown(); // slot +0x0C 0x1dd6fc
-    virtual int Size(); // slot +0x10 0x1dd702
+    HEADER_INLINE virtual void Init(); // slot +0x08 0x1dd6f6
+    HEADER_INLINE virtual void Shutdown(); // slot +0x0C 0x1dd6fc
+    HEADER_INLINE virtual int Size(); // slot +0x10 0x1dd702
     virtual vox::StreamCursorInterface *CreateNewCursor() = 0; // slot +0x14
     virtual void DestroyCursor(vox::StreamCursorInterface *) = 0; // slot +0x18
     virtual bool GetType() = 0; // slot +0x1C

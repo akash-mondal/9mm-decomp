@@ -3,9 +3,8 @@
 #include "glitch/scene/ISceneNode.h"
 
 CHighwayComponent::CHighwayComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+    : IComponent(gameObject), m_componentHighway(NULL)
 {
-    m_componentHighway = NULL;
     m_unk_2C = 0;
     m_unk_30 = 0;
     m_unk_34 = 0.0f;

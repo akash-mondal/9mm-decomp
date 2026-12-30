@@ -13,6 +13,24 @@ extern void GXCharToChar(char *, const char *, bool);
 extern FlashEventManager *fn_001a4dcd();
 #define GetFlashEventManager fn_001a4dcd
 
+static inline MpManager *GetMpManager()
+{
+    if (!MpManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+               "../../src/MultiplayerManager/MpManager.h");
+    }
+    return MpManager::Singleton;
+}
+
+static inline XPlayerManager *GetXPlayerManager()
+{
+    if (!XPlayerManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
+               "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
+    }
+    return XPlayerManager::Singleton;
+}
+
 static __attribute__((noinline, optnone)) void PushInt(std::vector<int> &vec, const int &val)
 {
     vec.push_back(val);
@@ -82,11 +100,13 @@ OnlineServerList::OnlineServerList()
 
 void OnlineServerList::GotFocus()
 {
+    int i;
+
     MenuState::GotFocus();
     LocalizePage();
     m_unk_DC = 1;
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i) {
+    for (i = 0; i < m_unk_5C.size(); ++i) {
         if (m_unk_5C[i]->m_unk_8 == 0x1fe || m_unk_5C[i]->m_unk_8 == 0x1ff) {
             m_unk_5C[i]->SetState(4);
         }
@@ -96,37 +116,12 @@ void OnlineServerList::GotFocus()
     FlashManager::GetInstance()->SetVisible("txt_pages_online", false, false);
     GetFlashEventManager()->SetHandler(this);
 
-    if (!MpManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-               "../../src/MultiplayerManager/MpManager.h");
-    }
-
-    if (MpManager::Singleton->m_unk_28 > 0) {
-        if (!XPlayerManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
-                   "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
-        }
-        XPlayerManager::Singleton->m_unk_4->SetOnlineState(
-            static_cast<LobbyState>(7), static_cast<LobbyState>(3));
-
-        if (!XPlayerManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
-                   "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
-        }
-        XPlayerManager::Singleton->m_unk_4->IsHandleEventFilterRoom_Friend(1);
+    if (GetMpManager()->m_unk_28 > 0) {
+        GetXPlayerManager()->m_unk_4->SetOnlineState(LOBBY_STATE_7, LOBBY_STATE_3);
+        GetXPlayerManager()->m_unk_4->IsHandleEventFilterRoom_Friend(1);
     } else {
-        if (!XPlayerManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
-                   "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
-        }
-        XPlayerManager::Singleton->m_unk_4->SetOnlineState(
-            static_cast<LobbyState>(6), static_cast<LobbyState>(3));
-
-        if (!XPlayerManager::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xc9,
-                   "../../src/IO/Network/XPlayerManager/XPlayerManager.h");
-        }
-        XPlayerManager::Singleton->m_unk_4->IsHandleEventFilterRoom_Condition();
+        GetXPlayerManager()->m_unk_4->SetOnlineState(LOBBY_STATE_6, LOBBY_STATE_3);
+        GetXPlayerManager()->m_unk_4->IsHandleEventFilterRoom_Condition();
     }
 
     m_unk_D8 = false;

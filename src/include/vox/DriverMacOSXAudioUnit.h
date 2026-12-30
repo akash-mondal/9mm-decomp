@@ -13,8 +13,8 @@ struct DriverMacOSXAudioUnit : vox::DriverCallbackInterface {
     virtual void Shutdown(); // slot +0x0C 0x1f9a44
     virtual void Suspend(); // slot +0x10 0x1f99c4
     virtual void Resume(); // slot +0x14 0x1f98dc
-    virtual void RampOut(); // slot +0x18 0x1fa27c
-    virtual void RampIn(); // slot +0x1C 0x1fa28c
+    HEADER_INLINE virtual void RampOut(); // slot +0x18 0x1fa27c
+    HEADER_INLINE virtual void RampIn(); // slot +0x1C 0x1fa28c
     virtual void Update(float); // slot +0x20 0x1f9dae
     virtual void PrintDebug(); // slot +0x40 0x1f972a
     virtual vox::DriverMacOSXAudioUnitSource *CreateDriverSource(void *, void *, int); // slot +0x44 0x1fa17c

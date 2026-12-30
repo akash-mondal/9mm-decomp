@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentAffectable : IComponentBase {
-    virtual ~CComponentAffectable(); // slot +0x00 0x82b58
+    HEADER_INLINE virtual ~CComponentAffectable(); // slot +0x00 0x82b58
 
     float m_unk_4; // +0x4
 };

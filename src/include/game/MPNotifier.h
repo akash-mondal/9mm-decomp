@@ -10,7 +10,6 @@ struct MPNotifier {
     struct Notification;
     // size 0x14
     struct KillNotification {
-
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8

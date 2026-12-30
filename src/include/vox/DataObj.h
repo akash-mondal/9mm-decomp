@@ -10,10 +10,10 @@
 namespace vox {
 // size 0xA8
 struct DataObj : vox::Handlable {
-    virtual ~DataObj(); // slot +0x00 0x1d6b4c
+    HEADER_INLINE virtual ~DataObj(); // slot +0x00 0x1d6b4c
 
-    DataObj(long long, vox::StreamInterface *, vox::DecoderInterface *, int, vox::VoxSourceLoadingFlags, int); // 0x1d5d50
-    DataObj(long long, vox::StreamInterface *, vox::DecoderInterface *, const vox::TrackParams &, int, int); // 0x1d6998
+    HEADER_INLINE DataObj(long long, vox::StreamInterface *, vox::DecoderInterface *, int, vox::VoxSourceLoadingFlags, int); // 0x1d5d50
+    HEADER_INLINE DataObj(long long, vox::StreamInterface *, vox::DecoderInterface *, const vox::TrackParams &, int, int); // 0x1d6998
     bool IsReady(); // 0x1cf238
     int GetGroup(); // 0x1cf270
     bool ShouldDie(); // 0x1cf2a0

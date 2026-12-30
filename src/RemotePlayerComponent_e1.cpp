@@ -10,6 +10,16 @@
 #include "glitch/scene/ISceneNode.h"
 #include <stdio.h>
 
+static inline CZonesManager *&GetZonesManagerSingleton()
+{
+    return CZonesManager::Singleton;
+}
+
+static inline bool HasObjectZone(CGameObject *object)
+{
+    return object->m_unk_CC != NULL;
+}
+
 int RemotePlayerComponent::GetType() const
 {
     return 0x22;
@@ -43,21 +53,23 @@ float RemotePlayerComponent::GetHeight() const
 
 void RemotePlayerComponent::AttachWeaponNode()
 {
-    if (!m_weaponComponent)
+    CWeaponComponent *weapon = m_weaponComponent;
+    if (!weapon)
         return;
 
     if (m_unk_24) {
-        m_unk_24->addChild(m_weaponComponent->m_unk_34);
-        if (!m_weaponComponent)
+        m_unk_24->addChild(weapon->m_unk_34);
+        weapon = m_weaponComponent;
+        if (!weapon)
             return;
     }
 
     if (!m_unk_28)
         return;
-    if (!m_weaponComponent->m_componentWeapon->m_unk_C)
+    if (!weapon->m_componentWeapon->m_unk_C)
         return;
 
-    m_unk_28->addChild(m_weaponComponent->m_unk_38);
+    m_unk_28->addChild(weapon->m_unk_38);
 }
 
 bool RemotePlayerComponent::IsInvulnerable()
@@ -75,14 +87,16 @@ int RemotePlayerComponent::GetCurrentWeaponId()
 void RemotePlayerComponent::Load(CMemoryStream *stream)
 {
     if (stream) {
-        m_componentRemotePlayerComponent = new CComponentRemotePlayerComponent();
-        m_componentRemotePlayerComponent->Load(stream);
+        CComponentRemotePlayerComponent *component =
+            new CComponentRemotePlayerComponent();
+        m_componentRemotePlayerComponent = component;
+        component->Load(stream);
     } else {
         m_componentRemotePlayerComponent =
             static_cast<CComponentRemotePlayerComponent *>(IComponent::m_unk_8);
     }
 
-    if (!m_componentRemotePlayerComponent) {
+    if (m_componentRemotePlayerComponent == NULL) {
         printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x8a,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/RemotePlayerComponent.cpp");
     }
@@ -156,16 +170,16 @@ void RemotePlayerComponent::SpawnPlayer()
         IComponent::m_gameObject->SetZone(spawnPoint->m_unk_CC);
 
         CZone *zone = spawnPoint->m_unk_CC;
-        if (!CZonesManager::Singleton) {
+        if (GetZonesManagerSingleton() == NULL) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56,
                    "../../src/Gameplay/Core/Zones/ZonesManager.h");
         }
-        CZonesManager::Singleton->TeleportInZone(zone);
+        GetZonesManagerSingleton()->TeleportInZone(zone);
         m_unk_34 = 3000;
         return;
     }
 
-    if (!IComponent::m_gameObject->m_unk_CC) {
+    if (!HasObjectZone(IComponent::m_gameObject)) {
         printf("assert %s failed(%d) %s\n", "m_pObject->GetZone()", 0x260,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/RemotePlayerComponent.cpp");
     }

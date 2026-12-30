@@ -7,6 +7,18 @@
 
 extern FlashEventManager *fn_0018324e();
 
+static inline bool IsBluetoothOrWiFi()
+{
+    if (!MpManager::Singleton)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+               "../../src/MultiplayerManager/MpManager.h");
+    return MpManager::Singleton->IsBluetooth() ||
+           ((MpManager::Singleton == 0 &&
+             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+                    "../../src/MultiplayerManager/MpManager.h")),
+            MpManager::Singleton->IsWiFi());
+}
+
 namespace Menus {
 
 void IgmShopUnlocksMenu::GotFocus()
@@ -25,28 +37,21 @@ void IgmShopUnlocksMenu::GotFocus()
     ShowMoney();
     fn_0018324e()->SetHandler(this);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+    int i = 0;
+    while (i < m_unk_5C.size())
     {
-        if (m_unk_5C[i]->m_unk_8 == 0xf7)
+        int id = m_unk_5C[i]->m_unk_8;
+        if (id != 0xf7)
         {
-            if (!MpManager::Singleton)
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                       "../../src/MultiplayerManager/MpManager.h");
-            if (MpManager::Singleton->IsBluetooth())
-            {
-                m_unk_5C[i]->SetState(1);
-            }
-            else
-            {
-                if (!MpManager::Singleton)
-                    printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                           "../../src/MultiplayerManager/MpManager.h");
-                if (MpManager::Singleton->IsWiFi())
-                    m_unk_5C[i]->SetState(1);
-                else
-                    m_unk_5C[i]->SetState(0);
-            }
+            ++i;
+            continue;
         }
+
+        if (IsBluetoothOrWiFi())
+            m_unk_5C[i]->SetState(FlashEventableObject::E_STATE_1);
+        else
+            m_unk_5C[i]->SetState(FlashEventableObject::E_STATE_0);
+        ++i;
     }
 }
 

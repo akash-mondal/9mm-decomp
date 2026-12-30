@@ -33,9 +33,8 @@ void MainMenuHelpScrn::DisplayHelpMessage(int page)
 
     std::string message("");
     char text[1024];
-    const std::vector<int> &lines = m_unk_118[page];
-    for (unsigned int i = 0; i < lines.size(); ++i) {
-        int stringId = lines[i];
+    for (std::vector<int>::size_type i = 0; i < m_unk_118[page].size(); ++i) {
+        int stringId = m_unk_118[page][i];
         CStrings *strings = Application::GetInstance()->m_unk_44;
         GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[stringId], false);
 
@@ -62,38 +61,48 @@ void MainMenuHelpScrn::HandleEvent(const SEventInfo &ev)
         return;
     }
 
+    glitch::core::vector3df backSoundPos;
+    glitch::core::vector3df forwardSoundPos;
+    glitch::core::vector3df menuSoundPos;
+
     switch (ev.m_unk_20) {
-    case 0x104: {
-        FLASH_DBG(8, const_cast<char *>("BACK"));
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton) {
-            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                        "../../src/IO/Audio/VoxSoundManager.h");
-        }
-        VoxSoundManager::Singleton->Play("sfx_menu_back", zero, 0, false);
-        FlashManager::GetInstance()->PopMenu(false);
-        break;
-    }
     case 0x164: {
         GoBackward();
         FLASH_DBG(8, const_cast<char *>("BTN_HELP_ARROW_BACK, SCREEN %d"), m_unk_114);
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+        backSoundPos.X = 0.0f;
+        backSoundPos.Y = 0.0f;
+        backSoundPos.Z = 0.0f;
         if (!VoxSoundManager::Singleton) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", backSoundPos, 0, false);
         break;
     }
     case 0x165: {
         GoForward();
         FLASH_DBG(8, const_cast<char *>("BTN_HELP_ARROW_FRONT, SCREEN %d"), m_unk_114);
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+        forwardSoundPos.X = 0.0f;
+        forwardSoundPos.Y = 0.0f;
+        forwardSoundPos.Z = 0.0f;
         if (!VoxSoundManager::Singleton) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", forwardSoundPos, 0, false);
+        break;
+    }
+    case 0x104: {
+        FLASH_DBG(8, const_cast<char *>("BACK"));
+        menuSoundPos.X = 0.0f;
+        menuSoundPos.Y = 0.0f;
+        menuSoundPos.Z = 0.0f;
+        if (!VoxSoundManager::Singleton) {
+            std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                        "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play("sfx_menu_back", menuSoundPos, 0, false);
+        FlashManager::GetInstance()->PopMenu(false);
         break;
     }
     default:

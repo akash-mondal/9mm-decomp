@@ -9,7 +9,7 @@
 struct CComponentTargetable : IComponentBase {
     virtual ~CComponentTargetable(); // slot +0x00 0xe5242
 
-    CComponentTargetable(); // 0xe4c86
+    CComponentTargetable() throw(); // 0xe4c86
     void Load(CMemoryStream *); // 0xe57b2
 
     bool m_unk_4; // +0x4

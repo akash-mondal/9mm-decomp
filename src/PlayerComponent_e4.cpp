@@ -1,3 +1,41 @@
+#include "std.h"
+#include "fwd.h"
+
+extern "C" int fn_00444632(void *, CGameObject *const &);
+extern "C" void fn_0044463e(void *, void *);
+
+typedef std::string SoundString;
+
+namespace std {
+
+extern template class basic_string<char>;
+
+template <>
+std::pair<_Rb_tree_const_iterator<CGameObject *>, bool>
+set<CGameObject *>::insert(CGameObject *const &value);
+
+template <>
+__attribute__((always_inline))
+inline _Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
+                std::less<CGameObject *>, std::allocator<CGameObject *> >::~_Rb_tree()
+{
+    fn_0044463e(this, _M_begin());
+}
+
+template <>
+__attribute__((always_inline))
+inline void _Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
+                     std::less<CGameObject *>, std::allocator<CGameObject *> >::clear()
+{
+    fn_0044463e(this, _M_begin());
+    _M_leftmost() = _M_end();
+    _M_root() = 0;
+    _M_rightmost() = _M_end();
+    _M_impl._M_node_count = 0;
+}
+
+}
+
 #include "game/PlayerComponent.h"
 #include "game/CBulletTime.h"
 #include "game/CComponentWeapon.h"
@@ -27,16 +65,6 @@ extern CBulletTime **g_00514698;
 extern MpManager **g_00514668;
 extern VoxSoundManager **g_00514678;
 extern WeaponAnimationGroup *g_0051498c;
-
-typedef std::_Rb_tree<CGameObject *, CGameObject *, std::_Identity<CGameObject *>,
-                      std::less<CGameObject *>, std::allocator<CGameObject *> > TargetTree;
-
-template <>
-std::pair<std::_Rb_tree_const_iterator<CGameObject *>, bool>
-std::set<CGameObject *>::insert(CGameObject *const &value);
-
-template <>
-TargetTree::size_type TargetTree::erase(CGameObject *const &value);
 
 static_assert(__builtin_offsetof(PlayerComponent, m_unk_3BC) == 0x3BC, "deque offset");
 static_assert(__builtin_offsetof(PlayerComponent, m_unk_3F0) == 0x3F0, "set offset");
@@ -99,15 +127,18 @@ void PlayerComponent::SetTargetedBy(CGameObject *object, bool targeted)
     if (targeted) {
         m_unk_3F0.insert(object);
         static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->AddRadarTarget(object);
-        if (m_unk_25C > 0)
-            m_unk_25C = std::max(m_unk_25C, 3000);
+    } else {
+        fn_00444632(&m_unk_3F0, object);
+        if (FlashManager::GetInstance()->GetHud()) {
+            static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->RemoveRadarTarget(object);
+        }
         return;
     }
 
-    m_unk_3F0.erase(object);
-    if (FlashManager::GetInstance()->GetHud()) {
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->RemoveRadarTarget(object);
-    }
+    if (m_unk_25C <= 0)
+        return;
+    const int &delay = std::max(m_unk_25C, 3000);
+    m_unk_25C = delay;
 }
 
 PlayerComponent::~PlayerComponent()
@@ -175,13 +206,13 @@ void PlayerComponent::PlayDeathSound() const
 {
     std::string sounds[2] = {"sfx_mc_death_1", "sfx_mc_death_2"};
     int soundIndex = getRand(0, 1);
-    const char *sound = sounds[soundIndex].c_str();
     glitch::core::vector3df position(0.0f, 0.0f, 0.0f);
+    const char *sound = sounds[soundIndex].c_str();
 
-    if (!*g_00514678)
+    if (!VoxSoundManager::Singleton)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                "../../src/IO/Audio/VoxSoundManager.h");
-    (*g_00514678)->Play(sound, position, 0, false);
+    VoxSoundManager::Singleton->Play(sound, position, 0, false);
 }
 
 void PlayerComponent::StartChangingWeapons()

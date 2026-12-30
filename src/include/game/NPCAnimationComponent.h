@@ -23,7 +23,7 @@ struct NPCAnimationComponent : PlayerAnimationComponent {
     const char *GetRightJumpAnim(); // 0xb19ac
     void SetCurrentAnimationLoop(bool); // 0xb19c4
     bool IsCurrentAnimFinished(); // 0xb1a26
-    int StateAnimStop(int); // 0xb1aaa
+    float *StateAnimStop(int); // 0xb1aaa
     void StateAnimStart(int, float, int); // 0xb1b34
     void PlayAnimation(int, int, bool, float); // 0xb1b84
     void CustomAnimStop(int, int); // 0xb1c50

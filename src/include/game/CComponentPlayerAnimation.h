@@ -7,10 +7,10 @@
 
 // size 0x14
 struct CComponentPlayerAnimation : IComponentBase {
-    virtual ~CComponentPlayerAnimation(); // slot +0x00 0xbfbb6
+    HEADER_INLINE virtual ~CComponentPlayerAnimation(); // slot +0x00 0xbfbb6
 
-    CComponentPlayerAnimation(); // 0xbdc66
-    void Load(CMemoryStream *); // 0xbfe28
+    HEADER_INLINE CComponentPlayerAnimation() throw(); // 0xbdc66
+    HEADER_INLINE void Load(CMemoryStream *); // 0xbfe28
 
     glitch::core::stringc m_unk_4; // +0x4
     std::vector<CContainerAnimFile_> m_unk_8; // +0x8

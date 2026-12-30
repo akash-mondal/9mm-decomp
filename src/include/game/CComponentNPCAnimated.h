@@ -7,9 +7,9 @@
 
 // size 0x10
 struct CComponentNPCAnimated : IComponentBase {
-    virtual ~CComponentNPCAnimated(); // slot +0x00 0xb5b7a
+    HEADER_INLINE virtual ~CComponentNPCAnimated(); // slot +0x00 0xb5b7a
 
-    void Load(CMemoryStream *); // 0xb5dd0
+    HEADER_INLINE void Load(CMemoryStream *); // 0xb5dd0
 
     std::vector<CContainerAnimFile> m_unk_4; // +0x4
 };

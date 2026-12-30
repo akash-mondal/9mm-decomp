@@ -7,7 +7,7 @@
 namespace glitch { namespace core {
 // size 0xC, from glitch::core::vector3df
 template<typename T0> struct vector3d {
-    vector3d() = default;
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T0 x, T0 y, T0 z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d &other) : X(other.X), Y(other.Y), Z(other.Z) {}
     glitch::core::vector3d<T0> *normalize(); // 0x11274

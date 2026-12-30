@@ -16,17 +16,21 @@
 extern "C" int XP_API_STRCMP(const char *, const char *);
 extern void GXCharToChar(char *, const char *, bool);
 void FLASH_DBG(int, char *, ...);
+extern void fn_00443bc4(int, char *, ...);
 
-static FlashEventManager *GetFlashEventManager()
-{
-    return FlashManager::GetInstance()->GetEvManager();
-}
+extern FlashEventManager *fn_0019bc29();
+#define GetFlashEventManager fn_0019bc29
 
 namespace Menus {
 
 void OnlineJoinFriendsMenu::SelectOne(int id)
 {
+    int previousFieldIndex;
+    unsigned int selectedIndex;
+    int selectedFieldIndex;
+    unsigned int previous;
     int slot;
+
     switch (id) {
     case 0x1b7: slot = 0; break;
     case 0x1b8: slot = 1; break;
@@ -38,56 +42,41 @@ void OnlineJoinFriendsMenu::SelectOne(int id)
         return;
     }
 
-    unsigned int wrappedSelected =
-        static_cast<unsigned int>(m_unk_EC) * 6u +
-        static_cast<unsigned int>(slot);
-    if (wrappedSelected >= 0x80000000u)
+    selectedIndex = slot + m_unk_EC * 6;
+    if (selectedIndex >= 0x80000000u || m_unk_C4.size() <= selectedIndex)
         return;
-    unsigned int friendCount =
-        static_cast<unsigned int>(m_unk_C4.end() - m_unk_C4.begin());
-    if (wrappedSelected >= friendCount)
-        return;
-    int selectedIndex = static_cast<int>(wrappedSelected);
-    int selectedNumber = static_cast<int>(wrappedSelected + 1u);
 
-    int selectedFieldIndex = m_unk_C4[selectedIndex].m_unk_8;
-    if (selectedIndex == m_unk_E8) {
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", selectedNumber);
-        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
-            return;
+    selectedFieldIndex = m_unk_C4[selectedIndex].m_unk_8;
+    previous = m_unk_E8;
+
+    if (selectedIndex == previous) {
+        fn_00443bc4(8, "FRIEND %i DESELECTED! TO DO LOGIC!", selectedIndex + 1);
         FlashManager::GetInstance()->SetVisible(
             m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), false, false);
         m_unk_E8 = -1;
-        GetFlashEventManager()->GetObject(0x1bd)->SetState(1);
-        return;
-    }
-
-    if (m_unk_E8 == -1) {
-        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
-        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
-            return;
-        FlashManager::GetInstance()->SetVisible(
-            m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
-        m_unk_E8 = selectedIndex;
     } else {
-        int previous = m_unk_E8;
-        int previousNumber = static_cast<int>(static_cast<unsigned int>(previous) + 1u);
-        int previousFieldIndex = m_unk_C4[previous].m_unk_8;
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", previousNumber);
-        FLASH_DBG(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedNumber);
-        if (static_cast<unsigned int>(selectedFieldIndex) >= m_unk_D0.size())
-            return;
-        FlashManager::GetInstance()->SetVisible(
-            m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
-        FlashManager::GetInstance()->SetVisible(
-            m_unk_D0[previousFieldIndex].m_unk_4.c_str(), false, false);
-        m_unk_E8 = selectedIndex;
-    }
+        if (previous == 0xffffffffu) {
+            fn_00443bc4(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedIndex + 1);
+            FlashManager::GetInstance()->SetVisible(
+                m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
+            m_unk_E8 = selectedIndex;
+        } else {
+            previousFieldIndex = m_unk_C4[previous].m_unk_8;
+            fn_00443bc4(8, "FRIEND %i DESELECTED! TO DO LOGIC!", previous + 1);
+            fn_00443bc4(8, "FRIEND %i SELECTED! TO DO LOGIC!", selectedIndex + 1);
+            FlashManager::GetInstance()->SetVisible(
+                m_unk_D0[selectedFieldIndex].m_unk_4.c_str(), true, false);
+            FlashManager::GetInstance()->SetVisible(
+                m_unk_D0[previousFieldIndex].m_unk_4.c_str(), false, false);
+            m_unk_E8 = selectedIndex;
+        }
 
-    if (m_unk_C4[m_unk_E8].m_unk_C != -1)
-        GetFlashEventManager()->GetObject(0x1bd)->SetState(0);
-    else
-        GetFlashEventManager()->GetObject(0x1bd)->SetState(1);
+        if (m_unk_C4[m_unk_E8].m_unk_C != -1) {
+            GetFlashEventManager()->GetObject(0x1bd)->SetState(0);
+            return;
+        }
+    }
+    GetFlashEventManager()->GetObject(0x1bd)->SetState(1);
 }
 
 int OnlineJoinFriendsMenu::ShowFriendsPage()

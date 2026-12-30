@@ -11,15 +11,15 @@ namespace vox {
 // size 0x170
 struct VoxNativeSubDecoderPCM : vox::VoxNativeSubDecoder {
     virtual ~VoxNativeSubDecoderPCM(); // slot +0x00 0x1e7544
-    virtual bool Seek(unsigned int); // slot +0x0C 0x1e7d9c
+    HEADER_INLINE virtual bool Seek(unsigned int); // slot +0x0C 0x1e7d9c
     virtual void Reset(); // slot +0x10 0x1e7510
     virtual int DecodeCurrentSegmentWithOffset(void *, int); // slot +0x14 0x1e7598
     virtual int DecodeSegment(void *, int, vox::SegmentState *); // slot +0x18 0x1e7b5c
     virtual int GetBytePositionFromSampleOffset(unsigned int); // slot +0x1C 0x1e745c
-    virtual int GetDecodingBuffer(); // slot +0x20 0x1e7da4
-    virtual void ReleaseDecodingBuffer(int); // slot +0x24 0x1e7dae
+    HEADER_INLINE virtual int GetDecodingBuffer(); // slot +0x20 0x1e7da4
+    HEADER_INLINE virtual void ReleaseDecodingBuffer(int); // slot +0x24 0x1e7dae
     virtual int Seek(int, vox::SegmentState *); // slot +0x28 0x1e746c
-    virtual void SetDecodingBufferToSegmentPosition(vox::SegmentState *); // slot +0x2C 0x1e7db4
+    HEADER_INLINE virtual void SetDecodingBufferToSegmentPosition(vox::SegmentState *); // slot +0x2C 0x1e7db4
     virtual int EmulateDecodeCurrentSegmentWithOffset(int); // slot +0x30 0x1e7964
     virtual int EmulateDecodeSegment(int, vox::SegmentState *); // slot +0x34 0x1e77aa
 

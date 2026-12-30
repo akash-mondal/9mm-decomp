@@ -22,7 +22,7 @@ struct DriverSourceInterface {
     virtual float GetGain() = 0; // slot +0x34
     virtual float GetPitch() = 0; // slot +0x38
     virtual void Set3DParameter(int, void *) = 0; // slot +0x3C
-    virtual void SetDSPParameter(int, void *); // slot +0x40 0x1fa236
+    HEADER_INLINE virtual void SetDSPParameter(int, void *); // slot +0x40 0x1fa236
 
     bool m_unk_4; // +0x4
     int m_unk_8; // +0x8

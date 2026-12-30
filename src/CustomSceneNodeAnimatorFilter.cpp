@@ -1,6 +1,6 @@
 #include "game/CustomSceneNodeAnimatorFilter.h"
 
-CustomSceneNodeAnimatorFilter::~CustomSceneNodeAnimatorFilter()
+inline CustomSceneNodeAnimatorFilter::~CustomSceneNodeAnimatorFilter()
 {
     if (m_unk_8 != 0)
     {

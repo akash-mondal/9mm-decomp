@@ -7,7 +7,7 @@
 // size 0x10
 struct CContainerTracksAnimatedRot {
     CContainerTracksAnimatedRot(); // 0x8973e
-    ~CContainerTracksAnimatedRot(); // 0x8cc36
+    ~CContainerTracksAnimatedRot() throw(); // 0x8cc36
     CContainerTracksAnimatedRot(const CContainerTracksAnimatedRot &); // 0x8fef8
     void Load(CMemoryStream *); // 0x8fbda
     CContainerTracksAnimatedRot &operator=(const CContainerTracksAnimatedRot &); // 0x9043c

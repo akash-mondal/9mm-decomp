@@ -11,7 +11,7 @@ namespace vox {
 // size 0x1A8
 struct VoxNativeSubDecoderMSADPCM : vox::VoxNativeSubDecoder {
     virtual ~VoxNativeSubDecoderMSADPCM(); // slot +0x00 0x1fadc8
-    virtual bool Seek(unsigned int); // slot +0x0C 0x1fbe0e
+    HEADER_INLINE virtual bool Seek(unsigned int); // slot +0x0C 0x1fbe0e
     virtual void Reset(); // slot +0x10 0x1fabe0
     virtual int DecodeCurrentSegmentWithOffset(void *, int); // slot +0x14 0x1fbb8a
     virtual int DecodeSegment(void *, int, vox::SegmentState *); // slot +0x18 0x1fb93c

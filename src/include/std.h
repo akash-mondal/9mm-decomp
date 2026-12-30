@@ -35,6 +35,14 @@
 #include <boost/pool/object_pool.hpp>
 #include <boost/utility/enable_if.hpp>
 #include <boost/type_traits.hpp>
+// FORCE_INLINE: a helper that has no copy of its own in the program, so it must never become a call
+#define FORCE_INLINE __attribute__((always_inline)) inline
 // SIZE_IS(X,n): object size taken from the binary.  AT(X,field,off): field offset.
 #define SIZE_IS(T,n) static_assert(sizeof(T)==(n),"size of " #T)
 #define AT(T,f,o) static_assert(__builtin_offsetof(T,f)==(o),"offset of " #T "::" #f)
+// inline in a header of the original (weak symbol), but written in a .cpp here; the tester's compiler needs it as a normal function
+#ifdef __clang__
+#define HEADER_INLINE
+#else
+#define HEADER_INLINE __attribute__((used)) inline
+#endif

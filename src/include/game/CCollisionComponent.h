@@ -16,7 +16,7 @@ struct CCollisionComponent : IComponent {
     virtual void Load(CMemoryStream *); // slot +0x10 0x931be
     virtual void Init(); // slot +0x14 0x9311a
     virtual void Update(int); // slot +0x20 0x93110
-    virtual bool CanBeParalyzed(); // slot +0x28 0x937b2
+    HEADER_INLINE virtual bool CanBeParalyzed(); // slot +0x28 0x937b2
     virtual void RenderDebug(); // slot +0x34 0x92792
 
     CCollisionComponent(CGameObject *); // 0x92b8c

@@ -8,7 +8,7 @@
 struct CEffectsManager {
     CEffectsManager(); // 0xe694c
     CMemoryStream *GetEffectStream(const char *); // 0xe68d8
-    void Deserialize(const char *); // 0xe69da
+    int Deserialize(const char *); // 0xe69da
 
     static CEffectsManager *Singleton; // 0x518c0c
 

@@ -25,6 +25,9 @@ struct ProtectionItemInfo
 extern ProtectionItemInfo *GetProtectionItemInfoIGM(int index);
 extern void GXCharToChar(char *dst, const char *src, bool flag);
 extern FlashEventManager *fn_0018324e();
+extern std::string fn_00444f14(const char *lhs, const std::string &rhs);
+extern void fn_00047b78(std::vector<FlashEventableObject *> *vec, FlashEventableObject *const &value);
+extern void fn_00070872(std::vector<std::string> *vec, const std::string &value);
 
 namespace Menus {
 
@@ -138,7 +141,7 @@ void IgmShopProtectionMenu::ShowConfirmDialog(int buttonId)
     FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
 }
 
-__attribute__((optimize("O0"))) void IgmShopProtectionMenu::InitButtons()
+void IgmShopProtectionMenu::InitButtons()
 {
     std::string buttonName;
     ProtectionItemInfo info;
@@ -148,19 +151,19 @@ __attribute__((optimize("O0"))) void IgmShopProtectionMenu::InitButtons()
     {
         ProtectionItemInfo *itemInfo = GetProtectionItemInfoIGM(i);
         info = *itemInfo;
-        buttonName = "btn_" + info.name;
+        buttonName = fn_00444f14("btn_", info.name);
         FlashEventableObject *button = new FlashButton(buttonName.c_str(), i + m_unk_C8, 0, -1, true, false);
-        m_unk_5C.push_back(button);
-        names.push_back(buttonName);
+        fn_00047b78(&m_unk_5C, button);
+        fn_00070872(&names, buttonName);
     }
     FlashArrowMenu *arrowMenu = new FlashArrowMenu(
         "btn_parrow_up", 0x73, "btn_parrow_d", 0x74, names, 0xa, 1, false, 0x72, true);
     arrowMenu->SetOffset(1, 1);
     arrowMenu->SetDirection(true);
-    m_unk_5C.push_back(arrowMenu);
+    fn_00047b78(&m_unk_5C, arrowMenu);
     m_unk_CC = static_cast<int>(m_unk_5C.size()) - 1;
     FlashEventableObject *backButton = new FlashButton("btn_igmback", 0x14, "txt_back", 0x2fc, false, false);
-    m_unk_5C.push_back(backButton);
+    fn_00047b78(&m_unk_5C, backButton);
 }
 
 }

@@ -1,7 +1,7 @@
 #include "game/CComponentMotion.h"
 #include "game/CMemoryStream.h"
 
-CComponentMotion::CComponentMotion()
+CComponentMotion::CComponentMotion() throw()
 {
 }
 

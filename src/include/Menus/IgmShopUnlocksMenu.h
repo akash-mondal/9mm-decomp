@@ -16,7 +16,7 @@ struct IgmShopUnlocksMenu : MenuState {
     virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x1881c4
 
     IgmShopUnlocksMenu(); // 0x1868e2
-    int ShowMoney(); // 0x1831ae
+    void ShowMoney(); // 0x1831ae
 
     char pad_C1[7]; // +0xC1
     bool m_unk_C8; // +0xC8

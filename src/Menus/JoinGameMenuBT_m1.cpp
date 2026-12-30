@@ -12,7 +12,7 @@ struct SLevelInfoMP {
 
 const SLevelInfoMP *GetLevelInfoMP(int);
 
-static MpManager *GetMpManager()
+static inline MpManager *GetMpManager()
 {
     if (!MpManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 110,
@@ -41,9 +41,13 @@ void JoinGameMenuBT::UpdateInternalState()
             GetMpManager()->MP_EndCommunication();
             FlashManager::GetInstance()->PopMenu(false);
         }
-        if (!GetMpManager()->GetComms() ||
-            !GetMpManager()->GetComms()->IsBTDeviceConnected() ||
-            GetMpManager()->GetComms()->IsBTDeviceMismatch()) {
+        if (!GetMpManager()->GetComms()) {
+            return;
+        }
+        if (!GetMpManager()->GetComms()->IsBTDeviceConnected()) {
+            return;
+        }
+        if (GetMpManager()->GetComms()->IsBTDeviceMismatch()) {
             return;
         }
         GetMpManager()->MP_ResetGameDetails();

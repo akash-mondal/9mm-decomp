@@ -3,7 +3,6 @@
 #include "game/CStrings.h"
 #include "game/FlashManager.h"
 #include "game/SEventInfo.h"
-#include <string.h>
 
 extern void GXCharToChar(char *, const char *, bool);
 
@@ -44,10 +43,8 @@ glitch::core::recti &FlashButton::GetBounds()
 
 bool FlashButton::IsPointIn(int x, int y) const
 {
-    if (m_bounds.m_unk_0 > x || m_bounds.m_unk_4 > y ||
-        x > m_bounds.m_unk_8 || y > m_bounds.m_unk_C)
-        return false;
-    return true;
+    return m_bounds.m_unk_0 <= x && m_bounds.m_unk_4 <= y &&
+           x <= m_bounds.m_unk_8 && y <= m_bounds.m_unk_C;
 }
 
 bool FlashButton::AnimationPlaying()
@@ -79,27 +76,27 @@ void FlashButton::HandleStateChange(FlashEventableObject::eState state)
 {
     switch (m_unk_4) {
     case E_STATE_4:
-        m_unk_14.SetVisible(0);
+        m_unk_14.SetVisible(false);
         return;
     case E_STATE_0:
-        m_unk_14.SetVisible(1);
-        m_unk_14.GotoFrame("activated", 1);
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("activated", true);
         break;
     case E_STATE_1:
-        m_unk_14.SetVisible(1);
-        m_unk_14.GotoFrame("disabled", 1);
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("disabled", true);
         break;
     case E_STATE_2:
-        m_unk_14.SetVisible(1);
-        m_unk_14.GotoFrame("pressed", 1);
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("pressed", true);
         break;
     case E_STATE_3:
-        m_unk_14.SetVisible(1);
-        m_unk_14.GotoFrame("released", 1);
+        m_unk_14.SetVisible(true);
+        m_unk_14.GotoFrame("released", true);
         SetState(E_STATE_5);
         return;
     case E_STATE_8:
-        m_unk_14.GotoFrame("pressed", 1);
+        m_unk_14.GotoFrame("pressed", true);
         break;
     default:
         return;
@@ -133,8 +130,8 @@ void FlashButton::SetPos(int x, int y)
 
     m_bounds.m_unk_0 = x;
     m_bounds.m_unk_4 = y;
-    m_bounds.m_unk_8 -= oldX - x;
-    m_bounds.m_unk_C -= oldY - y;
+    m_bounds.m_unk_8 = m_bounds.m_unk_8 - oldX + x;
+    m_bounds.m_unk_C = m_bounds.m_unk_C - oldY + y;
     m_unk_14.SetPosition(x, y);
 
     if (m_unk_8 == 0xf)

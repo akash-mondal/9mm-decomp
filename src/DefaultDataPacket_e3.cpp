@@ -5,25 +5,26 @@ void XP_API_MEMCPY(void *, const void *, unsigned int);
 void XP_API_MEMSET(void *, int, unsigned int);
 }
 
+struct PacketBody {
+    void *vtable;
+    unsigned char bytes[0x1000];
+};
+
 bool DefaultDataPacket::getByteLenString(char *&string, unsigned char &length)
 {
-    unsigned char *message =
-        reinterpret_cast<unsigned char *>(&m_messageBody);
     int offset = m_unk_1004;
+    PacketBody *packet = reinterpret_cast<PacketBody *>(this);
 
-    length = message[offset];
-    int nextPosition = offset + 1;
-    m_unk_1004 = nextPosition;
+    length = packet->bytes[offset];
+    m_unk_1004 = offset + 1;
 
-    int remaining = static_cast<int>(
-        static_cast<unsigned int>(m_messageLen) - length);
-    if (nextPosition > remaining)
+    if (m_unk_1004 > m_messageLen - length)
         return false;
 
     char *result = new char[length + 1];
     string = result;
     if (length)
-        XP_API_MEMCPY(result, message + m_unk_1004, length);
+        XP_API_MEMCPY(result, packet->bytes + m_unk_1004, length);
     string[length] = '\0';
     m_unk_1004 = m_unk_1004 + length;
     return true;
@@ -40,7 +41,7 @@ DefaultDataPacket::DefaultDataPacket()
     XP_API_MEMSET(&m_messageBody, 0, 0x1000);
 }
 
-DefaultDataPacket::~DefaultDataPacket()
+inline DefaultDataPacket::~DefaultDataPacket()
 {
     if (m_ip) {
         operator delete(reinterpret_cast<void *>(static_cast<unsigned long>(m_ip)));

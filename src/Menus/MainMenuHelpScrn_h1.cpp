@@ -46,7 +46,7 @@ int MainMenuHelpScrn::FormatHelpString(char *text, int row, int column)
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35, "../../src/GameSettings.h");
             }
             GetStringForKeycode(fourthKeyName, CGameSettings::Singleton->m_unk_514);
-            std::string keys(thirdKeyName);
+            glitch::core::stringc keys(thirdKeyName);
             keys += ",";
             keys += fourthKeyName;
             sprintf(text, format, keyName, alternateKeyName, keys.c_str());
@@ -80,7 +80,7 @@ int MainMenuHelpScrn::FormatHelpString(char *text, int row, int column)
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x35, "../../src/GameSettings.h");
             }
             GetStringForKeycode(fifthKeyName, CGameSettings::Singleton->m_unk_524);
-            std::string keys(alternateKeyName);
+            glitch::core::stringc keys(alternateKeyName);
             keys += ",";
             keys += thirdKeyName;
             keys += ",";

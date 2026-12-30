@@ -1,16 +1,26 @@
 #include "game/FlashSwitchButtonCopSt.h"
-#include "game/FlashManager.h"
 #include "glitch/core/rect.h"
 
 extern char g_00528dc8[];
+
+struct FlashManager {
+    static FlashManager *GetInstance();
+    bool GetBounds(glitch::core::recti &, const char *) const;
+    void GotoFrame(const char *, const char *, bool) const;
+    int *SetVisible(const char *, bool, bool) const;
+};
 
 void FlashSwitchButtonCopSt::SetVisible(bool visible, bool setState)
 {
     FlashManager::GetInstance()->SetVisible(m_unk_2C.c_str(), visible, false);
     FlashManager::GetInstance()->SetVisible(m_unk_30.c_str(), visible, false);
 
-    if (setState)
-        SetState(visible ? E_STATE_0 : E_STATE_4);
+    if (setState) {
+        if (visible)
+            SetState(E_STATE_0);
+        else
+            SetState(E_STATE_4);
+    }
 }
 
 void FlashSwitchButtonCopSt::Update()
@@ -36,37 +46,34 @@ void FlashSwitchButtonCopSt::Update()
         default:
             return;
         }
-    }
-
-    switch (m_unk_4) {
-    case E_STATE_0:
-    case E_STATE_1:
-    case E_STATE_2:
-    case E_STATE_8:
-        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
-        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
-        return;
-    case E_STATE_3:
-        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
-        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
-        m_unk_4 = E_STATE_0;
-        return;
-    case E_STATE_4:
-        FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
-        FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
-        return;
-    default:
-        return;
+    } else {
+        switch (m_unk_4) {
+        case E_STATE_4:
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), false, false);
+            return;
+        case E_STATE_0:
+        case E_STATE_1:
+        case E_STATE_2:
+        case E_STATE_8:
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+            return;
+        case E_STATE_3:
+            FlashManager::GetInstance()->SetVisible(m_unk_18.c_str(), true, false);
+            FlashManager::GetInstance()->SetVisible(m_unk_14.c_str(), false, false);
+            m_unk_4 = E_STATE_0;
+            return;
+        default:
+            return;
+        }
     }
 }
 
 void FlashSwitchButtonCopSt::PrepSwitcher()
 {
     if (m_unk_4 != E_STATE_4) {
-        unsigned char value = *reinterpret_cast<const unsigned char *>(&m_unk_10);
-        volatile bool switched;
-        *reinterpret_cast<volatile unsigned char *>(&switched) = value ^ 1;
-        SetSwitcherText(switched);
+        SetSwitcherText(m_unk_10 ^ 1);
         FlashManager::GetInstance()->SetVisible(m_unk_2C.c_str(), true, false);
         FlashManager::GetInstance()->SetVisible(m_unk_30.c_str(), true, true);
     }
@@ -93,10 +100,6 @@ void FlashSwitchButtonCopSt::OnStateChange(FlashEventableObject::eState)
     }
 
     PrepSwitcher();
-}
-
-FlashSwitchButtonCopSt::~FlashSwitchButtonCopSt()
-{
 }
 
 FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
@@ -130,4 +133,8 @@ FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
     m_unk_38 = secondValue;
     m_unk_3C = flag;
     m_unk_C = 0xb;
+}
+
+FlashSwitchButtonCopSt::~FlashSwitchButtonCopSt()
+{
 }

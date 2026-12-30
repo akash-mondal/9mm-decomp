@@ -1,31 +1,40 @@
 #include "std.h"
 
+namespace std {
 template <>
 __attribute__((weak, noinline))
-void std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
-                   std::less<long>, std::allocator<std::pair<const long, int> > >::_M_erase(
+void _Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
+              std::less<long>, std::allocator<std::pair<const long, int> > >::_M_erase(
     std::_Rb_tree_node<std::pair<const long, int> > *);
 
 template <>
 __attribute__((weak, noinline))
 std::map<long, int>::size_type
-std::_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
-              std::less<long>, std::allocator<std::pair<const long, int> > >::erase(
-    const long &);
+_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
+         std::less<long>, std::allocator<std::pair<const long, int> > >::erase(const long &);
+
+template <>
+inline
+std::map<long, int>::size_type
+std::map<long, int>::erase(const long &key)
+{
+    return _M_t.erase(key);
+}
+
+template <>
+inline
+_Rb_tree<long, std::pair<const long, int>, std::_Select1st<std::pair<const long, int> >,
+         std::less<long>, std::allocator<std::pair<const long, int> > >::~_Rb_tree()
+{
+    _M_erase(static_cast<std::_Rb_tree_node<std::pair<const long, int> > *>(
+        _M_impl._M_header._M_parent));
+}
+}
 
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
-
-template <>
-std::deque<std::pair<float, int> >::~deque() __attribute__((noinline));
-
-template <>
-std::deque<std::pair<glitch::core::vector3df, int> >::~deque() __attribute__((noinline));
-
-template <>
-std::deque<glitch::core::vector3df>::~deque() __attribute__((noinline));
 
 #include "game/CGameCamera.h"
 #include "game/CGameObject.h"
@@ -45,9 +54,6 @@ struct FlashManager {
     static FlashManager *GetInstance();
     int GetDepth() const;
 };
-
-template <>
-std::vector<CGameCamera::ShakeEffect>::~vector() __attribute__((noinline));
 
 void CGameCamera::setTarget(CGameObject *target, float, float distance,
                             const glitch::core::vector3df &)
@@ -86,7 +92,9 @@ void CGameCamera::onEvent(const IEvent *event, const EventManager *)
         return;
 
     float roll = m_unk_3DC + static_cast<float>(move->m_x - it->second) * -0.3f;
-    m_unk_3DC = std::min(std::max(roll, -35.0f), 35.0f);
+    roll = std::max(roll, -35.0f);
+    roll = std::min(roll, 35.0f);
+    m_unk_3DC = roll;
     it->second = move->m_x;
 }
 

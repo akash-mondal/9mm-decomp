@@ -7,13 +7,6 @@
 #include "game/CBulletTime.h"
 #include "game/CMemoryStream.h"
 
-template <>
-std::deque<std::pair<glitch::core::vector2d<float>, int> >::~deque() __attribute__((noinline));
-template <>
-std::vector<CGameObject *>::~vector() __attribute__((noinline));
-template <>
-std::_Deque_base<std::pair<glitch::core::vector2d<float>, int>, std::allocator<std::pair<glitch::core::vector2d<float>, int> > >
-::_Deque_base(const std::allocator<std::pair<glitch::core::vector2d<float>, int> > &, size_t) __attribute__((noinline));
 
 extern CBulletTime **g_00514698;
 

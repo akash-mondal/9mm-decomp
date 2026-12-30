@@ -11,7 +11,7 @@
 struct CCivilianAIComponent : CStateAutomatComponent, IEventRecv {
     virtual ~CCivilianAIComponent(); // slot +0x00 0x135632
     virtual void OnEvent(int, const void *); // slot +0x08 0x135304
-    virtual int GetType() const; // slot +0x0C 0x1356ac
+    HEADER_INLINE virtual int GetType() const; // slot +0x0C 0x1356ac
     virtual void Load(CMemoryStream *); // slot +0x10 0x135588
     virtual void Init(); // slot +0x14 0x135568
     virtual void ReInit(); // slot +0x18 0x135182

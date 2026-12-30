@@ -13,6 +13,51 @@
 
 extern C9mmSceneManager *g_sceneManager;
 
+CGameObject *CGameObjectManager::CreateObjectFromLibrary(int objectType, CZone *zone, const char *meshName)
+{
+    CGameObject *gameObject = 0;
+    if (objectType >= 0) {
+        gameObject = new CGameObject(static_cast<short>(objectType));
+
+        if (m_unk_4.find(objectType) == m_unk_4.end())
+            printf("assert %s failed(%d) %s\n", "m_objects.find(objectType) != m_objects.end()", 0x149,
+                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObjectManager.cpp");
+
+        std::map<int, CGameObjectManager::TObjectData> &objectData = m_unk_4[objectType];
+        for (std::map<int, CGameObjectManager::TObjectData>::iterator it = objectData.begin(); it != objectData.end(); ++it) {
+            CGameObjectManager::TObjectData &data = it->second;
+            switch (it->first) {
+            case 0:
+                gameObject->InitComponentBase(static_cast<CComponentBase *>(data.m_unk_4), false);
+                break;
+            case 1: {
+                CComponentMesh *mesh = static_cast<CComponentMesh *>(data.m_unk_4);
+                if (meshName != 0) {
+                    CComponentMesh component(*mesh);
+                    component.m_unk_4 = meshName;
+                    gameObject->InitComponentMesh(&component);
+                } else {
+                    gameObject->InitComponentMesh(mesh);
+                }
+                break;
+            }
+            default: {
+                IComponent *component = CComponentFactory::CreateComponent(it->first, gameObject, data.m_unk_4);
+                if (component != 0) {
+                    component->Load(0);
+                    gameObject->AddComponent(component);
+                }
+                break;
+            }
+            }
+        }
+
+        if (zone != 0)
+            gameObject->SetZone(zone);
+    }
+    return gameObject;
+}
+
 CGameCamera *CGameObjectManager::CreateObject(int objectType, CMemoryStream *stream, CZone *zone)
 {
     CGameObject *gameObject;
@@ -59,7 +104,10 @@ CGameCamera *CGameObjectManager::CreateObject(int objectType, CMemoryStream *str
         default: {
             IComponent *component = CComponentFactory::CreateComponent(it->first, gameObject, data.m_unk_4);
             if (component != 0) {
-                component->Load(data.m_unk_0 ? 0 : stream);
+                if (data.m_unk_0)
+                    component->Load(0);
+                else
+                    component->Load(stream);
                 gameObject->AddComponent(component);
             }
             break;
@@ -71,51 +119,9 @@ CGameCamera *CGameObjectManager::CreateObject(int objectType, CMemoryStream *str
         gameObject->SetZone(zone);
         gameObject->m_unk_D0 = zone;
     } else {
-        g_sceneManager->m_globalRootSceneNode->addChild(gameObject->GetSceneNode());
+        CGlobalRootSceneNode *rootNode = g_sceneManager->m_globalRootSceneNode;
+        rootNode->addChild(gameObject->GetSceneNode());
     }
 
     return static_cast<CGameCamera *>(gameObject);
-}
-
-CGameObject *CGameObjectManager::CreateObjectFromLibrary(int objectType, CZone *zone, const char *meshName)
-{
-    CGameObject *gameObject = 0;
-    if (objectType >= 0) {
-        gameObject = new CGameObject(static_cast<short>(objectType));
-
-        if (m_unk_4.find(objectType) == m_unk_4.end())
-            printf("assert %s failed(%d) %s\n", "m_objects.find(objectType) != m_objects.end()", 0x149,
-                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObjectManager.cpp");
-
-        std::map<int, CGameObjectManager::TObjectData> &objectData = m_unk_4[objectType];
-        for (std::map<int, CGameObjectManager::TObjectData>::iterator it = objectData.begin(); it != objectData.end(); ++it) {
-            CGameObjectManager::TObjectData &data = it->second;
-            switch (it->first) {
-            case 0:
-                gameObject->InitComponentBase(static_cast<CComponentBase *>(data.m_unk_4), false);
-                break;
-            case 1:
-                if (meshName != 0) {
-                    CComponentMesh component(*static_cast<CComponentMesh *>(data.m_unk_4));
-                    component.m_unk_4 = meshName;
-                    gameObject->InitComponentMesh(&component);
-                } else {
-                    gameObject->InitComponentMesh(static_cast<CComponentMesh *>(data.m_unk_4));
-                }
-                break;
-            default: {
-                IComponent *component = CComponentFactory::CreateComponent(it->first, gameObject, data.m_unk_4);
-                if (component != 0) {
-                    component->Load(0);
-                    gameObject->AddComponent(component);
-                }
-                break;
-            }
-            }
-        }
-
-        if (zone != 0)
-            gameObject->SetZone(zone);
-    }
-    return gameObject;
 }

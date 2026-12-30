@@ -5,7 +5,6 @@
 
 bool IsInGLLive();
 void OpenGlLive();
-extern char vt_005297a8[];
 
 void GS_GLLive::Resume()
 {
@@ -46,8 +45,10 @@ GS_GLLive::~GS_GLLive()
 }
 
 GS_GLLive::GS_GLLive(bool unk)
+    : gxGameState()
 {
-    reinterpret_cast<volatile void **>(this)[0] = vt_005297a8;
+    m_unk_11 = unk;
+    m_unk_10 = false;
 }
 
 bool GS_GLLive::isKindOf(int kind)

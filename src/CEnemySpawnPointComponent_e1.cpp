@@ -12,7 +12,6 @@
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/CCameraSceneNode.h"
 #include "glitch/scene/CSceneManager.h"
-#include <algorithm>
 
 struct EnemySpawnPointEvent : IEvent {
     CGameObject *m_enemy;
@@ -20,6 +19,8 @@ struct EnemySpawnPointEvent : IEvent {
 
 extern glitch::IDevice **g_00514658;
 extern float g_00474fb0;
+
+extern void fn_004448de(std::vector<int>::iterator, std::vector<int>::iterator);
 
 void CEnemySpawnPointComponent::ReInit()
 {
@@ -38,14 +39,13 @@ bool CEnemySpawnPointComponent::AllEnemiesAreSpawned() const
 
 bool CEnemySpawnPointComponent::PlayerIsTooCloseToSpawn() const
 {
-    const glitch::core::vector3df &spawnPosition = m_gameObject->m_unk_58;
-    CGameObject *player = CLevel::GetLevel()->GetPlayer();
-    const float deltaX = spawnPosition.X - player->m_unk_58.X;
-    const float deltaY = spawnPosition.Y - player->m_unk_58.Y;
-    const float deltaZ = spawnPosition.Z - player->m_unk_58.Z;
     const float spawnRadius = static_cast<float>(m_componentEnemySpawnPoint->m_unk_8);
-    const float distance = __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
-    return distance < spawnRadius;
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    const glitch::core::vector3df &spawnPosition = m_gameObject->m_unk_58;
+    const float deltaZ = spawnPosition.Z - player->m_unk_58.Z;
+    const float deltaY = spawnPosition.Y - player->m_unk_58.Y;
+    const float deltaX = spawnPosition.X - player->m_unk_58.X;
+    return spawnRadius > __builtin_sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 }
 
 int CEnemySpawnPointComponent::GetAliveEnemiesCount() const
@@ -64,9 +64,9 @@ bool CEnemySpawnPointComponent::CameraIsLookingAtSpawnpoint() const
         (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[13];
     const float cameraX =
         (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[12];
-    const glitch::core::vector3df rotation =
-        (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().getRotationDegrees();
-    const float radians = (rotation.Z + 90.0f) * 0.01745329f;
+    const float radians =
+        (90.0f + (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().getRotationDegrees().Z) *
+        0.01745329f;
     const float dot =
         (cameraX - (cameraX + cosf(radians))) * (m_gameObject->m_unk_58.X - cameraX) +
         (cameraY - (cameraY + sinf(radians))) * (m_gameObject->m_unk_58.Y - cameraY);
@@ -76,7 +76,7 @@ bool CEnemySpawnPointComponent::CameraIsLookingAtSpawnpoint() const
 void CEnemySpawnPointComponent::Load(CMemoryStream *stream)
 {
     if (stream) {
-        m_componentEnemySpawnPoint = new CComponentEnemySpawnPoint();
+        m_componentEnemySpawnPoint = new CComponentEnemySpawnPoint;
         m_componentEnemySpawnPoint->Load(stream);
     } else {
         m_componentEnemySpawnPoint = static_cast<CComponentEnemySpawnPoint *>(m_unk_8);
@@ -99,10 +99,7 @@ void CEnemySpawnPointComponent::SaveSave(CMemoryStream *stream)
     stream->WriteShort(static_cast<short>(m_unk_18));
     stream->WriteShort(static_cast<short>(m_unk_1C));
 
-    int enemyCount = 0;
-    for (std::list<CGameObject *>::const_iterator it = m_unk_20.begin(); it != m_unk_20.end(); ++it)
-        ++enemyCount;
-    stream->WriteShort(static_cast<short>(enemyCount));
+    stream->WriteShort(static_cast<short>(m_unk_20.size()));
 
     stream->WriteBool(m_unk_D);
 
@@ -133,14 +130,15 @@ void CEnemySpawnPointComponent::onEvent(const IEvent *event, const EventManager 
 
 bool CEnemySpawnPointComponent::AllSpawnedEnemiesAreDead() const
 {
-    if (m_gameObject->m_unk_13C && m_unk_1C < m_componentEnemySpawnPoint->m_unk_C)
-        return false;
-
-    for (std::list<CGameObject *>::const_iterator it = m_unk_20.begin(); it != m_unk_20.end(); ++it) {
-        if (!(*it)->IsDead())
+    if (!(m_gameObject->m_unk_13C && m_unk_1C < m_componentEnemySpawnPoint->m_unk_C)) {
+        for (std::list<CGameObject *>::const_iterator it = m_unk_20.begin(); m_unk_20.end() != it; ++it) {
+            if ((*it)->IsDead())
+                continue;
             return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 void CEnemySpawnPointComponent::DespawnEnemies()
@@ -161,8 +159,8 @@ void CEnemySpawnPointComponent::Init()
     m_unk_18 = 0;
     m_unk_1C = 0;
     DespawnEnemies();
-    std::random_shuffle(m_unk_28.begin(), m_unk_28.end());
-    std::random_shuffle(m_unk_34.begin(), m_unk_34.end());
+    fn_004448de(m_unk_28.begin(), m_unk_28.end());
+    fn_004448de(m_unk_34.begin(), m_unk_34.end());
 }
 
 void CEnemySpawnPointComponent::UpdateEnemies(int)
@@ -170,12 +168,12 @@ void CEnemySpawnPointComponent::UpdateEnemies(int)
     std::list<CGameObject *>::iterator it = m_unk_20.begin();
     while (it != m_unk_20.end()) {
         CGameObject *enemy = *it;
-        if (enemy->m_unk_13C) {
-            ++it;
-        } else {
+        if (!enemy->m_unk_13C) {
             enemy->SetZone(0);
             enemy->ReqInvalidate();
             it = m_unk_20.erase(it);
+        } else {
+            ++it;
         }
     }
 }
@@ -184,34 +182,25 @@ void CEnemySpawnPointComponent::Update(int delta)
 {
     UpdateEnemies(delta);
 
-    if (!m_gameObject->m_unk_13C || m_gameObject->m_unk_CC->m_unk_8C <= 0)
-        return;
+    if (m_gameObject->m_unk_13C && m_gameObject->m_unk_CC->m_unk_8C > 0) {
+        if (GetAliveEnemiesCount() < m_componentEnemySpawnPoint->m_unk_10)
+            m_unk_18 += delta;
 
-    if (GetAliveEnemiesCount() < m_componentEnemySpawnPoint->m_unk_10)
-        m_unk_18 += delta;
-
-    const int maxSpawned = m_componentEnemySpawnPoint->m_unk_C;
-    if (maxSpawned > 0 && m_unk_1C >= maxSpawned)
-        return;
-
-    if (GetAliveEnemiesCount() >= m_componentEnemySpawnPoint->m_unk_10)
-        return;
-    if (m_unk_18 < m_componentEnemySpawnPoint->m_unk_20)
-        return;
-
-    CLevel *level = CLevel::GetLevel();
-    if (level->m_unk_250 >= level->m_unk_254)
-        return;
-    if (PlayerIsTooCloseToSpawn())
-        return;
-    if (m_componentEnemySpawnPoint->m_unk_4 && CameraIsLookingAtSpawnpoint())
-        return;
-
-    CGameObject *enemy = SpawnEnemy();
-    if (!enemy)
-        return;
-
-    ++m_unk_1C;
-    m_unk_20.push_back(enemy);
-    ++CLevel::GetLevel()->m_unk_250;
+        const int maxSpawned = m_componentEnemySpawnPoint->m_unk_C;
+        if (maxSpawned <= 0 || m_unk_1C < maxSpawned) {
+            if (GetAliveEnemiesCount() < m_componentEnemySpawnPoint->m_unk_10 &&
+                m_unk_18 >= m_componentEnemySpawnPoint->m_unk_20) {
+                CLevel *level = CLevel::GetLevel();
+                CGameObject *enemy;
+                if (level->m_unk_250 < level->m_unk_254 &&
+                    !PlayerIsTooCloseToSpawn() &&
+                    (!m_componentEnemySpawnPoint->m_unk_4 || !CameraIsLookingAtSpawnpoint()) &&
+                    (enemy = SpawnEnemy()) != 0) {
+                    ++m_unk_1C;
+                    m_unk_20.push_back(enemy);
+                    ++CLevel::GetLevel()->m_unk_250;
+                }
+            }
+        }
+    }
 }

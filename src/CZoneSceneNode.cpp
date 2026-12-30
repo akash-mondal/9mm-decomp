@@ -14,3 +14,13 @@ bool CZoneSceneNode::onRegisterSceneNode()
     return true;
 }
 
+CZoneSceneNode::CZoneSceneNode(
+    int id, std::vector<glitch::scene::SViewFrustum> *frustums)
+    : glitch::scene::CEmptySceneNode(id)
+    , m_zoneViewFrustums(frustums)
+{
+}
+
+CZoneSceneNode::~CZoneSceneNode()
+{
+}

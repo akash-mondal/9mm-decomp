@@ -8,10 +8,10 @@
 
 // size 0x7C
 struct CComponentLevelProperties : IComponentBase {
-    virtual ~CComponentLevelProperties(); // slot +0x00 0x2161e
+    HEADER_INLINE virtual ~CComponentLevelProperties(); // slot +0x00 0x2161e
 
-    CComponentLevelProperties(); // 0x1c50e
-    void Load(CMemoryStream *); // 0x21110
+    HEADER_INLINE CComponentLevelProperties(); // 0x1c50e
+    HEADER_INLINE void Load(CMemoryStream *); // 0x21110
 
     int m_unk_4; // +0x4
     glitch::video::SColor m_color; // +0x8

@@ -10,14 +10,13 @@
 #include "glitch/scene/ISceneNode.h"
 
 extern char g_005281a8[];
+extern VoxSoundManager **g_00514678 __attribute__((visibility("hidden")));
 
 CSoundPortalComponent::CSoundPortalComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
     *reinterpret_cast<void **>(this) = g_005281a8;
-    m_unk_10.Normal.X = 0.0f;
-    m_unk_10.Normal.Y = 1.0f;
-    m_unk_10.Normal.Z = 0.0f;
+    m_unk_10.Normal = glitch::core::vector3df(0.0f, 1.0f, 0.0f);
     m_unk_10.D = -0.0f;
 }
 
@@ -37,13 +36,16 @@ int CSoundPortalComponent::PlayerHasPassedThrough() const
     glitch::core::vector3df intersection(0.0f, 0.0f, 0.0f);
 
     if (m_unk_10.getIntersectionWithLimitedLine(previousPosition, currentPosition, intersection)) {
-        const float halfHeight = m_gameObject->m_scale.Y * 100.0f * 0.5f;
-        const float halfWidth = m_gameObject->m_scale.X * 100.0f * 0.5f;
+        CGameObject *object = m_gameObject;
+        const float halfWidth = object->m_scale.X * 100.0f * 0.5f;
+        const float halfHeight = object->m_scale.Y * 100.0f * 0.5f;
+        const float objectX = object->m_unk_58.X;
+        const float objectY = object->m_unk_58.Y;
 
-        if (m_gameObject->m_unk_58.X - halfWidth < intersection.X
-            && intersection.X < m_gameObject->m_unk_58.X + halfWidth
-            && m_gameObject->m_unk_58.Y - halfHeight < intersection.Y
-            && intersection.Y < m_gameObject->m_unk_58.Y + halfHeight) {
+        if (objectX - halfWidth < intersection.X
+            && intersection.X < objectX + halfWidth
+            && objectY - halfHeight < intersection.Y
+            && intersection.Y < objectY + halfHeight) {
             const float distance = m_unk_10.Normal.X * previousPosition.X
                                  + m_unk_10.Normal.Y * previousPosition.Y
                                  + m_unk_10.Normal.Z * previousPosition.Z
@@ -66,10 +68,17 @@ void CSoundPortalComponent::Init()
     normal = rotation * normal;
     normal.normalize();
 
-    m_unk_10.D = -(normal.X * m_gameObject->m_unk_58.X
-                 + normal.Y * m_gameObject->m_unk_58.Y
-                 + normal.Z * m_gameObject->m_unk_58.Z);
-    m_unk_10.Normal = normal;
+    CGameObject *owner = m_gameObject;
+    const float normalX = normal.X;
+    const float normalY = normal.Y;
+    const float normalZ = normal.Z;
+    const float planeDistance = -(normalX * owner->m_unk_58.X
+                                + normalY * owner->m_unk_58.Y
+                                + normalZ * owner->m_unk_58.Z);
+    m_unk_10.Normal.X = normalX;
+    m_unk_10.Normal.Y = normalY;
+    m_unk_10.Normal.Z = normalZ;
+    m_unk_10.D = planeDistance;
 }
 
 CSoundPortalComponent::~CSoundPortalComponent()
@@ -87,11 +96,11 @@ void CSoundPortalComponent::Update(int)
     if (!passedThrough) {
         for (std::vector<CContainerSoundsFront>::iterator sound = m_componentSoundPortal->m_unk_4.begin();
              m_componentSoundPortal->m_unk_4.end() != sound; ++sound) {
-            if (VoxSoundManager::Singleton == NULL) {
+            if (!*g_00514678) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                        "../../src/IO/Audio/VoxSoundManager.h");
             }
-            VoxSoundManager::Singleton->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
+            (*g_00514678)->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
         }
         return;
     }
@@ -99,11 +108,11 @@ void CSoundPortalComponent::Update(int)
     if (passedThrough == 1) {
         for (std::vector<CContainerSoundsBack>::iterator sound = m_componentSoundPortal->m_unk_10.begin();
              sound != m_componentSoundPortal->m_unk_10.end(); ++sound) {
-            if (VoxSoundManager::Singleton == NULL) {
+            if (!*g_00514678) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                        "../../src/IO/Audio/VoxSoundManager.h");
             }
-            VoxSoundManager::Singleton->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
+            (*g_00514678)->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
         }
     }
 }
@@ -111,8 +120,9 @@ void CSoundPortalComponent::Update(int)
 void CSoundPortalComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
-        m_componentSoundPortal = new CComponentSoundPortal();
-        m_componentSoundPortal->Load(stream);
+        CComponentSoundPortal *component = new CComponentSoundPortal();
+        m_componentSoundPortal = component;
+        component->Load(stream);
     } else {
         m_componentSoundPortal = static_cast<CComponentSoundPortal *>(m_unk_8);
     }

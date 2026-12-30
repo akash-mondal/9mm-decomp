@@ -12,6 +12,9 @@ void ReportAssertFailure(const char *condition, int line, const char *source)
 
 }
 
+glitch::core::stringc &fn_00443cde(
+    glitch::core::stringc &value, const char *data, unsigned long length);
+
 void CMemoryStream::WriteShort(short value)
 {
     if (!AssureAddSize(2))
@@ -85,7 +88,10 @@ void CMemoryStream::Read(std::vector<int> &values)
 #pragma clang optimize off
 CMemoryStream::CMemoryStream(const void *data, unsigned int length, bool ownData)
 {
-    m_unk_4 = ownData ? length : 0;
+    unsigned int ownedLength = 0;
+    if (ownData)
+        ownedLength = length;
+    m_unk_4 = ownedLength;
     m_unk_8 = length;
     m_unk_C = 0;
     m_unk_0 = const_cast<char *>(static_cast<const char *>(data));
@@ -96,12 +102,12 @@ CMemoryStream::CMemoryStream(const void *data, unsigned int length, bool ownData
 void CMemoryStream::ReadString(glitch::core::stringc &value)
 {
     short length = static_cast<short>(ReadShort());
-    if (m_unk_8 < m_unk_C + length)
+    if (m_unk_C + length > m_unk_8)
         ReportAssertFailure("m_pos + length <= m_length", 431, kMemoryStreamSource);
 
     value.assign("");
     if (length > 0) {
-        value.append(&m_unk_0[m_unk_C], static_cast<unsigned long>(length));
+        fn_00443cde(value, &m_unk_0[m_unk_C], static_cast<unsigned long>(length));
         m_unk_C += length;
     }
 }

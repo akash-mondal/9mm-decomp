@@ -7,9 +7,9 @@
 
 // size 0x14
 struct CComponentBuiltinCollisionPlane : IComponentBase {
-    virtual ~CComponentBuiltinCollisionPlane(); // slot +0x00 0xf6ff2
+    HEADER_INLINE virtual ~CComponentBuiltinCollisionPlane(); // slot +0x00 0xf6ff2
 
-    void Load(CMemoryStream *); // 0xf60d6
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf60d6
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

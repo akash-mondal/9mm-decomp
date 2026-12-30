@@ -2,8 +2,20 @@
 #include "game/CMemoryStream.h"
 #include "game/CTemplatePortal.h"
 
+extern "C" void fn_0044465c(void *, void *);
+extern void *vt_00522c98;
+
+namespace std {
+template <>
+_Rb_tree<const CZonePortal *, const CZonePortal *, _Identity<const CZonePortal *>, less<const CZonePortal *>, allocator<const CZonePortal *> >::~_Rb_tree()
+{
+    fn_0044465c(this, _M_begin());
+}
+}
+
 CZonePortal::~CZonePortal()
 {
+    *reinterpret_cast<void **>(this) = &vt_00522c98;
     delete m_templatePortal;
     m_templatePortal = NULL;
 }
@@ -31,11 +43,15 @@ int CZonePortal::GetAmbianceCrossfadeDistance()
 
 CZonePortal::CZonePortal()
 {
+    *reinterpret_cast<void **>(this) = &vt_00522c98;
     m_unk_C = true;
-    m_unk_10 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_1C = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_28 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_unk_34 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    glitch::core::vector3df *point = &m_unk_10;
+    for (int i = 0; i < 4; ++i, ++point)
+    {
+        point->X = 0.0f;
+        point->Y = 0.0f;
+        point->Z = 0.0f;
+    }
     m_unk_40 = 0.0f;
     m_unk_44 = 0.0f;
     m_unk_48 = 0.0f;

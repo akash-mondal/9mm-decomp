@@ -51,17 +51,17 @@ void CCustomSkyBoxSceneNode::collectSkyboxNodes(glitch::scene::ISceneNode *node)
         m_unk_13C.push_back(entry);
     }
 
-    SceneNodeList::iterator child = node->m_children.begin();
-    SceneNodeList::iterator end = node->m_children.end();
-    for (; child != end; ++child)
+    for (SceneNodeList::iterator child = node->m_children.begin();
+         child != node->m_children.end(); ++child)
         collectSkyboxNodes(&*child);
 }
 
 bool CCustomSkyBoxSceneNode::onRegisterSceneNode()
 {
     if (m_unk_108 & 1) {
+        glitch::scene::CSceneManager *sceneManager = m_sceneManager;
         boost::intrusive_ptr<glitch::video::CMaterial> material;
-        m_sceneManager->registerNodeForRendering(
+        sceneManager->registerNodeForRendering(
             this, material, reinterpret_cast<void *>(1),
             glitch::scene::ESNRP_2, 0, 0x7fffffff);
     }

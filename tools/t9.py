@@ -2,11 +2,11 @@
 import os,sys,struct,pickle,subprocess,json,re,tempfile,hashlib,bisect
 R=os.path.expanduser('~/9mm-private'); O='/dev/shm/9mm/t'; HB=os.path.dirname(os.path.abspath(__file__))+'/h'
 def hb(p,k=''):
-    d=open(p,'rb').read(); H=struct.unpack_from('<16I',d); o=64+64+4*H[3]+12*H[4]+48*H[5]+4*H[6]; m=0
+    d=open(p,'rb').read(); H=struct.unpack_from('<16I',d); o=64+64+4*H[3]+12*H[4]+52*H[5]+4*H[6]; m=0
     for i in range(H[7]):
         v=struct.unpack_from('<i',d,o+8*i)[0]; m=max(m,v)
     return HB+k+('' if m<0x1a00 else '64' if m<0xf000 else '512')
-CORP='/dev/shm/9mm/corpus'
+CORP='/dev/shm/9mm/corpus2' # corpus holds the inputs in the job format before stage 2
 _I=None
 def info():
     global _I
@@ -15,6 +15,7 @@ def info():
         _I['real']=open(O+'/real.bin','rb').read(); _I['A']=sorted(_I['F']); im=R+'/tools/imports.json'; _I['imp']=json.load(open(im)) if os.path.exists(im) else {}
     return _I
 SELF=0x27a0 # calls of a function to itself go here (program start, a trap), so that they are recorded like any other call
+PURE=0x27b0 # stands for __cxa_pure_virtual in vtables: a trap
 BI={}
 for i,n in {1:'memcpy',2:'memmove',3:'memset',4:'strlen',5:'strcmp',6:'strncmp',7:'strcpy',8:'strcat',9:'memcmp',10:'strcasecmp',11:'strchr',12:'strstr',13:'atoi',14:'tolower',15:'toupper',16:'strncpy',60:'__cxa_throw'}.items(): BI['_'+n]=i
 BI['__Unwind_Resume']=60; BI['_abort']=60; BI['___assert_rtn']=60; BI['_exit']=60
@@ -35,6 +36,96 @@ def import_words(n):
             for y in x['args']: k+=1 if '*' in y or '&' in y else 2 if re.search(r'\bdouble\b|long long|int64|off_t|CGPoint|CGSize|NSPoint|NSSize|CFRange|NSRange',y) else 4 if re.search(r'Rect\b',y) else 1
             _IW[x['name']]=12 if x.get('varargs') else k
     return _IW.get(n)
+_PW={}
+def sym_parts(sym):
+    """class or namespace, method name, parameter types of a symbol"""
+    if not _PW.get(''): most_words('__Z1fv',0)
+    d=_PW[''].get(sym,'')
+    if not d.endswith((')',') const')): return None
+    con=d.endswith('const'); d=d[:d.rindex(')')]; k=0; i=len(d)
+    while i>0:
+        i-=1; k+=(d[i]==')')-(d[i]=='(')
+        if k<0: break
+    P=[]; k=0; c=''
+    for x in d[i+1:]:
+        k+=(x in '<([')-(x in '>)]')
+        if x==',' and k==0: P.append(c.strip()); c=''
+        else: c+=x
+    P+=[c.strip()] if c.strip() else []; h=d[:i]; k=0; cut=-1
+    for j,x in enumerate(h):
+        k+=(x in '<(')-(x in '>)')
+        if x==' ' and k==0: h=h[j+1:]; break # result type of a template function
+    k=0
+    for j,x in enumerate(h):
+        k+=(x in '<(')-(x in '>)')
+        if h[j:j+2]=='::' and k==0: cut=j
+    return (h[:cut] if cut>=0 else ''),h[cut+2 if cut>=0 else 0:],P,con
+def words_of(t):
+    """size of a type in words, 0 if unknown"""
+    import typed
+    if not _SG: boolret(0)
+    if t in('double','long long','unsigned long long'): return 2
+    if t.endswith('*') or re.fullmatch(r'(unsigned |signed )?(int|long|float|bool|short)|float|bool|unsigned|(\w+::)*E[A-Z_0-9]+',t): return 1
+    x=_SG.get('def',{}).get(typed.sid(t)); return (x[0]+3)//4 if x else 0
+_RT={}
+def result_words(a):
+    """size of the object that a function returns by hidden pointer, from the result type in the headers, 0 if unknown"""
+    if not _RT:
+        _RT[0]=''
+        for d,_,F in os.walk(R+'/src/include'):
+            for f in F:
+                if f.endswith('.h'):
+                    for m in re.finditer(r'^\s*(?:virtual |static |inline )*(?:const )?([\w:<>, *]+?) ?\b(?:\w+|operator[^\w\s(]+)\([^\n]*// (?:slot \S+ )?0x([0-9a-f]+)',open(d+'/'+f).read(),re.M): _RT[int(m[2],16)]=m[1]
+    t=_RT.get(a,'')
+    if re.fullmatch(r'(std::)?w?string|(glitch::core::)?string[cw]|boost::intrusive_ptr<.*>',t): return 1
+    if re.match(r'std::(vector|set|map|list|deque)<',t): return {'v':3,'s':6,'m':6,'l':2,'d':10}[t[5]]
+    if not t or '*' in t: return 0
+    w=words_of(t)
+    if w: return w
+    k=[x for x in _SG.get('def',{}) if x.endswith('__'+t.split('::')[-1])]; return (_SG['def'][k[0]][0]+3)//4 if len(k)==1 else 0
+_FL={}
+def room(sym,a,hidden):
+    """how many words behind each of the first four argument words a callee can fill, from the types: a constructor of std::string fills one word, not its neighbours"""
+    if sym in _FL: return _FL[sym]
+    x=sym_parts(sym) if sym.startswith('__Z') else None; r=[16]*4
+    if x:
+        cl,n,P,con=x; L=[min(32,result_words(a) or 32)] if hidden else []; sg=_SG.get('sig',{}).get(a) if _SG or boolret(0) or 1 else None
+        w=words_of(cl) if cl else 0
+        if w and not (sg and not any(q.endswith('*this') for q in sg[2])): L.append(0 if con else min(w,16))
+        for y in P:
+            m=re.match(r'(.*?)( const)?([*&])$',y)
+            if m: L.append(0 if m[2] else (min(words_of(m[1]),16) or 16) if m[1] not in('char','void','unsigned char','wchar_t') else 16)
+            elif y in('double','long long','unsigned long long'): L+=[16,16]
+            elif words_of(y)<=1: L.append(16)
+            else: L+=[16]*max(1,words_of(y))
+        r=(L+[16]*4)[:4]
+    _FL[sym]=r; return r
+def most_words(sym,hidden):
+    """the most argument words that a C++ function of this symbol can take (with `this`), None if a parameter is an object by value"""
+    if sym in _PW: return _PW[sym]
+    if not sym.startswith('__Z'): return None
+    if not _PW.get(''):
+        L=sorted({n for v in info()['F'].values() for n in v if n.startswith('__Z')}|{n for n in info()['A2S'] if n.startswith('__Z')})
+        o=subprocess.run(['c++filt','-_'],input='\n'.join(L),capture_output=True,text=True).stdout.split('\n'); _PW['']=dict(zip(L,o))
+    d=_PW[''].get(sym,''); r=None
+    if d.endswith((')',') const')) and not d.startswith(('vtable','guard','typeinfo')):
+        d=d[:d.rindex(')')]; k=0; i=len(d)
+        while i>0: # the last parameter list
+            i-=1; k+=(d[i]==')')-(d[i]=='(')
+            if k<0: break
+        P=[]; k=0; c=''
+        for x in d[i+1:]:
+            k+=(x in '<([')-(x in '>)]')
+            if x==',' and k==0: P.append(c); c=''
+            else: c+=x
+        P+=[c] if c.strip() else []; r=1
+        for y in P:
+            y=y.strip()
+            if y.endswith(('*','&')): r+=1
+            elif y in('double','long long','unsigned long long'): r+=2
+            elif re.fullmatch(r'(unsigned |signed )?(char|short|int|long|bool|float)|unsigned|bool|wchar_t|(\w+::)*E[A-Z_0-9]+',y): r+=1
+            else: r=None; break
+    _PW[sym]=r=None if r is None else r+(1 if hidden else 0); return r
 def args_of(a):
     """argument words a function reads, or passes on by jumping to another function"""
     if a in _AR: return _AR[a]
@@ -46,6 +137,8 @@ def args_of(a):
         if y: [AR.setdefault(w,set(k)) for w,k in y['args'].items()]; q+=[z for z in y['tail'] if z]
         elif x in I['stubs']: k=import_words(I['stubs'][x]); [AR.setdefault(w,{0}) for w in range(3 if k is None else k)]
     if 0 in X['tail']: [AR.setdefault(w,{0}) for w in range(4)] # jump through a pointer
+    top=[most_words(n,X['ret']==4) for n in I['F'][a]]
+    if top and None not in top: AR={w:k for w,k in AR.items() if w<max(top)}
     _AR[a]=AR; return AR
 _BO={}
 def boolish(f):
@@ -78,7 +171,7 @@ _SG={}
 def boolret(t):
     """does this function return bool, according to the headers?"""
     if not _SG:
-        try: g=pickle.load(open('/dev/shm/9mm/typed.pkl','rb'))['sig']; _SG.update({a:x[0]=='_Bool' for a,x in g.items()}); _SG['sig']=g
+        try: g=pickle.load(open('/dev/shm/9mm/typed.pkl','rb'))['sig']; _SG.update({a:x[0]=='_Bool' for a,x in g.items()}); _SG['sig']=g; _SG['def']=pickle.load(open('/dev/shm/9mm/typed.pkl','rb'))['def']
         except OSError: _SG[0]=False
     return _SG.get(t,False)
 def parbool(a):
@@ -121,6 +214,9 @@ def job(a,extra=()):
     def safe(v): # globals that may be given a pointer: zero at start, no functions or vtables
         return (0x5165a0<=v<0x51d720 or 0x558e20<=v<0x59a000 or v>=0x59e000) and v&3==0
     g=[v for v in glob if safe(v)][:250]
+    # library functions that GCC can expand in place (strcmp with a constant): the rewrite may call them where the original has no call
+    for t,n in I['stubs'].items():
+        if 0<BI.get(re.sub(r'\$.*','',n),0)<60: cal[t]=1
     C=[]
     for t in sorted(cal,key=lambda t:SELF if t==a else t):
         fl=0; b=0; rd=[0]*4; wr=[0]*4; mask=0
@@ -129,6 +225,9 @@ def job(a,extra=()):
             if im: mask=im.get('mask',0); rd=im.get('rd',rd); wr=im.get('wr',wr); fl|=1 if im.get('fr') else 0
             elif fr_of(I,t): fl|=1
             k=import_words(n)
+            if k is None or k>=12:
+                q=most_words(n,I['pop'].get(t))
+                if q is not None: k=q
             if k is not None and k<12: mask=(1<<min(16,k))-1; fl|=64
         elif t in I['INF']:
             ti=I['INF'][t]; nr=min(3,ti['reg']); fl|=nr<<4; rd=(ti['rd'] if not nr else [0]*4); wr=(ti['wr'] if not nr else [0]*4); mask=(1<<nr)-1; fl|=1 if fr_of(I,t) else 0
@@ -137,7 +236,9 @@ def job(a,extra=()):
             fl|=128 if boolret(t) else 0
             fl|=64 # the mask is complete: other words are not read by the callee
         if (t in I['INF'] and I['INF'][t]['ret']==4) or (t in I['stubs'] and I['pop'].get(t)): fl|=2
-        C.append(struct.pack('<4I4I4I',SELF if t==a else t,fl,b,mask,*[x&0xffffffff for x in rd],*[x&0xffffffff for x in wr]))
+        nm_=I['stubs'].get(t) or I['F'][t][0]
+        if (I['stubs'].get(t) or I['F'][t][0]) in('__ZdlPv','__ZdaPv'): b=17 # delete of a null pointer does nothing: GCC tests before the call, clang does not
+        C.append(struct.pack('<4I4I4I4B',SELF if t==a else t,fl,b,mask,*[x&0xffffffff for x in rd],*[x&0xffffffff for x in wr],*room(nm_,t,fl&2)))
     AR=args_of(a)
     NR=min(3,X['reg']); ar={w+NR:k for w,k in AR.items()}; ar.update({i:{0} for i in range(NR)}); na=min(32,max(ar)+1 if ar else 0); ak=bytearray(64)
     if X['ret']==4: na=max(na,1)
@@ -159,8 +260,9 @@ def job(a,extra=()):
     h=struct.pack('<16I',0x4a4f4239,a,I['NEXT'][a]-a,len(bb),len(sites),len(C),len(g),len(ks),len(imm),len(fimm),nm,na,fr_of(I,a)|(2 if re.search(r'D[012]Ev$',I['F'][a][0]) else 0),X['ret'],len(fixes),NR)
     return h+bytes(ak)+struct.pack('<%dI'%len(bb),*bb)+b''.join(struct.pack('<3I',*sites[r]) for r in sorted(sites))+b''.join(C)+struct.pack('<%dI'%len(g),*g)+b''.join(struct.pack('<2I',*k) for k in ks)+struct.pack('<%dI'%len(imm),*imm)+struct.pack('<%df'%len(fimm),*fimm)+M+fx+fb
 def sh(cmd,t=60):
-    try: r=subprocess.run(cmd,capture_output=True,timeout=t,env={'STARTS':O+'/starts.bin','REAL':O+'/real.bin','PATH':'/usr/bin:/bin'})
+    try: r=subprocess.run(cmd,capture_output=True,timeout=t,env={'STARTS':O+'/starts.bin','REAL':O+'/real.bin','PATH':'/usr/bin:/bin',**({'DBGC':os.environ['DBGC']} if 'DBGC' in os.environ else {})})
     except subprocess.TimeoutExpired: return {'error':'timeout'}
+    if 'DBGC' in os.environ: sys.stderr.write(r.stderr.decode('latin1'))
     s=r.stdout.decode('latin1').strip().split('\n')[-1]
     try: return json.loads(s)
     except Exception: return {'error':'harness exit %s %s'%(r.returncode,s[:200])}
@@ -174,6 +276,7 @@ class LinkError(Exception): pass
 def resolve(n):
     I=info()
     if n.endswith('$self'): return SELF
+    if n=='___cxa_pure_virtual': return PURE
     if n in I['N2A']: return I['N2A'][n]
     if n in I['A2S']: return I['A2S'][n]
     if n in I['D']: return I['D'][n]
@@ -188,7 +291,19 @@ def resolve(n):
     m=re.match(r'_{1,2}Z(?:L|N\d*)?\d*(?:g|sub|fn|k|s)_([0-9a-f]{8})',n)
     if m: return int(m[1],16)
     return None
+def stubs_of(a):
+    """stub addresses that the original function (with the inline code it reaches) calls"""
+    if a in _ST: return _ST[a]
+    I=info(); W=I['W']; q=[a]; seen={a}; o=set()
+    while q:
+        fi=I['INF'][q.pop()]
+        for t in [x[0] for x in fi['sites'].values()]+list(fi['tail']):
+            if t in I['stubs']: o.add(t)
+            elif t in W and t not in seen: seen.add(t); q.append(t)
+    _ST[a]=o; return o
+_ST={}
 def link(objf,want):
+    weak=lambda n:info()['A2S'][n] if n in info()['A2S'] and n in info()['N2A'] and info()['A2S'][n] in stubs_of(info()['N2A'][want]) else None
     d=open(objf,'rb').read(); nc=struct.unpack_from('<I',d,16)[0]; o=28; secs=[]; so=ns=st=0; ind=0
     for _ in range(nc):
         c,s=struct.unpack_from('<2I',d,o)
@@ -208,7 +323,7 @@ def link(objf,want):
     for n,t,se,de,v in sy:
         und=(t&0xe)==0
         if und:
-            r=resolve(n)
+            r=weak(n) or resolve(n)
             if r is None: miss.append(n)
             addr.append(r or 0)
         else:
@@ -216,11 +331,11 @@ def link(objf,want):
             if n==want: entry=v; addr.append(SELF); continue
             r=None
             if not isdata:
-                r=I['N2A'].get(n)
+                r=weak(n) or I['N2A'].get(n)
                 if r is None:
                     q=re.match(r'(.*)([CD])([12])(E.*)$',n)
                     if q: r=I['N2A'].get(q[1]+q[2]+'21'[int(q[3])-1]+q[4])
-                if r is not None and r==I['N2A'].get(want): r=SELF
+                if r is not None and r==I['N2A'].get(want): r=SELF if n in I['N2A'] else None # the other variant of a constructor that the original has only once: our own code
                 if r is None: r=I['A2S'].get(n)
             if isdata: r=I['D'].get(n,I['ext'].get(n))
             addr.append(r if r is not None else B+v)
@@ -241,8 +356,19 @@ def link(objf,want):
             if w0&0x80000000:
                 ty=(w0>>24)&15; ln=(w0>>28)&3; pc=(w0>>30)&1; at=base+(w0&0xffffff); val=w1
                 if ty in(2,4):
-                    i+=1; continue  # difference of two local addresses stays as it is
-                if ty==0 and ln==2: struct.pack_into('<I',m,at,(P(at)+B)&0xffffffff if not pc else P(at)); continue
+                    i+=1 # difference of two local addresses: stays as it is, unless the first is something that belongs to the original (position independent code)
+                    if x[0]=='__text' and ln==2:
+                        for (n,tt,se,de,vv),ad in zip(sy,addr):
+                            if vv==val and se and (tt&0xe)==0xe and ad!=B+vv: struct.pack_into('<I',m,at,(P(at)+ad-B-vv)&0xffffffff); break
+                    continue
+                if ty==0 and ln==2:
+                    v=P(at) # symbol + offset; w1 is the address of the symbol
+                    if not pc:
+                        t=v+B
+                        for (n,tt,se,de,vv),ad in zip(sy,addr):
+                            if vv==val and se and (tt&0xe)==0xe and ad!=B+vv: t=ad+v-vv; break
+                        struct.pack_into('<I',m,at,t&0xffffffff)
+                    continue
                 raise LinkError('relocation type %d'%ty)
             at=base+w0; sn=w1&0xffffff; pc=(w1>>24)&1; ln=(w1>>25)&3; ex=(w1>>27)&1; ty=w1>>28
             if ln!=2: raise LinkError('short relocation')
@@ -257,8 +383,10 @@ def link(objf,want):
                     if vv==v and se and (tt&0xe)==0xe and ad!=B+vv: struct.pack_into('<I',m,at,(ad-(B+at+4))&0xffffffff); break
             elif not pc:
                 v=P(at); t=v+B  # points into a section: may be a symbol that belongs to the original
-                for (n,tt,se,de,vv),ad in zip(sy,addr):
-                    if vv==v and se==sn and ad!=B+vv: t=ad; break
+                inside=[(vv,-(ad!=B+vv),ad) for (n,tt,se,de,vv),ad in zip(sy,addr) if se==sn and vv<=v and (tt&0xe)==0xe]
+                if inside:
+                    vv,_,ad=max(inside,key=lambda x:(x[0],-x[1]))
+                    if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text'): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4)
                 struct.pack_into('<I',m,at,t&0xffffffff)
     return struct.pack('<4I',B+entry,0,0,0)+bytes(m)
 CC=['clang-18','-target','i386-apple-macosx10.7','-mdynamic-no-pic','-fno-exceptions','-fno-rtti','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-fno-builtin','-fno-stack-protector','-mno-sse4.1','-D_GLIBCXX_EXTERN_TEMPLATE=0','-w','-nostdinc','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.39.0/boost_1_39_0','-isystem',os.popen('clang-18 -print-resource-dir').read().strip()+'/include']
@@ -294,12 +422,21 @@ def objs(src,inc,opts=('-O1','-O2')):
     def ni(m):
         a=orig(m[2]); h,b=m[0].split('\n',1)
         # library functions the original imports (std::string) are never inlined in it
-        if a is None and '_'+m[2] in S: h=re.sub(r' (#\d+)',r' noinline \1',h,count=1)
+        if '_'+m[2] in S: h=re.sub(r' (#\d+)',r' noinline \1',h,count=1)
         if a is not None and a not in W: h=re.sub(r' (#\d+)',r' noinline \1',h,count=1)
         if a is not None:
             c=re.sub(r'@("?)'+re.escape(m[2])+r'\1\(',lambda q:'@"'+m[2]+'$self"(',b)
             if c!=b: decl.append('declare void @"'+m[2]+'$self"()'); b=c
         return h+'\n'+b
+    # the difference of two pointers is an exact division; GCC computes it as shift and multiplication by the inverse. The same here, so that ranges whose
+    # length is no multiple of the element size (inputs have them) give the same number
+    def exact(m):
+        n=int(m[4]); k=(n&-n).bit_length()-1; q=n>>k; t='%xd'+re.sub(r'\W','_',m[1])
+        if n<=0: return m[0]
+        return f'  {m[1]} = ashr i32 {m[3]}, {k}' if q==1 else f'  {t} = ashr i32 {m[3]}, {k}\n  {m[1]} = mul i32 {t}, {pow(q,-1,2**32)}'
+    ir=re.sub(r'^  (%\S+) = (sdiv exact) i32 (\S+), (\d+)',exact,ir,flags=re.M)
+    # variables that exist in the original stay, even if they are only written
+    D=info()['D']; ir=re.sub(r'^(@"?([^\s"]+)"? = )internal (?=(?:unnamed_addr |local_unnamed_addr )?global )',lambda m:m[1] if '_'+m[2] in D else m[0],ir,flags=re.M)
     ir=re.sub(r'^define (.*?)@"?([^\s"(]+)"?\([^\n]*\n.*?^\}',ni,ir,flags=re.M|re.S); open(d+'/x.ll','w').write(ir+'\n'+'\n'.join(sorted(set(decl)))+'\n')
     def one(k):
         r=subprocess.run(['clang-18','-target','i386-apple-macosx10.7',k,'-mdynamic-no-pic','-ffp-contract=off','-mno-sse4.1','-w','-c','-x','ir',d+'/x.ll','-o',f'{d}/{k}.o'],capture_output=True,text=True,timeout=120)
@@ -313,17 +450,21 @@ def objs(src,inc,opts=('-O1','-O2')):
     return d,T
 def drop(d):
     import shutil; shutil.rmtree(d,ignore_errors=True)
+def recal(old,new):
+    """the stored job with the callee table of the new one: the order of the globals must stay as it was when the inputs were made"""
+    def at(d): H=struct.unpack_from('<16I',d); o=128+4*H[3]+12*H[4]; return o,o+52*H[5],H[5]
+    a,b,_=at(old); c,e,n=at(new); d=bytearray(old[:a]+new[c:e]+old[b:]); struct.pack_into('<I',d,20,n); return bytes(d)
 def testobj(a,d,rt,opts=('-O1','-O2')):
     I=info(); g=gen(a)
     if g.get('error') or not g.get('inputs'): return {'verdict':'NOINPUT','gen':{'blocks':g.get('blocks',0),'covered':0,'inputs':0}}
-    res={'gen':{k:g[k] for k in('inputs','blocks','covered','mutants','killed','missing')},'verdict':'PASS'}; p=f'{CORP}/{a:08x}'
+    res={'gen':{k:g[k] for k in('inputs','blocks','covered','mutants','killed','missing')},'verdict':'PASS'}; p=f'{CORP}/{a:08x}'; pj=f'{d}/{a:08x}.job'; open(pj,'wb').write(recal(open(p+'.job','rb').read(),job(a)))
     for op in opts:
         bl=None; e=None
         for n in I['F'][a]:
             try: bl=link(f'{d}/{op}.o',n); break
             except LinkError as ex: e=e or ex
         if bl is None: return {'verdict':'ERROR','error':str(e)}
-        b=f'{d}/{a:08x}{op}.b'; open(b,'wb').write(bl); r=sh([hb(p+'.job','t'),'test',O+'/image.bin',p+'.job',p+'.in',b,str(rt)],60)
+        b=f'{d}/{a:08x}{op}.b'; open(b,'wb').write(bl); r=sh([hb(pj,'t'),'test',O+'/image.bin',pj,p+'.in',b,str(rt)],60)
         if r.get('error'): return {'verdict':'ERROR','error':r['error'],'opt':op}
         if r['failed']: res.update(verdict='FAIL',opt=op,failed=r['failed'],fails=r['fails']); break
     return res

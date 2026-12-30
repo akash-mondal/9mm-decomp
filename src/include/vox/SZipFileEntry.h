@@ -7,9 +7,9 @@
 namespace vox {
 // size about 0x30 (never allocated alone)
 struct SZipFileEntry {
-    SZipFileEntry(const vox::SZipFileEntry &); // 0x1ce174
-    ~SZipFileEntry(); // 0x1ce6b6
-    vox::SZipFileEntry &operator=(const vox::SZipFileEntry &); // 0x1ce0f4
+    HEADER_INLINE SZipFileEntry(const vox::SZipFileEntry &); // 0x1ce174
+    HEADER_INLINE ~SZipFileEntry(); // 0x1ce6b6
+    HEADER_INLINE vox::SZipFileEntry &operator=(const vox::SZipFileEntry &); // 0x1ce0f4
 
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_0; // +0x0
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_unk_4; // +0x4

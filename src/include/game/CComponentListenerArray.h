@@ -6,9 +6,9 @@
 
 // size about 0x34 (never allocated alone)
 struct CComponentListenerArray {
-    CComponentListenerArray(); // 0x84f9a
-    void AddComponent(IComponentEventListener *); // 0x6c3e4
-    void RemoveComponent(IComponentEventListener *); // 0x8a960
+    HEADER_INLINE CComponentListenerArray(); // 0x84f9a
+    HEADER_INLINE void AddComponent(IComponentEventListener *); // 0x6c3e4
+    HEADER_INLINE void RemoveComponent(IComponentEventListener *); // 0x8a960
 
     IComponentEventListener *pad_0[8]; // +0x0
     std::bitset<128ul> m_unk_20; // +0x20

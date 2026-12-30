@@ -14,12 +14,12 @@ struct BlendController {
         float m_unk_4; // +0x4
     };
     BlendController(); // 0xb6f26
-    ~BlendController(); // 0xbf724
+    HEADER_INLINE ~BlendController(); // 0xbf724
     void update(int); // 0xb6fa8
     void setWeight(int, float); // 0xb7074
     void setWeight(int, float *); // 0xb7098
     float getWeight(int); // 0xb70ac
-    void setTransition(int, int); // 0xb70ce
+    float *setTransition(int, int); // 0xb70ce
     CustomSceneNodeAnimatorBlender *getRootAnimator(); // 0xb7102
     glitch::collada::ISceneNodeAnimator *getSetAnimator(int); // 0xb710e
     void init(CustomSceneNodeAnimatorBlender *, IComponent *); // 0xb7812

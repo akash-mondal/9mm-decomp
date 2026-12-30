@@ -7,13 +7,13 @@
 namespace vox {
 // size 0x10
 struct FileInterface {
-    virtual ~FileInterface(); // slot +0x00 0x1cd9be
+    HEADER_INLINE virtual ~FileInterface(); // slot +0x00 0x1cd9be
     virtual int Read(void *, int, int); // slot +0x08 0x1cd044
     virtual int Seek(int, vox::VoxFileSeekOrigin); // slot +0x0C 0x1cd094
     virtual int Tell(); // slot +0x10 0x1cd0be
     virtual bool Write(const void *, int, int); // slot +0x14 0x1cd0e2
-    virtual char *GetFilePath(); // slot +0x18 0x1cd78a
-    virtual void *GetFilePtr(); // slot +0x1C 0x1cd776
+    HEADER_INLINE virtual char *GetFilePath(); // slot +0x18 0x1cd78a
+    HEADER_INLINE virtual void *GetFilePtr(); // slot +0x1C 0x1cd776
 
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_filePath; // +0x4
     void *m_filePtr; // +0x8

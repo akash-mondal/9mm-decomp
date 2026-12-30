@@ -71,7 +71,9 @@ struct CGameSettings {
     bool m_unk_74; // +0x74
     bool m_unk_75; // +0x75
     int m_unk_78; // +0x78
-    int m_unk_7C[285]; // +0x7C
+    int m_unk_7C[15]; // +0x7C
+    int m_unk_B8[15][2]; // +0xB8
+    int m_unk_130[15][16]; // +0x130
     int m_unk_4F0; // +0x4F0
     int m_unk_4F4; // +0x4F4
     int m_unk_4F8; // +0x4F8

@@ -16,53 +16,54 @@ namespace Menus {
 
 void MainMenuSounds::UpdateFocusedSlider(int sliderId, int x, int y)
 {
-    switch (sliderId) {
-    case 0x155: {
+    unsigned int storage[9];
+
+    if (sliderId == 0x155) {
         SetMasterVolume(x, y);
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton) {
+        glitch::core::vector3df *masterZero =
+            new (storage + 6) glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+        if (VoxSoundManager::Singleton == 0) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
-        break;
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", *masterZero, 0, false);
+        return;
     }
-    case 0x156: {
+    if (sliderId == 0x156) {
         SetSfxVolume(x, y);
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton) {
+        glitch::core::vector3df *sfxZero =
+            new (storage + 3) glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+        if (VoxSoundManager::Singleton == 0) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("sfx_menu_confirm", zero, 0, false);
-        break;
+        VoxSoundManager::Singleton->Play("sfx_menu_confirm", *sfxZero, 0, false);
+        return;
     }
-    case 0x157:
+    if (sliderId == 0x157) {
         SetMusicVolume(x, y);
-        break;
-    case 0x158: {
+        return;
+    }
+    if (sliderId == 0x158) {
         SetVfxVolume(x, y);
-        if (!VoxSoundManager::Singleton) {
+        if (VoxSoundManager::Singleton == 0) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
         if (VoxSoundManager::Singleton->IsPlaying("vfx_level1_Kannon_14")) {
-            if (!VoxSoundManager::Singleton) {
+            if (VoxSoundManager::Singleton == 0) {
                 std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                             "../../src/IO/Audio/VoxSoundManager.h");
             }
             VoxSoundManager::Singleton->Stop("vfx_level1_Kannon_14", 0);
         }
-        glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
-        if (!VoxSoundManager::Singleton) {
+        glitch::core::vector3df *vfxZero =
+            new (storage) glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+        if (VoxSoundManager::Singleton == 0) {
             std::printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
                         "../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->Play("vfx_level1_Kannon_14", zero, 0, false);
-        break;
-    }
-    default:
-        break;
+        VoxSoundManager::Singleton->Play("vfx_level1_Kannon_14", *vfxZero, 0, false);
     }
 }
 

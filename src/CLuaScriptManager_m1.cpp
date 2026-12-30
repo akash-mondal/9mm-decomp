@@ -25,6 +25,8 @@ void lua_setfield(lua_State *L, int idx, const char *k);
 static const int LUA_GLOBALSINDEX = -10002;
 static const int MAX_LUA_THREADS = 50;
 
+CLuaScriptManager *CLuaScriptManager::Singleton = 0;
+
 CLuaScriptManager::CLuaScriptManager()
 {
     if (Singleton != 0) {

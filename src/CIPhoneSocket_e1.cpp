@@ -21,13 +21,14 @@ extern "C" void XP_DEBUG_OUT(const char *format, ...);
 
 bool CIPhoneSocket::IsReadyForRW()
 {
-    const int bit = 1 << (m_socket & 0x1f);
-    return (m_fdSet.fds_bits[static_cast<unsigned int>(m_socket) >> 5] & bit) > 0;
+    const unsigned int socket = static_cast<unsigned int>(m_socket);
+    const int mask = 1 << (socket & 0x1f);
+    return (m_fdSet.fds_bits[socket >> 5] & mask) > 0;
 }
 
 int CIPhoneSocket::GetHostByName(char *hostName)
 {
-    return SockUtility::GetHostByName(hostName);
+    return reinterpret_cast<int>(SockUtility::GetHostByName(hostName));
 }
 
 void CIPhoneSocket::SetBroadcast()

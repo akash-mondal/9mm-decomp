@@ -1,3 +1,4 @@
+#undef _GLIBCXX_EXTERN_TEMPLATE
 #include "Menus/IgmShopAmunitionMenu.h"
 #include "Menus/ConfrimForActionMenuState.h"
 #include "game/Application.h"
@@ -30,12 +31,20 @@ extern FlashEventManager *fn_0018324e(); // file-local GetFlashEventManager()
 
 namespace Menus {
 
+static inline MpManager *GetMultiplayerManager()
+{
+    if (!MpManager::Singleton)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+               "../../src/MultiplayerManager/MpManager.h");
+    return MpManager::Singleton;
+}
+
 void IgmShopAmunitionMenu::UpdateButtonPositions()
 {
     m_unk_C1 = false;
     m_unk_C4 = 0;
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+    for (int i = 0; i < m_unk_5C.size(); ++i)
     {
         FlashEventableObject *obj = m_unk_5C[i];
         if (obj->m_unk_C != 0)
@@ -54,7 +63,7 @@ void IgmShopAmunitionMenu::UpdateButtonPositions()
         m_unk_5C[i]->SetBounds(&bounds, pos.X, pos.Y);
 
         FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(m_unk_5C[m_unk_CC]);
-        unsigned int curIndex = static_cast<unsigned int>(arrowMenu->GetCurrentMenuIndex());
+        int curIndex = arrowMenu->GetCurrentMenuIndex();
         if (i == curIndex || i == curIndex - 1 || i == curIndex + 1)
         {
             if (m_unk_5C[i]->m_unk_4 != 8)
@@ -93,24 +102,18 @@ void IgmShopAmunitionMenu::GotFocus()
 
     GetFlashEventManager()->SetHandler(this);
 
-    for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+    for (int i = 0; i < m_unk_5C.size(); ++i)
     {
         if (m_unk_5C[i]->m_unk_8 == 0xf7)
         {
-            if (!MpManager::Singleton)
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                       "../../src/MultiplayerManager/MpManager.h");
-            bool disabled = MpManager::Singleton->IsBluetooth();
-            if (!disabled)
-            {
-                if (!MpManager::Singleton)
-                    printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-                           "../../src/MultiplayerManager/MpManager.h");
-                disabled = MpManager::Singleton->IsWiFi();
-            }
-            m_unk_5C[i]->SetState(disabled ? 1 : 0);
+            if (GetMultiplayerManager()->IsBluetooth() ||
+                GetMultiplayerManager()->IsWiFi())
+                m_unk_5C[i]->SetState(1);
+            else
+                m_unk_5C[i]->SetState(0);
         }
     }
+
 }
 
 void IgmShopAmunitionMenu::ShowConfirmDialog(int buttonId)
@@ -119,17 +122,18 @@ void IgmShopAmunitionMenu::ShowConfirmDialog(int buttonId)
         return;
 
     AmmoItemInfo info = *GetAmmoItemInfoIGM(buttonId - m_unk_C8);
+    int itemId = info.itemId;
     if (CGameProgress::Singleton[0] == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
-    if (!CGameProgress::Singleton[0]->m_upgradesManager.IsItemAvailableForPurchase(info.itemId))
+    if (!CGameProgress::Singleton[0]->m_upgradesManager.IsItemAvailableForPurchase(itemId))
         return;
 
     if (CGameProgress::Singleton[0] == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
-    if (CGameProgress::Singleton[0]->m_upgradesManager.CanAffordItem(info.itemId))
+    if (CGameProgress::Singleton[0]->m_upgradesManager.CanAffordItem(itemId))
     {
         FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
-        FlashManager::GetInstance()->ConfrimForActionMenu()->SetWantedItemId(info.itemId);
+        FlashManager::GetInstance()->ConfrimForActionMenu()->SetWantedItemId(itemId);
         FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(4);
     }
     else

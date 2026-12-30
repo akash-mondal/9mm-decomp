@@ -48,17 +48,22 @@ void MenuState::HandleMouseMoveEvent(const SEventInfo &event)
     }
 
     int index = 0;
-    for (std::vector<FlashEventableObject *>::iterator it = m_unk_5C.begin();
-         m_unk_5C.end() != it; ++it) {
+    bool found = false;
+    std::vector<FlashEventableObject *>::iterator it = m_unk_5C.begin();
+    while (m_unk_5C.end() != it) {
         FlashEventableObject *button = *it;
+        ++it;
         if (button->m_unk_8 != event.m_unk_20) {
             ++index;
-            continue;
+        } else {
+            found = true;
+            break;
         }
+    }
+    if (found) {
         m_unk_A4 = index;
         if (index != -1)
             m_unk_5C[index]->SetState(FlashEventableObject::E_STATE_8);
-        break;
     }
 }
 

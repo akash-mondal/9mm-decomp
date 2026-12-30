@@ -8,7 +8,7 @@
 #include "game/XPlayerManager.h"
 #include "glitch/core/vector3d.h"
 
-void FLASH_DBG(int, char *, ...);
+extern void fn_00443bc4(int, char *, ...);
 
 static XPlayerManager *GetXPlayerManager()
 {
@@ -60,7 +60,7 @@ void OnlineLoggingInScrn::HandleEvent(const SEventInfo &event)
     glitch::core::vector3df soundPos(0.0f, 0.0f, 0.0f);
     GetVoxSoundManager()->Play("sfx_menu_back", soundPos, 0, false);
     FlashManager::GetInstance()->PopMenu(false);
-    FLASH_DBG(8, "FlashButton::BACK");
+    fn_00443bc4(8, "FlashButton::BACK");
 }
 
 }

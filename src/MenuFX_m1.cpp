@@ -44,96 +44,6 @@ static inline bool HasControllerCharacter(RenderFX *fx)
     return false;
 }
 
-void MenuFX::SetMenu(const char *name, bool push)
-{
-    State *state = FindState(m_unk_104, name);
-    if (!state)
-        return;
-
-    if (m_unk_114.m_unk_4 > 0) {
-        State *previous = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        previous->LostFocus();
-        if (!push)
-            previous->Hide();
-
-        if (!(m_inputBehavior & 0x40)) {
-            if (push && GotoFrame(GetCharacter(previous->m_unk_48), "focus_out", true))
-                previous->m_unk_58 = 4;
-            else if (GotoFrame(GetCharacter(previous->m_unk_48), "hide", true))
-                previous->m_unk_58 = 2;
-        }
-
-        previous->m_unk_50 = m_controller.m_unk_10.m_traits_info;
-
-        if (m_inputBehavior & 8) {
-            if (GetCharacter(state->m_unk_48)->is(2)) {
-                static_cast<gameswf::sprite_instance *>(GetCharacter(previous->m_unk_48))->m_unk_EA = false;
-            }
-        }
-    }
-
-    if (!push)
-        m_unk_114.resize(m_unk_114.m_unk_4 - 1);
-    m_unk_114.append(&state, 1);
-
-    GetCharacter(state->m_unk_48)->m_unk_9B = true;
-
-    if (m_inputBehavior & 8) {
-        if (GetCharacter(state->m_unk_48)->is(2)) {
-            static_cast<gameswf::sprite_instance *>(GetCharacter(state->m_unk_48))->m_unk_EA = true;
-        }
-    }
-
-    m_character = GetCharacter(state->m_unk_48);
-
-    if (!(m_inputBehavior & 0x40)) {
-        GotoFrame(GetCharacter(state->m_unk_48), "show", true);
-    }
-
-    if (m_inputBehavior & 1)
-        SetFocusDefault();
-
-    state->Show();
-    state->GotFocus();
-    state->m_unk_58 = 1;
-}
-
-void MenuFX::Update(int deltaTime, bool paused)
-{
-    RenderFX::Update(deltaTime, paused);
-
-    if (m_unk_114.m_unk_4 >= 1) {
-        State *top = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
-        top->Update(deltaTime);
-    }
-
-    for (int i = m_unk_114.m_unk_4 - 2; i >= 0; --i) {
-        State *state = StateAt(m_unk_114, i);
-        if (GetCharacter(state->m_unk_48)->m_unk_9B) {
-            state = StateAt(m_unk_114, i);
-            state->UpdateBackground(deltaTime);
-        }
-    }
-
-    for (int i = 0; i < m_unk_104.m_unk_4; ++i) {
-        State *state = StateAt(m_unk_104, i);
-        if (state->m_unk_58 != 2)
-            continue;
-
-        if (GetCharacter(state->m_unk_48)->get_play_state() != 1)
-            continue;
-
-        state = StateAt(m_unk_104, i);
-        if (!GetCharacter(state->m_unk_48)->m_unk_9B)
-            continue;
-
-        if (!HasControllerCharacter(this)) {
-            state = StateAt(m_unk_104, i);
-            GetCharacter(state->m_unk_48)->m_unk_9B = false;
-        }
-    }
-}
-
 void MenuFX::PopMenu()
 {
     State *state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
@@ -201,3 +111,94 @@ void MenuFX::PopMenu()
     state = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
     state->m_unk_58 = 3;
 }
+
+void MenuFX::Update(int deltaTime, bool paused)
+{
+    RenderFX::Update(deltaTime, paused);
+
+    if (m_unk_114.m_unk_4 >= 1) {
+        State *top = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
+        top->Update(deltaTime);
+    }
+
+    for (int i = m_unk_114.m_unk_4 - 2; i >= 0; --i) {
+        State *state = StateAt(m_unk_114, i);
+        if (GetCharacter(state->m_unk_48)->m_unk_9B) {
+            state = StateAt(m_unk_114, i);
+            state->UpdateBackground(deltaTime);
+        }
+    }
+
+    for (int i = 0; i < m_unk_104.m_unk_4; ++i) {
+        State *state = StateAt(m_unk_104, i);
+        if (state->m_unk_58 != 2)
+            continue;
+
+        if (GetCharacter(state->m_unk_48)->get_play_state() != 1)
+            continue;
+
+        state = StateAt(m_unk_104, i);
+        if (!GetCharacter(state->m_unk_48)->m_unk_9B)
+            continue;
+
+        if (!HasControllerCharacter(this)) {
+            state = StateAt(m_unk_104, i);
+            GetCharacter(state->m_unk_48)->m_unk_9B = false;
+        }
+    }
+}
+
+void MenuFX::SetMenu(const char *name, bool push)
+{
+    State *state = FindState(m_unk_104, name);
+    if (!state)
+        return;
+
+    if (m_unk_114.m_unk_4 > 0) {
+        State *previous = StateAt(m_unk_114, m_unk_114.m_unk_4 - 1);
+        previous->LostFocus();
+        if (!push)
+            previous->Hide();
+
+        if (!(m_inputBehavior & 0x40)) {
+            if (push && GotoFrame(GetCharacter(previous->m_unk_48), "focus_out", true))
+                previous->m_unk_58 = 4;
+            else if (GotoFrame(GetCharacter(previous->m_unk_48), "hide", true))
+                previous->m_unk_58 = 2;
+        }
+
+        previous->m_unk_50 = m_controller.m_unk_10.m_traits_info;
+
+        if (m_inputBehavior & 8) {
+            if (GetCharacter(state->m_unk_48)->is(2)) {
+                static_cast<gameswf::sprite_instance *>(GetCharacter(previous->m_unk_48))->m_unk_EA = false;
+            }
+        }
+    }
+
+    if (!push)
+        m_unk_114.resize(m_unk_114.m_unk_4 - 1);
+    m_unk_114.append(&state, 1);
+
+    GetCharacter(state->m_unk_48)->m_unk_9B = true;
+
+    if (m_inputBehavior & 8) {
+        if (GetCharacter(state->m_unk_48)->is(2)) {
+            static_cast<gameswf::sprite_instance *>(GetCharacter(state->m_unk_48))->m_unk_EA = true;
+        }
+    }
+
+    m_character = GetCharacter(state->m_unk_48);
+
+    if (!(m_inputBehavior & 0x40)) {
+        GotoFrame(GetCharacter(state->m_unk_48), "show", true);
+    }
+
+    if (m_inputBehavior & 1)
+        SetFocusDefault();
+
+    state->Show();
+    state->GotFocus();
+    state->m_unk_58 = 1;
+}
+

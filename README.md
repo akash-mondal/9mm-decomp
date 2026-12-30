@@ -10,13 +10,13 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **1,578** | **85 KB** |
-| Rewritten, every branch tested or bytes identical | 2,460 | 227 KB |
-| Rewritten, some branches not reached by the test | 543 | 284 KB |
-| Rewritten, cannot be run by the test yet | 103 | 57 KB |
+| **Byte for byte the original** | **2,783** | **147 KB** |
+| Rewritten, every branch tested or bytes identical | 3,496 | 264 KB |
+| Rewritten, some branches not reached by the test | 460 | 247 KB |
+| Rewritten, cannot be run by the test yet | 85 | 45 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Tested so far: **23.5 %** of the functions, **19.0 %** of the code.
+Tested so far: **31.0 %** of the functions, **19.0 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -24,31 +24,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `CGameObject` | 71 | 81 |
+| `CGameObject` | 58 | 81 |
 | `PlayerAnimationComponent` | 56 | 61 |
-| `CFpsParticleSystemSceneNode` | 49 | 56 |
-| `CMemoryStream` | 41 | 43 |
-| `CWeaponManager` | 38 | 71 |
-| `CTrophyManager` | 34 | 41 |
-| `CLobbySkin` | 33 | 76 |
-| `MpManager` | 32 | 98 |
-| `RemotePlayerComponent` | 32 | 38 |
+| `CFpsParticleSystemSceneNode` | 48 | 56 |
+| `glitch::video::CNullDriver` | 46 | 114 |
+| `CMemoryStream` | 43 | 43 |
+| `CWeaponManager` | 40 | 71 |
+| `CLevel` | 38 | 117 |
+| `CLobbySkin` | 34 | 76 |
+| `DataPacketLobby` | 33 | 46 |
+| `RemotePlayerComponent` | 33 | 38 |
+| `MenuState` | 33 | 36 |
 | `NPCAnimationComponent` | 32 | 33 |
-| `DataPacketLobby` | 30 | 46 |
-| `MenuState` | 29 | 36 |
+| `CIPhoneSocket` | 31 | 31 |
+| `CTrophyManager` | 30 | 41 |
+| `(free functions)` | 29 | 717 |
+| `FlashArrowMenu` | 28 | 33 |
+| `RenderFX` | 27 | 45 |
+| `DefaultDataPacket` | 27 | 39 |
 | `CWeaponComponent` | 27 | 34 |
-| `FlashArrowMenu` | 27 | 33 |
-| `CLevel` | 26 | 117 |
 | `GLXPlayerUser` | 26 | 31 |
-| `CDestroyableComponent` | 26 | 28 |
-| `CMotionComponent` | 24 | 55 |
-| `CZone` | 23 | 49 |
+| `FlashButton` | 25 | 25 |
+| `CHealthComponent` | 23 | 24 |
 | `WeaponSwitcher` | 23 | 24 |
 | `CPlayerBaseComponent` | 23 | 23 |
 | `GLXPlayerHttp` | 23 | 23 |
-| `RenderFX` | 22 | 45 |
-| `CHealthComponent` | 22 | 24 |
-| `DefaultDataPacket` | 21 | 39 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 
@@ -79,5 +79,6 @@ Parts of the game's engine descend from open-source projects, and the rewritten 
 
 - `glitch`: [Irrlicht Engine](https://irrlicht.sourceforge.io) 1.5, Copyright (C) 2002-2009 Nikolaus Gebhardt, zlib licence
 - `gameswf`: gameswf by Thatcher Ulrich and others, public domain
+- Some menu, Flash and app classes (`RenderFX`, `MenuFX`, `MenuState`, `MenuWidget`, `Application`, `PostEffects`): the [OpenGangstar](https://github.com/OpenGangstar) decompilations of other games on the same engine served as a guide. MIT licence, Copyright (c) 2026 the Gangstar: Miami Vindication, Gangstar Rio: City of Saints and Gangstar: West Coast Hustle decompilation contributors. The licence text is in `LICENSE.OpenGangstar`
 
 9mm is a game by Gameloft. This project is not connected to Gameloft.

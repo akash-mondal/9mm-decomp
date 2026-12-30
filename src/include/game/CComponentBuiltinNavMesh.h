@@ -7,6 +7,6 @@
 
 // size about 0x4 (never allocated alone)
 struct CComponentBuiltinNavMesh : IComponentBase {
-    virtual ~CComponentBuiltinNavMesh(); // slot +0x00 0xf6f96
+    HEADER_INLINE virtual ~CComponentBuiltinNavMesh(); // slot +0x00 0xf6f96
 };
 SIZE_IS(CComponentBuiltinNavMesh, 0x4); // estimated

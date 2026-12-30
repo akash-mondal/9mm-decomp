@@ -11,8 +11,8 @@ struct DecoderMSWav : vox::DecoderInterface {
     virtual ~DecoderMSWav(); // slot +0x00 0x1e0fde
     virtual vox::DecoderCursorInterface *CreateNewCursor(vox::StreamCursorInterface *); // slot +0x10 0x1e1264
     virtual void DestroyCursor(vox::DecoderCursorInterface *); // slot +0x14 0x1e0efc
-    virtual int GetType(); // slot +0x18 0x1e12a0
-    virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e12aa
+    HEADER_INLINE virtual int GetType(); // slot +0x18 0x1e12a0
+    HEADER_INLINE virtual stb_vorbis **GetParam(); // slot +0x1C 0x1e12aa
 
     char pad_8[52]; // +0x8
     vox::DataNode *m_dataNode; // +0x3C

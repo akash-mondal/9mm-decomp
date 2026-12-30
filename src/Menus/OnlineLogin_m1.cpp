@@ -9,18 +9,15 @@
 #include "game/XPlayerManager.h"
 
 FlashEventManager *fn_00149b7b();
-void FLASH_DBG(int, char *, ...);
-
-template <typename T>
-static __attribute__((always_inline)) inline void PushBack(std::vector<T> &vector, const T &value)
-{
-    static void (std::vector<T>::* volatile pushBack)(const T &) = &std::vector<T>::push_back;
-    (vector.*pushBack)(value);
-}
+void fn_00443bc4(int, char *, ...);
+#define FLASH_DBG fn_00443bc4
 
 namespace Menus {
 
-namespace {
+__attribute__((noinline, optnone)) static void PushInt(std::vector<int> &values, const int &value)
+{
+    values.push_back(value);
+}
 
 enum LoginField {
     LOGIN_FIELD_NONE = 0,
@@ -31,20 +28,19 @@ enum LoginField {
 const int kPasswordOffset = 0x40;
 const int kMaxLoginLength = 0xf;
 
-}
-
+__attribute__((optnone))
 OnlineLogin::OnlineLogin()
     : MenuState("OnlineLogin")
 {
     m_unk_120 = false;
-    PushBack(m_unk_90, 5);
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_login", 0x1cb, "txt_login", 0x333, false, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_user_login", 0x1cc, "txt_btn_user_login", 0x486, false, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_pass_login", 0x1cd, "txt_btn_pass_login", 0xb9, false, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_remember_me", 0x1d0, "txt_remember_me", 0x1c7, false, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_forgotpass", 0x1ce, "txt_forgotpass", 0xbf, true, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_register", 0x1d1, "txt_register", 0xc0, false, false));
-    PushBack<FlashEventableObject *>(m_unk_5C, new FlashButton("btn_back", 0x104, "txt_back", 0x2fc, false, false));
+    PushInt(m_unk_90, 5);
+    m_unk_5C.push_back(new FlashButton("btn_login", 0x1cb, "txt_login", 0x333, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_user_login", 0x1cc, "txt_btn_user_login", 0x486, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_pass_login", 0x1cd, "txt_btn_pass_login", 0xb9, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_remember_me", 0x1d0, "txt_remember_me", 0x1c7, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_forgotpass", 0x1ce, "txt_forgotpass", 0xbf, true, false));
+    m_unk_5C.push_back(new FlashButton("btn_register", 0x1d1, "txt_register", 0xc0, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_back", 0x104, "txt_back", 0x2fc, false, false));
     m_unk_CC = FlashCharacter("txt_user_login", false);
     m_unk_F4 = FlashCharacter("txt_pass_login", false);
     m_unk_11C = LOGIN_FIELD_NONE;

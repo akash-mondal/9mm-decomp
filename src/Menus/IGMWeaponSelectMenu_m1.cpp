@@ -13,14 +13,27 @@ extern const SWeaponSelectData *GetWeaponPrimWeaponInfoIGM(int);
 extern const SWeaponSelectData *GetWeaponSecWeaponInfoIGM(int);
 extern const SSkillData *GetSkillInfoIGM(int);
 extern void GXCharToChar(char *, const char *, bool);
+extern int *g_005146dc __attribute__((visibility("internal")));
+extern "C" void __stack_chk_fail();
+
+struct TextBlock {
+    unsigned int w0, w1, w2, w3, w4, w5, w6, w7;
+};
+
+struct TextBuffer {
+    TextBlock q0, q1, q2, q3, q4, q5, q6, q7;
+    TextBlock q8, q9, q10, q11, q12, q13, q14, q15;
+    TextBlock q16, q17, q18, q19, q20, q21, q22, q23;
+    TextBlock q24, q25, q26, q27, q28, q29, q30, q31;
+    int guard;
+};
 
 namespace Menus {
 
 void IGMWeaponSelectMenu::ShowTexts(int mode, bool visible)
 {
     FlashManager *flash = FlashManager::GetInstance();
-    switch (mode) {
-    case 0:
+    if (mode == 0) {
         flash->SetVisible("txt_primaryname_igm", visible, false);
         flash->SetVisible("txt_primary_accuracy_igm", visible, false);
         flash->SetVisible("txt_primary_damage_igm", visible, false);
@@ -30,8 +43,7 @@ void IGMWeaponSelectMenu::ShowTexts(int mode, bool visible)
         flash->SetVisible("txt_primary_damage_data_igm", visible, false);
         flash->SetVisible("txt_primary_firerate_data_igm", visible, false);
         flash->SetVisible("txt_primary_capacity_data_igm", visible, false);
-        break;
-    case 1:
+    } else if (mode == 1) {
         flash->SetVisible("txt_secondaryname_igm", visible, false);
         flash->SetVisible("txt_secondary_accuracy_igm", visible, false);
         flash->SetVisible("txt_secondary_damage_igm", visible, false);
@@ -41,20 +53,18 @@ void IGMWeaponSelectMenu::ShowTexts(int mode, bool visible)
         flash->SetVisible("txt_secondary_damage_data_igm", visible, false);
         flash->SetVisible("txt_secondary_firerate_data_igm", visible, false);
         flash->SetVisible("txt_secondary_capacity_data_igm", visible, false);
-        break;
-    case 2:
+    } else if (mode == 2) {
         flash->SetVisible("txt_skillname_igm", visible, false);
         flash->SetVisible("txt_skill_info_igm", visible, false);
-        break;
-    default:
-        break;
     }
 }
 
 void IGMWeaponSelectMenu::SetStaticTexts()
 {
     FlashManager *flash = FlashManager::GetInstance();
-    char text[1024];
+    TextBuffer buffer;
+    buffer.guard = *g_005146dc;
+    char *text = reinterpret_cast<char *>(&buffer);
 
     CStrings *s1 = Application::GetInstance()->m_unk_44;
     GXCharToChar(text, s1->m_unk_0 + s1->m_unk_4[0x102c / 4], false);
@@ -117,6 +127,9 @@ void IGMWeaponSelectMenu::SetStaticTexts()
     flash->SetVisible("txt_getit_secondary", true, false);
     flash->SetTextScaled("txt_getit_skill", text, false, scale);
     flash->SetVisible("txt_getit_skill", true, false);
+
+    if (buffer.guard != *g_005146dc)
+        __stack_chk_fail();
 }
 
 void IGMWeaponSelectMenu::TryToBuyItem(int itemId)
@@ -124,10 +137,11 @@ void IGMWeaponSelectMenu::TryToBuyItem(int itemId)
     m_unk_C2 = true;
 
     if (m_unk_C4 == 2) {
-        if (!CGameProgress::Singleton[0]) {
+        if (CGameProgress::Singleton[0] == 0) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
         }
-        if (CGameProgress::Singleton[0]->m_upgradesManager.IsItemLockedForPurchase(itemId)) {
+        CGameProgress *progress = CGameProgress::Singleton[0];
+        if (progress->m_upgradesManager.IsItemLockedForPurchase(itemId)) {
             FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetWantedItemId(itemId);
             FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(0xe);
@@ -136,10 +150,11 @@ void IGMWeaponSelectMenu::TryToBuyItem(int itemId)
         }
     }
 
-    if (!CGameProgress::Singleton[0]) {
+    if (CGameProgress::Singleton[0] == 0) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
     }
-    if (CGameProgress::Singleton[0]->m_upgradesManager.CanAffordItem(itemId)) {
+    CGameProgress *progress = CGameProgress::Singleton[0];
+    if (progress->m_upgradesManager.CanAffordItem(itemId)) {
         FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
         FlashManager::GetInstance()->ConfrimForActionMenu()->SetWantedItemId(itemId);
         FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(4);
@@ -155,53 +170,54 @@ void IGMWeaponSelectMenu::ProcessContinueButton()
     int primWeaponId = GetWeaponPrimWeaponInfoIGM(m_unk_C8)->m_unk_20;
     int secWeaponId = GetWeaponSecWeaponInfoIGM(m_unk_CC)->m_unk_20;
     int skillId = GetSkillInfoIGM(m_unk_D0)->m_unk_10;
+    MpProfile **profile = &MpProfile::Singleton;
 
     if (m_unk_100[0][m_unk_C8]) {
-        if (!MpProfile::Singleton) {
+        if (!*profile) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                    "../../src/MultiplayerManager/MpProfile.h");
         }
-        MpProfile::Singleton->m_unk_14 = primWeaponId;
+        (*profile)->m_unk_14 = primWeaponId;
     } else {
-        if (!MpProfile::Singleton) {
+        if (!*profile) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                    "../../src/MultiplayerManager/MpProfile.h");
         }
-        if (MpProfile::Singleton->m_unk_14 <= 0) {
-            MpProfile::Singleton->m_unk_14 = 0x13a2;
+        if ((*profile)->m_unk_14 <= 0) {
+            (*profile)->m_unk_14 = 0x13a2;
         }
     }
 
     if (m_unk_100[1][m_unk_CC]) {
-        if (!MpProfile::Singleton) {
+        if (!*profile) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                    "../../src/MultiplayerManager/MpProfile.h");
         }
-        MpProfile::Singleton->m_unk_18 = secWeaponId;
+        (*profile)->m_unk_18 = secWeaponId;
     } else {
-        if (!MpProfile::Singleton) {
+        if (!*profile) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                    "../../src/MultiplayerManager/MpProfile.h");
         }
-        if (MpProfile::Singleton->m_unk_18 <= 0) {
-            MpProfile::Singleton->m_unk_18 = 0x235d;
+        if ((*profile)->m_unk_18 <= 0) {
+            (*profile)->m_unk_18 = 0x235d;
         }
     }
 
     if (m_unk_100[2][m_unk_D0]) {
-        if (!MpProfile::Singleton) {
+        if (!*profile) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                    "../../src/MultiplayerManager/MpProfile.h");
         }
-        MpProfile::Singleton->m_unk_1C = skillId;
-    } else {
-        if (!MpProfile::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
-                   "../../src/MultiplayerManager/MpProfile.h");
-        }
-        if (MpProfile::Singleton->m_unk_1C <= 0) {
-            MpProfile::Singleton->m_unk_1C = -1;
-        }
+        (*profile)->m_unk_1C = skillId;
+        return;
+    }
+    if (!*profile) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
+               "../../src/MultiplayerManager/MpProfile.h");
+    }
+    if ((*profile)->m_unk_1C <= 0) {
+        (*profile)->m_unk_1C = -1;
     }
 }
 

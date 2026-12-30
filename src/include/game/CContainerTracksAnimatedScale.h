@@ -9,7 +9,7 @@ struct CContainerTracksAnimatedScale : glitch::core::stringc,
                                         std::vector<CContainerTrackAnimatedScaleEvent> {
     CContainerTracksAnimatedScale(); // 0x89766
     CContainerTracksAnimatedScale(const CContainerTracksAnimatedScale &); // 0x8e1c0
-    ~CContainerTracksAnimatedScale(); // 0x8e218
+    ~CContainerTracksAnimatedScale() throw(); // 0x8e218
     CContainerTracksAnimatedScale &operator=(const CContainerTracksAnimatedScale &); // 0x8c33e
     void Load(CMemoryStream *); // 0x8c60a
 

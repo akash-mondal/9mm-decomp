@@ -11,14 +11,6 @@ FlashDeathMatchTable::~FlashDeathMatchTable()
 {
 }
 
-void FlashDeathMatchTable::SetMode(int mode)
-{
-    m_mode = mode;
-    std::string tableName = mode == 1 ? m_unk_10 : "t" + m_unk_10;
-    InitTable(tableName);
-    m_unk_C4 = 1;
-}
-
 void FlashDeathMatchTable::Update()
 {
     if (!m_unk_48)
@@ -56,13 +48,8 @@ void FlashDeathMatchTable::FillTableField(int row, int col, std::string text, fl
 
 bool FlashDeathMatchTable::IsPointIn(int x, int y) const
 {
-    if (x < m_unk_38.m_unk_0)
-        return false;
-    if (y < m_unk_38.m_unk_4)
-        return false;
-    if (x > m_unk_38.m_unk_8)
-        return false;
-    return y <= m_unk_38.m_unk_C;
+    return x >= m_unk_38.m_unk_0 && y >= m_unk_38.m_unk_4
+        && x <= m_unk_38.m_unk_8 && y <= m_unk_38.m_unk_C;
 }
 
 int FlashDeathMatchTable::GetMode()

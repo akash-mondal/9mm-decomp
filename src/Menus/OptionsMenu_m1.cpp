@@ -13,10 +13,10 @@ extern void GXCharToChar(char *, const char *, bool);
 extern FlashEventManager *fn_0005468d();
 
 template <>
-void std::vector<int>::push_back(const int &);
+void std::vector<int>::push_back(const int &) __attribute__((noinline));
 template <>
 void std::vector<FlashEventableObject *>::push_back(
-    FlashEventableObject *const &);
+    FlashEventableObject *const &) __attribute__((noinline));
 
 namespace Menus {
 
@@ -101,7 +101,7 @@ OptionsMenu::OptionsMenu()
     difficultyStrings.push_back(0x4ed);
 
     FlashMultiTextButton *difficultyButton = new FlashMultiTextButton(
-        "btn_difficulty_select", 0x33, "txt_difficulty_select",
+        "btn_difficulty_select", 0x33, std::string("txt_difficulty_select"),
         difficultyStrings, 0, false);
     m_unk_5C.push_back(difficultyButton);
 

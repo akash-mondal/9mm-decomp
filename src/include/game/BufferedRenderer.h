@@ -13,18 +13,18 @@
 // size about 0x138 (never allocated alone)
 struct BufferedRenderer {
     struct Batch;
-    ~BufferedRenderer(); // 0x43cc14
-    BufferedRenderer(glitch::video::IVideoDriver *); // 0x43ce02
-    MaterialData *getWireMaterial(); // 0x439798
-    void applyMaskState(int); // 0x439860
-    void ensureBufferCapacity(int); // 0x439d6e
-    void reset(); // 0x439f80
-    void flush(); // 0x43acf4
-    void queueIndexedTriangles(const Vertex *, int, const unsigned short *, int); // 0x43b00e
-    void queueBuffer(const boost::intrusive_ptr<glitch::video::CVertexStreams> &, glitch::video::E_PRIMITIVE_TYPE); // 0x43b112
-    void createBlendModeMaterial(boost::intrusive_ptr<glitch::video::CMaterialRenderer>, int, const char *); // 0x43b6aa
-    void setTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x43b8d4
-    void clearTextures(); // 0x43c730
+    HEADER_INLINE ~BufferedRenderer(); // 0x43cc14
+    HEADER_INLINE BufferedRenderer(glitch::video::IVideoDriver *); // 0x43ce02
+    HEADER_INLINE MaterialData *getWireMaterial(); // 0x439798
+    HEADER_INLINE void applyMaskState(int); // 0x439860
+    HEADER_INLINE void ensureBufferCapacity(int); // 0x439d6e
+    HEADER_INLINE void reset(); // 0x439f80
+    HEADER_INLINE void flush(); // 0x43acf4
+    HEADER_INLINE void queueIndexedTriangles(const Vertex *, int, const unsigned short *, int); // 0x43b00e
+    HEADER_INLINE void queueBuffer(const boost::intrusive_ptr<glitch::video::CVertexStreams> &, glitch::video::E_PRIMITIVE_TYPE); // 0x43b112
+    HEADER_INLINE void createBlendModeMaterial(boost::intrusive_ptr<glitch::video::CMaterialRenderer>, int, const char *); // 0x43b6aa
+    HEADER_INLINE void setTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x43b8d4
+    HEADER_INLINE void clearTextures(); // 0x43c730
 
     gameswf::render_handler::buffer_mode m_unk_0; // +0x0
     bool m_unk_4; // +0x4

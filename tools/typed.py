@@ -115,16 +115,16 @@ def build():
             if m: deps.add((m[1],"*" not in ty))
         if at<size: o.append(f"char gap_{at:X}[{size-at}];")
         return I,size,f'typedef _Pragma("pack(push, 1)") struct {I} {{ {" ".join(o)} }} {I};',deps
-    DEF={}
+    DEF={}; CPP={}; VA={}
     for k in REC:
         if 0<REC[k][1]<4000000:
-            I,size,s,dp=decl(k); DEF.setdefault(I,(size,s,dp))
+            I,size,s,dp=decl(k); DEF.setdefault(I,(size,s,dp)); CPP.setdefault(I,REC[k][0])
     # the address comment behind a declaration in the headers gives the result type
     RT={}; G={}
     for p,_,fs in os.walk(INC):
         for f in fs:
             for l in open(p+"/"+f,errors="replace"):
-                m=re.match(r"\s*((?:virtual |static |inline |extern |explicit )*)(.*?)(operator[^(]*|~?\b\w+)\((.*)// (0x[0-9a-f]+)",l)
+                m=re.match(r"\s*((?:virtual |static |inline |extern |explicit |HEADER_INLINE |FORCE_INLINE )*)(.*?)(operator[^(]*|~?\b\w+)\((.*)// (?:slot \+0x\w+ )?(0x[0-9a-f]+)",l)
                 if m: RT[int(m[5],16)]=(m[1],m[2].strip()); continue
                 m=re.match(r"\s*(static|extern) (.*?)(\w+)((?:\[\d+\])*)(?: __asm\S*)?; // (0x[0-9a-f]+)(.*)",l)
                 if m and "type not known" not in m[6] and (y:=cty(m[2].strip(),f[:-2])): G[int(m[5],16)]=(y,(f[:-2]+"_" if m[1]=="static" else "")+m[3],m[4])
@@ -147,7 +147,8 @@ def build():
         x="void" if ctor else cty(rt,c) if rt and rt!="UnknownRet" else "float" if I_["INF"][a]["fr"] else "int"
         if I_["INF"][a]["ret"]==4: g=find(rt,c) if rt else None; P.append(("struct "+sid(REC[g][0])+" *" if g else "void *")+"result"); x="void"
         x=x or "int"
-        if f and not (r and "static" in r[0]) and (r or ctor or "const" in s[j:]): P.append("struct "+sid(REC[f][0])+" *this")
+        if f and not (r and "static" in r[0]) and (r or ctor or "const" in s[j:] or "<" in c): P.append("struct "+sid(REC[f][0])+" *this")
+        elif "<" in c and not r: P.append("void *this")
         elif f and not r: ok=False
         for n,ty in enumerate(par):
             if ty in("void",""): continue
@@ -162,8 +163,9 @@ def build():
         for o in range(0,max(sl)+4 if sl else 0,4):
             a,s=sl.get(o,(0,"")); n=mname(s) if a else f"pure_{o:X}"; seen[n]+=1; n=n if seen[n]==1 else f"{n}_{o:X}"; g=SIG.get(a)
             b.append(join(g[0],f"(*{n})({', '.join(g[2])});") if g and any(z.endswith("*this") for z in g[2]) else f"int (*{n})();")
+        if b: VA[I]={o:sl[o][0] for o in sl}
         if b: VD[I]=f"typedef struct {I}_vtbl {{ {' '.join(b)} }} {I}_vtbl;"
-    pickle.dump({"def":DEF,"vt":VD,"sig":SIG,"glob":G,"at":time.time()},open(OUT+".tmp","wb")); os.rename(OUT+".tmp",OUT)
+    pickle.dump({"def":DEF,"vt":VD,"sig":SIG,"glob":G,"cpp":CPP,"vta":VA,"at":time.time()},open(OUT+".tmp","wb")); os.rename(OUT+".tmp",OUT)
     return f"{len(REC)} layouts, {len(DEF)} types, {len(VD)} virtual tables, {len(SIG)} signatures, {len(G)} globals, {time.time()-t:.1f} s; compiler errors: {errs}"
 _C=[0,None]
 def data():

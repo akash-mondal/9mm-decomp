@@ -5,6 +5,3 @@ ChangeNickWidget::ChangeNickWidget()
 {
 }
 
-ChangeNickWidget::~ChangeNickWidget()
-{
-}

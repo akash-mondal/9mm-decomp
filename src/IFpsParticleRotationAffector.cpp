@@ -1,2 +1,0 @@
-#include "game/IFpsParticleRotationAffector.h"
-

@@ -2,6 +2,11 @@
 #include "game/FlashEventableObject.h"
 #include "game/FlashManager.h"
 
+static inline bool IsButtonDisabled(const FlashEventableObject *button)
+{
+    return button->m_unk_4 != FlashEventableObject::E_STATE_0;
+}
+
 void MenuState::HandleEvent(const SEventInfo &)
 {
 }
@@ -40,7 +45,7 @@ void MenuState::FocusUpperControl()
             if (index < 0)
                 index = m_unk_5C.size() - 1;
         } while ((excludedIndex != -1 && index == excludedIndex) ||
-                 (m_unk_5C[index]->m_unk_4 != FlashEventableObject::E_STATE_0 &&
+                 (IsButtonDisabled(m_unk_5C[index]) &&
                   index != currentIndex) ||
                  m_unk_5C[index]->m_unk_8 == 0x114 ||
                  m_unk_5C[index]->m_unk_8 == 0x115 ||
@@ -121,6 +126,7 @@ void MenuState::FocusFirstButton()
 
 void MenuState::FocusLeftControl()
 {
+    int index = m_unk_B0;
     if (m_unk_B0 == -1 || m_unk_A4 == -1)
         return;
 
@@ -129,8 +135,9 @@ void MenuState::FocusLeftControl()
             FocusButton(m_unk_A8);
         else
             FocusButton(m_unk_B4);
-    } else if (m_unk_5C[m_unk_B0]->m_unk_4 == FlashEventableObject::E_STATE_0) {
-        FocusButton(m_unk_B0);
+    } else {
+        if (!IsButtonDisabled(m_unk_5C[index]))
+            FocusButton(index);
     }
 }
 
@@ -144,7 +151,8 @@ void MenuState::FocusRightControl()
             FocusButton(m_unk_A8);
         else
             FocusButton(m_unk_B4);
-    } else if (m_unk_5C[m_unk_B0]->m_unk_4 == FlashEventableObject::E_STATE_0) {
-        FocusButton(m_unk_B0);
+    } else {
+        if (!IsButtonDisabled(m_unk_5C[m_unk_B0]))
+            FocusButton(m_unk_B0);
     }
 }

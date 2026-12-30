@@ -6,7 +6,6 @@ extern void *g_00520f18;
 
 StateAutomat::State::~State()
 {
-    *reinterpret_cast<void **>(this) = &g_00520f18;
 }
 
 void StateAutomat::State::FreeData()
@@ -40,17 +39,19 @@ StateAutomat::State::State(StateAutomat &stateAutomat, const Structs::SA_State &
 {
     glitch::core::stringc stateName(stateData.m_unk_4);
 
+    glitch::core::stringc *subAutomatNames = &stateName;
+    int subAutomatCount = 1;
+
     if (!stateName.empty())
     {
         if (strncmp(stateName.c_str(), "Secondary", 9) == 0)
         {
-            int subAutomatCount = static_cast<int>(stateAutomat.m_unk_4.size()) - 1;
+            subAutomatCount = static_cast<int>(stateAutomat.m_unk_4.size()) - 1;
             if (subAutomatCount > 0)
-                m_stateAutomat = stateAutomat.GetSubAutomat(&stateAutomat.m_unk_4[1], subAutomatCount);
+                subAutomatNames = &stateAutomat.m_unk_4[1];
         }
-        else
-        {
-            m_stateAutomat = stateAutomat.GetSubAutomat(&stateName, 1);
-        }
+
+        if (subAutomatCount > 0)
+            m_stateAutomat = stateAutomat.GetSubAutomat(subAutomatNames, subAutomatCount);
     }
 }

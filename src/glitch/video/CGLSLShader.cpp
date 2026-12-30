@@ -1,0 +1,8 @@
+#include "glitch/video/CGLSLShader.h"
+#include "glitch/io/IAttributes.h"
+#include "functions.h"
+#include "globals.h"
+
+void glitch::video::CGLSLShader::serializeAttributes(glitch::io::IAttributes *attributes) const
+{
+}

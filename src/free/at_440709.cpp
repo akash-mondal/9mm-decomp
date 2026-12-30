@@ -45,13 +45,14 @@ static void Splice(GLUhalfEdge *a, GLUhalfEdge *b)
     b->m_unk_8 = aOnext;
 }
 
-static int MakeFace(GLUhalfEdge *eOrig, GLUface *fNext)
+static int MakeFace(GLUhalfEdge *eOrig)
 {
     GLUface *fNew = static_cast<GLUface *>(std::malloc(sizeof(GLUface)));
     if (fNew == 0) {
         return 0;
     }
 
+    GLUface *fNext = reinterpret_cast<GLUface *>(eOrig->m_unk_14);
     GLUface *fPrev = reinterpret_cast<GLUface *>(fNext->m_unk_4);
     fNew->m_unk_4 = reinterpret_cast<int>(fPrev);
     fPrev->m_unk_0 = reinterpret_cast<int>(fNew);
@@ -100,12 +101,12 @@ int __gl_meshDelete(GLUhalfEdge *eDel)
     if (eDel->m_unk_8 == eDel) {
         KillVertex(eDel->m_glUvertex, 0);
     } else {
-        reinterpret_cast<GLUface *>(eDelSym->m_unk_14)->m_unk_8 =
-            reinterpret_cast<int>(eDelSym->m_unk_C);
+        reinterpret_cast<GLUface *>(eDel->m_unk_4->m_unk_14)->m_unk_8 =
+            reinterpret_cast<int>(eDel->m_unk_4->m_unk_C);
         eDel->m_glUvertex->m_glUhalfEdge = eDel->m_unk_8;
-        Splice(eDel, eDelSym->m_unk_C);
+        Splice(eDel, eDel->m_unk_4->m_unk_C);
         if (!joiningLoops) {
-            if (!MakeFace(eDel, reinterpret_cast<GLUface *>(eDel->m_unk_14))) {
+            if (!MakeFace(eDel)) {
                 return 0;
             }
         }

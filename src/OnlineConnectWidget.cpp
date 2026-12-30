@@ -1,6 +1,10 @@
 #include "game/OnlineConnectWidget.h"
 
-OnlineConnectWidget::~OnlineConnectWidget()
+OnlineConnectWidget::OnlineConnectWidget()
+    : MenuWidget(0)
 {
 }
 
+OnlineConnectWidget::~OnlineConnectWidget()
+{
+}

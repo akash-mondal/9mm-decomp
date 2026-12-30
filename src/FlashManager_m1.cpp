@@ -17,6 +17,7 @@
 #include "Menus/HudState.h"
 #include <stdio.h>
 #include <string.h>
+#include <new>
 
 extern int g_ScreenW;
 extern int g_ScreenH;
@@ -185,9 +186,8 @@ void FlashManager::UpdateMouseWithGamepad(float deltaTime)
 
 void FlashManager::SetJoystickPosition(bool useConfiguredPosition)
 {
-    FlashEventableObject *button =
-        static_cast<Menus::HudState *>(m_myMenuFX->GetState("Hud"))->GetButton(0);
-    FlashJoystick *joystick = static_cast<FlashJoystick *>(button);
+    FlashJoystick *joystick = static_cast<FlashJoystick *>(
+        static_cast<Menus::HudState *>(m_myMenuFX->GetState("Hud"))->GetButton(0));
 
     int horizontal;
     int vertical;
@@ -199,15 +199,15 @@ void FlashManager::SetJoystickPosition(bool useConfiguredPosition)
         }
 
         if (CGameSettings::Singleton->m_unk_50) {
-            horizontal = g_ScreenW - button->GetPos().X;
-            vertical = button->GetPos().Y;
+            horizontal = g_ScreenW - joystick->GetPos().X;
+            vertical = joystick->GetPos().Y;
         } else {
-            horizontal = button->GetPos().X;
-            vertical = button->GetPos().Y;
+            horizontal = joystick->GetPos().X;
+            vertical = joystick->GetPos().Y;
         }
     } else {
-        horizontal = g_ScreenW - button->GetPos().X;
-        vertical = button->GetPos().Y;
+        horizontal = g_ScreenW - joystick->GetPos().X;
+        vertical = joystick->GetPos().Y;
     }
 
     joystick->SetPosition(horizontal, vertical, true);

@@ -7,11 +7,11 @@
 
 // size 0x14
 struct CComponentMesh : IComponentBase {
-    virtual ~CComponentMesh(); // slot +0x00 0xf1afe
+    HEADER_INLINE virtual ~CComponentMesh(); // slot +0x00 0xf1afe
 
-    CComponentMesh(); // 0xf08d2
-    CComponentMesh(const CComponentMesh &); // 0xf1a68
-    void Load(CMemoryStream *); // 0xf0b78
+    HEADER_INLINE CComponentMesh(); // 0xf08d2
+    HEADER_INLINE CComponentMesh(const CComponentMesh &); // 0xf1a68
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf0b78
 
     glitch::core::stringc m_unk_4; // +0x4
     bool m_unk_8; // +0x8

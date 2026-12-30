@@ -5,16 +5,28 @@
 #include <stdio.h>
 
 
-extern "C" void CAnimationComponentC2(CAnimationComponent *, CGameObject *);
-#pragma redefine_extname CAnimationComponentC2 __ZN19CAnimationComponentC2EP11CGameObject
+extern "C" void _ZN19CAnimationComponentC2EP11CGameObject(CAnimationComponent *, CGameObject *);
 
-extern "C" void CAnimationComponentC1(CAnimationComponent *, CGameObject *);
-#pragma redefine_extname CAnimationComponentC1 __ZN19CAnimationComponentC1EP11CGameObject
+extern "C" void _ZN19CAnimationComponentC1EP11CGameObject(CAnimationComponent *, CGameObject *);
 
-extern "C" void CAnimationComponentC1(CAnimationComponent *self,
-                                       CGameObject *gameObject)
+template <>
+void std::vector<glitch::collada::ISceneNodeAnimator *,
+                 glitch::core::SAllocator<glitch::collada::ISceneNodeAnimator *> >::push_back(
+    glitch::collada::ISceneNodeAnimator * const &);
+
+extern "C" void _ZN19CAnimationComponentC1EP11CGameObject(
+    CAnimationComponent *self, CGameObject *gameObject)
 {
-    CAnimationComponentC2(self, gameObject);
+    _ZN19CAnimationComponentC2EP11CGameObject(self, gameObject);
+}
+
+static inline void AddAnimator(
+    glitch::collada::CSceneNodeAnimatorBlender *blender,
+    glitch::collada::ISceneNodeAnimator *animator)
+{
+    blender->m_unk_24 = true;
+    animator->grab();
+    blender->m_unk_28.push_back(animator);
 }
 
 void CAnimationComponent::InitBlender(
@@ -22,13 +34,8 @@ void CAnimationComponent::InitBlender(
     glitch::collada::ISceneNodeAnimator *animator,
     glitch::collada::ISceneNodeAnimator *secondaryAnimator)
 {
-    blender->m_unk_24 = true;
-    animator->grab();
-    blender->m_unk_28.push_back(animator);
-
-    blender->m_unk_24 = true;
-    secondaryAnimator->grab();
-    blender->m_unk_28.push_back(secondaryAnimator);
+    AddAnimator(blender, animator);
+    AddAnimator(blender, secondaryAnimator);
 
     blender->compile(NULL);
     blender->m_unk_34[0] = 1.0f;

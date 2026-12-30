@@ -1,5 +1,6 @@
 #include "game/MainMenuControlsWidget.h"
 
-MainMenuControlsWidget::~MainMenuControlsWidget()
+MainMenuControlsWidget::MainMenuControlsWidget()
+    : MenuWidget("widgetControls")
 {
 }

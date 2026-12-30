@@ -7,9 +7,9 @@
 
 // size 0x18
 struct CComponentLight : IComponentBase {
-    virtual ~CComponentLight(); // slot +0x00 0xab55c
+    HEADER_INLINE virtual ~CComponentLight(); // slot +0x00 0xab55c
 
-    void Load(CMemoryStream *); // 0xab570
+    HEADER_INLINE void Load(CMemoryStream *); // 0xab570
 
     int m_unk_4; // +0x4
     unsigned char m_unk_8; // +0x8

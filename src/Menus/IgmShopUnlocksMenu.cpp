@@ -16,7 +16,7 @@ bool IgmShopUnlocksMenu::Notify(const MenuWidget *, int)
     return true;
 }
 
-int IgmShopUnlocksMenu::ShowMoney()
+void IgmShopUnlocksMenu::ShowMoney()
 {
     char text[32];
     if (CGameProgress::Singleton[0] == 0)
@@ -24,7 +24,6 @@ int IgmShopUnlocksMenu::ShowMoney()
 
     FormatNumber(text, CGameProgress::Singleton[0]->m_upgradesManager.m_unk_0, 0x1f, true);
     FlashManager::GetInstance()->SetText("txt_credits", text, false);
-    return 0;
 }
 
 void IgmShopUnlocksMenu::Update()

@@ -2,13 +2,11 @@
 #include "game/CContainerTrackRotEvent.h"
 #include "game/CMemoryStream.h"
 
-#pragma clang optimize off
-
 CContainerTracksAnimatedRot::CContainerTracksAnimatedRot()
 {
 }
 
-CContainerTracksAnimatedRot::~CContainerTracksAnimatedRot()
+CContainerTracksAnimatedRot::~CContainerTracksAnimatedRot() throw()
 {
 }
 
@@ -29,7 +27,7 @@ void CContainerTracksAnimatedRot::Load(CMemoryStream *stream)
 }
 
 CContainerTracksAnimatedRot::CContainerTracksAnimatedRot(const CContainerTracksAnimatedRot &other)
-    : m_unk_0(other.m_unk_0)
+    : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4)
 {
 }
 

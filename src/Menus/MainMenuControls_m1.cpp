@@ -10,15 +10,13 @@
 
 extern void GXCharToChar(char *, const char *, bool);
 extern FlashEventManager *fn_0017768d();
-
-static inline void CheckGameSettings()
-{
-    if (!CGameSettings::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
-    }
-}
+#define GetFlashEventManager fn_0017768d
 
 namespace Menus {
+
+MainMenuControls::~MainMenuControls()
+{
+}
 
 __attribute__((optnone)) MainMenuControls::MainMenuControls()
     : MenuState("MainMenuControls")
@@ -82,15 +80,21 @@ void MainMenuControls::GotFocus()
     strings = Application::GetInstance()->m_unk_44;
     GXCharToChar(&m_unk_2E8, strings->m_unk_0 + strings->m_unk_4[0x161c / 4], false);
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     m_unk_C4->On(CGameSettings::Singleton->m_unk_51);
     m_unk_C4->PrepSwitcher();
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     m_unk_C8->On(CGameSettings::Singleton->m_unk_1F);
     m_unk_C8->PrepSwitcher();
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     bool crouchToggle = CGameSettings::Singleton->m_unk_6C;
     m_unk_CC->On(crouchToggle);
     m_unk_CC->PrepSwitcher();
@@ -101,7 +105,9 @@ void MainMenuControls::GotFocus()
     }
     FlashManager::GetInstance()->SetVisible("txt_crouch_togglehold", true, false);
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     bool slowmoToggle = CGameSettings::Singleton->m_unk_6D;
     m_unk_D0->On(slowmoToggle);
     m_unk_D0->PrepSwitcher();
@@ -112,11 +118,15 @@ void MainMenuControls::GotFocus()
     }
     FlashManager::GetInstance()->SetVisible("txt_slowmo_togglehold", true, false);
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     m_unk_DC->On(CGameSettings::Singleton->m_unk_75);
     m_unk_DC->PrepSwitcher();
 
-    CheckGameSettings();
+    if (!CGameSettings::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    }
     int sensitivity = static_cast<int>(100.0f * CGameSettings::Singleton->m_unk_54);
     if (static_cast<float>(sensitivity) < 5.0f) {
         sensitivity = 5;
@@ -125,7 +135,7 @@ void MainMenuControls::GotFocus()
     m_flashSliderCopSt->UpdateSliderText();
     m_flashSliderCopSt->UpdateSliderPosition();
 
-    fn_0017768d()->SetHandler(this);
+    GetFlashEventManager()->SetHandler(this);
 }
 
 }

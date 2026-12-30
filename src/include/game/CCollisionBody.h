@@ -15,8 +15,8 @@ struct CCollisionBody {
     virtual float GetHeight() = 0; // slot +0x18
     virtual bool CheckCollisionWithRay(const Capsule &, glitch::core::vector3df &, glitch::core::vector3df &) const = 0; // slot +0x1C
     virtual bool CheckCollisionWithFrustum(const glitch::scene::SViewFrustum &, glitch::core::vector3df &) const = 0; // slot +0x20
-    virtual void SetParentNode(glitch::scene::ISceneNode *); // slot +0x24 0xe4c38
-    virtual glitch::scene::ISceneNode *GetParentSceneNode() const; // slot +0x28 0xe4c2c
+    HEADER_INLINE virtual void SetParentNode(glitch::scene::ISceneNode *); // slot +0x24 0xe4c38
+    HEADER_INLINE virtual glitch::scene::ISceneNode *GetParentSceneNode() const; // slot +0x28 0xe4c2c
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

@@ -39,6 +39,7 @@ void CIPhoneSocket::Startup()
 }
 
 __attribute__((used))
+inline
 CIPhoneSocket::~CIPhoneSocket()
 {
     CloseSocket();

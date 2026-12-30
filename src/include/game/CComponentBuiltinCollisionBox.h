@@ -7,9 +7,9 @@
 
 // size 0x2C
 struct CComponentBuiltinCollisionBox : IComponentBase {
-    virtual ~CComponentBuiltinCollisionBox(); // slot +0x00 0xf7020
+    HEADER_INLINE virtual ~CComponentBuiltinCollisionBox(); // slot +0x00 0xf7020
 
-    void Load(CMemoryStream *); // 0xf611c
+    HEADER_INLINE void Load(CMemoryStream *); // 0xf611c
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8

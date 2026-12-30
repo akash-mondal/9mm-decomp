@@ -7,9 +7,9 @@
 namespace Structs {
 // size about 0x1C (never allocated alone)
 struct SA_State {
-    SA_State(); // 0x7b5bc
-    ~SA_State(); // 0x7bc94
-    void Read(CMemoryStream *); // 0x7b6f4
+    HEADER_INLINE SA_State(); // 0x7b5bc
+    HEADER_INLINE ~SA_State(); // 0x7bc94
+    HEADER_INLINE void Read(CMemoryStream *); // 0x7b6f4
 
     int m_unk_0; // +0x0
     glitch::core::stringc m_unk_4; // +0x4

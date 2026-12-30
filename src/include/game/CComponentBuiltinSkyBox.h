@@ -7,9 +7,9 @@
 
 // size 0xC
 struct CComponentBuiltinSkyBox : IComponentBase {
-    virtual ~CComponentBuiltinSkyBox(); // slot +0x00 0x20662
+    HEADER_INLINE virtual ~CComponentBuiltinSkyBox(); // slot +0x00 0x20662
 
-    void Load(CMemoryStream *); // 0x1e692
+    HEADER_INLINE void Load(CMemoryStream *); // 0x1e692
 
     glitch::core::stringc m_unk_4; // +0x4
     bool m_unk_8; // +0x8

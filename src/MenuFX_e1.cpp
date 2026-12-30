@@ -7,56 +7,79 @@
 extern char g_00557ac8[];
 extern char g_00557b04[];
 
-static inline gameswf::character *GetCharacter(
-    gameswf::weak_ptr<gameswf::character> &ptr)
+void MenuFX::OnEvent(RenderFX::Event &event)
 {
-    if (ptr.m_player && !ptr.m_unk_0->m_unk_4) {
-        reinterpret_cast<gameswf::smart_ptr_proxy *>(&ptr)->set_ref(0);
-        ptr.m_player = 0;
+    if (m_unk_114.m_unk_4 <= 0)
+        return;
+
+    GetStateHandler(event.m_character)->OnEvent(event);
+}
+
+bool MenuFX::CanHandleEvent(RenderFX::Event &event)
+{
+    if (m_unk_114.m_unk_4 <= 0)
+        return true;
+
+    MenuFX::State *state = GetStateHandler(event.m_character);
+    return state->CanHandleEvent(event);
+}
+
+MenuFX::State *MenuFX::GetStateHandler(gameswf::character *character)
+{
+    for (int index = m_unk_114.m_unk_4 - 1; index >= 0; --index) {
+        for (gameswf::character *current = character; current;) {
+            MenuFX::State *state = m_unk_114.m_unk_0[index];
+            if (state->m_unk_48.m_player != NULL) {
+                if (!state->m_unk_48.m_unk_0->m_unk_4) {
+                    reinterpret_cast<gameswf::smart_ptr_proxy *>(&state->m_unk_48)
+                        ->set_ref(0);
+                    state->m_unk_48.m_player = 0;
+                } else {
+                    if (state->m_unk_48.m_player == current)
+                        return state;
+                }
+            }
+
+            if (current->m_smart_ptr_proxy.m_player &&
+                !current->m_smart_ptr_proxy.m_unk_0->m_unk_4) {
+                reinterpret_cast<gameswf::smart_ptr_proxy *>(
+                    &current->m_smart_ptr_proxy)->set_ref(0);
+                current->m_smart_ptr_proxy.m_player = 0;
+            }
+            current = current->m_smart_ptr_proxy.m_player;
+        }
     }
-    return ptr.m_player;
+
+    return GetCurrentState();
 }
 
-MenuFX::MenuFX()
+void MenuFX::PushMenu(const char *name)
 {
-    m_unk_FC = static_cast<RenderFX::EventListener *>(this);
+    SetMenu(name, true);
 }
 
-MenuFX::State *MenuFX::GetCurrentState()
+void MenuFX::SwitchMenu(const char *name)
 {
-    if (m_unk_114.m_unk_4 > 0)
-        return m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1];
-    return NULL;
+    SetMenu(name, false);
 }
 
-MenuState *MenuFX::GetState(const char *name)
+MenuFX::~MenuFX()
 {
-    MenuFX::State *state;
-    int index;
+    *reinterpret_cast<void **>(this) = g_00557ac8;
+    *reinterpret_cast<void **>(static_cast<RenderFX::EventListener *>(this)) =
+        g_00557b04;
+    m_unk_114.release_buffer();
+    m_unk_104.release_buffer();
+}
 
-    for (index = 0; index < m_unk_104.m_unk_4; ++index) {
-        state = m_unk_104.m_unk_0[index];
-        if (!strcmp(state->pad_8, name))
-            return static_cast<MenuState *>(state);
+void MenuFX::PopAll()
+{
+    while (0 < m_unk_114.m_unk_4) {
+        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->Hide();
+        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->m_unk_58 = 2;
+        m_unk_114.resize(m_unk_114.m_unk_4 - 1);
     }
-    return NULL;
-}
-
-void MenuFX::OnFSCommand(const char *command, const char *args)
-{
-    if (m_unk_114.m_unk_4 > 0)
-        GetCurrentState()->OnFSCommand(command, args);
-}
-
-void MenuFX::Unload()
-{
-    RenderFX::Unload();
-    m_controller.Reset();
-    m_unk_80.Reset();
-    m_unk_A8.Reset();
-    m_unk_D0.Reset();
-    m_unk_104.resize(0);
-    m_unk_114.resize(0);
+    m_character = m_root.m_traits_info->m_root_movie.m_traits_info;
 }
 
 void MenuFX::RegisterState(MenuFX::State *state, const char *name)
@@ -72,66 +95,46 @@ void MenuFX::RegisterState(MenuFX::State *state, const char *name)
     state->Create();
 }
 
-void MenuFX::PopAll()
+void MenuFX::Unload()
 {
-    while (m_unk_114.m_unk_4 > 0) {
-        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->Hide();
-        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->m_unk_58 = 2;
-        m_unk_114.resize(m_unk_114.m_unk_4 - 1);
+    RenderFX::Unload();
+    m_controller.Reset();
+    int index = 1;
+    while (index != 4) {
+        (&m_controller)[index].Reset();
+        index++;
     }
-    m_character = m_root.m_traits_info->m_root_movie.m_traits_info;
+    m_unk_104.resize(0);
+    m_unk_114.resize(0);
 }
 
-MenuFX::~MenuFX()
+void MenuFX::OnFSCommand(const char *command, const char *args)
 {
-    *reinterpret_cast<void **>(this) = g_00557ac8;
-    *reinterpret_cast<void **>(static_cast<RenderFX::EventListener *>(this)) =
-        g_00557b04;
-    m_unk_114.release_buffer();
-    m_unk_104.release_buffer();
+    if (m_unk_114.m_unk_4 > 0)
+        GetCurrentState()->OnFSCommand(command, args);
 }
 
-void MenuFX::SwitchMenu(const char *name)
+MenuFX::MenuFX()
 {
-    SetMenu(name, false);
+    m_unk_FC = static_cast<RenderFX::EventListener *>(this);
 }
 
-void MenuFX::PushMenu(const char *name)
+MenuState *MenuFX::GetState(const char *name)
 {
-    SetMenu(name, true);
-}
-
-MenuFX::State *MenuFX::GetStateHandler(gameswf::character *character)
-{
-    int index = m_unk_114.m_unk_4;
-
-    while (index > 0) {
-        MenuFX::State *state = m_unk_114.m_unk_0[--index];
-        for (gameswf::character *current = character; current;) {
-            if (current == GetCharacter(state->m_unk_48))
-                return state;
-
-            current = GetCharacter(current->m_smart_ptr_proxy);
+    MenuState *result = NULL;
+    for (int index = 0; index < m_unk_104.m_unk_4; index++) {
+        MenuState *state = static_cast<MenuState *>(m_unk_104.m_unk_0[index]);
+        if (!strcmp(state->pad_8, name)) {
+            result = state;
+            break;
         }
     }
-
-    return GetCurrentState();
+    return result;
 }
 
-bool MenuFX::CanHandleEvent(RenderFX::Event &event)
+MenuFX::State *MenuFX::GetCurrentState()
 {
-    if (m_unk_114.m_unk_4 <= 0)
-        return true;
-
-    MenuFX::State *state = GetStateHandler(event.m_character);
-    return state->CanHandleEvent(event);
+    if (m_unk_114.m_unk_4 > 0)
+        return m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1];
+    return NULL;
 }
-
-void MenuFX::OnEvent(RenderFX::Event &event)
-{
-    if (m_unk_114.m_unk_4 <= 0)
-        return;
-
-    GetStateHandler(event.m_character)->OnEvent(event);
-}
-

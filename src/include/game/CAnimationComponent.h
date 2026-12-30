@@ -20,7 +20,7 @@ struct CAnimationComponent : IComponent {
     virtual void SaveLoad(CMemoryStream *); // slot +0x30 0x8310a
 
     CAnimationComponent(CGameObject *); // 0x83500
-    void PlayAnimation(const char *, int); // 0x6c336
+    HEADER_INLINE void PlayAnimation(const char *, int); // 0x6c336
     bool UpdateAnimationController(int, int); // 0x82bb4
     void RotateHeadTo(CGameObject *); // 0x82de4
     static bool IsCurrentAnimationFinished(void *); // 0x82e00

@@ -8,7 +8,7 @@
 namespace vox {
 // size about 0x34 (never allocated alone)
 struct AccessController {
-    ~AccessController(); // 0x1d5b64
+    HEADER_INLINE ~AccessController(); // 0x1d5b64
     void ReleaseWriteAccess(); // 0x1dcc0e
     void GetWriteAccess(); // 0x1dcc3a
     void ReleaseReadAccess(); // 0x1dcc88

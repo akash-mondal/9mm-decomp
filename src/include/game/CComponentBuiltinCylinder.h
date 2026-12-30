@@ -8,9 +8,9 @@
 
 // size 0x34
 struct CComponentBuiltinCylinder : IComponentBase {
-    virtual ~CComponentBuiltinCylinder(); // slot +0x00 0x95914
+    HEADER_INLINE virtual ~CComponentBuiltinCylinder(); // slot +0x00 0x95914
 
-    void Load(CMemoryStream *); // 0x957da
+    HEADER_INLINE void Load(CMemoryStream *); // 0x957da
 
     float m_unk_4; // +0x4
     float m_unk_8; // +0x8
