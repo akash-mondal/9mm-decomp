@@ -5,6 +5,8 @@
 #include "glitch/collada/SSkinBuffer.h"
 #include "glitch/scene/CMeshBuffer.h"
 #include "glitch/video/IVideoDriver.h"
+#include "glitch/video/IBuffer.h"
+#include "glitch/video/STechnique.h"
 
 void glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::attach(glitch::scene::ISceneNode *sceneNode)
 {
@@ -29,4 +31,14 @@ bool glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::init(glitch::
     initProxyBuffer(meshBuffer, skinBuffer, *m_skin, videoDriver);
     m_skin->m_buffer->setUsage(static_cast<glitch::video::E_BUFFER_USAGE>(0));
     return 0;
+}
+
+int glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::checkAvailability(const glitch::video::STechnique &technique) const
+{
+    glitch::video::IBuffer *buffer;
+    unsigned int number = checkAvailabilityStatic(technique);
+    if (static_cast<char>(number) && (buffer = m_skin->m_buffer) != 0) {
+        buffer->setUsage(static_cast<glitch::video::E_BUFFER_USAGE>(0));
+    }
+    return number & 0xff;
 }

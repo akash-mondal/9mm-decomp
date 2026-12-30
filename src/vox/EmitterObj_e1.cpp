@@ -1,6 +1,7 @@
 #include "vox/EmitterObj.h"
 #include "functions.h"
 #include "globals.h"
+#include "vox/DecoderCursorInterface.h"
 
 int vox::EmitterObj::GetGroup()
 {
@@ -48,4 +49,38 @@ bool vox::EmitterObj::IsPlaying()
     }
     m_mutex.Unlock();
     return ok;
+}
+
+float vox::EmitterObj::GetPlayCursor()
+{
+    m_mutex.Lock();
+    float amount = 0.0f;
+    if (m_unk_48 >= 1) {
+        int number = m_driverSourceInterface->GetByteOffset();
+        amount = static_cast<float>(number % m_unk_48) / static_cast<float>(m_unk_44);
+    }
+    m_mutex.Unlock();
+    return amount;
+}
+
+void vox::EmitterObj::CleanUp()
+{
+    vox::DecoderCursorInterface *decoderCursorInterface = m_decoderCursorInterface;
+    if (decoderCursorInterface) {
+        int i = 0;
+        if (!decoderCursorInterface->AllowBufferReference()) {
+            for (; i < m_unk_128; i = i + 1) {
+                unsigned char *items = m_unk_118[i];
+                if (items) {
+                    VoxFree(items);
+                }
+            }
+        }
+    }
+    if (m_unk_110) {
+        VoxFree(m_unk_110);
+    }
+    if (m_unk_114) {
+        VoxFree(m_unk_114);
+    }
 }

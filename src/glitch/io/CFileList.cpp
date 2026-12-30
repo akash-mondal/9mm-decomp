@@ -6,6 +6,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <string.h>
+#include "functions.h"
+#include "globals.h"
 
 namespace glitch { namespace io {
 
@@ -97,3 +99,7 @@ const char *CFileList::getFileName(unsigned int index) const
 }
 
 } }
+
+glitch::io::CFileList::~CFileList()
+{
+}

@@ -1,7 +1,4 @@
 #include "glitch/scene/CParticleMeshEmitter.h"
-#include "game/CGameObject.h"
-#include "functions.h"
-#include "globals.h"
 
 unsigned int glitch::scene::CParticleMeshEmitter::getMinLifeTime() const
 {
@@ -13,9 +10,9 @@ int glitch::scene::CParticleMeshEmitter::getMBNumber() const
     return m_mbNumber;
 }
 
-CGameObject **glitch::scene::CParticleMeshEmitter::getMaxStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleMeshEmitter::getMaxStartColor() const
 {
-    return &m_maxStartColor;
+    return m_maxStartColor;
 }
 
 unsigned int glitch::scene::CParticleMeshEmitter::getMaxParticlesPerSecond() const
@@ -33,9 +30,9 @@ bool glitch::scene::CParticleMeshEmitter::getUseNormalDirection() const
     return m_useNormalDirection;
 }
 
-CGameObject **glitch::scene::CParticleMeshEmitter::getMinStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleMeshEmitter::getMinStartColor() const
 {
-    return &m_minStartColor;
+    return m_minStartColor;
 }
 
 int glitch::scene::CParticleMeshEmitter::getMaxAngleDegrees() const

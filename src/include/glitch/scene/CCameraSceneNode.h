@@ -10,8 +10,8 @@
 namespace glitch { namespace scene {
 // size 0x374
 struct CCameraSceneNode : glitch::scene::ICameraSceneNode {
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x33c026
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x33c63a
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x33c026
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x33c63a
     HEADER_INLINE virtual ~CCameraSceneNode(); // slot +0x08 0x2b6c4c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33c8b2
     virtual void render(void *); // slot +0x1C 0x33c3ba
@@ -19,7 +19,7 @@ struct CCameraSceneNode : glitch::scene::ICameraSceneNode {
     virtual void remove(); // slot +0x68 0x33c412
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x33be84
     virtual void onChangedSceneManager(); // slot +0xF0 0x33c928
-    virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool); // slot +0xF4 0x33c120
+    virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool = false); // slot +0xF4 0x33c120
     virtual const glitch::core::matrix4 &getProjectionMatrix() const; // slot +0xF8 0x33beb0
     virtual const glitch::core::matrix4 &getViewMatrix() const; // slot +0xFC 0x33bebe
     virtual bool onEvent(const glitch::SEvent &); // slot +0x100 0x33c458

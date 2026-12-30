@@ -3,7 +3,9 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/position2d.h"
 #include "glitch/scene/ISceneNodeAnimatorCameraFPS.h"
+#include "glitch/irrEnums.h"
 
 namespace glitch { namespace scene {
 // size 0x64
@@ -12,6 +14,8 @@ struct CSceneNodeAnimatorCameraFPS : glitch::scene::ISceneNodeAnimatorCameraFPS 
     // size about 0x8 (never allocated alone)
     struct SCamKeyMap {
 
+        SCamKeyMap() {}
+        SCamKeyMap(int a, glitch::EKEY_CODE k) : m_unk_0(a), m_unk_4(k) {}
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4
     };
@@ -28,7 +32,8 @@ struct CSceneNodeAnimatorCameraFPS : glitch::scene::ISceneNodeAnimatorCameraFPS 
     virtual void setKeyMap(glitch::SKeyMap *, unsigned int); // slot +0x64 0x35679e
     virtual void setVerticalMovement(bool); // slot +0x68 0x35678c
 
-    CSceneNodeAnimatorCameraFPS(glitch::gui::ICursorControl *, float, float, float, glitch::SKeyMap *, unsigned int, bool); // 0x356928
+    CSceneNodeAnimatorCameraFPS(glitch::gui::ICursorControl *, float = 100.0f, float = .5f, float = 0.f, glitch::SKeyMap * = 0, unsigned int = 0, bool = false); // 0x356928
+    void allKeysUp(); // only inlined in the original
 
     glitch::gui::ICursorControl *m_cursorControl; // +0xC
     float m_unk_10; // +0x10
@@ -40,11 +45,11 @@ struct CSceneNodeAnimatorCameraFPS : glitch::scene::ISceneNodeAnimatorCameraFPS 
     float m_unk_28; // +0x28
     float m_unk_2C; // +0x2C
     std::vector<glitch::scene::CSceneNodeAnimatorCameraFPS::SCamKeyMap, glitch::core::SAllocator<glitch::scene::CSceneNodeAnimatorCameraFPS::SCamKeyMap> > m_unk_30; // +0x30
-    float m_unk_3C; // +0x3C
-    float m_unk_40; // +0x40
-    float m_unk_44; // +0x44
-    float m_unk_48; // +0x48
-    bool m_unk_4C[8]; // +0x4C
+    glitch::core::position2d<float> m_unk_3C; // +0x3C
+    glitch::core::position2d<float> m_unk_44; // +0x44
+    bool m_unk_4C[6]; // +0x4C
+    bool m_firstUpdate; // +0x52
+    bool m_noVerticalMovement; // +0x53
     glitch::SKeyMap *m_keyMap; // +0x54
     unsigned int m_unk_58; // +0x58
 };

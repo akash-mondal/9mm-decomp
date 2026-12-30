@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/IParticleCylinderEmitter.h"
 
@@ -19,8 +20,8 @@ struct CParticleCylinderEmitter : glitch::scene::IParticleCylinderEmitter {
     HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x344ce8
     HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x344cf4
     HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x344d00
-    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x344d0c
-    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x344d18
+    HEADER_INLINE virtual const glitch::video::SColor &getMinStartColor() const; // slot +0x34 0x344d0c
+    HEADER_INLINE virtual const glitch::video::SColor &getMaxStartColor() const; // slot +0x38 0x344d18
     HEADER_INLINE virtual void setCenter(const glitch::core::vector3df &); // slot +0x44 0x344d80
     HEADER_INLINE virtual void setNormal(const glitch::core::vector3df &); // slot +0x48 0x344d64
     HEADER_INLINE virtual void setRadius(float); // slot +0x4C 0x344c46
@@ -46,12 +47,12 @@ struct CParticleCylinderEmitter : glitch::scene::IParticleCylinderEmitter {
     glitch::core::vector3df m_direction; // +0x34
     unsigned int m_minParticlesPerSecond; // +0x40
     unsigned int m_maxParticlesPerSecond; // +0x44
-    CGameObject *m_minStartColor; // +0x48
-    CGameObject *m_maxStartColor; // +0x4C
+    glitch::video::SColor m_minStartColor; // +0x48
+    glitch::video::SColor m_maxStartColor; // +0x4C
     unsigned int m_minLifeTime; // +0x50
     unsigned int m_maxLifeTime; // +0x54
-    int m_unk_58; // +0x58
-    int m_unk_5C; // +0x5C
+    unsigned int m_unk_58; // +0x58
+    unsigned int m_unk_5C; // +0x5C
     int m_maxAngleDegrees; // +0x60
 };
 }}

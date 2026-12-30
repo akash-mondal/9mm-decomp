@@ -1,6 +1,7 @@
 #include "game/FlashCharacter.h"
 #include "functions.h"
 #include "globals.h"
+#include "gameswf/edit_text_character.h"
 
 bool FlashCharacter::initialized() const
 {
@@ -58,4 +59,13 @@ bool FlashCharacter::GetBounds(glitch::core::recti &recti2) const
     recti2.m_unk_8 = static_cast<int>(static_cast<float>(recti2.m_unk_8) / m_flashManager->m_unk_B4);
     recti2.m_unk_C = static_cast<int>(static_cast<float>(recti2.m_unk_C) / m_flashManager->m_unk_B8);
     return 1;
+}
+
+int FlashCharacter::GetTextWidth() const
+{
+    gameswf::edit_text_character *a_edit_text_character;
+    if (validate() && (a_edit_text_character = m_edit_text_character, a_edit_text_character->is(0x20))) {
+        return static_cast<int>((m_edit_text_character->m_rect.m_unk_4 - m_edit_text_character->m_rect.m_unk_0) / 2e+01f) / 2;
+    }
+    return 0;
 }

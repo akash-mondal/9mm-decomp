@@ -7,8 +7,7 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleSizeAffector : IFpsParticleAffector {
-    HEADER_INLINE virtual ~IFpsParticleSizeAffector(); // slot +0x08 0x123614
-    HEADER_INLINE virtual int getType() const; // slot +0x20 0x1234ae
+    virtual int getType() const { return 5; } // slot +0x20 0x1234ae
     virtual void setTargetWidth(float) = 0; // slot +0x2C
     virtual void setTargetHeight(float) = 0; // slot +0x30
     virtual void setVariation(int) = 0; // slot +0x34

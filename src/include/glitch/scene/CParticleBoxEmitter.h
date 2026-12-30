@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/IParticleBoxEmitter.h"
@@ -21,8 +22,8 @@ struct CParticleBoxEmitter : glitch::scene::IParticleBoxEmitter {
     HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x344338
     HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x344344
     HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x344350
-    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x34435c
-    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x344368
+    HEADER_INLINE virtual const glitch::video::SColor &getMinStartColor() const; // slot +0x34 0x34435c
+    HEADER_INLINE virtual const glitch::video::SColor &getMaxStartColor() const; // slot +0x38 0x344368
     virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x3C 0x343a0e
     HEADER_INLINE virtual void setBox(const glitch::core::aabbox3df &); // slot +0x44 0x34430a
     HEADER_INLINE virtual const glitch::core::aabbox3df &getBox() const; // slot +0x48 0x344374
@@ -37,12 +38,12 @@ struct CParticleBoxEmitter : glitch::scene::IParticleBoxEmitter {
     glitch::core::vector3df m_direction; // +0x28
     unsigned int m_minParticlesPerSecond; // +0x34
     unsigned int m_maxParticlesPerSecond; // +0x38
-    CGameObject *m_minStartColor; // +0x3C
-    CGameObject *m_maxStartColor; // +0x40
+    glitch::video::SColor m_minStartColor; // +0x3C
+    glitch::video::SColor m_maxStartColor; // +0x40
     unsigned int m_minLifeTime; // +0x44
     unsigned int m_maxLifeTime; // +0x48
-    int m_unk_4C; // +0x4C
-    int m_unk_50; // +0x50
+    unsigned int m_unk_4C; // +0x4C
+    unsigned int m_unk_50; // +0x50
     int m_maxAngleDegrees; // +0x54
 };
 }}

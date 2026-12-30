@@ -4,21 +4,10 @@
 #include "functions.h"
 #include "globals.h"
 
-const glitch::scene::SViewFrustum &glitch::scene::CCameraSceneNode::getViewFrustum() const
+void glitch::scene::CCameraSceneNode::setMAG(float value)
 {
-    return m_viewFrustum;
-}
-
-const glitch::core::aabbox3df &glitch::scene::CCameraSceneNode::getBoundingBox() const
-{
-    return *reinterpret_cast<const glitch::core::aabbox3d<float> *>(&m_viewFrustum.m_unk_6C);
-}
-
-void glitch::scene::CCameraSceneNode::setTarget(const glitch::core::vector3df &value)
-{
-    m_target.X = value.X;
-    m_target.Y = value.Y;
-    m_target.Z = value.Z;
+    m_unk_138 = value;
+    recalculateProjectionMatrix();
 }
 
 void glitch::scene::CCameraSceneNode::setFarToInifinity(bool value)
@@ -27,41 +16,14 @@ void glitch::scene::CCameraSceneNode::setFarToInifinity(bool value)
     recalculateProjectionMatrix();
 }
 
-void glitch::scene::CCameraSceneNode::setMAG(float value)
+const glitch::core::aabbox3df &glitch::scene::CCameraSceneNode::getBoundingBox() const
 {
-    m_unk_138 = value;
-    recalculateProjectionMatrix();
+    return *reinterpret_cast<const glitch::core::aabbox3d<float> *>(&m_viewFrustum.m_unk_6C);
 }
 
-void glitch::scene::CCameraSceneNode::setFOV(float value)
+const glitch::scene::SViewFrustum &glitch::scene::CCameraSceneNode::getViewFrustum() const
 {
-    m_fov = value;
-    recalculateProjectionMatrix();
-}
-
-void glitch::scene::CCameraSceneNode::setAspectRatio(float value)
-{
-    m_aspectRatio = value;
-    recalculateProjectionMatrix();
-}
-
-void glitch::scene::CCameraSceneNode::setFarValue(float value)
-{
-    m_farValue = value;
-    recalculateProjectionMatrix();
-}
-
-void glitch::scene::CCameraSceneNode::setNearValue(float value)
-{
-    m_nearValue = value;
-    recalculateProjectionMatrix();
-}
-
-void glitch::scene::CCameraSceneNode::setUpVector(const glitch::core::vector3df &value)
-{
-    m_upVector.X = value.X;
-    m_upVector.Y = value.Y;
-    m_upVector.Z = value.Z;
+    return m_viewFrustum;
 }
 
 void glitch::scene::CCameraSceneNode::setProjectionMatrix(const glitch::core::matrix4 &matrix42, bool enabled)

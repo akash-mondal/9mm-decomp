@@ -18,10 +18,10 @@ struct SAnimatedMesh : glitch::scene::IAnimatedMesh {
     HEADER_INLINE virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x24 0x341402
     HEADER_INLINE virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x34140e
     HEADER_INLINE virtual unsigned int getFrameCount() const; // slot +0x30 0x341448
-    HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh(int, int, int, int); // slot +0x34 0x341596
+    HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh(int, int, int = -1, int = -1); // slot +0x34 0x341596
     HEADER_INLINE virtual glitch::scene::E_ANIMATED_MESH_TYPE getMeshType() const; // slot +0x38 0x34143c
 
-    HEADER_INLINE SAnimatedMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &, glitch::scene::E_ANIMATED_MESH_TYPE); // 0x342238
+    HEADER_INLINE SAnimatedMesh(const boost::intrusive_ptr<glitch::scene::IMesh> & = 0, glitch::scene::E_ANIMATED_MESH_TYPE = scene::EAMT_0); // 0x342238
     HEADER_INLINE void recalculateBoundingBox(); // 0x34145a
 
     std::vector<boost::intrusive_ptr<glitch::scene::IMesh>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::IMesh> > > m_unk_20; // +0x20

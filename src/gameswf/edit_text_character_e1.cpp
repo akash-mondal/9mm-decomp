@@ -48,3 +48,8 @@ void gameswf::edit_text_character::preload_glyphs()
     }
     preload_glyphs(0);
 }
+
+bool gameswf::edit_text_character::hit_test(float value, float value2)
+{
+    return get_topmost_mouse_entity(value, value2) != 0;
+}

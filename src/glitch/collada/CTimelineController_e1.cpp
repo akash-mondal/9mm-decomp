@@ -56,3 +56,9 @@ int glitch::collada::CTimelineController::setClip(const char *value)
     }
     return number;
 }
+
+int glitch::collada::CTimelineController::getClipLength(int value) const
+{
+    int number = getClipEnd(value);
+    return number - getClipStart(value);
+}

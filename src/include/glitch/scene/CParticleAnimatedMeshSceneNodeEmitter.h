@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/IParticleAnimatedMeshSceneNodeEmitter.h"
 
@@ -19,8 +20,8 @@ struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedM
     HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x343130
     HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x343154
     HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x343160
-    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x34316c
-    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x343178
+    HEADER_INLINE virtual const glitch::video::SColor &getMinStartColor() const; // slot +0x34 0x34316c
+    HEADER_INLINE virtual const glitch::video::SColor &getMaxStartColor() const; // slot +0x38 0x343178
     virtual void setAnimatedMeshSceneNode(glitch::scene::IAnimatedMeshSceneNode *); // slot +0x44 0x342c7a
     HEADER_INLINE virtual void setUseNormalDirection(bool); // slot +0x48 0x3430b2
     HEADER_INLINE virtual void setNormalDirectionModifier(float); // slot +0x4C 0x3430c0
@@ -51,12 +52,12 @@ struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedM
     glitch::core::vector3df m_direction; // +0x3C
     unsigned int m_minParticlesPerSecond; // +0x48
     unsigned int m_maxParticlesPerSecond; // +0x4C
-    CGameObject *m_minStartColor; // +0x50
-    CGameObject *m_maxStartColor; // +0x54
+    glitch::video::SColor m_minStartColor; // +0x50
+    glitch::video::SColor m_maxStartColor; // +0x54
     unsigned int m_minLifeTime; // +0x58
     unsigned int m_maxLifeTime; // +0x5C
-    int m_unk_60; // +0x60
-    int m_unk_64; // +0x64
+    unsigned int m_unk_60; // +0x60
+    unsigned int m_unk_64; // +0x64
     int m_maxAngleDegrees; // +0x68
 };
 }}

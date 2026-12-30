@@ -1,6 +1,7 @@
 #include "game/BlendController.h"
 #include "game/CustomSceneNodeAnimatorBlender.h"
 #include "game/PlayerAnimationComponent.h"
+#include "glitch/collada/CColladaDatabase.h"
 #include "glitch/collada/CTimelineController.h"
 #include <algorithm>
 

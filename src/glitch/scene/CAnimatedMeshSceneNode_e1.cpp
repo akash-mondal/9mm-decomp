@@ -4,6 +4,7 @@
 #include "glitch/IReferenceCounted.h"
 #include "glitch/scene/IAnimationEndCallBack.h"
 #include "glitch/scene/ISceneNode.h"
+#include "glitch/scene/IAnimatedMesh.h"
 
 int glitch::scene::CAnimatedMeshSceneNode::getEndFrame() const
 {
@@ -50,4 +51,13 @@ void glitch::scene::CAnimatedMeshSceneNode::setAnimationEndCallback(glitch::scen
     if (value) {
         value->m_unk_4 = value->m_unk_4 + 1;
     }
+}
+
+unsigned int glitch::scene::CAnimatedMeshSceneNode::getMaterialCount() const
+{
+    glitch::scene::IAnimatedMesh *animatedMesh = m_unk_118.get();
+    if (animatedMesh) {
+        return animatedMesh->getMeshBufferCount();
+    }
+    return 0;
 }

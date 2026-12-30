@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/IParticleMeshEmitter.h"
 
@@ -19,8 +20,8 @@ struct CParticleMeshEmitter : glitch::scene::IParticleMeshEmitter {
     HEADER_INLINE virtual const glitch::core::vector3df &getDirection() const; // slot +0x28 0x345c8e
     HEADER_INLINE virtual unsigned int getMinParticlesPerSecond() const; // slot +0x2C 0x345cb2
     HEADER_INLINE virtual unsigned int getMaxParticlesPerSecond() const; // slot +0x30 0x345cbe
-    HEADER_INLINE virtual CGameObject **getMinStartColor() const; // slot +0x34 0x345cca
-    HEADER_INLINE virtual CGameObject **getMaxStartColor() const; // slot +0x38 0x345cd6
+    HEADER_INLINE virtual const glitch::video::SColor &getMinStartColor() const; // slot +0x34 0x345cca
+    HEADER_INLINE virtual const glitch::video::SColor &getMaxStartColor() const; // slot +0x38 0x345cd6
     virtual void setMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &); // slot +0x44 0x345902
     HEADER_INLINE virtual void setUseNormalDirection(bool); // slot +0x48 0x345c10
     HEADER_INLINE virtual void setNormalDirectionModifier(float); // slot +0x4C 0x345c1e
@@ -49,12 +50,12 @@ struct CParticleMeshEmitter : glitch::scene::IParticleMeshEmitter {
     glitch::core::vector3df m_direction; // +0x34
     unsigned int m_minParticlesPerSecond; // +0x40
     unsigned int m_maxParticlesPerSecond; // +0x44
-    CGameObject *m_minStartColor; // +0x48
-    CGameObject *m_maxStartColor; // +0x4C
+    glitch::video::SColor m_minStartColor; // +0x48
+    glitch::video::SColor m_maxStartColor; // +0x4C
     unsigned int m_minLifeTime; // +0x50
     unsigned int m_maxLifeTime; // +0x54
-    int m_unk_58; // +0x58
-    int m_unk_5C; // +0x5C
+    unsigned int m_unk_58; // +0x58
+    unsigned int m_unk_5C; // +0x5C
     int m_maxAngleDegrees; // +0x60
 };
 }}

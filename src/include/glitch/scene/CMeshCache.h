@@ -27,7 +27,7 @@ struct CMeshCache : glitch::IReferenceCounted {
     virtual unsigned int getMeshCount() const; // slot +0x18 0x3406d2
     virtual int getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &) const; // slot +0x1C 0x340740
     virtual int getMeshIndex(const boost::intrusive_ptr<const glitch::scene::IMesh> &) const; // slot +0x20 0x340d24
-    virtual boost::intrusive_ptr<glitch::IReferenceCounted> getMeshByIndex(unsigned int); // slot +0x24 0x340708
+    virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMeshByIndex(unsigned int); // slot +0x24 0x340708
     virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMeshByFilename(const char *); // slot +0x28 0x34086e
     virtual const char *getMeshFilename(unsigned int) const; // slot +0x2C 0x3406e4
     virtual const char *getMeshFilename(const boost::intrusive_ptr<const glitch::scene::IAnimatedMesh> &) const; // slot +0x30 0x340774

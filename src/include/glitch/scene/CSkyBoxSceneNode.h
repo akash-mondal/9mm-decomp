@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/scene/ISceneNode.h"
 
 namespace glitch { namespace scene {
@@ -15,23 +16,18 @@ struct CSkyBoxSceneNode : glitch::scene::ISceneNode {
     virtual boost::intrusive_ptr<glitch::video::CMaterial> getMaterial(unsigned int) const; // slot +0x84 0x35e2d6
     virtual unsigned int getMaterialCount() const; // slot +0x88 0x35e2cc
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x35e2b4
-    virtual glitch::scene::CSkyBoxSceneNode *clone(glitch::scene::ISceneNode *, glitch::scene::CSceneManager *); // slot +0xF4 0x35f030
+    virtual glitch::scene::CSkyBoxSceneNode *clone(glitch::scene::ISceneNode * = 0, glitch::scene::CSceneManager * = 0); // slot +0xF4 0x35f030
 
     CSkyBoxSceneNode(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, const boost::intrusive_ptr<glitch::video::ITexture> &, int); // 0x35e748
 
-    float m_boundingBox; // +0x118
-    float m_unk_11C; // +0x11C
-    float m_unk_120; // +0x120
-    float m_unk_124; // +0x124
-    float m_unk_128; // +0x128
-    float m_unk_12C; // +0x12C
+    glitch::core::aabbox3df m_boundingBox; // +0x118
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x130
-    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_134[6]; // +0x134
+    boost::intrusive_ptr<glitch::video::CMaterial> m_unk_134[6]; // +0x134
     boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_14C; // +0x14C
     unsigned short m_unk_150; // +0x150
 };
 }}
 SIZE_IS(glitch::scene::CSkyBoxSceneNode, 0x15C);
 AT(glitch::scene::CSkyBoxSceneNode, m_boundingBox, 0x118);
-AT(glitch::scene::CSkyBoxSceneNode, m_unk_128, 0x128);
+AT(glitch::scene::CSkyBoxSceneNode, m_unk_134, 0x134);
 AT(glitch::scene::CSkyBoxSceneNode, m_unk_150, 0x150);

@@ -24,7 +24,7 @@ struct CParticleAttractionAffector : glitch::scene::IParticleAttractionAffector 
     HEADER_INLINE virtual void setSpeed(float); // slot +0x4C 0x343616
     HEADER_INLINE virtual float getSpeed() const; // slot +0x50 0x343668
 
-    CParticleAttractionAffector(const glitch::core::vector3df &, float, bool, bool, bool, bool); // 0x343444
+    CParticleAttractionAffector(const glitch::core::vector3df & = core::vector3df(), float = 1.0f, bool = true, bool = true, bool = true, bool = true); // 0x343444
 
     glitch::core::vector3df m_point; // +0x8
     float m_speed; // +0x14

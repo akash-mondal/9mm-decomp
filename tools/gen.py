@@ -200,7 +200,10 @@ class Gen:
         for m in list(re.finditer(r'\n\s*(\w+) = ptr_(\w+)_Singleton;\s*if \(!\*(?:ptr_\w+|\1)\)\s*(?:\{\s*)?printf\("assert %s failed\(%d\) %s\\n","0 != Singleton",[^;]*\);(?:\s*\})?',d)):
             v,c=m[1],m[2]; z=next((x for x,y in s.k.D['cpp'].items() if y.split('::')[-1]==c),None)
             if z and '(*'+v+')' in d: d=d.replace(m[0],f'\n  {v} = {c}::GetInstance();'); d=d.replace('(*'+v+')',v).replace('*'+v+';',v+';'); d=re.sub(r'\w+ \*\*'+v+';',f'{z} *{v};',d); s.T[c+'::GetInstance'].append(('gi',c,z))
-        d=guard(d); i=d.index('\n{'); s.head=d[:i]; b='void f()'+commas(d[i:])
+        d=guard(d); d=re.sub(r'(\n\s*label_\w+:)(\s*(?://[^\n]*)?\s*\})',r'\1 ;\2',d)
+        d=re.sub(r'\((\w+) != (\w+)\) \|\| \(NAN\(\1\) \|\| NAN\(\2\)\)',r'(\1 != \2)',d); d=re.sub(r'\((\w+) == (\w+)\) && \(?!NAN\(\1\) && !NAN\(\2\)\)?',r'(\1 == \2)',d)
+        d=re.sub(r'(?m)^(  )[A-Za-z_][\w:<>, ]*[ *]*\(\*+(v\d+)\)\(\);[ \t]*(?://.*)?$',r'\1PFN_ \2;',d)
+        i=d.index('\n{'); s.head=d[:i]; b='void f()'+commas(d[i:])
         s.b=b.encode(); r=PA.parse(s.b).root_node
         if r.has_error: raise No('draft not parsed')
         s.org={}; s.v={}; s.used=set(); s.init=[]; s.decls={}; s.pre=set()
@@ -757,6 +760,7 @@ class Gen:
                     if m: s.v[m[1]]='void *'; s.pre.add(m[1]); continue
                     raise No('declaration')
                 ty=nt(m[1])
+                if ty=='PFN_': s.v[m[2]]='void *'; s.pre.add(m[2]); continue
                 if base(ty).startswith('undefined'): raise No('type')
                 s.v[m[2]]=ty+(' *' if m[3] and not isp(ty) else '*' if m[3] else ''); s.decls[m[2]]=(ty,m[3].strip()); continue
             if t=='expression_statement':

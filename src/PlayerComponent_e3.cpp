@@ -5,6 +5,11 @@
 #include "game/CLevel.h"
 #include "game/CInteractiveComponent.h"
 #include "game/CWeaponManager.h"
+#include "game/CGameCamera.h"
+#include "game/Application.h"
+#include "game/CGameObject.h"
+#include "game/CSpawnPointObject.h"
+#include "game/CZone.h"
 
 bool PlayerComponent::IsChangingWeapons()
 {
@@ -55,4 +60,31 @@ void PlayerComponent::SwitchToWeapon(int value, bool enabled)
         CLevel::GetLevel()->m_weaponManager->RequestSwitchWeaponToType(value);
         m_playerAnimationComponent->SetCurrentWeaponAnimationGroup(value);
     }
+}
+
+bool PlayerComponent::SaveGame(CSpawnPointObject *spawnPointObject)
+{
+    int number;
+    CGameObject *gameObject = m_gameObject;
+    if (!gameObject->IsDead() && (spawnPointObject != 0 || (spawnPointObject = reinterpret_cast<CZone **>(m_gameObject)[0x33]->FindFirstSpawnPointEnabled()) != 0) && (number = spawnPointObject->m_unk_54) != -1) {
+        CLevel::GetLevel()->m_unk_84 = number;
+        Application::GetInstance()->Save(0);
+    }
+    return 0;
+}
+
+bool PlayerComponent::DeathFinished()
+{
+    bool ok;
+    PlayerAnimationComponent *playerAnimationComponent;
+    if (m_unk_180 != 10 || (playerAnimationComponent = m_playerAnimationComponent, (ok = 1, !playerAnimationComponent->CommonAnimFinished()))) {
+        ok = 0;
+    }
+    CGameCamera *gameCamera = m_gameCamera;
+    bool ok2 = 1;
+    if (gameCamera) {
+        ok2 = gameCamera->GetCameraState() != 3;
+    }
+    bool ok3 = ok ? ok2 : 0;
+    return ok3;
 }

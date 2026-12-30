@@ -1,54 +1,27 @@
 #include "game/CFpsParticleFadeOutAffector.h"
 #include "game/CMemoryStream.h"
-#include "game/IFpsParticleAttractionAffector.h"
-#include "game/IFpsParticleFadeOutAffector.h"
-#include "game/IFpsParticleGravityAffector.h"
-#include "game/IFpsParticleRotationAffector.h"
-#include "game/IFpsParticleSizeAffector.h"
-#include "game/IFpsParticleSpinAffector.h"
+#include "game/CParticleArray.h"
 
-#pragma GCC visibility push(default)
-
-#pragma GCC visibility pop
-
-
-float CFpsParticleFadeOutAffector::getEndTimePercent() const
+void CFpsParticleFadeOutAffector::affect(unsigned int lastTime, unsigned int now, CParticleArray &particles, unsigned int count)
 {
-    return m_endTimePercent;
-}
+    if (!m_enabled)
+        return;
 
-float CFpsParticleFadeOutAffector::getStartTimePercent() const
-{
-    return m_startTimePercent;
-}
+    for (unsigned int i = 0; i != count; ++i) {
+        FpsParticle &particle = particles[i];
+        const unsigned int start = static_cast<unsigned int>(particle.m_startTime + (particle.m_endTime - particle.m_startTime) * m_startTimePercent);
+        const unsigned int end = static_cast<unsigned int>(particle.m_startTime + (particle.m_endTime - particle.m_startTime) * m_endTimePercent);
+        if (now < start || (now > end && lastTime >= end))
+            continue;
 
-const glitch::video::SColor &CFpsParticleFadeOutAffector::getTargetColor() const
-{
-    return m_targetColor;
-}
+        if (now == start || lastTime < start)
+            particle.m_startColor = particle.m_color;
 
-void CFpsParticleFadeOutAffector::setEndTimePercent(float endTimePercent)
-{
-    m_endTimePercent = endTimePercent;
-}
-
-void CFpsParticleFadeOutAffector::setStartTimePercent(float startTimePercent)
-{
-    m_startTimePercent = startTimePercent;
-}
-
-void CFpsParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &targetColor)
-{
-    m_targetColor = targetColor;
-}
-
-int IFpsParticleFadeOutAffector::getType() const
-{
-    return 2;
-}
-
-void CFpsParticleFadeOutAffector::affect(unsigned int, unsigned int, CParticleArray &, unsigned int)
-{
+        if (start == end)
+            particle.m_color = m_targetColor;
+        else if (start < end)
+            particle.m_color = particle.m_startColor.getInterpolated(m_targetColor, 1.0f - static_cast<float>((now < end ? now : end) - start) / static_cast<float>(end - start));
+    }
 }
 
 void CFpsParticleFadeOutAffector::Serialize(CMemoryStream &stream)
@@ -63,54 +36,16 @@ void CFpsParticleFadeOutAffector::Serialize(CMemoryStream &stream)
 
 int CFpsParticleFadeOutAffector::Deserialize(CMemoryStream &stream)
 {
-    int color = stream.ReadInt();
-    m_targetColor.Alpha = static_cast<unsigned char>(color >> 24);
-    m_targetColor.Red = static_cast<unsigned char>(color >> 16);
-    m_targetColor.Green = static_cast<unsigned char>(color >> 8);
-    m_targetColor.Blue = static_cast<unsigned char>(color);
-    m_startTimePercent = static_cast<float>(stream.ReadInt()) / 100.0f;
-    int endTimePercent = stream.ReadInt();
-    m_endTimePercent = static_cast<float>(endTimePercent) / 100.0f;
-    return endTimePercent;
+    const int color = stream.ReadInt();
+    m_targetColor.Alpha = color >> 24;
+    m_targetColor.Red = (color & 0xff0000) >> 16;
+    m_targetColor.Green = (color & 0xff00) >> 8;
+    m_targetColor.Blue = color & 0xff;
+    m_startTimePercent = stream.ReadInt() / 100.0f;
+    m_endTimePercent = stream.ReadInt() / 100.0f;
 }
 
 CFpsParticleFadeOutAffector::CFpsParticleFadeOutAffector(const glitch::video::SColor &targetColor, float startTimePercent, float endTimePercent)
-    : m_targetColor(targetColor)
-    , m_startTimePercent(startTimePercent)
-    , m_endTimePercent(endTimePercent)
-{
-    m_enabled = true;
-}
-
-
-CFpsParticleFadeOutAffector::~CFpsParticleFadeOutAffector()
-{
-}
-
-IFpsParticleAttractionAffector::~IFpsParticleAttractionAffector()
-{
-}
-
-IFpsParticleFadeOutAffector::~IFpsParticleFadeOutAffector()
-{
-}
-
-IFpsParticleGravityAffector::~IFpsParticleGravityAffector()
-{
-}
-
-IFpsParticleRotationAffector::~IFpsParticleRotationAffector()
-{
-}
-
-IFpsParticleSizeAffector::~IFpsParticleSizeAffector()
-{
-}
-
-IFpsParticleSpinAffector::~IFpsParticleSpinAffector()
-{
-}
-
-IFpsParticleAffector::~IFpsParticleAffector()
+    : m_targetColor(targetColor), m_startTimePercent(startTimePercent), m_endTimePercent(endTimePercent)
 {
 }

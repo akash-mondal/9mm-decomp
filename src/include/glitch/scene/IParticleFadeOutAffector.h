@@ -12,7 +12,7 @@ struct IParticleFadeOutAffector : glitch::scene::IParticleAffector {
     HEADER_INLINE virtual int getType() const; // slot +0x20 0x3451ea
     virtual void setTargetColor(const glitch::video::SColor &) = 0; // slot +0x24
     virtual void setFadeOutTime(float) = 0; // slot +0x28
-    virtual CGameObject **getTargetColor() const = 0; // slot +0x2C
+    virtual const glitch::video::SColor &getTargetColor() const = 0; // slot +0x2C
     virtual float getFadeOutTime() const = 0; // slot +0x30
 };
 }}

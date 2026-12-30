@@ -1,16 +1,13 @@
 #include "glitch/scene/CParticlePointEmitter.h"
-#include "game/CGameObject.h"
-#include "functions.h"
-#include "globals.h"
 
 unsigned int glitch::scene::CParticlePointEmitter::getMinLifeTime() const
 {
     return m_minLifeTime;
 }
 
-CGameObject **glitch::scene::CParticlePointEmitter::getMinStartColor() const
+const glitch::video::SColor &glitch::scene::CParticlePointEmitter::getMinStartColor() const
 {
-    return &m_minStartColor;
+    return m_minStartColor;
 }
 
 void glitch::scene::CParticlePointEmitter::setMaxParticlesPerSecond(unsigned int value)
@@ -23,9 +20,9 @@ void glitch::scene::CParticlePointEmitter::setMinParticlesPerSecond(unsigned int
     m_minParticlesPerSecond = value;
 }
 
-CGameObject **glitch::scene::CParticlePointEmitter::getMaxStartColor() const
+const glitch::video::SColor &glitch::scene::CParticlePointEmitter::getMaxStartColor() const
 {
-    return &m_maxStartColor;
+    return m_maxStartColor;
 }
 
 unsigned int glitch::scene::CParticlePointEmitter::getMaxParticlesPerSecond() const
@@ -40,7 +37,7 @@ unsigned int glitch::scene::CParticlePointEmitter::getMinParticlesPerSecond() co
 
 const glitch::core::vector3df &glitch::scene::CParticlePointEmitter::getDirection() const
 {
-    return *&m_direction;
+    return m_direction;
 }
 
 int glitch::scene::CParticlePointEmitter::getMaxAngleDegrees() const

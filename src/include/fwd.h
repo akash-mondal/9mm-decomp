@@ -1242,6 +1242,7 @@ struct SInstanceMaterial;
 struct SInstanceModularSkin;
 struct SLibraryAnimationClips;
 struct SLight;
+struct S3DVertex;
 struct SMaterial;
 struct SMatrix;
 struct SMesh;

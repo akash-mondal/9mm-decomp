@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/scene/IDummyTransformationSceneNode.h"
 
@@ -20,15 +21,10 @@ struct CDummyTransformationSceneNode : glitch::scene::IDummyTransformationSceneN
     CDummyTransformationSceneNode(int); // 0x33ec42
 
     glitch::core::matrix4 m_relativeTransformationMatrix; // +0x118
-    float m_boundingBox; // +0x15C
-    float m_unk_160; // +0x160
-    float m_unk_164; // +0x164
-    float m_unk_168; // +0x168
-    float m_unk_16C; // +0x16C
-    float m_unk_170; // +0x170
+    glitch::core::aabbox3df m_boundingBox; // +0x15C
 };
 }}
 SIZE_IS(glitch::scene::CDummyTransformationSceneNode, 0x17C);
 AT(glitch::scene::CDummyTransformationSceneNode, m_relativeTransformationMatrix, 0x118);
-AT(glitch::scene::CDummyTransformationSceneNode, m_unk_164, 0x164);
-AT(glitch::scene::CDummyTransformationSceneNode, m_unk_170, 0x170);
+AT(glitch::scene::CDummyTransformationSceneNode, m_boundingBox, 0x15C);
+AT(glitch::scene::CDummyTransformationSceneNode, m_boundingBox, 0x15C);

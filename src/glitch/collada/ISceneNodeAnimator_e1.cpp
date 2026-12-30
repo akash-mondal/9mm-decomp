@@ -4,6 +4,7 @@
 #include "glitch/io/IAttributes.h"
 #include "glitch/io/SAttributeReadWriteOptions.h"
 #include "glitch/scene/ISceneNodeAnimator.h"
+#include "glitch/scene/ISceneNode.h"
 
 int glitch::collada::ISceneNodeAnimator::getLength() const
 {
@@ -54,4 +55,9 @@ void glitch::collada::ISceneNodeAnimator::setTarget(const char *text, void *data
             break;
         }
     }
+}
+
+void glitch::collada::ISceneNodeAnimator::onUnbind(glitch::scene::ISceneNode *sceneNode)
+{
+    forceUnbind(sceneNode->getUID());
 }

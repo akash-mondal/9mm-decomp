@@ -26,7 +26,7 @@ struct TiXmlNode : TiXmlBase {
     virtual int Accept(TiXmlVisitor *) const = 0; // slot +0x44
 
     TiXmlNode(TiXmlNode::NodeType); // 0x219680
-    int NextSiblingElement() const; // 0x2196e0
+    TiXmlElement *NextSiblingElement() const; // 0x2196e0
     TiXmlDocument *GetDocument() const; // 0x219730
     TiXmlNode *LinkEndChild(TiXmlNode *); // 0x21a530
     TiXmlElement *Identify(const char *, TiXmlEncoding); // 0x21cb90

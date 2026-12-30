@@ -100,8 +100,7 @@ struct CWeaponManager {
     HEADER_INLINE bool CurrentWeaponIsShotgun() const; // 0xcbf38
     HEADER_INLINE void PlayNoAmmoSound() const; // 0xcc1f6
 
-    int m_unk_0; // +0x0
-    int m_unk_4[9]; // +0x4
+    int m_unk_0[10]; // +0x0
     std::vector<CGameObject *> m_unk_28; // +0x28
     CGameObject *m_unk_34; // +0x34
     CGameObject *m_unk_38; // +0x38

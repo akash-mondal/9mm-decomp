@@ -17,6 +17,7 @@ struct CDefaultSceneNodeAnimatorFactory : glitch::IReferenceCounted {
     virtual const char *getCreateableSceneNodeAnimatorTypeName(glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE) const; // slot +0x20 0x33d582
 
     CDefaultSceneNodeAnimatorFactory(glitch::scene::CSceneManager *, glitch::gui::ICursorControl *); // 0x33d984
+    E_SCENE_NODE_ANIMATOR_TYPE getTypeFromName(const char * name) const; // only inlined in the original
 
     glitch::scene::CSceneManager *m_sceneManager; // +0x8
     glitch::gui::ICursorControl *m_cursorControl; // +0xC

@@ -6,6 +6,10 @@
 #include "gameswf/cxform.h"
 #include "gameswf/effect.h"
 #include "gameswf/matrix.h"
+#include "gameswf/as_value.h"
+#include "gameswf/tu_string.h"
+#include "gameswf/movie_definition_sub.h"
+#include "gameswf/tu_stringi.h"
 
 void gameswf::sprite_instance::remove_display_object(int value, int value2)
 {
@@ -45,4 +49,31 @@ void gameswf::sprite_instance::stop_drag()
 void gameswf::sprite_instance::add_action_buffer(gameswf::action_buffer *a_action_buffer)
 {
     m_unk_BC.push_back(a_action_buffer);
+}
+
+bool gameswf::sprite_instance::can_handle_mouse_event()
+{
+    if (!is_enabled()) {
+        return 0;
+    }
+    if (!m_unk_9C) {
+        return sprite_can_handle_mouse_event_callback(this);
+    }
+    return 1;
+}
+
+bool gameswf::sprite_instance::goto_labeled_frame(const gameswf::tu_stringi &a_tu_stringi)
+{
+    int number = -1;
+    gameswf::movie_definition_sub *a_movie_definition_sub = m_movie_definition;
+    if (!a_movie_definition_sub->get_labeled_frame(a_tu_stringi, &number)) {
+        return 0;
+    }
+    goto_frame(number);
+    return 1;
+}
+
+gameswf::tu_string gameswf::sprite_instance::call_method(const char *text, gameswf::as_value *a_as_value, int value)
+{
+    return gameswf::call_method(get_environment(), this, text, a_as_value, value);
 }

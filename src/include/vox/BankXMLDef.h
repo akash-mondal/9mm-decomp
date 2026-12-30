@@ -7,6 +7,8 @@
 namespace vox {
 // size about 0x14 (never allocated alone)
 struct BankXMLDef {
+    BankXMLDef()
+        : m_unk_0(0), m_unk_4(3), m_unk_8(0x7fffffff), m_unk_C(-0x7fffffff), m_unk_10("") {}
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

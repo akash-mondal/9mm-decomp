@@ -24,9 +24,9 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
         HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::SDefaultNodeEntry &) const; // 0x1c9238
 
         glitch::scene::ISceneNode *m_unk_0; // +0x0
-        glitch::scene::ISceneNode *m_unk_4; // +0x4
+        void *m_unk_4; // +0x4
         boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x8
-        glitch::scene::ISceneNode *m_unk_C; // +0xC
+        int m_unk_C; // +0xC
     };
     // size about 0x10 (never allocated alone)
     struct SDistanceNodeEntry {
@@ -47,21 +47,21 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
         HEADER_INLINE STransparentNodeEntry(glitch::scene::ISceneNode *, const glitch::core::vector3df &, boost::intrusive_ptr<glitch::video::CMaterial>, void *, const glitch::core::vector3df *, int); // 0x35514a
         HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::STransparentNodeEntry &) const; // 0x3552e2
 
-        glitch::scene::ISceneNode *m_sceneNode; // +0x10
+        float m_sceneNode; // +0x10
     };
     // size about 0x8 (never allocated alone)
     struct SUnsortedNodeEntry {
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x0
-        glitch::scene::IMeshLoader **m_meshLoader; // +0x4
+        void *m_meshLoader; // +0x4
     };
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x34ecf2
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3520b8
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x34ecf2
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x3520b8
     virtual ~CSceneManager(); // slot +0x08 0x35254c
-    virtual glitch::scene::CEmptySceneNode *getSceneNodeFromId(int, glitch::scene::ISceneNode *); // slot +0x10 0x34f10e
+    virtual glitch::scene::ISceneNode *getSceneNodeFromId(int, glitch::scene::ISceneNode * = 0); // slot +0x10 0x34f10e
     virtual void getSceneNodeFromUID(const char *, glitch::scene::ISceneNode *); // slot +0x14 0x34eda8
-    virtual glitch::scene::ISceneNode *getSceneNodeFromName(const char *, glitch::scene::ISceneNode *); // slot +0x18 0x34eeaa
-    virtual glitch::scene::ISceneNode *getSceneNodeFromType(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode *); // slot +0x1C 0x34f090
+    virtual glitch::scene::ISceneNode *getSceneNodeFromName(const char *, glitch::scene::ISceneNode * = 0); // slot +0x18 0x34eeaa
+    virtual glitch::scene::ISceneNode *getSceneNodeFromType(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode * = 0); // slot +0x1C 0x34f090
     virtual void getSceneNodesFromType(glitch::scene::E_SCENE_NODE_TYPE, std::vector<glitch::scene::ISceneNode *, glitch::core::SAllocator<glitch::scene::ISceneNode *> > &, glitch::scene::ISceneNode *); // slot +0x20 0x34f004
     virtual bool registerNodeForRendering(glitch::scene::ISceneNode *, const boost::intrusive_ptr<glitch::video::CMaterial> &, void *, glitch::scene::E_SCENE_NODE_RENDER_PASS, const glitch::core::vector3df *, int); // slot +0x24 0x350abe
     virtual void registerSceneNodes(glitch::scene::ISceneNode *); // slot +0x28 0x34f43e
@@ -81,15 +81,15 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     virtual void update(float, bool); // slot +0x60 0x34edc8
     virtual bool postEventFromUser(const glitch::SEvent &); // slot +0x64 0x34eaf4
     virtual void clear(); // slot +0x68 0x34f5c8
-    virtual glitch::scene::ICameraSceneNode *addSceneNode(const char *, glitch::scene::ISceneNode *); // slot +0x6C 0x34f282
+    virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode * = 0); // slot +0x6C 0x34f282
     virtual glitch::scene::CSceneManager *createNewSceneManager(bool); // slot +0x70 0x35001e
-    virtual bool saveScene(const char *, glitch::scene::ISceneUserDataSerializer *); // slot +0x74 0x34efa2
-    virtual bool saveScene(glitch::io::IWriteFile *, glitch::scene::ISceneUserDataSerializer *); // slot +0x78 0x3516aa
-    virtual bool loadScene(const char *, glitch::scene::ISceneUserDataSerializer *); // slot +0x7C 0x34ef2c
-    virtual bool loadScene(glitch::io::IReadFile *, glitch::scene::ISceneUserDataSerializer *); // slot +0x80 0x35201a
+    virtual bool saveScene(const char *, glitch::scene::ISceneUserDataSerializer * = 0); // slot +0x74 0x34efa2
+    virtual bool saveScene(glitch::io::IWriteFile *, glitch::scene::ISceneUserDataSerializer * = 0); // slot +0x78 0x3516aa
+    virtual bool loadScene(const char *, glitch::scene::ISceneUserDataSerializer * = 0); // slot +0x7C 0x34ef2c
+    virtual bool loadScene(glitch::io::IReadFile *, glitch::scene::ISceneUserDataSerializer * = 0); // slot +0x80 0x35201a
     virtual bool createMeshWriter(glitch::scene::EMESH_WRITER_TYPE); // slot +0x84 0x34ebea
 
-    CSceneManager(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::io::IFileSystem> &, glitch::gui::ICursorControl *, glitch::scene::IMeshCache *, glitch::gui::IGUIEnvironment *); // 0x34fa76
+    CSceneManager(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::io::IFileSystem> &, glitch::gui::ICursorControl *, glitch::scene::IMeshCache * = 0, glitch::gui::IGUIEnvironment * = 0); // 0x34fa76
     void setActiveCamera(glitch::scene::ICameraSceneNode *); // 0x34e962
     void clearDeletionList(); // 0x34ea88
     const char *getSceneNodeTypeName(glitch::scene::E_SCENE_NODE_TYPE) const; // 0x34eb20
@@ -109,6 +109,12 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     void readMaterials(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *, glitch::scene::ISceneNode *); // 0x351a4e
     void readSceneNode(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted> *, glitch::scene::ISceneNode *, glitch::scene::ISceneUserDataSerializer *); // 0x351b92
     template<typename M0> void renderList(glitch::scene::E_SCENE_NODE_RENDER_PASS, std::vector<M0, glitch::core::SAllocator<M0> > &, bool, bool); // 0x1c8d6a
+    video::IVideoDriver * getVideoDriver(); // only inlined in the original
+    ISceneNode * getRootSceneNode(); // only inlined in the original
+    ICameraSceneNode * getActiveCamera(); // only inlined in the original
+    void removeAll(); // only inlined in the original
+    io::IAttributes * getParameters(); // only inlined in the original
+    void registerSceneNodeAnimatorFactory(ISceneNodeAnimatorFactory * factoryToAdd); // only inlined in the original
 
     glitch::scene::CEmptySceneNode *m_name; // +0x4
     boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > m_unk_8; // +0x8

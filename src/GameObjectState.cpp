@@ -1,19 +1,21 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GameObjectState.h"
-#include "Structs/GameObjectState.h"
 #include "game/IdleState.h"
-#include "functions.h"
-#include "globals.h"
+#include "Structs/IdleState.h"
 
-
-
-GameObjectState::GameObjectState(StateAutomat& automat, const Structs::GameObjectState& state, CGameObject* gameObject)
+GameObjectState::GameObjectState(StateAutomat &automat, const Structs::GameObjectState &state, CGameObject *gameObject)
     : StateAutomat::State(automat, state), m_gameObject(gameObject)
+{
+}
+
+IdleState::IdleState(StateAutomat &automat, const Structs::IdleState &state, CGameObject *gameObject)
+    : GameObjectState(automat, state, gameObject)
 {
 }
 
 void IdleState::FreeData()
 {
-    StateAutomat::State::FreeData();
+    GameObjectState::FreeData();
 }
 
 IdleState::~IdleState()

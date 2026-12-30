@@ -28,7 +28,7 @@ struct VoxSoundPackXML {
     std::vector<vox::GroupXMLDef, vox::SAllocator<vox::GroupXMLDef> > m_unk_C; // +0xC
     std::vector<vox::BankXMLDef, vox::SAllocator<vox::BankXMLDef> > m_unk_18; // +0x18
     std::vector<vox::EventXMLDef, vox::SAllocator<vox::EventXMLDef> > m_unk_24; // +0x24
-    std::map<char *, int, vox::c8stringcomp, vox::SAllocator<std::pair<char *const, int> > > m_unk_30; // +0x30
+    std::map<char *, int, vox::c8stringcomp, vox::SAllocator<std::pair<const char *, int> > > m_unk_30; // +0x30
     std::map<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> >, int, vox::stringcomp, vox::SAllocator<std::pair<const std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> >, int> > > m_unk_48; // +0x48
 };
 }

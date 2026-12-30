@@ -7,18 +7,17 @@
 
 // size 0x20
 struct CFpsParticleSpinAffector : IFpsParticleSpinAffector {
-    HEADER_INLINE virtual ~CFpsParticleSpinAffector(); // slot +0x08 0x123cb6
     virtual void affect(unsigned int, unsigned int, CParticleArray &, unsigned int); // slot +0x10 0x123804
     virtual void Serialize(CMemoryStream &); // slot +0x24 0x123798
     virtual int Deserialize(CMemoryStream &); // slot +0x28 0x12373a
-    HEADER_INLINE virtual void setMinSpin(int); // slot +0x2C 0x123ace
-    HEADER_INLINE virtual void setMaxSpin(int); // slot +0x30 0x123adc
-    HEADER_INLINE virtual void setStartTimePercent(float); // slot +0x34 0x123aea
-    HEADER_INLINE virtual void setEndTimePercent(float); // slot +0x38 0x123af8
-    HEADER_INLINE virtual int getMinSpin() const; // slot +0x3C 0x123b06
-    HEADER_INLINE virtual int getMaxSpin() const; // slot +0x40 0x123b12
-    HEADER_INLINE virtual float getStartTimePercent() const; // slot +0x44 0x123b1e
-    HEADER_INLINE virtual float getEndTimePercent() const; // slot +0x48 0x123b2a
+    virtual void setMinSpin(int minSpin) { m_minSpin = minSpin; } // slot +0x2C 0x123ace
+    virtual void setMaxSpin(int maxSpin) { m_maxSpin = maxSpin; } // slot +0x30 0x123adc
+    virtual void setStartTimePercent(float startTimePercent) { m_startTimePercent = startTimePercent; } // slot +0x34 0x123aea
+    virtual void setEndTimePercent(float endTimePercent) { m_endTimePercent = endTimePercent; } // slot +0x38 0x123af8
+    virtual int getMinSpin() const { return m_minSpin; } // slot +0x3C 0x123b06
+    virtual int getMaxSpin() const { return m_maxSpin; } // slot +0x40 0x123b12
+    virtual float getStartTimePercent() const { return m_startTimePercent; } // slot +0x44 0x123b1e
+    virtual float getEndTimePercent() const { return m_endTimePercent; } // slot +0x48 0x123b2a
 
     CFpsParticleSpinAffector(int, int, float, float); // 0x123a2e
 

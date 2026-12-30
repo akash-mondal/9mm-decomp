@@ -1,7 +1,4 @@
 #include "glitch/scene/CParticleSphereEmitter.h"
-#include "functions.h"
-#include "globals.h"
-#include "game/CGameObject.h"
 
 float glitch::scene::CParticleSphereEmitter::getRadius() const
 {
@@ -15,7 +12,7 @@ unsigned int glitch::scene::CParticleSphereEmitter::getMinParticlesPerSecond() c
 
 const glitch::core::vector3df &glitch::scene::CParticleSphereEmitter::getCenter() const
 {
-    return *&m_center;
+    return m_center;
 }
 
 unsigned int glitch::scene::CParticleSphereEmitter::getMinLifeTime() const
@@ -25,7 +22,7 @@ unsigned int glitch::scene::CParticleSphereEmitter::getMinLifeTime() const
 
 const glitch::core::vector3df &glitch::scene::CParticleSphereEmitter::getDirection() const
 {
-    return *&m_direction;
+    return m_direction;
 }
 
 void glitch::scene::CParticleSphereEmitter::setMinParticlesPerSecond(unsigned int value)
@@ -33,14 +30,14 @@ void glitch::scene::CParticleSphereEmitter::setMinParticlesPerSecond(unsigned in
     m_minParticlesPerSecond = value;
 }
 
-CGameObject **glitch::scene::CParticleSphereEmitter::getMaxStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleSphereEmitter::getMaxStartColor() const
 {
-    return &m_maxStartColor;
+    return m_maxStartColor;
 }
 
-CGameObject **glitch::scene::CParticleSphereEmitter::getMinStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleSphereEmitter::getMinStartColor() const
 {
-    return &m_minStartColor;
+    return m_minStartColor;
 }
 
 unsigned int glitch::scene::CParticleSphereEmitter::getMaxParticlesPerSecond() const

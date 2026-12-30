@@ -2,6 +2,8 @@
 #include "functions.h"
 #include "globals.h"
 #include "glitch/video/CNullDriver.h"
+#include "game/CGameObject.h"
+#include "game/CZonesManager.h"
 
 void CLevel::RenderActiveCollisions()
 {
@@ -46,4 +48,21 @@ void CLevel::Render()
     nullDriver->beginScene2D();
     Render2D();
     nullDriver->endScene2D();
+}
+
+void CLevel::RenderDebug()
+{
+    int number;
+    CZonesManager **zonesManager;
+    int i = 0;
+    if (s_bDebugEntities) {
+        for (; number = GetNoPlayers(), (zonesManager = static_cast<CZonesManager **>(&CZonesManager::Singleton), i < number); i = i + 1) {
+            CGameObject *gameObject = GetPlayerWithIndex(i);
+            gameObject->Draw();
+        }
+        if (!CZonesManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56, "../../src/Gameplay/Core/Zones/ZonesManager.h");
+        }
+        (*zonesManager)->Draw();
+    }
 }

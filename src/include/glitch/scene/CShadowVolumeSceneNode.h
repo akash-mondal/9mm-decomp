@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/CMeshConnectivity.h"
 #include "glitch/scene/IShadowVolumeSceneNode.h"
@@ -16,7 +17,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     // size about 0x4C (never allocated alone)
     struct SShadowVolume {
         SShadowVolume(); // 0x35a9ee
-        HEADER_IMPLICIT(~SShadowVolume();) // 0x35c836
+        ~SShadowVolume(); // 0x35c836
         HEADER_INLINE SShadowVolume(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35dcb0
         HEADER_INLINE glitch::scene::CShadowVolumeSceneNode::SShadowVolume &operator=(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35df90
 
@@ -28,7 +29,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
         int m_unk_1C; // +0x1C
         boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_20; // +0x20
         boost::intrusive_ptr<glitch::video::IBuffer> m_unk_24; // +0x24
-        glitch::IReferenceCounted *m_referenceCounted; // +0x28
+        boost::intrusive_ptr<glitch::video::IBuffer> m_referenceCounted; // +0x28
         glitch::video::CPrimitiveStream m_primitiveStream; // +0x2C
         unsigned short m_unk_44; // +0x44
         unsigned short m_unk_46; // +0x46
@@ -56,6 +57,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     void createFacingTriangleVolume(const glitch::video::CPrimitiveStream::SMapBuffer<const unsigned short> &, unsigned int, const glitch::core::vector3df &, glitch::video::E_LIGHT_TYPE, glitch::scene::CShadowVolumeSceneNode::SShadowVolume *, bool); // 0x35abe6
     void createSilhouetteVolume(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &, const glitch::video::CPrimitiveStream::SMapBuffer<const unsigned short> &, unsigned int, const glitch::core::vector3df &, glitch::video::E_LIGHT_TYPE, glitch::scene::CShadowVolumeSceneNode::SShadowVolume *, bool); // 0x35ca88
     void createShadowVolume(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &, const glitch::core::vector3df &, glitch::video::E_LIGHT_TYPE); // 0x35d2be
+    void calculateAdjacency(float epsilon); // only inlined in the original
 
     std::vector<glitch::scene::CShadowVolumeSceneNode::SShadowVolume, glitch::core::SAllocator<glitch::scene::CShadowVolumeSceneNode::SShadowVolume> > m_unk_11C; // +0x11C
     std::vector<boost::intrusive_ptr<glitch::video::CLight>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::CLight> > > m_unk_128; // +0x128
@@ -64,12 +66,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     glitch::core::stringw *m_unk_144; // +0x144
     int m_unk_148; // +0x148
     int m_unk_14C; // +0x14C
-    float m_boundingBox; // +0x150
-    float m_unk_154; // +0x154
-    float m_unk_158; // +0x158
-    float m_unk_15C; // +0x15C
-    float m_unk_160; // +0x160
-    float m_unk_164; // +0x164
+    glitch::core::aabbox3df m_boundingBox; // +0x150
     float m_unk_168; // +0x168
     bool m_unk_16C; // +0x16C
     bool m_unk_16D; // +0x16D
@@ -80,7 +77,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
 }}
 SIZE_IS(glitch::scene::CShadowVolumeSceneNode, 0x17C);
 AT(glitch::scene::CShadowVolumeSceneNode, m_unk_11C, 0x11C);
-AT(glitch::scene::CShadowVolumeSceneNode, m_unk_158, 0x158);
+AT(glitch::scene::CShadowVolumeSceneNode, m_boundingBox, 0x150);
 AT(glitch::scene::CShadowVolumeSceneNode, m_unk_170, 0x170);
 SIZE_IS(glitch::scene::CShadowVolumeSceneNode::SShadowVolume, 0x4C); // estimated
 AT(glitch::scene::CShadowVolumeSceneNode::SShadowVolume, m_meshConnectivity, 0x0);

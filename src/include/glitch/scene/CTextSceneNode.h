@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/scene/ITextSceneNode.h"
 #include "glitch/video/SColor.h"
 

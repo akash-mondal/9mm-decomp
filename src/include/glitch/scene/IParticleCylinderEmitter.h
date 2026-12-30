@@ -14,7 +14,7 @@ struct IParticleCylinderEmitter : glitch::scene::IParticleEmitter {
     virtual void setNormal(const glitch::core::vector3df &) = 0; // slot +0x48
     virtual void setRadius(float) = 0; // slot +0x4C
     virtual void setLength(float) = 0; // slot +0x50
-    virtual void setOutlineOnly(bool) = 0; // slot +0x54
+    virtual void setOutlineOnly(bool = true) = 0; // slot +0x54
     virtual const glitch::core::vector3df &getCenter() const = 0; // slot +0x58
     virtual const glitch::core::vector3df &getNormal() const = 0; // slot +0x5C
     virtual float getRadius() const = 0; // slot +0x60

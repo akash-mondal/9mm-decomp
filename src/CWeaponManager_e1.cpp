@@ -12,12 +12,12 @@ void CWeaponManager::SetPlayerObject(CGameObject *player)
 
 int CWeaponManager::GetNotLoadedAmmo(int type) const
 {
-    return m_unk_4[type - 1];
+    return m_unk_0[type];
 }
 
 void CWeaponManager::SetNotLoadedAmmo(int type, int amount)
 {
-    m_unk_4[type - 1] = amount;
+    m_unk_0[type] = amount;
 }
 
 CGameObject *CWeaponManager::GetWeaponObjectFromType(int type)

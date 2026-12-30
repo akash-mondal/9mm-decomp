@@ -10,7 +10,7 @@ void glitch::scene::CDummyTransformationSceneNode::render(void *data)
 
 glitch::core::matrix4 &glitch::scene::CDummyTransformationSceneNode::getRelativeTransformationMatrix()
 {
-    return *&m_relativeTransformationMatrix;
+    return m_relativeTransformationMatrix;
 }
 
 glitch::scene::E_SCENE_NODE_TYPE glitch::scene::CDummyTransformationSceneNode::getType() const
@@ -20,7 +20,7 @@ glitch::scene::E_SCENE_NODE_TYPE glitch::scene::CDummyTransformationSceneNode::g
 
 const glitch::core::aabbox3df &glitch::scene::CDummyTransformationSceneNode::getBoundingBox() const
 {
-    return *reinterpret_cast<const glitch::core::aabbox3d<float> *>(&m_boundingBox);
+    return m_boundingBox;
 }
 
 glitch::scene::CDummyTransformationSceneNode::~CDummyTransformationSceneNode()
@@ -33,10 +33,5 @@ glitch::scene::ISceneNode *glitch::scene::CDummyTransformationSceneNode::clone()
     dummyTransformationSceneNode->cloneMembers(this);
     memcpy(&dummyTransformationSceneNode->m_relativeTransformationMatrix, &m_relativeTransformationMatrix, 0x41);
     dummyTransformationSceneNode->m_boundingBox = m_boundingBox;
-    dummyTransformationSceneNode->m_unk_160 = m_unk_160;
-    dummyTransformationSceneNode->m_unk_164 = m_unk_164;
-    dummyTransformationSceneNode->m_unk_168 = m_unk_168;
-    dummyTransformationSceneNode->m_unk_16C = m_unk_16C;
-    dummyTransformationSceneNode->m_unk_170 = m_unk_170;
     return dummyTransformationSceneNode;
 }

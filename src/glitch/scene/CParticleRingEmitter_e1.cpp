@@ -1,11 +1,8 @@
 #include "glitch/scene/CParticleRingEmitter.h"
-#include "functions.h"
-#include "globals.h"
-#include "game/CGameObject.h"
 
 const glitch::core::vector3df &glitch::scene::CParticleRingEmitter::getDirection() const
 {
-    return *&m_direction;
+    return m_direction;
 }
 
 void glitch::scene::CParticleRingEmitter::setRadius(float value)
@@ -18,9 +15,9 @@ void glitch::scene::CParticleRingEmitter::setMinParticlesPerSecond(unsigned int 
     m_minParticlesPerSecond = value;
 }
 
-CGameObject **glitch::scene::CParticleRingEmitter::getMinStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleRingEmitter::getMinStartColor() const
 {
-    return &m_minStartColor;
+    return m_minStartColor;
 }
 
 unsigned int glitch::scene::CParticleRingEmitter::getMaxParticlesPerSecond() const
@@ -43,9 +40,9 @@ const glitch::core::vector3df &glitch::scene::CParticleRingEmitter::getCenter() 
     return m_center;
 }
 
-CGameObject **glitch::scene::CParticleRingEmitter::getMaxStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleRingEmitter::getMaxStartColor() const
 {
-    return &m_maxStartColor;
+    return m_maxStartColor;
 }
 
 void glitch::scene::CParticleRingEmitter::setRingThickness(float value)

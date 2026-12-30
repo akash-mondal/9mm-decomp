@@ -16,7 +16,7 @@ struct CParticleRotationAffector : glitch::scene::IParticleRotationAffector {
     HEADER_INLINE virtual const glitch::core::vector3df &getPivotPoint() const; // slot +0x2C 0x347168
     HEADER_INLINE virtual const glitch::core::vector3df &getSpeed() const; // slot +0x30 0x347174
 
-    CParticleRotationAffector(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x346fb2
+    CParticleRotationAffector(const glitch::core::vector3df & = core::vector3df(5.0f, 5.0f, 5.0f), const glitch::core::vector3df & = core::vector3df()); // 0x346fb2
 
     glitch::core::vector3df m_pivotPoint; // +0x8
     glitch::core::vector3df m_speed; // +0x14

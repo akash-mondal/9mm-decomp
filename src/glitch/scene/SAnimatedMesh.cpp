@@ -1,6 +1,7 @@
 #include "glitch/scene/SAnimatedMesh.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/IMesh.h"
 
 unsigned int glitch::scene::SAnimatedMesh::getFrameCount() const
 {
@@ -15,4 +16,13 @@ glitch::scene::E_ANIMATED_MESH_TYPE glitch::scene::SAnimatedMesh::getMeshType() 
 const glitch::core::aabbox3df &glitch::scene::SAnimatedMesh::getBoundingBox() const
 {
     return *&m_boundingBox;
+}
+
+unsigned int glitch::scene::SAnimatedMesh::getMeshBufferCount() const
+{
+    boost::intrusive_ptr<glitch::scene::IMesh> *intrusive_ptr2 = &*m_unk_20.begin();
+    if (intrusive_ptr2 != &*m_unk_20.end()) {
+        return intrusive_ptr2->get()->getMeshBufferCount();
+    }
+    return 0;
 }

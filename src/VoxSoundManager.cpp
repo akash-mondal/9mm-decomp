@@ -137,7 +137,7 @@ long long VoxSoundManager::Play(int soundUid, const glitch::core::vector3df& pos
     m_voxEngine->SetGroup(emitter, info.m_unk_C);
     m_voxEngine->SetPitch(emitter, info.m_unk_38, 0.0f);
     m_voxEngine->SetGain(emitter, info.m_unk_28, 0.0f);
-    m_voxEngine->SetDSPEmitterParameter(emitter, 0, reinterpret_cast<void*>(info.m_unk_18));
+    m_voxEngine->SetDSPEmitterParameter(emitter, 0, const_cast<char *>(info.m_unk_18));
     m_voxEngine->Play(emitter, info.m_unk_10, static_cast<float>(delayMs) * 0.001f);
 
     if (isMusic) {

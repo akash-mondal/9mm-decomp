@@ -5,6 +5,10 @@
 #include "globals.h"
 #include "gameswf/movie_definition.h"
 #include "gameswf/tu_string.h"
+#include "gameswf/sound_sample.h"
+#include "gameswf/font.h"
+#include "gameswf/button_character_definition.h"
+#include "gameswf/bitmap_character_def.h"
 
 void gameswf::sprite_definition::add_bitmap_info(gameswf::bitmap_info *a_bitmap_info)
 {
@@ -45,4 +49,29 @@ gameswf::create_font_shapes_flag gameswf::sprite_definition::get_create_font_sha
 gameswf::jpeg::input *gameswf::sprite_definition::get_jpeg_loader()
 {
     return 0;
+}
+
+gameswf::button_character_definition *gameswf::sprite_definition::get_character_def(int value)
+{
+    return m_movie_definition_sub->get_character_def(value);
+}
+
+gameswf::font *gameswf::sprite_definition::get_exported_resource(const gameswf::tu_string &a_tu_string)
+{
+    return m_movie_definition_sub->get_exported_resource(a_tu_string);
+}
+
+const gameswf::sound_sample *gameswf::sprite_definition::get_sound_sample(int value)
+{
+    return m_movie_definition_sub->get_sound_sample(value);
+}
+
+gameswf::bitmap_character_def *gameswf::sprite_definition::get_bitmap_character(int value)
+{
+    return m_movie_definition_sub->get_bitmap_character(value);
+}
+
+gameswf::font *gameswf::sprite_definition::get_font(int value)
+{
+    return m_movie_definition_sub->get_font(value);
 }

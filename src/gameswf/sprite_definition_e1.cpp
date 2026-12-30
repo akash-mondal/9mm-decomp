@@ -43,3 +43,11 @@ gameswf::character *gameswf::sprite_definition::create_character_instance(gamesw
     gameswf::player *a_player = reinterpret_cast<gameswf::player *>(m_unk_18.m_player);
     return a_player->create_sprite_instance(this, a_root, a_character, value);
 }
+
+int gameswf::sprite_definition::get_version() const
+{
+    if (m_movie_definition_sub) {
+        return m_movie_definition_sub->get_version();
+    }
+    return 0;
+}

@@ -23,3 +23,9 @@ void gameswf::define_tabindex_loader(gameswf::stream *a_stream, int value, games
     a_stream->read_u16();
     a_stream->read_u16();
 }
+
+void gameswf::button_sound_loader(gameswf::stream *a_stream, int value, gameswf::movie_definition_sub *a_movie_definition_sub)
+{
+    unsigned short number = a_stream->read_u16();
+    a_movie_definition_sub->get_character_def(static_cast<unsigned int>(number))->read(a_stream, value, a_movie_definition_sub);
+}

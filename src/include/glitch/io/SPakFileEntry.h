@@ -8,6 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x14 (never allocated alone)
 struct SPakFileEntry {
+    HEADER_IMPLICIT(SPakFileEntry() {})
     HEADER_IMPLICIT(HEADER_INLINE SPakFileEntry(const glitch::io::SPakFileEntry &);) // 0x32b90c
     HEADER_IMPLICIT(HEADER_INLINE ~SPakFileEntry();) // 0x32b962
     HEADER_IMPLICIT(HEADER_INLINE glitch::io::SPakFileEntry &operator=(const glitch::io::SPakFileEntry &);) // 0x32b878

@@ -1,23 +1,20 @@
 #include "game/CWayPointObject.h"
-#include "game/CComponentWaypoint.h"
-#include "game/CMemoryStream.h"
-#include "functions.h"
-#include "globals.h"
 #include "game/CZone.h"
 #include "game/CZonesManager.h"
+#include "glitch/ps/PSConstants.h"
 
-void CWayPointObject::Create(CMemoryStream *memoryStream)
+CWayPointObject::CWayPointObject(CZone *zone)
+    : m_wayPointObject(NULL), m_zone(zone), m_unk_34(true)
 {
-    reinterpret_cast<CComponentWaypoint *>(this)->Load(memoryStream);
 }
 
 CWayPointObject::~CWayPointObject()
 {
 }
 
-CWayPointObject::CWayPointObject(CZone *zone)
-    : m_wayPointObject(NULL), m_zone(zone), m_unk_34(true)
+void CWayPointObject::Create(CMemoryStream *memoryStream)
 {
+    Load(memoryStream);
 }
 
 void CWayPointObject::Init(CZone *zone)
@@ -40,6 +37,6 @@ void CWayPointObject::Init(CZone *zone)
     m_unk_38 = 0;
 }
 
-void CWayPointObject::Update(int value)
+void CWayPointObject::Update(int)
 {
 }

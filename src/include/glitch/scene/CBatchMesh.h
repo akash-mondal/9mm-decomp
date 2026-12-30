@@ -17,7 +17,7 @@ struct CBatchMesh : glitch::scene::IMesh {
         HEADER_IMPLICIT(~SBatch();) // 0x33576c
         HEADER_INLINE glitch::scene::CBatchMesh::SBatch &operator=(const glitch::scene::CBatchMesh::SBatch &); // 0x338be2
 
-        glitch::IReferenceCounted *m_referenceCounted; // +0x0
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
         boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
         unsigned short m_unk_C; // +0xC

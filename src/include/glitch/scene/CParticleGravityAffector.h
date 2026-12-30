@@ -18,7 +18,7 @@ struct CParticleGravityAffector : glitch::scene::IParticleGravityAffector {
     HEADER_INLINE virtual float getTimeForceLost() const; // slot +0x2C 0x3456f2
     HEADER_INLINE virtual const glitch::core::vector3df &getGravity() const; // slot +0x30 0x3456fe
 
-    CParticleGravityAffector(const glitch::core::vector3df &, unsigned int); // 0x34562e
+    CParticleGravityAffector(const glitch::core::vector3df & = core::vector3df(0.0f,-0.03f,0.0f), unsigned int = 1000); // 0x34562e
 
     float m_timeForceLost; // +0x8
     glitch::core::vector3df m_gravity; // +0xC

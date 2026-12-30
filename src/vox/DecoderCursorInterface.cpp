@@ -34,3 +34,8 @@ void vox::DecoderCursorInterface::Shutdown()
 void vox::DecoderCursorInterface::Init()
 {
 }
+
+void vox::DecoderCursorInterface::Reset()
+{
+    Seek(0);
+}

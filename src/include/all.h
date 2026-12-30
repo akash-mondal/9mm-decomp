@@ -26,6 +26,7 @@
 #include "glitch/io/IAttributes.h"
 #include "glitch/io/CAttributes.h"
 #include "glitch/io/IAttributeExchangingObject.h"
+#include "glitch/video/S3DVertex.h"
 #include "glitch/video/SColor.h"
 #include "glitch/video/SColorf.h"
 #include "glitch/scene/CSceneManager.h"

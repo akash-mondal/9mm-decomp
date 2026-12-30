@@ -10,9 +10,9 @@ namespace glitch { namespace scene {
 struct ITriangleSelector : glitch::IReferenceCounted {
     virtual ~ITriangleSelector() {} // slot +0x00
     virtual int getTriangleCount() const = 0; // slot +0x0C
-    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::matrix4 *) const = 0; // slot +0x10
-    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::aabbox3df &, const glitch::core::matrix4 *) const = 0; // slot +0x14
-    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::line3df &, const glitch::core::matrix4 *) const = 0; // slot +0x18
+    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::matrix4 * = 0) const = 0; // slot +0x10
+    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::aabbox3df &, const glitch::core::matrix4 * = 0) const = 0; // slot +0x14
+    virtual void getTriangles(glitch::core::triangle3df *, int, int &, const glitch::core::line3df &, const glitch::core::matrix4 * = 0) const = 0; // slot +0x18
 };
 }}
 SIZE_IS(glitch::scene::ITriangleSelector, 0x8); // estimated

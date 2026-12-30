@@ -18,7 +18,7 @@ boost::intrusive_ptr<glitch::video::CMaterial> *glitch::scene::CParticleSystemSc
     return &m_unk_15C;
 }
 
-glitch::scene::CParticlePointEmitter *glitch::scene::CParticleSystemSceneNode::getEmitter()
+glitch::scene::IParticleEmitter *glitch::scene::CParticleSystemSceneNode::getEmitter()
 {
     return m_emitter;
 }

@@ -37,3 +37,12 @@ int vox::DecoderMSWavCursor::Seek(unsigned int value)
     }
     return voxMSWavSubDecoderPCM->Seek(value);
 }
+
+bool vox::DecoderMSWavCursor::HasData()
+{
+    vox::VoxMSWavSubDecoderPCM *voxMSWavSubDecoderPCM = m_voxMSWavSubDecoderPCM;
+    if (!voxMSWavSubDecoderPCM) {
+        return 0;
+    }
+    return voxMSWavSubDecoderPCM->HasData();
+}

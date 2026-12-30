@@ -3,6 +3,7 @@
 #include "globals.h"
 #include "gameswf/movie_def_impl.h"
 #include "gameswf/character.h"
+#include "gameswf/render_handler.h"
 
 void gameswf::root::set_userdata(void *value)
 {
@@ -53,4 +54,18 @@ void gameswf::root::stop_drag()
 gameswf::character *gameswf::root::get_root_movie()
 {
     return m_root_movie.m_traits_info;
+}
+
+void gameswf::root::end_display()
+{
+    gameswf::render_handler **a_render_handler = static_cast<gameswf::render_handler **>(&s_render_handler);
+    gameswf::render_handler *a_render_handler2 = s_render_handler;
+    if (!a_render_handler2) {
+        return;
+    }
+    a_render_handler2->end_display();
+    gameswf::render_handler *a_render_handler3 = *a_render_handler;
+    if (a_render_handler3) {
+        a_render_handler3->set_context(0);
+    }
 }

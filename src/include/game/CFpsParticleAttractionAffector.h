@@ -8,22 +8,21 @@
 
 // size 0x28
 struct CFpsParticleAttractionAffector : IFpsParticleAttractionAffector {
-    HEADER_INLINE virtual ~CFpsParticleAttractionAffector(); // slot +0x08 0x120922
     virtual void affect(unsigned int, unsigned int, CParticleArray &, unsigned int); // slot +0x10 0x1203b6
     virtual void Serialize(CMemoryStream &); // slot +0x24 0x120326
     virtual int Deserialize(CMemoryStream &); // slot +0x28 0x1202ac
-    HEADER_INLINE virtual void setPoint(const glitch::core::vector3df &); // slot +0x2C 0x120658
-    HEADER_INLINE virtual void setAttract(bool); // slot +0x30 0x1205d8
-    HEADER_INLINE virtual void setAffectX(bool); // slot +0x34 0x1205e6
-    HEADER_INLINE virtual void setAffectY(bool); // slot +0x38 0x1205f4
-    HEADER_INLINE virtual void setAffectZ(bool); // slot +0x3C 0x120602
-    HEADER_INLINE virtual const glitch::core::vector3df &getPoint() const; // slot +0x40 0x120610
-    HEADER_INLINE virtual bool getAttract() const; // slot +0x44 0x120628
-    HEADER_INLINE virtual bool getAffectX() const; // slot +0x48 0x120634
-    HEADER_INLINE virtual bool getAffectY() const; // slot +0x4C 0x120640
-    HEADER_INLINE virtual bool getAffectZ() const; // slot +0x50 0x12064c
-    HEADER_INLINE virtual void setSpeed(float); // slot +0x54 0x1205ca
-    HEADER_INLINE virtual float getSpeed() const; // slot +0x58 0x12061c
+    virtual void setPoint(const glitch::core::vector3df &point) { m_point = point; } // slot +0x2C 0x120658
+    virtual void setAttract(bool attract) { m_attract = attract; } // slot +0x30 0x1205d8
+    virtual void setAffectX(bool affectX) { m_affectX = affectX; } // slot +0x34 0x1205e6
+    virtual void setAffectY(bool affectY) { m_affectY = affectY; } // slot +0x38 0x1205f4
+    virtual void setAffectZ(bool affectZ) { m_affectZ = affectZ; } // slot +0x3C 0x120602
+    virtual const glitch::core::vector3df &getPoint() const { return m_point; } // slot +0x40 0x120610
+    virtual bool getAttract() const { return m_attract; } // slot +0x44 0x120628
+    virtual bool getAffectX() const { return m_affectX; } // slot +0x48 0x120634
+    virtual bool getAffectY() const { return m_affectY; } // slot +0x4C 0x120640
+    virtual bool getAffectZ() const { return m_affectZ; } // slot +0x50 0x12064c
+    virtual void setSpeed(float speed) { m_speed = speed; } // slot +0x54 0x1205ca
+    virtual float getSpeed() const { return m_speed; } // slot +0x58 0x12061c
 
     CFpsParticleAttractionAffector(const glitch::core::vector3df &, float, bool, bool, bool, bool); // 0x1204e2
 

@@ -101,13 +101,53 @@ template<typename T0> struct vector3d {
     FORCE_INLINE void getAs4Values(T0* array) const { array[0] = X; array[1] = Y; array[2] = Z; array[3] = 0; }
 
     // real functions of the program
-    HEADER_INLINE glitch::core::vector3d<T0> &normalize(); // 0x11274
+    glitch::core::vector3d<T0> &normalize() // 0x11274
+    {
+        T0 length = X * X + Y * Y + Z * Z;
+        if (length == 0)
+            return *this;
+        length = (T0)1.0 / sqrtf(length);
+        X *= length;
+        Y *= length;
+        Z *= length;
+        return *this;
+    }
     HEADER_INLINE bool isBetweenPoints(const glitch::core::vector3d<T0> &, const glitch::core::vector3d<T0> &) const; // 0x193c6
-    HEADER_INLINE void rotateXYBy(double, const glitch::core::vector3d<T0> &center = vector3d<T0>()); // 0x1e794
-    HEADER_INLINE void rotateYZBy(double, const glitch::core::vector3d<T0> &center = vector3d<T0>()); // 0x1e83a
-    HEADER_INLINE void rotateXZBy(double, const glitch::core::vector3d<T0> &center = vector3d<T0>()); // 0x12189e
-    HEADER_INLINE glitch::core::vector3d<T0> operator/(const glitch::core::vector3d<T0> &) const; // 0x34e3d0
-    HEADER_INLINE void operator/=(const glitch::core::vector3d<T0> &); // 0x362a3e
+    void rotateXYBy(double degrees, const glitch::core::vector3d<T0> &center = vector3d<T0>()) // 0x1e794
+    {
+        degrees *= DEGTORAD64;
+        const T0 cs = (T0)cos(degrees);
+        const T0 sn = (T0)sin(degrees);
+        X -= center.X;
+        Y -= center.Y;
+        set(X * cs - Y * sn, X * sn + Y * cs, Z);
+        X += center.X;
+        Y += center.Y;
+    }
+    void rotateYZBy(double degrees, const glitch::core::vector3d<T0> &center = vector3d<T0>()) // 0x1e83a
+    {
+        degrees *= DEGTORAD64;
+        const T0 cs = (T0)cos(degrees);
+        const T0 sn = (T0)sin(degrees);
+        Z -= center.Z;
+        Y -= center.Y;
+        set(X, Y * cs - Z * sn, Y * sn + Z * cs);
+        Z += center.Z;
+        Y += center.Y;
+    }
+    void rotateXZBy(double degrees, const glitch::core::vector3d<T0> &center = vector3d<T0>()) // 0x12189e
+    {
+        degrees *= DEGTORAD64;
+        const T0 cs = (T0)cos(degrees);
+        const T0 sn = (T0)sin(degrees);
+        X -= center.X;
+        Z -= center.Z;
+        set(X * cs - Z * sn, Y, X * sn + Z * cs);
+        X += center.X;
+        Z += center.Z;
+    }
+    glitch::core::vector3d<T0> operator/(const glitch::core::vector3d<T0> &other) const { return vector3d<T0>(X / other.X, Y / other.Y, Z / other.Z); } // 0x34e3d0
+    void operator/=(const glitch::core::vector3d<T0> &other) { X /= other.X; Y /= other.Y; Z /= other.Z; } // 0x362a3e
     HEADER_INLINE glitch::core::vector3d<T0> getHorizontalAngle() const; // 0x362c90
 
     T0 X; // +0x0

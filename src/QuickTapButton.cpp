@@ -73,3 +73,19 @@ glitch::core::position2d<int> QuickTapButton::GetPos() const
     m_unk_10.GetPosition(*&number, number2);
     return glitch::core::position2d<int>(number, number2);
 }
+
+bool QuickTapButton::IsPointIn(int value, int value2) const
+{
+    bool ok;
+    int number = m_unk_60.m_unk_8;
+    int number2 = m_unk_60.m_unk_0;
+    value += (number - number2) / 2;
+    int number3 = m_unk_60.m_unk_C;
+    int number4 = m_unk_60.m_unk_4;
+    if (number2 <= value && (value2 = (number3 - number4) / 2 + value2, number4 <= value2) && number >= value) {
+        ok = number3 >= value2;
+    } else {
+        ok = 0;
+    }
+    return ok;
+}

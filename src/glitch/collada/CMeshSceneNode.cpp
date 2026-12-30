@@ -40,3 +40,8 @@ void glitch::collada::CMeshSceneNode::onAnimate(unsigned int value)
         a_mesh->onAnimate(value);
     }
 }
+
+unsigned int glitch::collada::CMeshSceneNode::getMaterialCount() const
+{
+    return m_mesh.get()->getMeshBufferCount();
+}

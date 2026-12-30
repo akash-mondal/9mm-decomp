@@ -7,6 +7,7 @@
 #include "game/CLevel.h"
 #include "game/FlashManager.h"
 #include "Menus/HudState.h"
+#include "game/CComponentWeapon.h"
 #include "game/WeaponSwitcher.h"
 
 void CWeaponManager::SetNotLoadedAmmo(int value)
@@ -15,7 +16,7 @@ void CWeaponManager::SetNotLoadedAmmo(int value)
     if (m_unk_34) {
         component = m_unk_34->GetComponent(0x1e);
     }
-    m_unk_4[*reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 0x48) - 1] = value;
+    m_unk_0[static_cast<CWeaponComponent *>(component)->m_componentWeapon->m_unk_48] = value;
 }
 
 int CWeaponManager::GetCurrentWeaponFireRate(bool enabled) const
@@ -35,7 +36,7 @@ int CWeaponManager::GetCurrentWeaponType() const
     if (m_unk_34) {
         component = m_unk_34->GetComponent(0x1e);
     }
-    return *reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 4);
+    return static_cast<CWeaponComponent *>(component)->m_componentWeapon->m_unk_4;
 }
 
 int CWeaponManager::GetCurrentWeaponID() const
@@ -64,7 +65,7 @@ void CWeaponManager::ShowLeftWeapon(bool enabled)
     } else {
         component = 0;
     }
-    if (*reinterpret_cast<char *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 0xc)) {
+    if (static_cast<CWeaponComponent *>(component)->m_componentWeapon->m_unk_C) {
         if (m_unk_34) {
             weaponComponent = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
         } else {
@@ -93,7 +94,7 @@ void CWeaponManager::RequestReloadWeapon()
         } else {
             component = 0;
         }
-        if (*reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 4) == 5) {
+        if (static_cast<CWeaponComponent *>(component)->m_componentWeapon->m_unk_4 == 5) {
             FlashManager *flashManager = FlashManager::GetInstance();
             static_cast<Menus::HudState *>(flashManager->GetHud())->SniperZoomOut();
         }
@@ -121,7 +122,7 @@ void CWeaponManager::RequestSwitchWeapon(int value)
     if (m_unk_34) {
         component = m_unk_34->GetComponent(0x1e);
     }
-    if (*reinterpret_cast<int *>(*reinterpret_cast<int *>(&component[1].m_unk_C) + 4) != 5) {
+    if (static_cast<CWeaponComponent *>(component)->m_componentWeapon->m_unk_4 != 5) {
         return;
     }
     if (!CLevel::GetLevel()) {

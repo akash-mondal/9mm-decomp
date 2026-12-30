@@ -3,6 +3,7 @@
 #include "functions.h"
 #include "globals.h"
 #include "gameswf/rect.h"
+#include "gameswf/movie_def_impl.h"
 
 void gameswf::root::set_root_movie(gameswf::character *value)
 {
@@ -65,4 +66,10 @@ void gameswf::root::flush_buffered_text()
         m_unk_86 = 0;
         m_unk_98.resize(0);
     }
+}
+
+int gameswf::root::get_movie_width()
+{
+    gameswf::movie_def_impl *a_movie_def_impl = m_unk_C.m_traits_info;
+    return static_cast<int>(a_movie_def_impl->get_width_pixels());
 }

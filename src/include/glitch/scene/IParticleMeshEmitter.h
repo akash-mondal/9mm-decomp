@@ -11,9 +11,9 @@ struct IParticleMeshEmitter : glitch::scene::IParticleEmitter {
     HEADER_INLINE virtual ~IParticleMeshEmitter(); // slot +0x08 0x345df0
     HEADER_INLINE virtual int getType() const; // slot +0x40 0x345c06
     virtual void setMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &) = 0; // slot +0x44
-    virtual void setUseNormalDirection(bool) = 0; // slot +0x48
+    virtual void setUseNormalDirection(bool = true) = 0; // slot +0x48
     virtual void setNormalDirectionModifier(float) = 0; // slot +0x4C
-    virtual void setEveryMeshVertex(bool) = 0; // slot +0x50
+    virtual void setEveryMeshVertex(bool = true) = 0; // slot +0x50
     virtual const glitch::scene::IMesh **getMesh() const = 0; // slot +0x54
     virtual bool isUsingNormalDirection() const = 0; // slot +0x58
     virtual float getNormalDirectionModifier() const = 0; // slot +0x5C

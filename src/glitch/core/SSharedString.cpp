@@ -5,6 +5,6 @@
 
 glitch::core::SSharedString &glitch::core::SSharedString::operator=(const char *text)
 {
-    m_data = glitch::core::detail::SSharedStringHeapEntry::SData::get(text, true);
+    m_data = reinterpret_cast<detail::SSharedStringHeapEntry::SData *>(detail::SSharedStringHeapEntry::SData::get(text, true));
     return *this;
 }

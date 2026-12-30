@@ -34,3 +34,8 @@ void gameswf::button_character_instance::get_mouse_state(int *values, int *value
     gameswf::character *a_character = m_smart_ptr_proxy.m_player;
     a_character->get_mouse_state(values, values2, values3);
 }
+
+bool gameswf::button_character_instance::hit_test(float value, float value2)
+{
+    return get_topmost_mouse_entity(value, value2) != 0;
+}

@@ -8,6 +8,7 @@
 namespace glitch { namespace io {
 // size about 0x30 (never allocated alone)
 struct SZipFileEntry {
+    HEADER_IMPLICIT(SZipFileEntry() {})
     HEADER_IMPLICIT(HEADER_INLINE SZipFileEntry(const glitch::io::SZipFileEntry &);) // 0x332c18
     HEADER_IMPLICIT(HEADER_INLINE ~SZipFileEntry();) // 0x332c96
     HEADER_IMPLICIT(HEADER_INLINE glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &);) // 0x332b58

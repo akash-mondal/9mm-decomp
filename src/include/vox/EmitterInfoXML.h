@@ -9,12 +9,12 @@ namespace vox {
 struct EmitterInfoXML {
 
     int m_unk_0; // +0x0
-    glitch::core::stringw *m_unk_4; // +0x4
+    const char *m_unk_4; // +0x4
     int m_unk_8; // +0x8
     int m_unk_C; // +0xC
     bool m_unk_10; // +0x10
     int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
+    const char *m_unk_18; // +0x18
     float m_unk_1C; // +0x1C
     float m_unk_20; // +0x20
     float m_unk_24; // +0x24
@@ -27,7 +27,7 @@ struct EmitterInfoXML {
     float m_unk_40; // +0x40
     bool m_unk_44; // +0x44
     int m_unk_48; // +0x48
-    glitch::core::stringw *m_unk_4C; // +0x4C
+    char **m_unk_4C; // +0x4C
 };
 }
 SIZE_IS(vox::EmitterInfoXML, 0x50); // estimated

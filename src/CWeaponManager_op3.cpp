@@ -116,7 +116,7 @@ void CWeaponManager::OnLevelStart()
 {
     m_unk_239 = false;
     ClearAllWeapons();
-    memset(&m_unk_0, 0, 10 * sizeof(int));
+    memset(m_unk_0, 0, sizeof(m_unk_0));
 
     static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->Init(this);
 

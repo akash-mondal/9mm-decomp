@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/scene/IParticleFadeOutAffector.h"
 
 namespace glitch { namespace scene {
@@ -14,12 +15,12 @@ struct CParticleFadeOutAffector : glitch::scene::IParticleFadeOutAffector {
     virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x34505a
     HEADER_INLINE virtual void setTargetColor(const glitch::video::SColor &); // slot +0x24 0x3451f4
     HEADER_INLINE virtual void setFadeOutTime(float); // slot +0x28 0x345204
-    HEADER_INLINE virtual CGameObject **getTargetColor() const; // slot +0x2C 0x345212
+    HEADER_INLINE virtual const glitch::video::SColor &getTargetColor() const; // slot +0x2C 0x345212
     HEADER_INLINE virtual float getFadeOutTime() const; // slot +0x30 0x34521e
 
     CParticleFadeOutAffector(const glitch::video::SColor &, unsigned int); // 0x34513c
 
-    char pad_8[4]; // +0x8
+    glitch::video::SColor m_targetColor; // +0x5
     float m_fadeOutTime; // +0xC
 };
 }}

@@ -1,16 +1,13 @@
 #include "glitch/scene/CParticleBoxEmitter.h"
-#include "game/CGameObject.h"
-#include "functions.h"
-#include "globals.h"
 
 const glitch::core::aabbox3df &glitch::scene::CParticleBoxEmitter::getBox() const
 {
-    return *&m_box;
+    return m_box;
 }
 
-CGameObject **glitch::scene::CParticleBoxEmitter::getMaxStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleBoxEmitter::getMaxStartColor() const
 {
-    return &m_maxStartColor;
+    return m_maxStartColor;
 }
 
 void glitch::scene::CParticleBoxEmitter::setMaxParticlesPerSecond(unsigned int value)
@@ -48,9 +45,9 @@ unsigned int glitch::scene::CParticleBoxEmitter::getMaxLifeTime() const
     return m_maxLifeTime;
 }
 
-CGameObject **glitch::scene::CParticleBoxEmitter::getMinStartColor() const
+const glitch::video::SColor &glitch::scene::CParticleBoxEmitter::getMinStartColor() const
 {
-    return &m_minStartColor;
+    return m_minStartColor;
 }
 
 const glitch::core::vector3df &glitch::scene::CParticleBoxEmitter::getDirection() const

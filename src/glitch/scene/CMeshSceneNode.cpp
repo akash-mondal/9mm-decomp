@@ -13,3 +13,12 @@ boost::intrusive_ptr<glitch::scene::IMesh> glitch::scene::CMeshSceneNode::getMes
     glitch::scene::IMesh *a_mesh = m_mesh.get();
     return a_mesh;
 }
+
+unsigned int glitch::scene::CMeshSceneNode::getMaterialCount() const
+{
+    glitch::scene::IMesh *a_mesh = m_mesh.get();
+    if (a_mesh) {
+        return a_mesh->getMeshBufferCount();
+    }
+    return 0;
+}

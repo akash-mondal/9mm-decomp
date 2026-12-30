@@ -1,10 +1,23 @@
-#include "glitch/scene/CParticleGravityAffector.h"
-#include "functions.h"
-#include "globals.h"
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
+// For conditions of distribution and use, see copyright notice in irrlicht.h
 
-const glitch::core::vector3df &glitch::scene::CParticleGravityAffector::getGravity() const
+#include "glitch/scene/CParticleGravityAffector.h"
+#include "glitch/io/IAttributes.h"
+#include "glitch/scene/IParticleGravityAffector.h"
+#include "glitch/io/SAttributeReadWriteOptions.h"
+#include "glitch/ps/SParticle.h"
+#include "glitch/scene/SParticle.h"
+#include <cfloat>
+#include "glitch/irrEnums.h"
+#include "glitch/irrNames.h"
+#include "glitch/irrString.h"
+
+namespace glitch { namespace scene {
+
+void glitch::scene::CParticleGravityAffector::setTimeForceLost(float value)
 {
-    return m_gravity;
+    m_timeForceLost = value;
 }
 
 float glitch::scene::CParticleGravityAffector::getTimeForceLost() const
@@ -12,7 +25,59 @@ float glitch::scene::CParticleGravityAffector::getTimeForceLost() const
     return m_timeForceLost;
 }
 
-void glitch::scene::CParticleGravityAffector::setTimeForceLost(float value)
+const glitch::core::vector3df &glitch::scene::CParticleGravityAffector::getGravity() const
 {
-    m_timeForceLost = value;
+    return m_gravity;
 }
+
+CParticleGravityAffector::CParticleGravityAffector(const glitch::core::vector3df &gravity, unsigned int timeForceLost)
+: IParticleGravityAffector(), m_timeForceLost(static_cast<float>(timeForceLost)), m_gravity(gravity)
+{
+}
+
+int CParticleGravityAffector::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	const char* name = in->getAttributeName(startIndex);
+
+	if (!name || strcmp(name, "Gravity"))
+		return startIndex; // attribute not valid
+
+	m_gravity = in->getVector3d(startIndex);
+	++startIndex;
+
+	name = in->getAttributeName(startIndex);
+	if (!name || strcmp(name, "TimeForceLost"))
+		return startIndex; // attribute not valid
+
+	m_timeForceLost = in->getFloat(startIndex);
+
+	++startIndex;
+	return startIndex;
+}
+
+void CParticleGravityAffector::affect(unsigned int now, glitch::scene::SParticle *particlearray, unsigned int count)
+{
+	if (!m_enabled)
+		return;
+	float d;
+
+	for (unsigned int i=0; i<count; ++i)
+	{
+		d = (now - particlearray[i].m_unk_18) / m_timeForceLost;
+		if (d > 1.0f)
+			d = 1.0f;
+		if (d < 0.0f)
+			d = 0.0f;
+		d = 1.0f - d;
+
+		particlearray[i].m_unk_C = particlearray[i].m_unk_28.getInterpolated(m_gravity, d);
+	}
+}
+
+void CParticleGravityAffector::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	out->addVector3d("Gravity", m_gravity);
+	out->addFloat("TimeForceLost", m_timeForceLost);
+}
+
+}}

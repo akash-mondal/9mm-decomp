@@ -31,3 +31,9 @@ void glitch::collada::CTimelineController::setRange(int value, int value2, bool 
         jumpTo(m_unk_10);
     }
 }
+
+int glitch::collada::CTimelineController::getCurrentClipLength() const
+{
+    int number = m_currentClipIndex;
+    return getClipLength(number);
+}

@@ -10,13 +10,13 @@ struct DataSourceInfoXML {
 
     int m_unk_0; // +0x0
     const char *m_unk_4; // +0x4
-    glitch::core::stringw *m_unk_8; // +0x8
+    const char *m_unk_8; // +0x8
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
     int m_unk_1C; // +0x1C
-    glitch::core::stringw *m_unk_20; // +0x20
+    char **m_unk_20; // +0x20
 };
 }
 SIZE_IS(vox::DataSourceInfoXML, 0x24); // estimated

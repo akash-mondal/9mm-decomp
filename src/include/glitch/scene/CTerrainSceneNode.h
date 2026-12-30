@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector3d.h"
@@ -34,8 +35,8 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
         std::vector<double, glitch::core::SAllocator<double> > m_unk_6C; // +0x6C
         glitch::core::stringw *m_unk_78; // +0x78
     };
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x35f5ce
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x36235c
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x35f5ce
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x36235c
     virtual ~CTerrainSceneNode(); // slot +0x08 0x3605b0
     virtual bool onRegisterSceneNode(); // slot +0x10 0x35fab0
     virtual void render(void *); // slot +0x1C 0x35faec
@@ -56,14 +57,14 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     unsigned int getIndex(int, int, int, unsigned int, unsigned int) const; // 0x35f388
     void createPatches(); // 0x35f474
     void preRenderIndicesCalculations(); // 0x35f538
-    void calculateDistanceThresholds(bool); // 0x35f65c
+    void calculateDistanceThresholds(bool = false); // 0x35f65c
     void preRenderLODCalculations(); // 0x35f718
     void calculatePatchData(); // 0x35fc38
-    void scaleTexture(float, float); // 0x35ffc8
+    void scaleTexture(float = 1.0f, float = 0.0f); // 0x35ffc8
     void applyTransformation(); // 0x360184
     void calculateNormals(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &); // 0x36093c
     void smoothTerrain(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, int); // 0x3612ba
-    bool loadHeightMap(glitch::io::IReadFile *, glitch::video::SColor, int); // 0x3613c2
+    bool loadHeightMap(glitch::io::IReadFile *, glitch::video::SColor = video::SColor ( 255, 255, 255, 255 ), int = 0); // 0x3613c2
     template<typename M0> void preRenderIndicesCalculationsDirect(M0 *); // 0x36265e
 
     glitch::scene::CTerrainSceneNode::STerrainData m_terrainData; // +0x118

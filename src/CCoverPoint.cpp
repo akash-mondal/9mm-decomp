@@ -3,23 +3,13 @@
 #include "game/CZone.h"
 #include "game/CContainerCoverPoint.h"
 #include "glitch/core/CMatrix4.h"
+#include "game/CGameObject.h"
+#include "functions.h"
+#include "globals.h"
 
 static bool IsFlagSet(const bool &flag)
 {
     return reinterpret_cast<const unsigned char &>(flag) != 0;
-}
-
-CCoverPoint::CCoverPoint(CGameObject *gameObject)
-{
-    m_unk_0 = 0;
-    m_gameObject = gameObject;
-    m_unk_8 = true;
-    m_unk_C.X = 0.0f;
-    m_unk_C.Y = 0.0f;
-    m_unk_C.Z = 0.0f;
-    m_unk_18.X = 0.0f;
-    m_unk_18.Y = 0.0f;
-    m_unk_18.Z = 0.0f;
 }
 
 void CCoverPoint::InitFrom(const CContainerCoverPoint *point,
@@ -89,4 +79,15 @@ bool CCoverPoint::Init(CZone *zone)
 
 CCoverPoint::~CCoverPoint()
 {
+}
+
+CCoverPoint::CCoverPoint(CGameObject *gameObject)
+    : m_unk_0(0), m_gameObject(gameObject), m_unk_8(1)
+{
+    m_unk_C.X = 0.0f;
+    m_unk_C.Y = 0.0f;
+    m_unk_C.Z = 0.0f;
+    m_unk_18.X = 0.0f;
+    m_unk_18.Y = 0.0f;
+    m_unk_18.Z = 0.0f;
 }

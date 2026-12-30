@@ -10,7 +10,7 @@ namespace glitch { namespace scene {
 // size about 0x128 (never allocated alone)
 struct ICameraSceneNode : glitch::scene::ISceneNode, glitch::IEventReceiver {
     HEADER_INLINE virtual ~ICameraSceneNode() HEADER_EMPTY_BODY // slot +0x08 0x11a1fe
-    virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool) = 0; // slot +0xF4
+    virtual void setProjectionMatrix(const glitch::core::matrix4 &, bool = false) = 0; // slot +0xF4
     virtual const glitch::core::matrix4 &getProjectionMatrix() const = 0; // slot +0xF8
     virtual const glitch::core::matrix4 &getViewMatrix() const = 0; // slot +0xFC
     virtual bool onEvent(const glitch::SEvent &) = 0; // slot +0x100

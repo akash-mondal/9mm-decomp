@@ -7,8 +7,7 @@
 
 // size about 0x10 (never allocated alone)
 struct IFpsParticleAttractionAffector : IFpsParticleAffector {
-    HEADER_INLINE virtual ~IFpsParticleAttractionAffector(); // slot +0x08 0x12087c
-    HEADER_INLINE virtual int getType() const; // slot +0x20 0x1205c0
+    virtual int getType() const { return 1; } // slot +0x20 0x1205c0
     virtual void setPoint(const glitch::core::vector3df &) = 0; // slot +0x2C
     virtual void setAttract(bool) = 0; // slot +0x30
     virtual void setAffectX(bool) = 0; // slot +0x34

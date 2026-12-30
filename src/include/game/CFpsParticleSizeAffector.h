@@ -7,20 +7,19 @@
 
 // size 0x24
 struct CFpsParticleSizeAffector : IFpsParticleSizeAffector {
-    HEADER_INLINE virtual ~CFpsParticleSizeAffector(); // slot +0x08 0x1236ba
     virtual void affect(unsigned int, unsigned int, CParticleArray &, unsigned int); // slot +0x10 0x12319c
     virtual void Serialize(CMemoryStream &); // slot +0x24 0x123122
     virtual int Deserialize(CMemoryStream &); // slot +0x28 0x1230ba
-    HEADER_INLINE virtual void setTargetWidth(float); // slot +0x2C 0x1234b8
-    HEADER_INLINE virtual void setTargetHeight(float); // slot +0x30 0x1234c6
-    HEADER_INLINE virtual void setVariation(int); // slot +0x34 0x1234d4
-    HEADER_INLINE virtual void setStartTimePercent(float); // slot +0x38 0x1234e2
-    HEADER_INLINE virtual void setEndTimePercent(float); // slot +0x3C 0x1234f0
-    HEADER_INLINE virtual float getTargetWidth() const; // slot +0x40 0x1234fe
-    HEADER_INLINE virtual float getTargetHeight() const; // slot +0x44 0x12350a
-    HEADER_INLINE virtual int getVariation() const; // slot +0x48 0x123516
-    HEADER_INLINE virtual float getStartTimePercent() const; // slot +0x4C 0x123522
-    HEADER_INLINE virtual float getEndTimePercent() const; // slot +0x50 0x12352e
+    virtual void setTargetWidth(float targetWidth) { m_targetWidth = targetWidth; } // slot +0x2C 0x1234b8
+    virtual void setTargetHeight(float targetHeight) { m_targetHeight = targetHeight; } // slot +0x30 0x1234c6
+    virtual void setVariation(int variation) { m_variation = variation; } // slot +0x34 0x1234d4
+    virtual void setStartTimePercent(float startTimePercent) { m_startTimePercent = startTimePercent; } // slot +0x38 0x1234e2
+    virtual void setEndTimePercent(float endTimePercent) { m_endTimePercent = endTimePercent; } // slot +0x3C 0x1234f0
+    virtual float getTargetWidth() const { return m_targetWidth; } // slot +0x40 0x1234fe
+    virtual float getTargetHeight() const { return m_targetHeight; } // slot +0x44 0x12350a
+    virtual int getVariation() const { return m_variation; } // slot +0x48 0x123516
+    virtual float getStartTimePercent() const { return m_startTimePercent; } // slot +0x4C 0x123522
+    virtual float getEndTimePercent() const { return m_endTimePercent; } // slot +0x50 0x12352e
 
     CFpsParticleSizeAffector(float, float, unsigned int, float, float); // 0x123412
 

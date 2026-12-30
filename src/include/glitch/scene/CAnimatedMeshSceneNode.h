@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size 0x164
 struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x333a30
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x333db2
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x333a30
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x333db2
     virtual ~CAnimatedMeshSceneNode(); // slot +0x08 0x3345a2
     virtual bool onRegisterSceneNode(); // slot +0x10 0x333f10
     virtual void onAnimate(unsigned int); // slot +0x14 0x3337e2
@@ -23,18 +23,19 @@ struct CAnimatedMeshSceneNode : glitch::scene::IAnimatedMeshSceneNode {
     virtual void setCurrentFrame(float); // slot +0xF4 0x333864
     virtual bool setFrameLoop(int, int); // slot +0xF8 0x33396a
     virtual void setAnimationSpeed(float); // slot +0xFC 0x333766
-    virtual glitch::scene::CShadowVolumeSceneNode *addShadowVolumeSceneNode(const boost::intrusive_ptr<const glitch::scene::IMesh> &, int, bool, float); // slot +0x100 0x333afc
+    virtual glitch::scene::CShadowVolumeSceneNode *addShadowVolumeSceneNode(const boost::intrusive_ptr<const glitch::scene::IMesh> &, int, bool = true, float = 10000.0f); // slot +0x100 0x333afc
     virtual float getFrameNr() const; // slot +0x104 0x333590
     virtual int getStartFrame() const; // slot +0x108 0x33374a
     virtual int getEndFrame() const; // slot +0x10C 0x333758
     virtual void setLoopMode(bool); // slot +0x110 0x333784
-    virtual void setAnimationEndCallback(glitch::scene::IAnimationEndCallBack *); // slot +0x114 0x333796
+    virtual void setAnimationEndCallback(glitch::scene::IAnimationEndCallBack * = 0); // slot +0x114 0x333796
     virtual void setMesh(const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &); // slot +0x118 0x333c28
     HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> getMesh() const; // slot +0x11C 0x334640
     virtual void setRenderFromIdentity(bool); // slot +0x120 0x3337d0
 
     CAnimatedMeshSceneNode(const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x333c8c
     float buildFrameNr(unsigned int); // 0x33359e
+    void beginTransition(); // only inlined in the original
 
     boost::intrusive_ptr<glitch::scene::IAnimatedMesh> m_unk_118; // +0x118
     unsigned int m_unk_11C; // +0x11C

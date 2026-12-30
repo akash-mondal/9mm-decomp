@@ -12,6 +12,7 @@
 #include "glitch/core/vector3d.h"
 #include <math.h>
 #include <stdio.h>
+#include "game/CSoldierAIComponent.h"
 
 
 
@@ -108,4 +109,16 @@ void CMeleeCombatComponent::Init()
 int CMeleeCombatComponent::GetType() const
 {
     return 9;
+}
+
+void CMeleeCombatComponent::SetWeaponsVisible(bool value)
+{
+    bool ok;
+    CGameObject *gameObject;
+    if (!value || (gameObject = m_gameObject, (ok = 1, gameObject->IsDead()))) {
+        ok = 0;
+    }
+    gameObject = m_gameObject;
+    static_cast<CSoldierAIComponent *>(gameObject->GetComponent(0x2d))->SetWeaponVisisble(ok);
+    CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(value);
 }

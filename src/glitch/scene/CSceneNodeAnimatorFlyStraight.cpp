@@ -1,28 +1,81 @@
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
+// For conditions of distribution and use, see copyright notice in irrlicht.h
+
 #include "glitch/scene/CSceneNodeAnimatorFlyStraight.h"
-#include "functions.h"
-#include "globals.h"
-#include "glitch/scene/ISceneNodeAnimator.h"
+#include "glitch/io/IAttributes.h"
+#include "glitch/scene/ISceneNode.h"
+#include "glitch/io/SAttributeReadWriteOptions.h"
+#include <cfloat>
+#include "glitch/irrEnums.h"
+#include "glitch/irrNames.h"
+#include "glitch/irrString.h"
 
-glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CSceneNodeAnimatorFlyStraight::getType() const
-{
-    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(1);
-}
+namespace glitch { namespace scene {
 
-glitch::scene::ISceneNodeAnimator *glitch::scene::CSceneNodeAnimatorFlyStraight::createClone()
+ISceneNodeAnimator *glitch::scene::CSceneNodeAnimatorFlyStraight::createClone()
 {
     glitch::scene::CSceneNodeAnimatorFlyStraight *sceneNodeAnimatorFlyStraight = new glitch::scene::CSceneNodeAnimatorFlyStraight(m_unk_C, m_unk_18, m_timeForWay, m_loop, m_unk_38);
     return sceneNodeAnimatorFlyStraight;
 }
 
-void glitch::scene::CSceneNodeAnimatorFlyStraight::recalculateImidiateValues()
+E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CSceneNodeAnimatorFlyStraight::getType() const
 {
-    float amount = m_unk_18.Z - m_unk_C.Z;
-    float amount2 = m_unk_18.Y - m_unk_C.Y;
-    float amount3 = m_unk_18.X - m_unk_C.X;
-    m_unk_24.X = amount3;
-    m_unk_24.Y = amount2;
-    m_unk_24.Z = amount;
-    m_unk_30 = sqrtf(amount3 * amount3 + amount2 * amount2 + amount * amount);
-    &m_unk_24.normalize();
-    m_unk_34 = m_unk_30 / static_cast<float>(m_timeForWay);
+    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(1);
 }
+
+void CSceneNodeAnimatorFlyStraight::animateNode(glitch::scene::ISceneNode *node, unsigned int timeMs)
+{
+	if (!node)
+		return;
+
+	unsigned int t = (timeMs-m_unk_38);
+
+	core::vector3df pos = m_unk_C;
+
+	if (!m_loop && t >= m_timeForWay)
+		pos = m_unk_18;
+	else
+		pos += m_unk_24 * (float)fmod((float)t, (float)m_timeForWay) * m_unk_34;
+	node->setPosition(pos);
+}
+
+void CSceneNodeAnimatorFlyStraight::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	m_unk_C = in->getVector3d("Start");
+	m_unk_18 = in->getVector3d("End");
+	m_timeForWay = in->getInt("TimeForWay");
+	m_loop = in->getBool("Loop");
+
+	recalculateImidiateValues();
+}
+
+CSceneNodeAnimatorFlyStraight::CSceneNodeAnimatorFlyStraight(const glitch::core::vector3df &startPoint, const glitch::core::vector3df &endPoint, unsigned int timeForWay, bool loop, unsigned int now)
+: m_unk_C(startPoint), m_unk_18(endPoint), m_unk_30(0.0f), m_unk_34(0.0f), m_unk_38(now), m_timeForWay(timeForWay), m_loop(loop)
+{
+
+	recalculateImidiateValues();
+}
+
+void CSceneNodeAnimatorFlyStraight::recalculateImidiateValues()
+{
+	m_unk_24 = m_unk_18 - m_unk_C;
+	m_unk_30 = (float)m_unk_24.getLength();
+	m_unk_24.normalize();
+
+	m_unk_34 = m_unk_30 / m_timeForWay;
+}
+
+CSceneNodeAnimatorFlyStraight::~CSceneNodeAnimatorFlyStraight()
+{
+}
+
+void CSceneNodeAnimatorFlyStraight::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	out->addVector3d("Start", m_unk_C);
+	out->addVector3d("End", m_unk_18);
+	out->addInt("TimeForWay", m_timeForWay);
+	out->addBool("Loop", m_loop);
+}
+
+}}

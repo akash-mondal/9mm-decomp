@@ -8,8 +8,8 @@
 namespace glitch { namespace scene {
 // size 0x128
 struct CMeshSceneNode : glitch::scene::IMeshSceneNode {
-    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x342384
-    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x342916
+    virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x342384
+    virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x342916
     virtual ~CMeshSceneNode(); // slot +0x08 0x3428ba
     virtual bool onRegisterSceneNode(); // slot +0x10 0x34263a
     virtual void render(void *); // slot +0x1C 0x3424a8
@@ -22,6 +22,7 @@ struct CMeshSceneNode : glitch::scene::IMeshSceneNode {
     HEADER_INLINE virtual boost::intrusive_ptr<glitch::scene::IMesh> getMesh() const; // slot +0xF8 0x342c1c
 
     CMeshSceneNode(const boost::intrusive_ptr<glitch::scene::IMesh> &, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x342ac4
+    void copyMaterials(); // only inlined in the original
 
     boost::intrusive_ptr<glitch::scene::IMesh> m_mesh; // +0x118
     int m_unk_11C; // +0x11C

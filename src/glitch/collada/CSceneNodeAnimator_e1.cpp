@@ -47,3 +47,8 @@ void glitch::collada::CSceneNodeAnimator::addAnimationTrack(glitch::collada::SAn
     binding.m_unk_4 = 0;
     m_unk_44.push_back(binding);
 }
+
+int glitch::collada::CSceneNodeAnimator::getTargetSize(int value)
+{
+    return getAnimationTrackEx(value)->getValueSize();
+}

@@ -74,9 +74,9 @@ void CWeaponManager::AddWeaponsAndAmmoFromWeaponsState(WeaponsState state)
     for (std::vector<int>::const_iterator it = state.m_unk_0.begin(); it != state.m_unk_0.end(); ++it)
         PickUpWeapon(*it, false);
 
-    m_unk_0 += state.m_unk_C[0];
+    m_unk_0[0] += state.m_unk_C[0];
     for (int i = 0; i < 9; ++i)
-        m_unk_4[i] += state.m_unk_C[i + 1];
+        m_unk_0[i + 1] += state.m_unk_C[i + 1];
 }
 
 void CWeaponManager::WeaponsCheat()
@@ -88,9 +88,9 @@ void CWeaponManager::WeaponsCheat()
     PickUpWeapon(0x23a0, false);
     PickUpWeapon(0x23a1, false);
 
-    m_unk_0 += 100;
+    m_unk_0[0] += 100;
     for (int i = 0; i < 9; ++i)
-        m_unk_4[i] += 100;
+        m_unk_0[i + 1] += 100;
 
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(); it != m_unk_28.end(); ++it)
         ReloadWeapon(*it);
@@ -113,7 +113,7 @@ void CWeaponManager::InitWeapons(const std::vector<int> &weaponIds)
         }
         if (MpManager::Singleton && !MpManager::Singleton->IsMultiplayerGame()) {
             PickUpWeapon(0x235d, false);
-            m_unk_4[0] += 0x14;
+            m_unk_0[1] += 0x14;
         }
     }
 

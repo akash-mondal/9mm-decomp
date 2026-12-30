@@ -14,7 +14,7 @@ extern CBulletTime **g_00514698;
 
 static inline int &GetAmmoSlot(CWeaponManager &manager, int type)
 {
-    return type == 0 ? manager.m_unk_0 : manager.m_unk_4[type - 1];
+    return type == 0 ? manager.m_unk_0[0] : manager.m_unk_0[type];
 }
 
 CWeaponManager::CWeaponManager()
@@ -50,9 +50,9 @@ CWeaponManager::CWeaponManager()
     , m_unk_230(0)
     , m_unk_234(0)
 {
-    m_unk_0 = 0;
+    m_unk_0[0] = 0;
     for (int i = 0; i < 9; ++i)
-        m_unk_4[i] = 0;
+        m_unk_0[i + 1] = 0;
 }
 
 CWeaponManager::~CWeaponManager()
@@ -69,9 +69,9 @@ CWeaponManager::WeaponsState CWeaponManager::GetCurrentWeaponsState()
         state.m_unk_0.push_back(weapon->GetWeaponID());
         state.m_unk_C[weapon->m_componentWeapon->m_unk_48] += weapon->m_ammo;
     }
-    state.m_unk_C[0] += m_unk_0;
+    state.m_unk_C[0] += m_unk_0[0];
     for (int i = 1; i < 10; ++i)
-        state.m_unk_C[i] += m_unk_4[i - 1];
+        state.m_unk_C[i] += m_unk_0[i];
     return state;
 }
 
@@ -142,9 +142,9 @@ void CWeaponManager::SaveSave(CMemoryStream *stream)
         current = static_cast<CWeaponComponent *>(m_unk_34->GetComponent(0x1e));
     CWeaponComponent *volatile checkedCurrent = current;
     stream->Write(checkedCurrent->m_componentWeapon->m_unk_4);
-    stream->Write(m_unk_0);
+    stream->Write(m_unk_0[0]);
     for (int i = 1; i < 10; ++i)
-        stream->Write(m_unk_4[i - 1]);
+        stream->Write(m_unk_0[i]);
 }
 
 float CWeaponManager::GetPlayerRunSpeedFactor() const

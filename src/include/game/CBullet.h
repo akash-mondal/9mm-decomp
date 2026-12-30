@@ -16,12 +16,8 @@ struct CBullet {
     glitch::core::vector3df m_unk_4; // +0x4
     glitch::core::vector3df m_unk_10; // +0x10
     glitch::core::vector3df m_unk_1C; // +0x1C
-    float m_unk_28; // +0x28
-    float m_unk_2C; // +0x2C
-    float m_unk_30; // +0x30
-    float m_unk_34; // +0x34
-    float m_unk_38; // +0x38
-    float m_unk_3C; // +0x3C
+    glitch::core::vector3df m_unk_28; // +0x28
+    glitch::core::vector3df m_unk_34; // +0x34
     float m_unk_40; // +0x40
     int m_unk_44; // +0x44
     bool m_unk_48; // +0x48
@@ -31,5 +27,5 @@ struct CBullet {
 };
 SIZE_IS(CBullet, 0x58); // estimated
 AT(CBullet, m_unk_4, 0x4);
-AT(CBullet, m_unk_38, 0x38);
+AT(CBullet, m_unk_34, 0x34);
 AT(CBullet, m_unk_50, 0x50);
