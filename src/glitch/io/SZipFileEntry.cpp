@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::io::SZipFileEntry::~SZipFileEntry()
+HEADER_IMPLICIT(glitch::io::SZipFileEntry::~SZipFileEntry()
 {
-}
+})

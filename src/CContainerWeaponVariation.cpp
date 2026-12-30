@@ -14,9 +14,9 @@ CContainerWeaponVariation::CContainerWeaponVariation()
 {
 }
 
-CContainerWeaponVariation::~CContainerWeaponVariation()
+DEFINED_IN_HEADER(CContainerWeaponVariation::~CContainerWeaponVariation()
 {
-}
+})
 
 CContainerWeaponVariation::CContainerWeaponVariation(const CContainerWeaponVariation& other)
     : m_unk_0(other.m_unk_0), m_unk_C(other.m_unk_C)

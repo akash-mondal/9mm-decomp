@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::gui::CGUITable::Cell::~Cell()
+HEADER_IMPLICIT(glitch::gui::CGUITable::Cell::~Cell()
 {
-}
+})

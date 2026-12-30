@@ -1,4 +1,4 @@
-// 2eb79a 2eb7ec 2eb960 2eb9ac  start 0
+// 2eb7ec 2eb960 2eb9ac  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<glitch::collada::CSceneNodeAnimator::SBinding, glitch::core::SAllocator<glitch::collada::CSceneNodeAnimator::SBinding, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::collada::CSceneNodeAnimator::SBinding*, std::vector<glitch::collada::CSceneNodeAnimator::SBinding, glitch::core::SAllocator<glitch::collada::CSceneNodeAnimator::SBinding, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0) { o->erase(*a0); } 
 void op3_use1(op3_t<std::vector<glitch::collada::CSceneNodeAnimator::SBinding, glitch::core::SAllocator<glitch::collada::CSceneNodeAnimator::SBinding, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::collada::CSceneNodeAnimator::SBinding*, std::vector<glitch::collada::CSceneNodeAnimator::SBinding, glitch::core::SAllocator<glitch::collada::CSceneNodeAnimator::SBinding, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<glitch::collada::CSceneNodeAnimator::SBinding const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

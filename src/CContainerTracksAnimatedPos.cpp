@@ -12,9 +12,9 @@ CContainerTracksAnimatedPos::CContainerTracksAnimatedPos(
 {
 }
 
-CContainerTracksAnimatedPos::~CContainerTracksAnimatedPos() throw()
+DEFINED_IN_HEADER(CContainerTracksAnimatedPos::~CContainerTracksAnimatedPos() throw()
 {
-}
+})
 
 CContainerTracksAnimatedPos& CContainerTracksAnimatedPos::operator=(
     const CContainerTracksAnimatedPos& other)

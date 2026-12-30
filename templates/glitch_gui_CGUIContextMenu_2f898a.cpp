@@ -1,4 +1,4 @@
-// 2fa964 2faede 2faf20  start 0
+// 2fa964 2fa97d 2fa9f0 2faa64 2fad26 2faede 2faf20  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::gui::CGUIContextMenu::SItem, glitch::core::SAllocator<glitch::gui::CGUIContextMenu::SItem, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<glitch::gui::CGUIContextMenu::SItem* >::t *a0, op3_t<glitch::gui::CGUIContextMenu::SItem* >::t *a1, op3_t<glitch::gui::CGUIContextMenu::SItem* >::t *a2) { o->__copy_b<glitch::gui::CGUIContextMenu::SItem*, glitch::gui::CGUIContextMenu::SItem*>(*a0, *a1, *a2); } 

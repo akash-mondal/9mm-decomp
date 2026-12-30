@@ -136,6 +136,7 @@ namespace gameswf
 		membuf m_code;
 		array< smart_ptr<except_info> > m_exception;
 		array< smart_ptr<traits_info> > m_trait;
+		int m_unk_B8;	// never used in this file
 
 		as_3_function(abc_def* abc, int method, player* player);
 		~as_3_function();

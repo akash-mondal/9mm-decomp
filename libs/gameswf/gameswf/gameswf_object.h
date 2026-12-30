@@ -130,6 +130,11 @@ namespace gameswf
 		}
 	}
 
+	inline as_object* as_environment::find_target(const char* path) const
+	{
+		return m_target != NULL ? m_target->find_target(path) : NULL;
+	}
+
 	inline void player::set_alive(as_object* obj)
 	{
 		obj->m_watermark = m_watermark;

@@ -97,9 +97,9 @@ TMaterial::~TMaterial()
     m_unk_8 = 0;
 }
 
-CGameObject::TMaterialPack::~TMaterialPack()
+HEADER_IMPLICIT(CGameObject::TMaterialPack::~TMaterialPack()
 {
-}
+})
 
 bool CGameObject::IsVisible()
 {

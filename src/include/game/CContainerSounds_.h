@@ -8,7 +8,7 @@
 struct CContainerSounds_ {
     HEADER_INLINE CContainerSounds_(); // 0x65450
     HEADER_INLINE CContainerSounds_(const CContainerSounds_ &); // 0x65c7a
-    HEADER_INLINE ~CContainerSounds_() throw(); // 0x65cd2
+    HEADER_INLINE ~CContainerSounds_() throw() HEADER_EMPTY_BODY // 0x65cd2
     HEADER_INLINE void Load(CMemoryStream *); // 0x6574e
     HEADER_INLINE CContainerSounds_ &operator=(const CContainerSounds_ &); // 0x65a54
 

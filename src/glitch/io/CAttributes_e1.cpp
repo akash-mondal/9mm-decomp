@@ -59,3 +59,13 @@ void glitch::io::CAttributes::getBinaryData(int value, void *data, int value2)
         attribute2->getBinary(data, value2);
     }
 }
+
+const char *glitch::io::CAttributes::getEnum(int value)
+{
+    glitch::io::IAttribute **attribute = &*m_unk_34->begin();
+    if (static_cast<unsigned int>(value) < static_cast<unsigned int>((reinterpret_cast<int>(&*m_unk_34->end()) - reinterpret_cast<int>(attribute)) >> 2)) {
+        glitch::io::IAttribute *attribute2 = attribute[value];
+        return attribute2->getEnum();
+    }
+    return 0;
+}

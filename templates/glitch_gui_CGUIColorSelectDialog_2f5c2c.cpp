@@ -1,4 +1,4 @@
-// 2f71ea 2f7202 2f732a  start 0
+// 2f71ea  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::gui::CGUIColorSelectDialog::SBatteryItem, glitch::core::SAllocator<glitch::gui::CGUIColorSelectDialog::SBatteryItem, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<std::vector<glitch::gui::CGUIColorSelectDialog::SBatteryItem, glitch::core::SAllocator<glitch::gui::CGUIColorSelectDialog::SBatteryItem, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::gui::CGUIColorSelectDialog::SBatteryItem*, std::vector<glitch::gui::CGUIColorSelectDialog::SBatteryItem, glitch::core::SAllocator<glitch::gui::CGUIColorSelectDialog::SBatteryItem, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<glitch::gui::CGUIColorSelectDialog::SBatteryItem const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

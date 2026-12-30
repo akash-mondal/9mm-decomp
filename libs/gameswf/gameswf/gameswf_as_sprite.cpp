@@ -150,7 +150,8 @@ namespace gameswf
 		// gotoAndStop(NaN) will be ignored
 		if (fn.arg(0).is_string() || fn.arg(0).is_number())
 		{
-			sprite->goto_frame(fn.arg(0).to_tu_string());
+			tu_string	frame;
+			sprite->goto_frame(fn.arg(0).to_string(frame));
 			sprite->set_play_state(character::STOP);
 		}
 	}
@@ -207,6 +208,11 @@ namespace gameswf
 		{ 
 			int target_depth = fn.arg(0).to_int();
 			target_depth += ADJUST_DEPTH_VALUE;
+			if (target_depth == sprite->get_depth())
+			{
+				return;
+			}
+
 			sprite_instance* parent = cast_to<sprite_instance>(sprite->get_parent());
 			if (parent == NULL)
 			{
@@ -426,6 +432,11 @@ namespace gameswf
 		{
 			color.set(fn.arg(0).to_number());
 		}
+		if (fn.nargs > 1)
+		{
+			// the alpha value is a percentage
+			color.m_a = Uint8(iclamp(fn.arg(1).to_int(), 0, 255) * 255 / 100);
+		}
 		canva->begin_fill(color);
 	}
 
@@ -512,7 +523,7 @@ namespace gameswf
 			return;
 		}
 
-		Uint16 width = (Uint16) PIXELS_TO_TWIPS(fclamp(fn.arg(0).to_float(), 0, 255));
+		float width = fclamp(fn.arg(0).to_float(), 0, 255);
 		rgba color(0, 0, 0, 255);
 
 		if (fn.nargs >= 2)
@@ -534,7 +545,7 @@ namespace gameswf
 			}
 		}
 
-		canva->set_line_style(width, color);
+		canva->set_line_style((Uint16) PIXELS_TO_TWIPS(width), color);
 	}
 
 	// flash9
@@ -595,7 +606,7 @@ namespace gameswf
 		fn.result->set_as_object(obj);
 	}
 
-	static void	transform_point(as_object* obj, const matrix& m)
+	void	transform_point(as_object* obj, const matrix& m)
 	// Transforms the members x and y, in pixels.
 	{
 		if (obj == NULL)
@@ -603,8 +614,9 @@ namespace gameswf
 			return;
 		}
 
-		as_value	x(0.0), y(0.0);
+		as_value	x(0.0);
 		obj->get_member("x", &x);
+		as_value	y(0.0);
 		obj->get_member("y", &y);
 
 		point	result;
@@ -638,16 +650,16 @@ namespace gameswf
 
 	void	sprite_instance_at_depth(const fn_call& fn)
 	{
-		character*	ch = NULL;
 		if (fn.nargs > 0)
 		{
 			sprite_instance* sprite = sprite_getptr(fn);
 			if (sprite)
 			{
-				ch = sprite->m_display_list.get_character_at_depth(fn.arg(0).to_int() + ADJUST_DEPTH_VALUE);
+				fn.result->set_as_object(sprite->m_display_list.get_character_at_depth(fn.arg(0).to_int() + ADJUST_DEPTH_VALUE));
+				return;
 			}
 		}
-		fn.result->set_as_object(ch);
+		fn.result->set_as_object(NULL);
 	}
 
 	// public getRect(target:Object) : Object

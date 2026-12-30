@@ -1,4 +1,4 @@
-// 15e446 15e480 15e4bc 15e4de 15e5b2 15e76a 15e7b8  start 0
+// 15e446 15e480 15e4bc 15e4de 15e53e 15e5b2 15e76a 15e7b8  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::pair<std::string, std::string> >::t *o, op3_t<std::pair<std::string, std::string> const >::t *a0) { o->operator=(*a0); } 
 void op3_use1(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<std::pair<std::string, std::string>* >::t *a0, op3_t<std::pair<std::string, std::string>* >::t *a1, op3_t<std::pair<std::string, std::string>* >::t *a2) { o->__copy_b<std::pair<std::string, std::string>*, std::pair<std::string, std::string>*>(*a0, *a1, *a2); } 

@@ -13,9 +13,9 @@ sInviteFieldData::sInviteFieldData(const sInviteFieldData &other)
 {
 }
 
-sInviteFieldData::~sInviteFieldData()
+HEADER_IMPLICIT(sInviteFieldData::~sInviteFieldData()
 {
-}
+})
 
 sInviteFieldData &sInviteFieldData::operator=(const sInviteFieldData &other)
 {

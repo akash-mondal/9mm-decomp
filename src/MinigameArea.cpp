@@ -116,12 +116,6 @@ void MinigameArea::UpdateBadgeButton(int value, int value2)
     }
 }
 
-glitch::core::position2d<int> MinigameArea::GetPos() const
-{
-    return glitch::core::position2d<int>(
-        *g_005146c8 / 2, *g_005146a8 / 2);
-}
-
 glitch::core::recti MinigameArea::GetBadgeButtonRect()
 {
     glitch::core::recti rect(0, 0, 0, 0);
@@ -196,4 +190,10 @@ void MinigameArea::Move(int, int)
 
 void MinigameArea::Update()
 {
+}
+
+glitch::core::position2d<int> MinigameArea::GetPos() const
+{
+    int number = g_ScreenH;
+    return glitch::core::position2d<int>(g_ScreenW / 2, number / 2);
 }

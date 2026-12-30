@@ -12,7 +12,7 @@ struct CMesh : glitch::scene::IMesh {
     struct SBuffer;
     // size about 0xC (never allocated alone)
     struct SBuffer {
-        HEADER_INLINE ~SBuffer(); // 0x3400e4
+        HEADER_IMPLICIT(HEADER_INLINE ~SBuffer();) // 0x3400e4
         HEADER_INLINE glitch::scene::CMesh::SBuffer &operator=(const glitch::scene::CMesh::SBuffer &); // 0x3401d8
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0

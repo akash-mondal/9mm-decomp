@@ -53,6 +53,12 @@
 #else
 #define HEADER_EMPTY_BODY {}
 #endif
+// our definition of a function whose body {} already stands in the header (HEADER_EMPTY_BODY): only the tester's compiler needs it
+#ifdef __clang__
+#define DEFINED_IN_HEADER(definition) definition
+#else
+#define DEFINED_IN_HEADER(definition)
+#endif
 // a destructor that the original class did not declare: GCC makes it by itself (and then it stores the class's own vtable, an empty {} does not)
 #ifdef __clang__
 #define HEADER_IMPLICIT(declaration) declaration

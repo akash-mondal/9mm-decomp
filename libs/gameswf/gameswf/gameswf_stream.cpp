@@ -255,7 +255,7 @@ namespace gameswf
 		{
 			m_string_buffer.push_back(c);
 		}
-		m_string_buffer.push_back(0);
+		m_string_buffer.push_back('\0');
 
 		*str = &m_string_buffer[0];
 	}
@@ -270,7 +270,7 @@ namespace gameswf
 		{
 			m_string_buffer.push_back(read_u8());
 		}
-		m_string_buffer.push_back(0);
+		m_string_buffer.push_back('\0');
 
 		*str = &m_string_buffer[0];
 	}
@@ -284,7 +284,7 @@ namespace gameswf
 		{
 			m_string_buffer.push_back(read_u8());
 		}
-		m_string_buffer.push_back(0);
+		m_string_buffer.push_back('\0');
 
 		*str = &m_string_buffer[0];
 	}

@@ -23,6 +23,6 @@ CContainerTracksAnimatedObject::CContainerTracksAnimatedObject(const CContainerT
 {
 }
 
-CContainerTracksAnimatedObject::~CContainerTracksAnimatedObject()
+DEFINED_IN_HEADER(CContainerTracksAnimatedObject::~CContainerTracksAnimatedObject()
 {
-}
+})

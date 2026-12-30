@@ -44,6 +44,7 @@ namespace gameswf
 		bitmap_glyph_provider*	m_bitmap_glyph_provider;
 		array<player*>	m_players;
 		int	m_movie_count;
+		int	get_next_movie_id() { return m_movie_count++; }
 		void*	m_user_data;
 
 		player_context();
@@ -150,6 +151,15 @@ namespace gameswf
 }
 
 #include "gameswf/gameswf_object.h"
+#include "gameswf/gameswf_environment.h"
+
+namespace gameswf
+{
+	inline root* fn_call::get_root() const
+	{
+		return env->get_player()->get_root();
+	}
+}
 
 #endif
 

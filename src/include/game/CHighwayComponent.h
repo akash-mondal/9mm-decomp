@@ -19,7 +19,7 @@ struct CHighwayComponent : IComponent {
     // size 0x2C
     struct SegmentInfo {
         HEADER_INLINE SegmentInfo(); // 0x13a382
-        HEADER_INLINE ~SegmentInfo(); // 0x13a44e
+        HEADER_INLINE ~SegmentInfo() throw() HEADER_EMPTY_BODY // 0x13a44e
         HEADER_INLINE SegmentInfo(const CHighwayComponent::SegmentInfo &); // 0x13ab10
         HEADER_INLINE CHighwayComponent::SegmentInfo &operator=(const CHighwayComponent::SegmentInfo &); // 0x13b15a
 

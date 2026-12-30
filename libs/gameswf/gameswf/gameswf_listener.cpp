@@ -153,8 +153,9 @@ namespace gameswf
 
 	int	listener::size() const
 	{
+		int n = m_listeners.size();
 		int nonzero = 0;
-		for (int i = 0, n = m_listeners.size(); i < n; i++)
+		for (int i = 0; i < n; i++)
 		{
 			if (m_listeners[i] != NULL)
 			{
@@ -166,12 +167,13 @@ namespace gameswf
 
 	void listener::enumerate(as_environment* env) const
 	{
+		int n = m_listeners.size();
 		int nonzero = 0;
-		for (int i = 0, n = m_listeners.size(); i < n; i++)
+		for (int i = 0; i < n; i++)
 		{
 			if (m_listeners[i] != NULL)
 			{
-				env->push(nonzero);
+				env->push(int(nonzero));
 				nonzero++;
 			}
 		}

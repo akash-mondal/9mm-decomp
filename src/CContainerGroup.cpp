@@ -33,9 +33,9 @@ void CContainerGroup::Load(CMemoryStream *stream)
     }
 }
 
-CContainerGroup::~CContainerGroup()
+DEFINED_IN_HEADER(CContainerGroup::~CContainerGroup()
 {
-}
+})
 
 CContainerGroup::CContainerGroup()
 {

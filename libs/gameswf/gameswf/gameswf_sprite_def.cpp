@@ -63,7 +63,7 @@ namespace gameswf
 		{
 			for (int j = 0, m = m_playlist[i].size(); j < m; j++)
 			{
-				delete m_playlist[i][j];
+				destruct(m_playlist[i][j]);
 			}
 		}}
 	}

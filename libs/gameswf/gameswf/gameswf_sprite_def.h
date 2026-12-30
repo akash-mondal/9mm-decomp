@@ -146,7 +146,7 @@ namespace gameswf
 			// given name.	A copy of the name string is made and
 			// kept in this object.
 		{
-			const tu_string*	n = get_player()->m_string_cache.get(name);
+			stringi_pointer n = get_player()->m_string_cache.get(name);
 			int	currently_assigned = 0;
 			if (m_named_frames.get(n, &currently_assigned) == true)
 			{
@@ -162,7 +162,8 @@ namespace gameswf
 		bool	get_labeled_frame(const tu_stringi& label, int* frame_number)
 			// Returns 0-based frame #
 		{
-			return m_named_frames.get(&label, frame_number);
+			stringi_pointer name(&label);
+			return m_named_frames.get(name, frame_number);
 		}
 
 		const array<execute_tag*>&	get_playlist(int frame_number)

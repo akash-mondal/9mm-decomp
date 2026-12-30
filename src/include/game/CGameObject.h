@@ -24,7 +24,7 @@ struct CGameObject : EventManager, IEventRecv {
     };
     // size 0x8
     struct TMaterialPack {
-        HEADER_INLINE ~TMaterialPack(); // 0xee7d4
+        HEADER_IMPLICIT(HEADER_INLINE ~TMaterialPack();) // 0xee7d4
         HEADER_INLINE CGameObject::TMaterialPack &operator=(const CGameObject::TMaterialPack &); // 0xeec2e
 
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0

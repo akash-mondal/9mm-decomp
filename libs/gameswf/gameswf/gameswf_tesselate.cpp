@@ -342,7 +342,7 @@ namespace tesselate
 					compare_segment_y);
 
 				// s_current_segments[base] through s_current_segments[next_base - 1] is all the segs that start at ytop
-				if (next_base >= s_current_segments.size()
+				if (s_current_segments.size() <= next_base
 				    || s_current_segments[base].m_end.m_y <= s_current_segments[next_base].m_begin.m_y)
 				{
 					// No segments start between ytop and
@@ -370,6 +370,7 @@ namespace tesselate
 		}
 		
 		s_current_segments.clear();
+		s_current_segments.release_buffer();
 	}
 
 

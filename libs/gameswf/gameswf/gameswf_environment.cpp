@@ -227,7 +227,7 @@ namespace gameswf
 		for (int i = with_stack.size() - 1; i >= 0; i--)
 		{
 			as_object*	obj = with_stack[i].m_object.get_ptr();
-			if (obj && obj->get_member(varname, &val))
+			if (obj && obj->get_member(varname.to_tu_stringi(), &val))
 			{
 				// Found the var in this context.
 				if (with_stack_index)
@@ -246,13 +246,13 @@ namespace gameswf
 		}
 
 		// Check movie members.
-		if (m_target != NULL && m_target->get_member(varname, &val))
+		if (m_target != NULL && m_target->get_member(varname.to_tu_stringi(), &val))
 		{
 			return val;
 		}
 
 		// Check this, _global, _root
-		as_standard_member	varname_id = get_standard_member(varname);
+		as_standard_member	varname_id = get_standard_member(varname.to_tu_stringi());
 		switch (varname_id)
 		{
 			default:
@@ -277,7 +277,7 @@ namespace gameswf
 		}
 
 		// check _global.member
-		if (get_player()->get_global()->get_member(varname, &val))
+		if (get_player()->get_global()->get_member(varname.to_tu_stringi(), &val))
 		{
 			return val;
 		}
@@ -371,10 +371,10 @@ namespace gameswf
 		{
 			as_object*	obj = with_stack[i].m_object.get_ptr();
 			as_value unused;
-			if (obj && obj->get_member(varname, &unused))
+			if (obj && obj->get_member(varname.to_tu_stringi(), &unused))
 			{
 				// This object has the member; so set it here.
-				obj->set_member(varname, val);
+				obj->set_member(varname.to_tu_stringi(), val);
 				return;
 			}
 		}
@@ -390,7 +390,7 @@ namespace gameswf
 
 		if (m_target != NULL)
 		{
-			m_target->set_member(varname, val);
+			m_target->set_member(varname.to_tu_stringi(), val);
 		}
 		else
 		{
@@ -654,13 +654,5 @@ namespace gameswf
 		return m_player->get_root();
 	}
 
-	//  fn_call 
-
-
-	root* fn_call::get_root() const
-	{
-		assert(env);
-		return env->get_player()->get_root();
-	}
 
 }

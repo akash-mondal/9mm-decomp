@@ -23,6 +23,6 @@ CContainerSounds_::CContainerSounds_(const CContainerSounds_ &other)
 {
 }
 
-CContainerSounds_::~CContainerSounds_() throw()
+DEFINED_IN_HEADER(CContainerSounds_::~CContainerSounds_() throw()
 {
-}
+})

@@ -61,7 +61,7 @@ typedef std::vector<CustomSceneNodeAnimatorSet*, std::allocator<CustomSceneNodeA
 typedef std::_Vector_base<BlendController::Event, std::allocator<BlendController::Event> > op3_c5028; void op3_use5028(op3_c5028 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<float, std::allocator<float> > op3_c5029; void op3_use5029(op3_c5029 *o) { o->~_Vector_base(); } 
 
-// be0b0 be0ba be0d2 be0dc be0f4 be116 be2d0 be326 be348 be502 be558 be57a be734 be78a be7ac be966 be9bc be9de bea01 bea3d bea92 beb0e beba6 bec26 becb3 bed06 bed7b bee88 beedc  start 0
+// be0b0 be0ba be0d2 be0dc be0f4 be116 be2d0 be326 be348 be502 be558 be57a be734 be78a be7ac be966 be9bc be9de bea01 bea3d bea92 beb0e beb50 beba6 bec26 becb3 bed06 bed7b bee88 beedc  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::vector<float, std::allocator<float> > op3_c0; void op3_use0(op3_c0 *o) { o->~vector(); } 
 typedef std::_Vector_base<float*, std::allocator<float*> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
@@ -154,7 +154,7 @@ void op3_use5042(op3_t<std::basic_string<char, std::char_traits<char>, glitch::c
 typedef std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > op3_b5043; struct op3_d5043 : op3_b5043 { op3_d5043(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0); int op3_x; }; op3_d5043::op3_d5043(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > const >::t *a0) : op3_b5043(*a0) {} 
 void op3_use5044(op3_t<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >::_Rep >::t *o, op3_t<glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> const >::t *a0) { o->_M_dispose(*a0); } 
 
-// befbd bf06b bf10b bf187 bf1c0 bf262 bf299 bf3a0 bf684 bf6e2 bfabe bfb32 bfdda  start 0
+// befbd bf06b bf10b bf187 bf1c0 bf262 bf299 bf3a0 bf3f0 bf684 bf6e2 bfabe bfb32 bfdda  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a1) { std::make_heap<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >(*a0, *a1); } 
 void op3_use1(op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a1, op3_t<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > > >::t *a2, op3_t<BlendController::Event >::t *a3) { std::__pop_heap<__gnu_cxx::__normal_iterator<BlendController::Event*, std::vector<BlendController::Event, std::allocator<BlendController::Event> > >, BlendController::Event>(*a0, *a1, *a2, *a3); } 

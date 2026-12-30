@@ -16,7 +16,7 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
     // size about 0x4C (never allocated alone)
     struct SShadowVolume {
         SShadowVolume(); // 0x35a9ee
-        ~SShadowVolume(); // 0x35c836
+        HEADER_IMPLICIT(~SShadowVolume();) // 0x35c836
         HEADER_INLINE SShadowVolume(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35dcb0
         HEADER_INLINE glitch::scene::CShadowVolumeSceneNode::SShadowVolume &operator=(const glitch::scene::CShadowVolumeSceneNode::SShadowVolume &); // 0x35df90
 

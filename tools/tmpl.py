@@ -208,7 +208,12 @@ def again(q):
 RX=r'^__ZN?K?S|^__ZNK?S|^__ZNK?9__gnu_cxx|^__ZNK?5boost'
 def main():
     v='-v' in sys.argv; name='all'; build(name,STL0)
-    L=[a for a,x in I['F'].items() if any(re.search(RX,y) for y in x)]; demangle([y for a in L for y in I['F'][a]]); o={}
+    # destructors that the original classes did not write out (HEADER_IMPLICIT) or have as {} in the class: the compiler makes them, no .cpp of ours does
+    own=set()
+    for d,_,fs in os.walk(R+'/src/include'):
+        for f in fs:
+            for m in re.finditer(r'(?m)^[^\n]*(?:HEADER_IMPLICIT|HEADER_EMPTY_BODY)[^\n]*// (?:slot \S+ )?0x([0-9a-f]+)',open(d+'/'+f,encoding='latin-1').read()): own.add(int(m[1],16))
+    L=[a for a,x in I['F'].items() if a in own or any(re.search(RX,y) for y in x)]; demangle([y for a in L for y in I['F'][a]]); o={}
     try: ST_=json.load(open(R+'/notes/std_state.json'))
     except OSError: ST_=[]
     demangle([y for g in ST_ for a in g[0] for y in I['F'][a]])

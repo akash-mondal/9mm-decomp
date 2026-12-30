@@ -71,3 +71,22 @@ glitch::core::vector4d<float> glitch::io::CAttributes::getVector4d(const char *t
     }
     return result;
 }
+
+int glitch::io::CAttributes::getEnum(const char *text, const char *const *object)
+{
+    char *s2;
+    glitch::io::IAttribute *attribute = getAttributeP(text);
+    if (object == 0 || attribute == 0) {
+        return -1;
+    }
+    char *s1 = attribute->getEnum();
+    int i = 0;
+    if (s1) {
+        for (; s2 = object[i], s2; i = i + 1) {
+            if (!strcmp(s1, s2)) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}

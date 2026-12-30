@@ -1,4 +1,4 @@
-// 2ed64a 2ed662 2ed67a 2ed692 2ed6aa 2ed6c2 2ed6da 2ed6f2 2ed774 2ed828 2ed8c8 2ed97a 2ed9aa 2edb7e 2edbca 2edd9e 2edde9 2ede18 2edf12 2edf4e 2edf7e 2ee078 2ee12c 2ee2d2 2ee320 2ee642 2ee69c  start 0
+// 2ed64a 2ed662 2ed67a 2ed692 2ed6aa 2ed6c2 2ed6da 2ed6f2 2ed774 2ed828 2ed8c8 2ed97a 2ed9aa 2edb7e 2edbca 2edd9e 2edde9 2ede18 2edf12 2edf4e 2edf7e 2ee078 2ee0b4 2ee0f0 2ee12c 2ee2d2 2ee320 2ee642 2ee69c  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::collada::animation_track::CApplicatorInfo*, glitch::core::SAllocator<glitch::collada::animation_track::CApplicatorInfo*, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<void*, glitch::core::SAllocator<void*, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

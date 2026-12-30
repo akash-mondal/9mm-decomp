@@ -699,7 +699,7 @@ namespace gameswf
 		if (m_setter != NULL)
 		{
 			smart_ptr<as_object> tar = target;
-			(*m_setter.get_ptr())(fn_call(NULL, tar.get_ptr(),	&env, 1, env.get_top_index(), "???"));
+			(*m_setter.get_ptr())(fn_call(NULL, tar.get_ptr(),	&env, 1, env.get_top_index(), "set"));
 		}
 	}
 
@@ -712,7 +712,7 @@ namespace gameswf
 		if (m_getter != NULL)
 		{
 			smart_ptr<as_object> tar = target;
-			(*m_getter.get_ptr())(fn_call(val, tar.get_ptr(), &env, 0,	0, "???"));
+			(*m_getter.get_ptr())(fn_call(val, tar.get_ptr(), &env, 0,	0, "get"));
 		}
 	}
 
@@ -721,7 +721,7 @@ namespace gameswf
 	{
 		if (m_getter != NULL)
 		{
-			(*m_getter.get_ptr())(fn_call(val, primitive, NULL, 0,	0, "???"));
+			(*m_getter.get_ptr())(fn_call(val, primitive, NULL, 0,	0, "get"));
 		}
 	}
 

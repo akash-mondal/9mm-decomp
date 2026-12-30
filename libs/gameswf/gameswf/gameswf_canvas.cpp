@@ -119,7 +119,7 @@ namespace gameswf
 
 	void canvas::curve_to(float cx, float cy, float ax, float ay)
 	{
-		if (m_current_path >= 0)
+		if (m_current_path < 0)
 		{
 			add_path(true); 
 		}

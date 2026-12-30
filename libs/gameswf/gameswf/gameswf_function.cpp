@@ -24,9 +24,9 @@ namespace gameswf
 			{
 				as_environment env(fn.get_player());
 				int nargs = fn.nargs - 1;
-				for (int i = nargs; i > 0; i--)
+				for (int i = nargs - 1; i >= 0; i--)
 				{
-					env.push(fn.arg(i));
+					env.push(fn.arg(i + 1));
 				}
 
 				*fn.result = call_method(as_value(func), &env, as_value(fn.arg(0).to_object()),
@@ -188,11 +188,9 @@ namespace gameswf
 			{
 				arg_array = new (swf::MEM_HINT_0) as_array(env->get_player());
 
-				as_value	index_number;
 				for (int i = 0; i < fn.nargs; i++)
 				{
-					index_number.set_int(i);
-					arg_array->set_member(index_number.to_string(), fn.arg(i));
+					arg_array->set_member(i, fn.arg(i));
 				}
 			}
 

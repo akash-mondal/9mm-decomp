@@ -5,9 +5,9 @@ CContainerTrackAnimatedSoundEvent::CContainerTrackAnimatedSoundEvent()
 {
 }
 
-CContainerTrackAnimatedSoundEvent::~CContainerTrackAnimatedSoundEvent() throw()
+DEFINED_IN_HEADER(CContainerTrackAnimatedSoundEvent::~CContainerTrackAnimatedSoundEvent() throw()
 {
-}
+})
 
 CContainerTrackAnimatedSoundEvent& CContainerTrackAnimatedSoundEvent::operator=(
     const CContainerTrackAnimatedSoundEvent& other)

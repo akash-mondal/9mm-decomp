@@ -18,9 +18,9 @@ CContainerTracksAnimatedScale::CContainerTracksAnimatedScale(
 {
 }
 
-CContainerTracksAnimatedScale::~CContainerTracksAnimatedScale() throw()
+DEFINED_IN_HEADER(CContainerTracksAnimatedScale::~CContainerTracksAnimatedScale() throw()
 {
-}
+})
 
 CContainerTracksAnimatedScale& CContainerTracksAnimatedScale::operator=(
     const CContainerTracksAnimatedScale& other)

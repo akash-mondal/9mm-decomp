@@ -21,7 +21,7 @@ namespace gameswf
 		as_object::enumerate(env);
 		for (int i = 0, n = m_array.size(); i < n; i++)
 		{
-			env->push(i);
+			env->push(int(i));
 		}
 	}
 
@@ -449,11 +449,7 @@ namespace gameswf
 				}
 			}
 
-			if (m_options & as_array::DESCENDING)
-			{
-				result = !result;
-			}
-			return result;
+			return (m_options & as_array::DESCENDING) ? !result : result;
 		}
 	};
 
@@ -498,7 +494,8 @@ namespace gameswf
 		{
 			if (compare_function.is_undefined())
 			{
-				std::sort(&(*a)[0], &(*a)[0] + a->size(), standard_array_sorter(options));
+				standard_array_sorter	sorter(options);
+				std::sort(&(*a)[0], &(*a)[0] + a->size(), sorter);
 			}
 			else
 			{

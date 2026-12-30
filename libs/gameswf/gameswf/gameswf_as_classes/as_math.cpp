@@ -86,6 +86,7 @@ namespace gameswf
 	{
 		// Create built-in math object.
 		as_object*	math_obj = new (swf::MEM_HINT_0) as_object(player);
+		math_obj->m_members.set_capacity(32);
 
 		// constant
 		math_obj->builtin_member("e", 2.7182818284590452354);

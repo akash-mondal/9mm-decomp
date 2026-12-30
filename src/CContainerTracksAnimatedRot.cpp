@@ -6,9 +6,9 @@ CContainerTracksAnimatedRot::CContainerTracksAnimatedRot()
 {
 }
 
-CContainerTracksAnimatedRot::~CContainerTracksAnimatedRot() throw()
+DEFINED_IN_HEADER(CContainerTracksAnimatedRot::~CContainerTracksAnimatedRot() throw()
 {
-}
+})
 
 void CContainerTracksAnimatedRot::Load(CMemoryStream *stream)
 {

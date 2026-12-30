@@ -155,6 +155,14 @@ def orig():
     global O
     if O is None: O=Orig()
     return O
+def difference(n,a,q,b,code):
+    """LINKDIFF=all|NAME: what differs, original on the left"""
+    import difflib
+    if not code: print(n,'\n   original',q[:160].hex(' ',4),'\n   ours    ',b[:160].hex(' ',4)); return
+    X=[[f'{i.address-a:4x} {i.mnemonic} {i.op_str}'+('' if i.group(1) or i.group(2) else '  '+i.bytes.hex()) for i in m9.md.disasm(z,a)] for z in(q,b)]; k=[[l[5:] for l in x] for x in X]; print('==',n)
+    for t,i,j,x,y in difflib.SequenceMatcher(None,*k,autojunk=False).get_opcodes():
+        if t!='equal':
+            for s in range(max(j-i,y-x)): print('   ',(X[0][i+s] if i+s<j else '').ljust(60),X[1][x+s] if x+s<y else '')
 def link(u,obj):
     """-> (problems, {address: bytes} that the object puts into the program, statistics)"""
     o=orig(); s=Obj(obj); S,E=u['start'],u['end']; pos={}; bad=[]; ref=collections.defaultdict(set)
@@ -204,6 +212,14 @@ def link(u,obj):
         if k in done or k in elsewhere: continue
         done.add(k)
         for of,w,ty,t,add,ln in refs(k):
+            if ty=='diff' and ln==2: # position independent code: data relative to a label in a function that has its place
+                q0,q1=s.atom(t[0]),s.atom(t[1])
+                if q1 in pos and q0 not in pos and q0 is not None:
+                    z=o.u(w)
+                    if z is None: continue
+                    z=(z-add+pos[q1]+t[1]-s.atoms[q1][1]-(t[0]-s.atoms[q0][1]))&0xffffffff
+                    if o.of(z) or o.of(z-1): put(q0,z,'reference')
+                continue
             if ty=='diff' or ln!=2: continue
             v,q=target(t,add)
             if v is None and q is not None:
@@ -244,6 +260,7 @@ def link(u,obj):
         if not same and len(b)>1 and kind(k)[0]!='__text' and len(b.rstrip(b'\0'))<len(b) and q[:len(b.rstrip(b'\0'))]==b.rstrip(b'\0') and a+len(b)>o.end(a): same=True; b=b.rstrip(b'\0')
         if not same:
             i=next((i for i in range(min(len(q),len(b))) if q[i]!=b[i]),min(len(q),len(b))); bad.append(f'{name(k)} at {a:x}: differs from byte {i:x} of {len(b):x}')
+            if os.environ.get('LINKDIFF')=='all' or os.environ.get('LINKDIFF','') and os.environ['LINKDIFF'] in name(k): difference(name(k),a,q,bytes(b),kind(k)[0]=='__text')
         else: out[a]=bytes(b)
     # unwind entries and exception tables
     for i in eh:
@@ -477,7 +494,7 @@ def main():
     n=int(sys.argv[2]) if len(sys.argv)>2 else 0; d=g.W(); B={r['addr']:r['bm'] or 0 for r in d.execute('select addr,bm from fn')}
     o=orig(); vh=set(o.L['__ZN6glitch2psL5vHalfE']); res={}; t0=time.time()
     L=[u for u in U if (any(a in B for a in u['strong']) or n>999 and u['init'] and any(struct.pack('<I',v) in o.b(u['init'][0],99) for v in vh)) and sum(B.get(a,1)<1 for a in u['strong'])<=n]; L.sort(key=lambda u:-len(u['strong']))
-    with Pool(12) as p:
+    with Pool(int(os.environ.get('LINKP','12'))) as p:
         for i,bad,out,st,text in p.imap_unordered(one,L): res[i]=(bad,out,st,text)
     ok=[i for i in res if not res[i][0]]; c=collections.Counter()
     for i in res:
@@ -485,10 +502,15 @@ def main():
     print(len(L),'files tried,',len(ok),'linked;',sum(res[i][2]['text'] for i in ok),'bytes of code,',sum(res[i][2]['data'] for i in ok),f'bytes of data; {time.time()-t0:.0f} s'); [print(v,k) for k,v in c.most_common(25)]
     for i in sorted(res,key=lambda i:len(res[i][0]))[:30]: u=U[i]; print(hex(u['start']),u['name'][:40],res[i][2],len(res[i][0]),res[i][0][:2])
     # the program again, linked ranges only from our objects
-    o=orig(); b=bytearray(o.d)
+    o=orig(); b=bytearray(o.d); LB=pickle.load(open('/dev/shm/9mm/linklib.pkl','rb')) if os.path.exists('/dev/shm/9mm/linklib.pkl') else {}
     for blank in(True,False):
+        for z_ in LB.values(): # C libraries and gameswf, linked by linklib.py
+            for a,z in z_.items(): x=o.of(a); q=x[4]+a-x[2]; b[q:q+len(z)]=bytes(len(z)) if blank else z
         for i in ok:
             for a,z in res[i][1].items(): x=o.of(a); q=x[4]+a-x[2]; b[q:q+len(z)]=bytes(len(z)) if blank else z
+    LF=json.load(open(t9.R+'/notes/lib_files.json')) if LB else {}; cov=collections.Counter(bisect.bisect_right([u['start'] for u in U],x[0])-1 for x in LF.values()); A0=t9.info()['A']
+    rest=sum(1 for i in cov if any(U[i]['start']<=a<U[i]['end'] and not any(x[0]<=a<x[1] for x in LF.values()) for a in A0)); mine=[i for i in ok if (i not in cov)]
+    print('FILES:',len(mine)+len(LB),'of',len(U)-len(cov)+len(LF)+rest,'linked (',len(mine),'game and engine,',len(LB),'libraries and gameswf );',sum(res[i][2]['text'] for i in mine)+sum(len(z) for x in LB.values() for a,z in x.items() if a in set(A0)),'bytes of code')
     h=hashlib.sha256(b).hexdigest(); print('SHA-256',h,'the original' if h==hashlib.sha256(o.d).hexdigest() else 'NOT the original')
     A=set(t9.info()['A']); src={r[0] for r in d.execute('select addr from fn where file is not null')}; sf=t9.R+'/notes/start.json'; ST=json.load(open(sf)) if os.path.exists(sf) else {}; same={a for i in res if str(U[i]['start']) in ST or any(b in src for b in U[i]['strong']+U[i]['weak']) for a in res[i][1] if a in A}; print('identical in their file:',len(same),'functions,',sum(a not in B for a in same),'of them start-up routines and templates; identical alone but not here:',sum(B[a]==1 and a not in same for a in B))
     if n>999: json.dump(sorted(same),open(t9.R+'/notes/same.json','w'))

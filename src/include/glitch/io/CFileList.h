@@ -12,7 +12,7 @@ struct CFileList : glitch::io::IFileList {
     // size about 0x10 (never allocated alone)
     struct FileEntry {
         HEADER_INLINE FileEntry(const glitch::io::CFileList::FileEntry &); // 0x3282ec
-        HEADER_INLINE ~FileEntry(); // 0x328332
+        HEADER_IMPLICIT(HEADER_INLINE ~FileEntry();) // 0x328332
         HEADER_INLINE glitch::io::CFileList::FileEntry &operator=(const glitch::io::CFileList::FileEntry &); // 0x32826a
 
         glitch::core::stringc m_unk_0; // +0x0

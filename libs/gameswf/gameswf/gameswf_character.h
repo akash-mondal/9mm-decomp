@@ -193,7 +193,13 @@ namespace gameswf
 		};
 
 		character(player* player, character* parent, int id, int instance_class);
-		virtual ~character() { destruct(m_custom); }
+		virtual ~character()
+		{
+			if (m_custom)
+			{
+				destruct(m_custom);
+			}
+		}
 
 		virtual void	advance(float delta_time) { m_need_advance = false; }	// for buttons and sprites
 
@@ -468,19 +474,14 @@ namespace gameswf
 		int	get_depth() const { return m_depth; }
 		void	set_depth(int d) { m_depth = d; }
 
-		custom*	get_custom()
+		const matrix&	get_matrix() const { return *m_matrix; }
+		void	set_matrix(const matrix& m)
 		{
 			if (m_custom == NULL)
 			{
 				m_custom = new (swf::MEM_HINT_0) custom();
 			}
-			return m_custom;
-		}
-
-		const matrix&	get_matrix() const { return *m_matrix; }
-		void	set_matrix(const matrix& m)
-		{
-			get_custom()->m_matrix = m;
+			m_custom->m_matrix = m;
 			m_matrix = &m_custom->m_matrix;
 			m_world_matrix_dirty = true;
 		}
@@ -490,7 +491,11 @@ namespace gameswf
 		}
 		void	set_cxform(const cxform& cx)
 		{
-			get_custom()->m_color_transform = cx;
+			if (m_custom == NULL)
+			{
+				m_custom = new (swf::MEM_HINT_0) custom();
+			}
+			m_custom->m_color_transform = cx;
 			m_color_transform = &m_custom->m_color_transform;
 			m_world_cxform_dirty = true;
 		}
@@ -528,7 +533,11 @@ namespace gameswf
 
 		void	set_effect(const effect& e)
 		{
-			get_custom()->m_effect = e;
+			if (m_custom == NULL)
+			{
+				m_custom = new (swf::MEM_HINT_0) custom();
+			}
+			m_custom->m_effect = e;
 			m_effect = &m_custom->m_effect;
 		}
 		float	get_ratio() const { return m_ratio; }
@@ -545,7 +554,11 @@ namespace gameswf
 			}
 			else
 			{
-				get_custom()->m_name = name;
+				if (m_custom == NULL)
+				{
+					m_custom = new (swf::MEM_HINT_0) custom();
+				}
+				m_custom->m_name = name;
 				m_name = &m_custom->m_name;
 			}
 		}
@@ -615,7 +628,11 @@ namespace gameswf
 
 		virtual void	set_display_callback(void (*callback)(render_state&, void*), void* user_ptr)
 		{
-			get_custom()->m_display_callback = callback;
+			if (m_custom == NULL)
+			{
+				m_custom = new (swf::MEM_HINT_0) custom();
+			}
+			m_custom->m_display_callback = callback;
 			m_custom->m_display_callback_user_ptr = user_ptr;
 		}
 

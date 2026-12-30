@@ -1035,7 +1035,11 @@ public:
 
 	exported_module bool	operator==(const tu_string& str) const
 	{
-		return this == &str || strcmp(*this, str) == 0;
+		if (this == &str)
+		{
+			return true;
+		}
+		return strcmp(*this, str) == 0;
 	}
 
 	exported_module bool	operator!=(const tu_string& str) const
@@ -1308,7 +1312,11 @@ public:
 	}
 	bool	operator==(const tu_stringi& str) const
 	{
-		return this == &str || tu_string::stricmp(*this, str) == 0;
+		if (this == &str)
+		{
+			return true;
+		}
+		return tu_string::stricmp(*this, str) == 0;
 	}
 	bool	operator<(const char* str) const
 	{
@@ -1383,7 +1391,11 @@ struct string_pointer
 
 	bool	operator==(const string_pointer& p) const
 	{
-		return m_string == p.m_string || *m_string == *p.m_string;
+		if (m_string == p.m_string)
+		{
+			return true;
+		}
+		return strcmp(m_string->c_str(), p.m_string->c_str()) == 0;
 	}
 
 	const tu_string*	m_string;
@@ -1396,7 +1408,11 @@ struct stringi_pointer
 
 	bool	operator==(const stringi_pointer& p) const
 	{
-		return m_string == p.m_string || tu_string::stricmp(m_string->c_str(), p.m_string->c_str()) == 0;
+		if (m_string == p.m_string)
+		{
+			return true;
+		}
+		return tu_string::stricmp(m_string->c_str(), p.m_string->c_str()) == 0;
 	}
 
 	const tu_string&	to_tu_string() const { return *m_string; }

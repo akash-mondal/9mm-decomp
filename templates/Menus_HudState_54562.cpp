@@ -1,4 +1,4 @@
-// 61486 614b2 614ca 614d5 61508 6156a 615ba 615dc 616d8 61714 61738  start 0
+// 61486 614b2 614ca 614d5 61508 6156a 615ba 615dc 616d8 61714 61738 6179a  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::__normal_iterator<glitch::core::position2d<int> const*, std::vector<glitch::core::position2d<int>, std::allocator<glitch::core::position2d<int> > > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<glitch::core::position2d<int> const*, std::vector<glitch::core::position2d<int>, std::allocator<glitch::core::position2d<int> > > > >::t *a1, op3_t<glitch::core::position2d<int>* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<__gnu_cxx::__normal_iterator<glitch::core::position2d<int> const*, std::vector<glitch::core::position2d<int>, std::allocator<glitch::core::position2d<int> > > >, glitch::core::position2d<int>*>(*a0, *a1, *a2, *a3); } 
 typedef std::_Vector_base<FlashCharacter*, std::allocator<FlashCharacter*> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

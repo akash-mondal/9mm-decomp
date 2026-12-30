@@ -84,7 +84,7 @@ namespace gameswf
 		if (cache && m_bitmap_texture_cache_time != (sint64) cache->m_reset_timestamp)
 		{
 			m_bitmap_texture_cache_time = cache->m_reset_timestamp;
-			is_changed = true;
+			return false;
 		}
 		return !is_changed;
 	}
@@ -108,9 +108,9 @@ namespace gameswf
 		{
 			// goes on with the last one
 			int	offset = e.m_vertex_start - m_entries.back().m_vertex_start;
-			for (int i = 0; i < index_count; i++)
+			for (int i = 0, index = e.m_index_start; i < index_count; i++, index++)
 			{
-				m_indices[e.m_index_start + i] = indices[i] + offset;
+				m_indices[index] = indices[i] + offset;
 			}
 			m_entries.back().m_vertex_count += e.m_vertex_count;
 			m_entries.back().m_index_count += e.m_index_count;

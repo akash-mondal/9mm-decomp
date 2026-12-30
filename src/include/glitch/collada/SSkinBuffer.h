@@ -7,7 +7,7 @@
 namespace glitch { namespace collada {
 // size about 0x14 (never allocated alone)
 struct SSkinBuffer {
-    HEADER_INLINE ~SSkinBuffer(); // 0x2efb04
+    HEADER_IMPLICIT(HEADER_INLINE ~SSkinBuffer();) // 0x2efb04
     HEADER_INLINE glitch::collada::SSkinBuffer &operator=(const glitch::collada::SSkinBuffer &); // 0x2efa42
 
     boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_meshBuffer; // +0x0

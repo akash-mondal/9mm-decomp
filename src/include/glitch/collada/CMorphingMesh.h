@@ -12,7 +12,7 @@ struct CMorphingMesh : glitch::collada::IMesh {
     struct STarget;
     // size about 0xC (never allocated alone)
     struct SBuffer {
-        HEADER_INLINE ~SBuffer(); // 0x2dd9aa
+        HEADER_IMPLICIT(HEADER_INLINE ~SBuffer();) // 0x2dd9aa
         HEADER_INLINE glitch::collada::CMorphingMesh::SBuffer &operator=(const glitch::collada::CMorphingMesh::SBuffer &); // 0x2dda1e
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0

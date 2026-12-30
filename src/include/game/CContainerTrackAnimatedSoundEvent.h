@@ -8,7 +8,7 @@
 struct CContainerTrackAnimatedSoundEvent {
     HEADER_INLINE CContainerTrackAnimatedSoundEvent(); // 0x89700
     HEADER_INLINE CContainerTrackAnimatedSoundEvent(const CContainerTrackAnimatedSoundEvent &); // 0x8d228
-    HEADER_INLINE ~CContainerTrackAnimatedSoundEvent() throw(); // 0x8d292
+    HEADER_INLINE ~CContainerTrackAnimatedSoundEvent() throw() HEADER_EMPTY_BODY // 0x8d292
     HEADER_INLINE CContainerTrackAnimatedSoundEvent &operator=(const CContainerTrackAnimatedSoundEvent &); // 0x8abf8
     HEADER_INLINE void Load(CMemoryStream *); // 0x8ae0a
 

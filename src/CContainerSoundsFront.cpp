@@ -38,6 +38,6 @@ CContainerSoundsFront::CContainerSoundsFront(const CContainerSoundsFront &other)
 {
 }
 
-CContainerSoundsFront::~CContainerSoundsFront()
+DEFINED_IN_HEADER(CContainerSoundsFront::~CContainerSoundsFront()
 {
-}
+})

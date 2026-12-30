@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::io::SPakFileEntry::~SPakFileEntry()
+HEADER_IMPLICIT(glitch::io::SPakFileEntry::~SPakFileEntry()
 {
-}
+})

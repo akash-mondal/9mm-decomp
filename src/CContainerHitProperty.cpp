@@ -26,9 +26,9 @@ CContainerHitProperty::CContainerHitProperty(const CContainerHitProperty &other)
     : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4), m_unk_8(other.m_unk_8)
 {}
 
-CContainerHitProperty::~CContainerHitProperty() throw()
+DEFINED_IN_HEADER(CContainerHitProperty::~CContainerHitProperty() throw()
 {
-}
+})
 
 void CContainerHitProperty::Load(CMemoryStream *stream)
 {

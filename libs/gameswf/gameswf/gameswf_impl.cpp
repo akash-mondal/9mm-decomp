@@ -87,7 +87,7 @@ namespace gameswf
 	{
 		assert(m_ref_count > 0);
 		m_ref_count--;
-		if (m_ref_count <= 0)
+		if (m_ref_count == 0)
 		{
 			// Delete me!
 			destruct(this);
@@ -1402,22 +1402,25 @@ namespace gameswf
 		{
 			assert(tag_type == 4 || tag_type == 26 || tag_type == 70);
 
-			place_object_2*	po = NULL;
 			matrix	mat;
 			cxform	cx;
 			effect	eff;
 			tu_string	name;
+			int	character_id = 0;
+			Uint16	depth = 0;
+			Uint16	clip_depth = 0;
+			matrix*	previous_matrix = NULL;
+			cxform*	previous_cxform = NULL;
+			Uint16	ratio = 0;
 
 			if (tag_type == 4)
 			{
 				// Original place_object tag; very simple.
-				Uint16	character_id = in->read_u16();
-				Uint16	depth = in->read_u16();
+				character_id = in->read_u16();
+				depth = in->read_u16();
 				mat.read(in);
 
-				matrix*	previous_matrix = NULL;
 				m->m_matrices.get(depth, &previous_matrix);
-				cxform*	previous_cxform = NULL;
 				m->m_cxforms.get(depth, &previous_cxform);
 
 				if (in->get_position() < in->get_tag_end_position())
@@ -1425,7 +1428,7 @@ namespace gameswf
 					cx.read_rgb(in);
 				}
 
-				po = new (malloc_internal(sizeof(place_object_2) + sizeof(matrix) + sizeof(cxform), swf::MEM_HINT_0)) place_object_2;
+				place_object_2*	po = new (malloc_internal(sizeof(place_object_2) + sizeof(matrix) + sizeof(cxform), swf::MEM_HINT_0)) place_object_2;
 				po->m_tag_type = tag_type;
 				po->m_character_id = character_id;
 				po->m_depth = depth;
@@ -1439,6 +1442,7 @@ namespace gameswf
 
 				m->m_matrices.set(depth, po->get_matrix());
 				m->m_cxforms.set(depth, po->get_cxform());
+				return po;
 			}
 			else
 			if (tag_type == 26 || tag_type == 70)
@@ -1471,9 +1475,8 @@ namespace gameswf
 					has_filter_list = in->read_uint(1) ? true : false;
 				}
 
-				Uint16	depth = in->read_u16();
+				depth = in->read_u16();
 
-				int	character_id = 0;
 				if (has_char)
 				{
 					character_id = in->read_u16();
@@ -1484,20 +1487,19 @@ namespace gameswf
 				int	matrix_offset = -1;
 				if (has_matrix)
 				{
-					mat.read(in);
 					matrix_offset = size;
 					size += sizeof(matrix);
+					mat.read(in);
 				}
 
 				int	cxform_offset = -1;
 				if (has_cxform)
 				{
-					cx.read_rgba(in);
 					cxform_offset = size;
 					size += sizeof(cxform);
+					cx.read_rgba(in);
 				}
 
-				Uint16	ratio = 0;
 				if (has_ratio)
 				{
 					ratio = in->read_u16();
@@ -1506,12 +1508,11 @@ namespace gameswf
 				int	name_offset = -1;
 				if (has_name)
 				{
-					in->read_string(&name);
 					name_offset = size;
 					size += sizeof(const tu_string*);
+					in->read_string(&name);
 				}
 
-				Uint16	clip_depth = 0;
 				if (has_clip_bracket)
 				{
 					clip_depth = in->read_u16();
@@ -1541,12 +1542,10 @@ namespace gameswf
 					eff.m_blend_mode = (blend_mode::id) in->read_u8();
 				}
 
-				matrix*	previous_matrix = NULL;
 				m->m_matrices.get(depth, &previous_matrix);
-				cxform*	previous_cxform = NULL;
 				m->m_cxforms.get(depth, &previous_cxform);
 
-				po = new (malloc_internal(sizeof(place_object_2) + size, swf::MEM_HINT_0)) place_object_2;
+				place_object_2*	po = new (malloc_internal(sizeof(place_object_2) + size, swf::MEM_HINT_0)) place_object_2;
 				po->m_tag_type = tag_type;
 				po->m_character_id = character_id;
 				po->m_depth = depth;
@@ -1572,14 +1571,15 @@ namespace gameswf
 				if (name_offset >= 0)
 				{
 					po->m_name_offset = sizeof(place_object_2) + name_offset;
-					po->name() = player->m_string_cache.get(name);
+					*(const tu_string**) ((char*) po + po->m_name_offset) = player->m_string_cache.get(name);
 				}
 
 				if (effect_offset >= 0)
 				{
 					po->m_effect_offset = sizeof(place_object_2) + effect_offset;
 					new (po->get_effect()) effect();
-					*po->get_effect() = eff;
+					po->get_effect()->m_blend_mode = eff.m_blend_mode;
+					po->get_effect()->m_filters = eff.m_filters;
 				}
 
 				if (has_actions)
@@ -1709,9 +1709,11 @@ namespace gameswf
 					// Put m_character at m_depth.
 					po->m_place_type = PLACE;
 				}
+
+				return po;
 			}
 
-			return po;
+			return NULL;
 		}
 
 

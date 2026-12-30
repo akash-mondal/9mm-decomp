@@ -13,7 +13,7 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
     struct SModule;
     // size about 0x20 (never allocated alone)
     struct SModularBuffer {
-        ~SModularBuffer(); // 0x2da1aa
+        HEADER_IMPLICIT(~SModularBuffer();) // 0x2da1aa
         HEADER_INLINE SModularBuffer(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2db5ca
         int reallocate(unsigned int, unsigned int, bool); // 0x2da0e2
         HEADER_INLINE glitch::collada::CModularSkinnedMesh::SModularBuffer &operator=(const glitch::collada::CModularSkinnedMesh::SModularBuffer &); // 0x2dbbd8

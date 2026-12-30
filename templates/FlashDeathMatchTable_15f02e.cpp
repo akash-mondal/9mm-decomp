@@ -1,4 +1,4 @@
-// 162718 162793 1627cc 1627f0 162812 16282a 162842 1629ac 1629f7 162ab2 162b10 162b9b 162c6f 162ccf 162e2f 162f0b 162fa9 162fef 1630ce 1631a6 1631ed 163289 1633ec 16345c 163589 1635ec 163645 163986  start 0
+// 162718 1627cc 1627f0 162812 16282a 162842 1629ac 1629f7 162ab2 162b10 162b9b 162c6f 162ccf 162e2f 162f0b 162fa9 162fef 1630ce 1631a6 1631ed 163289 1633ec 16345c 163589 1635ec 163986  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<SortData const >::t *a0, op3_t<SortData const >::t *a1, op3_t<SortData const >::t *a2, op3_t<bool (*)(SortData const&, SortData const&) >::t *a3) { std::__median<SortData, bool (*)(SortData const&, SortData const&)>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<glitch::core::rect<int>* >::t *a0, op3_t<glitch::core::rect<int>* >::t *a1, op3_t<glitch::core::rect<int>* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<glitch::core::rect<int>*, glitch::core::rect<int>*>(*a0, *a1, *a2, *a3); } 

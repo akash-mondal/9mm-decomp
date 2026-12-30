@@ -8,7 +8,7 @@ namespace glitch { namespace io {
 // size about 0x30 (never allocated alone)
 struct SZipFileEntry {
     HEADER_INLINE SZipFileEntry(const glitch::io::SZipFileEntry &); // 0x332c18
-    HEADER_INLINE ~SZipFileEntry(); // 0x332c96
+    HEADER_IMPLICIT(HEADER_INLINE ~SZipFileEntry();) // 0x332c96
     HEADER_INLINE glitch::io::SZipFileEntry &operator=(const glitch::io::SZipFileEntry &); // 0x332b58
 
     bool operator<(const SZipFileEntry &other) const { return m_unk_4 < other.m_unk_4; }

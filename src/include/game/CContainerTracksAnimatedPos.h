@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/CContainerTrackPosEvent.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 
@@ -8,7 +9,7 @@
 struct CContainerTracksAnimatedPos {
     HEADER_INLINE CContainerTracksAnimatedPos(); // 0x89716
     HEADER_INLINE CContainerTracksAnimatedPos(const CContainerTracksAnimatedPos &); // 0x8cc98
-    HEADER_INLINE ~CContainerTracksAnimatedPos() throw(); // 0x8ccf0
+    HEADER_INLINE ~CContainerTracksAnimatedPos() throw() HEADER_EMPTY_BODY // 0x8ccf0
     HEADER_INLINE CContainerTracksAnimatedPos &operator=(const CContainerTracksAnimatedPos &); // 0x8bec2
     HEADER_INLINE void Load(CMemoryStream *); // 0x8c18e
 

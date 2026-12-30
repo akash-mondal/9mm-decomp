@@ -1,4 +1,4 @@
-// da77e da7a0 da7b9 da7f6 da9e6 dabc6  start 0
+// da77e da7a0 da7b9 da7f6 da966 da9e6 dabc6  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<CContainerSounds> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 typedef std::_Vector_base<CContainerSounds, std::allocator<CContainerSounds> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

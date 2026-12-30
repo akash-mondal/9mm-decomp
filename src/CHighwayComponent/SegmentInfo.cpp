@@ -19,9 +19,9 @@ CHighwayComponent::SegmentInfo::SegmentInfo(const SegmentInfo& other)
 {
 }
 
-CHighwayComponent::SegmentInfo::~SegmentInfo()
+DEFINED_IN_HEADER(CHighwayComponent::SegmentInfo::~SegmentInfo()
 {
-}
+})
 
 CHighwayComponent::SegmentInfo::SegmentInfo()
     : m_unk_4(),

@@ -14,6 +14,6 @@ sFieldData::sFieldData(const sFieldData &other)
 {
 }
 
-sFieldData::~sFieldData()
+HEADER_IMPLICIT(sFieldData::~sFieldData()
 {
-}
+})

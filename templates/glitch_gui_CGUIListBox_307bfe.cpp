@@ -1,4 +1,4 @@
-// 30a1d2 30a24b 30a2af 30a314 30a356 30a75a 30a7e2  start 0
+// 30a1d2 30a24b 30a2af 30a314 30a356 30a7e2  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::gui::CGUIListBox::ListItem, glitch::core::SAllocator<glitch::gui::CGUIListBox::ListItem, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<glitch::gui::CGUIListBox::ListItem* >::t *a0, op3_t<glitch::gui::CGUIListBox::ListItem* >::t *a1, op3_t<glitch::gui::CGUIListBox::ListItem* >::t *a2) { o->__copy_b<glitch::gui::CGUIListBox::ListItem*, glitch::gui::CGUIListBox::ListItem*>(*a0, *a1, *a2); } 

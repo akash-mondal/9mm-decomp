@@ -19,11 +19,65 @@ def fixasm(x):
     x=re.sub(r'\.section __IMPORT,__jump_table[^\n]*\n(?:L[^\n]*\$stub"?:\n\t\.indirect_symbol[^\n]*\n\thlt[^\n]*\n)*','',x)
     x=re.sub(r'(\.align \d+),0x90',r'\1,0xd6',x)
     return re.sub(r'"?\bL([^\s"]+?)\$stub"?',r'\1',x)
+OP1={'add':0x05,'or':0x0d,'and':0x25,'sub':0x2d,'xor':0x35,'cmp':0x3d}
+def eaxform(x):
+    """an address as operand of an operation with eax: the assembler of the original takes the form without a register byte"""
+    return re.sub(r'^\t(add|or|and|sub|xor|cmp)l\t\$("?[A-Za-z_][^\s,"]*"?(?:[+-]\d+)?), %eax$',lambda m:f'\t.byte {OP1[m[1]]}\n\t.long {m[2]}',x,flags=re.M)
+def shorten(d,x,mc):
+    """which jumps are short: decided with the algorithm of the original assembler (all short at first, a jump that does not reach grows and stays
+    long, padding is counted again in every pass); llvm-mc decides differently when padding lies between.  The jumps are written out as bytes."""
+    import struct; CC={c:i for i,c in enumerate('o no b ae e ne be a s ns p np l ge le g'.split())}; CC.update(c=2,nae=2,nb=3,nc=3,z=4,nz=5,na=6,nbe=7,pe=10,po=11,nge=12,nl=13,ng=14,nle=15)
+    X=x.split('\n'); E=[]; Y=[]; F_={}; text=False # elements of the text section: (line, 'j' condition label) or (line, 'a', power)
+    for i,l in enumerate(X):
+        s=l.strip()
+        if s.startswith(('.text','.section','.cstring','.const','.data','.literal','.static_data','.comm','.lcomm','.zerofill')): text=s.startswith('.text') or '__text' in s
+        if text:
+            m=re.match(r'(jmp|j\w+)\t("?L[^\s,*]*)$',s)
+            if m and (m[1]=='jmp' or m[1][1:] in CC): E.append((i,'j',m[1],m[2])); Y.append(f'\t.byte 0,0\nLe9_{len(E)-1}:'); continue
+            m=re.match(r'\.align (\d+)',s)
+            if m: E.append((i,'a',int(m[1]),s)); Y.append(f'Le9_{len(E)-1}:'); continue
+            m=re.match(r'("?L[^:]*):',s)
+            if m: F_[m[1]]=len(E) # the label lies in the piece in front of element len(E)
+        Y.append(l)
+    T=sorted({e[3] for e in E if e[1]=='j'}); E.append((len(X),'a',0,'')); n=len(E); Y.append('\t.text\nLe9_%d:'%(n-1))
+    if not T or any(t not in F_ for t in T): return x
+    open(d+'/z.s','w').write('\t.text\nLe9_s:\n'+'\n'.join(Y)+'\n\t.data\n'+''.join(f'\t.long Le9_{i}-Le9_s\n' for i in range(n))+''.join(f'\t.long {t}-Le9_s\n' for t in T))
+    r=subprocess.run([*mc,d+'/z.s','-o',d+'/z.o'],capture_output=True,text=True)
+    if r.returncode: return x
+    b=open(d+'/z.o','rb').read(); o=28; V=None
+    for _ in range(struct.unpack_from('<I',b,16)[0]):
+        c,s=struct.unpack_from('<2I',b,o)
+        if c==1:
+            for q in range(o+56,o+56+68*struct.unpack_from('<I',b,o+48)[0],68):
+                if b[q:q+16].rstrip(b'\0')==b'__data': sz,of=struct.unpack_from('<2I',b,q+36); V=struct.unpack_from(f'<{n+len(T)}I',b,of+sz-4*(n+len(T)))
+        o+=s
+    P=V[:n]; L=dict(zip(T,V[n:])) # positions with short jumps and without padding; a jump element ends at P
+    start=[0,*P[:-1]]; fix=[P[i]-start[i]-(1 if E[i][1]=='j' else 0) for i in range(n)] # fixed part of a piece, then the variable part
+    pad=lambda a,p:-a%(1<<p); ad=[]; a=0; big=[False]*n; size=[0]*n
+    for i in range(n): ad.append(a); a+=fix[i]; size[i]=1 if E[i][1]=='j' else pad(a,E[i][2]); a+=size[i]
+    while True:
+        st=0; moved=False
+        for i in range(n):
+            was=ad[i]; ad[i]+=st
+            if E[i][1]=='a': g=pad(ad[i]+fix[i],E[i][2])-pad(was+fix[i],E[i][2])
+            elif big[i]: g=0
+            else:
+                k=F_[E[i][3]]; base=ad[k]+(st if MOVE and k>i else 0); aim=base+L[E[i][3]]-start[k]-ad[i]-fix[i]
+                g=0
+                if not -127<=aim<=128: big[i]=True; g=3 if E[i][2]=='jmp' else 4
+            if g: st+=g; size[i]+=g; moved=True
+        if not moved: break
+    for i,(l,k,c,t) in enumerate(E):
+        if k!='j': continue
+        X[l]=(f'\t.byte {0xeb if c=="jmp" else 0x70+CC[c[1:]]}, {t}-.-1' if not big[i] else '\t.byte 0xe9\n\t.long '+t+'-.-4' if c=='jmp' else f'\t.byte 0x0f, {0x80+CC[c[1:]]}\n\t.long {t}-.-4')
+    return '\n'.join(X)
+MOVE=os.environ.get('MOVE','1')=='1' # a target further on is taken to move like the jump itself
 def comp(src,args,start=0,cc=CC1):
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t')
     r=subprocess.run([cc,*BASE,*args,src,'-o',d+'/x.s'],capture_output=True,text=True,timeout=120,env={**os.environ,**({} if start=="" else {"PEEP_START":str(start)})})
     if r.returncode: shutil.rmtree(d); return None,'\n'.join(l for l in r.stderr.splitlines() if 'error' in l)[:400] or r.stderr[-300:]
-    x=re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',fixasm(open(d+'/x.s').read())).replace('___stack_chk_fail_local','___stack_chk_fail'); open(d+'/x.s','w').write(re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',x))
+    x=re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',fixasm(open(d+'/x.s').read())).replace('___stack_chk_fail_local','___stack_chk_fail'); x=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',eaxform(x))
+    x=shorten(d,x,['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj']); open(d+'/x.s','w').write(x)
     r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True)
     if r.returncode: shutil.rmtree(d); return None,'assembler '+r.stderr[:300]
     open(d+'/y.s','w').write(re.sub(r'(\.align \d+),0xd6',r'\1,0x0e',open(d+'/x.s').read())); subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj',d+'/y.s','-o',d+'/x.o2'],check=True)

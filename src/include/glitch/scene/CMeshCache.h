@@ -12,13 +12,13 @@ struct CMeshCache : glitch::IReferenceCounted {
     struct MeshEntry;
     // size about 0x8 (never allocated alone)
     struct MeshEntry {
-        HEADER_INLINE ~MeshEntry(); // 0x341914
+        HEADER_IMPLICIT(HEADER_INLINE ~MeshEntry();) // 0x341914
         HEADER_INLINE glitch::scene::CMeshCache::MeshEntry &operator=(const glitch::scene::CMeshCache::MeshEntry &); // 0x34185c
 
         bool operator<(const MeshEntry &other) const { return glitch::core::isLess(m_unk_0, other.m_unk_0); }
 
         glitch::core::stringc m_unk_0; // +0x0
-        glitch::IReferenceCounted *m_referenceCounted; // +0x4
+        boost::intrusive_ptr<glitch::IReferenceCounted> m_referenceCounted; // +0x4
     };
     virtual ~CMeshCache(); // slot +0x00 0x34091c
     virtual void addMesh(const char *, const boost::intrusive_ptr<glitch::scene::IAnimatedMesh> &); // slot +0x0C 0x340b0a

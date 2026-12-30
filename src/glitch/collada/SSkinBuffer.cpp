@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::collada::SSkinBuffer::~SSkinBuffer()
+HEADER_IMPLICIT(glitch::collada::SSkinBuffer::~SSkinBuffer()
 {
-}
+})

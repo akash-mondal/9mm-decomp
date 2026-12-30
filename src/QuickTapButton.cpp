@@ -4,6 +4,7 @@
 #include "glitch/core/vector3d.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/core/position2d.h"
 
 
 
@@ -63,4 +64,12 @@ void QuickTapButton::Reset()
 
 void QuickTapButton::Move(int value, int value2)
 {
+}
+
+glitch::core::position2d<int> QuickTapButton::GetPos() const
+{
+    int number;
+    int number2;
+    m_unk_10.GetPosition(*&number, number2);
+    return glitch::core::position2d<int>(number, number2);
 }

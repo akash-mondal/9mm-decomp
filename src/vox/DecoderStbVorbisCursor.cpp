@@ -8,3 +8,14 @@ vox::DecoderStbVorbisCursor::~DecoderStbVorbisCursor()
         stb_vorbis_close(m_stb_vorbis);
     }
 }
+
+bool vox::DecoderStbVorbisCursor::HasData()
+{
+    if (!m_streamCursor) return 0;
+    int number = m_unk_24;
+    if (static_cast<unsigned int>(m_unk_10) <= (number) && m_loop != 0) {
+                Seek(0);
+                number = m_unk_24;
+            }
+    return number < static_cast<unsigned int>(m_unk_10);
+}

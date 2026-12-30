@@ -73,7 +73,7 @@ namespace gameswf
 		};
 
 		// Numeric flags
-		mutable Uint8 m_flags;
+		mutable char m_flags;
 		Sint8	m_type;
 
 		union
@@ -120,7 +120,15 @@ namespace gameswf
 		exported_module void	drop_refs();
 
 		exported_module const char*	to_string() const;
-		exported_module const tu_string&	to_tu_string() const;
+		const tu_string&	to_tu_string() const
+		{
+			if (is_string())
+			{
+				return *m_string;
+			}
+			static tu_string	s_dummy;
+			return s_dummy;
+		}
 		// converts into the given buffer, if the value is no string
 		exported_module const tu_string&	to_string(tu_string& result) const;
 		const tu_stringi&	to_tu_stringi() const { return reinterpret_cast<const tu_stringi&>(to_tu_string()); }

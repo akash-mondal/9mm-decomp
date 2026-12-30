@@ -9,7 +9,7 @@ namespace vox {
 struct GroupXMLDef {
     HEADER_INLINE GroupXMLDef(const vox::GroupXMLDef &); // 0x1db084
     HEADER_INLINE GroupXMLDef(); // 0x1dc0d2
-    HEADER_INLINE ~GroupXMLDef(); // 0x1dca40
+    HEADER_IMPLICIT(HEADER_INLINE ~GroupXMLDef();) // 0x1dca40
     HEADER_INLINE vox::GroupXMLDef &operator=(const vox::GroupXMLDef &); // 0x1db1b6
 
     int m_unk_0; // +0x0

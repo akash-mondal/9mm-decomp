@@ -60,11 +60,6 @@ void RotateJoystick::DettachMoveEvent(int id)
     }
 }
 
-glitch::core::position2d<int> RotateJoystick::GetPos() const
-{
-    return glitch::core::position2d<int>(*g_005146c8 / 2, *g_005146a8 / 2);
-}
-
 void RotateJoystick::Move(int, int)
 {
 }
@@ -72,7 +67,6 @@ void RotateJoystick::Move(int, int)
 void RotateJoystick::Update()
 {
 }
-
 
 RotateJoystick::~RotateJoystick()
 {
@@ -120,4 +114,10 @@ void RotateJoystick::onEvent(float x, float y, float z, float gx, float gy, floa
         }
         GlobalEventManager::Singleton->raiseAsync(ev);
     }
+}
+
+glitch::core::position2d<int> RotateJoystick::GetPos() const
+{
+    int number = g_ScreenH;
+    return glitch::core::position2d<int>(g_ScreenW / 2, number / 2);
 }

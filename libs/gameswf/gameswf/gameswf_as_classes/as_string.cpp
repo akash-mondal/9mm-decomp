@@ -63,9 +63,10 @@ namespace gameswf
 		const tu_string& str = fn.this_value.to_tu_string();
 
 		tu_string result(str);
+		tu_string arg;
 		for (int i = 0; i < fn.nargs; i++)
 		{
-			result += fn.arg(i).to_string();
+			result += fn.arg(i).to_string(arg);
 		}
 
 		fn.result->set_tu_string(result);
@@ -353,7 +354,8 @@ namespace gameswf
 	{
 		if (fn.nargs == 1)
 		{
-			fn.result->set_string(fn.arg(0).to_string());
+			tu_string	str;
+			fn.result->set_tu_string(fn.arg(0).to_string(str));
 		}	
 		else
 		{

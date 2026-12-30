@@ -307,10 +307,10 @@ namespace gameswf
 				bi = m_bitmap_character->get_bitmap_info();
 				if (bi != NULL)
 				{
-					gameswf::render_handler::bitmap_wrap_mode	wmode = gameswf::render_handler::WRAP_REPEAT;
-					if (m_type == 0x41)
+					gameswf::render_handler::bitmap_wrap_mode	wmode = gameswf::render_handler::WRAP_CLAMP;
+					if (m_type == 0x42)
 					{
-						wmode = gameswf::render_handler::WRAP_CLAMP;
+						wmode = gameswf::render_handler::WRAP_REPEAT;
 					}
 					gameswf::render::fill_style_bitmap(
 						fill_side,

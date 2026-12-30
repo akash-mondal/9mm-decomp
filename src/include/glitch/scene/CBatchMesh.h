@@ -14,7 +14,7 @@ struct CBatchMesh : glitch::scene::IMesh {
     struct SSegmentInfo;
     // size about 0x14 (never allocated alone)
     struct SBatch {
-        ~SBatch(); // 0x33576c
+        HEADER_IMPLICIT(~SBatch();) // 0x33576c
         HEADER_INLINE glitch::scene::CBatchMesh::SBatch &operator=(const glitch::scene::CBatchMesh::SBatch &); // 0x338be2
 
         glitch::IReferenceCounted *m_referenceCounted; // +0x0

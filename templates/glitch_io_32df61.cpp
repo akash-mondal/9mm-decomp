@@ -1,4 +1,4 @@
-// 32e2de 32e2f6 32e30e 32e326 32e840 32e8aa 32e9c0 32ea56 32ea90 32eaca 32eb54 32eb80 32ec0e 32ec68 32ece6 32ed20 32ede8 32ee16 32f10e 32f5b4 32f722 32fc02 32fd8a 330116 330284 3302c8 330d76  start 0
+// 32e2de 32e2f6 32e30e 32e326 32e840 32e8aa 32e9c0 32ea56 32ea90 32eaca 32eb54 32eb80 32ec0e 32ec68 32ece6 32ed20 32ede8 32ee16 32f10e 32f498 32f5b4 32f722 32fc02 32fd8a 3300e4 330116 330284 3302c8 330d76  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<glitch::io::CXMLReaderImpl<char, glitch::IReferenceCounted>::SAttribute, glitch::core::SAllocator<glitch::io::CXMLReaderImpl<char, glitch::IReferenceCounted>::SAttribute, (glitch::memory::E_MEMORY_HINT)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >, glitch::core::SAllocator<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >, (glitch::memory::E_MEMORY_HINT)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

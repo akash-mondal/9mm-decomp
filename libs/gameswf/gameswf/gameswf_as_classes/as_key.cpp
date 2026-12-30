@@ -108,6 +108,7 @@ namespace gameswf
 	{
 		// Create built-in key object.
 		as_key*	key_obj = new (swf::MEM_HINT_0) as_key(player);
+		key_obj->m_members.set_capacity(32);
 
 		// constants
 	#define KEY_CONST(k) key_obj->set_member(#k, key::k)

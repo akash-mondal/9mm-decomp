@@ -97,12 +97,13 @@ void	operator destructa((void* ptr));
 // some misc handy math functions
 //
 
+#undef isnan
+inline bool	isnan(double x) { return x != x; }
+
 inline int64	i64abs(int64 i) { if (i < 0) return -i; else return i; }
 inline int	iabs(int i) { if (i < 0) return -i; else return i; }
 inline int	imax(int a, int b) { if (a < b) return b; else return a; }
-inline float	fmax(float a, float b) { if (a < b) return b; else return a; }
 inline int	imin(int a, int b) { if (a < b) return a; else return b; }
-inline float	fmin(float a, float b) { if (a < b) return a; else return b; }
 
 
 inline int	iclamp(int i, int min, int max) {

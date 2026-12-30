@@ -48,7 +48,8 @@ namespace gameswf
 			{
 				env.push(m_param[i]);
 			}
-			call_method(m_func, &env, as_value(m_this), n, env.get_top_index(), "timer");
+			as_value	this_value(m_this);
+			call_method(m_func, &env, this_value, n, env.get_top_index(), "timer");
 		}
 	}
 

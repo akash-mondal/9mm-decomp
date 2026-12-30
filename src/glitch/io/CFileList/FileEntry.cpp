@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::io::CFileList::FileEntry::~FileEntry()
+HEADER_IMPLICIT(glitch::io::CFileList::FileEntry::~FileEntry()
 {
-}
+})

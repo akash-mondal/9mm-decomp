@@ -57,7 +57,7 @@ namespace gameswf
 			first_arg = 2;
 		}
 
-		if (func.is_function() && fn.nargs > first_arg)
+		if (func.is_function() && first_arg < fn.nargs)
 		{
 			as_value interval = fn.arg(first_arg);
 			timer = new (swf::MEM_HINT_0) as_timer(this_value, func, interval.to_number(), fn, first_arg + 1);

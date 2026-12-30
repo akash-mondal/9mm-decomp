@@ -146,6 +146,7 @@ namespace gameswf
 		int	find_local(const tu_string& varname, bool ignore_barrier) const;
 		character* load_file(const char* url, const as_value& target);
 		as_object*	find_target(const as_value& target) const;
+		as_object*	find_target(const char* path) const;
 		void clear_refs(hash<as_object*, bool>* visited_objects, as_object* this_ptr);
 		player* get_player() const { return m_player.get_ptr(); }
 		root* get_root() const;
@@ -204,7 +205,7 @@ namespace gameswf
 		}
 
 		player* get_player() const { return env->get_player(); }
-		exported_module root* get_root() const;
+		root* get_root() const;
 	};
 
 }

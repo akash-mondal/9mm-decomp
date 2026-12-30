@@ -8,7 +8,7 @@
 struct sInviteFieldData {
     HEADER_INLINE sInviteFieldData(); // 0x17be64
     HEADER_INLINE sInviteFieldData(const sInviteFieldData &); // 0x17bf6a
-    HEADER_INLINE ~sInviteFieldData(); // 0x17c048
+    HEADER_IMPLICIT(HEADER_INLINE ~sInviteFieldData();) // 0x17c048
     HEADER_INLINE sInviteFieldData &operator=(const sInviteFieldData &); // 0x17be82
 
     std::string m_unk_0; // +0x0

@@ -8,7 +8,7 @@
 struct CContainerHitProperty {
     HEADER_INLINE CContainerHitProperty(); // 0x9811c
     HEADER_INLINE CContainerHitProperty(const CContainerHitProperty &); // 0x986d8
-    HEADER_INLINE ~CContainerHitProperty() throw(); // 0x9873c
+    HEADER_INLINE ~CContainerHitProperty() throw() HEADER_EMPTY_BODY // 0x9873c
     HEADER_INLINE void Load(CMemoryStream *); // 0x98554
     HEADER_INLINE CContainerHitProperty &operator=(const CContainerHitProperty &); // 0x985d2
 

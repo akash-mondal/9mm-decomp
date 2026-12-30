@@ -13,10 +13,10 @@ template<typename T0, typename T1> struct CXMLReaderImpl : glitch::io::IIrrXMLRe
     // size about 0x8 (never allocated alone), from glitch::io::CXMLReaderImpl<wchar_t, glitch::IReferenceCounted>::SAttribute
     struct SAttribute {
         HEADER_INLINE SAttribute(const typename glitch::io::CXMLReaderImpl<T0, T1>::SAttribute &); // 0x32e80a
-        ~SAttribute();
+        HEADER_IMPLICIT(~SAttribute();)
         HEADER_INLINE typename glitch::io::CXMLReaderImpl<T0, T1>::SAttribute &operator=(const typename glitch::io::CXMLReaderImpl<T0, T1>::SAttribute &); // 0x32ea1c
 
-        int m_unk_0; // +0x0
+        std::basic_string<T0, std::char_traits<T0>, glitch::core::SAllocator<T0> > m_unk_0; // +0x0 name
         std::basic_string<T0, std::char_traits<T0>, glitch::core::SAllocator<T0> > m_unk_4; // +0x4
     };
     virtual ~CXMLReaderImpl(); // slot +0x00

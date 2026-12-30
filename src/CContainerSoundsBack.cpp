@@ -31,6 +31,6 @@ CContainerSoundsBack::CContainerSoundsBack(const CContainerSoundsBack &other)
     memcpy(&m_unk_4, &other.m_unk_4, sizeof(m_unk_4));
 }
 
-CContainerSoundsBack::~CContainerSoundsBack()
+DEFINED_IN_HEADER(CContainerSoundsBack::~CContainerSoundsBack()
 {
-}
+})

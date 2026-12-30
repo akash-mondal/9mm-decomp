@@ -116,7 +116,7 @@ namespace gameswf
 		m_has_init_actions(false),
 		m_context_id(0)
 	{
-		m_context_id = player->m_context->m_movie_count++;
+		m_context_id = player->m_context->get_next_movie_id();
 		memset(m_debug_id, 0, sizeof(m_debug_id));
 	}
 
