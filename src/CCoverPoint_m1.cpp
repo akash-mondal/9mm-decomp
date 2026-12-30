@@ -12,7 +12,7 @@ void CCoverPoint::InitFrom(const CContainerCoverPoint *point,
                            const glitch::core::matrix4 &directionMatrix)
 {
     const glitch::core::vector3df position = {
-        point->m_unk_0, point->m_unk_4, point->m_unk_8
+        point->m_unk_0.X, point->m_unk_0.Y, point->m_unk_0.Z
     };
     m_unk_C.X = position.X * coverMatrix.M[0] + position.Y * coverMatrix.M[4] +
                 position.Z * coverMatrix.M[8] + coverMatrix.M[12];

@@ -3,14 +3,13 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
 
 // size 0x20
 struct CContainerCoverPoint {
     HEADER_INLINE void Load(CMemoryStream *); // 0xf0aec
 
-    float m_unk_0; // +0x0
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
+    glitch::core::vector3df m_unk_0; // +0x0
     float m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14

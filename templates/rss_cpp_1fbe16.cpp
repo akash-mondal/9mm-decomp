@@ -1,0 +1,47 @@
+// 1fc427 1fc467 1fc4a7 1fc4e8 1fc50c 1fc530 1fc90c 1fcb0e 1fcd1f  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2) { o->__copy_b<item*, item*>(*a0, *a1, *a2); } 
+void op3_use1(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<item const* >::t *a0, op3_t<item const* >::t *a1, op3_t<item* >::t *a2) { o->copy<item const*, item*>(*a0, *a1, *a2); } 
+void op3_use2(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2) { o->copy<item*, item*>(*a0, *a1, *a2); } 
+void op3_use3(op3_t<__gnu_cxx::new_allocator<channel> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+void op3_use4(op3_t<__gnu_cxx::new_allocator<item> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+typedef std::_Vector_base<item, std::allocator<item> > op3_b5; struct op3_d5 : op3_b5 { op3_d5(op3_t<unsigned long >::t *a0, op3_t<std::allocator<item> const >::t *a1); int op3_x; }; op3_d5::op3_d5(op3_t<unsigned long >::t *a0, op3_t<std::allocator<item> const >::t *a1) : op3_b5(*a0, *a1) {} 
+void op3_use6(op3_t<item* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<item const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<item*, unsigned long, item>(*a0, *a1, *a2, *a3); } 
+void op3_use7(op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<item*, item*>(*a0, *a1, *a2, *a3); } 
+void op3_use8(op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a1, op3_t<item* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > >, item*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<item, std::allocator<item> > op3_b9; struct op3_d9 : op3_b9 { op3_d9(op3_t<std::vector<item, std::allocator<item> > const >::t *a0); int op3_x; }; op3_d9::op3_d9(op3_t<std::vector<item, std::allocator<item> > const >::t *a0) : op3_b9(*a0) {} 
+void op3_use10(op3_t<channel* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<channel const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<channel*, unsigned long, channel>(*a0, *a1, *a2, *a3); } 
+void op3_use11(op3_t<channel* >::t *a0, op3_t<channel* >::t *a1, op3_t<channel* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<channel*, channel*>(*a0, *a1, *a2, *a3); } 
+void op3_use12(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a1, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a2) { o->_M_allocate_and_copy<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >(*a0, *a1, *a2); } 
+void op3_use13(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<std::vector<item, std::allocator<item> > const >::t *a0) { o->operator=(*a0); } 
+void op3_use14(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<channel* >::t *a0, op3_t<channel* >::t *a1, op3_t<channel* >::t *a2) { o->__copy_b<channel*, channel*>(*a0, *a1, *a2); } 
+void op3_use15(op3_t<std::vector<channel, std::allocator<channel> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<channel*, std::vector<channel, std::allocator<channel> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<channel const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use16(op3_t<std::vector<channel, std::allocator<channel> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<channel >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use17(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<item*, std::vector<item, std::allocator<item> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<item const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use18(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<item >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use19() { std::__throw_bad_alloc(); } 
+typedef std::_Vector_base<item, std::allocator<item> > op3_c20; void op3_use20(op3_c20 *o) { o->~_Vector_base(); } 
+void op3_use21(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use5000(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2) { o->__copy_b<item*, item*>(*a0, *a1, *a2); } 
+void op3_use5001(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<item const* >::t *a0, op3_t<item const* >::t *a1, op3_t<item* >::t *a2) { o->copy<item const*, item*>(*a0, *a1, *a2); } 
+void op3_use5002(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2) { o->copy<item*, item*>(*a0, *a1, *a2); } 
+void op3_use5003(op3_t<__gnu_cxx::new_allocator<channel> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+void op3_use5004(op3_t<__gnu_cxx::new_allocator<item> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+typedef std::_Vector_base<item, std::allocator<item> > op3_b5005; struct op3_d5005 : op3_b5005 { op3_d5005(op3_t<unsigned long >::t *a0, op3_t<std::allocator<item> const >::t *a1); int op3_x; }; op3_d5005::op3_d5005(op3_t<unsigned long >::t *a0, op3_t<std::allocator<item> const >::t *a1) : op3_b5005(*a0, *a1) {} 
+void op3_use5006(op3_t<item* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<item const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<item*, unsigned long, item>(*a0, *a1, *a2, *a3); } 
+void op3_use5007(op3_t<item* >::t *a0, op3_t<item* >::t *a1, op3_t<item* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<item*, item*>(*a0, *a1, *a2, *a3); } 
+void op3_use5008(op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a1, op3_t<item* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > >, item*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<item, std::allocator<item> > op3_b5009; struct op3_d5009 : op3_b5009 { op3_d5009(op3_t<std::vector<item, std::allocator<item> > const >::t *a0); int op3_x; }; op3_d5009::op3_d5009(op3_t<std::vector<item, std::allocator<item> > const >::t *a0) : op3_b5009(*a0) {} 
+void op3_use5010(op3_t<channel* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<channel const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<channel*, unsigned long, channel>(*a0, *a1, *a2, *a3); } 
+void op3_use5011(op3_t<channel* >::t *a0, op3_t<channel* >::t *a1, op3_t<channel* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<channel*, channel*>(*a0, *a1, *a2, *a3); } 
+void op3_use5012(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a1, op3_t<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >::t *a2) { o->_M_allocate_and_copy<__gnu_cxx::__normal_iterator<item const*, std::vector<item, std::allocator<item> > > >(*a0, *a1, *a2); } 
+void op3_use5013(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<std::vector<item, std::allocator<item> > const >::t *a0) { o->operator=(*a0); } 
+void op3_use5014(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<channel* >::t *a0, op3_t<channel* >::t *a1, op3_t<channel* >::t *a2) { o->__copy_b<channel*, channel*>(*a0, *a1, *a2); } 
+void op3_use5015(op3_t<std::vector<channel, std::allocator<channel> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<channel*, std::vector<channel, std::allocator<channel> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<channel const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use5016(op3_t<std::vector<channel, std::allocator<channel> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<channel >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use5017(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<item*, std::vector<item, std::allocator<item> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<item const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use5018(op3_t<std::vector<item, std::allocator<item> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<item >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use5019() { std::__throw_bad_alloc(); } 
+typedef std::_Vector_base<item, std::allocator<item> > op3_c5020; void op3_use5020(op3_c5020 *o) { o->~_Vector_base(); } 
+void op3_use5021(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+

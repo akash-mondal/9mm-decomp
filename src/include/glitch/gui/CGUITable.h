@@ -25,7 +25,7 @@ struct CGUITable : glitch::gui::IGUITable {
     // size about 0x10 (never allocated alone)
     struct Column {
 
-        int m_unk_0; // +0x0
+        glitch::core::stringw m_unk_0; // +0x0
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8
         int m_unk_C; // +0xC

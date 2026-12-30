@@ -22,7 +22,7 @@ struct CMorphingMesh : glitch::collada::IMesh {
     // size about 0x8 (never allocated alone)
     struct STarget {
 
-        glitch::IReferenceCounted *m_referenceCounted; // +0x0
+        boost::intrusive_ptr<glitch::IReferenceCounted> m_referenceCounted; // +0x0
         float m_unk_4; // +0x4
     };
     virtual ~CMorphingMesh(); // slot +0x00 0x2dc6ba

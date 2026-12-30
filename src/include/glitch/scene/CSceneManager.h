@@ -25,7 +25,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
 
         glitch::scene::ISceneNode *m_unk_0; // +0x0
         glitch::scene::ISceneNode *m_unk_4; // +0x4
-        glitch::video::CMaterial *m_material; // +0x8
+        boost::intrusive_ptr<glitch::video::CMaterial> m_material; // +0x8
         glitch::scene::ISceneNode *m_unk_C; // +0xC
     };
     // size about 0x10 (never allocated alone)
@@ -48,7 +48,6 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
         HEADER_INLINE bool operator<(const glitch::scene::CSceneManager::STransparentNodeEntry &) const; // 0x3552e2
 
         glitch::scene::ISceneNode *m_sceneNode; // +0x10
-        char pad_14[16]; // +0x14
     };
     // size about 0x8 (never allocated alone)
     struct SUnsortedNodeEntry {
@@ -175,7 +174,7 @@ AT(glitch::scene::CSceneManager::SDistanceNodeEntry, m_unk_8, 0x8);
 SIZE_IS(glitch::scene::CSceneManager::SRenderDataSortNodeEntry, 0x8); // estimated
 AT(glitch::scene::CSceneManager::SRenderDataSortNodeEntry, m_sceneNode, 0x0);
 AT(glitch::scene::CSceneManager::SRenderDataSortNodeEntry, m_unk_4, 0x4);
-SIZE_IS(glitch::scene::CSceneManager::STransparentNodeEntry, 0x24); // estimated
+SIZE_IS(glitch::scene::CSceneManager::STransparentNodeEntry, 0x14); // estimated
 AT(glitch::scene::CSceneManager::STransparentNodeEntry, m_sceneNode, 0x10);
 SIZE_IS(glitch::scene::CSceneManager::SUnsortedNodeEntry, 0x8); // estimated
 AT(glitch::scene::CSceneManager::SUnsortedNodeEntry, m_sceneNode, 0x0);

@@ -7,10 +7,10 @@ void CContainerTrackCinematicCameraEvent::Load(CMemoryStream *memoryStream)
 {
     m_unk_0 = memoryStream->ReadInt();
     m_unk_4 = memoryStream->ReadInt();
-    m_unk_8 = memoryStream->ReadFloat();
-    m_unk_C = memoryStream->ReadFloat();
-    m_unk_10 = memoryStream->ReadFloat();
-    m_unk_14 = memoryStream->ReadFloat();
-    m_unk_18 = memoryStream->ReadFloat();
-    m_unk_1C = memoryStream->ReadFloat();
+    m_unk_8.X = memoryStream->ReadFloat();
+    m_unk_8.Y = memoryStream->ReadFloat();
+    m_unk_8.Z = memoryStream->ReadFloat();
+    m_unk_14.X = memoryStream->ReadFloat();
+    m_unk_14.Y = memoryStream->ReadFloat();
+    m_unk_14.Z = memoryStream->ReadFloat();
 }

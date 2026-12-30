@@ -1,0 +1,11 @@
+// 34e4a4 34e85e 34e8b2  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::core::triangle3d<float>*, std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<glitch::core::triangle3d<float> const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use1(op3_t<std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<glitch::core::triangle3d<float> >::t *a1) { o->resize(*a0, *a1); } 
+typedef std::_Vector_base<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > op3_c2; void op3_use2(op3_c2 *o) { o->~_Vector_base(); } 
+void op3_use3(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use5000(op3_t<std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::core::triangle3d<float>*, std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<glitch::core::triangle3d<float> const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use5001(op3_t<std::vector<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<unsigned long >::t *a0, op3_t<glitch::core::triangle3d<float> >::t *a1) { o->resize(*a0, *a1); } 
+typedef std::_Vector_base<glitch::core::triangle3d<float>, glitch::core::SAllocator<glitch::core::triangle3d<float>, (glitch::memory::E_MEMORY_HINT)0> > op3_c5002; void op3_use5002(op3_c5002 *o) { o->~_Vector_base(); } 
+void op3_use5003(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+

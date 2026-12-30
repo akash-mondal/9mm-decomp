@@ -30,7 +30,7 @@ struct CModularSkinnedMesh : glitch::collada::ISkinnedMesh {
     struct SModule {
 
         int m_unk_0; // +0x0
-        glitch::IReferenceCounted *m_referenceCounted; // +0x4
+        boost::intrusive_ptr<glitch::IReferenceCounted> m_referenceCounted; // +0x4
     };
     virtual ~CModularSkinnedMesh(); // slot +0x00 0x2da242
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const; // slot +0x0C 0x2d9cea

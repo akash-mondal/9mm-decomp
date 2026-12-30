@@ -5,9 +5,9 @@
 
 void CContainerTrackAnimatedScaleEvent::Load(CMemoryStream *memoryStream)
 {
-    m_unk_0 = memoryStream->ReadFloat();
-    m_unk_4 = memoryStream->ReadFloat();
-    m_unk_8 = memoryStream->ReadFloat();
+    m_unk_0.X = memoryStream->ReadFloat();
+    m_unk_0.Y = memoryStream->ReadFloat();
+    m_unk_0.Z = memoryStream->ReadFloat();
     m_unk_C = memoryStream->ReadInt();
     m_unk_10 = memoryStream->ReadInt();
 }

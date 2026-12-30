@@ -4,21 +4,22 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIListBox.h"
+#include "glitch/video/SColor.h"
 
 namespace glitch { namespace gui {
 // size 0x108
 struct CGUIListBox : glitch::gui::IGUIListBox {
     struct ListItem;
+    struct ListItemOverrideColor {
+        glitch::video::SColor m_color;
+        bool m_use;
+    };
     // size about 0x1C (never allocated alone)
     struct ListItem {
 
-        int m_unk_0; // +0x0
+        glitch::core::stringw m_unk_0; // +0x0
         int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
-        int m_unk_10; // +0x10
-        int m_unk_14; // +0x14
-        int m_unk_18; // +0x18
+        glitch::gui::CGUIListBox::ListItemOverrideColor m_unk_8[4]; // +0x8
     };
     virtual ~CGUIListBox(); // slot +0x00 0x30a09c
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x3099b0
@@ -79,5 +80,3 @@ AT(glitch::gui::CGUIListBox, m_cguiScrollBar, 0xE0);
 AT(glitch::gui::CGUIListBox, m_unk_F8, 0xF8);
 SIZE_IS(glitch::gui::CGUIListBox::ListItem, 0x1C); // estimated
 AT(glitch::gui::CGUIListBox::ListItem, m_unk_0, 0x0);
-AT(glitch::gui::CGUIListBox::ListItem, m_unk_C, 0xC);
-AT(glitch::gui::CGUIListBox::ListItem, m_unk_18, 0x18);

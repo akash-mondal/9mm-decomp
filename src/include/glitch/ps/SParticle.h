@@ -3,18 +3,16 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
+#include "glitch/video/SColor.h"
 
 namespace glitch { namespace ps {
 // size about 0x64 (never allocated alone)
 struct SParticle {
 
-    float m_unk_0; // +0x0
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
-    float m_unk_C; // +0xC
-    float m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    int m_unk_18; // +0x18
+    glitch::core::vector3df m_unk_0; // +0x0
+    glitch::core::vector3df m_unk_C; // +0xC
+    glitch::video::SColor m_unk_18; // +0x18
     float m_unk_1C; // +0x1C
     float m_unk_20; // +0x20
     float m_unk_24; // +0x24

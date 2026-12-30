@@ -148,7 +148,7 @@ def compile_(path,inc,extra=(),start=None):
     d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
     try:
         t=open(src,errors='replace').read(); open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(t))
-        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(src)]
+        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(os.path.abspath(src))]
         r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
         s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(s))
@@ -202,7 +202,10 @@ def text(r,mx=14):
             if k>=mx: break
             o.append(f"       {(x[i] if i<len(x) else '-'):46.46} | {y[i] if i<len(y) else '-'}"); k+=1
     return '\n'.join(o)
-def match(path,inc,A,extra=(),starts=(0,1,2,3,4,5)):
+def loose(v): # without addresses: only used to decide whether another start state is worth a try
+    return re.sub(r"0x[0-9a-f]{6,}|\+[0-9a-f]+$|(?<=^call ).*","A",v)
+STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
+def match(path,inc,A,extra=(),starts=STARTS):
     """the best result over the possible states of the scratch register search at the start of the function"""
     if A is None: A=defined(path,inc,extra)
     if not A: return {}
@@ -210,7 +213,7 @@ def match(path,inc,A,extra=(),starts=(0,1,2,3,4,5)):
     g=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x))
     for k in starts[1:]:
         # another start can only help where the same instruction uses another register
-        L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2])]
+        L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2]) or sorted(loose(g(v)) for d in r[2] for v in d[1])==sorted(loose(g(v)) for d in r[2] for v in d[2]))]
         if not L: break
         for a,r in match1(path,inc,L,extra,k).items():
             if (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r+(k,)

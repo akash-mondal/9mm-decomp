@@ -40,8 +40,8 @@ class Fast:
         """tries the other start states of the scratch register search where only registers differ"""
         o=s.score1(text,A)
         if isinstance(o,str): return o
-        for st in range(1,6):
-            L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and any(len(x)==len(y) and [RG(v) for v in x]==[RG(v) for v in y] for _,x,y in r[2])]
+        for st in m9.STARTS[1:]:
+            L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [RG(v) for v in x]==[RG(v) for v in y] for _,x,y in r[2]) or sorted(m9.loose(RG(v)) for d in r[2] for v in d[1])==sorted(m9.loose(RG(v)) for d in r[2] for v in d[2]))]
             if not L: break
             for a,r in s.score1(text,L,st).items():
                 if r[:2]>o[a][:2]: o=dict(o); o[a]=r

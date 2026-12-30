@@ -62,9 +62,9 @@ void MpManager::MP_ClientSendPositionsMessage()
     packet->addInt(player->m_unk_5C[lastIndex].m_unk_C);
     packet->addByte(static_cast<unsigned char>((zoneIndex << 4) | this->m_unk_4));
     packet->addByte(this->m_unk_4510[this->m_unk_4]->m_unk_94);
-    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_0);
-    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_4);
-    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_8);
+    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_0.X);
+    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_0.Y);
+    packet->addFloat16(player->m_unk_5C[lastIndex].m_unk_0.Z);
     packet->addByte(static_cast<unsigned char>(heading));
     packet->addByte(static_cast<unsigned char>(
         (static_cast<int>(aimPitch * 0.5f) + 0x2d) | ((zoneIndex >> 4) << 7)));

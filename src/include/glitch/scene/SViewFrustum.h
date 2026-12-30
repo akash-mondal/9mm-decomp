@@ -6,6 +6,7 @@
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/detail/CMatrix4Base.h"
 #include "glitch/core/plane3d.h"
+#include "glitch/core/vector3d.h"
 
 namespace glitch { namespace scene {
 // size 0x21C
@@ -19,9 +20,7 @@ struct SViewFrustum {
     HEADER_INLINE void recalculateBoundingBox(); // 0x33cd36
     HEADER_INLINE void setFrom(const glitch::core::matrix4 &); // 0x33d1a8
 
-    float m_unk_0; // +0x0
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
+    glitch::core::vector3df m_unk_0; // +0x0
     glitch::core::plane3df m_unk_C; // +0xC
     glitch::core::plane3df m_unk_1C; // +0x1C
     glitch::core::plane3df m_unk_2C; // +0x2C

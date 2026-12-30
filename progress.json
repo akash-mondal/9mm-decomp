@@ -2,13 +2,13 @@
  "files": 617,
  "files_linked": 49,
  "startup_and_templates_identical": 1842,
- "byte_identical": 5770,
- "byte_identical_bytes": 398715,
+ "byte_identical": 5781,
+ "byte_identical_bytes": 401489,
  "functions": 12764,
  "bytes": 2753582,
- "tested": 6822,
- "tested_bytes": 801607,
- "fully_covered": 6292,
+ "tested": 6828,
+ "tested_bytes": 804143,
+ "fully_covered": 6298,
  "partly_covered": 530,
  "written_not_tested": 98
 }

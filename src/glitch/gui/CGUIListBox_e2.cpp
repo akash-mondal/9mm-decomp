@@ -16,10 +16,7 @@ void glitch::gui::CGUIListBox::setSpriteBank(glitch::gui::IGUISpriteBank *value)
 
 const wchar_t *glitch::gui::CGUIListBox::getListItem(unsigned int value) const
 {
-    glitch::gui::CGUIListBox::ListItem *listItem = &*m_unk_BC.begin();
-    unsigned int number = ((reinterpret_cast<int>(&*m_unk_BC.end()) - reinterpret_cast<int>(listItem)) >> 2) * -0x49249249;
-    if (number >= value && number - value) {
-        return *reinterpret_cast<int **>(value * 0x1c + reinterpret_cast<int>(listItem));
-    }
-    return 0;
+    if (value >= m_unk_BC.size())
+        return 0;
+    return m_unk_BC[value].m_unk_0.c_str();
 }

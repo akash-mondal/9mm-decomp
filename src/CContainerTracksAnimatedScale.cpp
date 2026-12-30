@@ -39,9 +39,9 @@ void CContainerTracksAnimatedScale::Load(CMemoryStream* stream)
     for (int i = 0; i < eventCount; ++i)
     {
         CContainerTrackAnimatedScaleEvent event;
-        event.m_unk_0 = 0.0f;
-        event.m_unk_4 = 0.0f;
-        event.m_unk_8 = 0.0f;
+        event.m_unk_0.X = 0.0f;
+        event.m_unk_0.Y = 0.0f;
+        event.m_unk_0.Z = 0.0f;
         static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this).push_back(event);
         static_cast<std::vector<CContainerTrackAnimatedScaleEvent>&>(*this).back().Load(stream);
     }

@@ -11,8 +11,7 @@ struct SStreamItrLoader {
     HEADER_INLINE void loadAndAdvance(glitch::io::IReadFile *, bool); // 0x3b1b22
     HEADER_INLINE glitch::io::SStreamItrLoader &operator=(const glitch::io::SStreamItrLoader &); // 0x3b2294
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+    long long m_unk_0; // +0x0
     boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x8
     bool m_unk_C; // +0xC
     int m_unk_10; // +0x10

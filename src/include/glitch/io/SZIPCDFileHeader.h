@@ -5,25 +5,27 @@
 #include "vox/SAllocator.h"
 
 namespace glitch { namespace io {
-// size about 0x30 (never allocated alone)
+#pragma pack(push, 1)
+// a file in the central directory of a zip archive (Irrlicht 1.5)
 struct SZIPCDFileHeader {
-
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
-    int m_unk_20; // +0x20
-    int m_unk_24; // +0x24
-    int m_unk_28; // +0x28
-    unsigned short m_unk_2C; // +0x2C
-    char pad_2E[2]; // +0x2E
+    unsigned int Sig; // +0x0
+    unsigned short VersionMadeBy; // +0x4
+    unsigned short VersionToExtract; // +0x6
+    unsigned short GeneralBitFlag; // +0x8
+    unsigned short CompressionMethod; // +0xA
+    unsigned short LastModFileTime; // +0xC
+    unsigned short LastModFileDate; // +0xE
+    unsigned int CRC32; // +0x10
+    unsigned int CompressedSize; // +0x14
+    unsigned int UncompressedSize; // +0x18
+    unsigned short FilenameLength; // +0x1C
+    unsigned short ExtraFieldLength; // +0x1E
+    unsigned short FileCommentLength; // +0x20
+    unsigned short DiskNumberStart; // +0x22
+    unsigned short InternalFileAttributes; // +0x24
+    unsigned int ExternalFileAttributes; // +0x26
+    unsigned int RelativeOffsetOfLocalHeader; // +0x2A
 };
+#pragma pack(pop)
 }}
-SIZE_IS(glitch::io::SZIPCDFileHeader, 0x30); // estimated
-AT(glitch::io::SZIPCDFileHeader, m_unk_0, 0x0);
-AT(glitch::io::SZIPCDFileHeader, m_unk_18, 0x18);
-AT(glitch::io::SZIPCDFileHeader, m_unk_2C, 0x2C);
+SIZE_IS(glitch::io::SZIPCDFileHeader, 0x2E);

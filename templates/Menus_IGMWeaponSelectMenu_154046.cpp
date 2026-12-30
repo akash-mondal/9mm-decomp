@@ -1,0 +1,37 @@
+// 158790 1587b4 1587cc 158828 1589c2 1589f4 158ace 158b0e 158daa  start 0
+template<class T> struct op3_t { typedef T t; };
+void op3_use0(op3_t<__gnu_cxx::new_allocator<std::vector<bool, std::allocator<bool> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+typedef std::_Vector_base<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
+void op3_use2(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<unsigned long >::t *a0) { o->_M_initialize(*a0); } 
+typedef std::vector<bool, std::allocator<bool> > op3_b3; struct op3_d3 : op3_b3 { op3_d3(op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0); int op3_x; }; op3_d3::op3_d3(op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0) : op3_b3(*a0) {} 
+void op3_use4(op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<std::vector<bool, std::allocator<bool> >*, unsigned long, std::vector<bool, std::allocator<bool> > >(*a0, *a1, *a2, *a3); } 
+void op3_use5(op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a1, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<std::vector<bool, std::allocator<bool> >*, std::vector<bool, std::allocator<bool> >*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > op3_c6; void op3_use6(op3_c6 *o) { o->~vector(); } 
+void op3_use7(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0) { o->operator=(*a0); } 
+void op3_use8(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a1, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a2) { o->__copy_b<std::vector<bool, std::allocator<bool> >*, std::vector<bool, std::allocator<bool> >*>(*a0, *a1, *a2); } 
+void op3_use9(op3_t<std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > >::t *o, op3_t<__gnu_cxx::__normal_iterator<std::vector<bool, std::allocator<bool> >*, std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use10(op3_t<std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<std::vector<bool, std::allocator<bool> > >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use11() { std::__throw_bad_alloc(); } 
+void op3_use12(op3_t<std::_Bvector_base<std::allocator<bool> > >::t *o, op3_t<unsigned long >::t *a0) { o->_M_allocate(*a0); } 
+void op3_use13(op3_t<std::_Bit_iterator_base >::t *o, op3_t<int >::t *a0) { o->_M_incr(*a0); } 
+void op3_use14(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<std::_Bit_const_iterator >::t *a0, op3_t<std::_Bit_const_iterator >::t *a1, op3_t<std::_Bit_iterator >::t *a2) { o->_M_copy_aligned(*a0, *a1, *a2); } 
+void op3_use15(op3_t<std::_Bvector_base<std::allocator<bool> > >::t *o) { o->_M_deallocate(); } 
+void op3_use16(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use5000(op3_t<__gnu_cxx::new_allocator<std::vector<bool, std::allocator<bool> > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
+typedef std::_Vector_base<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > op3_c5001; void op3_use5001(op3_c5001 *o) { o->~_Vector_base(); } 
+void op3_use5002(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<unsigned long >::t *a0) { o->_M_initialize(*a0); } 
+typedef std::vector<bool, std::allocator<bool> > op3_b5003; struct op3_d5003 : op3_b5003 { op3_d5003(op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0); int op3_x; }; op3_d5003::op3_d5003(op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0) : op3_b5003(*a0) {} 
+void op3_use5004(op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<std::vector<bool, std::allocator<bool> >*, unsigned long, std::vector<bool, std::allocator<bool> > >(*a0, *a1, *a2, *a3); } 
+void op3_use5005(op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a1, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<std::vector<bool, std::allocator<bool> >*, std::vector<bool, std::allocator<bool> >*>(*a0, *a1, *a2, *a3); } 
+typedef std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > op3_c5006; void op3_use5006(op3_c5006 *o) { o->~vector(); } 
+void op3_use5007(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a0) { o->operator=(*a0); } 
+void op3_use5008(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a0, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a1, op3_t<std::vector<bool, std::allocator<bool> >* >::t *a2) { o->__copy_b<std::vector<bool, std::allocator<bool> >*, std::vector<bool, std::allocator<bool> >*>(*a0, *a1, *a2); } 
+void op3_use5009(op3_t<std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > >::t *o, op3_t<__gnu_cxx::__normal_iterator<std::vector<bool, std::allocator<bool> >*, std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > > >::t *a0, op3_t<unsigned long >::t *a1, op3_t<std::vector<bool, std::allocator<bool> > const >::t *a2) { o->_M_fill_insert(*a0, *a1, *a2); } 
+void op3_use5010(op3_t<std::vector<std::vector<bool, std::allocator<bool> >, std::allocator<std::vector<bool, std::allocator<bool> > > > >::t *o, op3_t<unsigned long >::t *a0, op3_t<std::vector<bool, std::allocator<bool> > >::t *a1) { o->resize(*a0, *a1); } 
+void op3_use5011() { std::__throw_bad_alloc(); } 
+void op3_use5012(op3_t<std::_Bvector_base<std::allocator<bool> > >::t *o, op3_t<unsigned long >::t *a0) { o->_M_allocate(*a0); } 
+void op3_use5013(op3_t<std::_Bit_iterator_base >::t *o, op3_t<int >::t *a0) { o->_M_incr(*a0); } 
+void op3_use5014(op3_t<std::vector<bool, std::allocator<bool> > >::t *o, op3_t<std::_Bit_const_iterator >::t *a0, op3_t<std::_Bit_const_iterator >::t *a1, op3_t<std::_Bit_iterator >::t *a2) { o->_M_copy_aligned(*a0, *a1, *a2); } 
+void op3_use5015(op3_t<std::_Bvector_base<std::allocator<bool> > >::t *o) { o->_M_deallocate(); } 
+void op3_use5016(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+

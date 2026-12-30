@@ -1,0 +1,41 @@
+// 1e5cac 1e5cc4 1e5cdc 1e5cf4 1e5d18 1e5d48 1e5e42 1e5e7e 1e5eae 1e5fa8 1e5fe4 1e6014 1e610e 1e614a 1e616a  start 0
+template<class T> struct op3_t { typedef T t; };
+typedef std::_Vector_base<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
+typedef std::_Vector_base<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 
+typedef std::_Vector_base<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > op3_c2; void op3_use2(op3_c2 *o) { o->~_Vector_base(); } 
+void op3_use3(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t const *o, op3_t<unsigned long >::t *a0) { o->_M_range_check(*a0); } 
+void op3_use4(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::PlaylistElement* const* >::t *a0, op3_t<vox::PlaylistElement* const* >::t *a1, op3_t<vox::PlaylistElement** >::t *a2) { o->__copy_b<vox::PlaylistElement*>(*a0, *a1, *a2); } 
+void op3_use5(op3_t<std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::PlaylistElement**, std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::PlaylistElement* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use6(op3_t<std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::PlaylistElement* const >::t *a0) { o->push_back(*a0); } 
+void op3_use7(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::SegmentGroup* const* >::t *a0, op3_t<vox::SegmentGroup* const* >::t *a1, op3_t<vox::SegmentGroup** >::t *a2) { o->__copy_b<vox::SegmentGroup*>(*a0, *a1, *a2); } 
+void op3_use8(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::SegmentGroup**, std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::SegmentGroup* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use9(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::SegmentGroup* const >::t *a0) { o->push_back(*a0); } 
+void op3_use10(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::RandomGroupElement* const* >::t *a0, op3_t<vox::RandomGroupElement* const* >::t *a1, op3_t<vox::RandomGroupElement** >::t *a2) { o->__copy_b<vox::RandomGroupElement*>(*a0, *a1, *a2); } 
+void op3_use11(op3_t<std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::RandomGroupElement**, std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::RandomGroupElement* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use12(op3_t<std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::RandomGroupElement* const >::t *a0) { o->push_back(*a0); } 
+void op3_use13(op3_t<std::list<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<std::_List_iterator<vox::RandomGroupElement*> >::t *a0) { o->_M_erase(*a0); } 
+void op3_use14(op3_t<std::list<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<std::_List_iterator<vox::RandomGroupElement*> >::t *a0, op3_t<vox::RandomGroupElement* const >::t *a1) { o->_M_insert(*a0, *a1); } 
+void op3_use15(op3_t<char const* >::t *a0) { std::__throw_out_of_range(*a0); } 
+void op3_use16(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use17(op3_t<std::_List_node_base >::t *o) { o->unhook(); } 
+void op3_use18(op3_t<std::_List_node_base >::t *o, op3_t<std::_List_node_base* >::t *a0) { o->hook(*a0); } 
+typedef std::_Vector_base<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > op3_c5000; void op3_use5000(op3_c5000 *o) { o->~_Vector_base(); } 
+typedef std::_Vector_base<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > op3_c5001; void op3_use5001(op3_c5001 *o) { o->~_Vector_base(); } 
+typedef std::_Vector_base<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > op3_c5002; void op3_use5002(op3_c5002 *o) { o->~_Vector_base(); } 
+void op3_use5003(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t const *o, op3_t<unsigned long >::t *a0) { o->_M_range_check(*a0); } 
+void op3_use5004(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::PlaylistElement* const* >::t *a0, op3_t<vox::PlaylistElement* const* >::t *a1, op3_t<vox::PlaylistElement** >::t *a2) { o->__copy_b<vox::PlaylistElement*>(*a0, *a1, *a2); } 
+void op3_use5005(op3_t<std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::PlaylistElement**, std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::PlaylistElement* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use5006(op3_t<std::vector<vox::PlaylistElement*, vox::SAllocator<vox::PlaylistElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::PlaylistElement* const >::t *a0) { o->push_back(*a0); } 
+void op3_use5007(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::SegmentGroup* const* >::t *a0, op3_t<vox::SegmentGroup* const* >::t *a1, op3_t<vox::SegmentGroup** >::t *a2) { o->__copy_b<vox::SegmentGroup*>(*a0, *a1, *a2); } 
+void op3_use5008(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::SegmentGroup**, std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::SegmentGroup* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use5009(op3_t<std::vector<vox::SegmentGroup*, vox::SAllocator<vox::SegmentGroup*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::SegmentGroup* const >::t *a0) { o->push_back(*a0); } 
+void op3_use5010(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<vox::RandomGroupElement* const* >::t *a0, op3_t<vox::RandomGroupElement* const* >::t *a1, op3_t<vox::RandomGroupElement** >::t *a2) { o->__copy_b<vox::RandomGroupElement*>(*a0, *a1, *a2); } 
+void op3_use5011(op3_t<std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<vox::RandomGroupElement**, std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > > >::t *a0, op3_t<vox::RandomGroupElement* const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 
+void op3_use5012(op3_t<std::vector<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<vox::RandomGroupElement* const >::t *a0) { o->push_back(*a0); } 
+void op3_use5013(op3_t<std::list<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<std::_List_iterator<vox::RandomGroupElement*> >::t *a0) { o->_M_erase(*a0); } 
+void op3_use5014(op3_t<std::list<vox::RandomGroupElement*, vox::SAllocator<vox::RandomGroupElement*, (vox::VoxMemHint)0> > >::t *o, op3_t<std::_List_iterator<vox::RandomGroupElement*> >::t *a0, op3_t<vox::RandomGroupElement* const >::t *a1) { o->_M_insert(*a0, *a1); } 
+void op3_use5015(op3_t<char const* >::t *a0) { std::__throw_out_of_range(*a0); } 
+void op3_use5016(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); } 
+void op3_use5017(op3_t<std::_List_node_base >::t *o) { o->unhook(); } 
+void op3_use5018(op3_t<std::_List_node_base >::t *o, op3_t<std::_List_node_base* >::t *a0) { o->hook(*a0); } 
+

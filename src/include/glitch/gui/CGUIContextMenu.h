@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIContextMenu.h"
+#include "glitch/core/dimension2d.h"
 
 namespace glitch { namespace gui {
 // size 0xF0
@@ -12,11 +13,10 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     // size about 0x1C (never allocated alone)
     struct SItem {
 
-        int m_unk_0; // +0x0
+        glitch::core::stringw m_unk_0; // +0x0
         bool m_unk_4; // +0x4
-        bool m_unk_5[3]; // +0x5
-        int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
+        bool m_unk_5[2]; // +0x5
+        glitch::core::dimension2d<int> m_unk_8; // +0x8
         int m_unk_10; // +0x10
         glitch::gui::CGUIContextMenu *m_cguiContextMenu; // +0x14
         int m_unk_18; // +0x18
@@ -70,5 +70,4 @@ AT(glitch::gui::CGUIContextMenu, m_unk_D4, 0xD4);
 AT(glitch::gui::CGUIContextMenu, m_referenceCounted, 0xE0);
 SIZE_IS(glitch::gui::CGUIContextMenu::SItem, 0x1C); // estimated
 AT(glitch::gui::CGUIContextMenu::SItem, m_unk_0, 0x0);
-AT(glitch::gui::CGUIContextMenu::SItem, m_unk_C, 0xC);
 AT(glitch::gui::CGUIContextMenu::SItem, m_unk_18, 0x18);

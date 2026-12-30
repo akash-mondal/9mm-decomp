@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector2d.h"
 
 // size 0x84
 struct CGesture {
@@ -10,8 +11,7 @@ struct CGesture {
     // size 0xC
     struct SKey {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        glitch::core::vector2df m_unk_0; // +0x0
         int m_unk_8; // +0x8
     };
     virtual ~CGesture(); // slot +0x00 0x6691a

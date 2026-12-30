@@ -306,6 +306,20 @@ _ST={}
 def as_apple(x):
     """the assembler of the original encodes test REG,REG with the operands the other way round"""
     return re.sub(r'(\ttest[bwl]?\t)(%\w+), ?(%\w+)$',r'\1\3, \2',x,flags=re.M)
+_TW={}
+def twin(n,want):
+    """a static function that several original files have under one name: the copy in the source file of the function `want`"""
+    if not _TW:
+        F=info()['F']; c={}; w={}
+        for k,l in F.items():
+            for x in l: c.setdefault(x,[]).append(k)
+        for i,u in enumerate(json.load(open(R+'/notes/tu.json'))):
+            for k in u['strong']+u['weak']: w[k]=i
+        _TW['c']={x:l for x,l in c.items() if len(l)>1}; _TW['w']=w
+    l=_TW['c'].get(n); w=_TW['w']; f=w.get(info()['N2A'].get(want))
+    if not l or f is None: return None
+    l=[k for k in l if w.get(k)==f]
+    return l[0] if len(l)==1 else None
 def link(objf,want):
     weak=lambda n:info()['A2S'][n] if n in info()['A2S'] and n in info()['N2A'] and info()['A2S'][n] in stubs_of(info()['N2A'][want]) else None
     d=open(objf,'rb').read(); nc=struct.unpack_from('<I',d,16)[0]; o=28; secs=[]; so=ns=st=0; ind=0
@@ -335,7 +349,7 @@ def link(objf,want):
             if n==want: entry=v; addr.append(SELF); continue
             r=None
             if not isdata:
-                r=weak(n) or I['N2A'].get(n)
+                r=weak(n) or twin(n,want) or I['N2A'].get(n)
                 if r is None:
                     q=re.match(r'(.*)([CD])([12])(E.*)$',n)
                     if q: r=I['N2A'].get(q[1]+q[2]+'21'[int(q[3])-1]+q[4])
