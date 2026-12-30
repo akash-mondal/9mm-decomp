@@ -8,6 +8,6 @@
 // size 0x14
 struct IgmCustomizeControlsWidget : MenuWidget {
     IgmCustomizeControlsWidget() : MenuWidget("widgetIGMCustomizeKeyboard") {}
-    HEADER_INLINE virtual ~IgmCustomizeControlsWidget(); // slot +0x00 0x46c10
+    HEADER_INLINE virtual ~IgmCustomizeControlsWidget() HEADER_EMPTY_BODY // slot +0x00 0x46c10
 };
 SIZE_IS(IgmCustomizeControlsWidget, 0x14);

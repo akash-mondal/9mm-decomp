@@ -1,5 +1,3 @@
 #include "game/CComponentThrowable.h"
 
-CComponentThrowable::~CComponentThrowable()
-{
-}
+DEFINED_IN_HEADER(CComponentThrowable::~CComponentThrowable() {})

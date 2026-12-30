@@ -6,8 +6,6 @@
 #include "game/CTriggerShapeBox.h"
 #include "game/Capsule.h"
 
-
-
 CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
@@ -36,9 +34,9 @@ bool CJumpZoneComponent::CheckTarget(CGameObject *target, glitch::core::vector3d
         float velDot = normal.X * velocity.X + normal.Y * velocity.Y + normal.Z * velocity.Z;
         if (velDot > 50.0f) {
             Capsule capsule;
-            capsule.m_unk_0 = pos.X;
-            capsule.m_unk_4 = pos.Y;
-            capsule.m_unk_8 = pos.Z;
+            capsule.m_unk_0.X = pos.X;
+            capsule.m_unk_0.Y = pos.Y;
+            capsule.m_unk_0.Z = pos.Z;
             capsule.m_unk_C = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
             capsule.m_unk_18 = 0.0f;
             capsule.m_unk_C.Z = target->GetHeight() + target->m_unk_58.Z;

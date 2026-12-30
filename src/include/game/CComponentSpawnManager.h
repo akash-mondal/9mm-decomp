@@ -4,10 +4,12 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerEnemySpawn.h"
+#include "game/CContainerWave.h"
 
 // size 0x1C
 struct CComponentSpawnManager : IComponentBase {
-    HEADER_INLINE virtual ~CComponentSpawnManager(); // slot +0x00 0xf6d48
+    HEADER_INLINE virtual ~CComponentSpawnManager() HEADER_EMPTY_BODY // slot +0x00 0xf6d48
 
     HEADER_INLINE CComponentSpawnManager(); // 0xf5f1e
     HEADER_INLINE void Load(CMemoryStream *); // 0xf79c8

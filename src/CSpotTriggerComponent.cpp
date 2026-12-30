@@ -9,15 +9,13 @@
 extern int g_ScreenW;
 extern int g_ScreenH;
 
+DEFINED_IN_HEADER(CComponentSpotTrigger::~CComponentSpotTrigger() {})
+
 void CComponentSpotTrigger::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadInt();
     m_unk_8 = stream->ReadInt();
     stream->ReadString(m_unk_C);
-}
-
-CComponentSpotTrigger::~CComponentSpotTrigger()
-{
 }
 
 void CSpotTriggerComponent::Enable(bool enabled)
@@ -110,6 +108,11 @@ void CSpotTriggerComponent::ExecuteOnExitScript()
     CLuaScriptManager::Singleton->StartFunction(scriptId, 0, 0);
 }
 
+CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+}
+
 void CSpotTriggerComponent::Load(CMemoryStream *stream)
 {
     if (stream != 0) {
@@ -143,9 +146,4 @@ void CSpotTriggerComponent::ReInit()
 {
     Enable(true);
     m_unk_1C = false;
-}
-
-CSpotTriggerComponent::CSpotTriggerComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-{
 }

@@ -13,7 +13,7 @@ struct MenuFX : RenderFX, RenderFX::EventListener {
     struct State;
     // size about 0x5C (never allocated alone)
     struct State {
-        HEADER_INLINE virtual ~State(); // slot +0x00 0x4f61a
+        HEADER_INLINE virtual ~State() HEADER_EMPTY_BODY // slot +0x00 0x4f61a
         HEADER_INLINE virtual void Create(); // slot +0x08 0x4f4fe
         HEADER_INLINE virtual void Show(); // slot +0x0C 0x4f504
         HEADER_INLINE virtual void Hide(); // slot +0x10 0x4f50a

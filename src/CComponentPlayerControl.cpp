@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-CComponentPlayerControl::~CComponentPlayerControl()
-{
-}
+DEFINED_IN_HEADER(CComponentPlayerControl::~CComponentPlayerControl() {})

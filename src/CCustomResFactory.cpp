@@ -11,9 +11,7 @@
 
 extern glitch::IDevice **g_00514658;
 
-CCustomResFactory::~CCustomResFactory()
-{
-}
+DEFINED_IN_HEADER(CCustomResFactory::~CCustomResFactory() {})
 
 boost::intrusive_ptr<glitch::video::ITexture> CCustomResFactory::getTexture(const char *name)
 {

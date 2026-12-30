@@ -9,79 +9,6 @@ static unsigned int NextRand()
     return g_005597d4 >> 16;
 }
 
-void DECODE_XOR32(char *inBuf, unsigned int inSize, char *outBuf, unsigned int seed)
-{
-    g_005597d4 = seed;
-    unsigned int i;
-    for (i = 0; i + 3 < inSize; i += 4) {
-        unsigned int dir = NextRand() & 1;
-        unsigned int shift = NextRand() & 31;
-        unsigned int val =
-            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 2])) << 16) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 3])) << 24);
-        if (dir) {
-            val = (val >> shift) | (val << (32 - shift));
-        } else {
-            val = (val << shift) | (val >> (32 - shift));
-        }
-
-        unsigned int k3 = NextRand();
-        unsigned int k2 = NextRand();
-        unsigned int k1 = NextRand();
-        unsigned int k0 = NextRand();
-        val ^= (k3 << 24) | ((k2 & 0xff) << 16) | ((k1 & 0xff) << 8) | (k0 & 0xff);
-
-        outBuf[i] = static_cast<char>(val);
-        outBuf[i + 1] = static_cast<char>(val >> 8);
-        outBuf[i + 2] = static_cast<char>(val >> 16);
-        outBuf[i + 3] = static_cast<char>(val >> 24);
-    }
-
-    int rem = static_cast<int>(inSize - i);
-    unsigned int dir = NextRand() & 1;
-    if (rem == 1) {
-        unsigned int shift = NextRand() & 7;
-        unsigned char b = static_cast<unsigned char>(inBuf[i]);
-        unsigned char rotated = dir
-            ? static_cast<unsigned char>((b << (8 - shift)) | (b >> shift))
-            : static_cast<unsigned char>((b >> (8 - shift)) | (b << shift));
-        outBuf[i] = static_cast<char>(rotated ^ static_cast<unsigned char>(NextRand()));
-    } else if (rem == 2) {
-        unsigned int shift = NextRand() & 15;
-        unsigned int val =
-            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8);
-        unsigned int rotated = dir
-            ? ((val << (16 - shift)) | (val >> shift))
-            : ((val >> (16 - shift)) | (val << shift));
-        unsigned int k1 = NextRand();
-        unsigned int k0 = NextRand();
-        unsigned int res = rotated ^ (((k1 & 0xff) << 8) | (k0 & 0xff));
-        outBuf[i] = static_cast<char>(res);
-        outBuf[i + 1] = static_cast<char>(res >> 8);
-    } else if (rem == 3) {
-        unsigned int shift = NextRand() % 24;
-        unsigned int val =
-            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8) |
-            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 2])) << 16);
-        unsigned int rotated = dir
-            ? ((val << (24 - shift)) | (val >> shift))
-            : ((val >> (24 - shift)) | (val << shift));
-        unsigned int k2 = NextRand();
-        unsigned int k1 = NextRand();
-        unsigned int k0 = NextRand();
-        unsigned int res = rotated ^ (((k2 & 0xff) << 16) | ((k1 & 0xff) << 8) | (k0 & 0xff));
-        outBuf[i] = static_cast<char>(res);
-        outBuf[i + 1] = static_cast<char>(res >> 8);
-        outBuf[i + 2] = static_cast<char>(res >> 16);
-    } else if (rem != 0) {
-        std::printf("something went wrong %d !\n", rem);
-    }
-}
-
 static float Clamp01(float n)
 {
     if (n < 0.0f) {
@@ -162,4 +89,77 @@ float ClosestPointSegmentSegment(const glitch::core::vector3df &p1,
     float diffY = c1.Y - c2.Y;
     float diffZ = c1.Z - c2.Z;
     return diffX * diffX + diffY * diffY + diffZ * diffZ;
+}
+
+void DECODE_XOR32(char *inBuf, unsigned int inSize, char *outBuf, unsigned int seed)
+{
+    g_005597d4 = seed;
+    unsigned int i;
+    for (i = 0; i + 3 < inSize; i += 4) {
+        unsigned int dir = NextRand() & 1;
+        unsigned int shift = NextRand() & 31;
+        unsigned int val =
+            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 2])) << 16) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 3])) << 24);
+        if (dir) {
+            val = (val >> shift) | (val << (32 - shift));
+        } else {
+            val = (val << shift) | (val >> (32 - shift));
+        }
+
+        unsigned int k3 = NextRand();
+        unsigned int k2 = NextRand();
+        unsigned int k1 = NextRand();
+        unsigned int k0 = NextRand();
+        val ^= (k3 << 24) | ((k2 & 0xff) << 16) | ((k1 & 0xff) << 8) | (k0 & 0xff);
+
+        outBuf[i] = static_cast<char>(val);
+        outBuf[i + 1] = static_cast<char>(val >> 8);
+        outBuf[i + 2] = static_cast<char>(val >> 16);
+        outBuf[i + 3] = static_cast<char>(val >> 24);
+    }
+
+    int rem = static_cast<int>(inSize - i);
+    unsigned int dir = NextRand() & 1;
+    if (rem == 1) {
+        unsigned int shift = NextRand() & 7;
+        unsigned char b = static_cast<unsigned char>(inBuf[i]);
+        unsigned char rotated = dir
+            ? static_cast<unsigned char>((b << (8 - shift)) | (b >> shift))
+            : static_cast<unsigned char>((b >> (8 - shift)) | (b << shift));
+        outBuf[i] = static_cast<char>(rotated ^ static_cast<unsigned char>(NextRand()));
+    } else if (rem == 2) {
+        unsigned int shift = NextRand() & 15;
+        unsigned int val =
+            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8);
+        unsigned int rotated = dir
+            ? ((val << (16 - shift)) | (val >> shift))
+            : ((val >> (16 - shift)) | (val << shift));
+        unsigned int k1 = NextRand();
+        unsigned int k0 = NextRand();
+        unsigned int res = rotated ^ (((k1 & 0xff) << 8) | (k0 & 0xff));
+        outBuf[i] = static_cast<char>(res);
+        outBuf[i + 1] = static_cast<char>(res >> 8);
+    } else if (rem == 3) {
+        unsigned int shift = NextRand() % 24;
+        unsigned int val =
+            static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i])) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 1])) << 8) |
+            (static_cast<unsigned int>(static_cast<unsigned char>(inBuf[i + 2])) << 16);
+        unsigned int rotated = dir
+            ? ((val << (24 - shift)) | (val >> shift))
+            : ((val >> (24 - shift)) | (val << shift));
+        unsigned int k2 = NextRand();
+        unsigned int k1 = NextRand();
+        unsigned int k0 = NextRand();
+        unsigned int res = rotated ^ (((k2 & 0xff) << 16) | ((k1 & 0xff) << 8) | (k0 & 0xff));
+        outBuf[i] = static_cast<char>(res);
+        outBuf[i + 1] = static_cast<char>(res >> 8);
+        outBuf[i + 2] = static_cast<char>(res >> 16);
+    } else if (rem != 0) {
+        std::printf("something went wrong %d !\n", rem);
+    }
 }

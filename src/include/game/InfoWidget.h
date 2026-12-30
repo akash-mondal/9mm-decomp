@@ -7,7 +7,7 @@
 
 // size 0x14
 struct InfoWidget : MenuWidget {
-    HEADER_INLINE virtual ~InfoWidget(); // slot +0x00 0x50666
+    HEADER_INLINE virtual ~InfoWidget() HEADER_EMPTY_BODY // slot +0x00 0x50666
 
     InfoWidget(); // 0x4ffca
 };

@@ -1,71 +1,58 @@
-#include "game/CZonePortal.h"
-#include "game/CMemoryStream.h"
-#include "game/CTemplatePortal.h"
-#include "game/EvGenericParam.h"
+// Gameplay/Core/Zones/Zone.cpp
+#define ZONES_MANAGER_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/ZonesManager.h"
+#include "glitch/ps/PSConstants.h"
+#include "functions.h"
+#include "globals.h"
 #include "game/CZone.h"
+#include "game/CCollisionManager.h"
+#include "game/CContainerZone.h"
+#include "game/CCoverPoint.h"
+#include "game/CCustomColladaFactory.h"
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
-#include "game/CTemplateMetaZone.h"
-#include "game/CTemplateZone.h"
-#include "game/TCoverObject.h"
-#include "game/CWayPointObject.h"
-#include "game/CZoneSceneNode.h"
-#include "game/GlobalEventManager.h"
-#include "game/MpManager.h"
-#include "game/TWayPoint.h"
-#include "glitch/scene/SViewFrustum.h"
-#include <algorithm>
-#include <cstdio>
-#include "game/CCoverPoint.h"
-#include "game/CContainerZone.h"
+#include "game/CMemoryStream.h"
 #include "game/CNavMesh.h"
 #include "game/CSpawnPointObject.h"
-#include "glitch/core/line3d.h"
-#include "glitch/scene/CBatchMesh.h"
-#include "glitch/scene/CBatchSceneNode.h"
-#include "glitch/video/SColor.h"
+#include "game/CTemplateMetaZone.h"
+#include "game/CTemplatePortal.h"
+#include "game/CTemplateZone.h"
+#include "game/CWayPointObject.h"
+#include "game/CZonePortal.h"
+#include "game/CZoneSceneNode.h"
+#include "game/CZonesManager.h"
+#include "game/EvGenericParam.h"
+#include "game/GlobalEventManager.h"
+#include "game/MpManager.h"
+#include "game/TCoverObject.h"
+#include "game/TWayPoint.h"
 #include "glitch/IDevice.h"
-#include "glitch/collada/CColladaFactory.h"
+#include "glitch/core/line3d.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/io/IReadFile.h"
-#include "glitch/video/CNullDriver.h"
+#include "glitch/scene/CBatchMesh.h"
+#include "glitch/scene/CBatchSceneNode.h"
+#include "glitch/scene/SViewFrustum.h"
+#include "glitch/video/SColor.h"
+#include <algorithm>
+#include <cfloat>
+#include <cstdio>
 
-extern "C" void fn_0044465c(void *, void *);
-namespace std {
-template <>
-_Rb_tree<const CZonePortal *, const CZonePortal *, _Identity<const CZonePortal *>, less<const CZonePortal *>, allocator<const CZonePortal *> >::~_Rb_tree()
-{
-    fn_0044465c(this, _M_begin());
-}
-}
+#define ZONE_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/Zone.cpp"
+
 typedef std::vector<std::pair<const CZone *, std::pair<const CZonePortal *, const CZonePortal *> > > PortalStack;
-extern "C" void fn_00444584(PortalStack *, unsigned int);
-extern "C" std::vector<CGameObject *>::iterator fn_00444428(
-    std::vector<CGameObject *> *, std::vector<CGameObject *>::iterator);
-extern "C" void fn_00443cf0(glitch::core::stringc *, const glitch::core::stringc &);
-#define _GLIBCXX_EXPORT_TEMPLATE
+
+enum { EVENT_OBJECT_DELETED = 0x25, EVENT_WAY_POINT_DELETED = 0x26 };
+
+extern glitch::IDevice *g_device;
+extern CCustomColladaFactory g_customColladaFactory;
 
 void DebugRenderLine(const glitch::core::line3df &, const glitch::video::SColor &, bool);
-struct IteratorCategory {
-    unsigned char value;
-};
-extern "C" std::vector<CGameObject *>::iterator fn_00444e18(
-    std::vector<CGameObject *>::iterator, std::vector<CGameObject *>::iterator,
-    CGameObject **, IteratorCategory);
-extern glitch::IDevice **g_00514658;
-extern glitch::collada::CColladaFactory *g_0051489c;
-static_assert(__builtin_offsetof(CZone, m_unk_80) == 0x80, "CZone::m_unk_80");
-static_assert(__builtin_offsetof(CZone, m_zoneSceneNode) == 0x48, "CZone::m_zoneSceneNode");
-static_assert(__builtin_offsetof(CZone, m_unk_8C) == 0x8C, "CZone::m_unk_8C");
-static_assert(__builtin_offsetof(CZone, m_unk_94) == 0x94, "CZone::m_unk_94");
-static_assert(__builtin_offsetof(CZone, m_unk_98) == 0x98, "CZone::m_unk_98");
-static_assert(__builtin_offsetof(CZone, m_unk_A4) == 0xA4, "CZone::m_unk_A4");
-static_assert(__builtin_offsetof(CZone, m_unk_104) == 0x104, "CZone::m_unk_104");
-static_assert(__builtin_offsetof(CGameObject, m_unk_CC) == 0xCC, "CGameObject::m_unk_CC");
 
-bool CZonePortal::NotOccluded(const CZonePortal *portal)
+static inline void SetPosition(CMemoryStream *stream, int position)
 {
-    return m_unk_6C.find(portal) == m_unk_6C.end();
+    if (position > stream->m_unk_8)
+        printf("assert %s failed(%d) %s\n", "pos <= m_length", 0x19, "../../src/IO/Memory/MemoryStream.h");
+    stream->m_unk_C = position;
 }
 
 int EvGenericParam::GetSize() const
@@ -73,8 +60,37 @@ int EvGenericParam::GetSize() const
     return 8;
 }
 
-CZone::CZone() : EventManager(), IEventRecv()
+bool CZonePortal::NotOccluded(const CZonePortal *portal)
 {
+    return m_unk_6C.find(portal) == m_unk_6C.end();
+}
+
+CZone::CZone()
+    : m_unk_44(0)
+    , m_batchSceneNode(NULL)
+    , m_unk_54(0)
+    , m_unk_8C(0)
+    , m_unk_94(false)
+    , m_unk_C8(-1)
+    , m_unk_CC(NULL)
+    , m_unk_D0(NULL)
+    , m_unk_D4(false)
+    , m_unk_110("")
+    , m_unk_114(0)
+    , m_isExterior(true)
+{
+    m_zoneSceneNode = new CZoneSceneNode(-1, &m_unk_A4);
+    m_zoneSceneNode->setVisible(false);
+}
+
+CZone::~CZone()
+{
+    UpdateAddRemoveLists();
+    Unload(true);
+    if (m_zoneSceneNode) {
+        m_zoneSceneNode->remove();
+        m_zoneSceneNode->drop();
+    }
 }
 
 void CZone::Create(CMemoryStream *stream)
@@ -87,11 +103,8 @@ void CZone::Create(CMemoryStream *stream)
     m_isExterior = zoneTemplate.m_unk_3C;
     m_zoneSceneNode->updateAbsolutePosition(false);
     m_zoneSceneNode->setID(m_unk_44);
-    fn_00443cf0(&m_unk_4C, zoneTemplate.m_unk_30);
-
-    int zoneId = m_unk_44;
-    CLevel *level = CLevel::GetLevel();
-    if (level->ShouldLoadZone(zoneId))
+    m_unk_4C = zoneTemplate.m_unk_30;
+    if (CLevel::GetLevel()->ShouldLoadZone(m_unk_44))
         Load();
 }
 
@@ -108,6 +121,34 @@ void CZone::Init1()
         it->m_unk_0->Init(this);
         it->m_unk_4 = false;
     }
+    UpdateAddRemoveLists();
+}
+
+void CZone::Init2()
+{
+    for (std::vector<int>::iterator id = m_unk_F8.begin(); id != m_unk_F8.end(); ++id) {
+        CZone *zone = CZonesManager::GetInstance()->FindZone(*id);
+        if (zone)
+            zone->m_unk_104.push_back(this);
+    }
+    m_unk_78.clear();
+    UpdateAddRemoveLists();
+
+    for (std::vector<CSpawnPointObject *>::iterator spawnPoint = m_unk_80.begin(); spawnPoint != m_unk_80.end(); ++spawnPoint)
+        (*spawnPoint)->Init(this);
+
+    m_unk_B0.MaxEdge.set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+    m_unk_B0.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
+    for (std::vector<CGameObject *>::iterator object = m_unk_54.begin(); object != m_unk_54.end(); ++object) {
+        (*object)->Init(this);
+        glitch::scene::ISceneNode *node = (*object)->GetSceneNode();
+        if (node) {
+            node->updateAbsolutePosition(true);
+            m_unk_B0.addInternalBox(node->getTransformedBoundingBox());
+        }
+    }
+    if (m_batchSceneNode)
+        m_unk_B0.addInternalBox(m_batchSceneNode->getTransformedBoundingBox());
     UpdateAddRemoveLists();
 }
 
@@ -137,6 +178,52 @@ void CZone::Reset()
 
     UpdateAddRemoveLists();
     m_unk_98.clear();
+}
+
+void CZone::Update(int milliseconds)
+{
+    CLevel::GetLevel()->m_collisionManager->ForceCheckZone(this);
+    if (m_unk_8C == 0 && m_unk_90 != 0)
+        OnBecomeInactive();
+    if (m_unk_8C != 0 && m_unk_90 == 0)
+        OnBecomeActive();
+    m_unk_90 = m_unk_8C;
+
+    UpdateAddRemoveLists();
+    UpdateEvents(milliseconds);
+    for (int i = static_cast<int>(m_unk_54.size()) - 1; i >= 0; --i) {
+        CGameObject *object = m_unk_54[i];
+        if (MpManager::GetInstance()->IsMultiplayerGame()) {
+            object->Update(milliseconds);
+            if (object->GetSceneNode())
+                object->GetSceneNode()->updateAbsolutePosition(true);
+        } else if (m_unk_8C != 0 || object->ForceUpdate()) {
+            object->Update(milliseconds);
+        }
+    }
+    CLevel::GetLevel()->m_collisionManager->ForceCheckZone(NULL);
+}
+
+void CZone::UpdateAddRemoveLists()
+{
+    for (std::vector<CGameObject *>::iterator it = m_unk_60.begin(); it != m_unk_60.end(); ++it) {
+        std::vector<CGameObject *>::iterator removed = std::find(m_unk_6C.begin(), m_unk_6C.end(), *it);
+        if (m_unk_6C.end() != removed) {
+            m_unk_6C.erase(removed);
+        } else {
+            if (!(std::find(m_unk_54.begin(), m_unk_54.end(), *it) == m_unk_54.end()))
+                printf("assert %s failed(%d) %s\n", "std::find(m_gameObjects.begin(), m_gameObjects.end(), *it) == m_gameObjects.end()", 0x22c, ZONE_FILE);
+            m_unk_54.push_back(*it);
+        }
+    }
+    m_unk_60.clear();
+
+    for (std::vector<CGameObject *>::iterator it = m_unk_6C.begin(); it != m_unk_6C.end(); ++it) {
+        std::vector<CGameObject *>::iterator object = std::find(m_unk_54.begin(), m_unk_54.end(), *it);
+        if (object != m_unk_54.end())
+            m_unk_54.erase(object);
+    }
+    m_unk_6C.clear();
 }
 
 void CZone::AddWayPoint(CWayPointObject *wayPoint)
@@ -169,6 +256,47 @@ void CZone::OnReceiverDetached(unsigned int eventId, bool detach)
     GlobalEventManager::GetInstance()->detach(eventId, this);
 }
 
+void CZone::Unload(bool isDetaching)
+{
+    for (std::vector<CGameObject *>::iterator object = m_unk_54.begin(); object != m_unk_54.end(); ++object) {
+        const EvGenericParam event(EVENT_OBJECT_DELETED, *object);
+        GlobalEventManager::GetInstance()->raiseAsync(event);
+        if (!(*object)->m_pool)
+            delete *object;
+    }
+    m_unk_54.clear();
+    m_unk_78.clear();
+    m_unk_80.clear();
+
+    for (std::list<TWayPoint>::iterator wayPoint = m_unk_F0.begin(); wayPoint != m_unk_F0.end(); ++wayPoint) {
+        const EvGenericParam event(EVENT_WAY_POINT_DELETED, wayPoint->m_unk_0);
+        GlobalEventManager::GetInstance()->raiseAsync(event);
+        delete wayPoint->m_unk_0;
+    }
+    m_unk_F0.clear();
+    m_unk_D8.clear();
+    m_unk_E0.clear();
+    m_unk_E8.clear();
+
+    if (m_unk_CC) {
+        delete m_unk_CC;
+        m_unk_CC = NULL;
+    }
+    if (m_unk_D0) {
+        delete m_unk_D0;
+        m_unk_D0 = NULL;
+    }
+    if (m_batchSceneNode) {
+        m_batchSceneNode->remove();
+        m_batchSceneNode->drop();
+        m_batchSceneNode = NULL;
+    }
+    if (isDetaching)
+        DetachAllEventsFromGlobalEventManager();
+    else
+        DetachObjectEvents();
+}
+
 void CZone::DetachAllEventsFromGlobalEventManager()
 {
     for (std::map<unsigned int, std::set<IEventRecv *> >::iterator it = m_unk_4.begin();
@@ -180,8 +308,108 @@ void CZone::DetachAllEventsFromGlobalEventManager()
 void CZone::SetVisible(const glitch::scene::SViewFrustum *frustum)
 {
     PortalStack portalStack;
-    fn_00444584(&portalStack, 0x20);
+    portalStack.reserve(32);
     SetVisible(frustum, NULL, portalStack);
+}
+
+void CZone::SetVisible(const glitch::scene::SViewFrustum *frustum, const CZonePortal *from, PortalStack &portalStack)
+{
+    glitch::scene::SViewFrustum visibleFrustum(*frustum);
+    if (from) {
+        if (CZonesManager::GetInstance()->m_unk_0 == this)
+            return;
+        if (!from->IntersectsFrustum(visibleFrustum))
+            return;
+    }
+
+    for (std::vector<CZone *>::iterator zone = m_unk_104.begin(); zone != m_unk_104.end(); ++zone)
+        (*zone)->SetVisible(frustum);
+    m_unk_A4.push_back(visibleFrustum);
+
+    for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
+        CZonePortal *portal = *it;
+        if (from == portal)
+            continue;
+        if (std::find(portalStack.begin(), portalStack.end(), PortalStack::value_type(this, std::make_pair(static_cast<const CZonePortal *>(portal), from))) != portalStack.end())
+            continue;
+
+        const unsigned long long cell = CLevel::GetLevel()->PackLOMAP(portal->m_unk_8, 0);
+        if ((!CLevel::GetLevel()->isCurrentCellValid() || CLevel::GetLevel()->isSceneNodePresent(cell))
+            && (!from || portal->NotOccluded(from)) && portal->IntersectsWithFrustum(visibleFrustum)) {
+            portalStack.push_back(PortalStack::value_type(this, std::make_pair(static_cast<const CZonePortal *>(portal), from)));
+            portal->GetOtherZone(this)->SetVisible(&visibleFrustum, portal, portalStack);
+        }
+    }
+
+    if (!m_unk_94) {
+        ++m_unk_8C;
+        m_zoneSceneNode->setVisible(true);
+        m_zoneSceneNode->setPosition(m_zoneSceneNode->getPosition());
+        m_unk_94 = true;
+    }
+}
+
+void CZone::onEvent(const IEvent *event, const EventManager *)
+{
+    if (m_unk_8C != 0) {
+        if (event)
+            raiseAsync(*event);
+        return;
+    }
+
+    if (!MpManager::GetInstance()->IsMultiplayerGame())
+        return;
+    if (!MpManager::GetInstance()->IsServer())
+        return;
+    if (event)
+        raiseAsync(*event);
+}
+
+void CZone::SaveLoad(CMemoryStream *stream)
+{
+    stream->Read(m_unk_D4);
+    short count;
+    stream->Read(count);
+    for (short index = 0; count > 0; --count) {
+        int id;
+        stream->Read(id);
+        if (index >= m_unk_54.size())
+            index = 0;
+
+        CGameObject *object = m_unk_54[index];
+        if (object->m_unk_54 == id) {
+            stream->ReadBlockStart();
+            object->SaveLoad(stream);
+            stream->ReadBlockEnd();
+            ++index;
+            continue;
+        }
+
+        object = NULL;
+        for (int i = static_cast<int>(m_unk_54.size()) - 1; i >= 0; --i) {
+            CGameObject *candidate = m_unk_54[i];
+            if (id == candidate->m_unk_54) {
+                index = i;
+                object = candidate;
+                break;
+            }
+        }
+        if (object) {
+            stream->ReadBlockStart();
+            object->SaveLoad(stream);
+            stream->ReadBlockEnd();
+        } else {
+            object = CZonesManager::GetInstance()->FindObject(id);
+            if (object) {
+                stream->ReadBlockStart();
+                object->SetZone(this);
+                object->SaveLoad(stream);
+                stream->ReadBlockEnd();
+            } else {
+                stream->SkipBlock();
+            }
+        }
+    }
 }
 
 void CZone::AddObject(CGameObject *object)
@@ -191,48 +419,31 @@ void CZone::AddObject(CGameObject *object)
 
 void CZone::RemoveObject(CGameObject *object)
 {
-    std::vector<CGameObject *>::iterator last = m_unk_6C.end();
-    IteratorCategory category = {static_cast<unsigned char>(
-        reinterpret_cast<unsigned int>(last.base()))};
-    fn_00444e18(m_unk_6C.begin(), last, &object, category);
+    std::find(m_unk_6C.begin(), m_unk_6C.end(), object);
     m_unk_6C.push_back(object);
 }
 
 void CZone::SaveSave(CMemoryStream *stream)
 {
-    CMemoryStream *s = stream;
-    s->Write(m_unk_D4);
-
-    int objectCount = static_cast<int>(m_unk_54.size());
-    int countPosition = s->m_unk_C;
-    s->Write(static_cast<short>(objectCount));
-
+    stream->Write(m_unk_D4);
+    short count = m_unk_54.size();
+    const int countPosition = stream->m_unk_C;
+    stream->Write(count);
     for (std::vector<CGameObject *>::iterator it = m_unk_54.begin(); it != m_unk_54.end(); ++it) {
-        CGameObject *object = *it;
-        if (object->m_pool) {
-            --objectCount;
-            continue;
+        if (!(*it)->m_pool) {
+            stream->Write((*it)->m_unk_54);
+            stream->WriteBlockStart();
+            (*it)->SaveSave(stream);
+            stream->WriteBlockEnd();
+        } else {
+            --count;
         }
-
-        s->Write(object->m_unk_54);
-        s->WriteBlockStart();
-        object->SaveSave(s);
-        s->WriteBlockEnd();
     }
 
-    int endPosition = s->m_unk_C;
-    if (countPosition > s->m_unk_8) {
-        printf("assert %s failed(%d) %s\n",
-               "pos <= m_length", 0x19, "../../src/IO/Memory/MemoryStream.h");
-    }
-    s->m_unk_C = countPosition;
-    s->Write(static_cast<short>(objectCount));
-
-    if (endPosition > s->m_unk_8) {
-        printf("assert %s failed(%d) %s\n",
-               "pos <= m_length", 0x19, "../../src/IO/Memory/MemoryStream.h");
-    }
-    s->m_unk_C = endPosition;
+    const int endPosition = stream->m_unk_C;
+    SetPosition(stream, countPosition);
+    stream->Write(count);
+    SetPosition(stream, endPosition);
 }
 
 void CZone::ForceVisible()
@@ -281,13 +492,15 @@ void CZone::UpdateNavMeshVisibility()
 
 void CZone::AddCoverPoints(const std::vector<CCoverPoint *> &coverPoints)
 {
-    const std::vector<CCoverPoint *> &points = coverPoints;
-    int count = static_cast<int>(points.size());
-    for (int i = 0; i < count; ++i) {
-        CCoverPoint *point = points[i];
-        if (point->Init(this)) {
-            TCoverObject cover = {point, 3.4028235e+38f};
-            m_unk_78.push_back(cover);
+    const int count = coverPoints.size();
+    if (count > 0) {
+        for (int i = 0; i != count; ++i) {
+            if (coverPoints[i]->Init(this)) {
+                TCoverObject cover;
+                cover.m_unk_0 = coverPoints[i];
+                cover.m_unk_4 = FLT_MAX;
+                m_unk_78.push_back(cover);
+            }
         }
     }
 }
@@ -302,54 +515,43 @@ CZone *CZone::CheckChangedZone(const std::vector<glitch::core::vector3df> &point
 
 void CZone::Draw()
 {
-    if (!m_unk_8C)
+    if (m_unk_8C == 0)
         return;
 
-    for (std::vector<CGameObject *>::iterator it = m_unk_54.begin(); it != m_unk_54.end(); ++it)
-        (*it)->Draw();
+    for (std::vector<CGameObject *>::iterator object = m_unk_54.begin(); object != m_unk_54.end(); ++object)
+        (*object)->Draw();
 
-    glitch::video::SColor occupied(0xff, 0xff, 0, 0);
-    glitch::video::SColor free(0xff, 0, 0, 0xff);
-
-    for (std::list<TCoverObject>::iterator it = m_unk_78.begin(); it != m_unk_78.end(); ++it) {
-        CCoverPoint *coverPoint = it->m_unk_0;
-        const glitch::video::SColor *color = coverPoint->m_unk_0 ? &occupied : &free;
-
-        glitch::core::line3df line;
-        line.start = coverPoint->m_unk_C;
-        line.end.X = line.start.X + 0.0f;
-        line.end.Y = line.start.Y + 0.0f;
-        line.end.Z = line.start.Z + 600.0f;
-        DebugRenderLine(line, *color, true);
+    const glitch::video::SColor occupied(0xff, 0xff, 0, 0);
+    const glitch::video::SColor available(0xff, 0, 0, 0xff);
+    for (std::list<TCoverObject>::iterator cover = m_unk_78.begin(); cover != m_unk_78.end(); ++cover) {
+        const CCoverPoint *point = cover->m_unk_0;
+        DebugRenderLine(glitch::core::line3df(point->m_unk_C, point->m_unk_C + glitch::core::vector3df(0.0f, 0.0f, 600.0f)), point->m_unk_0 ? occupied : available, true);
     }
 }
 
 CSpawnPointObject *CZone::FindSpawnPoint(int id)
 {
-    for (std::vector<CSpawnPointObject *>::const_iterator it = m_unk_80.begin(); m_unk_80.end() != it; ++it) {
-        CSpawnPointObject *spawnPoint = *it;
-        if (spawnPoint->m_unk_54 == id)
-            return spawnPoint;
+    for (std::vector<CSpawnPointObject *>::const_iterator spawnPoint = m_unk_80.begin(); spawnPoint != m_unk_80.end(); ++spawnPoint) {
+        if ((*spawnPoint)->m_unk_54 == id)
+            return *spawnPoint;
     }
     return NULL;
 }
 
 CSpawnPointObject *CZone::FindFirstSpawnPointEnabled()
 {
-    for (std::vector<CSpawnPointObject *>::const_iterator it = m_unk_80.begin(); m_unk_80.end() != it; ++it) {
-        CSpawnPointObject *spawnPoint = *it;
-        if (spawnPoint->m_unk_218)
-            return spawnPoint;
+    for (std::vector<CSpawnPointObject *>::const_iterator spawnPoint = m_unk_80.begin(); spawnPoint != m_unk_80.end(); ++spawnPoint) {
+        if ((*spawnPoint)->m_unk_218)
+            return *spawnPoint;
     }
     return NULL;
 }
 
 CGameObject *CZone::FindObject(int id)
 {
-    for (std::vector<CGameObject *>::const_iterator it = m_unk_54.begin(); !(it == m_unk_54.end()); ++it) {
-        CGameObject *object = *it;
-        if (object->m_unk_54 == id)
-            return object;
+    for (std::vector<CGameObject *>::const_iterator object = m_unk_54.begin(); object != m_unk_54.end(); ++object) {
+        if ((*object)->m_unk_54 == id)
+            return *object;
     }
     return NULL;
 }
@@ -375,7 +577,7 @@ void CZone::CreateMetaZone(CTemplateMetaZone *metaZone)
     for (std::vector<CContainerZone>::const_iterator it = zones.begin(); it != zones.end(); ++it)
         m_unk_F8.push_back(it->m_unk_0);
 
-    fn_00443cf0(&m_unk_4C, metaZone->m_unk_40);
+    m_unk_4C = metaZone->m_unk_40;
 
     int zoneId = m_unk_44;
     CLevel *level = CLevel::GetLevel();
@@ -385,24 +587,47 @@ void CZone::CreateMetaZone(CTemplateMetaZone *metaZone)
 
 void CZone::Load()
 {
-    if (m_batchSceneNode) {
-        printf("assert %s failed(%d) %s\n", "!m_nodeStaticBatch", 0x129,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/Zone.cpp");
+    if (m_batchSceneNode)
+        printf("assert %s failed(%d) %s\n", "!m_nodeStaticBatch", 0x129, ZONE_FILE);
+    if (m_unk_4C.empty())
+        return;
+
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(m_unk_4C.c_str());
+    m_batchSceneNode = new glitch::scene::CBatchSceneNode(-1);
+    m_zoneSceneNode->addChild(m_batchSceneNode);
+    glitch::scene::CBatchMesh *mesh = m_batchSceneNode->m_batchMesh;
+    if (mesh) {
+        mesh->load(file, g_device->m_nullDriver, g_device->m_fileSystem, NULL, &g_customColladaFactory);
+        m_batchSceneNode->setup(false, g_device->m_nullDriver);
     }
+    file->drop();
+}
 
-    if (!m_unk_4C.empty()) {
-        glitch::IDevice *device = *g_00514658;
-        glitch::io::IReadFile *readFile = device->m_fileSystem->createAndOpenFile(m_unk_4C.c_str());
-        m_batchSceneNode = new glitch::scene::CBatchSceneNode(-1);
-        m_zoneSceneNode->addChild(m_batchSceneNode);
+CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitch::core::vector3df &end, std::vector<CZone *> &zones, std::vector<glitch::core::vector3df> &points, const CZonePortal *ignoredPortal)
+{
+    const unsigned int count = zones.size();
+    zones.push_back(this);
+    points.push_back(end);
 
-        glitch::scene::CBatchMesh *batchMesh = m_batchSceneNode->m_batchMesh;
-        if (batchMesh) {
-            batchMesh->load(readFile, device->m_nullDriver, device->m_fileSystem, 0, g_0051489c);
-            m_batchSceneNode->setup(false, device->m_nullDriver);
+    CZone *result = this;
+    for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
+        CZonePortal *portal = *it;
+        if (portal == ignoredPortal)
+            continue;
+        glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
+        if (portal->PassedTroughPortal(start, end, &point)) {
+            if ((start - point).getLengthSQ() < FLT_MAX) {
+                while (count < zones.size()) {
+                    zones.pop_back();
+                    points.pop_back();
+                }
+                zones.push_back(this);
+                points.push_back(point);
+                result = portal->GetOtherZone(this)->CheckChangedZone(point, end, zones, points, portal);
+            }
         }
-        readFile->drop();
     }
+    return result;
 }
 
 void CZone::AddSpawnPoint(CSpawnPointObject *spawnPoint)
@@ -413,36 +638,21 @@ void CZone::AddSpawnPoint(CSpawnPointObject *spawnPoint)
 
 void CZone::AddPortal(CZonePortal *portal)
 {
-    if (portal->m_unk_4C != this && portal->m_unk_50 != this) {
-        printf("assert %s failed(%d) %s\n",
-               "portal->GetZone1() == this || portal->GetZone2() == this", 0x1e9,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Zones/Zone.cpp");
-    }
+    if (!(portal->GetZone1() == this || portal->GetZone2() == this))
+        printf("assert %s failed(%d) %s\n", "portal->GetZone1() == this || portal->GetZone2() == this", 0x1e9, ZONE_FILE);
     m_unk_98.push_back(portal);
 }
 
-CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start,
-                               const glitch::core::vector3df &end,
-                               const CZonePortal *ignoredPortal)
+CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitch::core::vector3df &end, const CZonePortal *ignoredPortal)
 {
     CZone *result = this;
     for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
         CZonePortal *portal = *it;
         if (portal == ignoredPortal)
             continue;
-
         glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
-        if (portal->PassedTroughPortal(start, end, &point)) {
-            float deltaX = start.X - point.X;
-            float deltaY = start.Y - point.Y;
-            float deltaZ = start.Z - point.Z;
-            if (deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ < 3.4028235e+38f) {
-                CZone *next = portal->m_unk_4C;
-                if (next == this)
-                    next = portal->m_unk_50;
-                result = next->CheckChangedZone(point, end, portal);
-            }
-        }
+        if (portal->PassedTroughPortal(start, end, &point) && (start - point).getLengthSQ() < FLT_MAX)
+            result = portal->GetOtherZone(this)->CheckChangedZone(point, end, portal);
     }
     return result;
 }
@@ -513,37 +723,10 @@ void CZone::SetInvisible()
 
     m_unk_94 = false;
     --m_unk_8C;
+    m_zoneSceneNode->setVisible(false);
     m_unk_A4.clear();
-
-    for (std::vector<CZonePortal *>::iterator it = m_unk_98.begin(); it != m_unk_98.end(); ++it) {
-        CZonePortal *portal = *it;
-        CZone *zone = portal->m_unk_4C;
-        if (zone == this)
-            zone = portal->m_unk_50;
-        zone->SetInvisible();
-    }
-
-    for (std::vector<CZone *>::iterator it = m_unk_104.begin(); it != m_unk_104.end(); ++it)
-        (*it)->SetInvisible();
-}
-
-
-CZone::~CZone()
-{
-}
-
-void CZone::onEvent(const IEvent *event, const EventManager *)
-{
-    if (m_unk_8C != 0) {
-        if (event)
-            raiseAsync(*event);
-        return;
-    }
-
-    if (!MpManager::GetInstance()->IsMultiplayerGame())
-        return;
-    if (!MpManager::GetInstance()->IsServer())
-        return;
-    if (event)
-        raiseAsync(*event);
+    for (std::vector<CZonePortal *>::const_iterator portal = m_unk_98.begin(); portal != m_unk_98.end(); ++portal)
+        (*portal)->GetOtherZone(this)->SetInvisible();
+    for (std::vector<CZone *>::const_iterator zone = m_unk_104.begin(); zone != m_unk_104.end(); ++zone)
+        (*zone)->SetInvisible();
 }

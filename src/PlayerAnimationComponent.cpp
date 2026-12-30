@@ -40,19 +40,6 @@ enum {
 static const int FLAT_ANIMATORS = 5;
 static const float MAX_HEAD_OFFSET = 10.0f;
 
-
-BlendController::~BlendController()
-{
-}
-
-CComponentPlayerAnimation::CComponentPlayerAnimation() throw()
-{
-}
-
-CComponentPlayerAnimation::~CComponentPlayerAnimation()
-{
-}
-
 void CComponentPlayerAnimation::Load(CMemoryStream *stream)
 {
     stream->ReadString(m_unk_4);
@@ -62,6 +49,18 @@ void CComponentPlayerAnimation::Load(CMemoryStream *stream)
         m_unk_8.push_back(CContainerAnimFile_());
         stream->ReadString(m_unk_8.back().m_unk_0);
     }
+}
+
+CComponentPlayerAnimation::~CComponentPlayerAnimation()
+{
+}
+
+BlendController::~BlendController()
+{
+}
+
+CComponentPlayerAnimation::CComponentPlayerAnimation() throw()
+{
 }
 
 void PlayerAnimationComponent::Load(CMemoryStream *stream)

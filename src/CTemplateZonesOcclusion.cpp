@@ -4,9 +4,7 @@
 #include "game/CComponentZonesOcclusion.h"
 #include "game/CMemoryStream.h"
 
-CTemplateZonesOcclusion::~CTemplateZonesOcclusion()
-{
-}
+DEFINED_IN_HEADER(CTemplateZonesOcclusion::~CTemplateZonesOcclusion() {})
 
 void CTemplateZonesOcclusion::Load(CMemoryStream *memoryStream)
 {

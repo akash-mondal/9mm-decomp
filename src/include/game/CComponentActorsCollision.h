@@ -7,7 +7,7 @@
 
 // size 0x10
 struct CComponentActorsCollision : IComponentBase {
-    HEADER_INLINE virtual ~CComponentActorsCollision(); // slot +0x00 0x828ca
+    HEADER_INLINE virtual ~CComponentActorsCollision() HEADER_EMPTY_BODY // slot +0x00 0x828ca
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x828de
 

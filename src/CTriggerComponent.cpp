@@ -29,6 +29,8 @@ static inline glitch::core::matrix4::eConstructor InitializeTriggerBox(glitch::c
     return glitch::core::matrix4::E_CONSTRUCTOR_2;
 }
 
+DEFINED_IN_HEADER(CComponentTrigger::~CComponentTrigger() {})
+
 void CComponentTrigger::Load(CMemoryStream *memoryStream)
 {
     m_unk_4 = memoryStream->ReadInt();
@@ -42,10 +44,6 @@ void CComponentTrigger::Load(CMemoryStream *memoryStream)
     m_unk_24 = memoryStream->ReadChar() != '\0';
     memoryStream->ReadString(m_unk_28);
     m_unk_2C = memoryStream->ReadInt();
-}
-
-CComponentTrigger::~CComponentTrigger()
-{
 }
 
 void CTriggerComponent::Init()
@@ -109,9 +107,9 @@ void CTriggerComponent::Update(int)
         return;
 
     Capsule oldCapsule;
-    oldCapsule.m_unk_0 = m_gameObject->m_unk_C0.X;
-    oldCapsule.m_unk_4 = m_gameObject->m_unk_C0.Y;
-    oldCapsule.m_unk_8 = m_gameObject->m_unk_C0.Z;
+    oldCapsule.m_unk_0.X = m_gameObject->m_unk_C0.X;
+    oldCapsule.m_unk_0.Y = m_gameObject->m_unk_C0.Y;
+    oldCapsule.m_unk_0.Z = m_gameObject->m_unk_C0.Z;
     const float oldHeight = m_gameObject->GetHeight();
     oldCapsule.m_unk_C.X = m_gameObject->m_unk_C0.X + oldHeight;
     oldCapsule.m_unk_C.Y = m_gameObject->m_unk_C0.Y + oldHeight;
@@ -119,9 +117,9 @@ void CTriggerComponent::Update(int)
     oldCapsule.m_unk_18 = m_gameObject->GetRadius();
 
     Capsule currentCapsule;
-    currentCapsule.m_unk_0 = m_gameObject->m_unk_58.X;
-    currentCapsule.m_unk_4 = m_gameObject->m_unk_58.Y;
-    currentCapsule.m_unk_8 = m_gameObject->m_unk_58.Z;
+    currentCapsule.m_unk_0.X = m_gameObject->m_unk_58.X;
+    currentCapsule.m_unk_0.Y = m_gameObject->m_unk_58.Y;
+    currentCapsule.m_unk_0.Z = m_gameObject->m_unk_58.Z;
     const float currentHeight = m_gameObject->GetHeight();
     currentCapsule.m_unk_C.X = m_gameObject->m_unk_58.X + currentHeight;
     currentCapsule.m_unk_C.Y = m_gameObject->m_unk_58.Y + currentHeight;
@@ -145,9 +143,9 @@ void CTriggerComponent::Update(int)
         }
 
         Capsule transitionCapsule;
-        transitionCapsule.m_unk_0 = m_gameObject->m_unk_C0.X;
-        transitionCapsule.m_unk_4 = m_gameObject->m_unk_C0.Y;
-        transitionCapsule.m_unk_8 = m_gameObject->m_unk_C0.Z;
+        transitionCapsule.m_unk_0.X = m_gameObject->m_unk_C0.X;
+        transitionCapsule.m_unk_0.Y = m_gameObject->m_unk_C0.Y;
+        transitionCapsule.m_unk_0.Z = m_gameObject->m_unk_C0.Z;
         transitionCapsule.m_unk_C = m_gameObject->m_unk_58;
         transitionCapsule.m_unk_18 = 0.0f;
 
@@ -233,9 +231,9 @@ void CTriggerComponent::Load(CMemoryStream *stream)
 bool CTriggerShapeBox::IntersectWith(const Capsule &capsule)
 {
     glitch::core::line3df line;
-    line.start.X = capsule.m_unk_0 * m_unk_1C.M[0] + capsule.m_unk_4 * m_unk_1C.M[4] + capsule.m_unk_8 * m_unk_1C.M[8] + m_unk_1C.M[12];
-    line.start.Y = capsule.m_unk_0 * m_unk_1C.M[1] + capsule.m_unk_4 * m_unk_1C.M[5] + capsule.m_unk_8 * m_unk_1C.M[9] + m_unk_1C.M[13];
-    line.start.Z = capsule.m_unk_0 * m_unk_1C.M[2] + capsule.m_unk_4 * m_unk_1C.M[6] + capsule.m_unk_8 * m_unk_1C.M[10] + m_unk_1C.M[14];
+    line.start.X = capsule.m_unk_0.X * m_unk_1C.M[0] + capsule.m_unk_0.Y * m_unk_1C.M[4] + capsule.m_unk_0.Z * m_unk_1C.M[8] + m_unk_1C.M[12];
+    line.start.Y = capsule.m_unk_0.X * m_unk_1C.M[1] + capsule.m_unk_0.Y * m_unk_1C.M[5] + capsule.m_unk_0.Z * m_unk_1C.M[9] + m_unk_1C.M[13];
+    line.start.Z = capsule.m_unk_0.X * m_unk_1C.M[2] + capsule.m_unk_0.Y * m_unk_1C.M[6] + capsule.m_unk_0.Z * m_unk_1C.M[10] + m_unk_1C.M[14];
     line.end.X = capsule.m_unk_C.X * m_unk_1C.M[0] + capsule.m_unk_C.Y * m_unk_1C.M[4] + capsule.m_unk_C.Z * m_unk_1C.M[8] + m_unk_1C.M[12];
     line.end.Y = capsule.m_unk_C.X * m_unk_1C.M[1] + capsule.m_unk_C.Y * m_unk_1C.M[5] + capsule.m_unk_C.Z * m_unk_1C.M[9] + m_unk_1C.M[13];
     line.end.Z = capsule.m_unk_C.X * m_unk_1C.M[2] + capsule.m_unk_C.Y * m_unk_1C.M[6] + capsule.m_unk_C.Z * m_unk_1C.M[10] + m_unk_1C.M[14];
@@ -283,9 +281,9 @@ bool CTriggerShapeAABB::IntersectWith(const Capsule &capsule)
     glitch::core::line3d<float> a_line3d;
     float amount;
     float amount2;
-    a_line3d.start.X = capsule.m_unk_0;
-    a_line3d.start.Y = capsule.m_unk_4;
-    a_line3d.start.Z = capsule.m_unk_8;
+    a_line3d.start.X = capsule.m_unk_0.X;
+    a_line3d.start.Y = capsule.m_unk_0.Y;
+    a_line3d.start.Z = capsule.m_unk_0.Z;
     a_line3d.end.X = capsule.m_unk_C.X;
     a_line3d.end.Y = capsule.m_unk_C.Y;
     a_line3d.end.Z = capsule.m_unk_C.Z;
@@ -294,11 +292,11 @@ bool CTriggerShapeAABB::IntersectWith(const Capsule &capsule)
 
 bool CTriggerShapeCylinder::IntersectWith(const Capsule &capsule)
 {
-    if (capsule.m_unk_8 > m_unk_18 || m_unk_4.Z > capsule.m_unk_C.Z)
+    if (capsule.m_unk_0.Z > m_unk_18 || m_unk_4.Z > capsule.m_unk_C.Z)
         return false;
 
-    const float deltaX = m_unk_4.X - capsule.m_unk_0;
-    const float deltaY = m_unk_4.Y - capsule.m_unk_4;
+    const float deltaX = m_unk_4.X - capsule.m_unk_0.X;
+    const float deltaY = m_unk_4.Y - capsule.m_unk_0.Y;
     const float radius = m_unk_1C + capsule.m_unk_18;
     return !(deltaX * deltaX + deltaY * deltaY > radius * radius);
 }

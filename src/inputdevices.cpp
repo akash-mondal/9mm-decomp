@@ -9,9 +9,7 @@ extern "C" int __cxa_guard_acquire(unsigned char *);
 extern "C" void __cxa_guard_release(unsigned char *);
 extern "C" int __cxa_atexit(void (*)(void *), void *, void *);
 
-inline inputdevices::~inputdevices()
-{
-}
+DEFINED_IN_HEADER(inputdevices::~inputdevices() {})
 
 inputdevices *inputdevices::inst()
 {

@@ -37,7 +37,7 @@ struct CGUIEnvironment : glitch::gui::IGUIEnvironment, glitch::gui::IGUIElement 
     virtual bool removeFocus(glitch::gui::IGUIElement *); // slot +0x18 0x2fe830
     virtual bool hasFocus(glitch::gui::IGUIElement *) const; // slot +0x1C 0x2fe8a4
     virtual glitch::video::IVideoDriver *getVideoDriver() const; // slot +0x20 0x2fe8bc
-    virtual glitch::io::IFileSystem *getFileSystem() const; // slot +0x24 0x2fe8ca
+    virtual const boost::intrusive_ptr<glitch::io::IFileSystem> &getFileSystem() const; // slot +0x24 0x2fe8ca
     virtual glitch::IOSOperator *getOSOperator() const; // slot +0x28 0x2fe8d8
     virtual void clear(); // slot +0x2C 0x2feb42
     virtual bool postEventFromUser(const glitch::SEvent &); // slot +0x30 0x2ffaca

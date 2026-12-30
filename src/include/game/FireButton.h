@@ -9,7 +9,7 @@
 
 // size 0xA4
 struct FireButton : FlashButton {
-    HEADER_INLINE virtual ~FireButton(); // slot +0x04 0x1a65bc
+    HEADER_INLINE virtual ~FireButton() HEADER_EMPTY_BODY // slot +0x04 0x1a65bc
     virtual void SetPos(int, int); // slot +0x18 0x1a64a0
     virtual void OnStateChange(FlashEventableObject::eState); // slot +0x28 0x1a63d8
 

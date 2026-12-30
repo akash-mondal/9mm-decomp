@@ -12,35 +12,78 @@
 extern glitch::IDevice **g_00514658;
 extern MpProfile **g_005146ac;
 
-bool CGameProgress::Save()
+#pragma clang optimize off
+#pragma clang optimize on
+
+void CGameProgress::UpdateNextLevelStartingWeapons()
 {
-    CMemoryStream stream(0x400);
-    stream.WriteInt(0x11);
-    stream.WriteInt(m_unk_0);
-    stream.WriteInt(m_unk_4);
-    stream.WriteInt(0xC);
+    if (static_cast<unsigned int>(m_unk_0) > 0xA)
+        return;
 
-    for (int index = 0; index < 12; ++index)
-        stream.WriteBool(m_unk_8[index]);
-
-    m_trophyManager.Save(stream);
-    m_upgradesManager.Save(stream);
-    stream.WriteData(&m_unk_EC, 0x10);
-    stream.WriteData(pad_FC, 100);
-
-    for (int index = 1; index != 0xC; ++index)
-        m_weaponStates[index].Save(&stream);
-
-    bool saved = false;
-    glitch::io::CWriteFile *file =
-        (*g_00514658)->m_fileSystem->createAndWriteFile("progress.sav", false);
-    if (file) {
-        file->write(stream.m_unk_0, stream.m_unk_8);
-        file->drop();
-        saved = true;
+    if (m_unk_0 != 3) {
+        CWeaponManager::WeaponsState state =
+            CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponsState();
+        m_weaponStates[m_unk_0 + 1].m_unk_0 = state.m_unk_0;
+        for (int index = 0; index < 10; ++index)
+            m_weaponStates[m_unk_0 + 1].m_unk_C[index] = state.m_unk_C[index];
+        return;
     }
 
-    return saved;
+    m_weaponStates[4].m_unk_0 = m_weaponStates[3].m_unk_0;
+    for (int index = 0; index < 10; ++index)
+        m_weaponStates[4].m_unk_C[index] = m_weaponStates[3].m_unk_C[index];
+
+    int weaponType = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType();
+    int ammo = m_weaponStates[m_unk_0 + 1].m_unk_C[1];
+    if (!Singleton[0]) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/GameProgress.h");
+    }
+    m_weaponStates[m_unk_0 + 1].m_unk_C[1] =
+        ammo - Singleton[0]->m_trophyManager.GetLevelStatistics()[2];
+
+    if (m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] < 0)
+        m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] = 0;
+}
+
+bool CGameProgress::Load()
+{
+    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile("progress.sav");
+    if (!file) {
+        Reset();
+        return false;
+    }
+
+    int size = file->getSize();
+    CMemoryStream stream(size);
+    char *data = stream.GetData(size);
+    file->read(data, size);
+    file->drop();
+
+    if (stream.ReadInt() != 0x11) {
+        remove("progress.sav");
+        Reset();
+        return false;
+    }
+
+    m_unk_0 = stream.ReadInt();
+    m_unk_4 = stream.ReadInt();
+    int flagCount = stream.ReadInt();
+    for (int index = 0; index < flagCount; ++index) {
+        bool value = stream.ReadBool();
+        if (index < 12)
+            m_unk_8[index] = value;
+    }
+
+    m_trophyManager.Load(stream);
+    m_upgradesManager.Load(stream);
+    stream.ReadData(&m_unk_EC, 0x10);
+    stream.ReadData(pad_FC, 100);
+
+    for (int index = 1; index != 0xB; ++index)
+        m_weaponStates[index].Load(&stream);
+
+    return true;
 }
 
 bool CGameProgress::SyncValues(const char *uid,
@@ -92,75 +135,33 @@ bool CGameProgress::SyncValues(const char *uid,
     return trophiesChanged || upgradesChanged;
 }
 
-bool CGameProgress::Load()
+bool CGameProgress::Save()
 {
-    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile("progress.sav");
-    if (!file) {
-        Reset();
-        return false;
+    CMemoryStream stream(0x400);
+    stream.WriteInt(0x11);
+    stream.WriteInt(m_unk_0);
+    stream.WriteInt(m_unk_4);
+    stream.WriteInt(0xC);
+
+    for (int index = 0; index < 12; ++index)
+        stream.WriteBool(m_unk_8[index]);
+
+    m_trophyManager.Save(stream);
+    m_upgradesManager.Save(stream);
+    stream.WriteData(&m_unk_EC, 0x10);
+    stream.WriteData(pad_FC, 100);
+
+    for (int index = 1; index != 0xC; ++index)
+        m_weaponStates[index].Save(&stream);
+
+    bool saved = false;
+    glitch::io::CWriteFile *file =
+        (*g_00514658)->m_fileSystem->createAndWriteFile("progress.sav", false);
+    if (file) {
+        file->write(stream.m_unk_0, stream.m_unk_8);
+        file->drop();
+        saved = true;
     }
 
-    int size = file->getSize();
-    CMemoryStream stream(size);
-    char *data = stream.GetData(size);
-    file->read(data, size);
-    file->drop();
-
-    if (stream.ReadInt() != 0x11) {
-        remove("progress.sav");
-        Reset();
-        return false;
-    }
-
-    m_unk_0 = stream.ReadInt();
-    m_unk_4 = stream.ReadInt();
-    int flagCount = stream.ReadInt();
-    for (int index = 0; index < flagCount; ++index) {
-        bool value = stream.ReadBool();
-        if (index < 12)
-            m_unk_8[index] = value;
-    }
-
-    m_trophyManager.Load(stream);
-    m_upgradesManager.Load(stream);
-    stream.ReadData(&m_unk_EC, 0x10);
-    stream.ReadData(pad_FC, 100);
-
-    for (int index = 1; index != 0xB; ++index)
-        m_weaponStates[index].Load(&stream);
-
-    return true;
+    return saved;
 }
-
-#pragma clang optimize off
-void CGameProgress::UpdateNextLevelStartingWeapons()
-{
-    if (static_cast<unsigned int>(m_unk_0) > 0xA)
-        return;
-
-    if (m_unk_0 != 3) {
-        CWeaponManager::WeaponsState state =
-            CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponsState();
-        m_weaponStates[m_unk_0 + 1].m_unk_0 = state.m_unk_0;
-        for (int index = 0; index < 10; ++index)
-            m_weaponStates[m_unk_0 + 1].m_unk_C[index] = state.m_unk_C[index];
-        return;
-    }
-
-    m_weaponStates[4].m_unk_0 = m_weaponStates[3].m_unk_0;
-    for (int index = 0; index < 10; ++index)
-        m_weaponStates[4].m_unk_C[index] = m_weaponStates[3].m_unk_C[index];
-
-    int weaponType = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType();
-    int ammo = m_weaponStates[m_unk_0 + 1].m_unk_C[1];
-    if (!Singleton[0]) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/GameProgress.h");
-    }
-    m_weaponStates[m_unk_0 + 1].m_unk_C[1] =
-        ammo - Singleton[0]->m_trophyManager.GetLevelStatistics()[2];
-
-    if (m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] < 0)
-        m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] = 0;
-}
-#pragma clang optimize on

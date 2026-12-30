@@ -6,7 +6,5 @@ CComponentAnimated::CComponentAnimated()
 {
 }
 
-inline CComponentAnimated::~CComponentAnimated()
-{
-}
+DEFINED_IN_HEADER(CComponentAnimated::~CComponentAnimated() {})
 

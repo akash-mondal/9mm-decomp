@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-CComponentCinematic::~CComponentCinematic()
-{
-}
+DEFINED_IN_HEADER(CComponentCinematic::~CComponentCinematic() {})

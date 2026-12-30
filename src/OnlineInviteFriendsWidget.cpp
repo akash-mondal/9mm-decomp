@@ -1,5 +1,3 @@
 #include "game/OnlineInviteFriendsWidget.h"
 
-OnlineInviteFriendsWidget::~OnlineInviteFriendsWidget()
-{
-}
+DEFINED_IN_HEADER(OnlineInviteFriendsWidget::~OnlineInviteFriendsWidget() {})

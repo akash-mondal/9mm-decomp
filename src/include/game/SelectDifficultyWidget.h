@@ -7,7 +7,7 @@
 
 // size 0x14
 struct SelectDifficultyWidget : MenuWidget {
-    HEADER_INLINE virtual ~SelectDifficultyWidget(); // slot +0x00 0x50694
+    HEADER_INLINE virtual ~SelectDifficultyWidget() HEADER_EMPTY_BODY // slot +0x00 0x50694
 
     SelectDifficultyWidget(); // 0x4fff4
 };

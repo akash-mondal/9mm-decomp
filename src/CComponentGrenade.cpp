@@ -10,9 +10,7 @@ CComponentGrenade::CComponentGrenade()
 {
 }
 
-inline CComponentGrenade::~CComponentGrenade()
-{
-}
+DEFINED_IN_HEADER(CComponentGrenade::~CComponentGrenade() {})
 
 void CComponentGrenade::Load(CMemoryStream *stream)
 {

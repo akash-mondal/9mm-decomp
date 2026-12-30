@@ -17,40 +17,82 @@ static float ScaleMoveAxis(int value)
     return static_cast<float>(value) / 40.0f;
 }
 
-void FlashJoystick::FadeOut()
+void FlashJoystick::Move(int x, int y)
 {
-    m_unk_BC = 2000;
+    glitch::core::vector2d<float> offset;
+    offset.X = static_cast<float>(m_unk_10) - x;
+    offset.Y = static_cast<float>(m_unk_14) - y;
+
+    if (__builtin_sqrtf(offset.X * offset.X + offset.Y * offset.Y) > 45.0f) {
+        offset.normalize();
+        offset.X *= 45.0f;
+        offset.Y *= 45.0f;
+    }
+
+    m_unk_1C.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
+                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
+    m_unk_44.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
+                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
+    m_unk_6C.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
+                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
+    RaiseMoveEvent(static_cast<int>(-offset.X), static_cast<int>(-offset.Y));
 }
 
-void FlashJoystick::SetAlpha(float alpha)
+bool FlashJoystick::IsPointIn(int x, int y) const
 {
-    m_alpha = alpha;
+    int deltaX = x - m_leftBoarder;
+    int deltaY = y - *g_005146a8;
+    float distance = static_cast<float>(static_cast<int>(
+        __builtin_sqrt(static_cast<double>(deltaX * deltaX + deltaY * deltaY))));
+    return distance > 45.0f && distance < static_cast<float>(m_unk_C8);
 }
 
-void FlashJoystick::SetLeftBoarder(int leftBoarder)
+FlashJoystick::~FlashJoystick()
 {
-    m_leftBoarder = leftBoarder;
 }
 
-glitch::core::position2d<int> FlashJoystick::GetPos() const
+void FlashJoystick::RaiseMoveEvent(int x, int y)
 {
-    return glitch::core::position2d<int>(m_unk_10, m_unk_14);
+    EvStickMove event;
+    event.m_unk_4 = EVENT_STICK_MOVE;
+    event.m_x = ScaleMoveAxis(x);
+    event.m_y = ScaleMoveAxis(y);
+
+    GlobalEventManager **manager = g_005146e0;
+    if (!*manager) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
+               "../../src/Gameplay/Core/EventsManager/EventManager.h");
+    }
+    (*manager)->raiseSync(event);
 }
 
-void FlashJoystick::ForceActiveState()
+void FlashJoystick::Update()
 {
-    m_unk_1C.SetVisible(true);
-    m_unk_94.SetVisible(true);
-    m_unk_1C.GotoFrame("activated", true);
-    m_unk_94.GotoFrame("activated", true);
+    CBulletTime **bulletTime = static_cast<CBulletTime **>(&CBulletTime::Singleton);
+    int number = m_unk_BC;
+    if (!number) {
+        return;
+    }
+    if (!CBulletTime::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
+    }
+    CBulletTime *bulletTime2 = *bulletTime;
+    number -= bulletTime2->GetTimeDelta();
+    m_unk_BC = number;
+    if (number <= 999) {
+        m_unk_1C.SetAlpha(static_cast<float>(number) / 1e+03f * m_alpha);
+        m_unk_94.SetAlpha(static_cast<float>(m_unk_BC) / 1e+03f * m_alpha);
+    }
+    if (m_unk_BC < 0) {
+        m_unk_BC = 0;
+    }
 }
 
-void FlashJoystick::ReturnToInitPos()
+void FlashJoystick::FadeIn()
 {
-    RaiseReleaseEvent();
-    m_unk_1C.SetPosition(m_unk_10, m_unk_14);
-    m_unk_44.SetPosition(m_unk_10, m_unk_14);
-    m_unk_6C.SetPosition(m_unk_10, m_unk_14);
+    m_unk_BC = 0;
+    m_unk_1C.SetAlpha(m_alpha);
+    m_unk_94.SetAlpha(m_alpha);
 }
 
 void FlashJoystick::OnStateChange(eState)
@@ -80,80 +122,38 @@ void FlashJoystick::OnStateChange(eState)
     }
 }
 
-void FlashJoystick::FadeIn()
+void FlashJoystick::ReturnToInitPos()
 {
-    m_unk_BC = 0;
-    m_unk_1C.SetAlpha(m_alpha);
-    m_unk_94.SetAlpha(m_alpha);
+    RaiseReleaseEvent();
+    m_unk_1C.SetPosition(m_unk_10, m_unk_14);
+    m_unk_44.SetPosition(m_unk_10, m_unk_14);
+    m_unk_6C.SetPosition(m_unk_10, m_unk_14);
 }
 
-void FlashJoystick::RaiseMoveEvent(int x, int y)
+void FlashJoystick::ForceActiveState()
 {
-    EvStickMove event;
-    event.m_unk_4 = EVENT_STICK_MOVE;
-    event.m_x = ScaleMoveAxis(x);
-    event.m_y = ScaleMoveAxis(y);
-
-    GlobalEventManager **manager = g_005146e0;
-    if (!*manager) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
-               "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    (*manager)->raiseSync(event);
+    m_unk_1C.SetVisible(true);
+    m_unk_94.SetVisible(true);
+    m_unk_1C.GotoFrame("activated", true);
+    m_unk_94.GotoFrame("activated", true);
 }
 
-FlashJoystick::~FlashJoystick()
+glitch::core::position2d<int> FlashJoystick::GetPos() const
 {
+    return glitch::core::position2d<int>(m_unk_10, m_unk_14);
 }
 
-bool FlashJoystick::IsPointIn(int x, int y) const
+void FlashJoystick::SetLeftBoarder(int leftBoarder)
 {
-    int deltaX = x - m_leftBoarder;
-    int deltaY = y - *g_005146a8;
-    float distance = static_cast<float>(static_cast<int>(
-        __builtin_sqrt(static_cast<double>(deltaX * deltaX + deltaY * deltaY))));
-    return distance > 45.0f && distance < static_cast<float>(m_unk_C8);
+    m_leftBoarder = leftBoarder;
 }
 
-void FlashJoystick::Move(int x, int y)
+void FlashJoystick::SetAlpha(float alpha)
 {
-    glitch::core::vector2d<float> offset;
-    offset.X = static_cast<float>(m_unk_10) - x;
-    offset.Y = static_cast<float>(m_unk_14) - y;
-
-    if (__builtin_sqrtf(offset.X * offset.X + offset.Y * offset.Y) > 45.0f) {
-        offset.normalize();
-        offset.X *= 45.0f;
-        offset.Y *= 45.0f;
-    }
-
-    m_unk_1C.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
-                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
-    m_unk_44.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
-                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
-    m_unk_6C.SetPosition(static_cast<int>(static_cast<float>(m_unk_10) - offset.X),
-                         static_cast<int>(static_cast<float>(m_unk_14) - offset.Y));
-    RaiseMoveEvent(static_cast<int>(-offset.X), static_cast<int>(-offset.Y));
+    m_alpha = alpha;
 }
 
-void FlashJoystick::Update()
+void FlashJoystick::FadeOut()
 {
-    CBulletTime **bulletTime = static_cast<CBulletTime **>(&CBulletTime::Singleton);
-    int number = m_unk_BC;
-    if (!number) {
-        return;
-    }
-    if (!CBulletTime::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
-    }
-    CBulletTime *bulletTime2 = *bulletTime;
-    number -= bulletTime2->GetTimeDelta();
-    m_unk_BC = number;
-    if (number <= 999) {
-        m_unk_1C.SetAlpha(static_cast<float>(number) / 1e+03f * m_alpha);
-        m_unk_94.SetAlpha(static_cast<float>(m_unk_BC) / 1e+03f * m_alpha);
-    }
-    if (m_unk_BC < 0) {
-        m_unk_BC = 0;
-    }
+    m_unk_BC = 2000;
 }

@@ -10,6 +10,18 @@
 extern int g_ScreenW;
 extern int g_ScreenH;
 
+void FlashJoystick::RaiseReleaseEvent()
+{
+    EvStickReleased event;
+    event.m_unk_4 = EVENT_STICK_RELEASED;
+    if (GlobalEventManager::Singleton == 0)
+    {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
+            "../../src/Gameplay/Core/EventsManager/EventManager.h");
+    }
+    GlobalEventManager::Singleton->raiseSync(event);
+}
+
 void FlashJoystick::SetPosition(int x, int y, bool adjust)
 {
     m_unk_10 = x;
@@ -28,18 +40,6 @@ void FlashJoystick::SetPosition(int x, int y, bool adjust)
         m_unk_94.GetPosition(m_unk_10, m_unk_14);
         m_unk_18 = (bounds.m_unk_8 - bounds.m_unk_0) / 2;
     }
-}
-
-void FlashJoystick::RaiseReleaseEvent()
-{
-    EvStickReleased event;
-    event.m_unk_4 = EVENT_STICK_RELEASED;
-    if (GlobalEventManager::Singleton == 0)
-    {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,
-            "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->raiseSync(event);
 }
 
 void FlashJoystick::SetPos(int value, int value2)

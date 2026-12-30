@@ -18,9 +18,7 @@ void CComponentDecal::Load(CMemoryStream* stream)
     m_unk_14 = stream->ReadInt();
 }
 
-CComponentDecal::~CComponentDecal()
-{
-}
+DEFINED_IN_HEADER(CComponentDecal::~CComponentDecal() {})
 
 void CDecalComponent::Enable(bool enabled)
 {

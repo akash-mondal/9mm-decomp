@@ -8,7 +8,8 @@
 namespace glitch { namespace scene {
 // size about 0x8 (never allocated alone)
 struct IMesh : glitch::IReferenceCounted {
-    HEADER_INLINE virtual ~IMesh() HEADER_EMPTY_BODY // slot +0x00 0x3637f8
+    IMesh() : glitch::IReferenceCounted(0) {} // only inlined in the original
+    HEADER_IMPLICIT(virtual ~IMesh();) // slot +0x00 0x3637f8
     virtual boost::intrusive_ptr<glitch::scene::IMesh> clone() const = 0; // slot +0x0C
     virtual unsigned int getMeshBufferCount() const = 0; // slot +0x10
     virtual boost::intrusive_ptr<glitch::scene::CMeshBuffer> getMeshBuffer(unsigned int) const = 0; // slot +0x14

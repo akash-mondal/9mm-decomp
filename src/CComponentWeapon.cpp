@@ -5,7 +5,5 @@ CComponentWeapon::CComponentWeapon()
 {
 }
 
-inline CComponentWeapon::~CComponentWeapon()
-{
-}
+DEFINED_IN_HEADER(CComponentWeapon::~CComponentWeapon() {})
 

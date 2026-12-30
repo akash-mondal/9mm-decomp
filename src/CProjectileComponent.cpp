@@ -66,9 +66,7 @@ void CComponentProjectile::Load(CMemoryStream *stream)
     m_unk_48 = stream->ReadFloat();
 }
 
-CComponentProjectile::~CComponentProjectile()
-{
-}
+DEFINED_IN_HEADER(CComponentProjectile::~CComponentProjectile() {})
 
 void CProjectileComponent::Load(CMemoryStream *stream)
 {

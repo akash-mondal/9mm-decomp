@@ -69,6 +69,12 @@ void CTriLooseOctTree::GetIntersTriangles(const glitch::core::aabbox3df &box,
     m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
 }
 
+void CTriLooseOctTree::GetIntersTriangles(const glitch::core::line3df &line,
+                                          std::vector<int> &triangles) const
+{
+    m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
+}
+
 void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box,
                                               std::vector<int> &triangles) const
 {
@@ -103,12 +109,6 @@ void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box
         if ((it->second & flags) != 0)
             triangles.push_back(it->first);
     }
-}
-
-void CTriLooseOctTree::GetIntersTriangles(const glitch::core::line3df &line,
-                                          std::vector<int> &triangles) const
-{
-    m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
 }
 
 void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::line3df &line,

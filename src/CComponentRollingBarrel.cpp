@@ -41,6 +41,4 @@ void CComponentRollingBarrel::Load(CMemoryStream *stream)
     m_unk_1C = stream->ReadFloat();
 }
 
-CComponentRollingBarrel::~CComponentRollingBarrel()
-{
-}
+DEFINED_IN_HEADER(CComponentRollingBarrel::~CComponentRollingBarrel() {})

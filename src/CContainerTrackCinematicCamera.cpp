@@ -7,11 +7,12 @@
 #include "game/CContainerTrackCinematicCamera.h"
 #include "game/CMemoryStream.h"
 
-CContainerTrackCinematicCamera::CContainerTrackCinematicCamera(
+CContainerTrackCinematicCamera& CContainerTrackCinematicCamera::operator=(
     const CContainerTrackCinematicCamera& other)
-    : glitch::core::stringc(other),
-      std::vector<CContainerTrackCinematicCameraEvent>(other)
 {
+    glitch::core::stringc::operator=(other);
+    std::vector<CContainerTrackCinematicCameraEvent>::operator=(other);
+    return *this;
 }
 
 void CContainerTrackCinematicCamera::Load(CMemoryStream* stream)
@@ -28,12 +29,11 @@ void CContainerTrackCinematicCamera::Load(CMemoryStream* stream)
     }
 }
 
-CContainerTrackCinematicCamera& CContainerTrackCinematicCamera::operator=(
+CContainerTrackCinematicCamera::CContainerTrackCinematicCamera(
     const CContainerTrackCinematicCamera& other)
+    : glitch::core::stringc(other),
+      std::vector<CContainerTrackCinematicCameraEvent>(other)
 {
-    glitch::core::stringc::operator=(other);
-    std::vector<CContainerTrackCinematicCameraEvent>::operator=(other);
-    return *this;
 }
 
 CContainerTrackCinematicCamera::CContainerTrackCinematicCamera()

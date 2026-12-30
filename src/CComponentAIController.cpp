@@ -1,5 +1,3 @@
 #include "game/CComponentAIController.h"
 
-CComponentAIController::~CComponentAIController()
-{
-}
+DEFINED_IN_HEADER(CComponentAIController::~CComponentAIController() {})

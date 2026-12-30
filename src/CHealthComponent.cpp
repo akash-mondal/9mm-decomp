@@ -61,6 +61,8 @@ static inline CGameProgress* GetGameProgress()
 }
 ;
 
+DEFINED_IN_HEADER(CComponentHealth::~CComponentHealth() {})
+
 void CComponentHealth::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadFloat();
@@ -92,10 +94,6 @@ void CComponentHealth::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_38);
     stream->ReadString(m_unk_3C);
     stream->ReadString(m_unk_40);
-}
-
-CComponentHealth::~CComponentHealth()
-{
 }
 
 void CContainerAnimation_::Load(CMemoryStream* stream)

@@ -18,9 +18,7 @@
 
 CCustomColladaFactory g_customColladaFactory;
 
-CCustomColladaFactory::~CCustomColladaFactory()
-{
-}
+DEFINED_IN_HEADER(CCustomColladaFactory::~CCustomColladaFactory() {})
 
 bool glitch::collada::CColladaFactory::createMaterialRenderer(const glitch::collada::CColladaDatabase &colladaDatabase, glitch::video::IVideoDriver *videoDriver, glitch::collada::SEffect *a_effect, glitch::collada::CRootSceneNode *rootSceneNode)
 {

@@ -8,7 +8,7 @@
 
 // size about 0x44 (never allocated alone)
 struct CTemplateMetaZone : CComponentBase, CComponentMetaZone {
-    HEADER_INLINE virtual ~CTemplateMetaZone(); // slot +0x00 0x205c0
+    HEADER_INLINE virtual ~CTemplateMetaZone() HEADER_EMPTY_BODY // slot +0x00 0x205c0
 
     HEADER_INLINE CTemplateMetaZone(); // 0x1cd9e
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e5f8

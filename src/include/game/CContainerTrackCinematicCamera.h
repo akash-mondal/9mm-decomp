@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CContainerTrackCinematicCameraEvent.h"
 
 // size 0x10
 struct CContainerTrackCinematicCamera : glitch::core::stringc,

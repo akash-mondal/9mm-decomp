@@ -7,6 +7,6 @@
 
 // size about 0x4 (never allocated alone)
 struct CComponentBuiltinWaypointBox : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBuiltinWaypointBox(); // slot +0x00 0xf6f3a
+    HEADER_INLINE virtual ~CComponentBuiltinWaypointBox() HEADER_EMPTY_BODY // slot +0x00 0xf6f3a
 };
 SIZE_IS(CComponentBuiltinWaypointBox, 0x4); // estimated

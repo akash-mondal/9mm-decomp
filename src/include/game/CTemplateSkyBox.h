@@ -7,7 +7,7 @@
 
 // size about 0x10 (never allocated alone)
 struct CTemplateSkyBox : CComponentBuiltinSkyBox {
-    HEADER_INLINE virtual ~CTemplateSkyBox(); // slot +0x00 0x206b6
+    HEADER_INLINE virtual ~CTemplateSkyBox() HEADER_EMPTY_BODY // slot +0x00 0x206b6
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e6ca
 

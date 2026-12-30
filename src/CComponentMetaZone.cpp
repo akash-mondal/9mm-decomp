@@ -2,9 +2,7 @@
 #include "game/CMemoryStream.h"
 #include "game/CContainerZone.h"
 
-CComponentMetaZone::~CComponentMetaZone()
-{
-}
+DEFINED_IN_HEADER(CComponentMetaZone::~CComponentMetaZone() {})
 
 void CComponentMetaZone::Load(CMemoryStream *stream)
 {

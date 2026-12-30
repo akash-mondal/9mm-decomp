@@ -9,6 +9,59 @@ void XP_API_STRCPY(char *, const char *);
 void XP_API_MEMSET(void *, int, unsigned int);
 }
 
+__attribute__((no_stack_protector)) bool XPlayerLeaderBoard::UploadScore(
+    int xp, int matches, int kills, int deaths, int wins, int headshots, int maxDistance, char *version)
+{
+    m_leaderboardState = 0;
+    m_unk_D0[0] = xp;
+    m_unk_D0[1] = matches;
+    m_unk_D0[2] = kills;
+    m_unk_D0[3] = deaths;
+    m_unk_D0[4] = wins;
+    m_unk_D0[5] = headshots;
+    m_unk_D0[6] = maxDistance;
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    if (version)
+        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, version);
+    else
+        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance);
+    return SendByGet(request);
+}
+
+bool XPlayerLeaderBoard::UploadProgress(
+    int cash, int rewards, int armor1, int armor2, int armor3, int ammo1, int ammo2, int ammo3, int ammo4, int ammo5, int ammo6, int ammo7, int ammo8, int ammo9, int unlock1, int unlock2, int unlock3, char *version)
+{
+    m_leaderboardState = 2;
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    if (version)
+        sprintf(request, "g|%d|i|%d|u|%s|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3, version);
+    else
+        sprintf(request, "g|%d|i|%d|u|%s|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|", 101, static_cast<int>(m_ggi), m_uid, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3);
+    return SendByGet(request);
+}
+
+bool XPlayerLeaderBoard::UploadAll(
+    int xp, int matches, int kills, int deaths, int wins, int headshots, int maxDistance, int cash, int rewards, int armor1, int armor2, int armor3, int ammo1, int ammo2, int ammo3, int ammo4, int ammo5, int ammo6, int ammo7, int ammo8, int ammo9, int unlock1, int unlock2, int unlock3, char *version)
+{
+    m_leaderboardState = 0;
+    m_unk_D0[0] = xp;
+    m_unk_D0[1] = matches;
+    m_unk_D0[2] = kills;
+    m_unk_D0[3] = deaths;
+    m_unk_D0[4] = wins;
+    m_unk_D0[5] = headshots;
+    m_unk_D0[6] = maxDistance;
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    if (version)
+        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3, version);
+    else
+        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3);
+    return SendByGet(request);
+}
+
 int XPlayerLeaderBoard::processMyRanking(char *response)
 {
     int ranking;
@@ -148,57 +201,4 @@ void XPlayerLeaderBoard::getCurrentPlayerLeaderboardProgress(
         unlock2 = m_unk_98[10];
         unlock3 = m_unk_98[11];
     }
-}
-
-bool XPlayerLeaderBoard::UploadAll(
-    int xp, int matches, int kills, int deaths, int wins, int headshots, int maxDistance, int cash, int rewards, int armor1, int armor2, int armor3, int ammo1, int ammo2, int ammo3, int ammo4, int ammo5, int ammo6, int ammo7, int ammo8, int ammo9, int unlock1, int unlock2, int unlock3, char *version)
-{
-    m_leaderboardState = 0;
-    m_unk_D0[0] = xp;
-    m_unk_D0[1] = matches;
-    m_unk_D0[2] = kills;
-    m_unk_D0[3] = deaths;
-    m_unk_D0[4] = wins;
-    m_unk_D0[5] = headshots;
-    m_unk_D0[6] = maxDistance;
-    char request[4096];
-    XP_API_MEMSET(request, 0, sizeof(request));
-    if (version)
-        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3, version);
-    else
-        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3);
-    return SendByGet(request);
-}
-
-bool XPlayerLeaderBoard::UploadProgress(
-    int cash, int rewards, int armor1, int armor2, int armor3, int ammo1, int ammo2, int ammo3, int ammo4, int ammo5, int ammo6, int ammo7, int ammo8, int ammo9, int unlock1, int unlock2, int unlock3, char *version)
-{
-    m_leaderboardState = 2;
-    char request[4096];
-    XP_API_MEMSET(request, 0, sizeof(request));
-    if (version)
-        sprintf(request, "g|%d|i|%d|u|%s|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3, version);
-    else
-        sprintf(request, "g|%d|i|%d|u|%s|cash|%d|rwd|%d|ar1|%d|ar2|%d|ar3|%d|am1|%d|am2|%d|am3|%d|am4|%d|am5|%d|am6|%d|am7|%d|am8|%d|am9|%d|un1|%d|un2|%d|un3|%d|", 101, static_cast<int>(m_ggi), m_uid, cash, rewards, armor1, armor2, armor3, ammo1, ammo2, ammo3, ammo4, ammo5, ammo6, ammo7, ammo8, ammo9, unlock1, unlock2, unlock3);
-    return SendByGet(request);
-}
-
-__attribute__((no_stack_protector)) bool XPlayerLeaderBoard::UploadScore(
-    int xp, int matches, int kills, int deaths, int wins, int headshots, int maxDistance, char *version)
-{
-    m_leaderboardState = 0;
-    m_unk_D0[0] = xp;
-    m_unk_D0[1] = matches;
-    m_unk_D0[2] = kills;
-    m_unk_D0[3] = deaths;
-    m_unk_D0[4] = wins;
-    m_unk_D0[5] = headshots;
-    m_unk_D0[6] = maxDistance;
-    char request[4096];
-    XP_API_MEMSET(request, 0, sizeof(request));
-    if (version)
-        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|v|%s|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance, version);
-    else
-        sprintf(request, "g|%d|i|%d|u|%s|xp|%d|mp|%d|kill|%d|death|%d|win|%d|hd|%d|md|%d|", 101, static_cast<int>(m_ggi), m_uid, xp, matches, kills, deaths, wins, headshots, maxDistance);
-    return SendByGet(request);
 }

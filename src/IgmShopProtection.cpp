@@ -1,5 +1,3 @@
 #include "game/IgmShopProtection.h"
 
-IgmShopProtection::~IgmShopProtection()
-{
-}
+DEFINED_IN_HEADER(IgmShopProtection::~IgmShopProtection() {})

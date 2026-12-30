@@ -60,39 +60,6 @@ static FlashEventManager *GetFlashEventManager()
 
 namespace Menus {
 
-OnlineJoinFriendsMenu::OnlineJoinFriendsMenu()
-    : MenuState("OnlineJoinFriendsMenu")
-{
-    m_unk_90.push_back(18);
-
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection1", BUTTON_FRIEND_1, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection2", BUTTON_FRIEND_2, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection3", BUTTON_FRIEND_3, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection4", BUTTON_FRIEND_4, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection5", BUTTON_FRIEND_5, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection6", BUTTON_FRIEND_6, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_join_friends", BUTTON_ACTION, "txt_join3", 270, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_arrow_join_left", BUTTON_PAGE_LEFT, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_arrow_join_right", BUTTON_PAGE_RIGHT, NULL, -1, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
-
-    sFieldData field;
-    for (int i = 0; i < FRIENDS_PER_PAGE; ++i)
-    {
-        field.m_unk_0 = "txt_tfriends_r";
-        field.m_unk_0 += IntToString(i + 1);
-        field.m_unk_0 += "f1";
-        field.m_unk_4 = "mc_tfriends_selection" + IntToString(i + 1);
-        field.m_unk_8 = "mc_tfriends_ok" + IntToString(i + 1);
-        field.m_unk_C = "mc_tfriends_no" + IntToString(i + 1);
-        m_unk_D0.push_back(field);
-    }
-}
-
-OnlineJoinFriendsMenu::~OnlineJoinFriendsMenu()
-{
-}
-
 void OnlineJoinFriendsMenu::GotFocus()
 {
     MenuState::GotFocus();
@@ -139,11 +106,37 @@ void OnlineJoinFriendsMenu::GotFocus()
     ShowFriendsPage();
 }
 
-void OnlineJoinFriendsMenu::LostFocus()
+OnlineJoinFriendsMenu::OnlineJoinFriendsMenu()
+    : MenuState("OnlineJoinFriendsMenu")
 {
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
+    m_unk_90.push_back(18);
+
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection1", BUTTON_FRIEND_1, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection2", BUTTON_FRIEND_2, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection3", BUTTON_FRIEND_3, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection4", BUTTON_FRIEND_4, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection5", BUTTON_FRIEND_5, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_tfriends_selection6", BUTTON_FRIEND_6, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_join_friends", BUTTON_ACTION, "txt_join3", 270, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_arrow_join_left", BUTTON_PAGE_LEFT, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_arrow_join_right", BUTTON_PAGE_RIGHT, NULL, -1, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
+
+    sFieldData field;
+    for (int i = 0; i < FRIENDS_PER_PAGE; ++i)
+    {
+        field.m_unk_0 = "txt_tfriends_r";
+        field.m_unk_0 += IntToString(i + 1);
+        field.m_unk_0 += "f1";
+        field.m_unk_4 = "mc_tfriends_selection" + IntToString(i + 1);
+        field.m_unk_8 = "mc_tfriends_ok" + IntToString(i + 1);
+        field.m_unk_C = "mc_tfriends_no" + IntToString(i + 1);
+        m_unk_D0.push_back(field);
+    }
+}
+
+OnlineJoinFriendsMenu::~OnlineJoinFriendsMenu()
+{
 }
 
 void OnlineJoinFriendsMenu::Update()
@@ -172,11 +165,6 @@ void OnlineJoinFriendsMenu::Update()
         ShowFriendsPage();
         m_unk_F4 = true;
     }
-}
-
-bool OnlineJoinFriendsMenu::Notify(const MenuWidget *, int)
-{
-    return true;
 }
 
 void OnlineJoinFriendsMenu::HandleEvent(const SEventInfo &event)
@@ -256,59 +244,6 @@ void OnlineJoinFriendsMenu::HandleEvent(const SEventInfo &event)
     }
 }
 
-void OnlineJoinFriendsMenu::LeaveScreen()
-{
-    for (int i = 0; i < m_unk_C4.size(); ++i)
-        m_unk_C4[i].m_unk_4 = false;
-    ClearScreen();
-    m_unk_EC = 0;
-    m_unk_DC.clear();
-}
-
-void OnlineJoinFriendsMenu::ClearScreen()
-{
-    FlashManager *flash = FlashManager::GetInstance();
-    for (int i = 0; i < m_unk_D0.size(); ++i)
-    {
-        flash->SetVisible(m_unk_D0[i].m_unk_0.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_4.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_8.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_C.c_str(), false, false);
-    }
-
-    for (int i = 0; i < m_unk_5C.size(); ++i)
-    {
-        if (m_unk_5C[i]->m_unk_8 >= BUTTON_FRIEND_1 && m_unk_5C[i]->m_unk_8 <= BUTTON_FRIEND_6)
-            m_unk_5C[i]->SetState(4);
-    }
-}
-
-void OnlineJoinFriendsMenu::DeterminePageCount()
-{
-    m_unk_F0 = 0;
-    int friendCount = (int)m_unk_C4.size();
-    if (friendCount > 0)
-    {
-        int pages = friendCount / FRIENDS_PER_PAGE;
-        if (friendCount % FRIENDS_PER_PAGE != 0)
-            ++pages;
-        m_unk_F0 = pages;
-    }
-
-    if (m_unk_F0 > 1)
-    {
-        for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
-        {
-            FlashEventableObject *object = m_unk_5C[i];
-            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
-            {
-                m_unk_5C[i]->SetState(1);
-                m_unk_5C[i]->SetState(0);
-            }
-        }
-    }
-}
-
 void OnlineJoinFriendsMenu::ShowFriendsPage()
 {
     if (m_unk_F0 <= 0)
@@ -373,38 +308,24 @@ void OnlineJoinFriendsMenu::ShowFriendsPage()
     DoClickOnButton(m_unk_5C[0]);
 }
 
-int OnlineJoinFriendsMenu::GetSelectedFriendIndex(int button)
+void OnlineJoinFriendsMenu::ProcessSelection(int button)
 {
-    int row = -1;
-    switch (button)
-    {
-    case BUTTON_FRIEND_1:
-        row = 0;
-        break;
-    case BUTTON_FRIEND_2:
-        row = 1;
-        break;
-    case BUTTON_FRIEND_3:
-        row = 2;
-        break;
-    case BUTTON_FRIEND_4:
-        row = 3;
-        break;
-    case BUTTON_FRIEND_5:
-        row = 4;
-        break;
-    case BUTTON_FRIEND_6:
-        row = 5;
-        break;
-    }
+    int index = GetSelectedFriendIndex(button);
+    if (index == -1)
+        return;
 
-    if (row != -1)
+    int row = m_unk_C4[index].m_unk_8;
+    if (!m_unk_C4[index].m_unk_4)
     {
-        int index = row + m_unk_EC * FRIENDS_PER_PAGE;
-        if (index > -1 && index < m_unk_C4.size())
-            return index;
+        FlashManager::GetInstance()->SetVisible(m_unk_D0[row].m_unk_4.c_str(), true, false);
+        m_unk_DC.push_back(index);
+        m_unk_C4[index].m_unk_4 = true;
     }
-    return -1;
+    else
+    {
+        FlashManager::GetInstance()->SetVisible(m_unk_D0[row].m_unk_4.c_str(), false, false);
+        m_unk_C4[index].m_unk_4 = false;
+    }
 }
 
 void OnlineJoinFriendsMenu::SelectOne(int button)
@@ -448,47 +369,6 @@ void OnlineJoinFriendsMenu::SelectOne(int button)
         GetFlashEventManager()->GetObject(BUTTON_ACTION)->SetState(0);
 }
 
-void OnlineJoinFriendsMenu::DeselectOne()
-{
-    if (m_unk_E8 != -1)
-    {
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", m_unk_E8 + 1);
-        m_unk_E8 = -1;
-        GetFlashEventManager()->GetObject(BUTTON_ACTION)->SetState(1);
-    }
-    else
-    {
-        FLASH_DBG(8, "NO FRIEND DESELECTED! TO DO LOGIC!");
-    }
-}
-
-void OnlineJoinFriendsMenu::ProcessSelection(int button)
-{
-    int index = GetSelectedFriendIndex(button);
-    if (index == -1)
-        return;
-
-    int row = m_unk_C4[index].m_unk_8;
-    if (!m_unk_C4[index].m_unk_4)
-    {
-        FlashManager::GetInstance()->SetVisible(m_unk_D0[row].m_unk_4.c_str(), true, false);
-        m_unk_DC.push_back(index);
-        m_unk_C4[index].m_unk_4 = true;
-    }
-    else
-    {
-        FlashManager::GetInstance()->SetVisible(m_unk_D0[row].m_unk_4.c_str(), false, false);
-        m_unk_C4[index].m_unk_4 = false;
-    }
-}
-
-std::string OnlineJoinFriendsMenu::IntToString(int value)
-{
-    char text[50];
-    sprintf(text, "%d", value);
-    return std::string(text);
-}
-
 void OnlineJoinFriendsMenu::FocusUpperControl()
 {
     int next;
@@ -510,19 +390,22 @@ void OnlineJoinFriendsMenu::FocusUpperControl()
         FocusButton(next);
 }
 
-void OnlineJoinFriendsMenu::FocusLowerControl()
+void OnlineJoinFriendsMenu::FocusLeftControl()
 {
-    int next = m_unk_A4;
-    if (next < FRIENDS_PER_PAGE)
+    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
     {
-        ++next;
-        if (next + m_unk_EC * FRIENDS_PER_PAGE >= (int)m_unk_C4.size())
-            next = ACTION_INDEX;
+        FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_LEFT);
+        DoClickOnButton(arrow);
+        return;
     }
-    if (next == ACTION_INDEX && m_unk_5C[ACTION_INDEX]->m_unk_4 != 0)
-        next = m_unk_B0;
 
-    if (m_unk_A4 != next)
+    int next = m_unk_B0;
+    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+        next = ACTION_INDEX;
+    else if (m_unk_A4 != ACTION_INDEX)
+        next = m_unk_A4;
+
+    if (next != m_unk_A4)
         FocusButton(next);
 }
 
@@ -545,23 +428,140 @@ void OnlineJoinFriendsMenu::FocusRightControl()
         FocusButton(next);
 }
 
-void OnlineJoinFriendsMenu::FocusLeftControl()
+void OnlineJoinFriendsMenu::FocusLowerControl()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    int next = m_unk_A4;
+    if (next < FRIENDS_PER_PAGE)
     {
-        FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_LEFT);
-        DoClickOnButton(arrow);
-        return;
+        ++next;
+        if (next + m_unk_EC * FRIENDS_PER_PAGE >= (int)m_unk_C4.size())
+            next = ACTION_INDEX;
+    }
+    if (next == ACTION_INDEX && m_unk_5C[ACTION_INDEX]->m_unk_4 != 0)
+        next = m_unk_B0;
+
+    if (m_unk_A4 != next)
+        FocusButton(next);
+}
+
+void OnlineJoinFriendsMenu::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+
+std::string OnlineJoinFriendsMenu::IntToString(int value)
+{
+    char text[50];
+    sprintf(text, "%d", value);
+    return std::string(text);
+}
+
+void OnlineJoinFriendsMenu::LeaveScreen()
+{
+    for (int i = 0; i < m_unk_C4.size(); ++i)
+        m_unk_C4[i].m_unk_4 = false;
+    ClearScreen();
+    m_unk_EC = 0;
+    m_unk_DC.clear();
+}
+
+void OnlineJoinFriendsMenu::ClearScreen()
+{
+    FlashManager *flash = FlashManager::GetInstance();
+    for (int i = 0; i < m_unk_D0.size(); ++i)
+    {
+        flash->SetVisible(m_unk_D0[i].m_unk_0.c_str(), false, false);
+        flash->SetVisible(m_unk_D0[i].m_unk_4.c_str(), false, false);
+        flash->SetVisible(m_unk_D0[i].m_unk_8.c_str(), false, false);
+        flash->SetVisible(m_unk_D0[i].m_unk_C.c_str(), false, false);
     }
 
-    int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
-        next = ACTION_INDEX;
-    else if (m_unk_A4 != ACTION_INDEX)
-        next = m_unk_A4;
+    for (int i = 0; i < m_unk_5C.size(); ++i)
+    {
+        if (m_unk_5C[i]->m_unk_8 >= BUTTON_FRIEND_1 && m_unk_5C[i]->m_unk_8 <= BUTTON_FRIEND_6)
+            m_unk_5C[i]->SetState(4);
+    }
+}
 
-    if (next != m_unk_A4)
-        FocusButton(next);
+void OnlineJoinFriendsMenu::DeselectOne()
+{
+    if (m_unk_E8 != -1)
+    {
+        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", m_unk_E8 + 1);
+        m_unk_E8 = -1;
+        GetFlashEventManager()->GetObject(BUTTON_ACTION)->SetState(1);
+    }
+    else
+    {
+        FLASH_DBG(8, "NO FRIEND DESELECTED! TO DO LOGIC!");
+    }
+}
+
+int OnlineJoinFriendsMenu::GetSelectedFriendIndex(int button)
+{
+    int row = -1;
+    switch (button)
+    {
+    case BUTTON_FRIEND_1:
+        row = 0;
+        break;
+    case BUTTON_FRIEND_2:
+        row = 1;
+        break;
+    case BUTTON_FRIEND_3:
+        row = 2;
+        break;
+    case BUTTON_FRIEND_4:
+        row = 3;
+        break;
+    case BUTTON_FRIEND_5:
+        row = 4;
+        break;
+    case BUTTON_FRIEND_6:
+        row = 5;
+        break;
+    }
+
+    if (row != -1)
+    {
+        int index = row + m_unk_EC * FRIENDS_PER_PAGE;
+        if (index > -1 && index < m_unk_C4.size())
+            return index;
+    }
+    return -1;
+}
+
+void OnlineJoinFriendsMenu::DeterminePageCount()
+{
+    m_unk_F0 = 0;
+    int friendCount = (int)m_unk_C4.size();
+    if (friendCount > 0)
+    {
+        int pages = friendCount / FRIENDS_PER_PAGE;
+        if (friendCount % FRIENDS_PER_PAGE != 0)
+            ++pages;
+        m_unk_F0 = pages;
+    }
+
+    if (m_unk_F0 > 1)
+    {
+        for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+        {
+            FlashEventableObject *object = m_unk_5C[i];
+            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
+            {
+                m_unk_5C[i]->SetState(1);
+                m_unk_5C[i]->SetState(0);
+            }
+        }
+    }
+}
+
+bool OnlineJoinFriendsMenu::Notify(const MenuWidget *, int)
+{
+    return true;
 }
 
 }

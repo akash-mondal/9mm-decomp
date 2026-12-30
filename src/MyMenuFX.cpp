@@ -5,9 +5,7 @@
 #include "functions.h"
 #include "globals.h"
 
-MyMenuFX::~MyMenuFX()
-{
-}
+DEFINED_IN_HEADER(MyMenuFX::~MyMenuFX() {})
 
 bool MyMenuFX::GetPosition(gameswf::character *character, int &x, int &y)
 {

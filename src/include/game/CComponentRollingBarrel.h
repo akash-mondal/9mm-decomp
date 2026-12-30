@@ -7,7 +7,7 @@
 
 // size 0x20
 struct CComponentRollingBarrel : IComponentBase {
-    HEADER_INLINE virtual ~CComponentRollingBarrel(); // slot +0x00 0xf85be
+    HEADER_INLINE virtual ~CComponentRollingBarrel() HEADER_EMPTY_BODY // slot +0x00 0xf85be
 
     HEADER_INLINE CComponentRollingBarrel(); // 0xf5ebc
     HEADER_INLINE void Load(CMemoryStream *); // 0xf6208

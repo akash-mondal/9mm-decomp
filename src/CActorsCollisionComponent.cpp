@@ -18,9 +18,7 @@ void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
     m_unk_C = memoryStream->ReadFloat();
 }
 
-CComponentActorsCollision::~CComponentActorsCollision()
-{
-}
+DEFINED_IN_HEADER(CComponentActorsCollision::~CComponentActorsCollision() {})
 
 CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
     : IComponent(gameObject), m_unk_18(false)

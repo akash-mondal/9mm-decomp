@@ -3,9 +3,7 @@
 #include "globals.h"
 #include "game/CMemoryStream.h"
 
-CComponentPlayerComponent::~CComponentPlayerComponent()
-{
-}
+DEFINED_IN_HEADER(CComponentPlayerComponent::~CComponentPlayerComponent() {})
 
 void CComponentPlayerComponent::Load(CMemoryStream *memoryStream)
 {

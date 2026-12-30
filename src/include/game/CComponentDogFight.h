@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentDogFight : IComponentBase {
-    HEADER_INLINE virtual ~CComponentDogFight(); // slot +0x00 0xf6f0c
+    HEADER_INLINE virtual ~CComponentDogFight() HEADER_EMPTY_BODY // slot +0x00 0xf6f0c
 
     bool m_unk_4; // +0x4
 };

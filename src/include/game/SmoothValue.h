@@ -8,6 +8,11 @@
 template<typename T0> struct SmoothValue {
     T0 m_value; // +0x0
     std::deque<std::pair<T0, int> > m_samples; // behind the value
+    void clear(const T0 &value)
+    {
+        m_value = value;
+        m_samples.clear();
+    }
     HEADER_INLINE SmoothValue<T0> *smooth(const T0 &value, int time, float factor, int timeLimit) // 0xd8f88
     {
         m_samples.push_front(std::pair<T0, int>(value, time));

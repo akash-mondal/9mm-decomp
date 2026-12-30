@@ -1,6 +1,4 @@
 // IgmShopSpecials.cpp
 #include "game/IgmShopSpecials.h"
 
-IgmShopSpecials::~IgmShopSpecials()
-{
-}
+DEFINED_IN_HEADER(IgmShopSpecials::~IgmShopSpecials() {})

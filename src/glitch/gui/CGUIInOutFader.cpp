@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/gui/CGUIInOutFader.h"
 #include "glitch/video/C2DDriver.h"
 #include "glitch/io/IAttributes.h"
@@ -16,33 +13,35 @@
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 
-namespace glitch { namespace gui {
 
-// inline in the headers of the original
+
+namespace glitch {
+namespace gui {
+CGUIInOutFader::~CGUIInOutFader()
+{
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+HEADER_INLINE IGUIInOutFader::~IGUIInOutFader()
+{
+}
+}
+}
+
+namespace glitch {
+namespace gui {
 HEADER_INLINE IGUIInOutFader::IGUIInOutFader(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
 	: IGUIElement(EGUIET_IN_OUT_FADER, environment, parent, id, rectangle)
 {
 }
-
-HEADER_INLINE IGUIInOutFader::~IGUIInOutFader()
-{
+}
 }
 
-CGUIInOutFader::~CGUIInOutFader()
-{
-}
-
-CGUIInOutFader::CGUIInOutFader(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
-: IGUIInOutFader(environment, parent, id, rectangle)
-{
-
-	m_unk_C4 = EFA_NOTHING;
-	m_unk_BC = 0;
-	m_unk_C0 = 0;
-
-	setColor(video::SColor(0,0,0,0));
-}
-
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	IGUIInOutFader::deserializeAttributes(in,options);
@@ -50,7 +49,11 @@ void CGUIInOutFader::deserializeAttributes(glitch::io::IAttributes *in, glitch::
 	m_fullColor  = in->getColor("FullColor");
 	m_transColor = in->getColor("TransColor");
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	IGUIInOutFader::serializeAttributes(out,options);
@@ -59,7 +62,11 @@ void CGUIInOutFader::serializeAttributes(glitch::io::IAttributes *out, glitch::i
 	out->addColor	("TransColor",		m_transColor);
 
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::draw()
 {
 	if (!m_visible || !m_unk_C4)
@@ -89,14 +96,22 @@ void CGUIInOutFader::draw()
 
 	IGUIElement::draw();
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 bool CGUIInOutFader::isReady() const
 {
 	unsigned int now = os::Timer::getTime();
 	bool ret = (now > m_unk_C0);
 		return ret;
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::fadeIn(unsigned int time)
 {
 	m_unk_BC = os::Timer::getTime();
@@ -104,7 +119,11 @@ void CGUIInOutFader::fadeIn(unsigned int time)
 	m_unk_C4 = EFA_FADE_IN;
 	setColor(m_unk_C8[0],m_unk_C8[1]);
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::fadeOut(unsigned int time)
 {
 	m_unk_BC = os::Timer::getTime();
@@ -112,26 +131,11 @@ void CGUIInOutFader::fadeOut(unsigned int time)
 	m_unk_C4 = EFA_FADE_OUT;
 	setColor(m_unk_C8[0],m_unk_C8[1]);
 }
-
-void CGUIInOutFader::setColor(glitch::video::SColor source, glitch::video::SColor dest)
-{
-	m_unk_C8[0] = source;
-	m_unk_C8[1] = dest;
-
-	if (m_unk_C4 == EFA_FADE_OUT)
-	{
-		m_fullColor = m_unk_C8[1];
-		m_transColor = m_unk_C8[0];
-	}
-	else
-	if (m_unk_C4 == EFA_FADE_IN)
-	{
-		m_fullColor = m_unk_C8[0];
-		m_transColor = m_unk_C8[1];
-	}
-
+}
 }
 
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::setColor(glitch::video::SColor color)
 {
 	video::SColor s = color;
@@ -160,10 +164,53 @@ void CGUIInOutFader::setColor(glitch::video::SColor color)
 	}
 */
 }
+}
+}
 
+namespace glitch {
+namespace gui {
+void CGUIInOutFader::setColor(glitch::video::SColor source, glitch::video::SColor dest)
+{
+	m_unk_C8[0] = source;
+	m_unk_C8[1] = dest;
+
+	if (m_unk_C4 == EFA_FADE_OUT)
+	{
+		m_fullColor = m_unk_C8[1];
+		m_transColor = m_unk_C8[0];
+	}
+	else
+	if (m_unk_C4 == EFA_FADE_IN)
+	{
+		m_fullColor = m_unk_C8[0];
+		m_transColor = m_unk_C8[1];
+	}
+
+}
+}
+}
+
+namespace glitch {
+namespace gui {
 glitch::video::SColor CGUIInOutFader::getColor() const
 {
 	return m_unk_C8[1];
 }
+}
+}
 
-}}
+// place unknown
+namespace glitch {
+namespace gui {
+CGUIInOutFader::CGUIInOutFader(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
+: IGUIInOutFader(environment, parent, id, rectangle)
+{
+
+	m_unk_C4 = EFA_NOTHING;
+	m_unk_BC = 0;
+	m_unk_C0 = 0;
+
+	setColor(video::SColor(0,0,0,0));
+}
+}
+}

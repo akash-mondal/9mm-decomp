@@ -5,7 +5,14 @@
 #include "game/TGroupMember.h"
 #include "glitch/core/vector3d.h"
 
-
+// place unknown
+CAIGroup::CAIGroup(int groupType)
+{
+    m_unk_0 = groupType;
+    m_unk_4 = false;
+    m_unk_1C = 0;
+    m_gameObject = NULL;
+}
 
 void CAIGroup::Deactivate(CGameObject *gameObject)
 {
@@ -88,13 +95,4 @@ void CAIGroup::Update(int)
         m_gameObject = NULL;
         m_unk_1C = 0;
     }
-}
-
-// place unknown
-CAIGroup::CAIGroup(int groupType)
-{
-    m_unk_0 = groupType;
-    m_unk_4 = false;
-    m_unk_1C = 0;
-    m_gameObject = NULL;
 }

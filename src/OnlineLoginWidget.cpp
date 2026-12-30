@@ -1,8 +1,6 @@
 #include "game/OnlineLoginWidget.h"
 
-OnlineLoginWidget::~OnlineLoginWidget()
-{
-}
+DEFINED_IN_HEADER(OnlineLoginWidget::~OnlineLoginWidget() {})
 
 OnlineLoginWidget::OnlineLoginWidget()
     : MenuWidget("widgetLogin")

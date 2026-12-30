@@ -30,9 +30,7 @@ static inline CCollisionComponent *InitDoorLinkedObject(CDoorComponent *door, CG
     return 0;
 }
 
-CComponentDoor::~CComponentDoor()
-{
-}
+DEFINED_IN_HEADER(CComponentDoor::~CComponentDoor() {})
 
 void CComponentDoor::Load(CMemoryStream *memoryStream)
 {

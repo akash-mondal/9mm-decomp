@@ -4,6 +4,4 @@ void HudWidget::OnEvent(RenderFX::Event&)
 {
 }
 
-HudWidget::~HudWidget()
-{
-}
+DEFINED_IN_HEADER(HudWidget::~HudWidget() {})

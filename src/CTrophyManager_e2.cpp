@@ -21,79 +21,39 @@ namespace {
 const char *kAssertionFile = "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp";
 }
 
-void CTrophyManager::OnBulletTimeStart()
+void CTrophyManager::OnSpLevelRestart()
 {
-    m_unk_40 = 0;
-    m_unk_44 = 0;
-    m_unk_84 = Application::GetInstance()->m_unk_70;
+    OnSpLevelStart();
+    m_unk_39 = 1;
+    m_unk_49 = 0;
 }
 
-void CTrophyManager::Save(CMemoryStream &stream)
+void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
 {
-    stream.WriteData(this, 0x26);
-    stream.WriteInt(m_unk_28);
-    stream.WriteInt(m_unk_2C);
-    stream.WriteInt(m_unk_3C);
+    m_unk_30 = stream.ReadInt();
+    m_unk_38 = stream.ReadBool();
+    if (stream.ReadBool())
+        m_unk_39 = 1;
+    if (!stream.ReadBool())
+        m_unk_49 = 0;
+    stream.ReadData(&m_levelStatistics, 0x20);
+
+    const char *fileName = AchievementPerLevelData::FILE_NAME;
+    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(fileName);
+    if (file) {
+        const int fileSize = file->getSize();
+        CMemoryStream data(fileSize);
+        file->read(data.GetData(fileSize), fileSize);
+        file->drop();
+        m_achievementsThisLevel.resize(data.ReadInt());
+        if (m_achievementsThisLevel.size() != 0)
+            data.ReadData(&m_achievementsThisLevel[0], m_achievementsThisLevel.size() * sizeof(int));
+    }
 }
 
-void CTrophyManager::Load(CMemoryStream &stream)
+CTrophyManager::CTrophyManager()
 {
-    stream.ReadData(this, 0x26);
-    m_unk_28 = stream.ReadInt();
-    m_unk_2C = stream.ReadInt();
-    m_unk_3C = stream.ReadInt();
-    m_unk_94 = 0;
-}
-
-void CTrophyManager::SaveCheckpoint(CMemoryStream &stream)
-{
-    stream.WriteInt(m_unk_30);
-    stream.WriteBool(m_unk_38);
-    stream.WriteBool(m_unk_39);
-    stream.WriteBool(m_unk_49);
-    stream.WriteData(&m_levelStatistics, 0x20);
-    AchievementPerLevelData::Save(m_achievementsThisLevel);
-}
-
-void CTrophyManager::OnBulletTimeEnd()
-{
-    int startTime = m_unk_7C;
-    m_unk_7C = startTime + Application::GetInstance()->m_unk_70 - m_unk_84;
-}
-
-CTrophyManager::~CTrophyManager()
-{
-}
-
-void CTrophyManager::OnMpMatchStarted()
-{
-    m_unk_4C = 0;
-    m_levelStatistics = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_78 = 0;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
-    m_achievementsThisLevel.resize(0, 0);
-}
-
-void CTrophyManager::OnSpLevelStart()
-{
-    m_unk_30 = 0;
-    m_unk_38 = 1;
-    m_unk_39 = 0;
-    m_unk_49 = 1;
-    m_levelStatistics = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_78 = 0;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
-    m_achievementsThisLevel.resize(0, 0);
+    Reset();
 }
 
 void CTrophyManager::Reset()
@@ -163,39 +123,79 @@ void CTrophyManager::Reset()
     m_unk_94 = 1;
 }
 
-CTrophyManager::CTrophyManager()
+void CTrophyManager::OnSpLevelStart()
 {
-    Reset();
+    m_unk_30 = 0;
+    m_unk_38 = 1;
+    m_unk_39 = 0;
+    m_unk_49 = 1;
+    m_levelStatistics = 0;
+    m_unk_68 = 0;
+    m_unk_6C = 0;
+    m_unk_70 = 0;
+    m_unk_74 = 0;
+    m_unk_78 = 0;
+    m_unk_7C = 0;
+    m_unk_80 = 0;
+    m_achievementsThisLevel.resize(0, 0);
 }
 
-void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
+void CTrophyManager::OnMpMatchStarted()
 {
-    m_unk_30 = stream.ReadInt();
-    m_unk_38 = stream.ReadBool();
-    if (stream.ReadBool())
-        m_unk_39 = 1;
-    if (!stream.ReadBool())
-        m_unk_49 = 0;
-    stream.ReadData(&m_levelStatistics, 0x20);
-
-    const char *fileName = AchievementPerLevelData::FILE_NAME;
-    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(fileName);
-    if (file) {
-        const int fileSize = file->getSize();
-        CMemoryStream data(fileSize);
-        file->read(data.GetData(fileSize), fileSize);
-        file->drop();
-        m_achievementsThisLevel.resize(data.ReadInt());
-        if (m_achievementsThisLevel.size() != 0)
-            data.ReadData(&m_achievementsThisLevel[0], m_achievementsThisLevel.size() * sizeof(int));
-    }
+    m_unk_4C = 0;
+    m_levelStatistics = 0;
+    m_unk_68 = 0;
+    m_unk_6C = 0;
+    m_unk_70 = 0;
+    m_unk_74 = 0;
+    m_unk_78 = 0;
+    m_unk_7C = 0;
+    m_unk_80 = 0;
+    m_achievementsThisLevel.resize(0, 0);
 }
 
-void CTrophyManager::OnSpLevelRestart()
+CTrophyManager::~CTrophyManager()
 {
-    OnSpLevelStart();
-    m_unk_39 = 1;
-    m_unk_49 = 0;
+}
+
+void CTrophyManager::OnBulletTimeEnd()
+{
+    int startTime = m_unk_7C;
+    m_unk_7C = startTime + Application::GetInstance()->m_unk_70 - m_unk_84;
+}
+
+void CTrophyManager::SaveCheckpoint(CMemoryStream &stream)
+{
+    stream.WriteInt(m_unk_30);
+    stream.WriteBool(m_unk_38);
+    stream.WriteBool(m_unk_39);
+    stream.WriteBool(m_unk_49);
+    stream.WriteData(&m_levelStatistics, 0x20);
+    AchievementPerLevelData::Save(m_achievementsThisLevel);
+}
+
+void CTrophyManager::Load(CMemoryStream &stream)
+{
+    stream.ReadData(this, 0x26);
+    m_unk_28 = stream.ReadInt();
+    m_unk_2C = stream.ReadInt();
+    m_unk_3C = stream.ReadInt();
+    m_unk_94 = 0;
+}
+
+void CTrophyManager::Save(CMemoryStream &stream)
+{
+    stream.WriteData(this, 0x26);
+    stream.WriteInt(m_unk_28);
+    stream.WriteInt(m_unk_2C);
+    stream.WriteInt(m_unk_3C);
+}
+
+void CTrophyManager::OnBulletTimeStart()
+{
+    m_unk_40 = 0;
+    m_unk_44 = 0;
+    m_unk_84 = Application::GetInstance()->m_unk_70;
 }
 
 bool CTrophyManager::IsTrophyUnlocked(int value) const

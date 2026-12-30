@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-CComponentSpawnManager::~CComponentSpawnManager()
-{
-}
+DEFINED_IN_HEADER(CComponentSpawnManager::~CComponentSpawnManager() {})

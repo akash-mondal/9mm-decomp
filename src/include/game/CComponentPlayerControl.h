@@ -7,7 +7,7 @@
 
 // size 0xBC
 struct CComponentPlayerControl : IComponentBase {
-    HEADER_INLINE virtual ~CComponentPlayerControl(); // slot +0x00 0xf6e26
+    HEADER_INLINE virtual ~CComponentPlayerControl() HEADER_EMPTY_BODY // slot +0x00 0xf6e26
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf6486
 

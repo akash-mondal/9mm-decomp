@@ -16,62 +16,56 @@ static inline void SetFootstepVtable(CFootstepSoundsComponent* component)
     *reinterpret_cast<const void**>(component) = g_00521728;
 }
 
-CFootstepSoundsComponent::CFootstepSoundsComponent(CGameObject* gameObject)
-    : IComponent(gameObject)
-    , m_componentFootStepSoundsComponent(0)
-    , m_unk_EC(ECOLLISION_TYPES_19)
-    , m_unk_F0(false)
-    , m_unk_F1(false)
-    , m_unk_F4(0)
+int CFootstepSoundsComponent::GetType() const
+{
+    return 0x34;
+}
+
+void CFootstepSoundsComponent::OnEvent(int, const void*)
 {
 }
 
-void CFootstepSoundsComponent::ReInit()
+void CFootstepSoundsComponent::ResetComponent()
 {
-    m_unk_EC = ECOLLISION_TYPES_19;
-    m_unk_F0 = false;
-    m_unk_F1 = false;
-    m_unk_F4 = 0;
 }
 
-const char* CFootstepSoundsComponent::GetRandomSoundId(ECollisionTypes collisionType) const
+void CFootstepSoundsComponent::Load(CMemoryStream* stream)
 {
-    if (static_cast<int>(collisionType) > kFootstepSoundTypeCount - 1)
-        return 0;
-
-    const std::vector<const char*>& sounds = m_unk_14[collisionType];
-    int soundIndex = random(static_cast<int>(sounds.size()));
-    return sounds[soundIndex];
-}
-
-void CFootstepSoundsComponent::RegisterSounds()
-{
-    for (unsigned int i = 0; i < m_componentFootStepSoundsComponent->m_unk_8.size(); ++i) {
-        ECollisionTypes collisionType =
-            static_cast<ECollisionTypes>(m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_0);
-
-        for (unsigned int j = 0;
-             j < m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4.size(); ++j) {
-            const glitch::core::stringc& sound =
-                m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4[j].m_unk_0;
-            if (!sound.empty())
-                m_unk_14[collisionType].push_back(sound.c_str());
-        }
-    }
-}
-
-CFootstepSoundsComponent::~CFootstepSoundsComponent()
-{
-    SetFootstepVtable(this);
-
-    if (m_componentFootStepSoundsComponent == 0
-        || m_componentFootStepSoundsComponent == m_unk_8) {
+    if (stream) {
+        m_componentFootStepSoundsComponent = new CComponentFootStepSoundsComponent();
+        m_componentFootStepSoundsComponent->Load(stream);
     } else {
-        delete m_componentFootStepSoundsComponent;
+        m_componentFootStepSoundsComponent = static_cast<CComponentFootStepSoundsComponent*>(m_unk_8);
     }
 
+    if (!m_componentFootStepSoundsComponent) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2f,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/FootstepSoundsComponent.cpp");
+    }
+}
+
+void CFootstepSoundsComponent::Init()
+{
     for (int i = 0; i < kFootstepSoundTypeCount; ++i)
         m_unk_14[i].clear();
+
+    RegisterSounds();
+    ReInit();
+}
+
+void CFootstepSoundsComponent::Update(int deltaTime)
+{
+    if (m_unk_F0 && !m_unk_F1) {
+        m_unk_F4 += deltaTime;
+        if (m_unk_F4 >= m_componentFootStepSoundsComponent->m_unk_4) {
+            m_unk_F1 = true;
+            m_unk_F4 = 0;
+            PlayRandomSound(m_unk_EC);
+            m_unk_F1 = false;
+        }
+    }
+
+    m_unk_F0 = false;
 }
 
 void CFootstepSoundsComponent::PlayRandomSound(ECollisionTypes collisionType)
@@ -95,54 +89,60 @@ void CFootstepSoundsComponent::PlayRandomSound(ECollisionTypes collisionType)
     }
 }
 
-void CFootstepSoundsComponent::Update(int deltaTime)
+CFootstepSoundsComponent::~CFootstepSoundsComponent()
 {
-    if (m_unk_F0 && !m_unk_F1) {
-        m_unk_F4 += deltaTime;
-        if (m_unk_F4 >= m_componentFootStepSoundsComponent->m_unk_4) {
-            m_unk_F1 = true;
-            m_unk_F4 = 0;
-            PlayRandomSound(m_unk_EC);
-            m_unk_F1 = false;
-        }
+    SetFootstepVtable(this);
+
+    if (m_componentFootStepSoundsComponent == 0
+        || m_componentFootStepSoundsComponent == m_unk_8) {
+    } else {
+        delete m_componentFootStepSoundsComponent;
     }
 
-    m_unk_F0 = false;
-}
-
-void CFootstepSoundsComponent::Init()
-{
     for (int i = 0; i < kFootstepSoundTypeCount; ++i)
         m_unk_14[i].clear();
-
-    RegisterSounds();
-    ReInit();
 }
 
-void CFootstepSoundsComponent::Load(CMemoryStream* stream)
+void CFootstepSoundsComponent::RegisterSounds()
 {
-    if (stream) {
-        m_componentFootStepSoundsComponent = new CComponentFootStepSoundsComponent();
-        m_componentFootStepSoundsComponent->Load(stream);
-    } else {
-        m_componentFootStepSoundsComponent = static_cast<CComponentFootStepSoundsComponent*>(m_unk_8);
-    }
+    for (unsigned int i = 0; i < m_componentFootStepSoundsComponent->m_unk_8.size(); ++i) {
+        ECollisionTypes collisionType =
+            static_cast<ECollisionTypes>(m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_0);
 
-    if (!m_componentFootStepSoundsComponent) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2f,
-            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/FootstepSoundsComponent.cpp");
+        for (unsigned int j = 0;
+             j < m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4.size(); ++j) {
+            const glitch::core::stringc& sound =
+                m_componentFootStepSoundsComponent->m_unk_8[i].m_unk_4[j].m_unk_0;
+            if (!sound.empty())
+                m_unk_14[collisionType].push_back(sound.c_str());
+        }
     }
 }
 
-void CFootstepSoundsComponent::ResetComponent()
+const char* CFootstepSoundsComponent::GetRandomSoundId(ECollisionTypes collisionType) const
 {
+    if (static_cast<int>(collisionType) > kFootstepSoundTypeCount - 1)
+        return 0;
+
+    const std::vector<const char*>& sounds = m_unk_14[collisionType];
+    int soundIndex = random(static_cast<int>(sounds.size()));
+    return sounds[soundIndex];
 }
 
-void CFootstepSoundsComponent::OnEvent(int, const void*)
+void CFootstepSoundsComponent::ReInit()
 {
+    m_unk_EC = ECOLLISION_TYPES_19;
+    m_unk_F0 = false;
+    m_unk_F1 = false;
+    m_unk_F4 = 0;
 }
 
-int CFootstepSoundsComponent::GetType() const
+CFootstepSoundsComponent::CFootstepSoundsComponent(CGameObject* gameObject)
+    : IComponent(gameObject)
+    , m_componentFootStepSoundsComponent(0)
+    , m_unk_EC(ECOLLISION_TYPES_19)
+    , m_unk_F0(false)
+    , m_unk_F1(false)
+    , m_unk_F4(0)
 {
-    return 0x34;
 }

@@ -41,6 +41,4 @@ extern "C" void DataPacket_Destructor(DataPacket *self)
     __builtin_memcpy(self, &vtable, sizeof(vtable));
 }
 
-DataPacket::~DataPacket()
-{
-}
+DEFINED_IN_HEADER(DataPacket::~DataPacket() {})

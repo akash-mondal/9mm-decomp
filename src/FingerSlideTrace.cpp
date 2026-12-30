@@ -23,14 +23,35 @@ static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_cur) =
 static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_start._M_last) == 16, "last offset");
 static_assert(__builtin_offsetof(PositionDequeAccess, _M_impl._M_finish._M_cur) == 24, "finish offset");
 
-
-FingerSlideTrace::~FingerSlideTrace()
+void FingerSlideTrace::Reset()
 {
+    m_unk_C.clear();
+    m_fadingOut = false;
 }
 
-void FingerSlideTrace::SetFadingOut(bool fadingOut)
+FingerSlideTrace::FingerSlideTrace()
+    : m_unk_0(10)
+    , m_fadingOut(false)
+    , m_unk_8()
+    , m_unk_C()
 {
-    m_fadingOut = fadingOut;
+    m_unk_8 = g_device->m_nullDriver->m_textureManager->getTexture("spot.tga", 0);
+}
+
+void FingerSlideTrace::Draw()
+{
+    if (m_unk_C.empty())
+        return;
+
+    int color = 3;
+    for (std::deque<glitch::core::position2d<int> >::iterator current = m_unk_C.begin();
+         current != m_unk_C.end() - 1;
+         ++current)
+    {
+        std::deque<glitch::core::position2d<int> >::iterator next = current + 1;
+        DrawLine(current->X, current->Y, color, next->X, next->Y, color);
+        ++color;
+    }
 }
 
 void FingerSlideTrace::DrawCircle(float radius, int x, int y)
@@ -57,33 +78,11 @@ void FingerSlideTrace::DrawCircle(float radius, int x, int y)
         driver, m_unk_8, destination, source, 0, 0, true);
 }
 
-void FingerSlideTrace::Draw()
+void FingerSlideTrace::SetFadingOut(bool fadingOut)
 {
-    if (m_unk_C.empty())
-        return;
-
-    int color = 3;
-    for (std::deque<glitch::core::position2d<int> >::iterator current = m_unk_C.begin();
-         current != m_unk_C.end() - 1;
-         ++current)
-    {
-        std::deque<glitch::core::position2d<int> >::iterator next = current + 1;
-        DrawLine(current->X, current->Y, color, next->X, next->Y, color);
-        ++color;
-    }
+    m_fadingOut = fadingOut;
 }
 
-FingerSlideTrace::FingerSlideTrace()
-    : m_unk_0(10)
-    , m_fadingOut(false)
-    , m_unk_8()
-    , m_unk_C()
+FingerSlideTrace::~FingerSlideTrace()
 {
-    m_unk_8 = g_device->m_nullDriver->m_textureManager->getTexture("spot.tga", 0);
-}
-
-void FingerSlideTrace::Reset()
-{
-    m_unk_C.clear();
-    m_fadingOut = false;
 }

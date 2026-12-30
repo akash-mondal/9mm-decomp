@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerSegment.h"
 
 // size 0x24
 struct CComponentHighway : IComponentBase {
-    HEADER_INLINE virtual ~CComponentHighway(); // slot +0x00 0xf8b20
+    HEADER_INLINE virtual ~CComponentHighway() HEADER_EMPTY_BODY // slot +0x00 0xf8b20
 
     HEADER_INLINE CComponentHighway(); // 0xf5e7e
     HEADER_INLINE void Load(CMemoryStream *); // 0xf89cc

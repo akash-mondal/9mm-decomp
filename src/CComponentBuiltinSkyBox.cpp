@@ -7,6 +7,4 @@ void CComponentBuiltinSkyBox::Load(CMemoryStream *stream)
     m_unk_8 = stream->ReadChar() != '\0';
 }
 
-CComponentBuiltinSkyBox::~CComponentBuiltinSkyBox()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinSkyBox::~CComponentBuiltinSkyBox() {})

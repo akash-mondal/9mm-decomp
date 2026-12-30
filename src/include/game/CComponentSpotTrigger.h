@@ -7,7 +7,7 @@
 
 // size 0x10
 struct CComponentSpotTrigger : IComponentBase {
-    HEADER_INLINE virtual ~CComponentSpotTrigger(); // slot +0x00 0xdb61e
+    HEADER_INLINE virtual ~CComponentSpotTrigger() HEADER_EMPTY_BODY // slot +0x00 0xdb61e
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xdb652
 

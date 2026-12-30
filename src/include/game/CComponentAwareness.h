@@ -7,7 +7,7 @@
 
 // size 0x28
 struct CComponentAwareness : IComponentBase {
-    HEADER_INLINE virtual ~CComponentAwareness(); // slot +0x00 0x87438
+    HEADER_INLINE virtual ~CComponentAwareness() HEADER_EMPTY_BODY // slot +0x00 0x87438
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x8744c
 

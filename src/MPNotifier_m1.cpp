@@ -26,62 +26,61 @@ static MpManager *GetMpManager()
     return MpManager::Singleton;
 }
 
-void MPNotifier::AddNotification(int playerIndex, int notificationType)
+void MPNotifier::Update()
 {
-    if (playerIndex < 0) {
-        return;
+    int dt = Application::GetInstance()->m_unk_74;
+
+    if (!m_unk_0.empty()) {
+        Notification &front = m_unk_0.front();
+        front.m_unk_100 -= dt;
+        if (front.m_unk_100 <= 0) {
+            m_unk_0.pop();
+            if (m_unk_0.empty()) {
+                m_unk_78->SetVisible(false);
+            } else {
+                ShowNotification(m_unk_0.front());
+            }
+        }
     }
 
-    Notification notification;
-    notification.m_unk_100 = 2500;
-    char *text = reinterpret_cast<char *>(&notification);
-
-    if (notificationType == 0 || notificationType == 5) {
-        GetLocalizedString(text, g_004778c8[notificationType]);
-    } else {
-        char prefix[32];
-        char message[256];
-        GetLocalizedString(prefix, 0x1218 / 4);
-        GetLocalizedString(message, g_004778c8[notificationType]);
-        MpManager *mp = GetMpManager();
-        const char *playerName =
-            reinterpret_cast<const char *>(mp->m_playerInfos[playerIndex].m_name);
-        snprintf(text, 256, "%s %s %s", prefix, playerName, message);
+    if (!m_unk_28.empty()) {
+        Notification &front = m_unk_28.front();
+        front.m_unk_100 -= dt;
+        m_unk_7C->SetAlpha(static_cast<float>(front.m_unk_100) / 2500.0f);
+        if (front.m_unk_100 <= 0) {
+            m_unk_28.pop();
+            if (m_unk_28.empty()) {
+                m_unk_7C->SetVisible(false);
+            } else {
+                ShowXPNotification(m_unk_28.front());
+            }
+        }
     }
 
-    m_unk_0.push(notification);
-    ShowNotification(m_unk_0.front());
-}
-
-void MPNotifier::ShowKillerInfo()
-{
-    MpManager *mp = GetMpManager();
-    MpPlayer *killer = mp->m_unk_4510[mp->m_unk_4]->m_unk_20;
-    if (!killer) {
-        return;
+    if (!m_unk_50.empty()) {
+        KillNotification &front = m_unk_50.front();
+        front.m_unk_C -= dt;
+        if (front.m_unk_C <= 0) {
+            const char *icon = GetWeaponNotificationIconById(front.m_unk_8);
+            FlashManager::GetInstance()->SetVisible(icon, false, false);
+            FlashManager::GetInstance()->SetVisible("mp_headshot", false, false);
+            m_unk_50.pop();
+            if (m_unk_50.empty()) {
+                m_unk_80->SetVisible(false);
+            } else {
+                ShowKillNotification(m_unk_50.front());
+            }
+        }
     }
 
-    m_unk_8C = 6000;
-    char buffer[256];
-    char parts[4][64];
-    memset(buffer, 0, sizeof(buffer));
-    memset(parts, 0, sizeof(parts));
-
-    GetLocalizedString(parts[0], 0xc5c / 4);
-    GetLocalizedString(parts[1], 0xc60 / 4);
-    GetLocalizedString(parts[2], 0xc64 / 4);
-    GetLocalizedString(parts[3], 0xc68 / 4);
-
-    int level = killer->GetPlayerLevel();
-    int playerSlot = killer->m_unk_C;
-    MpManager *mp2 = GetMpManager();
-    const char *killerName =
-        reinterpret_cast<const char *>(mp2->m_playerInfos[playerSlot].m_name);
-    sprintf(buffer, "%s %s %s%d%s %s",
-            parts[0], killerName, parts[1], level, parts[2], parts[3]);
-
-    m_unk_7C->SetVisible(true);
-    m_unk_7C->SetText(buffer, false);
+    if (m_unk_8C != 0) {
+        m_unk_8C -= dt;
+        m_unk_7C->SetAlpha(static_cast<float>(m_unk_8C) / 6000.0f);
+        if (m_unk_8C <= 0) {
+            m_unk_8C = 0;
+            m_unk_7C->SetVisible(false);
+        }
+    }
 }
 
 int MPNotifier::AddXPNotification(int xp, int flags)
@@ -159,59 +158,60 @@ int MPNotifier::AddXPNotification(int xp, int flags)
     return 0;
 }
 
-void MPNotifier::Update()
+void MPNotifier::ShowKillerInfo()
 {
-    int dt = Application::GetInstance()->m_unk_74;
-
-    if (!m_unk_0.empty()) {
-        Notification &front = m_unk_0.front();
-        front.m_unk_100 -= dt;
-        if (front.m_unk_100 <= 0) {
-            m_unk_0.pop();
-            if (m_unk_0.empty()) {
-                m_unk_78->SetVisible(false);
-            } else {
-                ShowNotification(m_unk_0.front());
-            }
-        }
+    MpManager *mp = GetMpManager();
+    MpPlayer *killer = mp->m_unk_4510[mp->m_unk_4]->m_unk_20;
+    if (!killer) {
+        return;
     }
 
-    if (!m_unk_28.empty()) {
-        Notification &front = m_unk_28.front();
-        front.m_unk_100 -= dt;
-        m_unk_7C->SetAlpha(static_cast<float>(front.m_unk_100) / 2500.0f);
-        if (front.m_unk_100 <= 0) {
-            m_unk_28.pop();
-            if (m_unk_28.empty()) {
-                m_unk_7C->SetVisible(false);
-            } else {
-                ShowXPNotification(m_unk_28.front());
-            }
-        }
+    m_unk_8C = 6000;
+    char buffer[256];
+    char parts[4][64];
+    memset(buffer, 0, sizeof(buffer));
+    memset(parts, 0, sizeof(parts));
+
+    GetLocalizedString(parts[0], 0xc5c / 4);
+    GetLocalizedString(parts[1], 0xc60 / 4);
+    GetLocalizedString(parts[2], 0xc64 / 4);
+    GetLocalizedString(parts[3], 0xc68 / 4);
+
+    int level = killer->GetPlayerLevel();
+    int playerSlot = killer->m_unk_C;
+    MpManager *mp2 = GetMpManager();
+    const char *killerName =
+        reinterpret_cast<const char *>(mp2->m_playerInfos[playerSlot].m_name);
+    sprintf(buffer, "%s %s %s%d%s %s",
+            parts[0], killerName, parts[1], level, parts[2], parts[3]);
+
+    m_unk_7C->SetVisible(true);
+    m_unk_7C->SetText(buffer, false);
+}
+
+void MPNotifier::AddNotification(int playerIndex, int notificationType)
+{
+    if (playerIndex < 0) {
+        return;
     }
 
-    if (!m_unk_50.empty()) {
-        KillNotification &front = m_unk_50.front();
-        front.m_unk_C -= dt;
-        if (front.m_unk_C <= 0) {
-            const char *icon = GetWeaponNotificationIconById(front.m_unk_8);
-            FlashManager::GetInstance()->SetVisible(icon, false, false);
-            FlashManager::GetInstance()->SetVisible("mp_headshot", false, false);
-            m_unk_50.pop();
-            if (m_unk_50.empty()) {
-                m_unk_80->SetVisible(false);
-            } else {
-                ShowKillNotification(m_unk_50.front());
-            }
-        }
+    Notification notification;
+    notification.m_unk_100 = 2500;
+    char *text = reinterpret_cast<char *>(&notification);
+
+    if (notificationType == 0 || notificationType == 5) {
+        GetLocalizedString(text, g_004778c8[notificationType]);
+    } else {
+        char prefix[32];
+        char message[256];
+        GetLocalizedString(prefix, 0x1218 / 4);
+        GetLocalizedString(message, g_004778c8[notificationType]);
+        MpManager *mp = GetMpManager();
+        const char *playerName =
+            reinterpret_cast<const char *>(mp->m_playerInfos[playerIndex].m_name);
+        snprintf(text, 256, "%s %s %s", prefix, playerName, message);
     }
 
-    if (m_unk_8C != 0) {
-        m_unk_8C -= dt;
-        m_unk_7C->SetAlpha(static_cast<float>(m_unk_8C) / 6000.0f);
-        if (m_unk_8C <= 0) {
-            m_unk_8C = 0;
-            m_unk_7C->SetVisible(false);
-        }
-    }
+    m_unk_0.push(notification);
+    ShowNotification(m_unk_0.front());
 }

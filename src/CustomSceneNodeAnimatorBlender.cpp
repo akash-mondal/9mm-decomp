@@ -8,21 +8,11 @@ extern template void WeightVector::_M_fill_insert(
 typedef void (WeightVector::*WeightResize)(WeightVector::size_type, float);
 WeightResize g_weightResize = &WeightVector::resize;
 
+DEFINED_IN_HEADER(CustomSceneNodeAnimatorBlender::~CustomSceneNodeAnimatorBlender() {})
+
 glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE CustomSceneNodeAnimatorBlender::getType() const
 {
     return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(0xc);
-}
-
-CustomSceneNodeAnimatorBlender::~CustomSceneNodeAnimatorBlender()
-{
-}
-
-CustomSceneNodeAnimatorBlender::CustomSceneNodeAnimatorBlender()
-{
-    CustomSceneNodeAnimatorFilter::m_unk_4 = false;
-    CustomSceneNodeAnimatorFilter::m_unk_8 = 0;
-    CustomSceneNodeAnimatorFilter::m_unk_C = 0;
-    m_additiveAnimator = false;
 }
 
 void CustomSceneNodeAnimatorBlender::applyAnimationValues(unsigned int time)
@@ -120,6 +110,14 @@ void CustomSceneNodeAnimatorBlender::fakeCompile()
          reinterpret_cast<int>(m_unk_34.begin().base())) >> 2);
     for (int i = 0; i != count; ++i)
         m_unk_34[i] = 0.0f;
+}
+
+CustomSceneNodeAnimatorBlender::CustomSceneNodeAnimatorBlender()
+{
+    CustomSceneNodeAnimatorFilter::m_unk_4 = false;
+    CustomSceneNodeAnimatorFilter::m_unk_8 = 0;
+    CustomSceneNodeAnimatorFilter::m_unk_C = 0;
+    m_additiveAnimator = false;
 }
 
 void CustomSceneNodeAnimatorBlender::setAdditiveAnimator(bool additive)

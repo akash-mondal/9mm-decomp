@@ -7,7 +7,7 @@
 
 // size 0x14
 struct OptionsWidget : MenuWidget {
-    HEADER_INLINE virtual ~OptionsWidget(); // slot +0x00 0x50244
+    HEADER_INLINE virtual ~OptionsWidget() HEADER_EMPTY_BODY // slot +0x00 0x50244
 
     OptionsWidget(); // 0x4fc2e
 };

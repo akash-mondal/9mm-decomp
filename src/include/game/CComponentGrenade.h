@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerGrenadeSound.h"
 
 // size 0x34
 struct CComponentGrenade : IComponentBase {
-    HEADER_INLINE virtual ~CComponentGrenade(); // slot +0x00 0xf7c32
+    HEADER_INLINE virtual ~CComponentGrenade() HEADER_EMPTY_BODY // slot +0x00 0xf7c32
 
     HEADER_INLINE CComponentGrenade(); // 0xf5e46
     HEADER_INLINE void Load(CMemoryStream *); // 0xf8ed4

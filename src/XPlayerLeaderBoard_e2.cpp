@@ -6,6 +6,14 @@
 
 extern glitch::IDevice *g_device;;
 
+XPlayerLeaderBoard::~XPlayerLeaderBoard()
+{
+    if (m_unk_CC.get())
+        g_device->m_nullDriver->m_textureManager->removeTexture(m_unk_CC);
+    m_unk_CC.reset();
+    clearLeaderboard();
+}
+
 void XPlayerLeaderBoard::setCurrentPlayerLeaderboardAvatar(boost::intrusive_ptr<glitch::video::ITexture> avatar)
 {
     if (m_unk_CC.get())
@@ -77,12 +85,4 @@ void XPlayerLeaderBoard::DeleteAvatars()
 void XPlayerLeaderBoard::Update()
 {
     GLXPlayerWebComponent::Update();
-}
-
-XPlayerLeaderBoard::~XPlayerLeaderBoard()
-{
-    if (m_unk_CC.get())
-        g_device->m_nullDriver->m_textureManager->removeTexture(m_unk_CC);
-    m_unk_CC.reset();
-    clearLeaderboard();
 }

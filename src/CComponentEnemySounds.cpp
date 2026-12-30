@@ -7,6 +7,4 @@ void CComponentEnemySounds::Load(CMemoryStream *stream)
     m_unk_8 = stream->ReadChar() != '\0';
 }
 
-CComponentEnemySounds::~CComponentEnemySounds()
-{
-}
+DEFINED_IN_HEADER(CComponentEnemySounds::~CComponentEnemySounds() {})

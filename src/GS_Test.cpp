@@ -3,23 +3,39 @@
 #include "game/GS_Test.h"
 
 #include "Menus/HudState.h"
+
 #include "game/Application.h"
+
 #include "game/CGameObject.h"
+
 #include "game/CLevel.h"
+
 #include "game/CLobbySkin.h"
+
 #include "game/FlashManager.h"
+
 #include "game/GS_EndMultiplayer.h"
+
 #include "game/GS_InGameConnectionLost.h"
+
 #include "game/MpManager.h"
+
 #include "game/PlayerComponent.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "game/XPlayerManager.h"
+
 #include "game/gxStateStack.h"
+
 #include "glitch/IDevice.h"
+
 #include "glitch/video/CNullDriver.h"
 
 extern glitch::IDevice *g_device;
+
 extern "C" bool MP_IsWLanEnabled();
+
 int S_GetTime();
 
 enum

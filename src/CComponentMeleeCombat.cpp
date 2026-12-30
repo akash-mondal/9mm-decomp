@@ -1,9 +1,7 @@
 #include "game/CComponentMeleeCombat.h"
 #include "game/CMemoryStream.h"
 
-CComponentMeleeCombat::~CComponentMeleeCombat()
-{
-}
+DEFINED_IN_HEADER(CComponentMeleeCombat::~CComponentMeleeCombat() {})
 
 void CComponentMeleeCombat::Load(CMemoryStream *stream)
 {

@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CComponentFollowWaypoint : IComponentBase {
-    HEADER_INLINE virtual ~CComponentFollowWaypoint(); // slot +0x00 0x9c49a
+    HEADER_INLINE virtual ~CComponentFollowWaypoint() HEADER_EMPTY_BODY // slot +0x00 0x9c49a
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x9c4ae
 

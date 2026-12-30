@@ -54,6 +54,4 @@ void CComponentPlayerControl::Load(CMemoryStream* stream)
     m_unk_B8 = stream->ReadFloat();
 }
 
-CComponentPlayerControl::~CComponentPlayerControl()
-{
-}
+DEFINED_IN_HEADER(CComponentPlayerControl::~CComponentPlayerControl() {})

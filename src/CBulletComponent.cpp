@@ -231,18 +231,7 @@ inline EvBulletTravel::EvBulletTravel(const glitch::core::vector3df &from, const
         printf("assert %s failed(%d) %s\n", "obj", 37, "../../src/Game/Events/EvBulletTravel.h");
 }
 
-int EvBulletTravel::GetSize() const
-{
-    return sizeof(EvBulletTravel);
-}
-
-CComponentBullet::CComponentBullet()
-{
-}
-
-inline CComponentBullet::~CComponentBullet()
-{
-}
+DEFINED_IN_HEADER(CComponentBullet::~CComponentBullet() {})
 
 void CComponentBullet::Load(CMemoryStream *stream)
 {
@@ -268,161 +257,13 @@ void CComponentBullet::Load(CMemoryStream *stream)
     m_unk_3C = stream->ReadChar() != '\0';
 }
 
-CBulletComponent::CBulletComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-    , m_unk_78(MATERIAL_UNKNOWN)
-    , m_unk_7C(0.0f, 0.0f, 0.0f)
-    , m_unk_88(0.0f, 0.0f, 0.0f)
-    , m_unk_94(0.0f, 0.0f, 0.0f)
-    , m_unk_A0(0.0f, 0.0f, 0.0f)
-    , m_weaponType(0)
-    , m_unk_C4(false)
-    , m_hasDodgedThisBullet(false)
-    , m_unk_C6(true)
-    , m_unk_C8(NULL)
+CComponentBullet::CComponentBullet()
 {
-    CGlobalRootSceneNode *root = g_sceneManager->m_globalRootSceneNode;
-    m_bulletSceneNode = new CBulletSceneNode(root);
-    m_bulletSceneNode->setVisible(false);
-    m_unk_C4 = false;
-    m_hasDodgedThisBullet = false;
-    GlobalEventManager::GetInstance()->attach(EVENT_OBJECT_REMOVED, this);
 }
 
-CBulletComponent::~CBulletComponent()
+int EvBulletTravel::GetSize() const
 {
-    if (m_componentBullet && m_componentBullet != m_unk_8) {
-        delete m_componentBullet;
-        m_componentBullet = NULL;
-    }
-    if (m_bulletSceneNode) {
-        m_bulletSceneNode->remove();
-        m_bulletSceneNode->drop();
-    }
-    GlobalEventManager::GetInstance()->detach(EVENT_OBJECT_REMOVED, this);
-}
-
-int CBulletComponent::GetType() const
-{
-    return COMPONENT_BULLET;
-}
-
-void CBulletComponent::Load(CMemoryStream *stream)
-{
-    if (stream) {
-        m_componentBullet = new CComponentBullet();
-        m_componentBullet->Load(stream);
-    } else {
-        m_componentBullet = static_cast<CComponentBullet *>(m_unk_8);
-    }
-    m_unk_B8 = m_componentBullet->m_unk_18;
-    ReInit();
-}
-
-void CBulletComponent::Init()
-{
-    ReInit();
-}
-
-void CBulletComponent::ReInit()
-{
-    boost::intrusive_ptr<glitch::video::ITexture> texture = g_device->m_nullDriver->m_textureManager->getTexture(m_componentBullet->m_unk_4.c_str(), NULL);
-    m_bulletSceneNode->initNode(texture, m_componentBullet->m_unk_10 * 8, m_componentBullet->m_unk_14);
-    m_unk_C4 = false;
-    m_hasDodgedThisBullet = false;
-    m_unk_C8 = NULL;
-    m_unk_74 = NULL;
-}
-
-void CBulletComponent::ResetComponent()
-{
-    m_bulletSceneNode->setVisible(false);
-    m_unk_C4 = false;
-    m_hasDodgedThisBullet = false;
-}
-
-void CBulletComponent::Launch(const glitch::core::vector3df &from, const glitch::core::vector3df &to, bool isStraight, int damage, CGameObject *sender, glitch::core::vector3df spread, int range, float strength, bool isVisible, int weaponType, bool hasSound)
-{
-    m_unk_C4 = false;
-    m_hasDodgedThisBullet = false;
-    m_unk_C6 = hasSound;
-
-    int speed;
-    if (CBulletTime::GetInstance()->IsActive())
-        speed = m_componentBullet->m_unk_C + (sender->m_unk_175 && weaponType != WEAPON_TRACER ? INSTANT_SPEED : 0);
-    else
-        speed = m_componentBullet->m_unk_8;
-    if (weaponType == WEAPON_INSTANT)
-        speed = INSTANT_SPEED;
-    if (MpManager::GetInstance()->IsMultiplayerGame())
-        speed += MULTIPLAYER_EXTRA_SPEED;
-
-    if (!sender)
-        printf("assert %s failed(%d) %s\n", "pSender", 446, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Weapons/BulletComponent.cpp");
-
-    CBullet::Launch(from, to, isStraight, static_cast<float>(speed), spread, 0.0f, range, strength);
-    m_weaponType = weaponType;
-
-    glitch::core::vector3df direction = m_unk_4;
-    m_unk_94 = direction;
-    m_unk_94 = m_unk_94.normalize();
-    direction *= static_cast<float>(m_componentBullet->m_unk_14);
-
-    m_unk_74 = sender;
-    m_unk_B0 = damage;
-    m_unk_7C = from;
-    m_unk_88 = to;
-    m_unk_A0 = spread;
-    m_unk_AC = isStraight;
-    m_unk_AD = isVisible;
-    m_unk_B4 = range;
-    m_unk_BC = strength;
-
-    if (m_weaponType == WEAPON_TRACER) {
-        m_unk_C8 = CLevel::GetLevel()->GetElementById(ELEMENT_TRACER, true, false);
-        m_unk_C8->SetVisible(true);
-        CEffectComponent *effect = static_cast<CEffectComponent *>(m_unk_C8->GetComponent(COMPONENT_EFFECT));
-        if (effect) {
-            m_unk_C8->SetPosition(glitch::core::vector3df(0.0f, 0.0f, 0.0f));
-            m_gameObject->GetSceneNode()->addChild(m_unk_C8->GetSceneNode());
-            effect->SetVisible(true);
-            effect->Restart(false);
-        }
-    }
-
-    UpdateBullet(static_cast<unsigned int>(m_componentBullet->m_unk_14 / m_unk_40));
-    if (!m_unk_48) {
-        EvBulletTravel travel(m_unk_1C, m_unk_10, m_unk_BC, m_unk_B0, 0.0f, m_unk_74, m_gameObject, range);
-        GlobalEventManager::GetInstance()->raiseSync(travel);
-    }
-
-    m_bulletSceneNode->setPosition(m_unk_10);
-    m_bulletSceneNode->setDirection(direction);
-    m_bulletSceneNode->setVisible(isVisible);
-    m_gameObject->SetPosition(m_unk_10);
-
-    glitch::core::vector3df rotation(0.0f, 0.0f, 0.0f);
-    glitch::core::quaternion orientation;
-    orientation.rotationFromTo(glitch::core::vector3df(0.0f, 1.0f, 0.0f), m_unk_88 - m_unk_7C);
-    orientation.toEulerDegree(rotation);
-    rotation *= glitch::core::DEGTORAD;
-    m_gameObject->SetRotation(rotation * glitch::core::RADTODEG);
-
-    if (m_unk_74->m_unk_175) {
-        m_gameObject->PlayAnimation(CBulletTime::GetInstance()->IsActive() ? "start" : "trail", ANIMATION_FLAGS);
-        m_bulletSceneNode->setVisible(false);
-        m_gameObject->SetVisible(m_unk_AD);
-    } else {
-        CLevel::GetLevel()->m_unk_1F4 = true;
-        m_gameObject->PlayAnimation("start", ANIMATION_FLAGS);
-        if (m_weaponType == WEAPON_KNIFE || m_weaponType == WEAPON_GRENADE) {
-            m_bulletSceneNode->setVisible(false);
-            m_gameObject->SetVisible(m_unk_AD);
-        } else {
-            m_bulletSceneNode->setVisible(m_unk_AD && !CBulletTime::GetInstance()->IsActive());
-            m_gameObject->SetVisible(m_unk_AD && CBulletTime::GetInstance()->IsActive());
-        }
-    }
+    return sizeof(EvBulletTravel);
 }
 
 void CBulletComponent::Update(int milliseconds)
@@ -639,6 +480,90 @@ void CBulletComponent::DamageSingleObject(CGameObject *target)
     }
 }
 
+void CBulletComponent::Launch(const glitch::core::vector3df &from, const glitch::core::vector3df &to, bool isStraight, int damage, CGameObject *sender, glitch::core::vector3df spread, int range, float strength, bool isVisible, int weaponType, bool hasSound)
+{
+    m_unk_C4 = false;
+    m_hasDodgedThisBullet = false;
+    m_unk_C6 = hasSound;
+
+    int speed;
+    if (CBulletTime::GetInstance()->IsActive())
+        speed = m_componentBullet->m_unk_C + (sender->m_unk_175 && weaponType != WEAPON_TRACER ? INSTANT_SPEED : 0);
+    else
+        speed = m_componentBullet->m_unk_8;
+    if (weaponType == WEAPON_INSTANT)
+        speed = INSTANT_SPEED;
+    if (MpManager::GetInstance()->IsMultiplayerGame())
+        speed += MULTIPLAYER_EXTRA_SPEED;
+
+    if (!sender)
+        printf("assert %s failed(%d) %s\n", "pSender", 446, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Weapons/BulletComponent.cpp");
+
+    CBullet::Launch(from, to, isStraight, static_cast<float>(speed), spread, 0.0f, range, strength);
+    m_weaponType = weaponType;
+
+    glitch::core::vector3df direction = m_unk_4;
+    m_unk_94 = direction;
+    m_unk_94 = m_unk_94.normalize();
+    direction *= static_cast<float>(m_componentBullet->m_unk_14);
+
+    m_unk_74 = sender;
+    m_unk_B0 = damage;
+    m_unk_7C = from;
+    m_unk_88 = to;
+    m_unk_A0 = spread;
+    m_unk_AC = isStraight;
+    m_unk_AD = isVisible;
+    m_unk_B4 = range;
+    m_unk_BC = strength;
+
+    if (m_weaponType == WEAPON_TRACER) {
+        m_unk_C8 = CLevel::GetLevel()->GetElementById(ELEMENT_TRACER, true, false);
+        m_unk_C8->SetVisible(true);
+        CEffectComponent *effect = static_cast<CEffectComponent *>(m_unk_C8->GetComponent(COMPONENT_EFFECT));
+        if (effect) {
+            m_unk_C8->SetPosition(glitch::core::vector3df(0.0f, 0.0f, 0.0f));
+            m_gameObject->GetSceneNode()->addChild(m_unk_C8->GetSceneNode());
+            effect->SetVisible(true);
+            effect->Restart(false);
+        }
+    }
+
+    UpdateBullet(static_cast<unsigned int>(m_componentBullet->m_unk_14 / m_unk_40));
+    if (!m_unk_48) {
+        EvBulletTravel travel(m_unk_1C, m_unk_10, m_unk_BC, m_unk_B0, 0.0f, m_unk_74, m_gameObject, range);
+        GlobalEventManager::GetInstance()->raiseSync(travel);
+    }
+
+    m_bulletSceneNode->setPosition(m_unk_10);
+    m_bulletSceneNode->setDirection(direction);
+    m_bulletSceneNode->setVisible(isVisible);
+    m_gameObject->SetPosition(m_unk_10);
+
+    glitch::core::vector3df rotation(0.0f, 0.0f, 0.0f);
+    glitch::core::quaternion orientation;
+    orientation.rotationFromTo(glitch::core::vector3df(0.0f, 1.0f, 0.0f), m_unk_88 - m_unk_7C);
+    orientation.toEulerDegree(rotation);
+    rotation *= glitch::core::DEGTORAD;
+    m_gameObject->SetRotation(rotation * glitch::core::RADTODEG);
+
+    if (m_unk_74->m_unk_175) {
+        m_gameObject->PlayAnimation(CBulletTime::GetInstance()->IsActive() ? "start" : "trail", ANIMATION_FLAGS);
+        m_bulletSceneNode->setVisible(false);
+        m_gameObject->SetVisible(m_unk_AD);
+    } else {
+        CLevel::GetLevel()->m_unk_1F4 = true;
+        m_gameObject->PlayAnimation("start", ANIMATION_FLAGS);
+        if (m_weaponType == WEAPON_KNIFE || m_weaponType == WEAPON_GRENADE) {
+            m_bulletSceneNode->setVisible(false);
+            m_gameObject->SetVisible(m_unk_AD);
+        } else {
+            m_bulletSceneNode->setVisible(m_unk_AD && !CBulletTime::GetInstance()->IsActive());
+            m_gameObject->SetVisible(m_unk_AD && CBulletTime::GetInstance()->IsActive());
+        }
+    }
+}
+
 void CBulletComponent::TriggerExplosion(CGameObject *explosion)
 {
     CEffectComponent *effect = static_cast<CEffectComponent *>(explosion->GetComponent(COMPONENT_EFFECT));
@@ -656,13 +581,60 @@ void CBulletComponent::TriggerExplosion(CGameObject *explosion)
     }
 }
 
-void CBulletComponent::Remove()
+CBulletComponent::CBulletComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+    , m_unk_78(MATERIAL_UNKNOWN)
+    , m_unk_7C(0.0f, 0.0f, 0.0f)
+    , m_unk_88(0.0f, 0.0f, 0.0f)
+    , m_unk_94(0.0f, 0.0f, 0.0f)
+    , m_unk_A0(0.0f, 0.0f, 0.0f)
+    , m_weaponType(0)
+    , m_unk_C4(false)
+    , m_hasDodgedThisBullet(false)
+    , m_unk_C6(true)
+    , m_unk_C8(NULL)
 {
+    CGlobalRootSceneNode *root = g_sceneManager->m_globalRootSceneNode;
+    m_bulletSceneNode = new CBulletSceneNode(root);
     m_bulletSceneNode->setVisible(false);
     m_unk_C4 = false;
     m_hasDodgedThisBullet = false;
-    m_gameObject->ReqInvalidate();
+    GlobalEventManager::GetInstance()->attach(EVENT_OBJECT_REMOVED, this);
+}
+
+CBulletComponent::~CBulletComponent()
+{
+    if (m_componentBullet && m_componentBullet != m_unk_8) {
+        delete m_componentBullet;
+        m_componentBullet = NULL;
+    }
+    if (m_bulletSceneNode) {
+        m_bulletSceneNode->remove();
+        m_bulletSceneNode->drop();
+    }
+    GlobalEventManager::GetInstance()->detach(EVENT_OBJECT_REMOVED, this);
+}
+
+void CBulletComponent::ReInit()
+{
+    boost::intrusive_ptr<glitch::video::ITexture> texture = g_device->m_nullDriver->m_textureManager->getTexture(m_componentBullet->m_unk_4.c_str(), NULL);
+    m_bulletSceneNode->initNode(texture, m_componentBullet->m_unk_10 * 8, m_componentBullet->m_unk_14);
+    m_unk_C4 = false;
+    m_hasDodgedThisBullet = false;
+    m_unk_C8 = NULL;
+    m_unk_74 = NULL;
+}
+
+void CBulletComponent::Load(CMemoryStream *stream)
+{
+    if (stream) {
+        m_componentBullet = new CComponentBullet();
+        m_componentBullet->Load(stream);
+    } else {
+        m_componentBullet = static_cast<CComponentBullet *>(m_unk_8);
+    }
     m_unk_B8 = m_componentBullet->m_unk_18;
+    ReInit();
 }
 
 void CBulletComponent::onEvent(const IEvent *event, const EventManager *)
@@ -676,6 +648,15 @@ void CBulletComponent::onEvent(const IEvent *event, const EventManager *)
     }
 }
 
+void CBulletComponent::Remove()
+{
+    m_bulletSceneNode->setVisible(false);
+    m_unk_C4 = false;
+    m_hasDodgedThisBullet = false;
+    m_gameObject->ReqInvalidate();
+    m_unk_B8 = m_componentBullet->m_unk_18;
+}
+
 int CBulletComponent::GetSenderTeam() const
 {
     if (!m_unk_74)
@@ -686,9 +667,9 @@ int CBulletComponent::GetSenderTeam() const
     return 0;
 }
 
-int CBulletComponent::GetWeaponType()
+void CBulletComponent::SetBulletDodged(bool dodged)
 {
-    return m_weaponType;
+    m_hasDodgedThisBullet = dodged;
 }
 
 bool CBulletComponent::HasDodgedThisBullet()
@@ -696,7 +677,24 @@ bool CBulletComponent::HasDodgedThisBullet()
     return m_hasDodgedThisBullet;
 }
 
-void CBulletComponent::SetBulletDodged(bool dodged)
+int CBulletComponent::GetWeaponType()
 {
-    m_hasDodgedThisBullet = dodged;
+    return m_weaponType;
+}
+
+void CBulletComponent::Init()
+{
+    ReInit();
+}
+
+int CBulletComponent::GetType() const
+{
+    return COMPONENT_BULLET;
+}
+
+void CBulletComponent::ResetComponent()
+{
+    m_bulletSceneNode->setVisible(false);
+    m_unk_C4 = false;
+    m_hasDodgedThisBullet = false;
 }

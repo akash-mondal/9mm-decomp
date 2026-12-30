@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerFlare.h"
 
 // size 0x20
 struct CComponentLensFlare : IComponentBase {
-    HEADER_INLINE virtual ~CComponentLensFlare(); // slot +0x00 0x204f0
+    HEADER_INLINE virtual ~CComponentLensFlare() HEADER_EMPTY_BODY // slot +0x00 0x204f0
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x20b18
 

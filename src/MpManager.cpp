@@ -189,6 +189,11 @@ const char *const MP_MUSIC[40] = {
 const int MpManager::POSITION_SYNC_INTERVAL = 66;
 MpManager *MpManager::Singleton;
 
+static inline bool IsInactive(MpPlayer *player)
+{
+    return !player->m_gameObject->m_unk_13C || player->m_unk_1C;
+}
+
 bool MpManager::MP_ClientSync()
 {
     MP_HandleIncomingMessages();
@@ -1925,11 +1930,6 @@ void MpManager::MP_GetNumberOfPlayersPerTeam(int &team1, int &team2)
     }
 }
 
-static inline bool IsInactive(MpPlayer *player)
-{
-    return !player->m_gameObject->m_unk_13C || player->m_unk_1C;
-}
-
 void MpManager::MP_GetClosestEnemyAndFriendDistTo(int team, const glitch::core::vector3df &position, float &friendDistance, float &enemyDistance)
 {
     enemyDistance = 3.4028235e+38f;
@@ -2657,6 +2657,11 @@ void MpManager::MP_ResumeMusic()
     m_unk_40 = MP_MUSIC_RESUMED;
 }
 
+const char *MpManager::MP_GetOutroMusic() const
+{
+    return MP_MUSIC[m_unk_8 * 10 + 9];
+}
+
 bool MpManager::MP_MatchStarted()
 {
     return !m_unk_36 && m_unk_38 < 1000;
@@ -2705,9 +2710,4 @@ Comms *MpManager::GetComms()
 bool MpManager::IsServer()
 {
     return m_comms->m_unk_3C;
-}
-
-const char *MpManager::MP_GetOutroMusic() const
-{
-    return *reinterpret_cast<char **>(m_unk_8 * 0x28 + 0x51e8c4);
 }

@@ -14,18 +14,6 @@ struct GyroscopeMacOSX : GyroscopeBase {
     static GyroscopeMacOSX *Singleton;
 };
 
-GyroscopeControl::GyroscopeControl()
-{
-}
-
-void GyroscopeControl::onEvent(float, float, float, float, float, float)
-{
-}
-
-void GyroscopeControl::UseGyroscope(bool)
-{
-}
-
 // place unknown
 
 GyroscopeControl::~GyroscopeControl()
@@ -34,4 +22,16 @@ GyroscopeControl::~GyroscopeControl()
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x11,
                "../../src/IO/Gyroscope/GyroscopeMacOSX.h");
     GyroscopeMacOSX::Singleton->RegisterForEvents(NULL);
+}
+
+void GyroscopeControl::UseGyroscope(bool)
+{
+}
+
+void GyroscopeControl::onEvent(float, float, float, float, float, float)
+{
+}
+
+GyroscopeControl::GyroscopeControl()
+{
 }

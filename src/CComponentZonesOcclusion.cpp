@@ -7,6 +7,4 @@ void CComponentZonesOcclusion::Load(CMemoryStream *stream)
     m_unk_8 = stream->ReadInt();
 }
 
-CComponentZonesOcclusion::~CComponentZonesOcclusion()
-{
-}
+DEFINED_IN_HEADER(CComponentZonesOcclusion::~CComponentZonesOcclusion() {})

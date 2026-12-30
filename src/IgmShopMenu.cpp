@@ -1,5 +1,3 @@
 #include "game/IgmShopMenu.h"
 
-IgmShopMenu::~IgmShopMenu()
-{
-}
+DEFINED_IN_HEADER(IgmShopMenu::~IgmShopMenu() {})

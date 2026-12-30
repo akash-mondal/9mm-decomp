@@ -12,36 +12,18 @@ static inline unsigned int FloatToUnsigned(float value)
     return result;
 }
 
-CPVSCellSpace::CPVSCellSpace(const glitch::core::vector3df &origin,
-                             const glitch::core::vector3df &xStep,
-                             const glitch::core::vector3df &yStep,
-                             const glitch::core::vector3df &zStep,
-                             unsigned int width,
-                             unsigned int height,
-                             unsigned int depth)
-    : m_unk_0(0.0f, 0.0f, 0.0f),
-      m_unk_C(0.0f, 0.0f, 0.0f),
-      m_unk_18(0.0f, 0.0f, 0.0f),
-      m_unk_24(0.0f, 0.0f, 0.0f),
-      m_unk_34(glitch::core::CMatrix4<float>::E_CONSTRUCTOR_2)
+CPVSCellSpace &CPVSCellSpace::operator=(const CPVSCellSpace &other)
 {
-    m_unk_78 = width;
-    m_unk_7C = height;
-    m_unk_80 = depth;
-    m_unk_0.X = origin.X;
-    m_unk_0.Y = origin.Y;
-    m_unk_0.Z = origin.Z;
-    m_unk_C.X = xStep.X;
-    m_unk_C.Y = xStep.Y;
-    m_unk_C.Z = xStep.Z;
-    m_unk_18.X = yStep.X;
-    m_unk_18.Y = yStep.Y;
-    m_unk_18.Z = yStep.Z;
-    m_unk_24.X = zStep.X;
-    m_unk_24.Y = zStep.Y;
-    m_unk_24.Z = zStep.Z;
-    m_unk_30 = false;
-    calcTransMatrix();
+    m_unk_0 = other.m_unk_0;
+    m_unk_C = other.m_unk_C;
+    m_unk_18 = other.m_unk_18;
+    m_unk_24 = other.m_unk_24;
+    m_unk_30 = other.m_unk_30;
+    m_unk_34 = other.m_unk_34;
+    m_unk_78 = other.m_unk_78;
+    m_unk_7C = other.m_unk_7C;
+    m_unk_80 = other.m_unk_80;
+    return *this;
 }
 
 int CPVSCellSpace::getCellForPosition(const glitch::core::vector3df &position) const
@@ -79,18 +61,36 @@ int CPVSCellSpace::getCellForPositionXYZ(const glitch::core::vector3df &position
     return -1;
 }
 
-CPVSCellSpace &CPVSCellSpace::operator=(const CPVSCellSpace &other)
+CPVSCellSpace::CPVSCellSpace(const glitch::core::vector3df &origin,
+                             const glitch::core::vector3df &xStep,
+                             const glitch::core::vector3df &yStep,
+                             const glitch::core::vector3df &zStep,
+                             unsigned int width,
+                             unsigned int height,
+                             unsigned int depth)
+    : m_unk_0(0.0f, 0.0f, 0.0f),
+      m_unk_C(0.0f, 0.0f, 0.0f),
+      m_unk_18(0.0f, 0.0f, 0.0f),
+      m_unk_24(0.0f, 0.0f, 0.0f),
+      m_unk_34(glitch::core::CMatrix4<float>::E_CONSTRUCTOR_2)
 {
-    m_unk_0 = other.m_unk_0;
-    m_unk_C = other.m_unk_C;
-    m_unk_18 = other.m_unk_18;
-    m_unk_24 = other.m_unk_24;
-    m_unk_30 = other.m_unk_30;
-    m_unk_34 = other.m_unk_34;
-    m_unk_78 = other.m_unk_78;
-    m_unk_7C = other.m_unk_7C;
-    m_unk_80 = other.m_unk_80;
-    return *this;
+    m_unk_78 = width;
+    m_unk_7C = height;
+    m_unk_80 = depth;
+    m_unk_0.X = origin.X;
+    m_unk_0.Y = origin.Y;
+    m_unk_0.Z = origin.Z;
+    m_unk_C.X = xStep.X;
+    m_unk_C.Y = xStep.Y;
+    m_unk_C.Z = xStep.Z;
+    m_unk_18.X = yStep.X;
+    m_unk_18.Y = yStep.Y;
+    m_unk_18.Z = yStep.Z;
+    m_unk_24.X = zStep.X;
+    m_unk_24.Y = zStep.Y;
+    m_unk_24.Z = zStep.Z;
+    m_unk_30 = false;
+    calcTransMatrix();
 }
 
 CPVSCellSpace::CPVSCellSpace()

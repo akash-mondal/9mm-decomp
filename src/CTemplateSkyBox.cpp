@@ -7,6 +7,4 @@ void CTemplateSkyBox::Load(CMemoryStream* stream)
     m_unk_C = stream->ReadInt();
 }
 
-CTemplateSkyBox::~CTemplateSkyBox()
-{
-}
+DEFINED_IN_HEADER(CTemplateSkyBox::~CTemplateSkyBox() {})

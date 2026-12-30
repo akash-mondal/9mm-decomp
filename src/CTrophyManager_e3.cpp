@@ -8,21 +8,83 @@
 #include "game/CGameProgress.h"
 #include "game/CBulletTime.h"
 
-void CTrophyManager::OnXpGained(int xpGained)
+void CTrophyManager::OnDodgeBullet()
 {
-    int oldXp;
-    int oldLevel;
-    int newLevel;
+    if (m_unk_0[3])
+        return;
 
-    MpManager *manager = MpManager::GetInstance();
-    oldXp = manager->m_unk_4510[manager->m_unk_4]->m_unk_34;
-    oldLevel = MpManager::Singleton->MP_GetPlayerLevel(oldXp - xpGained);
-    m_unk_74 += xpGained;
+    if (!CBulletTime::Singleton) {
+        printf("assert %s failed(%d) %s\n",
+               "0 != Singleton",
+               0x10,
+               "../../src/Game/Gameplay/BulletTime.h");
+    }
 
-    newLevel = MpManager::GetInstance()->MP_GetPlayerLevel(oldXp);
-    while (oldLevel < newLevel) {
-        ++oldLevel;
-        CGameProgress::GetInstance()->m_upgradesManager.LevelUp(oldLevel);
+    if (CBulletTime::Singleton->IsActive() && ++m_unk_40 > 9)
+        UnlockTrophy(3);
+}
+
+void CTrophyManager::OnInterrogationEnd()
+{
+    if (!m_unk_0[0xb] && m_unk_48)
+        UnlockTrophy(0xb);
+}
+
+void CTrophyManager::OnInterrogationMistake()
+{
+    if (!m_unk_0[0xb])
+        m_unk_48 = false;
+    if (!m_unk_0[0x10])
+        m_unk_49 = false;
+}
+
+void CTrophyManager::OnObjectDestroyed()
+{
+    if (!m_unk_0[6] && ++m_unk_30 > 0x14)
+        UnlockTrophy(6);
+}
+
+void CTrophyManager::OnWeaponPickup(int weaponId)
+{
+    if (m_unk_0[0xd] || (weaponId != 0x23d7 && weaponId != 0x23dc &&
+                         weaponId != 0x23df && weaponId != 0x2365))
+        return;
+
+    if (!MpManager::GetInstance()->IsMultiplayerGame())
+        UnlockTrophy(0xd);
+}
+
+void CTrophyManager::OnAmmoPickup(int ammo)
+{
+    if (!m_unk_0[0xc] && ammo > 0x3e8)
+        UnlockTrophy(0xc);
+}
+
+void CTrophyManager::OnMpMatchEnded(bool won, int flags)
+{
+    if (!m_unk_0[0x20]) {
+        int matchCount = ++m_unk_54;
+        if (!m_unk_0[0x1d] && matchCount > 9)
+            UnlockTrophy(0x1d);
+        else if (!m_unk_0[0x1e] && matchCount > 0x31)
+            UnlockTrophy(0x1e);
+        else if (!m_unk_0[0x1f] && matchCount > 0x63)
+            UnlockTrophy(0x1f);
+        else if (matchCount > 0x3e7)
+            UnlockTrophy(0x20);
+    }
+
+    if (!m_unk_0[0x21] && won && (m_unk_58 |= flags) == 3)
+        UnlockTrophy(0x21);
+
+    if (!m_unk_24 && won) {
+        int winCount = ++m_unk_5C;
+        if (!m_unk_0[0x22] && winCount > 9)
+            UnlockTrophy(0x22);
+        else if (!m_unk_0[0x23] && winCount > 0x63)
+            UnlockTrophy(0x23);
+        else if (winCount > 0x3e7)
+            UnlockTrophy(0x24);
     }
 }
 
@@ -61,82 +123,20 @@ void CTrophyManager::UnlockStoryAchievement(int eTrophyID)
         UnlockTrophy(trophy);
 }
 
-void CTrophyManager::OnMpMatchEnded(bool won, int flags)
+void CTrophyManager::OnXpGained(int xpGained)
 {
-    if (!m_unk_0[0x20]) {
-        int matchCount = ++m_unk_54;
-        if (!m_unk_0[0x1d] && matchCount > 9)
-            UnlockTrophy(0x1d);
-        else if (!m_unk_0[0x1e] && matchCount > 0x31)
-            UnlockTrophy(0x1e);
-        else if (!m_unk_0[0x1f] && matchCount > 0x63)
-            UnlockTrophy(0x1f);
-        else if (matchCount > 0x3e7)
-            UnlockTrophy(0x20);
+    int oldXp;
+    int oldLevel;
+    int newLevel;
+
+    MpManager *manager = MpManager::GetInstance();
+    oldXp = manager->m_unk_4510[manager->m_unk_4]->m_unk_34;
+    oldLevel = MpManager::Singleton->MP_GetPlayerLevel(oldXp - xpGained);
+    m_unk_74 += xpGained;
+
+    newLevel = MpManager::GetInstance()->MP_GetPlayerLevel(oldXp);
+    while (oldLevel < newLevel) {
+        ++oldLevel;
+        CGameProgress::GetInstance()->m_upgradesManager.LevelUp(oldLevel);
     }
-
-    if (!m_unk_0[0x21] && won && (m_unk_58 |= flags) == 3)
-        UnlockTrophy(0x21);
-
-    if (!m_unk_24 && won) {
-        int winCount = ++m_unk_5C;
-        if (!m_unk_0[0x22] && winCount > 9)
-            UnlockTrophy(0x22);
-        else if (!m_unk_0[0x23] && winCount > 0x63)
-            UnlockTrophy(0x23);
-        else if (winCount > 0x3e7)
-            UnlockTrophy(0x24);
-    }
-}
-
-void CTrophyManager::OnAmmoPickup(int ammo)
-{
-    if (!m_unk_0[0xc] && ammo > 0x3e8)
-        UnlockTrophy(0xc);
-}
-
-void CTrophyManager::OnWeaponPickup(int weaponId)
-{
-    if (m_unk_0[0xd] || (weaponId != 0x23d7 && weaponId != 0x23dc &&
-                         weaponId != 0x23df && weaponId != 0x2365))
-        return;
-
-    if (!MpManager::GetInstance()->IsMultiplayerGame())
-        UnlockTrophy(0xd);
-}
-
-void CTrophyManager::OnObjectDestroyed()
-{
-    if (!m_unk_0[6] && ++m_unk_30 > 0x14)
-        UnlockTrophy(6);
-}
-
-void CTrophyManager::OnInterrogationMistake()
-{
-    if (!m_unk_0[0xb])
-        m_unk_48 = false;
-    if (!m_unk_0[0x10])
-        m_unk_49 = false;
-}
-
-void CTrophyManager::OnInterrogationEnd()
-{
-    if (!m_unk_0[0xb] && m_unk_48)
-        UnlockTrophy(0xb);
-}
-
-void CTrophyManager::OnDodgeBullet()
-{
-    if (m_unk_0[3])
-        return;
-
-    if (!CBulletTime::Singleton) {
-        printf("assert %s failed(%d) %s\n",
-               "0 != Singleton",
-               0x10,
-               "../../src/Game/Gameplay/BulletTime.h");
-    }
-
-    if (CBulletTime::Singleton->IsActive() && ++m_unk_40 > 9)
-        UnlockTrophy(3);
 }

@@ -257,7 +257,6 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 		case EET_LOG_TEXT_EVENT:
 		case EET_USER_EVENT:
 		case EET_JOYSTICK_INPUT_EVENT:
-		case static_cast<EGUI_ELEMENT_TYPE>(2147483647):
 			break;
 		}
 	}

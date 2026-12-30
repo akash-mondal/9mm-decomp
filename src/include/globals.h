@@ -79,7 +79,7 @@ extern const char *g_buttonsNames[12]; // 0x516880 size 0x30
 extern const char *FALL_ANIMS[9]; // 0x5168c0 size 0x24
 extern const char *FALL_SOUNDS[7]; // 0x5168e4 size 0x1c
 extern const char *MOVE_ANIM_NAMES[13][76]; // 0x516900 size 0xf80
-extern const char *NPC_SHOOT_ANIM_NAMES[39]; // 0x517880 size 0x9c
+extern const char *NPC_SHOOT_ANIM_NAMES[13][3]; // 0x517880 size 0x9c
 extern const char *NPC_IDLE_STANDING_ANIM_NAMES[9]; // 0x51791c size 0x24
 extern const char *NPC_HURT_ANIM_NAMES[16][2]; // 0x517940 size 0x80
 extern const char *STATE_ANIM_NAMES[14][72]; // 0x5179c0 size 0xfc0
@@ -360,7 +360,7 @@ extern wchar_t XMLWSChar[10]; // 0x545960 size 0x28
 }}
 namespace glitch { namespace memory {
 // Matrix4Pool: see glitch/core/SAlignedMalloc.h // 0x599038 size 0x18
-extern unsigned char Aabbox3dfPool[24]; // 0x599050 size 0x18, type not known
+// Aabbox3dfPool: see glitch/scene/CBatchMesh.h // 0x599050 size 0x18
 }}
 namespace glitch { namespace ps {
 }}

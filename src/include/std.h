@@ -53,11 +53,18 @@
 #else
 #define HEADER_EMPTY_BODY {}
 #endif
+// a body that the original had in the header: HEADER_INLINE f(bool) HEADER_BODY({ ... }). Constructors need it: only with the
+// body in sight a constant bool argument is stored as a byte, as in the original
+#ifdef __clang__
+#define HEADER_BODY(...) ;
+#else
+#define HEADER_BODY(...) __VA_ARGS__
+#endif
 // our definition of a function whose body {} already stands in the header (HEADER_EMPTY_BODY): only the tester's compiler needs it
 #ifdef __clang__
-#define DEFINED_IN_HEADER(definition) definition
+#define DEFINED_IN_HEADER(...) __VA_ARGS__
 #else
-#define DEFINED_IN_HEADER(definition)
+#define DEFINED_IN_HEADER(...)
 #endif
 // a destructor that the original class did not declare: GCC makes it by itself (and then it stores the class's own vtable, an empty {} does not)
 #ifdef __clang__

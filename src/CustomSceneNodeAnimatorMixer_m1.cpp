@@ -3,6 +3,28 @@
 #include "functions.h"
 #include "globals.h"
 
+DEFINED_IN_HEADER(CustomSceneNodeAnimatorMixer::~CustomSceneNodeAnimatorMixer() {})
+
+void CustomSceneNodeAnimatorMixer::compile(
+    std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > *stream)
+{
+    glitch::collada::CSceneNodeAnimatorBlender::compile(stream);
+
+    int targetCount = getTargetCount();
+    unsigned int weightCount = m_unk_28.size();
+
+    m_unk_88.clear();
+    m_unk_88.resize(targetCount);
+    m_unk_94.resize(targetCount);
+
+    for (int target = 0; target != targetCount; ++target) {
+        m_unk_88[target].resize(weightCount, 0.0f);
+        m_unk_94[target].resize(weightCount, 0.0f);
+        for (unsigned int weight = 0; weight != weightCount; ++weight)
+            m_unk_88[target][weight] = weight == 0 ? 1.0f : 0.0f;
+    }
+}
+
 void CustomSceneNodeAnimatorMixer::computeAnimationValues(unsigned int time)
 {
     if (!m_unk_4) {
@@ -70,28 +92,4 @@ void CustomSceneNodeAnimatorMixer::applyAnimationValues(unsigned int time)
                                  m_unk_58[i],
                                  m_unk_64[i]);
     }
-}
-
-void CustomSceneNodeAnimatorMixer::compile(
-    std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > *stream)
-{
-    glitch::collada::CSceneNodeAnimatorBlender::compile(stream);
-
-    int targetCount = getTargetCount();
-    unsigned int weightCount = m_unk_28.size();
-
-    m_unk_88.clear();
-    m_unk_88.resize(targetCount);
-    m_unk_94.resize(targetCount);
-
-    for (int target = 0; target != targetCount; ++target) {
-        m_unk_88[target].resize(weightCount, 0.0f);
-        m_unk_94[target].resize(weightCount, 0.0f);
-        for (unsigned int weight = 0; weight != weightCount; ++weight)
-            m_unk_88[target][weight] = weight == 0 ? 1.0f : 0.0f;
-    }
-}
-
-CustomSceneNodeAnimatorMixer::~CustomSceneNodeAnimatorMixer()
-{
 }

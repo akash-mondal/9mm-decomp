@@ -45,6 +45,11 @@ bool GS_FlashMainMenu::s_showIntro = false;
 bool GS_FlashMainMenu::s_showCredits = false;
 bool GS_FlashMainMenu::s_showDisplay = false;
 
+bool GS_FlashMainMenu::isKindOf(int kind)
+{
+    return kind == 3;
+}
+
 int GS_FlashMainMenu::Create()
 {
     if (m_unk_1D) {
@@ -306,9 +311,4 @@ void GS_FlashMainMenu::onEvent(const IEvent *, const EventManager *)
 
 void GS_FlashMainMenu::Resume()
 {
-}
-
-bool GS_FlashMainMenu::isKindOf(int kind)
-{
-    return kind == 3;
 }

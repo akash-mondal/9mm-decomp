@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
 #include "glitch/video/CPrimitiveStream.h"
+#include "glitch/video/CVertexStreams.h"
 
 namespace glitch { namespace scene {
 // size 0x2C
@@ -14,12 +15,14 @@ struct CMeshBuffer : glitch::IReferenceCounted {
 
     CMeshBuffer(const boost::intrusive_ptr<glitch::video::CVertexStreams> &vertexStreams, const glitch::video::CPrimitiveStream &primitiveStream) // only inlined in the original
         : glitch::IReferenceCounted(0), m_unk_8(vertexStreams), m_primitiveStream(primitiveStream), m_unk_24(0), m_unk_28(false) {}
-    HEADER_INLINE CMeshBuffer(unsigned int, const glitch::video::CPrimitiveStream &, bool); // 0x2d4b7e
+    HEADER_INLINE CMeshBuffer(unsigned int streams, const glitch::video::CPrimitiveStream &primitives, bool value)
+        HEADER_BODY(: IReferenceCounted(0), m_unk_8(glitch::video::CVertexStreams::allocate(streams)), m_primitiveStream(primitives), m_unk_24(0), m_unk_28(value) {}) // 0x2d4b7e
     CMeshBuffer(glitch::video::IVideoDriver *, glitch::collada::SMesh &, unsigned int, const glitch::collada::SBufferConfig &, const glitch::collada::SBufferConfig &); // 0x39bd12
 
+    boost::intrusive_ptr<const glitch::video::CVertexStreams> getVertexStreams() const { return m_unk_8; } // only inlined in the original
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_8; // +0x8
     glitch::video::CPrimitiveStream m_primitiveStream; // +0xC
-    int m_unk_24; // +0x24
+    glitch::video::CDriverBinding *m_unk_24; // +0x24
     bool m_unk_28; // +0x28
     char pad_29[3]; // +0x29
 };

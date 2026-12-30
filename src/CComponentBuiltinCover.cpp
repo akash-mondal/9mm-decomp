@@ -2,6 +2,4 @@
 #include "game/CContainerCoverPoint.h"
 #include "game/CMemoryStream.h"
 
-CComponentBuiltinCover::~CComponentBuiltinCover()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinCover::~CComponentBuiltinCover() {})

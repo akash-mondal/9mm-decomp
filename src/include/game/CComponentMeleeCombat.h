@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentMeleeCombat : IComponentBase {
-    HEADER_INLINE virtual ~CComponentMeleeCombat(); // slot +0x00 0xf6e54
+    HEADER_INLINE virtual ~CComponentMeleeCombat() HEADER_EMPTY_BODY // slot +0x00 0xf6e54
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf66dc
 

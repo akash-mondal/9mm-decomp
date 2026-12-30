@@ -7,7 +7,7 @@
 
 // size 0x14
 struct MainMenuCustomizeControlsWidget : MenuWidget {
-    HEADER_INLINE virtual ~MainMenuCustomizeControlsWidget(); // slot +0x00 0x5049a
+    HEADER_INLINE virtual ~MainMenuCustomizeControlsWidget() HEADER_EMPTY_BODY // slot +0x00 0x5049a
 
     MainMenuCustomizeControlsWidget(); // 0x4fe50
 };

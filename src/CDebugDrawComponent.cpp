@@ -5,9 +5,7 @@
 
 
 
-CComponentDebugDraw::~CComponentDebugDraw()
-{
-}
+DEFINED_IN_HEADER(CComponentDebugDraw::~CComponentDebugDraw() {})
 
 void CDebugDrawComponent::DebugCapsule::operator=(const CDebugDrawComponent::DebugCapsule &other)
 {

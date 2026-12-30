@@ -4,32 +4,7 @@
 
 extern void *g_00520f18;
 
-StateAutomat::State::~State()
-{
-}
-
-void StateAutomat::State::FreeData()
-{
-    for (int i = 0; i < m_sa_State->m_unk_10; ++i)
-        delete[] m_sa_State->m_unk_18[i];
-
-    delete[] m_sa_State->m_unk_18;
-    delete[] m_sa_State->m_unk_14;
-}
-
-void StateAutomat::State::SaveLoad(CMemoryStream *stream)
-{
-    stream->Read(m_unk_C);
-    stream->Read(m_unk_10);
-    stream->Read(m_unk_14);
-}
-
-void StateAutomat::State::SaveSave(CMemoryStream *stream)
-{
-    stream->Write(m_unk_C);
-    stream->Write(m_unk_10);
-    stream->Write(m_unk_14);
-}
+DEFINED_IN_HEADER(StateAutomat::State::~State() {})
 
 StateAutomat::State::State(StateAutomat &stateAutomat, const Structs::SA_State &stateData)
     : m_sa_State(&stateData),
@@ -54,4 +29,27 @@ StateAutomat::State::State(StateAutomat &stateAutomat, const Structs::SA_State &
         if (subAutomatCount > 0)
             m_stateAutomat = stateAutomat.GetSubAutomat(subAutomatNames, subAutomatCount);
     }
+}
+
+void StateAutomat::State::SaveSave(CMemoryStream *stream)
+{
+    stream->Write(m_unk_C);
+    stream->Write(m_unk_10);
+    stream->Write(m_unk_14);
+}
+
+void StateAutomat::State::SaveLoad(CMemoryStream *stream)
+{
+    stream->Read(m_unk_C);
+    stream->Read(m_unk_10);
+    stream->Read(m_unk_14);
+}
+
+void StateAutomat::State::FreeData()
+{
+    for (int i = 0; i < m_sa_State->m_unk_10; ++i)
+        delete[] m_sa_State->m_unk_18[i];
+
+    delete[] m_sa_State->m_unk_18;
+    delete[] m_sa_State->m_unk_14;
 }

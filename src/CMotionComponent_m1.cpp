@@ -10,153 +10,6 @@
 #include "glitch/core/triangle3d.h"
 #include "glitch/core/vector3d.h"
 
-void CMotionComponent::SaveSave(CMemoryStream *stream)
-{
-    stream->Write(m_unk_20);
-    stream->Write(m_unk_24);
-    stream->Write(m_unk_28);
-    stream->Write(m_unk_34);
-    stream->Write(m_unk_38);
-    stream->Write(m_unk_44);
-    stream->Write(m_unk_48);
-    stream->Write(m_unk_54);
-    stream->Write(m_unk_60);
-    stream->Write(m_unk_6C);
-    stream->Write(m_unk_70);
-    stream->Write(m_unk_7C);
-    stream->Write(m_unk_88);
-    stream->Write(m_unk_90);
-    stream->Write(m_unk_9C);
-    stream->Write(m_unk_A0);
-    stream->Write(m_unk_A4);
-    stream->Write(m_unk_A8);
-    stream->Write(m_unk_AC);
-    stream->Write(m_unk_B0);
-    stream->Write(m_unk_B4);
-    stream->Write(m_unk_B8);
-    stream->Write(m_unk_10C);
-    stream->Write(m_unk_110);
-    stream->Write(m_unk_11C);
-    stream->Write(m_unk_120);
-    stream->Write(m_unk_124);
-    stream->Write(m_unk_128);
-    stream->Write(m_unk_12C);
-    stream->Write(m_unk_130);
-    stream->Write(m_unk_134);
-    stream->Write(m_unk_138);
-    stream->Write(m_unk_13C);
-    stream->Write(m_unk_148);
-    stream->Write(m_unk_14C);
-    stream->Write(m_unk_150);
-    stream->Write(m_unk_154);
-    stream->Write(m_unk_158);
-    stream->Write(m_unk_15C);
-    stream->Write(m_unk_15D);
-    stream->Write(m_unk_15E);
-    stream->Write(m_unk_160);
-    stream->Write(m_unk_164);
-    stream->Write(m_unk_184);
-    stream->Write(m_unk_178);
-    stream->Write(m_unk_190);
-}
-
-CMotionComponent::CMotionComponent(CGameObject *owner)
-    : IComponent(owner)
-    , m_componentMotion(NULL)
-    , m_unk_28(0.0f, 0.0f, 0.0f)
-    , m_unk_38(0.0f, 0.0f, 0.0f)
-    , m_unk_48(0.0f, 0.0f, 0.0f)
-    , m_unk_54(0.0f, 0.0f, 0.0f)
-    , m_unk_60(0.0f, 0.0f, 0.0f)
-    , m_unk_70(0.0f, 0.0f, 0.0f)
-    , m_unk_7C(0.0f, 0.0f, 0.0f)
-    , m_unk_90(0.0f, 0.0f, 0.0f)
-    , m_unk_A0(0.0f)
-    , m_unk_A4(0.0f)
-    , m_unk_A8(0.0f)
-    , m_unk_AC(0.0f)
-    , m_unk_B0(0.0f)
-    , m_unk_B4(0.0f)
-    , m_unk_B8(0.0f, 0.0f, 0.0f)
-    , m_unk_C4(0)
-    , m_unk_C8(0)
-    , m_unk_CC(0.0f)
-    , m_componentListenerArray()
-    , m_unk_10C(0)
-    , m_unk_110(0)
-    , m_unk_114(false)
-    , m_unk_115(false)
-    , m_unk_118(-1)
-    , m_unk_11C(false)
-    , m_unk_120(0.0f)
-    , m_unk_124(0.0f)
-    , m_unk_128(0.0f)
-    , m_unk_12C(0.0f)
-    , m_unk_130(0.0f)
-    , m_unk_134(0.0f)
-    , m_unk_138(true)
-    , m_unk_13C(0.0f, 0.0f, 0.0f)
-    , m_unk_148(0.0f)
-    , m_unk_14C(1.0f)
-    , m_unk_150(0.0f)
-    , m_unk_154(false)
-    , m_unk_158(0)
-    , m_unk_15C(true)
-    , m_unk_15D(false)
-    , m_unk_15E(false)
-    , m_unk_15F(false)
-    , m_unk_168(false)
-    , m_unk_169(false)
-    , m_unk_16C(0)
-    , m_unk_178(0.0f, 0.0f, 0.0f)
-    , m_unk_184(0.0f, 0.0f, 0.0f)
-    , m_unk_190(0.0f, 0.0f, 0.0f)
-    , m_unk_19D(false)
-{
-    m_navPath = new CNavPath();
-    ResetComponent();
-}
-
-bool CMotionComponent::SetNextPointOnPath()
-{
-    glitch::core::vector3df point;
-    float distSq;
-    do {
-        point = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-        if (!m_navPath->GetNextPoint(point)) {
-            return false;
-        }
-        m_unk_38 = point;
-        float diffX = IComponent::m_gameObject->m_unk_58.X - point.X;
-        float diffY = IComponent::m_gameObject->m_unk_58.Y - point.Y;
-        float diffZ = IComponent::m_gameObject->m_unk_58.Z - point.Z;
-        distSq = diffX * diffX + diffY * diffY + diffZ * diffZ;
-    } while (distSq < 121.0f);
-
-    m_unk_28.X = point.X - IComponent::m_gameObject->m_unk_58.X;
-    m_unk_28.Y = point.Y - IComponent::m_gameObject->m_unk_58.Y;
-    m_unk_28.Z = point.Z - IComponent::m_gameObject->m_unk_58.Z;
-    m_unk_34 = __builtin_sqrtf(
-        m_unk_28.X * m_unk_28.X +
-        m_unk_28.Y * m_unk_28.Y +
-        m_unk_28.Z * m_unk_28.Z);
-
-    if (m_unk_138) {
-        m_gameObject = CLevel::GetLevel()->GetPlayer();
-        m_unk_11C = true;
-        m_unk_9C = 140.0f;
-    }
-
-    if (m_unk_34 > 0.0f) {
-        float invLen = 1.0f / m_unk_34;
-        m_unk_28.X *= invLen;
-        m_unk_28.Y *= invLen;
-        m_unk_28.Z *= invLen;
-    }
-
-    return true;
-}
-
 void CMotionComponent::JumpForward()
 {
     m_unk_20 = false;
@@ -243,4 +96,151 @@ void CMotionComponent::JumpForward()
         IComponent::m_gameObject->m_npcAnimationComponent->SetCurrentAnimationSpeed(m_componentMotion->m_unk_3C);
     }
     m_unk_24 = 7;
+}
+
+bool CMotionComponent::SetNextPointOnPath()
+{
+    glitch::core::vector3df point;
+    float distSq;
+    do {
+        point = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+        if (!m_navPath->GetNextPoint(point)) {
+            return false;
+        }
+        m_unk_38 = point;
+        float diffX = IComponent::m_gameObject->m_unk_58.X - point.X;
+        float diffY = IComponent::m_gameObject->m_unk_58.Y - point.Y;
+        float diffZ = IComponent::m_gameObject->m_unk_58.Z - point.Z;
+        distSq = diffX * diffX + diffY * diffY + diffZ * diffZ;
+    } while (distSq < 121.0f);
+
+    m_unk_28.X = point.X - IComponent::m_gameObject->m_unk_58.X;
+    m_unk_28.Y = point.Y - IComponent::m_gameObject->m_unk_58.Y;
+    m_unk_28.Z = point.Z - IComponent::m_gameObject->m_unk_58.Z;
+    m_unk_34 = __builtin_sqrtf(
+        m_unk_28.X * m_unk_28.X +
+        m_unk_28.Y * m_unk_28.Y +
+        m_unk_28.Z * m_unk_28.Z);
+
+    if (m_unk_138) {
+        m_gameObject = CLevel::GetLevel()->GetPlayer();
+        m_unk_11C = true;
+        m_unk_9C = 140.0f;
+    }
+
+    if (m_unk_34 > 0.0f) {
+        float invLen = 1.0f / m_unk_34;
+        m_unk_28.X *= invLen;
+        m_unk_28.Y *= invLen;
+        m_unk_28.Z *= invLen;
+    }
+
+    return true;
+}
+
+CMotionComponent::CMotionComponent(CGameObject *owner)
+    : IComponent(owner)
+    , m_componentMotion(NULL)
+    , m_unk_28(0.0f, 0.0f, 0.0f)
+    , m_unk_38(0.0f, 0.0f, 0.0f)
+    , m_unk_48(0.0f, 0.0f, 0.0f)
+    , m_unk_54(0.0f, 0.0f, 0.0f)
+    , m_unk_60(0.0f, 0.0f, 0.0f)
+    , m_unk_70(0.0f, 0.0f, 0.0f)
+    , m_unk_7C(0.0f, 0.0f, 0.0f)
+    , m_unk_90(0.0f, 0.0f, 0.0f)
+    , m_unk_A0(0.0f)
+    , m_unk_A4(0.0f)
+    , m_unk_A8(0.0f)
+    , m_unk_AC(0.0f)
+    , m_unk_B0(0.0f)
+    , m_unk_B4(0.0f)
+    , m_unk_B8(0.0f, 0.0f, 0.0f)
+    , m_unk_C4(0)
+    , m_unk_C8(0)
+    , m_unk_CC(0.0f)
+    , m_componentListenerArray()
+    , m_unk_10C(0)
+    , m_unk_110(0)
+    , m_unk_114(false)
+    , m_unk_115(false)
+    , m_unk_118(-1)
+    , m_unk_11C(false)
+    , m_unk_120(0.0f)
+    , m_unk_124(0.0f)
+    , m_unk_128(0.0f)
+    , m_unk_12C(0.0f)
+    , m_unk_130(0.0f)
+    , m_unk_134(0.0f)
+    , m_unk_138(true)
+    , m_unk_13C(0.0f, 0.0f, 0.0f)
+    , m_unk_148(0.0f)
+    , m_unk_14C(1.0f)
+    , m_unk_150(0.0f)
+    , m_unk_154(false)
+    , m_unk_158(0)
+    , m_unk_15C(true)
+    , m_unk_15D(false)
+    , m_unk_15E(false)
+    , m_unk_15F(false)
+    , m_unk_168(false)
+    , m_unk_169(false)
+    , m_unk_16C(0)
+    , m_unk_178(0.0f, 0.0f, 0.0f)
+    , m_unk_184(0.0f, 0.0f, 0.0f)
+    , m_unk_190(0.0f, 0.0f, 0.0f)
+    , m_unk_19D(false)
+{
+    m_navPath = new CNavPath();
+    ResetComponent();
+}
+
+void CMotionComponent::SaveSave(CMemoryStream *stream)
+{
+    stream->Write(m_unk_20);
+    stream->Write(m_unk_24);
+    stream->Write(m_unk_28);
+    stream->Write(m_unk_34);
+    stream->Write(m_unk_38);
+    stream->Write(m_unk_44);
+    stream->Write(m_unk_48);
+    stream->Write(m_unk_54);
+    stream->Write(m_unk_60);
+    stream->Write(m_unk_6C);
+    stream->Write(m_unk_70);
+    stream->Write(m_unk_7C);
+    stream->Write(m_unk_88);
+    stream->Write(m_unk_90);
+    stream->Write(m_unk_9C);
+    stream->Write(m_unk_A0);
+    stream->Write(m_unk_A4);
+    stream->Write(m_unk_A8);
+    stream->Write(m_unk_AC);
+    stream->Write(m_unk_B0);
+    stream->Write(m_unk_B4);
+    stream->Write(m_unk_B8);
+    stream->Write(m_unk_10C);
+    stream->Write(m_unk_110);
+    stream->Write(m_unk_11C);
+    stream->Write(m_unk_120);
+    stream->Write(m_unk_124);
+    stream->Write(m_unk_128);
+    stream->Write(m_unk_12C);
+    stream->Write(m_unk_130);
+    stream->Write(m_unk_134);
+    stream->Write(m_unk_138);
+    stream->Write(m_unk_13C);
+    stream->Write(m_unk_148);
+    stream->Write(m_unk_14C);
+    stream->Write(m_unk_150);
+    stream->Write(m_unk_154);
+    stream->Write(m_unk_158);
+    stream->Write(m_unk_15C);
+    stream->Write(m_unk_15D);
+    stream->Write(m_unk_15E);
+    stream->Write(m_unk_160);
+    stream->Write(m_unk_164);
+    stream->Write(m_unk_184);
+    stream->Write(m_unk_178);
+    stream->Write(m_unk_190);
 }

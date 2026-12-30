@@ -7,7 +7,7 @@
 
 // size 0x14
 struct ServerListWidget : MenuWidget {
-    HEADER_INLINE virtual ~ServerListWidget(); // slot +0x00 0x5060a
+    HEADER_INLINE virtual ~ServerListWidget() HEADER_EMPTY_BODY // slot +0x00 0x5060a
 
     ServerListWidget(); // 0x4ffa0
 };

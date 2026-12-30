@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerJump.h"
 
 // size 0x10
 struct CComponentJump : IComponentBase {
-    HEADER_INLINE virtual ~CComponentJump(); // slot +0x00 0xa8828
+    HEADER_INLINE virtual ~CComponentJump() HEADER_EMPTY_BODY // slot +0x00 0xa8828
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xa8b72
 

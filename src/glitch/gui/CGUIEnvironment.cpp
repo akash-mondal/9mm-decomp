@@ -3,6 +3,9 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIEnvironment.h"
+#include "glitch/core/binary_search_templates.h"
+#include "glitch/irrString.h"
+#include "glitch/video/SScopedDriverOption.h"
 #include "glitch/io/CXMLAttributesReader.h"
 #include "glitch/io/CXMLAttributesWriter.h"
 #include "glitch/gui/CDefaultGUIElementFactory.h"
@@ -118,7 +121,7 @@ glitch::gui::IGUIFont *CGUIEnvironment::getFont(const char *filename)
 	else
 		f.m_unk_0 = filename ? filename : "";
 
-	core::makeLower(f.m_unk_0);
+	core::makeLower<core::stringc>(f.m_unk_0);
 
 	int index = core::binary_search(m_unk_DC, f);
 	if (index != -1)
@@ -249,6 +252,8 @@ CGUIEnvironment::CGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSys
 
 void CGUIEnvironment::loadBuiltInFont()
 {
+	const video::SScopedDriverOption noMipMaps(m_videoDriver, static_cast<video::E_VIDEO_DRIVER_OPTION>(0x2000), false);
+
 	const char* filename = "#DefaultFont";
 	io::IReadFile* file = io::createMemoryReadFile(BuiltInFontData, BuiltInFontDataSize, filename, false);
 
@@ -295,12 +300,6 @@ CGUIEnvironment::~CGUIEnvironment()
 		m_toolTip.Element = 0;
 	}
 
-	if (m_fileSystem)
-	{
-		m_fileSystem->drop();
-		m_fileSystem = 0;
-	}
-
 	if (m_osOperator)
 	{
 		m_osOperator->drop();
@@ -340,7 +339,7 @@ glitch::gui::IGUISpriteBank *CGUIEnvironment::getSpriteBank(const char *filename
 	else
 		b.m_unk_0 = filename ? filename : "";
 
-	core::makeLower(b.m_unk_0);
+	core::makeLower<core::stringc>(b.m_unk_0);
 
 	int index = core::binary_search(m_unk_E8, b);
 	if (index != -1)
@@ -528,6 +527,42 @@ glitch::gui::IGUIToolBar *CGUIEnvironment::addToolBar(glitch::gui::IGUIElement *
 	IGUIToolBar* b = new CGUIToolBar(this, parent, id, core::recti(0,0,10,10));
 	b->drop();
 	return b;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::getElementById(int id, glitch::gui::IGUIElement *start)
+{
+	if (!start)
+		start = getRootGUIElement();
+
+	if (start->getID() == id)
+		return start;
+
+	const std::list<IGUIElement *, core::SAllocator<IGUIElement *> > &children = start->getChildren();
+	for (std::list<IGUIElement *, core::SAllocator<IGUIElement *> >::const_iterator it = children.begin(); it != children.end(); ++it)
+	{
+		IGUIElement *element = getElementById(id, *it);
+		if (element)
+			return element;
+	}
+	return 0;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::getElementByName(const char *name, glitch::gui::IGUIElement *start)
+{
+	if (!start)
+		start = getRootGUIElement();
+
+	if (!strcmp(start->getName(), name))
+		return start;
+
+	const std::list<IGUIElement *, core::SAllocator<IGUIElement *> > &children = start->getChildren();
+	for (std::list<IGUIElement *, core::SAllocator<IGUIElement *> >::const_iterator it = children.begin(); it != children.end(); ++it)
+	{
+		IGUIElement *element = getElementByName(name, *it);
+		if (element)
+			return element;
+	}
+	return 0;
 }
 
 void CGUIEnvironment::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
@@ -1036,7 +1071,8 @@ void CGUIEnvironment::serializeAttributes(glitch::io::IAttributes *out, glitch::
 
 	if (skin)
 	{
-		out->addEnum("Skin", static_cast<int>(getSkin()->getType()), GUISkinTypeNames);
+		const EGUI_SKIN_TYPE type = getSkin()->getType();
+		out->addEnum("Skin", type, GUISkinTypeNames);
 		skin->serializeAttributes(out, options);
 
 }
@@ -1217,7 +1253,7 @@ glitch::gui::IGUIElement *CGUIEnvironment::getFocus() const
 
 glitch::gui::CGUIImage *CGUIEnvironment::addImage(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, const wchar_t *text)
 {
-	IGUIImage* img = new CGUIImage(this, parent ? parent : this,
+	CGUIImage* img = new CGUIImage(this, parent ? parent : this,
 		id, rectangle);
 
 	if (text)
@@ -1233,7 +1269,7 @@ glitch::gui::CGUIImage *CGUIEnvironment::addImage(const boost::intrusive_ptr<gli
 	if (image)
 		sz = image->getSize();
 
-	IGUIImage* img = new CGUIImage(this, parent ? parent : this,
+	CGUIImage* img = new CGUIImage(this, parent ? parent : this,
 		id, core::recti(pos, sz));
 
 	if (text)
@@ -1417,7 +1453,7 @@ bool CGUIEnvironment::removeTTFont(glitch::io::IReadFile *readFile, unsigned int
 
 
 
-glitch::io::IFileSystem *glitch::gui::CGUIEnvironment::getFileSystem() const
+const boost::intrusive_ptr<glitch::io::IFileSystem> &glitch::gui::CGUIEnvironment::getFileSystem() const
 {
-    return reinterpret_cast<const glitch::io::IFileSystem *>(&m_fileSystem);
+    return m_fileSystem;
 }

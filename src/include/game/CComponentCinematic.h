@@ -4,10 +4,15 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerTrackCinematicCamera.h"
+#include "game/CContainerTrackCinematicScript.h"
+#include "game/CContainerTrackCinematicSound.h"
+#include "game/CContainerTracksAnimatedObject.h"
+#include "game/CContainerTracksGame.h"
 
 // size 0x50
 struct CComponentCinematic : IComponentBase {
-    HEADER_INLINE virtual ~CComponentCinematic(); // slot +0x00 0x8fd40
+    HEADER_INLINE virtual ~CComponentCinematic() HEADER_EMPTY_BODY // slot +0x00 0x8fd40
 
     HEADER_INLINE CComponentCinematic(); // 0x89846
     HEADER_INLINE void Load(CMemoryStream *); // 0x9212e

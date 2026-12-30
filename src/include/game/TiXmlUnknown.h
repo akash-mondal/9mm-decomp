@@ -7,7 +7,7 @@
 
 // size 0x2C
 struct TiXmlUnknown : TiXmlNode {
-    HEADER_INLINE virtual ~TiXmlUnknown(); // slot +0x00 0x21bd70
+    HEADER_INLINE virtual ~TiXmlUnknown() HEADER_EMPTY_BODY // slot +0x00 0x21bd70
     virtual void Print(__sFILE *, int) const; // slot +0x08 0x219880
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding); // slot +0x0C 0x21ca00
     HEADER_INLINE virtual TiXmlUnknown *ToUnknown() const; // slot +0x1C 0x21bca0

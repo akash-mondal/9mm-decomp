@@ -9,6 +9,4 @@ void CComponentBuiltinCollisionPlane::Load(CMemoryStream *stream)
     m_unk_10 = stream->ReadInt();
 }
 
-CComponentBuiltinCollisionPlane::~CComponentBuiltinCollisionPlane()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinCollisionPlane::~CComponentBuiltinCollisionPlane() {})

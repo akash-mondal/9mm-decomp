@@ -16,8 +16,6 @@ glitch::core::stringc::basic_string(const glitch::core::stringc& other)
 #include "game/CContainerHitProperty.h"
 #include "game/CMemoryStream.h"
 
-
-
 CContainerHitProperty::CContainerHitProperty()
 {
 }
@@ -36,4 +34,3 @@ void CContainerHitProperty::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_4);
     stream->ReadString(m_unk_8);
 }
-

@@ -12,6 +12,4 @@ void CComponentThrowMotion::Load(CMemoryStream* stream)
     m_unk_1C = stream->ReadInt();
 }
 
-CComponentThrowMotion::~CComponentThrowMotion()
-{
-}
+DEFINED_IN_HEADER(CComponentThrowMotion::~CComponentThrowMotion() {})

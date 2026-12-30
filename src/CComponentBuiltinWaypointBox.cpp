@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-CComponentBuiltinWaypointBox::~CComponentBuiltinWaypointBox()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinWaypointBox::~CComponentBuiltinWaypointBox() {})

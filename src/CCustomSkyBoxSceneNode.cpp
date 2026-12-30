@@ -14,26 +14,32 @@ typedef boost::intrusive::list_impl<
         true> >
     SceneNodeList;
 
-void CCustomSkyBoxSceneNode::setIgnoreCamZ(bool ignore)
+glitch::scene::E_SCENE_NODE_TYPE CCustomSkyBoxSceneNode::getType() const
 {
-    m_ignoreCamZ = ignore;
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x5f796b73);
 }
 
-const glitch::core::aabbox3df &CCustomSkyBoxSceneNode::getBoundingBox() const
+CCustomSkyBoxSceneNode::~CCustomSkyBoxSceneNode()
 {
-    return m_sceneNode->getBoundingBox();
+    m_unk_13C.clear();
+    if (m_sceneNode) {
+        m_sceneNode->remove();
+        m_sceneNode->drop();
+        m_sceneNode = 0;
+    }
 }
 
-void CCustomSkyBoxSceneNode::onAnimate(unsigned int time)
+bool CCustomSkyBoxSceneNode::onRegisterSceneNode()
 {
-    if (m_sceneNode)
-        m_sceneNode->onAnimate(time);
-}
+    if (m_unk_108 & 1) {
+        glitch::scene::CSceneManager *sceneManager = m_sceneManager;
+        boost::intrusive_ptr<glitch::video::CMaterial> material;
+        sceneManager->registerNodeForRendering(
+            this, material, reinterpret_cast<void *>(1),
+            glitch::scene::ESNRP_2, 0, 0x7fffffff);
+    }
 
-bool CCustomSkyBoxSceneNode::clone(glitch::scene::ISceneNode *,
-                                   glitch::scene::CSceneManager *)
-{
-    return 0;
+    return glitch::scene::ISceneNode::onRegisterSceneNode();
 }
 
 void CCustomSkyBoxSceneNode::collectSkyboxNodes(glitch::scene::ISceneNode *node)
@@ -52,30 +58,24 @@ void CCustomSkyBoxSceneNode::collectSkyboxNodes(glitch::scene::ISceneNode *node)
         collectSkyboxNodes(&*child);
 }
 
-bool CCustomSkyBoxSceneNode::onRegisterSceneNode()
+bool CCustomSkyBoxSceneNode::clone(glitch::scene::ISceneNode *,
+                                   glitch::scene::CSceneManager *)
 {
-    if (m_unk_108 & 1) {
-        glitch::scene::CSceneManager *sceneManager = m_sceneManager;
-        boost::intrusive_ptr<glitch::video::CMaterial> material;
-        sceneManager->registerNodeForRendering(
-            this, material, reinterpret_cast<void *>(1),
-            glitch::scene::ESNRP_2, 0, 0x7fffffff);
-    }
-
-    return glitch::scene::ISceneNode::onRegisterSceneNode();
+    return 0;
 }
 
-CCustomSkyBoxSceneNode::~CCustomSkyBoxSceneNode()
+void CCustomSkyBoxSceneNode::onAnimate(unsigned int time)
 {
-    m_unk_13C.clear();
-    if (m_sceneNode) {
-        m_sceneNode->remove();
-        m_sceneNode->drop();
-        m_sceneNode = 0;
-    }
+    if (m_sceneNode)
+        m_sceneNode->onAnimate(time);
 }
 
-glitch::scene::E_SCENE_NODE_TYPE CCustomSkyBoxSceneNode::getType() const
+const glitch::core::aabbox3df &CCustomSkyBoxSceneNode::getBoundingBox() const
 {
-    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x5f796b73);
+    return m_sceneNode->getBoundingBox();
+}
+
+void CCustomSkyBoxSceneNode::setIgnoreCamZ(bool ignore)
+{
+    m_ignoreCamZ = ignore;
 }

@@ -17,6 +17,9 @@ template<typename T, memory::E_MEMORY_HINT HINT> struct SAllocator {
     size_type max_size() const { return size_type(-1) / sizeof(T); }
     void construct(pointer p, const T& v) { ::new ((void*)p) T(v); }
     void destroy(pointer p) { p->~T(); }
+    // as user allocator of a boost pool
+    static char *malloc(size_type bytes) { return static_cast<char *>(GlitchAlloc(bytes, HINT)); }
+    static void free(char *block) { GlitchFree(block); }
 };
 template<typename T, typename U, memory::E_MEMORY_HINT H> inline bool operator==(const SAllocator<T, H>&, const SAllocator<U, H>&) { return true; }
 template<typename T, typename U, memory::E_MEMORY_HINT H> inline bool operator!=(const SAllocator<T, H>&, const SAllocator<U, H>&) { return false; }

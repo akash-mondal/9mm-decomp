@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/DetectGamepad.h"
-
 #include "game/Application.h"
 #include "game/CGameSettings.h"
 #include "game/CStrings.h"
@@ -14,11 +12,9 @@
 #include "game/MenuWidget.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
-
 #include <cmath>
 
 void GXCharToChar(char *, const char *, bool);
-
 enum
 {
     MENU_IN_GAME = 33,
@@ -41,8 +37,6 @@ enum
     STRING_MOVE_RIGHT = 1403,
     STRING_MOVE_LEFT = 1404
 };
-
-// the order in which the buttons are asked for
 int g_BtnsSequence[BUTTON_COUNT] = { 9, 8, 3, 0, 1, 2, 4, 5, 6, 7, 10, 11 };
 const char *g_buttonsNames[BUTTON_COUNT] = {
     "Button_4",
@@ -58,76 +52,92 @@ const char *g_buttonsNames[BUTTON_COUNT] = {
     "Stick_left",
     "Stick_right",
 };
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
+namespace Menus {
+int g_axisDetected = AXIS_NONE;
+}
+namespace Menus {
+int g_axisMove = 0;
+}
 
 namespace Menus {
-
-int g_axisDetected = AXIS_NONE;
-int g_axisMove = 0;
-
-bool DetectGamepad::Notify(const MenuWidget *, int)
+void DetectGamepad::Update()
 {
-    return false;
-}
-
-DetectGamepad::~DetectGamepad()
-{
-}
-
-DetectGamepad::DetectGamepad(int stateId)
-    : MenuState("DetectGamepad")
-    , m_unk_C8(stateId)
-{
-    m_unk_90.push_back(m_unk_C8);
-
-    if (m_unk_C8 == MENU_IN_GAME) {
-        m_flashButton = new FlashButton("btn_igmback", BUTTON_IGM_BACK, "txt_back", 0x2fc, false, false);
-    } else {
-        m_flashButton = new FlashButton("btn_back", BUTTON_BACK, "txt_back", 0x54, false, false);
-    }
-    m_unk_5C.push_back(m_flashButton);
-}
-
-void DetectGamepad::LostFocus()
-{
-    MenuState::LostFocus();
-    FlashManager::GetInstance()->m_unk_284 = false;
-
-    if (m_unk_C8 == MENU_IN_GAME)
-        FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
-
-    EvJoystick::s_sendOnlyAxis = 0;
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-
-    GlobalEventManager::GetInstance()->detach(EVENT_JOYSTICK, this);
-}
-
-void DetectGamepad::HandleEvent(const SEventInfo &event)
-{
-    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C != EVENT_PRESS)
+    MenuState::Update();
+    if (m_unk_D4 != STEP_FINISHED)
         return;
 
-    switch (event.m_unk_20) {
-    case BUTTON_BACK:
+    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 12, 12);
+    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 13, 13);
+    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 15, 15);
+    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 14, 14);
+
+    bool complete = true;
+    for (int i = 0; i < 16; ++i) {
+        if (CGameSettings::GetInstance()->GetGamepadButton(m_unk_D0, i) == -1) {
+            complete = false;
+            break;
+        }
+    }
+
+    if (complete) {
+        CGameSettings::GetInstance()->SetGamepadId(m_unk_D0, Application::GetInstance()->m_unk_B0);
+        CGameSettings::GetInstance()->m_unk_78 = m_unk_D0;
+        CGameSettings::GetInstance()->Save();
         VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
         FlashManager::GetInstance()->PopMenu(false);
-        break;
-    case BUTTON_IGM_BACK:
-        VoxSoundManager::GetInstance()->Play("sfx_dealer_int_wrong_answer", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-        FlashManager::GetInstance()->PopMenu(false);
-        break;
+        EvJoystick::s_sendOnlyAxis = false;
     }
 }
+}
 
+namespace Menus {
+void DetectGamepad::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager::GetInstance()->m_unk_284 = true;
+
+    if (m_unk_C8 == MENU_IN_GAME) {
+        FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
+        FlashManager::GetInstance()->SetVisible("Gamepad_menu_BG", true, false);
+    }
+
+    char text[1024];
+    CStrings *strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x153c / 4], false);
+    FlashManager::GetInstance()->SetText("txt_title_detect", text, false, true);
+    FlashManager::GetInstance()->SetVisible("txt_title_detect", true, false);
+
+    strings = Application::GetInstance()->m_unk_44;
+    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x15e8 / 4], false);
+    FlashManager::GetInstance()->SetText("Gamepad_text", text, false);
+    FlashManager::GetInstance()->SetVisible("Gamepad_text", true, false);
+
+    m_unk_D0 = CGameSettings::GetInstance()->FindGamepadMapSlot(Application::GetInstance()->m_unk_B0);
+    if (m_unk_D0 == -1) {
+        m_unk_D0 = CGameSettings::GetInstance()->FindGamepadMapFreeSlot();
+        if (m_unk_D0 == -1) {
+            m_unk_D0 = 0;
+            CGameSettings::GetInstance()->EraseGamepadMappingSlot(0);
+        }
+    }
+
+    for (int i = 0; i < BUTTON_COUNT; ++i)
+        FlashManager::GetInstance()->SetVisible(g_buttonsNames[i], false, false);
+    FlashManager::GetInstance()->SetVisible("Stick_anim_right", false, false);
+    FlashManager::GetInstance()->SetVisible("Stick_anim_left", false, false);
+    m_unk_D4 = 0;
+    FlashManager::GetInstance()->SetVisible(g_buttonsNames[g_BtnsSequence[0]], true, false);
+
+    GetFlashEventManager()->SetHandler(this);
+    GlobalEventManager::GetInstance()->attach(EVENT_JOYSTICK, this);
+}
+}
+
+namespace Menus {
 void DetectGamepad::onEvent(const IEvent *event, const EventManager *)
 {
     if (event->m_unk_4 != EVENT_JOYSTICK)
@@ -178,75 +188,73 @@ void DetectGamepad::onEvent(const IEvent *event, const EventManager *)
         }
     }
 }
-
-void DetectGamepad::GotFocus()
-{
-    MenuState::GotFocus();
-    FlashManager::GetInstance()->m_unk_284 = true;
-
-    if (m_unk_C8 == MENU_IN_GAME) {
-        FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
-        FlashManager::GetInstance()->SetVisible("Gamepad_menu_BG", true, false);
-    }
-
-    char text[1024];
-    CStrings *strings = Application::GetInstance()->m_unk_44;
-    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x153c / 4], false);
-    FlashManager::GetInstance()->SetText("txt_title_detect", text, false, true);
-    FlashManager::GetInstance()->SetVisible("txt_title_detect", true, false);
-
-    strings = Application::GetInstance()->m_unk_44;
-    GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x15e8 / 4], false);
-    FlashManager::GetInstance()->SetText("Gamepad_text", text, false);
-    FlashManager::GetInstance()->SetVisible("Gamepad_text", true, false);
-
-    m_unk_D0 = CGameSettings::GetInstance()->FindGamepadMapSlot(Application::GetInstance()->m_unk_B0);
-    if (m_unk_D0 == -1) {
-        m_unk_D0 = CGameSettings::GetInstance()->FindGamepadMapFreeSlot();
-        if (m_unk_D0 == -1) {
-            m_unk_D0 = 0;
-            CGameSettings::GetInstance()->EraseGamepadMappingSlot(0);
-        }
-    }
-
-    for (int i = 0; i < BUTTON_COUNT; ++i)
-        FlashManager::GetInstance()->SetVisible(g_buttonsNames[i], false, false);
-    FlashManager::GetInstance()->SetVisible("Stick_anim_right", false, false);
-    FlashManager::GetInstance()->SetVisible("Stick_anim_left", false, false);
-    m_unk_D4 = 0;
-    FlashManager::GetInstance()->SetVisible(g_buttonsNames[g_BtnsSequence[0]], true, false);
-
-    GetFlashEventManager()->SetHandler(this);
-    GlobalEventManager::GetInstance()->attach(EVENT_JOYSTICK, this);
 }
 
-void DetectGamepad::Update()
+namespace Menus {
+void DetectGamepad::HandleEvent(const SEventInfo &event)
 {
-    MenuState::Update();
-    if (m_unk_D4 != STEP_FINISHED)
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C != EVENT_PRESS)
         return;
 
-    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 12, 12);
-    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 13, 13);
-    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 15, 15);
-    CGameSettings::GetInstance()->SetGamepadButton(m_unk_D0, 14, 14);
-
-    bool complete = true;
-    for (int i = 0; i < 16; ++i) {
-        if (CGameSettings::GetInstance()->GetGamepadButton(m_unk_D0, i) == -1) {
-            complete = false;
-            break;
-        }
-    }
-
-    if (complete) {
-        CGameSettings::GetInstance()->SetGamepadId(m_unk_D0, Application::GetInstance()->m_unk_B0);
-        CGameSettings::GetInstance()->m_unk_78 = m_unk_D0;
-        CGameSettings::GetInstance()->Save();
+    switch (event.m_unk_20) {
+    case BUTTON_BACK:
         VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
         FlashManager::GetInstance()->PopMenu(false);
-        EvJoystick::s_sendOnlyAxis = false;
+        break;
+    case BUTTON_IGM_BACK:
+        VoxSoundManager::GetInstance()->Play("sfx_dealer_int_wrong_answer", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        FlashManager::GetInstance()->PopMenu(false);
+        break;
     }
 }
+}
 
+namespace Menus {
+void DetectGamepad::LostFocus()
+{
+    MenuState::LostFocus();
+    FlashManager::GetInstance()->m_unk_284 = false;
+
+    if (m_unk_C8 == MENU_IN_GAME)
+        FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
+
+    EvJoystick::s_sendOnlyAxis = 0;
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+
+    GlobalEventManager::GetInstance()->detach(EVENT_JOYSTICK, this);
+}
+}
+
+namespace Menus {
+DetectGamepad::DetectGamepad(int stateId)
+    : MenuState("DetectGamepad")
+    , m_unk_C8(stateId)
+{
+    m_unk_90.push_back(m_unk_C8);
+
+    if (m_unk_C8 == MENU_IN_GAME) {
+        m_flashButton = new FlashButton("btn_igmback", BUTTON_IGM_BACK, "txt_back", 0x2fc, false, false);
+    } else {
+        m_flashButton = new FlashButton("btn_back", BUTTON_BACK, "txt_back", 0x54, false, false);
+    }
+    m_unk_5C.push_back(m_flashButton);
+}
+}
+
+namespace Menus {
+DetectGamepad::~DetectGamepad()
+{
+}
+}
+
+namespace Menus {
+bool DetectGamepad::Notify(const MenuWidget *, int)
+{
+    return false;
+}
 }

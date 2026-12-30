@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 // size about 0x2C (never allocated alone)
 struct IMultipleRenderTarget : glitch::video::IRenderTarget {
-    HEADER_INLINE virtual ~IMultipleRenderTarget(); // slot +0x00 0x3844e2
+    HEADER_IMPLICIT(virtual ~IMultipleRenderTarget();) // slot +0x00 0x3844e2
     virtual unsigned char getColorFormat() const = 0; // slot +0x18
     virtual bool addTarget(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::IRenderBuffer> &) = 0; // slot +0x1C
     virtual bool addTarget(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned int) = 0; // slot +0x20

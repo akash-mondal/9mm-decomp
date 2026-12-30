@@ -8,6 +8,4 @@ void CComponentFireTrailAI::Load(CMemoryStream *stream)
     m_unk_C = stream->ReadInt();
 }
 
-CComponentFireTrailAI::~CComponentFireTrailAI()
-{
-}
+DEFINED_IN_HEADER(CComponentFireTrailAI::~CComponentFireTrailAI() {})

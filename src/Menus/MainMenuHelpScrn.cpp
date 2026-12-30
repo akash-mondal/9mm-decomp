@@ -69,10 +69,6 @@ MainMenuHelpScrn::MainMenuHelpScrn()
     InitHelpMessages();
 }
 
-MainMenuHelpScrn::~MainMenuHelpScrn()
-{
-}
-
 void MainMenuHelpScrn::InitHelpMessages()
 {
     std::vector<int> page;
@@ -222,24 +218,6 @@ void MainMenuHelpScrn::GotFocus()
     FocusButton(2);
 }
 
-void MainMenuHelpScrn::LostFocus()
-{
-    MenuState::LostFocus();
-    m_unk_5C[2]->SetState(4);
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-void MainMenuHelpScrn::Update()
-{
-    MenuState::Update();
-}
-
-bool MainMenuHelpScrn::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
 void MainMenuHelpScrn::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -267,6 +245,46 @@ void MainMenuHelpScrn::HandleEvent(const SEventInfo &event)
         FlashManager::GetInstance()->PopMenu(false);
         break;
     }
+}
+
+void MainMenuHelpScrn::FocusRightControl()
+{
+    GoForward();
+    FLASH_DBG(8, "BTN_HELP_ARROW_FRONT, SCREEN %d", m_unk_114);
+    VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    FocusButton(0);
+}
+
+void MainMenuHelpScrn::GoForward()
+{
+    if (m_unk_118.empty())
+        return;
+
+    if (m_unk_114 == (int)m_unk_118.size() - 1)
+        m_unk_114 = 0;
+    else
+        ++m_unk_114;
+    DisplayHelpMessage(m_unk_114);
+}
+
+void MainMenuHelpScrn::FocusLeftControl()
+{
+    GoBackward();
+    FLASH_DBG(8, "BTN_HELP_ARROW_BACK, SCREEN %d", m_unk_114);
+    VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    FocusButton(1);
+}
+
+void MainMenuHelpScrn::GoBackward()
+{
+    if (m_unk_118.empty())
+        return;
+
+    if (m_unk_114 == 0)
+        m_unk_114 = m_unk_118.size() - 1;
+    else
+        --m_unk_114;
+    DisplayHelpMessage(m_unk_114);
 }
 
 void MainMenuHelpScrn::DisplayHelpMessage(int page)
@@ -377,28 +395,21 @@ void MainMenuHelpScrn::FormatHelpString(char *text, int page, int line)
     }
 }
 
-void MainMenuHelpScrn::GoForward()
+void MainMenuHelpScrn::LostFocus()
 {
-    if (m_unk_118.empty())
-        return;
-
-    if (m_unk_114 == (int)m_unk_118.size() - 1)
-        m_unk_114 = 0;
-    else
-        ++m_unk_114;
-    DisplayHelpMessage(m_unk_114);
+    MenuState::LostFocus();
+    m_unk_5C[2]->SetState(4);
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
 }
 
-void MainMenuHelpScrn::GoBackward()
+MainMenuHelpScrn::~MainMenuHelpScrn()
 {
-    if (m_unk_118.empty())
-        return;
+}
 
-    if (m_unk_114 == 0)
-        m_unk_114 = m_unk_118.size() - 1;
-    else
-        --m_unk_114;
-    DisplayHelpMessage(m_unk_114);
+void MainMenuHelpScrn::Update()
+{
+    MenuState::Update();
 }
 
 void MainMenuHelpScrn::FocusUpperControl()
@@ -411,20 +422,9 @@ void MainMenuHelpScrn::FocusLowerControl()
     MenuState::FocusRightControl();
 }
 
-void MainMenuHelpScrn::FocusRightControl()
+bool MainMenuHelpScrn::Notify(const MenuWidget *, int)
 {
-    GoForward();
-    FLASH_DBG(8, "BTN_HELP_ARROW_FRONT, SCREEN %d", m_unk_114);
-    VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    FocusButton(0);
-}
-
-void MainMenuHelpScrn::FocusLeftControl()
-{
-    GoBackward();
-    FLASH_DBG(8, "BTN_HELP_ARROW_BACK, SCREEN %d", m_unk_114);
-    VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    FocusButton(1);
+    return true;
 }
 
 }

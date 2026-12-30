@@ -278,6 +278,16 @@ HEADER_INLINE void IGUIElement::removeChild(IGUIElement* child)
 		}
 }
 
+// Lets the children go; the list itself keeps its entries.
+HEADER_INLINE void IGUIElement::removeAllChildren()
+{
+	for (std::list<IGUIElement *, core::SAllocator<IGUIElement *> >::iterator it = m_children.begin(); it != m_children.end(); ++it)
+	{
+		(*it)->m_iguiElement = 0;
+		(*it)->drop();
+	}
+}
+
 HEADER_INLINE void IGUIElement::remove()
 {
 	if (m_iguiElement)

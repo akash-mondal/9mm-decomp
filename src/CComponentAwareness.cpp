@@ -1,9 +1,7 @@
 #include "game/CComponentAwareness.h"
 #include "game/CMemoryStream.h"
 
-inline CComponentAwareness::~CComponentAwareness()
-{
-}
+DEFINED_IN_HEADER(CComponentAwareness::~CComponentAwareness() {})
 
 void CComponentAwareness::Load(CMemoryStream *stream)
 {

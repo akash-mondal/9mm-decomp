@@ -36,42 +36,6 @@ RotateJoystick::RotateJoystick()
     m_unk_C = 2;
 }
 
-bool RotateJoystick::IsPointIn(int x, int y) const
-{
-    return x >= m_unk_20 && y >= m_unk_24 && x <= m_unk_28 && y <= m_unk_2C;
-}
-
-void RotateJoystick::AttachMoveEvent(int first, int second, int third)
-{
-    SimpleEvent event;
-    event.m_unk_0 = first;
-    event.m_unk_4 = second;
-    event.m_unk_8 = third;
-    m_unk_30.push_back(event);
-}
-
-void RotateJoystick::DettachMoveEvent(int id)
-{
-    for (std::list<SimpleEvent>::iterator it = m_unk_30.begin(); it != m_unk_30.end();) {
-        if (it->m_unk_0 == id)
-            it = m_unk_30.erase(it);
-        else
-            ++it;
-    }
-}
-
-void RotateJoystick::Move(int, int)
-{
-}
-
-void RotateJoystick::Update()
-{
-}
-
-RotateJoystick::~RotateJoystick()
-{
-}
-
 void RotateJoystick::onEvent(float x, float y, float z, float gx, float gy, float gz)
 {
     float diffX = m_unk_14 - x;
@@ -116,8 +80,44 @@ void RotateJoystick::onEvent(float x, float y, float z, float gx, float gy, floa
     }
 }
 
+bool RotateJoystick::IsPointIn(int x, int y) const
+{
+    return x >= m_unk_20 && y >= m_unk_24 && x <= m_unk_28 && y <= m_unk_2C;
+}
+
+RotateJoystick::~RotateJoystick()
+{
+}
+
+void RotateJoystick::AttachMoveEvent(int first, int second, int third)
+{
+    SimpleEvent event;
+    event.m_unk_0 = first;
+    event.m_unk_4 = second;
+    event.m_unk_8 = third;
+    m_unk_30.push_back(event);
+}
+
+void RotateJoystick::DettachMoveEvent(int id)
+{
+    for (std::list<SimpleEvent>::iterator it = m_unk_30.begin(); it != m_unk_30.end();) {
+        if (it->m_unk_0 == id)
+            it = m_unk_30.erase(it);
+        else
+            ++it;
+    }
+}
+
 glitch::core::position2d<int> RotateJoystick::GetPos() const
 {
     int number = g_ScreenH;
     return glitch::core::position2d<int>(g_ScreenW / 2, number / 2);
+}
+
+void RotateJoystick::Move(int, int)
+{
+}
+
+void RotateJoystick::Update()
+{
 }

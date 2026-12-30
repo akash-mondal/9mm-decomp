@@ -4,10 +4,12 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerNPC.h"
+#include "game/CContainerWaypoint.h"
 
 // size 0x30
 struct CComponentEnemySpawnPoint {
-    HEADER_INLINE virtual ~CComponentEnemySpawnPoint(); // slot +0x00 0x9bcea
+    HEADER_INLINE virtual ~CComponentEnemySpawnPoint() HEADER_EMPTY_BODY // slot +0x00 0x9bcea
 
     HEADER_INLINE CComponentEnemySpawnPoint(); // 0x9bb0e
     HEADER_INLINE void Load(CMemoryStream *); // 0x9c004

@@ -37,7 +37,7 @@ struct CTargetableComponent : IComponent, IEventRecv {
     bool m_unk_26; // +0x26
     bool m_unk_27; // +0x27
     int m_unk_28; // +0x28
-    const glitch::scene::ISceneNode *m_sceneNode; // +0x2C
+    glitch::scene::ISceneNode *m_sceneNode; // +0x2C
     int m_unk_30; // +0x30
     int m_unk_34; // +0x34
     std::vector<int> m_unk_38; // +0x38

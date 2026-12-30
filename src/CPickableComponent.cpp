@@ -19,9 +19,7 @@
 
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
 
-CComponentPickableItem::~CComponentPickableItem()
-{
-}
+DEFINED_IN_HEADER(CComponentPickableItem::~CComponentPickableItem() {})
 
 void CComponentPickableItem::Load(CMemoryStream *memoryStream)
 {

@@ -6,8 +6,6 @@
 #include "globals.h"
 #include "glitch/core/position2d.h"
 
-
-
 void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
 {
     if (prevState == E_STATE_4) {
@@ -53,27 +51,6 @@ void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
     }
 }
 
-QuickTapButton::~QuickTapButton()
-{
-}
-
-void QuickTapButton::Reset()
-{
-    m_unk_38.GotoFrame(1, 1);
-}
-
-void QuickTapButton::Move(int value, int value2)
-{
-}
-
-glitch::core::position2d<int> QuickTapButton::GetPos() const
-{
-    int number;
-    int number2;
-    m_unk_10.GetPosition(*&number, number2);
-    return glitch::core::position2d<int>(number, number2);
-}
-
 bool QuickTapButton::IsPointIn(int value, int value2) const
 {
     bool ok;
@@ -88,4 +65,25 @@ bool QuickTapButton::IsPointIn(int value, int value2) const
         ok = 0;
     }
     return ok;
+}
+
+QuickTapButton::~QuickTapButton()
+{
+}
+
+void QuickTapButton::Reset()
+{
+    m_unk_38.GotoFrame(1, 1);
+}
+
+glitch::core::position2d<int> QuickTapButton::GetPos() const
+{
+    int number;
+    int number2;
+    m_unk_10.GetPosition(*&number, number2);
+    return glitch::core::position2d<int>(number, number2);
+}
+
+void QuickTapButton::Move(int value, int value2)
+{
 }

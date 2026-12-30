@@ -70,10 +70,6 @@ IgmHelp::IgmHelp()
     InitHelpMessages();
 }
 
-IgmHelp::~IgmHelp()
-{
-}
-
 void IgmHelp::InitHelpMessages()
 {
     std::vector<int> page;
@@ -224,25 +220,6 @@ void IgmHelp::GotFocus()
     GetFlashEventManager()->SetHandler(this);
 }
 
-void IgmHelp::LostFocus()
-{
-    MenuState::LostFocus();
-    FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
-    m_unk_5C[2]->SetState(4);
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-void IgmHelp::Update()
-{
-    MenuState::Update();
-}
-
-bool IgmHelp::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
 void IgmHelp::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -270,6 +247,46 @@ void IgmHelp::HandleEvent(const SEventInfo &event)
         FlashManager::GetInstance()->PopMenu(false);
         break;
     }
+}
+
+void IgmHelp::FocusRightControl()
+{
+    GoForward();
+    FLASH_DBG(8, "IGM_HELP_RIGHT, SCREEN %d", m_unk_114);
+    VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    FocusButton(0);
+}
+
+void IgmHelp::GoForward()
+{
+    if (m_unk_118.empty())
+        return;
+
+    if (m_unk_114 == (int)m_unk_118.size() - 1)
+        m_unk_114 = 0;
+    else
+        ++m_unk_114;
+    DisplayHelpMessage(m_unk_114);
+}
+
+void IgmHelp::FocusLeftControl()
+{
+    GoBackward();
+    FLASH_DBG(8, "IGM_HELP_LEFT, SCREEN %d", m_unk_114);
+    VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    FocusButton(1);
+}
+
+void IgmHelp::GoBackward()
+{
+    if (m_unk_118.empty())
+        return;
+
+    if (m_unk_114 == 0)
+        m_unk_114 = m_unk_118.size() - 1;
+    else
+        --m_unk_114;
+    DisplayHelpMessage(m_unk_114);
 }
 
 void IgmHelp::DisplayHelpMessage(int page)
@@ -390,28 +407,22 @@ void IgmHelp::FormatHelpString(char *text, int page, int line)
     }
 }
 
-void IgmHelp::GoForward()
+void IgmHelp::LostFocus()
 {
-    if (m_unk_118.empty())
-        return;
-
-    if (m_unk_114 == (int)m_unk_118.size() - 1)
-        m_unk_114 = 0;
-    else
-        ++m_unk_114;
-    DisplayHelpMessage(m_unk_114);
+    MenuState::LostFocus();
+    FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
+    m_unk_5C[2]->SetState(4);
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
 }
 
-void IgmHelp::GoBackward()
+IgmHelp::~IgmHelp()
 {
-    if (m_unk_118.empty())
-        return;
+}
 
-    if (m_unk_114 == 0)
-        m_unk_114 = m_unk_118.size() - 1;
-    else
-        --m_unk_114;
-    DisplayHelpMessage(m_unk_114);
+void IgmHelp::Update()
+{
+    MenuState::Update();
 }
 
 void IgmHelp::FocusUpperControl()
@@ -424,20 +435,9 @@ void IgmHelp::FocusLowerControl()
     MenuState::FocusLeftControl();
 }
 
-void IgmHelp::FocusRightControl()
+bool IgmHelp::Notify(const MenuWidget *, int)
 {
-    GoForward();
-    FLASH_DBG(8, "IGM_HELP_RIGHT, SCREEN %d", m_unk_114);
-    VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    FocusButton(0);
-}
-
-void IgmHelp::FocusLeftControl()
-{
-    GoBackward();
-    FLASH_DBG(8, "IGM_HELP_LEFT, SCREEN %d", m_unk_114);
-    VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    FocusButton(1);
+    return true;
 }
 
 }

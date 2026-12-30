@@ -5,8 +5,6 @@
 #include "game/CGameSettings.h"
 #include <stdio.h>
 
-
-
 glitch::core::position2d<int> WeaponSwitcher::GetPos() const
 {
     return glitch::core::position2d<int>();

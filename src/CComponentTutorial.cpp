@@ -13,6 +13,4 @@ void CComponentTutorial::Load(CMemoryStream *stream)
     m_unk_20 = stream->ReadInt();
 }
 
-CComponentTutorial::~CComponentTutorial()
-{
-}
+DEFINED_IN_HEADER(CComponentTutorial::~CComponentTutorial() {})

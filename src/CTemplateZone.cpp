@@ -23,6 +23,4 @@ void CTemplateZone::Load(CMemoryStream *stream)
     m_unk_3C = stream->ReadChar() != '\0';
 }
 
-CTemplateZone::~CTemplateZone()
-{
-}
+DEFINED_IN_HEADER(CTemplateZone::~CTemplateZone() {})

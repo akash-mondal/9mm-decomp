@@ -7,7 +7,7 @@
 
 // size 0x2C
 struct CComponentBuiltinCollisionBox : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBuiltinCollisionBox(); // slot +0x00 0xf7020
+    HEADER_INLINE virtual ~CComponentBuiltinCollisionBox() HEADER_EMPTY_BODY // slot +0x00 0xf7020
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf611c
 

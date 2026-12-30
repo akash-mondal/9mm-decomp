@@ -6,7 +6,7 @@
 #include "glitch/video/SColorf.h"
 #include "game/CLevel.h"
 
-
+DEFINED_IN_HEADER(CComponentLight::~CComponentLight() {})
 
 void CComponentLight::Load(CMemoryStream *stream)
 {
@@ -18,10 +18,6 @@ void CComponentLight::Load(CMemoryStream *stream)
     m_unk_C = stream->ReadChar() != 0;
     m_unk_10 = stream->ReadFloat();
     m_unk_14 = stream->ReadFloat();
-}
-
-CComponentLight::~CComponentLight()
-{
 }
 
 void CLightComponent::Load(CMemoryStream *stream)

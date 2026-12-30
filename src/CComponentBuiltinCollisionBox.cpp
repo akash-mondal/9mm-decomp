@@ -15,7 +15,5 @@ void CComponentBuiltinCollisionBox::Load(CMemoryStream* stream)
     m_unk_28 = stream->ReadInt();
 }
 
-CComponentBuiltinCollisionBox::~CComponentBuiltinCollisionBox()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinCollisionBox::~CComponentBuiltinCollisionBox() {})
 

@@ -12,15 +12,6 @@
 #include <map>
 
 namespace glitch {
-namespace core {
-inline SScopedEnableProcessBufferHeapExcess::SScopedEnableProcessBufferHeapExcess(bool enabled)
-{
-    m_unk_0 = isProcessBufferHeapExcessEnabled();
-    setProcessBufferHeapExcessEnabled(enabled);
-}
-}
-}
-namespace glitch {
 int registerInitStep(void (*step)(bool));
 }
 namespace glitch {

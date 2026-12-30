@@ -21,9 +21,7 @@
 extern C9mmSceneManager *g_sceneManager;
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
 
-CComponentInteractive::~CComponentInteractive()
-{
-}
+DEFINED_IN_HEADER(CComponentInteractive::~CComponentInteractive() {})
 
 void CComponentInteractive::Load(CMemoryStream *memoryStream)
 {

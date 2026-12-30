@@ -135,7 +135,7 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     HEADER_INLINE glitch::video::IBuffer *updateBinding(glitch::video::IBuffer *); // 0x3823ca
     HEADER_INLINE const Vertex *setBuffer(glitch::video::IBuffer *); // 0x382406
     HEADER_INLINE void restoreRenderState(); // 0x3847b8
-    HEADER_INLINE int setTexture(unsigned int, glitch::video::ITexture *, glitch::video::E_TEXTURE_TYPE); // 0x38510e
+    HEADER_INLINE bool setTexture(unsigned int, glitch::video::ITexture *, glitch::video::E_TEXTURE_TYPE); // 0x38510e
     HEADER_INLINE bool disableTextures(unsigned int); // 0x38585a
     HEADER_INLINE bool genericDriverInit(const glitch::core::dimension2di &, bool); // 0x3864dc
     HEADER_INLINE void commitCurrentMaterialImpl(unsigned char); // 0x3874a8

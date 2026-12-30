@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerSurface.h"
 
 // size 0x40
 struct CComponentBullet : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBullet(); // slot +0x00 0x762ce
+    HEADER_INLINE virtual ~CComponentBullet() HEADER_EMPTY_BODY // slot +0x00 0x762ce
 
     HEADER_INLINE CComponentBullet(); // 0x75a4c
     HEADER_INLINE void Load(CMemoryStream *); // 0x760d0

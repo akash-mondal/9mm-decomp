@@ -32,7 +32,6 @@ struct CDamage {
     bool m_unk_2C; // +0x2C
     bool m_unk_2D; // +0x2D
     bool m_unk_2E; // +0x2E
-    char pad_2F[1]; // +0x2F
 };
 SIZE_IS(CDamage, 0x30); // estimated
 AT(CDamage, m_unk_0, 0x0);

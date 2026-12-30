@@ -46,102 +46,44 @@ static bool IsSelectableCollision(const SCollisionTriangleInfo &info)
     return static_cast<unsigned char>(info.m_unk_C + 1) > 1;
 }
 
+bool CCollisionComponent::CanBeParalyzed()
+{
+    return false;
+}
+
+void CCollisionComponent::Init()
+{
+    if (!m_unk_C) {
+        m_unk_A0 = 0;
+        CZone *zone = m_gameObject->m_unk_CC;
+        if (zone)
+            m_unk_A0 = zone->m_unk_C8;
+
+        CLevel::GetLevel()->m_collisionManager->AddCollisionObject(m_unk_A0, this);
+        InitDinamicCollision();
+    }
+
+    m_unk_50 = m_componentCollision->m_unk_5;
+    if (m_gameObject->m_unk_7C == 0x195)
+        m_unk_50 = false;
+
+    if (m_gameObject->m_healthComponent)
+        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
+
+    UpdateDinamicCollision();
+    m_unk_C = true;
+}
+
+void CCollisionComponent::Update(int)
+{
+    UpdateDinamicCollision();
+}
+
 CCollisionComponent::CCollisionComponent(CGameObject *gameObject)
     : IComponent(gameObject), m_triLooseOctTree(0)
 {
     m_unk_A0 = -1;
     m_unk_50 = false;
-}
-
-CCollisionComponent::~CCollisionComponent()
-{
-    if (m_unk_A0 >= 0)
-        CLevel::GetLevel()->m_collisionManager->RemoveCollisionObject(m_unk_A0, this);
-
-    if (m_triLooseOctTree) {
-        delete m_triLooseOctTree;
-        m_triLooseOctTree = 0;
-    }
-
-    if (m_componentCollision && m_componentCollision != m_unk_8)
-        delete m_componentCollision;
-}
-
-bool CCollisionComponent::IsCollisionEnabled() const
-{
-    bool enabled = false;
-    if (m_unk_50) {
-        if (!m_gameObject)
-            enabled = true;
-        else if (m_gameObject->IsVisible())
-            enabled = m_gameObject->m_unk_13C;
-    }
-    return enabled;
-}
-
-int CCollisionComponent::GetType() const
-{
-    return 0xe;
-}
-
-void CCollisionComponent::OnEvent(int event, const void *)
-{
-    if (event == 10)
-        m_unk_50 = false;
-}
-
-unsigned char CCollisionComponent::IsStatic()
-{
-    return m_componentCollision->m_unk_4;
-}
-
-void CCollisionComponent::InitDinamicCollision()
-{
-    if (m_componentCollision->m_unk_4)
-        return;
-
-    if (!m_gameObject->GetSceneNode()) {
-        printf("assert %s failed(%d) %s\n", "m_pObject->GetSceneNode()", 0x12a,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/CollisionComponent.cpp");
-    }
-
-    m_unk_58 = m_gameObject->GetSceneNode()->getSceneNodeFromUID("collision-node");
-    if (!m_unk_58)
-        m_unk_58 = m_gameObject->GetSceneNode();
-}
-
-void CCollisionComponent::RenderDebug()
-{
-    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-
-    glitch::core::matrix4 identity;
-    driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), identity);
-    driver->getDepthTestEnable();
-
-    boost::intrusive_ptr<glitch::video::CMaterial> material =
-        driver->m_unk_B4->getMaterialInstance(glitch::video::EMT_UNLIT_NON_TEXTURED, true);
-
-    glitch::core::vector4d<float> color;
-    color.X = 0.0f;
-    color.Y = 1.0f;
-    color.Z = 0.0f;
-    color.W = 1.0f;
-
-    unsigned short parameterId = material.get()->m_unk_4.get()->getParameterID(
-        static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(6), 0);
-    reinterpret_cast<CMaterialParameters *>(material.get())->setParameterCvt(parameterId, 0, color);
-
-    driver->setMaterial(material,
-        static_cast<const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *>(0));
-
-    glitch::video::SColor white;
-    white.Red = 0xff;
-    white.Green = 0xff;
-    white.Blue = 0xff;
-    white.Alpha = 0xff;
-
-    for (unsigned int i = 0; i < m_unk_38.size(); ++i)
-        driver->draw3DTriangle(m_unk_38[i], white);
 }
 
 void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
@@ -183,35 +125,93 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
     }
 }
 
-void CCollisionComponent::Update(int)
+void CCollisionComponent::RenderDebug()
 {
-    UpdateDinamicCollision();
+    glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
+
+    glitch::core::matrix4 identity;
+    driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), identity);
+    driver->getDepthTestEnable();
+
+    boost::intrusive_ptr<glitch::video::CMaterial> material =
+        driver->m_unk_B4->getMaterialInstance(glitch::video::EMT_UNLIT_NON_TEXTURED, true);
+
+    glitch::core::vector4d<float> color;
+    color.X = 0.0f;
+    color.Y = 1.0f;
+    color.Z = 0.0f;
+    color.W = 1.0f;
+
+    unsigned short parameterId = material.get()->m_unk_4.get()->getParameterID(
+        static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(6), 0);
+    reinterpret_cast<CMaterialParameters *>(material.get())->setParameterCvt(parameterId, 0, color);
+
+    driver->setMaterial(material,
+        static_cast<const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *>(0));
+
+    glitch::video::SColor white;
+    white.Red = 0xff;
+    white.Green = 0xff;
+    white.Blue = 0xff;
+    white.Alpha = 0xff;
+
+    for (unsigned int i = 0; i < m_unk_38.size(); ++i)
+        driver->draw3DTriangle(m_unk_38[i], white);
 }
 
-void CCollisionComponent::Init()
+CCollisionComponent::~CCollisionComponent()
 {
-    if (!m_unk_C) {
-        m_unk_A0 = 0;
-        CZone *zone = m_gameObject->m_unk_CC;
-        if (zone)
-            m_unk_A0 = zone->m_unk_C8;
+    if (m_unk_A0 >= 0)
+        CLevel::GetLevel()->m_collisionManager->RemoveCollisionObject(m_unk_A0, this);
 
-        CLevel::GetLevel()->m_collisionManager->AddCollisionObject(m_unk_A0, this);
-        InitDinamicCollision();
+    if (m_triLooseOctTree) {
+        delete m_triLooseOctTree;
+        m_triLooseOctTree = 0;
     }
 
-    m_unk_50 = m_componentCollision->m_unk_5;
-    if (m_gameObject->m_unk_7C == 0x195)
-        m_unk_50 = false;
-
-    if (m_gameObject->m_healthComponent)
-        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
-
-    UpdateDinamicCollision();
-    m_unk_C = true;
+    if (m_componentCollision && m_componentCollision != m_unk_8)
+        delete m_componentCollision;
 }
 
-bool CCollisionComponent::CanBeParalyzed()
+void CCollisionComponent::InitDinamicCollision()
 {
-    return false;
+    if (m_componentCollision->m_unk_4)
+        return;
+
+    if (!m_gameObject->GetSceneNode()) {
+        printf("assert %s failed(%d) %s\n", "m_pObject->GetSceneNode()", 0x12a,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/CollisionComponent.cpp");
+    }
+
+    m_unk_58 = m_gameObject->GetSceneNode()->getSceneNodeFromUID("collision-node");
+    if (!m_unk_58)
+        m_unk_58 = m_gameObject->GetSceneNode();
+}
+
+unsigned char CCollisionComponent::IsStatic()
+{
+    return m_componentCollision->m_unk_4;
+}
+
+void CCollisionComponent::OnEvent(int event, const void *)
+{
+    if (event == 10)
+        m_unk_50 = false;
+}
+
+int CCollisionComponent::GetType() const
+{
+    return 0xe;
+}
+
+bool CCollisionComponent::IsCollisionEnabled() const
+{
+    bool enabled = false;
+    if (m_unk_50) {
+        if (!m_gameObject)
+            enabled = true;
+        else if (m_gameObject->IsVisible())
+            enabled = m_gameObject->m_unk_13C;
+    }
+    return enabled;
 }

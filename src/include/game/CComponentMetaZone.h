@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerZone.h"
 
 // size 0x10
 struct CComponentMetaZone : IComponentBase {
-    HEADER_INLINE virtual ~CComponentMetaZone(); // slot +0x00 0x1cca6
+    HEADER_INLINE virtual ~CComponentMetaZone() HEADER_EMPTY_BODY // slot +0x00 0x1cca6
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e2d8
 

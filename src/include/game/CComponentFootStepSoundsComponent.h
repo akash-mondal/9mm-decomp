@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerSoundsForSurfaces.h"
 
 // size 0x14
 struct CComponentFootStepSoundsComponent : IComponentBase {
-    HEADER_INLINE virtual ~CComponentFootStepSoundsComponent(); // slot +0x00 0x9cbfa
+    HEADER_INLINE virtual ~CComponentFootStepSoundsComponent() HEADER_EMPTY_BODY // slot +0x00 0x9cbfa
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x9d538
 

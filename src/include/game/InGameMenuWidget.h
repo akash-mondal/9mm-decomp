@@ -8,6 +8,6 @@
 // size 0x14
 struct InGameMenuWidget : MenuWidget {
     InGameMenuWidget() : MenuWidget("widgetIGM") {}
-    HEADER_INLINE virtual ~InGameMenuWidget(); // slot +0x00 0x46e80
+    HEADER_INLINE virtual ~InGameMenuWidget() HEADER_EMPTY_BODY // slot +0x00 0x46e80
 };
 SIZE_IS(InGameMenuWidget, 0x14);

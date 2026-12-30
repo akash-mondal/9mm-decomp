@@ -6,7 +6,7 @@
 
 // size about 0x24 (never allocated alone)
 struct DataPacket {
-    HEADER_INLINE virtual ~DataPacket(); // slot +0x00 0x208230
+    HEADER_INLINE virtual ~DataPacket() HEADER_EMPTY_BODY // slot +0x00 0x208230
     virtual bool addByte(unsigned char) = 0; // slot +0x08
     virtual bool getByte(unsigned char &) = 0; // slot +0x0C
     virtual bool addInt(int) = 0; // slot +0x10

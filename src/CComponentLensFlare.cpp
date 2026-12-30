@@ -4,9 +4,7 @@
 
 #pragma clang optimize off
 
-CComponentLensFlare::~CComponentLensFlare()
-{
-}
+DEFINED_IN_HEADER(CComponentLensFlare::~CComponentLensFlare() {})
 
 void CComponentLensFlare::Load(CMemoryStream *stream)
 {

@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerSounds.h"
 
 // size 0x4C
 struct CComponentProjectile : IComponentBase {
-    HEADER_INLINE virtual ~CComponentProjectile(); // slot +0x00 0xda838
+    HEADER_INLINE virtual ~CComponentProjectile() HEADER_EMPTY_BODY // slot +0x00 0xda838
 
     HEADER_INLINE CComponentProjectile() throw(); // 0xda73e
     HEADER_INLINE void Load(CMemoryStream *); // 0xdac14

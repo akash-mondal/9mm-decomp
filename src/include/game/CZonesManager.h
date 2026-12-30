@@ -6,6 +6,11 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
 
+// __FILE__ of the header: the files of its own directory include it with the full path
+#ifndef ZONES_MANAGER_FILE
+#define ZONES_MANAGER_FILE SOURCE_ROOT "../../src/Gameplay/Core/Zones/ZonesManager.h"
+#endif
+
 // size 0x54
 struct CZonesManager {
     ~CZonesManager(); // 0x1128c6
@@ -38,7 +43,7 @@ struct CZonesManager {
     static CZonesManager *GetInstance()
     {
         if (!Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 86, SOURCE_ROOT "../../src/Gameplay/Core/Zones/ZonesManager.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 86, ZONES_MANAGER_FILE);
         return Singleton;
     }
 

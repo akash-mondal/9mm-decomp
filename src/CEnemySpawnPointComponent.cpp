@@ -15,9 +15,7 @@
 #include "glitch/scene/CCameraSceneNode.h"
 #include "glitch/scene/CSceneManager.h"
 
-inline CComponentEnemySpawnPoint::~CComponentEnemySpawnPoint()
-{
-}
+DEFINED_IN_HEADER(CComponentEnemySpawnPoint::~CComponentEnemySpawnPoint() {})
 static const unsigned int kEnemySpawnPointEvent = 0x25;
 struct EnemySpawnPointEvent : IEvent {
     CGameObject *m_enemy;
@@ -79,6 +77,21 @@ CEnemySpawnPointComponent::CEnemySpawnPointComponent(CGameObject *gameObject)
                "../../src/Gameplay/Core/EventsManager/EventManager.h");
     }
     GlobalEventManager::Singleton->attach(kEnemySpawnPointEvent, this);
+}
+
+CEnemySpawnPointComponent::~CEnemySpawnPointComponent()
+{
+    DespawnEnemies();
+    if (m_componentEnemySpawnPoint && m_componentEnemySpawnPoint != m_unk_8) {
+        delete m_componentEnemySpawnPoint;
+        m_componentEnemySpawnPoint = 0;
+    }
+
+    if (!GlobalEventManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+               "../../src/Gameplay/Core/EventsManager/EventManager.h");
+    }
+    GlobalEventManager::Singleton->detach(kEnemySpawnPointEvent, this);
 }
 
 void CEnemySpawnPointComponent::SaveLoad(CMemoryStream *stream)
@@ -187,6 +200,23 @@ bool CEnemySpawnPointComponent::AllSpawnedEnemiesAreDead() const
     return false;
 }
 
+void CEnemySpawnPointComponent::onEvent(const IEvent *event, const EventManager *)
+{
+    if (event->m_unk_4 != 0x25)
+        return;
+
+    CGameObject *enemy = static_cast<const EnemySpawnPointEvent *>(event)->m_enemy;
+    std::list<CGameObject *>::iterator it = m_unk_20.begin();
+    while (it != m_unk_20.end()) {
+        if (*it == enemy) {
+            it = m_unk_20.erase(it);
+            --CLevel::GetLevel()->m_unk_250;
+        } else {
+            ++it;
+        }
+    }
+}
+
 void CEnemySpawnPointComponent::SaveSave(CMemoryStream *stream)
 {
     stream->WriteShort(static_cast<short>(m_unk_18));
@@ -274,37 +304,4 @@ void CEnemySpawnPointComponent::ResetComponent()
 void CEnemySpawnPointComponent::ReInit()
 {
     Init();
-}
-
-
-CEnemySpawnPointComponent::~CEnemySpawnPointComponent()
-{
-    DespawnEnemies();
-    if (m_componentEnemySpawnPoint && m_componentEnemySpawnPoint != m_unk_8) {
-        delete m_componentEnemySpawnPoint;
-        m_componentEnemySpawnPoint = 0;
-    }
-
-    if (!GlobalEventManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-               "../../src/Gameplay/Core/EventsManager/EventManager.h");
-    }
-    GlobalEventManager::Singleton->detach(kEnemySpawnPointEvent, this);
-}
-
-void CEnemySpawnPointComponent::onEvent(const IEvent *event, const EventManager *)
-{
-    if (event->m_unk_4 != 0x25)
-        return;
-
-    CGameObject *enemy = static_cast<const EnemySpawnPointEvent *>(event)->m_enemy;
-    std::list<CGameObject *>::iterator it = m_unk_20.begin();
-    while (it != m_unk_20.end()) {
-        if (*it == enemy) {
-            it = m_unk_20.erase(it);
-            --CLevel::GetLevel()->m_unk_250;
-        } else {
-            ++it;
-        }
-    }
 }

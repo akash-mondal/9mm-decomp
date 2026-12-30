@@ -1,5 +1,3 @@
 #include "game/CComponentDogFight.h"
 
-CComponentDogFight::~CComponentDogFight()
-{
-}
+DEFINED_IN_HEADER(CComponentDogFight::~CComponentDogFight() {})

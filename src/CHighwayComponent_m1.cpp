@@ -19,6 +19,92 @@ extern int k_004778f0[3];
 
 extern glitch::IDevice *g_device;
 
+void CHighwayComponent::Load(CMemoryStream *stream)
+{
+    if (stream != 0)
+    {
+        m_componentHighway = new CComponentHighway();
+        m_componentHighway->Load(stream);
+    }
+    else
+    {
+        m_componentHighway = static_cast<CComponentHighway *>(m_unk_8);
+    }
+
+    if (m_componentHighway == 0)
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x5f, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/HighwayComponent.cpp");
+
+    char nodeName[64];
+    for (unsigned int i = 0; i < m_componentHighway->m_unk_4.size(); ++i)
+    {
+        SegmentInfo info;
+        glitch::scene::ISceneNode *lastNode = 0;
+        const CContainerSegment &segDef = m_componentHighway->m_unk_4[i];
+        for (int j = 0; j < segDef.m_unk_4; ++j)
+        {
+            glitch::scene::ISceneNode *node = ConstructColladaScene(segDef.m_unk_0.c_str());
+            lastNode = node;
+            node->setVisible(false);
+            m_gameObject->GetSceneNode()->addChild(node);
+            info.m_unk_4.push_back(node);
+
+            std::vector<glitch::scene::ISceneNode *> signNodes;
+            std::vector<int> signTypes;
+            const char *patterns[3] = {
+                "RoadSign_Left_%03d-node",
+                "RoadSign_Right_%03d-node",
+                "RoadSign_Top_%03d-node"
+            };
+            for (int t = 0; t < 3; ++t)
+            {
+                for (int s = 0;; ++s)
+                {
+                    sprintf(nodeName, patterns[t], s);
+                    glitch::scene::ISceneNode *signNode = node->getSceneNodeFromUID(nodeName);
+                    if (signNode == 0)
+                        break;
+                    signNodes.push_back(signNode);
+                    signTypes.push_back(k_004778f0[t]);
+                }
+            }
+            info.m_unk_10.push_back(signNodes);
+            info.m_unk_1C.push_back(signTypes);
+        }
+
+        if (lastNode != 0)
+        {
+            const glitch::core::aabbox3df &bbox = lastNode->getBoundingBox();
+            info.m_unk_0 = bbox.MaxEdge.Y;
+        }
+        m_unk_14.push_back(info);
+    }
+
+    const glitch::core::stringc &order = m_componentHighway->m_unk_10;
+    int len = static_cast<int>(order.size());
+    size_t pos = order.find_first_not_of(" ,;", 0);
+    while (pos != glitch::core::stringc::npos && static_cast<int>(pos) < len)
+    {
+        Segment seg;
+        sscanf(order.c_str() + pos, "%d", &seg.m_unk_0);
+        --seg.m_unk_0;
+        seg.m_unk_4 = m_unk_14[seg.m_unk_0].m_unk_0;
+        seg.m_unk_8 = m_unk_14[seg.m_unk_0].m_unk_4[0];
+        m_unk_20.push_back(seg);
+        pos = order.find_first_of(" ,;", pos);
+        if (pos == glitch::core::stringc::npos)
+            break;
+        pos = order.find_first_not_of(" ,;", pos);
+    }
+
+    m_unk_2C = 0;
+    m_unk_30 = 0;
+    m_unk_34 = 0.0f;
+    m_unk_38 = m_componentHighway->m_unk_14;
+    m_unk_3C = 3.4028235e+38f;
+    m_unk_40 = -1;
+    m_unk_44 = -1.0f;
+}
+
 void CHighwayComponent::Update(int dtMs)
 {
     m_unk_2C += dtMs;
@@ -139,90 +225,4 @@ void CHighwayComponent::Update(int dtMs)
 
     m_unk_3C = nearestSignDist;
     m_unk_40 = nearestSignType;
-}
-
-void CHighwayComponent::Load(CMemoryStream *stream)
-{
-    if (stream != 0)
-    {
-        m_componentHighway = new CComponentHighway();
-        m_componentHighway->Load(stream);
-    }
-    else
-    {
-        m_componentHighway = static_cast<CComponentHighway *>(m_unk_8);
-    }
-
-    if (m_componentHighway == 0)
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x5f, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/HighwayComponent.cpp");
-
-    char nodeName[64];
-    for (unsigned int i = 0; i < m_componentHighway->m_unk_4.size(); ++i)
-    {
-        SegmentInfo info;
-        glitch::scene::ISceneNode *lastNode = 0;
-        const CContainerSegment &segDef = m_componentHighway->m_unk_4[i];
-        for (int j = 0; j < segDef.m_unk_4; ++j)
-        {
-            glitch::scene::ISceneNode *node = ConstructColladaScene(segDef.m_unk_0.c_str());
-            lastNode = node;
-            node->setVisible(false);
-            m_gameObject->GetSceneNode()->addChild(node);
-            info.m_unk_4.push_back(node);
-
-            std::vector<glitch::scene::ISceneNode *> signNodes;
-            std::vector<int> signTypes;
-            const char *patterns[3] = {
-                "RoadSign_Left_%03d-node",
-                "RoadSign_Right_%03d-node",
-                "RoadSign_Top_%03d-node"
-            };
-            for (int t = 0; t < 3; ++t)
-            {
-                for (int s = 0;; ++s)
-                {
-                    sprintf(nodeName, patterns[t], s);
-                    glitch::scene::ISceneNode *signNode = node->getSceneNodeFromUID(nodeName);
-                    if (signNode == 0)
-                        break;
-                    signNodes.push_back(signNode);
-                    signTypes.push_back(k_004778f0[t]);
-                }
-            }
-            info.m_unk_10.push_back(signNodes);
-            info.m_unk_1C.push_back(signTypes);
-        }
-
-        if (lastNode != 0)
-        {
-            const glitch::core::aabbox3df &bbox = lastNode->getBoundingBox();
-            info.m_unk_0 = bbox.MaxEdge.Y;
-        }
-        m_unk_14.push_back(info);
-    }
-
-    const glitch::core::stringc &order = m_componentHighway->m_unk_10;
-    int len = static_cast<int>(order.size());
-    size_t pos = order.find_first_not_of(" ,;", 0);
-    while (pos != glitch::core::stringc::npos && static_cast<int>(pos) < len)
-    {
-        Segment seg;
-        sscanf(order.c_str() + pos, "%d", &seg.m_unk_0);
-        --seg.m_unk_0;
-        seg.m_unk_4 = m_unk_14[seg.m_unk_0].m_unk_0;
-        seg.m_unk_8 = m_unk_14[seg.m_unk_0].m_unk_4[0];
-        m_unk_20.push_back(seg);
-        pos = order.find_first_of(" ,;", pos);
-        if (pos == glitch::core::stringc::npos)
-            break;
-        pos = order.find_first_not_of(" ,;", pos);
-    }
-
-    m_unk_2C = 0;
-    m_unk_30 = 0;
-    m_unk_34 = 0.0f;
-    m_unk_38 = m_componentHighway->m_unk_14;
-    m_unk_3C = 3.4028235e+38f;
-    m_unk_40 = -1;
-    m_unk_44 = -1.0f;
 }

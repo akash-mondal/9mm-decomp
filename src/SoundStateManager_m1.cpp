@@ -31,6 +31,28 @@ static inline VoxSoundManager *GetVoxSoundManager()
     return VoxSoundManager::Singleton;
 }
 
+void SoundStateManager::OnInteractiveMusicStateChange(
+    const std::string &sound, const std::string &state)
+{
+    for (int i = 0; i < 11; ++i) {
+        InteractiveMusicEntry &entry = SOUNDS[i];
+        if (sound.compare(entry.soundName) == 0 && entry.actionState.compare(state) != 0)
+            entry.restoreState.assign(state);
+    }
+
+    for (std::vector<std::pair<std::string, std::string> >::iterator it = m_unk_4.begin();
+         it != m_unk_4.end(); ++it) {
+        if (it->first.compare(sound) == 0) {
+            it->second.assign(state);
+            return;
+        }
+    }
+
+    MusicStateCopy copies(state, sound);
+    std::pair<std::string, std::string> newEntry(copies.actionState, copies.restoreState);
+    m_unk_4.push_back(newEntry);
+}
+
 void SoundStateManager::EnableActionState(bool enable)
 {
     m_unk_0 = enable;
@@ -57,26 +79,4 @@ void SoundStateManager::EnableActionState(bool enable)
 
     if (GetVoxSoundManager()->IsPlaying(SOUNDS_TO_TURN_OFF[0]))
         GetVoxSoundManager()->Stop(SOUNDS_TO_TURN_OFF[0], 2500);
-}
-
-void SoundStateManager::OnInteractiveMusicStateChange(
-    const std::string &sound, const std::string &state)
-{
-    for (int i = 0; i < 11; ++i) {
-        InteractiveMusicEntry &entry = SOUNDS[i];
-        if (sound.compare(entry.soundName) == 0 && entry.actionState.compare(state) != 0)
-            entry.restoreState.assign(state);
-    }
-
-    for (std::vector<std::pair<std::string, std::string> >::iterator it = m_unk_4.begin();
-         it != m_unk_4.end(); ++it) {
-        if (it->first.compare(sound) == 0) {
-            it->second.assign(state);
-            return;
-        }
-    }
-
-    MusicStateCopy copies(state, sound);
-    std::pair<std::string, std::string> newEntry(copies.actionState, copies.restoreState);
-    m_unk_4.push_back(newEntry);
 }

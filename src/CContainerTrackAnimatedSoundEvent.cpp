@@ -1,10 +1,6 @@
 #include "game/CContainerTrackAnimatedSoundEvent.h"
 #include "game/CMemoryStream.h"
 
-CContainerTrackAnimatedSoundEvent::CContainerTrackAnimatedSoundEvent()
-{
-}
-
 DEFINED_IN_HEADER(CContainerTrackAnimatedSoundEvent::~CContainerTrackAnimatedSoundEvent() throw()
 {
 })
@@ -27,4 +23,8 @@ void CContainerTrackAnimatedSoundEvent::Load(CMemoryStream* stream)
     m_unk_8 = stream->ReadInt();
     stream->ReadString(m_unk_C);
     m_unk_10 = stream->ReadChar() != 0;
+}
+
+CContainerTrackAnimatedSoundEvent::CContainerTrackAnimatedSoundEvent()
+{
 }

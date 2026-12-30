@@ -24,6 +24,8 @@ struct CMaterialRenderer {
     // used by IMaterialParameters
     const glitch::video::SShaderParameterDef *getParameterDef(unsigned short id) const { return id < getParameterCount() ? &m_unk_20[id] : 0; }
     glitch::video::SRenderPass &getRenderPass(unsigned char technique, unsigned char pass) const { return m_unk_18[technique].m_renderPass[pass]; }
+    unsigned char getTechniqueCount() const { return m_unk_10; }
+    const glitch::video::STechnique &getTechnique(unsigned char technique) const { return m_unk_18[technique]; }
     unsigned short getParameterCount() const { return m_unk_E; }
     char *getParameterBlock() const { return reinterpret_cast<char *>(const_cast<unsigned char *>(m_unk_24)); }
     enum { TracksParameterChanges = false };
@@ -34,7 +36,7 @@ struct CMaterialRenderer {
     const char *m_unk_8; // +0x8
     unsigned short m_unk_C; // +0xC
     unsigned short m_unk_E; // +0xE
-    bool m_unk_10; // +0x10
+    unsigned char m_unk_10; // +0x10
     bool m_unk_11; // +0x11
     unsigned int m_unk_14; // +0x14
     glitch::video::STechnique *m_unk_18; // +0x18

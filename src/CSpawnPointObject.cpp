@@ -5,66 +5,6 @@
 
 unsigned char CSpawnPointObject::startPointSet[3];
 
-bool CSpawnPointObject::IsLevelStartPoint() const
-{
-    return m_templateSpawnpoint->m_unk_2D;
-}
-
-bool CSpawnPointObject::IsForCops()
-{
-    return m_templateSpawnpoint->m_unk_2E;
-}
-
-void CSpawnPointObject::ReInit(CZone *zone)
-{
-    CGameObject::ReInit(zone);
-    m_unk_218 = m_templateSpawnpoint->m_unk_2F;
-}
-
-void CSpawnPointObject::Update(int elapsed)
-{
-    CGameObject::Update(elapsed);
-}
-
-void CSpawnPointObject::ResetObject()
-{
-    CGameObject::ResetObject();
-}
-
-void CSpawnPointObject::Create(CMemoryStream *stream)
-{
-    m_templateSpawnpoint->Load(stream);
-    InitComponentBase(m_templateSpawnpoint, false);
-
-    const char *buffer = m_templateSpawnpoint->m_unk_30.c_str();
-    int bufferSize = m_templateSpawnpoint->m_unk_30.size();
-    if (!CLuaScriptManager::Singleton)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    CLuaScriptManager::Singleton->LoadFromBuffer(buffer, bufferSize, "spawnpoint", true);
-}
-
-CSpawnPointObject::~CSpawnPointObject()
-{
-}
-
-CSpawnPointObject::CSpawnPointObject()
-    : CGameObject(0x351c),
-      m_unk_20C(false),
-      m_unk_218(true),
-      m_templateSpawnpoint(new CTemplateSpawnpoint())
-{
-}
-
-void CSpawnPointObject::SpawnedHere()
-{
-    int functionRef = m_unk_220;
-    if (functionRef >= 0) {
-        if (!CLuaScriptManager::Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
-        CLuaScriptManager::Singleton->StartFunction(functionRef, 0, 0);
-    }
-}
-
 void CSpawnPointObject::Init(CZone *zone)
 {
     CGameObject::Init(zone);
@@ -82,4 +22,64 @@ void CSpawnPointObject::Init(CZone *zone)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
     m_unk_220 = CLuaScriptManager::Singleton->GetFuncRef(functionName);
     ReInit(zone);
+}
+
+void CSpawnPointObject::SpawnedHere()
+{
+    int functionRef = m_unk_220;
+    if (functionRef >= 0) {
+        if (!CLuaScriptManager::Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
+        CLuaScriptManager::Singleton->StartFunction(functionRef, 0, 0);
+    }
+}
+
+CSpawnPointObject::CSpawnPointObject()
+    : CGameObject(0x351c),
+      m_unk_20C(false),
+      m_unk_218(true),
+      m_templateSpawnpoint(new CTemplateSpawnpoint())
+{
+}
+
+CSpawnPointObject::~CSpawnPointObject()
+{
+}
+
+void CSpawnPointObject::Create(CMemoryStream *stream)
+{
+    m_templateSpawnpoint->Load(stream);
+    InitComponentBase(m_templateSpawnpoint, false);
+
+    const char *buffer = m_templateSpawnpoint->m_unk_30.c_str();
+    int bufferSize = m_templateSpawnpoint->m_unk_30.size();
+    if (!CLuaScriptManager::Singleton)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
+    CLuaScriptManager::Singleton->LoadFromBuffer(buffer, bufferSize, "spawnpoint", true);
+}
+
+void CSpawnPointObject::ResetObject()
+{
+    CGameObject::ResetObject();
+}
+
+void CSpawnPointObject::Update(int elapsed)
+{
+    CGameObject::Update(elapsed);
+}
+
+void CSpawnPointObject::ReInit(CZone *zone)
+{
+    CGameObject::ReInit(zone);
+    m_unk_218 = m_templateSpawnpoint->m_unk_2F;
+}
+
+bool CSpawnPointObject::IsForCops()
+{
+    return m_templateSpawnpoint->m_unk_2E;
+}
+
+bool CSpawnPointObject::IsLevelStartPoint() const
+{
+    return m_templateSpawnpoint->m_unk_2D;
 }

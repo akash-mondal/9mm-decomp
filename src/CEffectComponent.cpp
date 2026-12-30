@@ -13,9 +13,7 @@
 #include "glitch/scene/ISceneNode.h"
 #include "game/IFpsParticleSystemSceneNode.h"
 
-inline CComponentBuiltinEffect::~CComponentBuiltinEffect()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinEffect::~CComponentBuiltinEffect() {})
 extern C9mmSceneManager *g_sceneManager;
 
 void CComponentBuiltinEffect::Load(CMemoryStream *stream)

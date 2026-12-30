@@ -14,6 +14,4 @@ CTemplatePortal::CTemplatePortal()
 {
 }
 
-CComponentBase::~CComponentBase()
-{
-}
+DEFINED_IN_HEADER(CComponentBase::~CComponentBase() {})

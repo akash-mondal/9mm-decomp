@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentAIController : IComponentBase {
-    HEADER_INLINE virtual ~CComponentAIController(); // slot +0x00 0xf704e
+    HEADER_INLINE virtual ~CComponentAIController() HEADER_EMPTY_BODY // slot +0x00 0xf704e
 
     char pad_4[4]; // +0x4
 };

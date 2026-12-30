@@ -98,6 +98,4 @@ int CRunScriptComponent::GetType() const
     return 20;
 }
 
-CComponentRunScript::~CComponentRunScript()
-{
-}
+DEFINED_IN_HEADER(CComponentRunScript::~CComponentRunScript() {})

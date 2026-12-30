@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/CContainerSurfaceSoundList.h"
 
 // size 0x10
 struct CContainerSoundsForSurfaces {

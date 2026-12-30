@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **8,260** | **1,154 KB** |
-| Rewritten, every branch tested or bytes identical | 8,834 | 1,269 KB |
-| Rewritten, some branches not reached by the test | 619 | 429 KB |
-| Rewritten, cannot be run by the test yet | 139 | 120 KB |
+| **Byte for byte the original** | **8,439** | **1,193 KB** |
+| Rewritten, every branch tested or bytes identical | 8,998 | 1,306 KB |
+| Rewritten, some branches not reached by the test | 609 | 450 KB |
+| Rewritten, cannot be run by the test yet | 161 | 142 KB |
 | **To write in all** | **13,054** | **2,764 KB** |
 
-Of the original's 716 source files, **224 are fully linked**: 75 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 4,558 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **233 are fully linked**: 84 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,150 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **72.4 %** of the functions, **61.4 %** of the code.
+Tested so far: **73.6 %** of the functions, **63.5 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -32,25 +32,25 @@ Classes with the most finished functions:
 | `glitch::video::CNullDriver` | 103 | 115 |
 | `CLevel` | 94 | 117 |
 | `MpManager` | 94 | 98 |
-| `PlayerComponent` | 83 | 87 |
+| `PlayerComponent` | 84 | 87 |
 | `CLobbySkin` | 76 | 76 |
 | `CGameObject` | 75 | 81 |
-| `glitch::video::CCommonGLDriver` | 68 | 68 |
 | `CWeaponManager` | 67 | 71 |
 | `Comms` | 66 | 69 |
+| `glitch::video::CCommonGLDriver` | 65 | 68 |
 | `gameswf::character` | 64 | 85 |
 | `FlashManager` | 64 | 66 |
+| `glitch::gui::CGUIEnvironment` | 63 | 70 |
 | `glitch::io::IAttribute` | 63 | 64 |
 | `Menus::HudState` | 62 | 63 |
 | `glitch::collada::CColladaDatabase` | 61 | 63 |
 | `PlayerAnimationComponent` | 60 | 61 |
 | `vox::VoxEngineInternal` | 59 | 65 |
-| `glitch::gui::CGUIEnvironment` | 55 | 70 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
+| `CSoldierAIComponent` | 54 | 58 |
 | `glitch::scene::CSceneManager` | 52 | 54 |
 | `vox::VoxEngine` | 52 | 52 |
-| `render_handler_glitch` | 46 | 49 |
-| `glitch::scene::ISceneNode` | 44 | 73 |
+| `glitch::video::IVideoDriver` | 48 | 54 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 

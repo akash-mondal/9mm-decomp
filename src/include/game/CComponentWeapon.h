@@ -22,7 +22,7 @@ struct CContainerSoundsVector : std::vector<CContainerSounds_> {
 
 // size 0x98
 struct CComponentWeapon : IComponentBase {
-    HEADER_INLINE virtual ~CComponentWeapon(); // slot +0x00 0x662ba
+    HEADER_INLINE virtual ~CComponentWeapon() HEADER_EMPTY_BODY // slot +0x00 0x662ba
 
     HEADER_INLINE CComponentWeapon(); // 0x6547e
     HEADER_INLINE void Load(CMemoryStream *); // 0x65f7a

@@ -1,5 +1,3 @@
 #include "game/CComponentPortalList.h"
 
-CComponentPortalList::~CComponentPortalList()
-{
-}
+DEFINED_IN_HEADER(CComponentPortalList::~CComponentPortalList() {})

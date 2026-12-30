@@ -94,22 +94,22 @@ int ShowHUDButton(lua_State *L)
 
     if (buttonId == 1) {
         CLevel::GetLevel()->GetPlayerComponent()->m_unk_46C = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_F2 = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_F4 = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_FIRE] = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_AIM] = visible;
     } else if (buttonId == 0) {
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FE = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FF = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FC = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FD = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_LEFT] = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_RIGHT] = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_FORWARD] = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_BACKWARD] = visible;
     } else if (buttonId == 3) {
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FA = visible;
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_FB = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_PREVIOUS_WEAPON] = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_NEXT_WEAPON] = visible;
     } else if (buttonId == 0xc) {
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_F5 = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_ROLL] = visible;
     } else if (buttonId == 0xd) {
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_F8 = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_CROUCH] = visible;
     } else if (buttonId == 0xf) {
-        CLevel::GetLevel()->GetPlayerComponent()->m_unk_F7 = visible;
+        CLevel::GetLevel()->GetPlayerComponent()->m_controlEnabled[CONTROL_SPRINT] = visible;
     }
     return 0;
 }

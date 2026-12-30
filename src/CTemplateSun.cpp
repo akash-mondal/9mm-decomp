@@ -2,16 +2,14 @@
 #include "game/CTemplateSun.h"
 #include "game/CMemoryStream.h"
 
-CTemplateSun::CTemplateSun()
-{
-}
-
-CTemplateSun::~CTemplateSun()
-{
-}
+DEFINED_IN_HEADER(CTemplateSun::~CTemplateSun() {})
 
 void CTemplateSun::Load(CMemoryStream *stream)
 {
     CComponentBase::Load(stream);
     CComponentLensFlare::Load(stream);
+}
+
+CTemplateSun::CTemplateSun()
+{
 }

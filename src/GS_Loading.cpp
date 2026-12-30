@@ -41,9 +41,7 @@ struct SLevelInfoMP {
     int m_unk_10;
 };
 
-namespace Menus {
 void OnArmorEquipped(int);
-}
 
 extern "C" bool MP_IsWLanEnabled();
 
@@ -92,6 +90,11 @@ static inline void UseLevelStrings()
 {
     Application *application = Application::GetInstance();
     application->m_unk_44 = application->m_unk_4C;
+}
+
+bool GS_Loading::isKindOf(int value)
+{
+    return value == 7;
 }
 
 GS_Loading::GS_Loading()
@@ -507,9 +510,4 @@ void GS_Loading::Render()
 
 void GS_Loading::Resume()
 {
-}
-
-bool GS_Loading::isKindOf(int value)
-{
-    return value == 7;
 }

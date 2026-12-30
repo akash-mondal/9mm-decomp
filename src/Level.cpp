@@ -824,7 +824,7 @@ void CLevel::UpdateAmbientSounds(int)
         CZone *otherZone = portals[i]->m_unk_4C;
         if (zone == otherZone)
             otherZone = portals[i]->m_unk_50;
-        const glitch::core::line3df line(portals[i]->m_unk_28, portals[i]->m_unk_34);
+        const glitch::core::line3df line(portals[i]->m_vertices[2], portals[i]->m_vertices[3]);
         const glitch::core::vector3df closest = line.getClosestPoint(m_player->m_unk_58);
         const int distance = static_cast<int>((m_player->m_unk_58 - closest).getLength());
         if (distance < portals[i]->GetAmbianceCrossfadeDistance()) {

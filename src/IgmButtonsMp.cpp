@@ -1,6 +1,4 @@
 // IgmButtonsMp.cpp
 #include "game/IgmButtonsMp.h"
 
-IgmButtonsMp::~IgmButtonsMp()
-{
-}
+DEFINED_IN_HEADER(IgmButtonsMp::~IgmButtonsMp() {})

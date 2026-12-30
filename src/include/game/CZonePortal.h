@@ -11,6 +11,9 @@ struct CZonePortal {
     virtual ~CZonePortal(); // slot +0x00 0x111c5c
 
     CZonePortal(); // 0x110e34
+    CZone *GetZone1() const { return m_unk_4C; }
+    CZone *GetZone2() const { return m_unk_50; }
+    CZone *GetOtherZone(const CZone *zone) const { return GetZone1() == zone ? GetZone2() : GetZone1(); }
     HEADER_INLINE bool NotOccluded(const CZonePortal *); // 0x110312
     int GetAmbianceCrossfadeDistance(); // 0x110ed8
     void SaveLoad(CMemoryStream *); // 0x110ee6
@@ -27,13 +30,8 @@ struct CZonePortal {
     int m_unk_8; // +0x8
     bool m_unk_C; // +0xC
     bool m_unk_D; // +0xD
-    glitch::core::vector3df m_unk_10; // +0x10
-    glitch::core::vector3df m_unk_1C; // +0x1C
-    glitch::core::vector3df m_unk_28; // +0x28
-    glitch::core::vector3df m_unk_34; // +0x34
-    float m_unk_40; // +0x40
-    float m_unk_44; // +0x44
-    float m_unk_48; // +0x48
+    glitch::core::vector3df m_vertices[4]; // +0x10
+    glitch::core::vector3df m_center; // +0x40
     CZone *m_unk_4C; // +0x4C
     CZone *m_unk_50; // +0x50
     int m_unk_54; // +0x54
@@ -46,5 +44,5 @@ struct CZonePortal {
 };
 SIZE_IS(CZonePortal, 0x84);
 AT(CZonePortal, m_templatePortal, 0x4);
-AT(CZonePortal, m_unk_40, 0x40);
+AT(CZonePortal, m_center, 0x40);
 AT(CZonePortal, m_unk_6C, 0x6C);

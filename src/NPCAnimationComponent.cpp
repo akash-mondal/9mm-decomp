@@ -1014,9 +1014,7 @@ const char *NPC_HURT_ANIM_NAMES[16][2] = {
     { "mc_pistol_hurt", "mc_pistol_hurt2" },
 };
 
-CComponentNPCAnimated::~CComponentNPCAnimated()
-{
-}
+DEFINED_IN_HEADER(CComponentNPCAnimated::~CComponentNPCAnimated() {})
 
 void CComponentNPCAnimated::Load(CMemoryStream *stream)
 {

@@ -14,8 +14,6 @@
 #include <stdio.h>
 #include "game/CSoldierAIComponent.h"
 
-
-
 void CMeleeCombatComponent::ResetComponent()
 {
     SetState(0);
@@ -101,16 +99,6 @@ void CMeleeCombatComponent::AdjustPositions()
     CLevel::GetLevel()->GetPlayerComponent()->m_playerAnimationComponent->SetHeadRotationTarget(owner);
 }
 
-void CMeleeCombatComponent::Init()
-{
-    m_unk_1C = 3000;
-}
-
-int CMeleeCombatComponent::GetType() const
-{
-    return 9;
-}
-
 void CMeleeCombatComponent::SetWeaponsVisible(bool value)
 {
     bool ok;
@@ -121,4 +109,14 @@ void CMeleeCombatComponent::SetWeaponsVisible(bool value)
     gameObject = m_gameObject;
     static_cast<CSoldierAIComponent *>(gameObject->GetComponent(0x2d))->SetWeaponVisisble(ok);
     CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(value);
+}
+
+void CMeleeCombatComponent::Init()
+{
+    m_unk_1C = 3000;
+}
+
+int CMeleeCombatComponent::GetType() const
+{
+    return 9;
 }

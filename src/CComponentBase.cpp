@@ -16,6 +16,4 @@ void CComponentBase::Load(CMemoryStream *stream)
     m_unk_2C = stream->ReadChar() != '\0';
 }
 
-CComponentBase::~CComponentBase()
-{
-}
+DEFINED_IN_HEADER(CComponentBase::~CComponentBase() {})

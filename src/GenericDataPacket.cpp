@@ -13,13 +13,9 @@ union FloatBits {
 
 }
 
-GamePacket::~GamePacket()
-{
-}
+DEFINED_IN_HEADER(GamePacket::~GamePacket() {})
 
-UDPPacket::~UDPPacket()
-{
-}
+DEFINED_IN_HEADER(UDPPacket::~UDPPacket() {})
 
 UDPPacket::UDPPacket(unsigned char *message, int length)
 {

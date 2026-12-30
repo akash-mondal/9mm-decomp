@@ -1,9 +1,7 @@
 #include "game/CComponentPlayerObjective.h"
 #include "game/CMemoryStream.h"
 
-inline CComponentPlayerObjective::~CComponentPlayerObjective()
-{
-}
+DEFINED_IN_HEADER(CComponentPlayerObjective::~CComponentPlayerObjective() {})
 
 void CComponentPlayerObjective::Load(CMemoryStream *stream)
 {

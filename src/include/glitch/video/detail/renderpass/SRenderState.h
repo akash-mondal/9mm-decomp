@@ -11,8 +11,8 @@ struct SRenderState {
     HEADER_INLINE SRenderState(); // 0x352bc4
     HEADER_INLINE SRenderState(const glitch::video::SRenderState &); // 0x37d130
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
+    unsigned int m_unk_0; // +0x0
+    unsigned int m_unk_4; // +0x4
     glitch::video::SColor m_unk_8; // +0x8
     float m_unk_C; // +0xC
     float m_unk_10; // +0x10

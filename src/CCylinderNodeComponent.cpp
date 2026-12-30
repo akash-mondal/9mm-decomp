@@ -11,9 +11,7 @@
 
 
 
-CComponentBuiltinCylinder::~CComponentBuiltinCylinder()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinCylinder::~CComponentBuiltinCylinder() {})
 
 void CComponentBuiltinCylinder::Load(CMemoryStream *stream)
 {

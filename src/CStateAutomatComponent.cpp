@@ -49,74 +49,6 @@ void CStateAutomatComponent::Load(glitch::core::stringc &script)
     }
 }
 
-void CStateAutomatComponent::ResetComponent()
-{
-    if (m_stateAutomat != NULL)
-        m_stateAutomat->ResetAllStates();
-
-    m_isAutomatEnabled = true;
-}
-
-void CStateAutomatComponent::SaveSave(CMemoryStream *stream)
-{
-    m_stateAutomat->SaveSave(stream);
-    stream->Write(m_isAutomatEnabled);
-}
-
-void CStateAutomatComponent::SaveLoad(CMemoryStream *stream)
-{
-    m_stateAutomat->SaveLoad(stream);
-    stream->Read(m_isAutomatEnabled);
-}
-
-void CStateAutomatComponent::Update(int delta)
-{
-    if (m_stateAutomat != NULL && m_isAutomatEnabled) {
-        if (!m_stateAutomat->IsEntered())
-            m_stateAutomat->Enter();
-
-        CStateAutomatComponent::m_unk_8 = true;
-        m_stateAutomat->Update(delta);
-        CStateAutomatComponent::m_unk_8 = false;
-    }
-
-    m_unk_1C.clear();
-    m_unk_28.clear();
-}
-
-void CStateAutomatComponent::OnEvent(int eventType, const void *eventData)
-{
-    m_unk_1C.push_back(eventType);
-    m_unk_28.push_back(eventData);
-}
-
-CStateAutomatComponent::~CStateAutomatComponent()
-{
-    if (m_stateAutomat != NULL) {
-        delete m_stateAutomat;
-        m_stateAutomat = NULL;
-    }
-}
-
-bool CStateAutomatComponent::IsAutomatEnabled()
-{
-    return m_isAutomatEnabled;
-}
-
-void CStateAutomatComponent::EnableAutomat(bool enabled)
-{
-    m_isAutomatEnabled = enabled;
-}
-
-CStateAutomatComponent::CStateAutomatComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-    , m_stateAutomat(NULL)
-    , m_unk_8(false)
-    , m_isAutomatEnabled(true)
-{
-}
-
-
 void CStateAutomatComponent::SA_OnFocusGain(StateAutomat::State &state)
 {
     if (!static_cast<const Structs::GameObjectState *>(state.m_sa_State)->m_unk_1C.empty()
@@ -137,62 +69,6 @@ void CStateAutomatComponent::SA_OnFocusGain(StateAutomat::State &state)
         SA_ProcessScriptInstruction(
             static_cast<const Structs::GameObjectState *>(state.m_sa_State)->m_unk_30,
             static_cast<const Structs::GameObjectState *>(state.m_sa_State)->m_unk_2C);
-    }
-}
-
-void CStateAutomatComponent::SA_ProcessScriptInstruction(int instruction, int value)
-{
-    switch (instruction) {
-    case 1:
-        m_gameObject->Enable(false);
-        return;
-    case 2:
-        m_gameObject->Enable(true);
-        return;
-    case 4: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness != NULL)
-            awareness->Alert(true, false);
-        return;
-    }
-    case 6: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness != NULL)
-            awareness->Alert(false, false);
-        return;
-    }
-    case 7: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness == NULL)
-            return;
-
-        CMotionComponent *motion = m_gameObject->m_motionComponent;
-        if (motion != NULL)
-            motion->LockTarget(awareness->m_unk_78);
-        return;
-    }
-    case 8:
-        m_gameObject->m_motionComponent->ReleaseTarget();
-        return;
-    case 9: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness == NULL)
-            return;
-
-        CMotionComponent *motion = m_gameObject->m_motionComponent;
-        if (motion != NULL)
-            motion->LookAtYaw(awareness->m_unk_78, static_cast<float>(value));
-        return;
-    }
-    case 0x20:
-        m_gameObject->m_motionComponent->StopMotion(false);
-        return;
-    case 0xB6: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness != NULL)
-            awareness->Alert(true, true);
-        return;
-    }
     }
 }
 
@@ -272,6 +148,103 @@ int CStateAutomatComponent::SA_CheckCondition(const StateAutomat::State &, int c
     }
 }
 
+void CStateAutomatComponent::SA_ProcessScriptInstruction(int instruction, int value)
+{
+    switch (instruction) {
+    case 1:
+        m_gameObject->Enable(false);
+        return;
+    case 2:
+        m_gameObject->Enable(true);
+        return;
+    case 4: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness != NULL)
+            awareness->Alert(true, false);
+        return;
+    }
+    case 6: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness != NULL)
+            awareness->Alert(false, false);
+        return;
+    }
+    case 7: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness == NULL)
+            return;
+
+        CMotionComponent *motion = m_gameObject->m_motionComponent;
+        if (motion != NULL)
+            motion->LockTarget(awareness->m_unk_78);
+        return;
+    }
+    case 8:
+        m_gameObject->m_motionComponent->ReleaseTarget();
+        return;
+    case 9: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness == NULL)
+            return;
+
+        CMotionComponent *motion = m_gameObject->m_motionComponent;
+        if (motion != NULL)
+            motion->LookAtYaw(awareness->m_unk_78, static_cast<float>(value));
+        return;
+    }
+    case 0x20:
+        m_gameObject->m_motionComponent->StopMotion(false);
+        return;
+    case 0xB6: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness != NULL)
+            awareness->Alert(true, true);
+        return;
+    }
+    }
+}
+
+void CStateAutomatComponent::ResetComponent()
+{
+    if (m_stateAutomat != NULL)
+        m_stateAutomat->ResetAllStates();
+
+    m_isAutomatEnabled = true;
+}
+
+void CStateAutomatComponent::SaveSave(CMemoryStream *stream)
+{
+    m_stateAutomat->SaveSave(stream);
+    stream->Write(m_isAutomatEnabled);
+}
+
+void CStateAutomatComponent::SaveLoad(CMemoryStream *stream)
+{
+    m_stateAutomat->SaveLoad(stream);
+    stream->Read(m_isAutomatEnabled);
+}
+
+void CStateAutomatComponent::Update(int delta)
+{
+    if (m_stateAutomat != NULL && m_isAutomatEnabled) {
+        if (!m_stateAutomat->IsEntered())
+            m_stateAutomat->Enter();
+
+        CStateAutomatComponent::m_unk_8 = true;
+        m_stateAutomat->Update(delta);
+        CStateAutomatComponent::m_unk_8 = false;
+    }
+
+    m_unk_1C.clear();
+    m_unk_28.clear();
+}
+
+void CStateAutomatComponent::OnEvent(int eventType, const void *eventData)
+{
+    m_unk_1C.push_back(eventType);
+    m_unk_28.push_back(eventData);
+}
+
 Structs::GameObjectState *CStateAutomatComponent::SA_CreateStateData(
     int type, CMemoryStream *stream)
 {
@@ -283,6 +256,14 @@ Structs::GameObjectState *CStateAutomatComponent::SA_CreateStateData(
         printf("assert %s failed(%d) %s\n", "false", 0x9f,
                kStateAutomatComponentSource);
         return 0;
+    }
+}
+
+CStateAutomatComponent::~CStateAutomatComponent()
+{
+    if (m_stateAutomat != NULL) {
+        delete m_stateAutomat;
+        m_stateAutomat = NULL;
     }
 }
 
@@ -306,5 +287,23 @@ void CStateAutomatComponent::SA_OnFocusLost(StateAutomat::State &)
 }
 
 void CStateAutomatComponent::SA_OnUpdate(StateAutomat::State &, int)
+{
+}
+
+bool CStateAutomatComponent::IsAutomatEnabled()
+{
+    return m_isAutomatEnabled;
+}
+
+void CStateAutomatComponent::EnableAutomat(bool enabled)
+{
+    m_isAutomatEnabled = enabled;
+}
+
+CStateAutomatComponent::CStateAutomatComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+    , m_stateAutomat(NULL)
+    , m_unk_8(false)
+    , m_isAutomatEnabled(true)
 {
 }

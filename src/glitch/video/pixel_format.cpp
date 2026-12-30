@@ -9,16 +9,6 @@
 
 void PVRTCDecompress(const void *, int, int, int, unsigned char *);
 
-namespace glitch { namespace core {
-
-inline SScopedEnableProcessBufferHeapExcess::SScopedEnableProcessBufferHeapExcess(bool enabled)
-{
-    m_unk_0 = isProcessBufferHeapExcessEnabled();
-    setProcessBufferHeapExcessEnabled(enabled);
-}
-
-}}
-
 namespace glitch { namespace video {
 
 const char *const *getStringsInternal(E_PIXEL_FORMAT *)

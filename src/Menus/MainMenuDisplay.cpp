@@ -3,37 +3,63 @@
 #include "Menus/MainMenuDisplay.h"
 
 #include "Menus/IgmDisplay.h"
+
 #include "Menus/MainMenuConfirm.h"
+
 #include "game/Application.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CLevel.h"
+
 #include "game/CStrings.h"
+
 #include "game/FlashButton.h"
+
 #include "game/FlashEventManager.h"
+
 #include "game/FlashManager.h"
+
 #include "game/FlashMultilevelSlider.h"
+
 #include "game/FlashSliderCopSt.h"
+
 #include "game/FlashSwitchButton.h"
+
 #include "game/FlashSwitchButtonCopSt.h"
+
 #include "game/GS_FlashMainMenu.h"
+
 #include "game/MenuWidget.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "game/gxStateStack.h"
+
 #include "glitch/core/vector3d.h"
 
 #include <cstdio>
 
 void FLASH_DBG(int, char *, ...);
+
 void GXCharToChar(char *, const char *, bool);
+
 int S_GetTime();
+
 unsigned int GetCurrentGameResolution();
+
 unsigned int *GetSupportedResolutions(int &);
+
 void ChangeGameResolution(int);
+
 void SetBlackScreen(bool);
 
 extern bool is9mmFullscreen;
+
 extern bool needToggleFullscreen;
+
 extern bool storeResolutionValue;
+
 extern bool g_00518e3b;
 
 enum
@@ -68,56 +94,53 @@ static FlashEventManager *GetFlashEventManager()
     return FlashManager::GetInstance()->GetEvManager();
 }
 
-int GetCurrentResolutionIndex()
-{
-    int count = 0;
-    unsigned int *resolutions = GetSupportedResolutions(count);
-    unsigned int current = GetCurrentGameResolution();
-
-    int index = -1;
-    while (index < count) {
-        ++index;
-        if (resolutions[index] == current)
-            break;
-    }
-    delete[] resolutions;
-    return index;
-}
+int GetCurrentResolutionIndex();
 
 namespace Menus {
-
 bool MainMenuDisplay::Notify(const MenuWidget *, int)
 {
     return true;
 }
+}
 
+namespace Menus {
 bool IgmDisplay::Notify(const MenuWidget *, int)
 {
     return true;
 }
+}
 
+namespace Menus {
 void IgmDisplay::Update()
 {
     MenuState::Update();
     m_flashSwitchButtonCopSt->On(is9mmFullscreen);
     m_flashSwitchButtonCopSt->SetSwitcherText(is9mmFullscreen);
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::LostFocus()
 {
     MenuState::LostFocus();
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(NULL);
 }
+}
 
+namespace Menus {
 IgmDisplay::~IgmDisplay()
 {
 }
+}
 
+namespace Menus {
 MainMenuDisplay::~MainMenuDisplay()
 {
 }
+}
 
+namespace Menus {
 IgmDisplay::IgmDisplay()
     : MenuState("IgmDisplay")
 {
@@ -135,7 +158,25 @@ IgmDisplay::IgmDisplay()
     m_flashButton = new FlashButton("btn_igmback", BUTTON_IGM_BACK, "txt_back", STRING_BACK, false, false);
     m_unk_5C.push_back(m_flashButton);
 }
+}
 
+int GetCurrentResolutionIndex()
+{
+    int count = 0;
+    unsigned int *resolutions = GetSupportedResolutions(count);
+    unsigned int current = GetCurrentGameResolution();
+
+    int index = -1;
+    while (index < count) {
+        ++index;
+        if (resolutions[index] == current)
+            break;
+    }
+    delete[] resolutions;
+    return index;
+}
+
+namespace Menus {
 MainMenuDisplay::MainMenuDisplay()
     : MenuState("MainMenuDisplay")
 {
@@ -170,7 +211,9 @@ MainMenuDisplay::MainMenuDisplay()
 
     m_unk_E5 = false;
 }
+}
 
+namespace Menus {
 void IgmDisplay::LostFocus()
 {
     MenuState::LostFocus();
@@ -178,7 +221,9 @@ void IgmDisplay::LostFocus()
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(0);
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::Update()
 {
     m_flashSwitchButtonCopSt->On(is9mmFullscreen);
@@ -202,7 +247,9 @@ void MainMenuDisplay::Update()
     FlashManager::GetInstance()->SetText("txt_screenresnum_label2", buffer, false);
     FlashManager::GetInstance()->SetVisible("txt_screenresnum_label2", true, false);
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::GotFocus()
 {
     MenuState::GotFocus();
@@ -256,7 +303,9 @@ void MainMenuDisplay::GotFocus()
     m_unk_E8 = S_GetTime();
     GetFlashEventManager()->SetHandler(this);
 }
+}
 
+namespace Menus {
 void IgmDisplay::SetBrightness(int firstValue, int secondValue)
 {
     m_flashSliderCopSt->SetPos(firstValue, secondValue);
@@ -271,7 +320,9 @@ void IgmDisplay::SetBrightness(int firstValue, int secondValue)
 
     FLASH_DBG(8, "brightness: %f", CGameSettings::GetInstance()->m_unk_70);
 }
+}
 
+namespace Menus {
 void IgmDisplay::GotFocus()
 {
     MenuState::GotFocus();
@@ -307,7 +358,9 @@ void IgmDisplay::GotFocus()
     m_unk_D4 = S_GetTime();
     GetFlashEventManager()->SetHandler(this);
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::SetBrightness(int x, int y)
 {
     m_flashSliderCopSt->SetPos(x, y);
@@ -315,7 +368,9 @@ void MainMenuDisplay::SetBrightness(int x, int y)
     m_flashSliderCopSt->UpdateSliderText();
     FLASH_DBG(8, "brightness: %f", CGameSettings::GetInstance()->m_unk_70);
 }
+}
 
+namespace Menus {
 void IgmDisplay::UpdateFocusedSlider(int id, int firstValue, int secondValue)
 {
     if (id != SLIDER_IGM_BRIGHTNESS) {
@@ -326,7 +381,9 @@ void IgmDisplay::UpdateFocusedSlider(int id, int firstValue, int secondValue)
 
     VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
 }
+}
 
+namespace Menus {
 void IgmDisplay::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -372,7 +429,9 @@ void IgmDisplay::HandleEvent(const SEventInfo &event)
         }
     }
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::UpdateFocusedSlider(int id, int x, int y)
 {
     if (id == SLIDER_BRIGHTNESS) {
@@ -384,7 +443,9 @@ void MainMenuDisplay::UpdateFocusedSlider(int id, int x, int y)
         VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
     }
 }
+}
 
+namespace Menus {
 void MainMenuDisplay::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -469,5 +530,4 @@ void MainMenuDisplay::HandleEvent(const SEventInfo &event)
         }
     }
 }
-
 }

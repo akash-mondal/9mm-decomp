@@ -25,7 +25,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     };
     // size 0x3C
     struct CFramebuffer : glitch::video::IVideoDriver::IFramebuffer {
-        HEADER_INLINE virtual ~CFramebuffer(); // slot +0x00 0x37fcc8
+        HEADER_IMPLICIT(virtual ~CFramebuffer();) // slot +0x00 0x37fcc8
         virtual void bind(); // slot +0x10 0x37f344
         virtual void unbind(); // slot +0x14 0x37f34a
 
@@ -63,7 +63,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void clearBuffers(int); // slot +0x88 0x37f36c
     virtual bool getBlendEnable() const; // slot +0x90 0x37f386
     virtual void setBlendEnable(bool); // slot +0x94 0x37f512
-    virtual int getBlendColor() const; // slot +0x98 0x37f8b2
+    virtual glitch::video::SColor getBlendColor() const; // slot +0x98 0x37f8b2
     virtual void setBlendColor(glitch::video::SColor); // slot +0x9C 0x37f518
     virtual bool getBlendEquation() const; // slot +0xA0 0x37f38e
     virtual void setBlendEquation(glitch::video::E_BLEND_EQUATION); // slot +0xA4 0x37f51e
@@ -162,5 +162,4 @@ SIZE_IS(glitch::video::CNullDriver, 0x204);
 SIZE_IS(glitch::video::CNullDriver::CBuffer, 0x14);
 SIZE_IS(glitch::video::CNullDriver::CFramebuffer, 0x3C);
 AT(glitch::video::CNullDriver::CFramebuffer, m_unk_2C, 0x2C);
-AT(glitch::video::CNullDriver::CFramebuffer, m_unk_38, 0x38);
 SIZE_IS(glitch::video::CNullDriver::CTexture, 0x40);

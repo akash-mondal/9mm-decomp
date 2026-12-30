@@ -7,7 +7,7 @@
 
 // size 0x10
 struct CComponentFireTrailAI : IComponentBase {
-    HEADER_INLINE virtual ~CComponentFireTrailAI(); // slot +0x00 0xf6eb0
+    HEADER_INLINE virtual ~CComponentFireTrailAI() HEADER_EMPTY_BODY // slot +0x00 0xf6eb0
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf609a
 

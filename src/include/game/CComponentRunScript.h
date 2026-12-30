@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentRunScript : IComponentBase {
-    HEADER_INLINE virtual ~CComponentRunScript(); // slot +0x00 0xdb102
+    HEADER_INLINE virtual ~CComponentRunScript() HEADER_EMPTY_BODY // slot +0x00 0xdb102
 
     glitch::core::stringc m_unk_4; // +0x4
 };

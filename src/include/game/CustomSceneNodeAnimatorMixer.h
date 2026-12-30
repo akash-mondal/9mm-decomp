@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/CustomSceneNodeAnimatorBlender.h"
+#include "game/CContainerFilterNode.h"
 
 // size 0xAC
 struct CustomSceneNodeAnimatorMixer : CustomSceneNodeAnimatorBlender {
-    HEADER_INLINE virtual ~CustomSceneNodeAnimatorMixer(); // slot +0x08 0x11cad6
+    HEADER_INLINE virtual ~CustomSceneNodeAnimatorMixer() HEADER_EMPTY_BODY // slot +0x08 0x11cad6
     HEADER_INLINE virtual glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE getType() const; // slot +0x24 0x11c0a4
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x11b7f0
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x11b272

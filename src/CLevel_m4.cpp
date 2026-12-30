@@ -58,110 +58,176 @@ static inline Menus::HudState *getHud()
     return static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud());
 }
 
-void CLevel::Render2D()
+void CLevel::LoadPVS()
 {
-    float flashA = m_unk_150.m_unk_C;
-    if (flashA > 0.0f)
-    {
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col;
-        col.Alpha = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
-        col.Blue = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_8 * 255.0f));
-        col.Green = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_4 * 255.0f));
-        col.Red = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_0 * 255.0f));
-        Application::GetInstance()->DrawRectangle(col, full);
-    }
+    glitch::io::IFileSystem *fs = g_device->m_fileSystem;
+    typedef void (*ReadFn)(void *, void *, unsigned int);
+    typedef void (*DropFn)(void *);
 
-    if (!Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(1) &&
-        !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(0x11))
+    glitch::core::stringc pvsPath = fs->getFileBasename(m_unk_6C, false);
+    pvsPath.append(".pvs");
+    glitch::io::IReadFile *file = fs->createAndOpenFile(pvsPath.c_str());
+    if (!file)
+    {
+        m_unk_320 = false;
         return;
-
-    int lineH = GetCinematicLineHeight();
-    if (lineH > 0)
-    {
-        glitch::core::recti topBar = {0, 0, g_ScreenW, lineH};
-        glitch::video::SColor black = makeSColor(0xff000000u);
-        Application::GetInstance()->DrawRectangle(black, topBar);
     }
 
-    int fadeCur = m_unk_A0;
-    if ((fadeCur >= 1 && m_unk_A4 > 0) || m_unk_A8 == 2)
+    m_unk_320 = true;
+    ReadFn readFn = (*reinterpret_cast<ReadFn **>(file))[0x10 / 4];
+
+    glitch::core::vector3df v0 = {0.0f, 0.0f, 0.0f};
+    glitch::core::vector3df v1 = {0.0f, 0.0f, 0.0f};
+    glitch::core::vector3df v2 = {0.0f, 0.0f, 0.0f};
+    glitch::core::vector3df v3 = {0.0f, 0.0f, 0.0f};
+    unsigned int countX = 0, countY = 0, countZ = 0;
+
+    readFn(file, &v0, sizeof(v0));
+    readFn(file, &v1, sizeof(v1));
+    readFn(file, &v2, sizeof(v2));
+    readFn(file, &v3, sizeof(v3));
+    readFn(file, &countX, sizeof(countX));
+    readFn(file, &countY, sizeof(countY));
+    readFn(file, &countZ, sizeof(countZ));
+
+    CPVSCellSpace space(v0, v1, v2, v3, countX, countY, countZ);
+    m_cpvsCellSpace = space;
+
+    unsigned int mapCount = 0;
+    readFn(file, &mapCount, sizeof(mapCount));
+    m_unk_300.clear();
+    for (unsigned int i = 0; i < mapCount; ++i)
     {
-        if (fadeCur < 0)
-        {
-            fadeCur = 0;
-            m_unk_A0 = 0;
-        }
-        if (m_unk_A8 != 1)
-            fadeCur = m_unk_A4 - fadeCur;
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col = makeSColor(static_cast<unsigned int>((fadeCur * 255) / m_unk_A4) << 24);
-        Application::GetInstance()->DrawRectangle(col, full);
+        unsigned long long key = 0;
+        unsigned int val = 0;
+        readFn(file, &key, sizeof(key));
+        readFn(file, &val, sizeof(val));
+        m_unk_300[key] = val;
     }
 
-    if (m_unk_148 >= 1)
-    {
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor white = makeSColor(0xffffffffu);
-        Application::GetInstance()->DrawRectangle(white, full);
-        m_unk_148 -= Application::GetInstance()->m_unk_74;
-    }
-    else if (m_unk_14C >= 1)
-    {
-        m_unk_14C -= 10;
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col = makeSColor((static_cast<unsigned int>(m_unk_14C) << 24) | 0x00ffffffu);
-        Application::GetInstance()->DrawRectangle(col, full);
-    }
+    unsigned int arrCount = 0;
+    readFn(file, &arrCount, sizeof(arrCount));
+    m_unk_2F4.resize(arrCount);
+    for (unsigned int i = 0; i < arrCount; ++i)
+        readFn(file, &m_unk_2F4[i], sizeof(unsigned int));
 
-    Render2DInterface(GetCinematicAlpha());
-
-    if (lineH >= 1)
+    if (m_unk_300.size() >= 32)
     {
-        glitch::core::recti botBar = {0, g_ScreenH - lineH, g_ScreenW, g_ScreenH};
-        glitch::video::SColor black = makeSColor(0xff000000u);
-        Application::GetInstance()->DrawRectangle(black, botBar);
+        m_unk_2DC.resize(arrCount);
+        for (unsigned int i = 0; i < arrCount; ++i)
+            readFn(file, &m_unk_2DC[i], sizeof(unsigned long long));
+    }
+    else
+    {
+        m_unk_2E8.resize(arrCount);
+        for (unsigned int i = 0; i < arrCount; ++i)
+            readFn(file, &m_unk_2E8[i], sizeof(unsigned int));
     }
 
-    m_fingerSlideTrace.Draw();
+    (*reinterpret_cast<DropFn **>(file))[0x08 / 4](file);
+    m_unk_318 = 0xffffffffu;
+    m_unk_31C = -1;
 }
 
-bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &pos, int &outX, int &outY)
+void CLevel::RespawnInit()
 {
-    outX = -1;
-    outY = -1;
+    m_unk_120 = 0;
+    m_unk_54 = 0;
+    m_unk_19C = false;
+    GetZonesManager()->Reset();
 
-    void *cam = reinterpret_cast<SceneMgrCamLike *>(g_sceneManager)->activeCam;
-    if (!cam)
-        return false;
+    if (CLuaScriptManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
+    CLuaScriptManager::Singleton->Init();
 
-    glitch::video::IRenderTarget *target = g_device->m_nullDriver->m_unk_A0.back().get();
-    int w = target->m_unk_C.Width;
-    int h = target->m_unk_C.Height;
+    Reset();
 
-    typedef const glitch::core::matrix4 &(*GetMatFn)(void *);
-    const glitch::core::matrix4 &proj = (*reinterpret_cast<GetMatFn **>(cam))[0xf8 / 4](cam);
-    glitch::core::matrix4 trans(proj, glitch::core::matrix4::E_CONSTRUCTOR_1);
-    const glitch::core::matrix4 &view = (*reinterpret_cast<GetMatFn **>(cam))[0xfc / 4](cam);
-    trans = trans * view;
+    if (CAIController::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x27, "../../src/Gameplay/Core/AI/AIController.h");
+    CAIController::Singleton->Reset();
 
-    float v[4] = {pos.X, pos.Y, pos.Z, 1.0f};
-    trans.multiplyWith1x4Matrix(v);
+    if (CZonesManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56, "../../src/Gameplay/Core/Zones/ZonesManager.h");
+    CZonesManager::Singleton->Init();
 
-    if (v[3] < 0.0f)
-        return false;
+    GetPlayer()->ResetObject();
+    GetPlayer()->Init(0);
+    Application::GetInstance()->Load();
+    g_sceneManager->switchToNormalCamera();
 
-    float zDiv = 1.0f;
-    if (v[3] != 0.0f)
-        zDiv = 0.5f / v[3];
+    if (!CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic())
+    {
+        ShowAllControls(true);
+        getHud()->ShowCrosshair(true);
+        FlashManager::GetInstance()->SetButtonVisible(0xb, false);
+        m_unk_52 = false;
+        EndCinematicEffect(0);
+        FlashManager::GetInstance()->SetButtonVisible(10, false);
+    }
 
-    int halfW = static_cast<int>(static_cast<float>(w) * 0.5f);
-    int halfH = static_cast<int>(static_cast<float>(h) * 0.5f);
-    outX = halfW + static_cast<int>(floorf(static_cast<float>(halfW) * v[0] * zDiv + 0.5f));
-    outY = halfH - static_cast<int>(floorf(static_cast<float>(halfH) * (v[1] * zDiv) + 0.5f));
+    if (VoxSoundManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
+    if (!VoxSoundManager::Singleton->m_unk_B1)
+        VoxSoundManager::Singleton->ResumeAllSounds();
 
-    outX = static_cast<int>(static_cast<float>(outX) / GetDeviceScaleFactor());
-    outY = static_cast<int>(static_cast<float>(outY) / GetDeviceScaleFactor());
+    if (QuickTapMinigame::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x12, "../../src/Game/Gameplay/QuickTapMinigame.h");
+    QuickTapMinigame::Singleton->Reset();
+}
+
+char CLevel::Save(CMemoryStream *stream)
+{
+    stream->Write(m_unk_30);
+    stream->Write(static_cast<unsigned char>(CLevel::s_bHideInterface));
+
+    unsigned char *fogBytes = reinterpret_cast<unsigned char *>(&m_fogColor);
+    stream->Write(fogBytes[3]);
+    stream->Write(fogBytes[0]);
+    stream->Write(fogBytes[1]);
+    stream->Write(fogBytes[2]);
+    stream->Write(m_unk_64);
+    stream->Write(m_unk_68);
+    stream->Write(m_unk_5C);
+    stream->Write(0xa00b);
+
+    if (CBulletTime::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
+    CBulletTime::Singleton->SaveSave(stream);
+
+    if (CZonesManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56, "../../src/Gameplay/Core/Zones/ZonesManager.h");
+    CZonesManager::Singleton->SaveSave(stream);
+
+    GetPlayer()->SaveSave(stream);
+    m_weaponManager->SaveSave(stream);
+
+    if (VoxSoundManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
+    VoxSoundManager::Singleton->Save(stream);
+
+    std::list<CGameObject *> *savedList = reinterpret_cast<std::list<CGameObject *> *>(&m_unk_22C);
+    stream->WriteInt(static_cast<int>(savedList->size()));
+    for (std::list<CGameObject *>::iterator it = savedList->begin(); it != savedList->end(); ++it)
+    {
+        stream->WriteInt((*it)->m_unk_7C);
+        (*it)->SaveSave(stream);
+    }
+
+    stream->Write(m_unk_254);
+
+    if (CGameProgress::Singleton[0] == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
+    CGameProgress::Singleton[0]->m_trophyManager.SaveCheckpoint(*stream);
+
+    if (CGameProgress::Singleton[0] == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
+    CGameProgress::Singleton[0]->m_unk_4 = m_unk_334;
+
+    if (CGameProgress::Singleton[0] == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
+    CGameProgress::Singleton[0]->Save();
+
+    getHud()->ShowCheckpoint();
     return true;
 }
 
@@ -234,175 +300,109 @@ char CLevel::Load(CMemoryStream *stream)
     return true;
 }
 
-char CLevel::Save(CMemoryStream *stream)
+bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &pos, int &outX, int &outY)
 {
-    stream->Write(m_unk_30);
-    stream->Write(static_cast<unsigned char>(CLevel::s_bHideInterface));
+    outX = -1;
+    outY = -1;
 
-    unsigned char *fogBytes = reinterpret_cast<unsigned char *>(&m_fogColor);
-    stream->Write(fogBytes[3]);
-    stream->Write(fogBytes[0]);
-    stream->Write(fogBytes[1]);
-    stream->Write(fogBytes[2]);
-    stream->Write(m_unk_64);
-    stream->Write(m_unk_68);
-    stream->Write(m_unk_5C);
-    stream->Write(0xa00b);
+    void *cam = reinterpret_cast<SceneMgrCamLike *>(g_sceneManager)->activeCam;
+    if (!cam)
+        return false;
 
-    if (CBulletTime::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
-    CBulletTime::Singleton->SaveSave(stream);
+    glitch::video::IRenderTarget *target = g_device->m_nullDriver->m_unk_A0.back().get();
+    int w = target->m_unk_C.Width;
+    int h = target->m_unk_C.Height;
 
-    if (CZonesManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56, "../../src/Gameplay/Core/Zones/ZonesManager.h");
-    CZonesManager::Singleton->SaveSave(stream);
+    typedef const glitch::core::matrix4 &(*GetMatFn)(void *);
+    const glitch::core::matrix4 &proj = (*reinterpret_cast<GetMatFn **>(cam))[0xf8 / 4](cam);
+    glitch::core::matrix4 trans(proj, glitch::core::matrix4::E_CONSTRUCTOR_1);
+    const glitch::core::matrix4 &view = (*reinterpret_cast<GetMatFn **>(cam))[0xfc / 4](cam);
+    trans = trans * view;
 
-    GetPlayer()->SaveSave(stream);
-    m_weaponManager->SaveSave(stream);
+    float v[4] = {pos.X, pos.Y, pos.Z, 1.0f};
+    trans.multiplyWith1x4Matrix(v);
 
-    if (VoxSoundManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
-    VoxSoundManager::Singleton->Save(stream);
+    if (v[3] < 0.0f)
+        return false;
 
-    std::list<CGameObject *> *savedList = reinterpret_cast<std::list<CGameObject *> *>(&m_unk_22C);
-    stream->WriteInt(static_cast<int>(savedList->size()));
-    for (std::list<CGameObject *>::iterator it = savedList->begin(); it != savedList->end(); ++it)
-    {
-        stream->WriteInt((*it)->m_unk_7C);
-        (*it)->SaveSave(stream);
-    }
+    float zDiv = 1.0f;
+    if (v[3] != 0.0f)
+        zDiv = 0.5f / v[3];
 
-    stream->Write(m_unk_254);
+    int halfW = static_cast<int>(static_cast<float>(w) * 0.5f);
+    int halfH = static_cast<int>(static_cast<float>(h) * 0.5f);
+    outX = halfW + static_cast<int>(floorf(static_cast<float>(halfW) * v[0] * zDiv + 0.5f));
+    outY = halfH - static_cast<int>(floorf(static_cast<float>(halfH) * (v[1] * zDiv) + 0.5f));
 
-    if (CGameProgress::Singleton[0] == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
-    CGameProgress::Singleton[0]->m_trophyManager.SaveCheckpoint(*stream);
-
-    if (CGameProgress::Singleton[0] == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
-    CGameProgress::Singleton[0]->m_unk_4 = m_unk_334;
-
-    if (CGameProgress::Singleton[0] == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
-    CGameProgress::Singleton[0]->Save();
-
-    getHud()->ShowCheckpoint();
+    outX = static_cast<int>(static_cast<float>(outX) / GetDeviceScaleFactor());
+    outY = static_cast<int>(static_cast<float>(outY) / GetDeviceScaleFactor());
     return true;
 }
 
-void CLevel::RespawnInit()
+void CLevel::Render2D()
 {
-    m_unk_120 = 0;
-    m_unk_54 = 0;
-    m_unk_19C = false;
-    GetZonesManager()->Reset();
-
-    if (CLuaScriptManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3, "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    CLuaScriptManager::Singleton->Init();
-
-    Reset();
-
-    if (CAIController::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x27, "../../src/Gameplay/Core/AI/AIController.h");
-    CAIController::Singleton->Reset();
-
-    if (CZonesManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x56, "../../src/Gameplay/Core/Zones/ZonesManager.h");
-    CZonesManager::Singleton->Init();
-
-    GetPlayer()->ResetObject();
-    GetPlayer()->Init(0);
-    Application::GetInstance()->Load();
-    g_sceneManager->switchToNormalCamera();
-
-    if (!CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic())
+    float flashA = m_unk_150.m_unk_C;
+    if (flashA > 0.0f)
     {
-        ShowAllControls(true);
-        getHud()->ShowCrosshair(true);
-        FlashManager::GetInstance()->SetButtonVisible(0xb, false);
-        m_unk_52 = false;
-        EndCinematicEffect(0);
-        FlashManager::GetInstance()->SetButtonVisible(10, false);
+        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
+        glitch::video::SColor col;
+        col.Alpha = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
+        col.Blue = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_8 * 255.0f));
+        col.Green = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_4 * 255.0f));
+        col.Red = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_0 * 255.0f));
+        Application::GetInstance()->DrawRectangle(col, full);
     }
 
-    if (VoxSoundManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d, "../../src/IO/Audio/VoxSoundManager.h");
-    if (!VoxSoundManager::Singleton->m_unk_B1)
-        VoxSoundManager::Singleton->ResumeAllSounds();
-
-    if (QuickTapMinigame::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x12, "../../src/Game/Gameplay/QuickTapMinigame.h");
-    QuickTapMinigame::Singleton->Reset();
-}
-
-void CLevel::LoadPVS()
-{
-    glitch::io::IFileSystem *fs = g_device->m_fileSystem;
-    typedef void (*ReadFn)(void *, void *, unsigned int);
-    typedef void (*DropFn)(void *);
-
-    glitch::core::stringc pvsPath = fs->getFileBasename(m_unk_6C, false);
-    pvsPath.append(".pvs");
-    glitch::io::IReadFile *file = fs->createAndOpenFile(pvsPath.c_str());
-    if (!file)
-    {
-        m_unk_320 = false;
+    if (!Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(1) &&
+        !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(0x11))
         return;
-    }
 
-    m_unk_320 = true;
-    ReadFn readFn = (*reinterpret_cast<ReadFn **>(file))[0x10 / 4];
-
-    glitch::core::vector3df v0 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v1 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v2 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v3 = {0.0f, 0.0f, 0.0f};
-    unsigned int countX = 0, countY = 0, countZ = 0;
-
-    readFn(file, &v0, sizeof(v0));
-    readFn(file, &v1, sizeof(v1));
-    readFn(file, &v2, sizeof(v2));
-    readFn(file, &v3, sizeof(v3));
-    readFn(file, &countX, sizeof(countX));
-    readFn(file, &countY, sizeof(countY));
-    readFn(file, &countZ, sizeof(countZ));
-
-    CPVSCellSpace space(v0, v1, v2, v3, countX, countY, countZ);
-    m_cpvsCellSpace = space;
-
-    unsigned int mapCount = 0;
-    readFn(file, &mapCount, sizeof(mapCount));
-    m_unk_300.clear();
-    for (unsigned int i = 0; i < mapCount; ++i)
+    int lineH = GetCinematicLineHeight();
+    if (lineH > 0)
     {
-        unsigned long long key = 0;
-        unsigned int val = 0;
-        readFn(file, &key, sizeof(key));
-        readFn(file, &val, sizeof(val));
-        m_unk_300[key] = val;
+        glitch::core::recti topBar = {0, 0, g_ScreenW, lineH};
+        glitch::video::SColor black = makeSColor(0xff000000u);
+        Application::GetInstance()->DrawRectangle(black, topBar);
     }
 
-    unsigned int arrCount = 0;
-    readFn(file, &arrCount, sizeof(arrCount));
-    m_unk_2F4.resize(arrCount);
-    for (unsigned int i = 0; i < arrCount; ++i)
-        readFn(file, &m_unk_2F4[i], sizeof(unsigned int));
-
-    if (m_unk_300.size() >= 32)
+    int fadeCur = m_unk_A0;
+    if ((fadeCur >= 1 && m_unk_A4 > 0) || m_unk_A8 == 2)
     {
-        m_unk_2DC.resize(arrCount);
-        for (unsigned int i = 0; i < arrCount; ++i)
-            readFn(file, &m_unk_2DC[i], sizeof(unsigned long long));
-    }
-    else
-    {
-        m_unk_2E8.resize(arrCount);
-        for (unsigned int i = 0; i < arrCount; ++i)
-            readFn(file, &m_unk_2E8[i], sizeof(unsigned int));
+        if (fadeCur < 0)
+        {
+            fadeCur = 0;
+            m_unk_A0 = 0;
+        }
+        if (m_unk_A8 != 1)
+            fadeCur = m_unk_A4 - fadeCur;
+        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
+        glitch::video::SColor col = makeSColor(static_cast<unsigned int>((fadeCur * 255) / m_unk_A4) << 24);
+        Application::GetInstance()->DrawRectangle(col, full);
     }
 
-    (*reinterpret_cast<DropFn **>(file))[0x08 / 4](file);
-    m_unk_318 = 0xffffffffu;
-    m_unk_31C = -1;
+    if (m_unk_148 >= 1)
+    {
+        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
+        glitch::video::SColor white = makeSColor(0xffffffffu);
+        Application::GetInstance()->DrawRectangle(white, full);
+        m_unk_148 -= Application::GetInstance()->m_unk_74;
+    }
+    else if (m_unk_14C >= 1)
+    {
+        m_unk_14C -= 10;
+        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
+        glitch::video::SColor col = makeSColor((static_cast<unsigned int>(m_unk_14C) << 24) | 0x00ffffffu);
+        Application::GetInstance()->DrawRectangle(col, full);
+    }
+
+    Render2DInterface(GetCinematicAlpha());
+
+    if (lineH >= 1)
+    {
+        glitch::core::recti botBar = {0, g_ScreenH - lineH, g_ScreenW, g_ScreenH};
+        glitch::video::SColor black = makeSColor(0xff000000u);
+        Application::GetInstance()->DrawRectangle(black, botBar);
+    }
+
+    m_fingerSlideTrace.Draw();
 }

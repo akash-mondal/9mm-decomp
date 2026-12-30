@@ -2,62 +2,6 @@
 
 #include <stdio.h>
 
-int CBulletsManager::GetExplosiveBulletCount(int bulletCategory)
-{
-    switch (bulletCategory)
-    {
-    case 1:
-    case 2:
-        return this->m_unk_0[0];
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        return this->m_unk_0[2];
-    case 7:
-        return this->m_unk_0[1];
-    case 9:
-        return this->m_unk_0[3];
-    case 0:
-    case 8:
-        return this->m_unk_0[4];
-    default:
-        printf("assert %s failed(%d) %s\n",
-               "eBulletCategory >= 0 && eBulletCategory < k_BulletCategory_Count",
-               0xb5,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/BulletsManager.cpp");
-        return this->m_unk_0[4];
-    }
-}
-
-bool CBulletsManager::HasExplosiveBullets(int bulletCategory)
-{
-    switch (bulletCategory)
-    {
-    case 1:
-    case 2:
-        return this->m_unk_0[0] > 0;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        return this->m_unk_0[2] > 0;
-    case 7:
-        return this->m_unk_0[1] > 0;
-    case 9:
-        return this->m_unk_0[3] > 0;
-    case 0:
-    case 8:
-        return this->m_unk_0[4] > 0;
-    default:
-        printf("assert %s failed(%d) %s\n",
-               "eBulletCategory >= 0 && eBulletCategory < k_BulletCategory_Count",
-               0xb5,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/BulletsManager.cpp");
-        return this->m_unk_0[4] > 0;
-    }
-}
-
 void CBulletsManager::UseExplosiveBullet(int bulletCategory)
 {
     int countIndex;
@@ -102,4 +46,60 @@ void CBulletsManager::UseExplosiveBullet(int bulletCategory)
     }
 
     --this->m_unk_0[countIndex];
+}
+
+bool CBulletsManager::HasExplosiveBullets(int bulletCategory)
+{
+    switch (bulletCategory)
+    {
+    case 1:
+    case 2:
+        return this->m_unk_0[0] > 0;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        return this->m_unk_0[2] > 0;
+    case 7:
+        return this->m_unk_0[1] > 0;
+    case 9:
+        return this->m_unk_0[3] > 0;
+    case 0:
+    case 8:
+        return this->m_unk_0[4] > 0;
+    default:
+        printf("assert %s failed(%d) %s\n",
+               "eBulletCategory >= 0 && eBulletCategory < k_BulletCategory_Count",
+               0xb5,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/BulletsManager.cpp");
+        return this->m_unk_0[4] > 0;
+    }
+}
+
+int CBulletsManager::GetExplosiveBulletCount(int bulletCategory)
+{
+    switch (bulletCategory)
+    {
+    case 1:
+    case 2:
+        return this->m_unk_0[0];
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        return this->m_unk_0[2];
+    case 7:
+        return this->m_unk_0[1];
+    case 9:
+        return this->m_unk_0[3];
+    case 0:
+    case 8:
+        return this->m_unk_0[4];
+    default:
+        printf("assert %s failed(%d) %s\n",
+               "eBulletCategory >= 0 && eBulletCategory < k_BulletCategory_Count",
+               0xb5,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/BulletsManager.cpp");
+        return this->m_unk_0[4];
+    }
 }

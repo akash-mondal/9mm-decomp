@@ -5,6 +5,11 @@
 
 
 
+CWayPointObject::CWayPointObject(CZone *zone)
+    : m_wayPointObject(NULL), m_zone(zone), m_unk_34(true)
+{
+}
+
 CWayPointObject::~CWayPointObject()
 {
 }
@@ -35,11 +40,5 @@ void CWayPointObject::Init(CZone *zone)
 }
 
 void CWayPointObject::Update(int)
-{
-}
-
-// place unknown
-CWayPointObject::CWayPointObject(CZone *zone)
-    : m_wayPointObject(NULL), m_zone(zone), m_unk_34(true)
 {
 }

@@ -29,11 +29,6 @@ namespace glitch {
 
 namespace core {
 
-inline SScopedEnableProcessBufferHeapExcess::SScopedEnableProcessBufferHeapExcess(bool enabled) : m_unk_0(isProcessBufferHeapExcessEnabled())
-{
-    setProcessBufferHeapExcessEnabled(enabled);
-}
-
 inline SSharedString &SSharedString::operator=(const char *text)
 {
     m_data = detail::SSharedStringHeapEntry::SData::get(text, true);
@@ -152,7 +147,7 @@ boost::intrusive_ptr<IShader> CMaterialRendererManager::createPinkWireFrameShade
             "{\n"
             "    gl_FragColor = vec4(0.8, 0.3, 0.5, 1.0);\n"
             "}\n";
-        CGLSLShaderManager *manager = static_cast<CGLSLShaderManager *>(m_videoDriver->m_shaderManager);
+        CGLSLShaderManager *manager = static_cast<CGLSLShaderManager *>(m_videoDriver->m_shaderManager.get());
         io::CMemoryReadFile vertexFile(vertexShader, sizeof(vertexShader) - 1, "PinkBadShaderVS.glsl", false);
         io::CMemoryReadFile fragmentFile(fragmentShader, sizeof(fragmentShader) - 1, "PinkBadShaderFS.glsl", false);
         shader = manager->createShader("Pink Bad Shader", "PinkBadShaderVS.glsl", "", "PinkBadShaderFS.glsl", "", &vertexFile, &fragmentFile);
@@ -160,7 +155,7 @@ boost::intrusive_ptr<IShader> CMaterialRendererManager::createPinkWireFrameShade
     } else if (type & 0x300) {
     } else if (type == 0x800) {
     } else if (type == 0) {
-        shader = static_cast<CNullShaderManager *>(m_videoDriver->m_shaderManager)->createShader("Pink Bad Shader");
+        shader = static_cast<CNullShaderManager *>(m_videoDriver->m_shaderManager.get())->createShader("Pink Bad Shader");
     }
     return shader;
 }

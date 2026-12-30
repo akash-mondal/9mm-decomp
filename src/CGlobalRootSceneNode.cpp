@@ -2,9 +2,7 @@
 #include "game/C9mmSceneManager.h"
 #include "glitch/scene/CCameraSceneNode.h"
 
-CGlobalRootSceneNode::~CGlobalRootSceneNode()
-{
-}
+DEFINED_IN_HEADER(CGlobalRootSceneNode::~CGlobalRootSceneNode() {})
 
 CGlobalRootSceneNode::CGlobalRootSceneNode(int id)
     : glitch::scene::CEmptySceneNode(id)

@@ -1,5 +1,3 @@
 #include "game/CComponentCivilianAI.h"
 
-CComponentCivilianAI::~CComponentCivilianAI()
-{
-}
+DEFINED_IN_HEADER(CComponentCivilianAI::~CComponentCivilianAI() {})

@@ -11,9 +11,7 @@ CComponentLevelProperties::CComponentLevelProperties()
 {
 }
 
-inline CComponentLevelProperties::~CComponentLevelProperties()
-{
-}
+DEFINED_IN_HEADER(CComponentLevelProperties::~CComponentLevelProperties() {})
 
 void CComponentLevelProperties::Load(CMemoryStream *stream)
 {

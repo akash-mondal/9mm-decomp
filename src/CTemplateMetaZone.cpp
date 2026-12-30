@@ -2,9 +2,7 @@
 #include "game/CTemplateMetaZone.h"
 #include "game/CMemoryStream.h"
 
-CTemplateMetaZone::~CTemplateMetaZone()
-{
-}
+DEFINED_IN_HEADER(CTemplateMetaZone::~CTemplateMetaZone() {})
 
 void CTemplateMetaZone::Load(CMemoryStream *stream)
 {

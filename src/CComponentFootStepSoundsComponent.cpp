@@ -17,6 +17,4 @@ void CComponentFootStepSoundsComponent::Load(CMemoryStream *stream)
     }
 }
 
-inline CComponentFootStepSoundsComponent::~CComponentFootStepSoundsComponent()
-{
-}
+DEFINED_IN_HEADER(CComponentFootStepSoundsComponent::~CComponentFootStepSoundsComponent() {})

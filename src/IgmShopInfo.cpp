@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-IgmShopInfo::~IgmShopInfo()
-{
-}
+DEFINED_IN_HEADER(IgmShopInfo::~IgmShopInfo() {})

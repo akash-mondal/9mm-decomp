@@ -34,47 +34,115 @@ enum
 const float FEET_PER_METER = 3.28084f;
 const float UNITS_PER_METER = 100.0f;
 
-void HudRadar::ShowAll()
+HudRadar::HudRadar()
+    : m_unk_0(0.0f, 0.0f, 0.0f)
+    , m_unk_24(FADE_START_TIME)
+    , m_alpha(0.75f)
+    , m_unk_2C(true)
+    , m_unk_2D(true)
+    , m_unk_1A4(true)
 {
-    if (m_unk_2E)
-    {
-        m_unk_2C = true;
-        m_unk_2D = true;
+    m_unk_30 = "objective_arrow";
+    m_unk_58 = "objective_far";
+    m_unk_80 = "objective_near";
+    m_unk_A8 = "objective_dot";
+    m_unk_D0 = "objective_left";
+    m_unk_F8 = "objective_right";
+    m_unk_120 = "txt_distance";
+    m_unk_148 = "txt_distance_left";
+    m_unk_170 = "txt_distance_right";
+
+    char name[16];
+    for (int i = 0; i < ENEMY_COUNT; ++i) {
+        sprintf(name, "enemy_arrow%d", i + 1);
+        m_unk_198.push_back(FlashCharacter(name, false));
+    }
+
+    m_unk_2C = false;
+    m_unk_2E = false;
+}
+
+HudRadar::~HudRadar()
+{
+}
+
+void HudRadar::ClearTargets()
+{
+    m_unk_C.clear();
+}
+
+void HudRadar::Update()
+{
+    if (m_unk_1A4) {
+        m_unk_1A4 = false;
+        return;
+    }
+
+    UpdateObjectiveIcon();
+
+    if (m_unk_24 != 0) {
+        m_unk_24 -= CBulletTime::GetInstance()->GetTimeDelta();
+        if (m_unk_24 < FADE_TIME) {
+            m_unk_30.SetAlpha((static_cast<float>(m_unk_24) / 1000.0f) * m_alpha);
+            for (int i = 0; i < ENEMY_COUNT; ++i) {
+                m_unk_198[i].SetAlpha((static_cast<float>(m_unk_24) / 1000.0f) * m_alpha);
+            }
+        }
+        if (m_unk_24 < 0) {
+            m_unk_24 = 0;
+        }
+    }
+
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    std::set<CGameObject *>::iterator it = m_unk_C.begin();
+    for (int i = 0; i < ENEMY_COUNT; ++i) {
+        if (m_unk_C.end() == it || !m_unk_2D) {
+            m_unk_198[i].SetVisible(false);
+        } else {
+            CGameObject *target = *it;
+            float angle = static_cast<float>(
+                glitch::core::RADTODEG *
+                atan2(-(target->m_unk_58.X - player->m_unk_58.X),
+                      target->m_unk_58.Y - player->m_unk_58.Y))
+                - player->m_unk_64.Z;
+
+            while (angle >= 360.0f) {
+                angle -= 360.0f;
+            }
+            while (angle < 0.0f) {
+                angle += 360.0f;
+            }
+
+            m_unk_198[i].SetVisible(true);
+            m_unk_198[i].GotoFrame(static_cast<int>((360.0f - angle) / 10.0f), false);
+            ++it;
+        }
     }
 }
 
-void HudRadar::HideAll()
+void HudRadar::SetPosition(int x, int y)
 {
-    m_unk_2C = false;
-    m_unk_2D = false;
+    m_unk_30.SetPosition(x, y);
+    for (int i = 0; i < ENEMY_COUNT; ++i)
+        m_unk_198[i].SetPosition(x, y);
 }
 
-void HudRadar::FadeOut()
+void HudRadar::FadeIn()
 {
-    m_unk_24 = FADE_START_TIME;
+    m_unk_24 = 0;
+    m_unk_30.SetAlpha(m_alpha);
+    for (int i = 0; i < ENEMY_COUNT; ++i)
+        m_unk_198[i].SetAlpha(m_alpha);
 }
 
-void HudRadar::ShowObjective(bool show)
+void HudRadar::AddTarget(CGameObject *target)
 {
-    m_unk_2C = show;
+    m_unk_C.insert(target);
 }
 
-void HudRadar::SetAlpha(float alpha)
+void HudRadar::RemoveTarget(CGameObject *target)
 {
-    m_alpha = alpha;
-}
-
-void HudRadar::EnableObjective(bool enabled)
-{
-    m_unk_2E = enabled;
-}
-
-void HudRadar::SetObjective(glitch::core::vector3df &objective)
-{
-    m_unk_2E = true;
-    m_unk_0.X = objective.X;
-    m_unk_0.Y = objective.Y;
-    m_unk_0.Z = objective.Z;
+    m_unk_C.erase(target);
 }
 
 void HudRadar::UpdateObjectiveIcon()
@@ -151,113 +219,45 @@ void HudRadar::UpdateObjectiveIcon()
     }
 }
 
-void HudRadar::RemoveTarget(CGameObject *target)
+void HudRadar::SetObjective(glitch::core::vector3df &objective)
 {
-    m_unk_C.erase(target);
+    m_unk_2E = true;
+    m_unk_0.X = objective.X;
+    m_unk_0.Y = objective.Y;
+    m_unk_0.Z = objective.Z;
 }
 
-void HudRadar::AddTarget(CGameObject *target)
+void HudRadar::EnableObjective(bool enabled)
 {
-    m_unk_C.insert(target);
+    m_unk_2E = enabled;
 }
 
-void HudRadar::FadeIn()
+void HudRadar::SetAlpha(float alpha)
 {
-    m_unk_24 = 0;
-    m_unk_30.SetAlpha(m_alpha);
-    for (int i = 0; i < ENEMY_COUNT; ++i)
-        m_unk_198[i].SetAlpha(m_alpha);
+    m_alpha = alpha;
 }
 
-void HudRadar::SetPosition(int x, int y)
+void HudRadar::ShowObjective(bool show)
 {
-    m_unk_30.SetPosition(x, y);
-    for (int i = 0; i < ENEMY_COUNT; ++i)
-        m_unk_198[i].SetPosition(x, y);
+    m_unk_2C = show;
 }
 
-void HudRadar::Update()
+void HudRadar::FadeOut()
 {
-    if (m_unk_1A4) {
-        m_unk_1A4 = false;
-        return;
-    }
-
-    UpdateObjectiveIcon();
-
-    if (m_unk_24 != 0) {
-        m_unk_24 -= CBulletTime::GetInstance()->GetTimeDelta();
-        if (m_unk_24 < FADE_TIME) {
-            m_unk_30.SetAlpha((static_cast<float>(m_unk_24) / 1000.0f) * m_alpha);
-            for (int i = 0; i < ENEMY_COUNT; ++i) {
-                m_unk_198[i].SetAlpha((static_cast<float>(m_unk_24) / 1000.0f) * m_alpha);
-            }
-        }
-        if (m_unk_24 < 0) {
-            m_unk_24 = 0;
-        }
-    }
-
-    CGameObject *player = CLevel::GetLevel()->GetPlayer();
-    std::set<CGameObject *>::iterator it = m_unk_C.begin();
-    for (int i = 0; i < ENEMY_COUNT; ++i) {
-        if (m_unk_C.end() == it || !m_unk_2D) {
-            m_unk_198[i].SetVisible(false);
-        } else {
-            CGameObject *target = *it;
-            float angle = static_cast<float>(
-                glitch::core::RADTODEG *
-                atan2(-(target->m_unk_58.X - player->m_unk_58.X),
-                      target->m_unk_58.Y - player->m_unk_58.Y))
-                - player->m_unk_64.Z;
-
-            while (angle >= 360.0f) {
-                angle -= 360.0f;
-            }
-            while (angle < 0.0f) {
-                angle += 360.0f;
-            }
-
-            m_unk_198[i].SetVisible(true);
-            m_unk_198[i].GotoFrame(static_cast<int>((360.0f - angle) / 10.0f), false);
-            ++it;
-        }
-    }
+    m_unk_24 = FADE_START_TIME;
 }
 
-void HudRadar::ClearTargets()
+void HudRadar::HideAll()
 {
-    m_unk_C.clear();
-}
-
-HudRadar::~HudRadar()
-{
-}
-
-HudRadar::HudRadar()
-    : m_unk_0(0.0f, 0.0f, 0.0f)
-    , m_unk_24(FADE_START_TIME)
-    , m_alpha(0.75f)
-    , m_unk_2C(true)
-    , m_unk_2D(true)
-    , m_unk_1A4(true)
-{
-    m_unk_30 = "objective_arrow";
-    m_unk_58 = "objective_far";
-    m_unk_80 = "objective_near";
-    m_unk_A8 = "objective_dot";
-    m_unk_D0 = "objective_left";
-    m_unk_F8 = "objective_right";
-    m_unk_120 = "txt_distance";
-    m_unk_148 = "txt_distance_left";
-    m_unk_170 = "txt_distance_right";
-
-    char name[16];
-    for (int i = 0; i < ENEMY_COUNT; ++i) {
-        sprintf(name, "enemy_arrow%d", i + 1);
-        m_unk_198.push_back(FlashCharacter(name, false));
-    }
-
     m_unk_2C = false;
-    m_unk_2E = false;
+    m_unk_2D = false;
+}
+
+void HudRadar::ShowAll()
+{
+    if (m_unk_2E)
+    {
+        m_unk_2C = true;
+        m_unk_2D = true;
+    }
 }

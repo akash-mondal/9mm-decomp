@@ -43,9 +43,7 @@ void CComponentItemsDroppable::Load(CMemoryStream *stream)
     }
 }
 
-CComponentItemsDroppable::~CComponentItemsDroppable()
-{
-}
+DEFINED_IN_HEADER(CComponentItemsDroppable::~CComponentItemsDroppable() {})
 
 void CItemsDroppableComponent::Enable(bool enabled)
 {

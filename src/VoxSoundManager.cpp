@@ -41,9 +41,7 @@ static inline void InitEmitterInfo(vox::EmitterInfoXML& info)
     info.m_unk_4C = 0;
 }
 
-CustomEmitterHandle::~CustomEmitterHandle()
-{
-}
+DEFINED_IN_HEADER(CustomEmitterHandle::~CustomEmitterHandle() {})
 
 DEFINED_IN_HEADER(void vox::Handle::SetTimeStamp(unsigned int value, unsigned int value2)
 {

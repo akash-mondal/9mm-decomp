@@ -2,6 +2,4 @@
 #include "functions.h"
 #include "globals.h"
 
-CComponentScriptThread::~CComponentScriptThread()
-{
-}
+DEFINED_IN_HEADER(CComponentScriptThread::~CComponentScriptThread() {})

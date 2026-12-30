@@ -11,10 +11,6 @@ void std::basic_string<char, std::char_traits<char>,
 #include "game/CComponentMesh.h"
 #include "game/CMemoryStream.h"
 
-CComponentMesh::CComponentMesh()
-{
-}
-
 void CComponentMesh::Load(CMemoryStream *stream)
 {
     stream->ReadString(m_unk_4);
@@ -26,3 +22,6 @@ void CComponentMesh::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_10);
 }
 
+CComponentMesh::CComponentMesh()
+{
+}

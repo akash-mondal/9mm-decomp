@@ -4,10 +4,13 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerAnimation.h"
+#include "game/CContainerAnimation_.h"
+#include "game/CContainerAnimation__.h"
 
 // size 0x44
 struct CComponentHealth : IComponentBase {
-    HEADER_INLINE virtual ~CComponentHealth(); // slot +0x00 0xa5470
+    HEADER_INLINE virtual ~CComponentHealth() HEADER_EMPTY_BODY // slot +0x00 0xa5470
 
     HEADER_INLINE CComponentHealth() throw(); // 0xa4d38
     HEADER_INLINE void Load(CMemoryStream *); // 0xa5a7a

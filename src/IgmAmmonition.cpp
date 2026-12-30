@@ -1,5 +1,3 @@
 #include "game/IgmAmmonition.h"
 
-IgmAmmonition::~IgmAmmonition()
-{
-}
+DEFINED_IN_HEADER(IgmAmmonition::~IgmAmmonition() {})

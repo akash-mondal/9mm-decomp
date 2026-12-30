@@ -8,7 +8,7 @@
 
 // size 0x144
 struct CGlobalRootSceneNode : glitch::scene::CEmptySceneNode {
-    HEADER_INLINE virtual ~CGlobalRootSceneNode(); // slot +0x08 0x2d0a8
+    HEADER_INLINE virtual ~CGlobalRootSceneNode() HEADER_EMPTY_BODY // slot +0x08 0x2d0a8
     virtual bool onRegisterSceneNode(); // slot +0x10 0x2c6ea
 
     CGlobalRootSceneNode(int); // 0x2c7d2

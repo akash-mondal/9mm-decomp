@@ -1,5 +1,3 @@
 #include "game/CComponentBuiltinNavMesh.h"
 
-CComponentBuiltinNavMesh::~CComponentBuiltinNavMesh()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinNavMesh::~CComponentBuiltinNavMesh() {})

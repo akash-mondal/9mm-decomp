@@ -6,9 +6,7 @@ CComponentPlayerAnimation::CComponentPlayerAnimation() throw()
 {
 }
 
-CComponentPlayerAnimation::~CComponentPlayerAnimation()
-{
-}
+DEFINED_IN_HEADER(CComponentPlayerAnimation::~CComponentPlayerAnimation() {})
 
 void CComponentPlayerAnimation::Load(CMemoryStream *stream)
 {

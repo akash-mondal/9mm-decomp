@@ -20,16 +20,16 @@ void PickableNotifier::Enable(bool enable)
     FlashManager::GetInstance()->SetVisible("ammo_anim3", enable, false);
 }
 
-int PickableNotifier::PickNotify(int item, int amount)
-{
-    char text[16] = "";
-    if (amount)
-        itoa(amount, text);
-    m_unk_0.push_back(std::make_pair(item, std::string(text)));
-    return 0;
-}
+#pragma clang optimize off
+#pragma clang optimize on
 
 #pragma clang optimize off
+#pragma clang optimize on
+
+PickableNotifier::~PickableNotifier()
+{
+}
+
 PickableNotifier::PickableNotifier()
     : m_unk_0(static_cast<const std::deque<std::pair<int, std::string> > &>(
           std::deque<std::pair<int, std::string> >()))
@@ -38,10 +38,12 @@ PickableNotifier::PickableNotifier()
     FlashManager::GetInstance()->GotoFrame("ammo_anim2", 60, false);
     FlashManager::GetInstance()->GotoFrame("ammo_anim3", 60, false);
 }
-#pragma clang optimize on
 
-#pragma clang optimize off
-PickableNotifier::~PickableNotifier()
+int PickableNotifier::PickNotify(int item, int amount)
 {
+    char text[16] = "";
+    if (amount)
+        itoa(amount, text);
+    m_unk_0.push_back(std::make_pair(item, std::string(text)));
+    return 0;
 }
-#pragma clang optimize on

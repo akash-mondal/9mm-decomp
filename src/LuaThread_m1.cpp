@@ -75,42 +75,16 @@ static CLuaScriptManager *GetLuaScriptManager()
     return CLuaScriptManager::Singleton;
 }
 
-bool LuaThread::Start(lua_State *mainState, int funcRef, int paramCount, ScriptParam *params)
+LuaThread::LuaThread()
 {
-    lua_getfield(mainState, kLuaGlobalsIndex, "this");
-    m_unk_2C = reinterpret_cast<int>(lua_touserdata(mainState, -1));
-    lua_settop(mainState, -2);
-
-    m_lua_State = mainState;
+    SetLuaThreadVtables(this);
+    SetStatus(0);
     m_unk_10 = 0;
-
-    lua_State *threadState = lua_newthread(mainState);
-    m_unk_1C = reinterpret_cast<int>(threadState);
-    m_unk_28 = luaL_ref(mainState, kLuaRegistryIndex);
-    m_unk_24 = funcRef;
-
-    lua_rawgeti(threadState, kLuaRegistryIndex, funcRef);
-    if (paramCount >= 32) {
-        printf("assert %s failed(%d) %s\n", "paramCount < k_maxArgs", 969,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Scripts/LuaScript.cpp");
-    }
-
-    if (lua_type(threadState, -1) == 0) {
-        lua_settop(threadState, -2);
-        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
-        return true;
-    }
-
-    for (int i = 0; i < paramCount; ++i) {
-        if (params[i].type == 0) {
-            lua_pushinteger(threadState, params[i].intValue);
-        } else if (params[i].type == 1) {
-            lua_pushnumber(threadState, static_cast<double>(params[i].floatValue));
-        }
-    }
-
-    Resume(paramCount);
-    return false;
+    m_unk_1C = 0;
+    m_lua_State = NULL;
+    m_unk_14 = 0xffffffffu;
+    m_unk_34 = 0;
+    GetGlobalEventManager()->attach(0x25, this);
 }
 
 void LuaThread::Update(int dt)
@@ -167,21 +141,120 @@ void LuaThread::Update(int dt)
     }
 }
 
-int LuaThread::GetType() const
+bool LuaThread::Start(lua_State *mainState, int funcRef, int paramCount, ScriptParam *params)
 {
-    return 0x30;
+    lua_getfield(mainState, kLuaGlobalsIndex, "this");
+    m_unk_2C = reinterpret_cast<int>(lua_touserdata(mainState, -1));
+    lua_settop(mainState, -2);
+
+    m_lua_State = mainState;
+    m_unk_10 = 0;
+
+    lua_State *threadState = lua_newthread(mainState);
+    m_unk_1C = reinterpret_cast<int>(threadState);
+    m_unk_28 = luaL_ref(mainState, kLuaRegistryIndex);
+    m_unk_24 = funcRef;
+
+    lua_rawgeti(threadState, kLuaRegistryIndex, funcRef);
+    if (paramCount >= 32) {
+        printf("assert %s failed(%d) %s\n", "paramCount < k_maxArgs", 969,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Scripts/LuaScript.cpp");
+    }
+
+    if (lua_type(threadState, -1) == 0) {
+        lua_settop(threadState, -2);
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+        return true;
+    }
+
+    for (int i = 0; i < paramCount; ++i) {
+        if (params[i].type == 0) {
+            lua_pushinteger(threadState, params[i].intValue);
+        } else if (params[i].type == 1) {
+            lua_pushnumber(threadState, static_cast<double>(params[i].floatValue));
+        }
+    }
+
+    Resume(paramCount);
+    return false;
 }
 
-LuaThread::LuaThread()
+void LuaThread::onEvent(const IEvent *event, const EventManager *manager)
 {
-    SetLuaThreadVtables(this);
-    SetStatus(0);
-    m_unk_10 = 0;
-    m_unk_1C = 0;
-    m_lua_State = NULL;
-    m_unk_14 = 0xffffffffu;
-    m_unk_34 = 0;
-    GetGlobalEventManager()->attach(0x25, this);
+    if (event->m_unk_4 == 0x25) {
+        const EvGameObject *gameObjectEvent = static_cast<const EvGameObject *>(event);
+        if (m_gameObject == gameObjectEvent->m_gameObject) {
+            detachEvent();
+        }
+        return;
+    }
+
+    if (event->m_unk_4 != m_unk_14) {
+        return;
+    }
+
+    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
+    detachEvent();
+    Resume(0);
+    lua_settop(m_lua_State, 0);
+}
+
+void LuaThread::OnEvent(int eventId, const void *data)
+{
+    if (m_unk_14 != static_cast<unsigned int>(eventId)) {
+        return;
+    }
+
+    if (m_unk_14 == 5) {
+        const char *name = lua_tolstring(reinterpret_cast<lua_State *>(m_unk_1C), 2, NULL);
+        const char *expectedName = *reinterpret_cast<const char *const *>(data);
+        if (strcmp(name, expectedName) != 0) {
+            return;
+        }
+    }
+
+    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
+    detachEvent();
+    Resume(0);
+    lua_settop(m_lua_State, 0);
+}
+
+void LuaThread::Resume(int argumentCount)
+{
+    SetStatus(1);
+    int result = lua_resume(reinterpret_cast<lua_State *>(m_unk_1C), argumentCount);
+    if (result != 1) {
+        if (result != 0) {
+            if (result > 1) {
+                lua_stackDump(m_lua_State);
+            }
+        }
+        SetStatus(0);
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+    } else {
+        HandleYield();
+    }
+}
+
+void LuaThread::Stop()
+{
+    detachEvent();
+    if (m_unk_8) {
+        m_unk_10 = 0;
+        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
+        SetStatus(0);
+    }
+    m_unk_C = 0;
+}
+
+void LuaThread::SetStatus(int status)
+{
+    int previousStatus = m_unk_8;
+    m_unk_C = previousStatus;
+    m_unk_8 = status;
+    GetLuaScriptManager()->ThreadStatusChangeCallback(this, previousStatus, status);
 }
 
 LuaThread::~LuaThread()
@@ -218,80 +291,7 @@ void LuaThread::detachEvent()
     m_unk_14 = 0xffffffffu;
 }
 
-void LuaThread::SetStatus(int status)
+int LuaThread::GetType() const
 {
-    int previousStatus = m_unk_8;
-    m_unk_C = previousStatus;
-    m_unk_8 = status;
-    GetLuaScriptManager()->ThreadStatusChangeCallback(this, previousStatus, status);
-}
-
-void LuaThread::Stop()
-{
-    detachEvent();
-    if (m_unk_8) {
-        m_unk_10 = 0;
-        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
-        SetStatus(0);
-    }
-    m_unk_C = 0;
-}
-
-void LuaThread::Resume(int argumentCount)
-{
-    SetStatus(1);
-    int result = lua_resume(reinterpret_cast<lua_State *>(m_unk_1C), argumentCount);
-    if (result != 1) {
-        if (result != 0) {
-            if (result > 1) {
-                lua_stackDump(m_lua_State);
-            }
-        }
-        SetStatus(0);
-        luaL_unref(m_lua_State, kLuaRegistryIndex, m_unk_28);
-    } else {
-        HandleYield();
-    }
-}
-
-void LuaThread::OnEvent(int eventId, const void *data)
-{
-    if (m_unk_14 != static_cast<unsigned int>(eventId)) {
-        return;
-    }
-
-    if (m_unk_14 == 5) {
-        const char *name = lua_tolstring(reinterpret_cast<lua_State *>(m_unk_1C), 2, NULL);
-        const char *expectedName = *reinterpret_cast<const char *const *>(data);
-        if (strcmp(name, expectedName) != 0) {
-            return;
-        }
-    }
-
-    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
-    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
-    detachEvent();
-    Resume(0);
-    lua_settop(m_lua_State, 0);
-}
-
-void LuaThread::onEvent(const IEvent *event, const EventManager *manager)
-{
-    if (event->m_unk_4 == 0x25) {
-        const EvGameObject *gameObjectEvent = static_cast<const EvGameObject *>(event);
-        if (m_gameObject == gameObjectEvent->m_gameObject) {
-            detachEvent();
-        }
-        return;
-    }
-
-    if (event->m_unk_4 != m_unk_14) {
-        return;
-    }
-
-    lua_pushlightuserdata(m_lua_State, reinterpret_cast<void *>(m_unk_2C));
-    lua_setfield(m_lua_State, kLuaGlobalsIndex, "this");
-    detachEvent();
-    Resume(0);
-    lua_settop(m_lua_State, 0);
+    return 0x30;
 }

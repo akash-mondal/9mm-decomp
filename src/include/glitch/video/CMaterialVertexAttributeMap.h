@@ -15,7 +15,7 @@ struct CMaterialVertexAttributeMap {
     static boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const boost::intrusive_ptr<const glitch::video::CVertexStreams> &); // 0x3a5c10
     static boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &); // 0x3a5c62
 
-    unsigned int getIndex(unsigned char technique, unsigned char pass) const { return &m_materialRenderer->getRenderPass(technique, pass) - m_materialRenderer->m_unk_1C; }
+    int getIndex(unsigned char technique, unsigned char pass) const { return &m_materialRenderer->getRenderPass(technique, pass) - m_materialRenderer->m_unk_1C; }
     const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> &get(unsigned char technique, unsigned char pass) const { return m_maps[getIndex(technique, pass)]; }
 
     int m_unk_0; // +0x0

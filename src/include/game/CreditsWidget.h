@@ -7,7 +7,7 @@
 
 // size 0x14
 struct CreditsWidget : MenuWidget {
-    HEADER_INLINE virtual ~CreditsWidget(); // slot +0x00 0x505ae
+    HEADER_INLINE virtual ~CreditsWidget() HEADER_EMPTY_BODY // slot +0x00 0x505ae
 
     CreditsWidget(); // 0x4ff4c
 };

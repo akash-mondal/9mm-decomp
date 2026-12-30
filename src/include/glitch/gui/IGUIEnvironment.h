@@ -9,14 +9,14 @@
 namespace glitch { namespace gui {
 // size about 0x8 (never allocated alone)
 struct IGUIEnvironment : glitch::IReferenceCounted {
-    HEADER_INLINE virtual ~IGUIEnvironment() HEADER_EMPTY_BODY // slot +0x00 0x3021c2
+    HEADER_IMPLICIT(virtual ~IGUIEnvironment();) // slot +0x00 0x3021c2
     virtual void drawAll() = 0; // slot +0x0C
     virtual bool setFocus(glitch::gui::IGUIElement *) = 0; // slot +0x10
     virtual glitch::gui::IGUIElement *getFocus() const = 0; // slot +0x14
     virtual bool removeFocus(glitch::gui::IGUIElement *) = 0; // slot +0x18
     virtual bool hasFocus(glitch::gui::IGUIElement *) const = 0; // slot +0x1C
     virtual glitch::video::IVideoDriver *getVideoDriver() const = 0; // slot +0x20
-    virtual glitch::io::IFileSystem *getFileSystem() const = 0; // slot +0x24
+    virtual const boost::intrusive_ptr<glitch::io::IFileSystem> &getFileSystem() const = 0; // slot +0x24
     virtual glitch::IOSOperator *getOSOperator() const = 0; // slot +0x28
     virtual void clear() = 0; // slot +0x2C
     virtual bool postEventFromUser(const glitch::SEvent &) = 0; // slot +0x30

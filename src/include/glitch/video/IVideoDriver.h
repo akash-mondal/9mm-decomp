@@ -14,17 +14,15 @@ namespace glitch { namespace video {
 struct IVideoDriver : glitch::IReferenceCounted {
     struct ICompileData;
     struct IFramebuffer;
-    template<typename T0> struct SIdValidScreenPosCoordType;
+    template<typename T0> struct SIdValidScreenPosCoordType { enum { value = false }; };
     // size about 0x3C (never allocated alone)
     struct IFramebuffer : glitch::video::IRenderTarget {
-        HEADER_INLINE virtual ~IFramebuffer(); // slot +0x00 0x3821a4
+        HEADER_IMPLICIT(virtual ~IFramebuffer();) // slot +0x00 0x3821a4
 
-        IFramebuffer(glitch::video::IVideoDriver *driver, const glitch::core::dimension2di &size) : glitch::video::IRenderTarget(driver, size), m_unk_2C(0), m_unk_30(0), m_unk_34(0), m_unk_38(0) {}
+        IFramebuffer(glitch::video::IVideoDriver *driver, const glitch::core::dimension2di &size) : glitch::video::IRenderTarget(driver, size), m_unk_2C(0, 0), m_unk_34(0, 0) {}
 
-        int m_unk_2C; // +0x2C, the part of the screen that is used: its position ...
-        int m_unk_30; // +0x30
-        int m_unk_34; // +0x34, ... and what is left over of the width and of the height
-        int m_unk_38; // +0x38
+        glitch::core::position2d<int> m_unk_2C; // +0x2C, the part of the screen that is used: its position ...
+        glitch::core::dimension2di m_unk_34; // +0x34, ... and what is left over of the width and of the height
     };
     virtual ~IVideoDriver(); // slot +0x00 0x396e4a
     virtual bool beginScene(); // slot +0x0C 0x394c0a
@@ -62,7 +60,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     virtual void removeUnused(); // slot +0x8C 0x395aea
     virtual bool getBlendEnable() const = 0; // slot +0x90
     virtual void setBlendEnable(bool) = 0; // slot +0x94
-    virtual int getBlendColor() const = 0; // slot +0x98
+    virtual glitch::video::SColor getBlendColor() const = 0; // slot +0x98
     virtual void setBlendColor(glitch::video::SColor) = 0; // slot +0x9C
     virtual bool getBlendEquation() const = 0; // slot +0xA0
     virtual void setBlendEquation(glitch::video::E_BLEND_EQUATION) = 0; // slot +0xA4
@@ -224,7 +222,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
 
     std::vector<boost::intrusive_ptr<glitch::video::IRenderTarget>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::video::IRenderTarget> > > m_unk_A0; // +0xA0
     glitch::IDevice *m_device; // +0xAC
-    glitch::video::IShaderManager *m_shaderManager; // +0xB0
+    boost::scoped_ptr<glitch::video::IShaderManager> m_shaderManager; // +0xB0
     glitch::video::CMaterialRendererManager *m_unk_B4; // +0xB4
     glitch::video::CTextureManager *m_textureManager; // +0xB8
     glitch::video::CGlobalMaterialParameterManager *m_globalMaterialParameterManager; // +0xBC
@@ -234,8 +232,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     const glitch::video::CGLSLShader *m_cglslShader; // +0xCC
     unsigned char m_unk_D0; // +0xD0
     unsigned char m_unk_D1; // +0xD1
-    unsigned short m_unk_D2[2]; // +0xD2
-    unsigned char m_unk_D6[4]; // +0xD6
+    unsigned short m_unk_D2[4]; // +0xD2, the ids of the parameters FogColor0 to FogColor3
     glitch::video::CMaterialRendererManager *m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
     int m_unk_E4; // +0xE4
@@ -255,6 +252,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     boost::intrusive_ptr<glitch::video::CVertexAttributeMap> m_vertexAttributeMap[4]; // +0x11C
     std::vector<glitch::video::IRenderBuffer *, glitch::core::SAllocator<glitch::video::IRenderBuffer *> > m_unk_12C; // +0x12C
 };
+template<> struct IVideoDriver::SIdValidScreenPosCoordType<int> { enum { value = true }; };
 }}
 SIZE_IS(glitch::video::IVideoDriver, 0x138); // estimated
 AT(glitch::video::IVideoDriver, m_unk_8, 0x8);

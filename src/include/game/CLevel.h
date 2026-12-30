@@ -136,7 +136,7 @@ struct CLevel : ILevelPool {
     char Save(CMemoryStream *); // 0x2647c
     void InitRespawnStep(); // 0x28dde
     void RespawnInit(); // 0x28dfa
-    int PackLOMAP(unsigned int, unsigned int); // 0x15ac24
+    unsigned long long PackLOMAP(unsigned int, unsigned int); // 0x15ac24
     void updateCell(glitch::core::vector3df); // 0x15ac3c
     void UpdatePVS(); // 0x15acdc
     bool isCurrentCellValid(); // 0x15ad28

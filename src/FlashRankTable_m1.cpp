@@ -7,6 +7,25 @@ extern std::string fn_00444f14(const char *lhs, const std::string &rhs);
 extern std::string fn_00444f1a(const std::string &lhs, const char *rhs);
 extern std::string fn_00444f20(const std::string &lhs, const std::string &rhs);
 
+void FlashRankTable::InitTable(std::string text)
+{
+    for (int row = 0; row < m_unk_14.size(); ++row)
+        m_unk_14[row].resize(8);
+
+    for (int row = 0; row < m_unk_14.size(); ++row) {
+        for (int col = 0; col < m_unk_14[row].size(); ++col) {
+            std::string rowStr = IntToString(row + 1);
+            std::string colStr = IntToString(col + 1);
+            std::string name1 = fn_00444f14("txt_", text);
+            std::string name2 = fn_00444f1a(name1, "_r");
+            std::string name3 = fn_00444f20(name2, rowStr);
+            std::string name4 = fn_00444f1a(name3, "f");
+            std::string name5 = fn_00444f20(name4, colStr);
+            m_unk_14[row][col].assign(name5);
+        }
+    }
+}
+
 void FlashRankTable::FillInTableNameField(int row, int col, std::string text, int numCols, float scale)
 {
     if (row >= static_cast<int>(m_unk_14.size()) || col >= numCols)
@@ -68,23 +87,4 @@ void FlashRankTable::FillInTableNameField(int row, int col, std::string text, in
     }
 
     manager->SetVisible(m_unk_14[row][col].c_str(), true, false);
-}
-
-void FlashRankTable::InitTable(std::string text)
-{
-    for (int row = 0; row < m_unk_14.size(); ++row)
-        m_unk_14[row].resize(8);
-
-    for (int row = 0; row < m_unk_14.size(); ++row) {
-        for (int col = 0; col < m_unk_14[row].size(); ++col) {
-            std::string rowStr = IntToString(row + 1);
-            std::string colStr = IntToString(col + 1);
-            std::string name1 = fn_00444f14("txt_", text);
-            std::string name2 = fn_00444f1a(name1, "_r");
-            std::string name3 = fn_00444f20(name2, rowStr);
-            std::string name4 = fn_00444f1a(name3, "f");
-            std::string name5 = fn_00444f20(name4, colStr);
-            m_unk_14[row][col].assign(name5);
-        }
-    }
 }

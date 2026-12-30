@@ -4,20 +4,6 @@
 #include "glitch/collada/CSceneNodeAnimatorBlender.h"
 #include <stdio.h>
 
-
-void CAnimationComponent::InitBlender(
-    glitch::collada::CSceneNodeAnimatorBlender *blender,
-    glitch::collada::ISceneNodeAnimator *animator,
-    glitch::collada::ISceneNodeAnimator *secondaryAnimator)
-{
-    blender->addAnimator(animator);
-    blender->addAnimator(secondaryAnimator);
-
-    blender->compile(NULL);
-    blender->m_unk_34[0] = 1.0f;
-    blender->m_unk_34[1] = 0.0f;
-}
-
 void CAnimationComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
@@ -33,4 +19,17 @@ void CAnimationComponent::Load(CMemoryStream *stream)
     }
 
     ConstructAnimators();
+}
+
+void CAnimationComponent::InitBlender(
+    glitch::collada::CSceneNodeAnimatorBlender *blender,
+    glitch::collada::ISceneNodeAnimator *animator,
+    glitch::collada::ISceneNodeAnimator *secondaryAnimator)
+{
+    blender->addAnimator(animator);
+    blender->addAnimator(secondaryAnimator);
+
+    blender->compile(NULL);
+    blender->m_unk_34[0] = 1.0f;
+    blender->m_unk_34[1] = 0.0f;
 }

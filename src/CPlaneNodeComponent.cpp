@@ -44,6 +44,10 @@ CPlaneNodeComponent::CPlaneNodeComponent(CGameObject *gameObject)
     m_gameObject->SetSceneNode(sceneNode);
 }
 
+CPlaneNodeComponent::~CPlaneNodeComponent()
+{
+}
+
 void CPlaneNodeComponent::Load(CMemoryStream *stream)
 {
     m_componentBuiltinPlane.Load(stream);
@@ -87,9 +91,5 @@ void CPlaneNodeComponent::Init()
 }
 
 void CPlaneNodeComponent::Update(int)
-{
-}
-
-CPlaneNodeComponent::~CPlaneNodeComponent()
 {
 }

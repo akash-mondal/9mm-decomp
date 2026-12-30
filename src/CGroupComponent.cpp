@@ -7,14 +7,7 @@
 
 
 
-CComponentEnemyGroup::~CComponentEnemyGroup()
-{
-}
-
-CGroupComponent::CGroupComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_14(-1), m_caiGroup(0)
-{
-}
+DEFINED_IN_HEADER(CComponentEnemyGroup::~CComponentEnemyGroup() {})
 
 void CGroupComponent::ReInit()
 {
@@ -77,4 +70,10 @@ void CGroupComponent::Init()
 int CGroupComponent::GetType() const
 {
     return 0x1b;
+}
+
+// place unknown
+CGroupComponent::CGroupComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(-1), m_caiGroup(0)
+{
 }

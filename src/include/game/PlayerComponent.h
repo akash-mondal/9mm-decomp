@@ -160,7 +160,8 @@ struct PlayerComponent : IComponent, CPlayerControl {
     glitch::core::vector3df m_unk_2CC; // +0x2CC
     glitch::core::vector3df m_unk_2D8; // +0x2D8
     glitch::core::vector3df m_unk_2E4; // +0x2E4
-    glitch::core::vector2df m_unk_2F0; // +0x2F0
+    float m_unk_2F0; // +0x2F0
+    float m_unk_2F4; // +0x2F4
     float m_unk_2F8; // +0x2F8
     int m_unk_2FC; // +0x2FC
     char m_unk_300[128]; // +0x300

@@ -2,9 +2,7 @@
 #include "game/CContainerPool.h"
 #include "game/CMemoryStream.h"
 
-inline CComponentLevelPool::~CComponentLevelPool()
-{
-}
+DEFINED_IN_HEADER(CComponentLevelPool::~CComponentLevelPool() {})
 
 void EmitComponentLevelPoolDestructor(CComponentLevelPool *pool)
 {

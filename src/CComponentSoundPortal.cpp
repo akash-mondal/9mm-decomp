@@ -20,9 +20,7 @@ void CComponentSoundPortal::Load(CMemoryStream *stream)
     }
 }
 
-CComponentSoundPortal::~CComponentSoundPortal()
-{
-}
+DEFINED_IN_HEADER(CComponentSoundPortal::~CComponentSoundPortal() {})
 
 CComponentSoundPortal::CComponentSoundPortal()
 {

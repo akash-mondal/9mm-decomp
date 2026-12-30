@@ -19,20 +19,18 @@ struct DeviceEx : glitch::IDevice {
 
 extern DeviceEx *g_device;
 
-void TrackingLog::LoadLog()
+TrackingLog::TrackingLog()
 {
-    glitch::core::stringc logName(TRACKING_LOG_FILE[0]);
-    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(logName.c_str());
-    if (!file)
-        return;
-
-    int size;
-    file->read(&size, 4);
-    if (size == 0x38) {
-        file->read(&m_unk_DAC4, 4);
-        file->read(&m_unk_4, m_unk_DAC4 * 0x38);
+    if (Singleton[0] != 0) {
+        printf("assert %s failed(%d) %s\n", "0 == Singleton", 0xfd,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.cpp");
     }
-    file->drop();
+
+    Singleton[0] = this;
+    m_szRecievedResponse[0] = 0;
+    m_unk_DAC8 = 0;
+    memset(&m_unk_4, 0, 0xdac0);
+    m_unk_DAC4 = 0;
 }
 
 void TrackingLog::SaveLog()
@@ -50,16 +48,18 @@ void TrackingLog::SaveLog()
     file->drop();
 }
 
-TrackingLog::TrackingLog()
+void TrackingLog::LoadLog()
 {
-    if (Singleton[0] != 0) {
-        printf("assert %s failed(%d) %s\n", "0 == Singleton", 0xfd,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrackingLog.cpp");
-    }
+    glitch::core::stringc logName(TRACKING_LOG_FILE[0]);
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(logName.c_str());
+    if (!file)
+        return;
 
-    Singleton[0] = this;
-    m_szRecievedResponse[0] = 0;
-    m_unk_DAC8 = 0;
-    memset(&m_unk_4, 0, 0xdac0);
-    m_unk_DAC4 = 0;
+    int size;
+    file->read(&size, 4);
+    if (size == 0x38) {
+        file->read(&m_unk_DAC4, 4);
+        file->read(&m_unk_4, m_unk_DAC4 * 0x38);
+    }
+    file->drop();
 }

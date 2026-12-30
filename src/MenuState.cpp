@@ -234,9 +234,7 @@ MenuFX::State::State(const char *name)
     m_unk_58 = 0;
 }
 
-MenuFX::State::~State()
-{
-}
+DEFINED_IN_HEADER(MenuFX::State::~State() {})
 
 bool MenuState::IsModal() const
 {

@@ -8,7 +8,7 @@ unsigned char glitch::video::CCommonGLDriverBase::getClearStencil() const
     return m_blendEnable.m_unk_35;
 }
 
-int glitch::video::CCommonGLDriverBase::getBlendColor() const
+glitch::video::SColor glitch::video::CCommonGLDriverBase::getBlendColor() const
 {
     return m_blendEnable.m_unk_40;
 }

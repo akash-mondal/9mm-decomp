@@ -12,7 +12,7 @@ struct IShadowVolumeSceneNode : glitch::scene::ISceneNode {
     virtual void setShadowMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &) = 0; // slot +0xF4
     virtual void updateShadowVolumes() = 0; // slot +0xF8
     virtual bool load(glitch::io::IReadFile *) = 0; // slot +0xFC
-    virtual bool save(char *, bool, const glitch::core::matrix4 &) = 0; // slot +0x100
+    virtual int save(char *, bool, const glitch::core::matrix4 &) = 0; // slot +0x100
 
     IShadowVolumeSceneNode(int); // 0x3a54fc
     void unSetupMaterials(); // 0x3a5580

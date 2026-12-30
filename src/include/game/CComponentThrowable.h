@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentThrowable : IComponentBase {
-    HEADER_INLINE virtual ~CComponentThrowable(); // slot +0x00 0xf6d06
+    HEADER_INLINE virtual ~CComponentThrowable() HEADER_EMPTY_BODY // slot +0x00 0xf6d06
 
     char pad_4[4]; // +0x4
 };

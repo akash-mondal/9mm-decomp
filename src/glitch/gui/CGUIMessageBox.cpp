@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/gui/CGUIMessageBox.h"
 #include "glitch/gui/CGUIWindow.h"
 #include "glitch/io/IAttributes.h"
@@ -16,8 +13,10 @@
 #include "glitch/gui/IGUIStaticText.h"
 #include "glitch/gui/IGUIButton.h"
 
-namespace glitch { namespace gui {
 
+
+namespace glitch {
+namespace gui {
 CGUIMessageBox::~CGUIMessageBox()
 {
 	if (m_cguiStaticText)
@@ -35,7 +34,11 @@ CGUIMessageBox::~CGUIMessageBox()
 	if (m_cguiButton)
 		m_cguiButton->drop();
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIMessageBox::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	m_unk_E8 = 0;
@@ -51,7 +54,11 @@ void CGUIMessageBox::deserializeAttributes(glitch::io::IAttributes *in, glitch::
 
 	refreshControls();
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 CGUIMessageBox::CGUIMessageBox(glitch::gui::IGUIEnvironment *environment, const wchar_t *caption, const wchar_t *text, int flags, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
 : CGUIWindow(environment, parent, id, rectangle),
 	m_okButton(0), m_cancelButton(0), m_yesButton(0), m_cguiButton(0), m_cguiStaticText(0),
@@ -76,7 +83,11 @@ CGUIMessageBox::CGUIMessageBox(glitch::gui::IGUIEnvironment *environment, const 
 
 	refreshControls();
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIMessageBox::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	CGUIWindow::serializeAttributes(out,options);
@@ -88,7 +99,11 @@ void CGUIMessageBox::serializeAttributes(glitch::io::IAttributes *out, glitch::i
 
 	out->addString	("MessageText",		m_messageText.c_str());
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 void CGUIMessageBox::refreshControls()
 {
 	const IGUISkin* skin = m_cguiEnvironment->getSkin();
@@ -271,7 +286,12 @@ void CGUIMessageBox::refreshControls()
 	if (m_cguiEnvironment->hasFocus(this) && focusMe)
 		m_cguiEnvironment->setFocus(focusMe);
 }
+}
+}
 
+// place unknown
+namespace glitch {
+namespace gui {
 bool CGUIMessageBox::onEvent(const glitch::SEvent &event)
 {
 	if (m_enabled)
@@ -416,5 +436,5 @@ bool CGUIMessageBox::onEvent(const glitch::SEvent &event)
 
 	return CGUIWindow::onEvent(event);
 }
-
-}}
+}
+}

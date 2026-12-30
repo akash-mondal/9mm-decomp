@@ -53,138 +53,6 @@ static void WriteFaceIndices(unsigned short *&out, int &count, unsigned short ba
     }
 }
 
-void CBoxSceneNode::render(void *passPtr)
-{
-    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
-    if (!driver) {
-        return;
-    }
-    if (m_unk_184 <= 0 && m_unk_188 <= 0) {
-        return;
-    }
-
-    unsigned int pass = reinterpret_cast<unsigned int>(passPtr);
-    driver->setTransform(
-        static_cast<glitch::video::E_TRANSFORMATION_STATE>(1),
-        getAbsoluteTransformation());
-
-    if (pass <= 1) {
-        driver->setMaterial(getMaterial(0), NULL);
-
-        glitch::video::CPrimitiveStream stream;
-        stream.m_buffer = m_unk_17C.get();
-        if (stream.m_buffer) {
-            stream.m_buffer->grab();
-        }
-        stream.m_unk_4 = 0;
-        stream.m_unk_8 = m_unk_184;
-        stream.m_unk_C = 0;
-        stream.m_unk_10 = 24;
-        stream.m_unk_14 = 1;
-        stream.m_unk_16 = 6;
-
-        driver->draw(m_unk_174, stream, NULL);
-        if (stream.m_buffer) {
-            stream.m_buffer->drop();
-        }
-    }
-
-    if (pass == 0 || pass == 2) {
-        driver->setMaterial(getMaterial(1), NULL);
-
-        glitch::video::CPrimitiveStream stream;
-        stream.m_buffer = m_unk_180.get();
-        if (stream.m_buffer) {
-            stream.m_buffer->grab();
-        }
-        stream.m_unk_4 = 0;
-        stream.m_unk_8 = m_unk_188;
-        stream.m_unk_C = 0;
-        stream.m_unk_10 = 24;
-        stream.m_unk_14 = 1;
-        stream.m_unk_16 = 6;
-
-        driver->draw(m_unk_174, stream, NULL);
-        if (stream.m_buffer) {
-            stream.m_buffer->drop();
-        }
-    }
-}
-
-void CBoxSceneNode::GenerateBoxIndices()
-{
-    m_unk_184 = 0;
-    m_unk_188 = 0;
-
-    MapBufferWrite opaqueMap(m_unk_17C, kMapWrite);
-    unsigned short *opaqueIndices = reinterpret_cast<unsigned short *>(opaqueMap.m_vertex);
-
-    MapBufferWrite alphaMap(m_unk_180, kMapWrite);
-    unsigned short *alphaIndices = reinterpret_cast<unsigned short *>(alphaMap.m_vertex);
-
-    for (int face = 0; face < 6; ++face) {
-        unsigned char alpha = static_cast<unsigned char>(m_unk_124[face] >> 24);
-        int &count = (alpha == 0xff) ? m_unk_184 : m_unk_188;
-        unsigned short *indices = (alpha == 0xff) ? opaqueIndices : alphaIndices;
-        WriteFaceIndices(indices, count, static_cast<unsigned short>(face * 4), m_unk_124[6 + face]);
-    }
-
-    opaqueMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
-    alphaMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
-}
-
-void CBoxSceneNode::GenerateBoxVertices()
-{
-    float halfX = m_unk_118.X * 0.5f;
-    float halfY = m_unk_118.Y * 0.5f;
-    float height = m_unk_118.Z;
-
-    MapBufferWrite vertexMap(m_unk_178, kMapWrite);
-    BoxVertex *verts = reinterpret_cast<BoxVertex *>(vertexMap.m_vertex);
-
-    float minX = -halfX;
-    float minY = -halfY;
-    unsigned int *colors = reinterpret_cast<unsigned int *>(m_unk_124);
-
-    // Top face (+Z)
-    verts[0] = BoxVertex(minX, minY, height, colors[0]);
-    verts[1] = BoxVertex(halfX, minY, height, colors[0]);
-    verts[2] = BoxVertex(halfX, halfY, height, colors[0]);
-    verts[3] = BoxVertex(minX, halfY, height, colors[0]);
-
-    // Bottom face (Z = 0)
-    verts[4] = BoxVertex(minX, minY, 0.0f, colors[1]);
-    verts[5] = BoxVertex(minX, halfY, 0.0f, colors[1]);
-    verts[6] = BoxVertex(halfX, halfY, 0.0f, colors[1]);
-    verts[7] = BoxVertex(halfX, minY, 0.0f, colors[1]);
-
-    // -X face
-    verts[8] = BoxVertex(minX, minY, 0.0f, colors[2]);
-    verts[9] = BoxVertex(minX, minY, height, colors[2]);
-    verts[10] = BoxVertex(minX, halfY, height, colors[2]);
-    verts[11] = BoxVertex(minX, halfY, 0.0f, colors[2]);
-
-    // +Y face
-    verts[12] = BoxVertex(minX, halfY, 0.0f, colors[3]);
-    verts[13] = BoxVertex(minX, halfY, height, colors[3]);
-    verts[14] = BoxVertex(halfX, halfY, height, colors[3]);
-    verts[15] = BoxVertex(halfX, halfY, 0.0f, colors[3]);
-
-    // +X face
-    verts[16] = BoxVertex(halfX, minY, 0.0f, colors[4]);
-    verts[17] = BoxVertex(halfX, halfY, 0.0f, colors[4]);
-    verts[18] = BoxVertex(halfX, halfY, height, colors[4]);
-    verts[19] = BoxVertex(halfX, minY, height, colors[4]);
-
-    // -Y face
-    verts[20] = BoxVertex(minX, minY, 0.0f, colors[5]);
-    verts[21] = BoxVertex(halfX, minY, 0.0f, colors[5]);
-    verts[22] = BoxVertex(halfX, minY, height, colors[5]);
-    verts[23] = BoxVertex(minX, minY, height, colors[5]);
-
-    vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
-}
-
 void CBoxSceneNode::Init(bool isTrigger)
 {
     m_unk_18C = isTrigger;
@@ -253,4 +121,136 @@ void CBoxSceneNode::Init(bool isTrigger)
     GenerateBoxVertices();
     GenerateBoxIndices();
     UpdateVertexBuffer();
+}
+
+void CBoxSceneNode::GenerateBoxVertices()
+{
+    float halfX = m_unk_118.X * 0.5f;
+    float halfY = m_unk_118.Y * 0.5f;
+    float height = m_unk_118.Z;
+
+    MapBufferWrite vertexMap(m_unk_178, kMapWrite);
+    BoxVertex *verts = reinterpret_cast<BoxVertex *>(vertexMap.m_vertex);
+
+    float minX = -halfX;
+    float minY = -halfY;
+    unsigned int *colors = reinterpret_cast<unsigned int *>(m_unk_124);
+
+    // Top face (+Z)
+    verts[0] = BoxVertex(minX, minY, height, colors[0]);
+    verts[1] = BoxVertex(halfX, minY, height, colors[0]);
+    verts[2] = BoxVertex(halfX, halfY, height, colors[0]);
+    verts[3] = BoxVertex(minX, halfY, height, colors[0]);
+
+    // Bottom face (Z = 0)
+    verts[4] = BoxVertex(minX, minY, 0.0f, colors[1]);
+    verts[5] = BoxVertex(minX, halfY, 0.0f, colors[1]);
+    verts[6] = BoxVertex(halfX, halfY, 0.0f, colors[1]);
+    verts[7] = BoxVertex(halfX, minY, 0.0f, colors[1]);
+
+    // -X face
+    verts[8] = BoxVertex(minX, minY, 0.0f, colors[2]);
+    verts[9] = BoxVertex(minX, minY, height, colors[2]);
+    verts[10] = BoxVertex(minX, halfY, height, colors[2]);
+    verts[11] = BoxVertex(minX, halfY, 0.0f, colors[2]);
+
+    // +Y face
+    verts[12] = BoxVertex(minX, halfY, 0.0f, colors[3]);
+    verts[13] = BoxVertex(minX, halfY, height, colors[3]);
+    verts[14] = BoxVertex(halfX, halfY, height, colors[3]);
+    verts[15] = BoxVertex(halfX, halfY, 0.0f, colors[3]);
+
+    // +X face
+    verts[16] = BoxVertex(halfX, minY, 0.0f, colors[4]);
+    verts[17] = BoxVertex(halfX, halfY, 0.0f, colors[4]);
+    verts[18] = BoxVertex(halfX, halfY, height, colors[4]);
+    verts[19] = BoxVertex(halfX, minY, height, colors[4]);
+
+    // -Y face
+    verts[20] = BoxVertex(minX, minY, 0.0f, colors[5]);
+    verts[21] = BoxVertex(halfX, minY, 0.0f, colors[5]);
+    verts[22] = BoxVertex(halfX, minY, height, colors[5]);
+    verts[23] = BoxVertex(minX, minY, height, colors[5]);
+
+    vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+}
+
+void CBoxSceneNode::GenerateBoxIndices()
+{
+    m_unk_184 = 0;
+    m_unk_188 = 0;
+
+    MapBufferWrite opaqueMap(m_unk_17C, kMapWrite);
+    unsigned short *opaqueIndices = reinterpret_cast<unsigned short *>(opaqueMap.m_vertex);
+
+    MapBufferWrite alphaMap(m_unk_180, kMapWrite);
+    unsigned short *alphaIndices = reinterpret_cast<unsigned short *>(alphaMap.m_vertex);
+
+    for (int face = 0; face < 6; ++face) {
+        unsigned char alpha = static_cast<unsigned char>(m_unk_124[face] >> 24);
+        int &count = (alpha == 0xff) ? m_unk_184 : m_unk_188;
+        unsigned short *indices = (alpha == 0xff) ? opaqueIndices : alphaIndices;
+        WriteFaceIndices(indices, count, static_cast<unsigned short>(face * 4), m_unk_124[6 + face]);
+    }
+
+    opaqueMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+    alphaMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+}
+
+void CBoxSceneNode::render(void *passPtr)
+{
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+    if (!driver) {
+        return;
+    }
+    if (m_unk_184 <= 0 && m_unk_188 <= 0) {
+        return;
+    }
+
+    unsigned int pass = reinterpret_cast<unsigned int>(passPtr);
+    driver->setTransform(
+        static_cast<glitch::video::E_TRANSFORMATION_STATE>(1),
+        getAbsoluteTransformation());
+
+    if (pass <= 1) {
+        driver->setMaterial(getMaterial(0), NULL);
+
+        glitch::video::CPrimitiveStream stream;
+        stream.m_buffer = m_unk_17C.get();
+        if (stream.m_buffer) {
+            stream.m_buffer->grab();
+        }
+        stream.m_unk_4 = 0;
+        stream.m_unk_8 = m_unk_184;
+        stream.m_unk_C = 0;
+        stream.m_unk_10 = 24;
+        stream.m_unk_14 = 1;
+        stream.m_unk_16 = 6;
+
+        driver->draw(m_unk_174, stream, NULL);
+        if (stream.m_buffer) {
+            stream.m_buffer->drop();
+        }
+    }
+
+    if (pass == 0 || pass == 2) {
+        driver->setMaterial(getMaterial(1), NULL);
+
+        glitch::video::CPrimitiveStream stream;
+        stream.m_buffer = m_unk_180.get();
+        if (stream.m_buffer) {
+            stream.m_buffer->grab();
+        }
+        stream.m_unk_4 = 0;
+        stream.m_unk_8 = m_unk_188;
+        stream.m_unk_C = 0;
+        stream.m_unk_10 = 24;
+        stream.m_unk_14 = 1;
+        stream.m_unk_16 = 6;
+
+        driver->draw(m_unk_174, stream, NULL);
+        if (stream.m_buffer) {
+            stream.m_buffer->drop();
+        }
+    }
 }

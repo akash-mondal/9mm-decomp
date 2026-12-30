@@ -7,6 +7,4 @@ CComponentDestroyable::CComponentDestroyable()
 {
 }
 
-inline CComponentDestroyable::~CComponentDestroyable()
-{
-}
+DEFINED_IN_HEADER(CComponentDestroyable::~CComponentDestroyable() {})

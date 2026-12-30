@@ -44,7 +44,5 @@ void CComponentBuiltinTerrain::Load(CMemoryStream *stream)
 
 #pragma GCC push_options
 #pragma GCC optimize ("O0")
-CComponentBuiltinTerrain::~CComponentBuiltinTerrain()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinTerrain::~CComponentBuiltinTerrain() {})
 #pragma GCC pop_options

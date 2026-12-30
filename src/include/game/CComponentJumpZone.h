@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CComponentJumpZone : IComponentBase {
-    HEADER_INLINE virtual ~CComponentJumpZone(); // slot +0x00 0xf6e82
+    HEADER_INLINE virtual ~CComponentJumpZone() HEADER_EMPTY_BODY // slot +0x00 0xf6e82
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf6712
 

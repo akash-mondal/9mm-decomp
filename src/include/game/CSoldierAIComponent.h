@@ -6,6 +6,9 @@
 #include "game/CStateAutomatComponent.h"
 #include "game/IEventRecv.h"
 #include "game/StateAutomat.h"
+#include "game/CCoverPoint.h"
+#include "game/CGameObject.h"
+#include "game/CMotionComponent.h"
 
 // size 0x130
 struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
@@ -66,6 +69,18 @@ struct CSoldierAIComponent : CStateAutomatComponent, IEventRecv {
     void Fire(CGameObject *, int); // 0xddef2
     void StarRunningToWaypoint(int); // 0xdf300
     bool ChooseCover(); // 0xdf4f8
+
+    void LeaveCover()
+    {
+        if (m_coverPoint) {
+            m_coverPoint->m_unk_0 = NULL;
+            m_coverPoint = NULL;
+        }
+        m_unk_74 = 0;
+        if (m_unk_78)
+            m_gameObject->m_motionComponent->StopMotion(false);
+        m_unk_78 = false;
+    }
 
     CComponentSoldierAI *m_componentSoldierAI; // +0x38
     CWayPointObject *m_wayPointObject; // +0x3C

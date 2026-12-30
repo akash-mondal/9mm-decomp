@@ -126,24 +126,6 @@ void OnlineInviteFriendsMenu::GotFocus()
     ShowFriendsPage();
 }
 
-void OnlineInviteFriendsMenu::LostFocus()
-{
-    MenuState::LostFocus();
-    FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-void OnlineInviteFriendsMenu::Update()
-{
-    MenuState::Update();
-}
-
-bool OnlineInviteFriendsMenu::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
 void OnlineInviteFriendsMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -217,49 +199,6 @@ void OnlineInviteFriendsMenu::HandleEvent(const SEventInfo &event)
     }
 }
 
-void OnlineInviteFriendsMenu::ClearScreen()
-{
-    FlashManager *flash = FlashManager::GetInstance();
-    for (int i = 0; i < m_unk_C4.size(); ++i)
-    {
-        flash->SetVisible(m_unk_C4[i].m_unk_0.c_str(), false, false);
-        flash->SetVisible(m_unk_C4[i].m_unk_4.c_str(), false, false);
-        flash->SetVisible(m_unk_C4[i].m_unk_8.c_str(), false, false);
-        flash->SetVisible(m_unk_C4[i].m_unk_C.c_str(), false, false);
-    }
-
-    for (int i = 0; i < m_unk_5C.size(); ++i)
-    {
-        if (m_unk_5C[i]->m_unk_8 >= BUTTON_FRIEND_1 && m_unk_5C[i]->m_unk_8 <= BUTTON_FRIEND_6)
-            m_unk_5C[i]->SetState(4);
-    }
-}
-
-void OnlineInviteFriendsMenu::DeterminePageCount()
-{
-    m_unk_D8 = 0;
-    int friendCount = XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetFriendsCount();
-    if (friendCount > 0)
-    {
-        int pages = friendCount / FRIENDS_PER_PAGE;
-        if (friendCount % FRIENDS_PER_PAGE != 0)
-            ++pages;
-        m_unk_D8 = pages;
-    }
-
-    if (m_unk_D8 > 1)
-    {
-        for (int i = 0; i < m_unk_5C.size(); ++i)
-        {
-            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
-            {
-                m_unk_5C[i]->SetState(1);
-                m_unk_5C[i]->SetState(0);
-            }
-        }
-    }
-}
-
 void OnlineInviteFriendsMenu::ShowFriendsPage()
 {
     if (m_unk_D8 <= 0)
@@ -327,40 +266,6 @@ void OnlineInviteFriendsMenu::ShowFriendsPage()
     DoClickOnButton(m_unk_5C[0]);
 }
 
-int OnlineInviteFriendsMenu::GetSelectedFriendIndex(int button)
-{
-    int row = -1;
-    switch (button)
-    {
-    case BUTTON_FRIEND_1:
-        row = 0;
-        break;
-    case BUTTON_FRIEND_2:
-        row = 1;
-        break;
-    case BUTTON_FRIEND_3:
-        row = 2;
-        break;
-    case BUTTON_FRIEND_4:
-        row = 3;
-        break;
-    case BUTTON_FRIEND_5:
-        row = 4;
-        break;
-    case BUTTON_FRIEND_6:
-        row = 5;
-        break;
-    }
-
-    if (row != -1)
-    {
-        int index = row + m_unk_D4 * FRIENDS_PER_PAGE;
-        if (index > -1 && index < XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetFriendsCount())
-            return index;
-    }
-    return -1;
-}
-
 void OnlineInviteFriendsMenu::SelectOne(int button)
 {
     int index = GetSelectedFriendIndex(button);
@@ -396,25 +301,38 @@ void OnlineInviteFriendsMenu::SelectOne(int button)
     }
 }
 
-void OnlineInviteFriendsMenu::DeselectOne()
+int OnlineInviteFriendsMenu::GetSelectedFriendIndex(int button)
 {
-    if (m_unk_D0 != -1)
+    int row = -1;
+    switch (button)
     {
-        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", m_unk_D0 + 1);
-        m_unk_D0 = -1;
+    case BUTTON_FRIEND_1:
+        row = 0;
+        break;
+    case BUTTON_FRIEND_2:
+        row = 1;
+        break;
+    case BUTTON_FRIEND_3:
+        row = 2;
+        break;
+    case BUTTON_FRIEND_4:
+        row = 3;
+        break;
+    case BUTTON_FRIEND_5:
+        row = 4;
+        break;
+    case BUTTON_FRIEND_6:
+        row = 5;
+        break;
     }
-    else
-    {
-        FLASH_DBG(8, "NO FRIEND DESELECTED! TO DO LOGIC!");
-    }
-    GetFlashEventManager()->GetObject(BUTTON_ACTION)->SetState(1);
-}
 
-std::string OnlineInviteFriendsMenu::IntToString(int value)
-{
-    char text[50];
-    sprintf(text, "%d", value);
-    return std::string(text);
+    if (row != -1)
+    {
+        int index = row + m_unk_D4 * FRIENDS_PER_PAGE;
+        if (index > -1 && index < XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetFriendsCount())
+            return index;
+    }
+    return -1;
 }
 
 void OnlineInviteFriendsMenu::FocusUpperControl()
@@ -454,23 +372,12 @@ void OnlineInviteFriendsMenu::FocusLowerControl()
         FocusButton(next);
 }
 
-void OnlineInviteFriendsMenu::FocusRightControl()
+void OnlineInviteFriendsMenu::LostFocus()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
-    {
-        FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_RIGHT);
-        DoClickOnButton(arrow);
-        return;
-    }
-
-    int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
-        next = ACTION_INDEX;
-    else if (m_unk_A4 != ACTION_INDEX)
-        next = m_unk_A4;
-
-    if (next != m_unk_A4)
-        FocusButton(next);
+    MenuState::LostFocus();
+    FlashManager::GetInstance()->SetVisible("widgetIGM", false, false);
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
 }
 
 void OnlineInviteFriendsMenu::FocusLeftControl()
@@ -490,6 +397,99 @@ void OnlineInviteFriendsMenu::FocusLeftControl()
 
     if (next != m_unk_A4)
         FocusButton(next);
+}
+
+void OnlineInviteFriendsMenu::FocusRightControl()
+{
+    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    {
+        FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_RIGHT);
+        DoClickOnButton(arrow);
+        return;
+    }
+
+    int next = m_unk_B0;
+    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+        next = ACTION_INDEX;
+    else if (m_unk_A4 != ACTION_INDEX)
+        next = m_unk_A4;
+
+    if (next != m_unk_A4)
+        FocusButton(next);
+}
+
+void OnlineInviteFriendsMenu::Update()
+{
+    MenuState::Update();
+}
+
+std::string OnlineInviteFriendsMenu::IntToString(int value)
+{
+    char text[50];
+    sprintf(text, "%d", value);
+    return std::string(text);
+}
+
+void OnlineInviteFriendsMenu::ClearScreen()
+{
+    FlashManager *flash = FlashManager::GetInstance();
+    for (int i = 0; i < m_unk_C4.size(); ++i)
+    {
+        flash->SetVisible(m_unk_C4[i].m_unk_0.c_str(), false, false);
+        flash->SetVisible(m_unk_C4[i].m_unk_4.c_str(), false, false);
+        flash->SetVisible(m_unk_C4[i].m_unk_8.c_str(), false, false);
+        flash->SetVisible(m_unk_C4[i].m_unk_C.c_str(), false, false);
+    }
+
+    for (int i = 0; i < m_unk_5C.size(); ++i)
+    {
+        if (m_unk_5C[i]->m_unk_8 >= BUTTON_FRIEND_1 && m_unk_5C[i]->m_unk_8 <= BUTTON_FRIEND_6)
+            m_unk_5C[i]->SetState(4);
+    }
+}
+
+void OnlineInviteFriendsMenu::DeterminePageCount()
+{
+    m_unk_D8 = 0;
+    int friendCount = XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetFriendsCount();
+    if (friendCount > 0)
+    {
+        int pages = friendCount / FRIENDS_PER_PAGE;
+        if (friendCount % FRIENDS_PER_PAGE != 0)
+            ++pages;
+        m_unk_D8 = pages;
+    }
+
+    if (m_unk_D8 > 1)
+    {
+        for (int i = 0; i < m_unk_5C.size(); ++i)
+        {
+            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
+            {
+                m_unk_5C[i]->SetState(1);
+                m_unk_5C[i]->SetState(0);
+            }
+        }
+    }
+}
+
+void OnlineInviteFriendsMenu::DeselectOne()
+{
+    if (m_unk_D0 != -1)
+    {
+        FLASH_DBG(8, "FRIEND %i DESELECTED! TO DO LOGIC!", m_unk_D0 + 1);
+        m_unk_D0 = -1;
+    }
+    else
+    {
+        FLASH_DBG(8, "NO FRIEND DESELECTED! TO DO LOGIC!");
+    }
+    GetFlashEventManager()->GetObject(BUTTON_ACTION)->SetState(1);
+}
+
+bool OnlineInviteFriendsMenu::Notify(const MenuWidget *, int)
+{
+    return true;
 }
 
 }

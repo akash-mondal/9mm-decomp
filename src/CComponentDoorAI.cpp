@@ -12,7 +12,5 @@ void CComponentDoorAI::Load(CMemoryStream *stream)
     stream->ReadString(m_unk_C);
 }
 
-inline CComponentDoorAI::~CComponentDoorAI()
-{
-}
+DEFINED_IN_HEADER(CComponentDoorAI::~CComponentDoorAI() {})
 

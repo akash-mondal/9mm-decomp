@@ -7,41 +7,6 @@
 
 void GXCharToChar(char *, const char *, bool);
 
-FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
-                                             const char *backgroundName,
-                                             const char *valueName,
-                                             int minValue,
-                                             int maxValue,
-                                             int textId,
-                                             int levelCount)
-    : FlashSlider(characterName, backgroundName, minValue, maxValue)
-{
-    m_unk_74 = valueName;
-    m_unk_9C = textId;
-    m_unk_70 = 1;
-    if (1 <= maxValue)
-        m_unk_70 = maxValue;
-    UpdateSliderPosition();
-
-    glitch::core::recti bounds;
-    bounds.m_unk_0 = 0;
-    bounds.m_unk_4 = 0;
-    bounds.m_unk_8 = 0;
-    bounds.m_unk_C = 0;
-    m_unk_48.GetBounds(bounds);
-    SetBounds(bounds);
-    UpdateSliderText();
-
-    if (IsValueValid())
-    {
-        m_unk_20.SetVisible(true);
-        m_unk_48.SetVisible(true);
-    }
-
-    SetLevelCount(levelCount);
-    m_unk_C = 0x11;
-}
-
 FlashMultilevelSlider::~FlashMultilevelSlider()
 {
 }
@@ -161,4 +126,40 @@ int FlashMultilevelSlider::GetNearestLevel(int position) const
 int FlashMultilevelSlider::GetCurrentLevel() const
 {
     return m_currentLevel;
+}
+
+// place unknown
+FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
+                                             const char *backgroundName,
+                                             const char *valueName,
+                                             int minValue,
+                                             int maxValue,
+                                             int textId,
+                                             int levelCount)
+    : FlashSlider(characterName, backgroundName, minValue, maxValue)
+{
+    m_unk_74 = valueName;
+    m_unk_9C = textId;
+    m_unk_70 = 1;
+    if (1 <= maxValue)
+        m_unk_70 = maxValue;
+    UpdateSliderPosition();
+
+    glitch::core::recti bounds;
+    bounds.m_unk_0 = 0;
+    bounds.m_unk_4 = 0;
+    bounds.m_unk_8 = 0;
+    bounds.m_unk_C = 0;
+    m_unk_48.GetBounds(bounds);
+    SetBounds(bounds);
+    UpdateSliderText();
+
+    if (IsValueValid())
+    {
+        m_unk_20.SetVisible(true);
+        m_unk_48.SetVisible(true);
+    }
+
+    SetLevelCount(levelCount);
+    m_unk_C = 0x11;
 }

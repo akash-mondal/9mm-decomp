@@ -54,7 +54,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
     };
     // size about 0x40 (never allocated alone)
     struct CFramebufferBase : glitch::video::IVideoDriver::IFramebuffer {
-        HEADER_INLINE virtual ~CFramebufferBase(); // slot +0x00 0x3821bc
+        HEADER_IMPLICIT(virtual ~CFramebufferBase();) // slot +0x00 0x3821bc
         virtual void unbind(); // slot +0x14 0x366162
 
         CFramebufferBase(glitch::video::CCommonGLDriverBase *, const glitch::core::dimension2di &); // 0x366596
@@ -64,7 +64,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
     // size about 0x14 (never allocated alone)
     struct CRenderBufferBase : glitch::video::IRenderBuffer {
         CRenderBufferBase(glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size) : glitch::video::IRenderBuffer(format, size) {}
-        HEADER_INLINE ~CRenderBufferBase(); // 0x382196
+        HEADER_IMPLICIT(~CRenderBufferBase();) // 0x382196
     };
     // size about 0x64 (never allocated alone)
     struct CRenderTargetBase : glitch::video::IMultipleRenderTarget {
@@ -78,7 +78,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
             unsigned char m_unk_3; // +0x3, the mip level
             glitch::IReferenceCounted *m_referenceCounted; // +0x4
         };
-        HEADER_INLINE virtual ~CRenderTargetBase(); // slot +0x00 0x3844fa
+        HEADER_IMPLICIT(virtual ~CRenderTargetBase();) // slot +0x00 0x3844fa
         virtual unsigned char getColorFormat() const; // slot +0x18 0x366168
         virtual bool addTarget(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::IRenderBuffer> &); // slot +0x1C 0x3670f2
         virtual bool addTarget(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned int); // slot +0x20 0x36708c
@@ -93,7 +93,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
         HEADER_INLINE bool setTargetInternal(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned int, unsigned int); // 0x367716
         HEADER_INLINE bool setTargetInternal(glitch::video::IRenderTarget::E_ATTACHMENT_TYPE, const boost::intrusive_ptr<glitch::video::IRenderBuffer> &, unsigned int); // 0x3677d2
 
-        int m_unk_2C; // +0x2C
+        unsigned int m_unk_2C; // +0x2C, the name of the framebuffer object
         glitch::video::CCommonGLDriverBase::CRenderTargetBase::SAttachment m_unk_30[4]; // +0x30, the colour attachments
         glitch::video::CCommonGLDriverBase::CRenderTargetBase::SAttachment m_unk_50; // +0x50
         glitch::video::CCommonGLDriverBase::CRenderTargetBase::SAttachment m_unk_58; // +0x58
@@ -104,14 +104,14 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
     };
     // size about 0x44 (never allocated alone)
     struct CTextureBase : glitch::video::ITexture {
-        HEADER_INLINE virtual ~CTextureBase(); // slot +0x00 0x382226
+        HEADER_IMPLICIT(virtual ~CTextureBase();) // slot +0x00 0x382226
         virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // slot +0x14 0x366680
         virtual void unmapImpl() const; // slot +0x18 0x36615c
         virtual bool getMappedPtr() const; // slot +0x1C 0x366154
 
         CTextureBase(const char *, glitch::video::CCommonGLDriverBase *, const glitch::video::STextureDesc &); // 0x366790
 
-        int m_unk_40; // +0x40
+        unsigned int m_unk_40; // +0x40, the name of the texture
     };
     // size about 0x90 (never allocated alone)
     struct SShadowRenderState {
@@ -148,7 +148,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
         unsigned char m_unk_35; // +0x35
         glitch::video::E_BLEND_EQUATION m_unk_38; // +0x38
         int m_unk_3C; // +0x3C
-        int m_unk_40; // +0x40
+        glitch::video::SColor m_unk_40; // +0x40, the blend colour
         glitch::video::SColor m_unk_44; // +0x44, the clear colour
         float m_unk_48; // +0x48
         float m_unk_4C; // +0x4C
@@ -160,17 +160,14 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
         float m_unk_64; // +0x64
         glitch::core::recti m_unk_68; // +0x68
         glitch::video::E_ORIENTATION m_unk_78; // +0x78
-        int m_unk_7C; // +0x7C
-        int m_unk_80; // +0x80
-        int m_unk_84; // +0x84
-        int m_unk_88; // +0x88
+        glitch::core::recti m_unk_7C; // +0x7C, the viewport
         glitch::video::E_ORIENTATION m_unk_8C; // +0x8C
     };
     virtual ~CCommonGLDriverBase(); // slot +0x00 0x366352
     virtual int getColorFormat() const; // slot +0x48 0x366174
     virtual glitch::core::matrix4 *getTransform(glitch::video::E_TRANSFORMATION_STATE) const; // slot +0x50 0x366182
     virtual bool getBlendEnable() const; // slot +0x90 0x366820
-    virtual int getBlendColor() const; // slot +0x98 0x36619a
+    virtual glitch::video::SColor getBlendColor() const; // slot +0x98 0x36619a
     virtual bool getBlendEquation() const; // slot +0xA0 0x366ab2
     virtual void getBlendFunc(glitch::video::E_BLEND_FACTOR &, glitch::video::E_BLEND_FACTOR &) const; // slot +0xA8 0x366a92
     virtual void getColorMask(bool &, bool &, bool &, bool &) const; // slot +0xB0 0x366a5a

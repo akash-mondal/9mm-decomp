@@ -7,7 +7,7 @@
 
 // size 0x1C
 struct CComponentBuiltinTerrain : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBuiltinTerrain(); // slot +0x00 0xf7bbc
+    HEADER_INLINE virtual ~CComponentBuiltinTerrain() HEADER_EMPTY_BODY // slot +0x00 0xf7bbc
 
     HEADER_INLINE CComponentBuiltinTerrain(); // 0xf5de8
     HEADER_INLINE void Load(CMemoryStream *); // 0xf62ea

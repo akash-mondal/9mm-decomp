@@ -55,7 +55,10 @@ template<typename T0> struct CMatrix4 {
     FORCE_INLINE CMatrix4<T0>& makeIdentity()
     {
         memset(M, 0, 16*sizeof(T0));
-        M[0] = M[5] = M[10] = M[15] = (T0)1;
+        M[0] = (T0)1;
+        M[5] = (T0)1;
+        M[10] = (T0)1;
+        M[15] = (T0)1;
         definitelyIdentityMatrix=true;
         return *this;
     }

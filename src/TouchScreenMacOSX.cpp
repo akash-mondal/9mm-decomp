@@ -7,35 +7,6 @@
 bool TouchScreenMacOSX::isDown = false;
 TouchScreenMacOSX *TouchScreenMacOSX::Singleton[7] = {};
 
-void TouchScreenMacOSX::OnInterrupt()
-{
-    isDown = false;
-}
-
-TouchScreenMacOSX::TouchScreenMacOSX(glitch::core::rect<short> rect)
-    : TouchScreenBase(ET_0)
-{
-    if (Singleton[0])
-        printf("assert %s failed(%d) %s\n", "0 == Singleton", 0x1a,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/TouchScreen/TouchScreenMacOSX.cpp");
-
-    Singleton[0] = this;
-
-    m_rect = rect.m_unk_0;
-    m_unk_A = rect.m_unk_4;
-    m_unk_C = rect.m_unk_8;
-    m_unk_E = rect.m_unk_C;
-}
-
-TouchScreenMacOSX::~TouchScreenMacOSX()
-{
-    if (!Singleton[0])
-        printf("assert %s failed(%d) %s\n", "Singleton", 0x20,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/TouchScreen/TouchScreenMacOSX.cpp");
-
-    Singleton[0] = 0;
-}
-
 bool TouchScreenMacOSX::onEvent(const glitch::SEvent &event)
 {
     if (event.m_unk_0 != 1)
@@ -72,4 +43,33 @@ bool TouchScreenMacOSX::onEvent(const glitch::SEvent &event)
     }
 
     return false;
+}
+
+TouchScreenMacOSX::TouchScreenMacOSX(glitch::core::rect<short> rect)
+    : TouchScreenBase(ET_0)
+{
+    if (Singleton[0])
+        printf("assert %s failed(%d) %s\n", "0 == Singleton", 0x1a,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/TouchScreen/TouchScreenMacOSX.cpp");
+
+    Singleton[0] = this;
+
+    m_rect = rect.m_unk_0;
+    m_unk_A = rect.m_unk_4;
+    m_unk_C = rect.m_unk_8;
+    m_unk_E = rect.m_unk_C;
+}
+
+TouchScreenMacOSX::~TouchScreenMacOSX()
+{
+    if (!Singleton[0])
+        printf("assert %s failed(%d) %s\n", "Singleton", 0x20,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/TouchScreen/TouchScreenMacOSX.cpp");
+
+    Singleton[0] = 0;
+}
+
+void TouchScreenMacOSX::OnInterrupt()
+{
+    isDown = false;
 }

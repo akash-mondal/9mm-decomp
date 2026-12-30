@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CComponentZonesOcclusion : IComponentBase {
-    HEADER_INLINE virtual ~CComponentZonesOcclusion(); // slot +0x00 0x1ce22
+    HEADER_INLINE virtual ~CComponentZonesOcclusion() HEADER_EMPTY_BODY // slot +0x00 0x1ce22
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e3e6
 

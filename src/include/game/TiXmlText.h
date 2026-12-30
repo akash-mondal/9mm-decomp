@@ -7,7 +7,7 @@
 
 // size 0x30
 struct TiXmlText : TiXmlNode {
-    HEADER_INLINE virtual ~TiXmlText(); // slot +0x00 0x21be00
+    HEADER_INLINE virtual ~TiXmlText() HEADER_EMPTY_BODY // slot +0x00 0x21be00
     virtual void Print(__sFILE *, int) const; // slot +0x08 0x21a350
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding); // slot +0x0C 0x21d4c0
     HEADER_INLINE virtual TiXmlText *ToText() const; // slot +0x20 0x21bc30

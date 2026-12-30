@@ -427,7 +427,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                     const int passCount = technique.m_passCount;
                     for (int j = 0; j < passCount; ++j) {
                         SPass<SRenderStates> &pass = technique.m_passes[j];
-                        boost::intrusive_ptr<video::IShader> shader = T0::createShader(driver->m_shaderManager, pass);
+                        boost::intrusive_ptr<video::IShader> shader = T0::createShader(driver->m_shaderManager.get(), pass);
                         manager->addRenderPass(shader, video::detail::renderpass::SRenderState(pass.m_renderState), video::detail::material::SRenderState());
                         if (pass.m_bindCount > 0)
                             hasBinds = true;
@@ -1183,10 +1183,10 @@ PDeflector::PDeflector(Parameters &parameters)
 
 namespace scene {
 
-CMeshBuffer::CMeshBuffer(unsigned int streams, const video::CPrimitiveStream &primitives, bool value)
+DEFINED_IN_HEADER(CMeshBuffer::CMeshBuffer(unsigned int streams, const video::CPrimitiveStream &primitives, bool value)
     : IReferenceCounted(0), m_unk_8(video::CVertexStreams::allocate(streams)), m_primitiveStream(primitives), m_unk_24(0), m_unk_28(value)
 {
-}
+})
 
 }
 

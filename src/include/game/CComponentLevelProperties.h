@@ -5,10 +5,16 @@
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
 #include "glitch/video/SColor.h"
+#include "game/CContainerAmbient.h"
+#include "game/CContainerAmmo.h"
+#include "game/CContainerGroup.h"
+#include "game/CContainerSounds__.h"
+#include "game/CContainerWeapon.h"
+#include "game/CContainerWeaponVariation.h"
 
 // size 0x7C
 struct CComponentLevelProperties : IComponentBase {
-    HEADER_INLINE virtual ~CComponentLevelProperties(); // slot +0x00 0x2161e
+    HEADER_INLINE virtual ~CComponentLevelProperties() HEADER_EMPTY_BODY // slot +0x00 0x2161e
 
     HEADER_INLINE CComponentLevelProperties(); // 0x1c50e
     HEADER_INLINE void Load(CMemoryStream *); // 0x21110

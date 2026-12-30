@@ -7,7 +7,7 @@
 
 // size 0x2C
 struct CComponentDoor : IComponentBase {
-    HEADER_INLINE virtual ~CComponentDoor(); // slot +0x00 0x9a0da
+    HEADER_INLINE virtual ~CComponentDoor() HEADER_EMPTY_BODY // slot +0x00 0x9a0da
 
     HEADER_INLINE CComponentDoor(); // 0x99fe4
     HEADER_INLINE void Load(CMemoryStream *); // 0x9a012

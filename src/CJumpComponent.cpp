@@ -6,11 +6,7 @@
 #include "game/CJumpComponent.h"
 #include "game/CGameObject.h"
 
-
-
-CComponentJump::~CComponentJump()
-{
-}
+DEFINED_IN_HEADER(CComponentJump::~CComponentJump() {})
 
 void CContainerJump::Load(CMemoryStream* stream)
 {

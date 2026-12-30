@@ -1,6 +1,13 @@
 #include "game/CustomSceneNodeAnimatorSet.h"
 #include "glitch/collada/CAnimationSet.h"
 
+DEFINED_IN_HEADER(CustomSceneNodeAnimatorSet::~CustomSceneNodeAnimatorSet() {})
+
+glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE CustomSceneNodeAnimatorSet::getType() const
+{
+    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(0xb);
+}
+
 CustomSceneNodeAnimatorSet::CustomSceneNodeAnimatorSet(
     const boost::intrusive_ptr<glitch::collada::CAnimationSet> &animationSet)
     : glitch::collada::CSceneNodeAnimatorSet(animationSet)
@@ -39,13 +46,4 @@ CustomSceneNodeAnimatorSet::CustomSceneNodeAnimatorSet(
     m_deltaAnimator = false;
     m_unk_DC = 0;
     m_unk_E0 = 0;
-}
-
-glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE CustomSceneNodeAnimatorSet::getType() const
-{
-    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(0xb);
-}
-
-CustomSceneNodeAnimatorSet::~CustomSceneNodeAnimatorSet()
-{
 }

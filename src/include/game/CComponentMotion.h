@@ -7,7 +7,7 @@
 
 // size 0x40
 struct CComponentMotion : IComponentBase {
-    HEADER_INLINE virtual ~CComponentMotion(); // slot +0x00 0xb1788
+    HEADER_INLINE virtual ~CComponentMotion() HEADER_EMPTY_BODY // slot +0x00 0xb1788
 
     HEADER_INLINE CComponentMotion() throw(); // 0xb14a8
     HEADER_INLINE void Load(CMemoryStream *); // 0xb16ae

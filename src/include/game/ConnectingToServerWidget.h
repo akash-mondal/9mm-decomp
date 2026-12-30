@@ -7,7 +7,7 @@
 
 // size 0x14
 struct ConnectingToServerWidget : MenuWidget {
-    HEADER_INLINE virtual ~ConnectingToServerWidget(); // slot +0x00 0x505dc
+    HEADER_INLINE virtual ~ConnectingToServerWidget() HEADER_EMPTY_BODY // slot +0x00 0x505dc
 
     ConnectingToServerWidget(); // 0x4ff76
 };

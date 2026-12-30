@@ -1,5 +1,3 @@
 #include "game/IgmWeaponSelect.h"
 
-IgmWeaponSelect::~IgmWeaponSelect()
-{
-}
+DEFINED_IN_HEADER(IgmWeaponSelect::~IgmWeaponSelect() {})

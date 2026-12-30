@@ -1,9 +1,7 @@
 #include "game/CTemplateLevelPool.h"
 #include "game/CMemoryStream.h"
 
-CTemplateLevelPool::~CTemplateLevelPool()
-{
-}
+DEFINED_IN_HEADER(CTemplateLevelPool::~CTemplateLevelPool() {})
 
 void CTemplateLevelPool::Load(CMemoryStream *stream)
 {

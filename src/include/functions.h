@@ -889,7 +889,7 @@ UnknownRet loadPS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *);
 int save(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, glitch::io::IWriteFile *, bool); // 0x3b0a8c
 void save(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &, glitch::io::IWriteFile *, bool, unsigned long *, unsigned long *); // 0x3b1145
 glitch::core::stringw loadVS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b11ed
-glitch::core::stringw loadMB(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b189f
+boost::intrusive_ptr<glitch::scene::CMeshBuffer> loadMB(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b189f
 }}
 namespace glitch { namespace os {
 template<typename M0> glitch::core::aabbox3d<M0> byteswap(const glitch::core::aabbox3d<M0> &); // 0x3379fb

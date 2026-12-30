@@ -5,6 +5,27 @@
 #include "vox/SAllocator.h"
 #include "game/IEventRecv.h"
 #include "game/SmoothValue.h"
+#include "glitch/core/vector2d.h"
+
+// index into m_controlEnabled
+enum EPlayerControl {
+    CONTROL_FIRE,
+    CONTROL_RELOAD,
+    CONTROL_AIM,
+    CONTROL_ROLL,
+    CONTROL_MELEE,
+    CONTROL_SPRINT,
+    CONTROL_CROUCH,
+    CONTROL_INTERACT,
+    CONTROL_PREVIOUS_WEAPON,
+    CONTROL_NEXT_WEAPON,
+    CONTROL_FORWARD,
+    CONTROL_BACKWARD,
+    CONTROL_LEFT,
+    CONTROL_RIGHT,
+    CONTROL_MENU,
+    CONTROL_COUNT
+};
 
 // size about 0x160 (never allocated alone)
 struct CPlayerControl : IEventRecv {
@@ -46,8 +67,7 @@ struct CPlayerControl : IEventRecv {
     bool m_unk_2B; // +0x2B
     bool m_unk_2C; // +0x2C
     bool m_unk_2D; // +0x2D
-    int m_unk_30; // +0x30
-    int m_unk_34; // +0x34
+    glitch::core::vector2d<int> m_unk_30; // +0x30, direction of the roll
     bool m_unk_38; // +0x38
     CGameObject *m_unk_3C; // +0x3C
     CGameObject *m_unk_40; // +0x40
@@ -63,9 +83,9 @@ struct CPlayerControl : IEventRecv {
     float m_unk_64; // +0x64
     float m_unk_68; // +0x68
     float m_unk_6C; // +0x6C
-    int m_unk_70; // +0x70
-    int m_unk_74; // +0x74
-    int m_unk_78; // +0x78
+    float m_unk_70; // +0x70
+    float m_unk_74; // +0x74
+    float m_unk_78; // +0x78
     bool m_unk_7C; // +0x7C
     SmoothValue<float> m_unk_80; // +0x80
     SmoothValue<float> m_unk_AC; // +0xAC
@@ -74,21 +94,7 @@ struct CPlayerControl : IEventRecv {
     std::list<float> m_unk_E8; // +0xE8
     bool m_unk_F0; // +0xF0
     bool m_unk_F1; // +0xF1
-    bool m_unk_F2; // +0xF2
-    bool m_unk_F3; // +0xF3
-    bool m_unk_F4; // +0xF4
-    bool m_unk_F5; // +0xF5
-    bool m_unk_F6; // +0xF6
-    bool m_unk_F7; // +0xF7
-    bool m_unk_F8; // +0xF8
-    bool m_unk_F9; // +0xF9
-    bool m_unk_FA; // +0xFA
-    bool m_unk_FB; // +0xFB
-    bool m_unk_FC; // +0xFC
-    bool m_unk_FD; // +0xFD
-    bool m_unk_FE; // +0xFE
-    bool m_unk_FF; // +0xFF
-    bool m_unk_100; // +0x100
+    bool m_controlEnabled[15]; // +0xF2, by EPlayerControl
     bool m_unk_101; // +0x101
     CGameObject *m_unk_104; // +0x104
     int m_unk_108; // +0x108

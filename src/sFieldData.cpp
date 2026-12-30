@@ -2,6 +2,10 @@
 #define _GLIBCXX_EXTERN_TEMPLATE 1
 #include "game/sFieldData.h"
 
+HEADER_IMPLICIT(sFieldData::~sFieldData()
+{
+})
+
 sFieldData::sFieldData()
 {
 }
@@ -13,7 +17,3 @@ sFieldData::sFieldData(const sFieldData &other)
     , m_unk_C(other.m_unk_C)
 {
 }
-
-HEADER_IMPLICIT(sFieldData::~sFieldData()
-{
-})

@@ -7,7 +7,7 @@
 
 // size 0x8
 struct CComponentEnemyGroup : IComponentBase {
-    HEADER_INLINE virtual ~CComponentEnemyGroup(); // slot +0x00 0xa135a
+    HEADER_INLINE virtual ~CComponentEnemyGroup() HEADER_EMPTY_BODY // slot +0x00 0xa135a
 
     int m_unk_4; // +0x4
 };

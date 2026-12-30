@@ -1,9 +1,7 @@
 #include "game/CComponentRemotePlayerComponent.h"
 #include "game/CMemoryStream.h"
 
-CComponentRemotePlayerComponent::~CComponentRemotePlayerComponent()
-{
-}
+DEFINED_IN_HEADER(CComponentRemotePlayerComponent::~CComponentRemotePlayerComponent() {})
 
 void CComponentRemotePlayerComponent::Load(CMemoryStream* stream)
 {

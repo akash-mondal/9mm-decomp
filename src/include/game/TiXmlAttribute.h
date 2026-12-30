@@ -8,7 +8,7 @@
 
 // size 0x24
 struct TiXmlAttribute : TiXmlBase {
-    HEADER_INLINE virtual ~TiXmlAttribute(); // slot +0x00 0x21e820
+    HEADER_INLINE virtual ~TiXmlAttribute() HEADER_EMPTY_BODY // slot +0x00 0x21e820
     HEADER_INLINE virtual void Print(__sFILE *, int) const; // slot +0x08 0x21e7f0
     virtual const char *Parse(const char *, TiXmlParsingData *, TiXmlEncoding); // slot +0x0C 0x21d830
 

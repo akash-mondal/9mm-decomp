@@ -7,7 +7,7 @@
 
 // size 0x14
 struct LeaderBoardWidget : MenuWidget {
-    HEADER_INLINE virtual ~LeaderBoardWidget(); // slot +0x00 0x503e2
+    HEADER_INLINE virtual ~LeaderBoardWidget() HEADER_EMPTY_BODY // slot +0x00 0x503e2
 
     LeaderBoardWidget(); // 0x4fda8
 };

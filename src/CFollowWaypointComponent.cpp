@@ -14,9 +14,7 @@ void CComponentFollowWaypoint::Load(CMemoryStream* stream)
     m_unk_8 = stream->ReadInt();
 }
 
-CComponentFollowWaypoint::~CComponentFollowWaypoint()
-{
-}
+DEFINED_IN_HEADER(CComponentFollowWaypoint::~CComponentFollowWaypoint() {})
 
 void CFollowWaypointComponent::Init()
 {

@@ -49,118 +49,23 @@ enum
     BUTTON_15 = 15
 };
 
-void GS_IngameLoading::Resume()
-{
-}
-
-void GS_IngameLoading::onEvent(const IEvent *, const EventManager *)
-{
-}
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
-GS_IngameLoading::~GS_IngameLoading()
+bool GS_IngameLoading::isKindOf(int kind)
 {
+    return kind == 7;
 }
 
-void GS_IngameLoading::Render()
+GS_IngameLoading::GS_IngameLoading(bool enabled)
 {
-    unsigned char alpha = 255;
-    if (m_unk_20 < FADE_TIME) {
-        if (GetParent(0))
-            GetParent(0)->Render();
-        alpha = m_unk_20 * 255 / FADE_TIME;
-    }
-
-    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
-    driver->beginScene2D();
-    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
-    Application::GetInstance()->DrawRectangle(glitch::video::SColor(alpha, 0, 0, 0), screen);
-    driver->endScene2D();
-
-    if (m_unk_20 >= FADE_TIME && m_loadingFX && m_loadingFX->GetRoot()) {
-        float height = static_cast<float>(g_ScreenH);
-        float heightScale = GetDeviceScaleFactor();
-        float width = static_cast<float>(g_ScreenW);
-        float widthScale = GetDeviceScaleFactor();
-        m_loadingFX->SetViewport(0, 0, static_cast<int>(width * widthScale), static_cast<int>(height * heightScale));
-        m_loadingFX->Render();
-    }
-}
-
-void GS_IngameLoading::Release()
-{
-    if (!m_loadingFX)
-        return;
-
-    m_loadingFX->Unload();
-    RenderFX::ClearFonts(NULL);
-    RenderFX::ClearGlyphTextureCaches(NULL);
-    g_device->m_nullDriver->removeUnused();
-    if (m_loadingFX) {
-        delete m_loadingFX;
-        m_loadingFX = NULL;
-    }
-}
-
-int GS_IngameLoading::Create()
-{
-    FlashManager::GetInstance()->SetVisible(false);
-    m_level = CLevel::GetLevel();
-
-    int level = Application::GetInstance()->GetLevelIndexSP(m_level->m_unk_6C.c_str());
-    char texture[32];
-    sprintf(texture, "loading%02d.tga", std::min(level + 1, static_cast<int>(LAST_LOADING_PICTURE)));
-    FlashManager::GetInstance()->s_loadingTexture = texture;
-
-    const char *fileName;
-    if (Is1024x768Res() && g_device->m_fileSystem->existFile("ingame_loading_iPad.swf"))
-        fileName = "ingame_loading_iPad.swf";
-    else
-        fileName = "ingame_loading.swf";
-
-    if (g_device->m_fileSystem->existFile("ingame_loading_Mac_169.swf")) {
-        unsigned int resolution = GetCurrentGameResolution();
-        int width = resolution >> 16;
-        int height = resolution & 0xffff;
-        float aspect = static_cast<float>(width) / static_cast<float>(height);
-
-        if (aspect == 4.0f / 3.0f && g_device->m_fileSystem->existFile("ingame_loading_Mac_43.swf"))
-            fileName = "ingame_loading_Mac_43.swf";
-        else if (aspect == 1.5f && g_device->m_fileSystem->existFile("ingame_loading_Mac_32.swf"))
-            fileName = "ingame_loading_Mac_32.swf";
-        else if (aspect == 1.25f && g_device->m_fileSystem->existFile("ingame_loading_Mac_108.swf"))
-            fileName = "ingame_loading_Mac_108.swf";
-        else
-            fileName = "ingame_loading_Mac_169.swf";
-        if (aspect == 1.6f && g_device->m_fileSystem->existFile("ingame_loading_Mac_85.swf"))
-            fileName = "ingame_loading_Mac_85.swf";
-    }
-
-    m_loadingFX = new LoadingFX();
-    RenderFX::InitializationParameters &parameters = m_loadingFX->m_initializationParameters;
-    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
-    parameters.m_unk_20 = 1.0f;
-    parameters.m_unk_1C = true;
-    parameters.m_unk_18 = 0;
-    parameters.m_unk_14 = 0;
-    parameters.m_unk_10 = 0;
-    parameters.m_unk_C = 0;
-    parameters.m_unk_8 = 0;
-    parameters.m_unk_4 = FlashManager::TextureLoaderCallback;
-    parameters.m_unk_0 = reinterpret_cast<int>(driver);
-    m_loadingFX->Load(fileName, 0);
-
-    if (m_unk_1C)
-        CLuaScriptManager::GetInstance()->Init();
-    if (m_level->IsReloading())
-        m_level->ReloadInit();
-
+    m_unk_14 = -1;
+    m_level = 0;
+    m_unk_1C = enabled;
     m_unk_20 = 0;
-    return 1;
+    m_loadingFX = 0;
 }
 
 void GS_IngameLoading::Update()
@@ -243,16 +148,111 @@ void GS_IngameLoading::Update()
     }
 }
 
-GS_IngameLoading::GS_IngameLoading(bool enabled)
+int GS_IngameLoading::Create()
 {
-    m_unk_14 = -1;
-    m_level = 0;
-    m_unk_1C = enabled;
+    FlashManager::GetInstance()->SetVisible(false);
+    m_level = CLevel::GetLevel();
+
+    int level = Application::GetInstance()->GetLevelIndexSP(m_level->m_unk_6C.c_str());
+    char texture[32];
+    sprintf(texture, "loading%02d.tga", std::min(level + 1, static_cast<int>(LAST_LOADING_PICTURE)));
+    FlashManager::GetInstance()->s_loadingTexture = texture;
+
+    const char *fileName;
+    if (Is1024x768Res() && g_device->m_fileSystem->existFile("ingame_loading_iPad.swf"))
+        fileName = "ingame_loading_iPad.swf";
+    else
+        fileName = "ingame_loading.swf";
+
+    if (g_device->m_fileSystem->existFile("ingame_loading_Mac_169.swf")) {
+        unsigned int resolution = GetCurrentGameResolution();
+        int width = resolution >> 16;
+        int height = resolution & 0xffff;
+        float aspect = static_cast<float>(width) / static_cast<float>(height);
+
+        if (aspect == 4.0f / 3.0f && g_device->m_fileSystem->existFile("ingame_loading_Mac_43.swf"))
+            fileName = "ingame_loading_Mac_43.swf";
+        else if (aspect == 1.5f && g_device->m_fileSystem->existFile("ingame_loading_Mac_32.swf"))
+            fileName = "ingame_loading_Mac_32.swf";
+        else if (aspect == 1.25f && g_device->m_fileSystem->existFile("ingame_loading_Mac_108.swf"))
+            fileName = "ingame_loading_Mac_108.swf";
+        else
+            fileName = "ingame_loading_Mac_169.swf";
+        if (aspect == 1.6f && g_device->m_fileSystem->existFile("ingame_loading_Mac_85.swf"))
+            fileName = "ingame_loading_Mac_85.swf";
+    }
+
+    m_loadingFX = new LoadingFX();
+    RenderFX::InitializationParameters &parameters = m_loadingFX->m_initializationParameters;
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
+    parameters.m_unk_20 = 1.0f;
+    parameters.m_unk_1C = true;
+    parameters.m_unk_18 = 0;
+    parameters.m_unk_14 = 0;
+    parameters.m_unk_10 = 0;
+    parameters.m_unk_C = 0;
+    parameters.m_unk_8 = 0;
+    parameters.m_unk_4 = FlashManager::TextureLoaderCallback;
+    parameters.m_unk_0 = reinterpret_cast<int>(driver);
+    m_loadingFX->Load(fileName, 0);
+
+    if (m_unk_1C)
+        CLuaScriptManager::GetInstance()->Init();
+    if (m_level->IsReloading())
+        m_level->ReloadInit();
+
     m_unk_20 = 0;
-    m_loadingFX = 0;
+    return 1;
 }
 
-bool GS_IngameLoading::isKindOf(int kind)
+void GS_IngameLoading::Release()
 {
-    return kind == 7;
+    if (!m_loadingFX)
+        return;
+
+    m_loadingFX->Unload();
+    RenderFX::ClearFonts(NULL);
+    RenderFX::ClearGlyphTextureCaches(NULL);
+    g_device->m_nullDriver->removeUnused();
+    if (m_loadingFX) {
+        delete m_loadingFX;
+        m_loadingFX = NULL;
+    }
+}
+
+void GS_IngameLoading::Render()
+{
+    unsigned char alpha = 255;
+    if (m_unk_20 < FADE_TIME) {
+        if (GetParent(0))
+            GetParent(0)->Render();
+        alpha = m_unk_20 * 255 / FADE_TIME;
+    }
+
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
+    driver->beginScene2D();
+    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
+    Application::GetInstance()->DrawRectangle(glitch::video::SColor(alpha, 0, 0, 0), screen);
+    driver->endScene2D();
+
+    if (m_unk_20 >= FADE_TIME && m_loadingFX && m_loadingFX->GetRoot()) {
+        float height = static_cast<float>(g_ScreenH);
+        float heightScale = GetDeviceScaleFactor();
+        float width = static_cast<float>(g_ScreenW);
+        float widthScale = GetDeviceScaleFactor();
+        m_loadingFX->SetViewport(0, 0, static_cast<int>(width * widthScale), static_cast<int>(height * heightScale));
+        m_loadingFX->Render();
+    }
+}
+
+GS_IngameLoading::~GS_IngameLoading()
+{
+}
+
+void GS_IngameLoading::onEvent(const IEvent *, const EventManager *)
+{
+}
+
+void GS_IngameLoading::Resume()
+{
 }

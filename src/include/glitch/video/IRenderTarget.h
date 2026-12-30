@@ -12,7 +12,7 @@ namespace glitch { namespace video {
 // size about 0x2C (never allocated alone)
 struct IRenderTarget : glitch::IReferenceCounted {
     enum E_ATTACHMENT_TYPE { EAT_0 = 0 }; // values seen in the code, names unknown
-    HEADER_INLINE virtual ~IRenderTarget() HEADER_EMPTY_BODY // slot +0x00 0x3af990
+    HEADER_IMPLICIT(virtual ~IRenderTarget();) // slot +0x00 0x3af990
     virtual void setViewport(const glitch::core::recti &); // slot +0x0C 0x3af8ea
     virtual void bind() = 0; // slot +0x10
     virtual void unbind() = 0; // slot +0x14

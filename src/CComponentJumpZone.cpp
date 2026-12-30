@@ -1,9 +1,7 @@
 #include "game/CComponentJumpZone.h"
 #include "game/CMemoryStream.h"
 
-CComponentJumpZone::~CComponentJumpZone()
-{
-}
+DEFINED_IN_HEADER(CComponentJumpZone::~CComponentJumpZone() {})
 
 void CComponentJumpZone::Load(CMemoryStream *stream)
 {

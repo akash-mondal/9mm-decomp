@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
-
 #include "Menus/MpChangeNick.h"
-
 #include "game/Application.h"
 #include "game/CGameSettings.h"
 #include "game/CStrings.h"
@@ -13,13 +11,11 @@
 #include "game/SEventInfo.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
-
 #include <cstdio>
 #include <cstring>
 
 void FLASH_DBG(int, char *, ...);
 void GXCharToChar(char *, const char *, bool);
-
 enum
 {
     MENU_CHANGE_NICK = 29,
@@ -33,14 +29,11 @@ enum
 
     KEY_DELETE = 0x7f
 };
-
 const unsigned int MAX_NICK_LENGTH = 15;
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
-
 static inline const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
@@ -48,35 +41,23 @@ static inline const char *GetString(int id)
 }
 
 namespace Menus {
-
-bool MpChangeNick::Notify(const MenuWidget *, int)
+void MpChangeNick::LostFocus()
 {
-    return true;
+    MenuState::LostFocus();
+    m_unk_C4.SetVisible(false);
+
+    if (strlen(m_unk_114) > 1)
+        strcpy(MpProfile::GetInstance()->pad_0, m_unk_114);
+    else if (strlen(MpProfile::GetInstance()->pad_0) <= 1)
+        strcpy(MpProfile::GetInstance()->pad_0, "Player");
+    MpProfile::GetInstance()->SaveProfile(false);
+
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
 }
 
-MpChangeNick::MpChangeNick()
-    : MenuState("MpChangeNick")
-    , m_unk_C4("txt_changenick", false)
-    , m_unk_EC("txt_changenick_support", false)
-{
-    m_unk_90.push_back(MENU_CHANGE_NICK);
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", TEXT_BACK, false, false));
-}
-
-MpChangeNick::~MpChangeNick()
-{
-}
-
-void MpChangeNick::Update()
-{
-    MenuState::Update();
-
-    if (m_unk_128 != CGameSettings::GetInstance()->m_unk_0) {
-        printf("Orientation Changed \n");
-        m_unk_128 = CGameSettings::GetInstance()->m_unk_0;
-    }
-}
-
+namespace Menus {
 void MpChangeNick::GotFocus()
 {
     MenuState::GotFocus();
@@ -107,22 +88,53 @@ void MpChangeNick::GotFocus()
     m_unk_C4.SetText(nick, true);
     printf("ChangeNick::ShowTextField(true)!\n");
 }
-
-void MpChangeNick::LostFocus()
-{
-    MenuState::LostFocus();
-    m_unk_C4.SetVisible(false);
-
-    if (strlen(m_unk_114) > 1)
-        strcpy(MpProfile::GetInstance()->pad_0, m_unk_114);
-    else if (strlen(MpProfile::GetInstance()->pad_0) <= 1)
-        strcpy(MpProfile::GetInstance()->pad_0, "Player");
-    MpProfile::GetInstance()->SaveProfile(false);
-
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
 }
 
+namespace Menus {
+void MpChangeNick::Update()
+{
+    MenuState::Update();
+
+    if (m_unk_128 != CGameSettings::GetInstance()->m_unk_0) {
+        printf("Orientation Changed \n");
+        m_unk_128 = CGameSettings::GetInstance()->m_unk_0;
+    }
+}
+}
+
+namespace Menus {
+MpChangeNick::MpChangeNick()
+    : MenuState("MpChangeNick")
+    , m_unk_C4("txt_changenick", false)
+    , m_unk_EC("txt_changenick_support", false)
+{
+    m_unk_90.push_back(MENU_CHANGE_NICK);
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", TEXT_BACK, false, false));
+}
+}
+
+namespace Menus {
+MpChangeNick::~MpChangeNick()
+{
+}
+}
+
+namespace Menus {
+void MpChangeNick::HandleEvent(const SEventInfo &event)
+{
+    if (!m_eventInfo.m_unk_4 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C == EVENT_CLICK && event.m_unk_20 == BUTTON_BACK) {
+        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        FLASH_DBG(8, "BACK");
+        FlashManager::GetInstance()->PopMenu(false);
+    }
+}
+}
+
+namespace Menus {
 void MpChangeNick::inputNickName(int key)
 {
     if (!((key >= 'A' && key <= 'Z') || (key >= 'a' && key <= 'z') || (key >= '0' && key <= '9')
@@ -148,18 +160,11 @@ void MpChangeNick::inputNickName(int key)
     m_unk_C4.SetText(nick, true);
     m_unk_C4.SetVisible(true);
 }
-
-void MpChangeNick::HandleEvent(const SEventInfo &event)
-{
-    if (!m_eventInfo.m_unk_4 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C == EVENT_CLICK && event.m_unk_20 == BUTTON_BACK) {
-        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-        FLASH_DBG(8, "BACK");
-        FlashManager::GetInstance()->PopMenu(false);
-    }
 }
 
+namespace Menus {
+bool MpChangeNick::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

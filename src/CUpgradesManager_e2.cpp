@@ -22,9 +22,7 @@ extern SLevelUpAwards LEVEL_UP_AWARDS_LOCAL[] __asm("__ZN12_GLOBAL__N_121LEVEL_U
 extern int MONEY_PACK_PRICES[5][2] __asm("__ZN12_GLOBAL__N_1L17MONEY_PACK_PRICESE");
 }
 
-namespace Menus {
 void ShowTransactionSuccessfulMessage();
-}
 
 static inline CGameProgress* GetGameProgress()
 {
@@ -170,6 +168,20 @@ CUpgradesManager::CUpgradesManager()
     Reset();
 }
 
+CUpgradesManager::~CUpgradesManager()
+{
+    CBulletsManager *bulletsManager = m_bulletsManager;
+    if (bulletsManager) {
+        delete bulletsManager;
+        m_bulletsManager = 0;
+    }
+    CArmorManager *armorManager = m_armorManager;
+    if (armorManager) {
+        delete armorManager;
+        m_armorManager = 0;
+    }
+}
+
 void CUpgradesManager::Init()
 {
     memset(LEVEL_UP_AWARDS_ONLINE, -1, 0x480);
@@ -200,18 +212,4 @@ void CUpgradesManager::Reset()
     __builtin_memset(m_unk_10, 0, 44);
     m_unk_10[44] = 0;
     m_unk_3D = true;
-}
-
-CUpgradesManager::~CUpgradesManager()
-{
-    CBulletsManager *bulletsManager = m_bulletsManager;
-    if (bulletsManager) {
-        delete bulletsManager;
-        m_bulletsManager = 0;
-    }
-    CArmorManager *armorManager = m_armorManager;
-    if (armorManager) {
-        delete armorManager;
-        m_armorManager = 0;
-    }
 }

@@ -11,7 +11,7 @@ namespace glitch { namespace video { namespace detail { namespace driver {
 struct SRenderState {
     HEADER_INLINE SRenderState(); // 0x439272
 
-    int m_unk_0; // +0x0
+    unsigned int m_unk_0; // +0x0
     glitch::video::SColor m_unk_4; // +0x4
     float m_unk_8; // +0x8
     float m_unk_C; // +0xC

@@ -35,88 +35,20 @@ CWeaponComponent::~CWeaponComponent()
     }
 }
 
-bool CWeaponComponent::OwnerIsRemotePlayer() const
+void CWeaponComponent::Enable(bool enable)
 {
-    if (m_gameObject == 0)
-        return false;
-    if (m_gameObject->GetComponent(0x22) != 0)
-        return true;
-    if (MpManager::Singleton == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
-               "../../src/MultiplayerManager/MpManager.h");
-    if (MpManager::Singleton == 0)
-        return false;
-    if (MpManager::Singleton->IsMultiplayerGame())
-        return m_gameObject->m_unk_175 == 0;
-    return false;
+    m_unk_D = enable;
 }
 
-int CWeaponComponent::GetClipSize() const
+int CWeaponComponent::GetType() const
 {
-    int weaponType = m_componentWeapon->m_unk_48;
-    if (CGameProgress::Singleton[0] == 0)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
-               "../../src/GameProgress.h");
-    if (IsXMagUnlockedRaw(&CGameProgress::Singleton[0]->m_upgradesManager, weaponType) != 0)
-        return m_componentWeapon->m_unk_58 * 2;
-    return m_componentWeapon->m_unk_58;
+    return 0x1e;
 }
 
-CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-{
-    m_ammo = 0;
-    m_premiumAmmo = 0;
-    m_unk_18 = false;
-    m_componentWeapon = 0;
-    m_unk_20 = 0;
-    m_unk_24 = 0;
-    m_unk_28 = 0;
-    m_unk_2C = 0;
-    m_unk_30 = 0;
-    m_unk_34 = 0;
-    m_unk_38 = 0;
-    m_gameObject = 0;
-    m_isShooting = false;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_79 = true;
-    m_unk_7A = false;
-    m_unk_7C = -1;
-    m_unk_80 = -1;
-    m_unk_84 = 0;
-    m_unk_88 = 0;
-}
-
-void CWeaponComponent::ReInit()
+void CWeaponComponent::PlayReloadSound()
 {
     m_isShooting = false;
-    StopPlayingShootSound(false);
-    m_unk_84 = 0;
-}
-
-void CWeaponComponent::Load(CMemoryStream *stream)
-{
-    if (stream != 0) {
-        m_componentWeapon = new CComponentWeapon();
-        m_componentWeapon->Load(stream);
-    } else {
-        m_componentWeapon = static_cast<CComponentWeapon *>(IComponent::m_unk_8);
-    }
-    m_unk_34 = IComponent::m_gameObject->GetSceneNode();
-    if (m_componentWeapon->m_unk_C) {
-        m_unk_38 = ConstructColladaScene(IComponent::m_gameObject->m_unk_88.c_str());
-    }
-    if (m_componentWeapon == 0)
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 100,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Weapons/WeaponComponent.cpp");
-    StopPlayingShootSound(false);
-    m_isShooting = false;
-}
-
-void CWeaponComponent::PlayPumpSound()
-{
-    glitch::core::stringc sound = m_componentWeapon->m_unk_8C;
+    glitch::core::stringc sound = m_componentWeapon->m_unk_7C;
     if (OwnerIsRemotePlayer()) {
         glitch::core::stringc::size_type position = sound.rfind("_st");
         if (position != glitch::core::stringc::npos)
@@ -145,10 +77,9 @@ void CWeaponComponent::PlayNoAmmoSound()
     VoxSoundManager::Singleton->Play(sound.c_str(), position, 0, false);
 }
 
-void CWeaponComponent::PlayReloadSound()
+void CWeaponComponent::PlayPumpSound()
 {
-    m_isShooting = false;
-    glitch::core::stringc sound = m_componentWeapon->m_unk_7C;
+    glitch::core::stringc sound = m_componentWeapon->m_unk_8C;
     if (OwnerIsRemotePlayer()) {
         glitch::core::stringc::size_type position = sound.rfind("_st");
         if (position != glitch::core::stringc::npos)
@@ -161,12 +92,81 @@ void CWeaponComponent::PlayReloadSound()
     VoxSoundManager::Singleton->Play(sound.c_str(), position, 0, false);
 }
 
-int CWeaponComponent::GetType() const
+void CWeaponComponent::Load(CMemoryStream *stream)
 {
-    return 0x1e;
+    if (stream != 0) {
+        m_componentWeapon = new CComponentWeapon();
+        m_componentWeapon->Load(stream);
+    } else {
+        m_componentWeapon = static_cast<CComponentWeapon *>(IComponent::m_unk_8);
+    }
+    m_unk_34 = IComponent::m_gameObject->GetSceneNode();
+    if (m_componentWeapon->m_unk_C) {
+        m_unk_38 = ConstructColladaScene(IComponent::m_gameObject->m_unk_88.c_str());
+    }
+    if (m_componentWeapon == 0)
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 100,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Weapons/WeaponComponent.cpp");
+    StopPlayingShootSound(false);
+    m_isShooting = false;
 }
 
-void CWeaponComponent::Enable(bool enable)
+void CWeaponComponent::ReInit()
 {
-    m_unk_D = enable;
+    m_isShooting = false;
+    StopPlayingShootSound(false);
+    m_unk_84 = 0;
+}
+
+CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+    m_ammo = 0;
+    m_premiumAmmo = 0;
+    m_unk_18 = false;
+    m_componentWeapon = 0;
+    m_unk_20 = 0;
+    m_unk_24 = 0;
+    m_unk_28 = 0;
+    m_unk_2C = 0;
+    m_unk_30 = 0;
+    m_unk_34 = 0;
+    m_unk_38 = 0;
+    m_gameObject = 0;
+    m_isShooting = false;
+    m_unk_70 = 0;
+    m_unk_74 = 0;
+    m_unk_79 = true;
+    m_unk_7A = false;
+    m_unk_7C = -1;
+    m_unk_80 = -1;
+    m_unk_84 = 0;
+    m_unk_88 = 0;
+}
+
+int CWeaponComponent::GetClipSize() const
+{
+    int weaponType = m_componentWeapon->m_unk_48;
+    if (CGameProgress::Singleton[0] == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
+               "../../src/GameProgress.h");
+    if (IsXMagUnlockedRaw(&CGameProgress::Singleton[0]->m_upgradesManager, weaponType) != 0)
+        return m_componentWeapon->m_unk_58 * 2;
+    return m_componentWeapon->m_unk_58;
+}
+
+bool CWeaponComponent::OwnerIsRemotePlayer() const
+{
+    if (m_gameObject == 0)
+        return false;
+    if (m_gameObject->GetComponent(0x22) != 0)
+        return true;
+    if (MpManager::Singleton == 0)
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
+               "../../src/MultiplayerManager/MpManager.h");
+    if (MpManager::Singleton == 0)
+        return false;
+    if (MpManager::Singleton->IsMultiplayerGame())
+        return m_gameObject->m_unk_175 == 0;
+    return false;
 }

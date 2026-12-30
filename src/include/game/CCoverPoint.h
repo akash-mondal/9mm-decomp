@@ -12,7 +12,7 @@ struct CCoverPoint {
     bool Init(CZone *); // 0xfe45a
     void InitFrom(const CContainerCoverPoint *, const glitch::core::matrix4 &, const glitch::core::matrix4 &); // 0xfe500
 
-    int m_unk_0; // +0x0
+    CGameObject *m_unk_0; // +0x0
     CGameObject *m_gameObject; // +0x4
     bool m_unk_8; // +0x8
     glitch::core::vector3df m_unk_C; // +0xC

@@ -3,10 +3,12 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
 #include "game/Capsule.h"
 
 // size about 0x38 (never allocated alone)
 struct CCollisionBody {
+    CCollisionBody() : m_unk_4(1.0f), m_unk_8(1.0f), m_parentSceneNode(NULL) {}
     virtual ~CCollisionBody() __attribute__((always_inline)) {} // slot +0x00
     virtual void Update(CGameObject *) = 0; // slot +0x08
     virtual bool GetType() = 0; // slot +0x0C
@@ -22,11 +24,8 @@ struct CCollisionBody {
     float m_unk_8; // +0x8
     glitch::scene::ISceneNode *m_parentSceneNode; // +0xC
     Capsule m_capsule; // +0x10
-    float m_unk_2C; // +0x2C
-    float m_unk_30; // +0x30
-    float m_unk_34; // +0x34
+    glitch::core::vector3df m_unk_2C; // +0x2C
 };
 SIZE_IS(CCollisionBody, 0x38); // estimated
 AT(CCollisionBody, m_unk_4, 0x4);
 AT(CCollisionBody, m_capsule, 0x10);
-AT(CCollisionBody, m_unk_34, 0x34);

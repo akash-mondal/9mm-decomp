@@ -26,6 +26,16 @@ struct PlaneVertex {
     unsigned int color;
 };
 
+void CPlaneSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    m_boundingBox.MinEdge.X = value.MinEdge.X;
+    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
+    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
+    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
+    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
+    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
+}
+
 const glitch::core::aabbox3df &CPlaneSceneNode::getBoundingBox() const
 {
     return m_boundingBox;
@@ -34,6 +44,17 @@ const glitch::core::aabbox3df &CPlaneSceneNode::getBoundingBox() const
 glitch::scene::E_SCENE_NODE_TYPE CPlaneSceneNode::getType() const
 {
     return glitch::scene::ESNT_PLANE;
+}
+
+CPlaneSceneNode::~CPlaneSceneNode()
+{
+    m_unk_140 = NULL;
+    m_unk_144 = NULL;
+    m_unk_148 = NULL;
+    m_unk_14C = NULL;
+    m_unk_150 = NULL;
+    m_unk_154 = NULL;
+    m_unk_158 = NULL;
 }
 
 void CPlaneSceneNode::Init()
@@ -251,26 +272,4 @@ void CPlaneSceneNode::UpdateVertexBuffer()
     boundingBox.MinEdge = glitch::core::vector3df(-halfWidth, -halfHeight, -0.5f);
     boundingBox.MaxEdge = glitch::core::vector3df(halfWidth, halfHeight, 0.5f);
     setBoundingBox(boundingBox);
-}
-
-
-CPlaneSceneNode::~CPlaneSceneNode()
-{
-    m_unk_140 = NULL;
-    m_unk_144 = NULL;
-    m_unk_148 = NULL;
-    m_unk_14C = NULL;
-    m_unk_150 = NULL;
-    m_unk_154 = NULL;
-    m_unk_158 = NULL;
-}
-
-void CPlaneSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
-{
-    m_boundingBox.MinEdge.X = value.MinEdge.X;
-    m_boundingBox.MinEdge.Y = value.MinEdge.Y;
-    m_boundingBox.MinEdge.Z = value.MinEdge.Z;
-    m_boundingBox.MaxEdge.X = value.MaxEdge.X;
-    m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
-    m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
 }

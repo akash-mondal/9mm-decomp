@@ -7,7 +7,7 @@
 
 // size 0x14
 struct CComponentMesh : IComponentBase {
-    HEADER_INLINE virtual ~CComponentMesh(); // slot +0x00 0xf1afe
+    HEADER_INLINE virtual ~CComponentMesh() HEADER_EMPTY_BODY // slot +0x00 0xf1afe
 
     HEADER_INLINE CComponentMesh(); // 0xf08d2
     HEADER_INLINE CComponentMesh(const CComponentMesh &); // 0xf1a68

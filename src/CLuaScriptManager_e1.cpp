@@ -54,89 +54,40 @@ bool HasThreads(const std::vector<LuaThread *> &threads)
 
 }
 
-bool CLuaScriptManager::funcPanic(lua_State *luaState)
+CLuaScriptManager::~CLuaScriptManager()
 {
-    lua_tolstring(luaState, -1, 0);
-    lua_settop(luaState, -2);
-    lua_getfield(luaState, kLuaGlobalsIndex, "ERROR");
-    lua_tonumber(luaState, -1);
-    printf("assert %s failed(%d) %s\n",
-           "0 && \"Scripting error! Check the console!\"", 150, kLuaScriptPath);
-    return false;
-}
-
-int CLuaScriptManager::GetFuncRef(const char *functionName)
-{
-    lua_getfield(m_lua_State, kLuaGlobalsIndex, functionName);
-    int functionRef = luaL_ref(m_lua_State, kLuaRegistryIndex);
-    lua_settop(m_lua_State, 0);
-    return functionRef;
-}
-
-void CLuaScriptManager::SetGlobal(const char *name, int value)
-{
-    lua_pushinteger(m_lua_State, value);
-    lua_setfield(m_lua_State, kLuaGlobalsIndex, name);
-}
-
-bool CLuaScriptManager::LoadFromString(const char *script)
-{
-    bool failed = false;
-    if (luaL_loadstring(m_lua_State, script) != 0) {
-        failed = true;
-    } else if (lua_pcall(m_lua_State, 0, kLuaMultiRet, 0) != 0) {
-        failed = true;
-    }
-    lua_settop(m_lua_State, 0);
-    return failed;
-}
-
-void CLuaScriptManager::RegisterCFunction(const char *name, int (*function)(lua_State *))
-{
-    lua_pushcclosure(m_lua_State, function, 0);
-    lua_setfield(m_lua_State, kLuaGlobalsIndex, name);
-}
-
-int CLuaScriptManager::LoadFromBuffer(const char *buffer, int bufferSize, const char *name, bool execute)
-{
-    int result = luaL_loadbuffer(m_lua_State, buffer, bufferSize, name);
-    if (result == 0 && execute) {
-        result = lua_pcall(m_lua_State, 0, 0, 0);
-        lua_settop(m_lua_State, 0);
-    }
-    return result;
-}
-
-bool CLuaScriptManager::ShouldSkipCinematic(LuaThread *thread)
-{
-    if (!m_unk_20 || m_unk_14.empty())
-        return false;
-
-    LuaThread *requestedThread = thread;
-    if (thread == 0)
-        thread = m_unk_8.back();
-
-    std::vector<LuaThread *>::iterator last = m_unk_14.end();
-    IteratorCategory category = {static_cast<unsigned char>(
-        reinterpret_cast<unsigned int>(requestedThread == 0 ? thread : reinterpret_cast<LuaThread *>(this)))};
-    std::vector<LuaThread *>::iterator it =
-        fn_00444e2a(m_unk_14.begin(), last, &thread, category);
-    return it != last;
-}
-
-void CLuaScriptManager::EndCinematic()
-{
-    if (HasThreads(m_unk_8)) {
-        LuaThread **target = &m_unk_8.back();
-        IteratorCategory category = {static_cast<unsigned char>(reinterpret_cast<unsigned int>(target))};
-        std::vector<LuaThread *>::iterator it =
-            fn_00444e2a(m_unk_14.begin(), m_unk_14.end(), target, category);
-        if (it != m_unk_14.end()) {
-            fn_004444d6(&m_unk_14, it);
-            if (HasThreads(m_unk_14) == false)
-                m_unk_20 = false;
+    StopThreads();
+    if (m_unk_4 != 0) {
+        ThreadArrayHeader *header = reinterpret_cast<ThreadArrayHeader *>(m_unk_4) - 1;
+        LuaThread *thread = m_unk_4 + header->count;
+        while (thread != m_unk_4) {
+            --thread;
+            reinterpret_cast<LuaThreadVirtualView *>(thread)->Destroy();
         }
+        ::operator delete[](header);
+        m_unk_4 = 0;
     }
+    lua_close(m_lua_State);
+    if (!Singleton)
+        printf("assert %s failed(%d) %s\n", "Singleton", 105, kLuaScriptPath);
+    Singleton = 0;
+}
+
+void CLuaScriptManager::Init()
+{
+    StopThreads();
+    m_unk_8.clear();
+    m_unk_14.clear();
+    m_unk_20 = false;
+}
+
+void CLuaScriptManager::StopThreads()
+{
+    s_isConsumingThreads = true;
+    for (int i = 0; i < kThreadCount; ++i)
+        m_unk_4[i].Stop();
+    lua_settop(m_lua_State, 0);
+    s_isConsumingThreads = false;
 }
 
 void CLuaScriptManager::ThreadStatusChangeCallback(LuaThread *thread, int oldStatus, int newStatus)
@@ -167,40 +118,44 @@ void CLuaScriptManager::ThreadStatusChangeCallback(LuaThread *thread, int oldSta
         m_unk_8.pop_back();
 }
 
-void CLuaScriptManager::StopThreads()
+void CLuaScriptManager::EndCinematic()
 {
-    s_isConsumingThreads = true;
-    for (int i = 0; i < kThreadCount; ++i)
-        m_unk_4[i].Stop();
-    lua_settop(m_lua_State, 0);
-    s_isConsumingThreads = false;
-}
-
-void CLuaScriptManager::Init()
-{
-    StopThreads();
-    m_unk_8.clear();
-    m_unk_14.clear();
-    m_unk_20 = false;
-}
-
-CLuaScriptManager::~CLuaScriptManager()
-{
-    StopThreads();
-    if (m_unk_4 != 0) {
-        ThreadArrayHeader *header = reinterpret_cast<ThreadArrayHeader *>(m_unk_4) - 1;
-        LuaThread *thread = m_unk_4 + header->count;
-        while (thread != m_unk_4) {
-            --thread;
-            reinterpret_cast<LuaThreadVirtualView *>(thread)->Destroy();
+    if (HasThreads(m_unk_8)) {
+        LuaThread **target = &m_unk_8.back();
+        IteratorCategory category = {static_cast<unsigned char>(reinterpret_cast<unsigned int>(target))};
+        std::vector<LuaThread *>::iterator it =
+            fn_00444e2a(m_unk_14.begin(), m_unk_14.end(), target, category);
+        if (it != m_unk_14.end()) {
+            fn_004444d6(&m_unk_14, it);
+            if (HasThreads(m_unk_14) == false)
+                m_unk_20 = false;
         }
-        ::operator delete[](header);
-        m_unk_4 = 0;
     }
-    lua_close(m_lua_State);
-    if (!Singleton)
-        printf("assert %s failed(%d) %s\n", "Singleton", 105, kLuaScriptPath);
-    Singleton = 0;
+}
+
+bool CLuaScriptManager::ShouldSkipCinematic(LuaThread *thread)
+{
+    if (!m_unk_20 || m_unk_14.empty())
+        return false;
+
+    LuaThread *requestedThread = thread;
+    if (thread == 0)
+        thread = m_unk_8.back();
+
+    std::vector<LuaThread *>::iterator last = m_unk_14.end();
+    IteratorCategory category = {static_cast<unsigned char>(
+        reinterpret_cast<unsigned int>(requestedThread == 0 ? thread : reinterpret_cast<LuaThread *>(this)))};
+    std::vector<LuaThread *>::iterator it =
+        fn_00444e2a(m_unk_14.begin(), last, &thread, category);
+    return it != last;
+}
+
+void CLuaScriptManager::StartCinematic()
+{
+    LuaThread **luaThread = &*m_unk_8.end();
+    if ((reinterpret_cast<int>(luaThread) - reinterpret_cast<int>(&*m_unk_8.begin())) >> 2) {
+        m_unk_14.push_back(luaThread[-1]);
+    }
 }
 
 void CLuaScriptManager::SkipCinematic()
@@ -210,10 +165,55 @@ void CLuaScriptManager::SkipCinematic()
     }
 }
 
-void CLuaScriptManager::StartCinematic()
+int CLuaScriptManager::LoadFromBuffer(const char *buffer, int bufferSize, const char *name, bool execute)
 {
-    LuaThread **luaThread = &*m_unk_8.end();
-    if ((reinterpret_cast<int>(luaThread) - reinterpret_cast<int>(&*m_unk_8.begin())) >> 2) {
-        m_unk_14.push_back(luaThread[-1]);
+    int result = luaL_loadbuffer(m_lua_State, buffer, bufferSize, name);
+    if (result == 0 && execute) {
+        result = lua_pcall(m_lua_State, 0, 0, 0);
+        lua_settop(m_lua_State, 0);
     }
+    return result;
+}
+
+void CLuaScriptManager::RegisterCFunction(const char *name, int (*function)(lua_State *))
+{
+    lua_pushcclosure(m_lua_State, function, 0);
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, name);
+}
+
+bool CLuaScriptManager::LoadFromString(const char *script)
+{
+    bool failed = false;
+    if (luaL_loadstring(m_lua_State, script) != 0) {
+        failed = true;
+    } else if (lua_pcall(m_lua_State, 0, kLuaMultiRet, 0) != 0) {
+        failed = true;
+    }
+    lua_settop(m_lua_State, 0);
+    return failed;
+}
+
+void CLuaScriptManager::SetGlobal(const char *name, int value)
+{
+    lua_pushinteger(m_lua_State, value);
+    lua_setfield(m_lua_State, kLuaGlobalsIndex, name);
+}
+
+int CLuaScriptManager::GetFuncRef(const char *functionName)
+{
+    lua_getfield(m_lua_State, kLuaGlobalsIndex, functionName);
+    int functionRef = luaL_ref(m_lua_State, kLuaRegistryIndex);
+    lua_settop(m_lua_State, 0);
+    return functionRef;
+}
+
+bool CLuaScriptManager::funcPanic(lua_State *luaState)
+{
+    lua_tolstring(luaState, -1, 0);
+    lua_settop(luaState, -2);
+    lua_getfield(luaState, kLuaGlobalsIndex, "ERROR");
+    lua_tonumber(luaState, -1);
+    printf("assert %s failed(%d) %s\n",
+           "0 && \"Scripting error! Check the console!\"", 150, kLuaScriptPath);
+    return false;
 }

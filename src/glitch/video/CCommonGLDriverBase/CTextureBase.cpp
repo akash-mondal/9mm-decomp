@@ -11,6 +11,4 @@ void glitch::video::CCommonGLDriverBase::CTextureBase::unmapImpl() const
 {
 }
 
-glitch::video::CCommonGLDriverBase::CTextureBase::~CTextureBase()
-{
-}
+DEFINED_IN_HEADER(glitch::video::CCommonGLDriverBase::CTextureBase::~CTextureBase() {})

@@ -10,6 +10,4 @@ void glitch::video::CNullDriver::CFramebuffer::bind()
 {
 }
 
-glitch::video::CNullDriver::CFramebuffer::~CFramebuffer()
-{
-}
+DEFINED_IN_HEADER(glitch::video::CNullDriver::CFramebuffer::~CFramebuffer() {})

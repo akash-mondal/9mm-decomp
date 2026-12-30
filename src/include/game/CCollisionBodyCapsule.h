@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/vector3d.h"
 #include "game/CCollisionBody.h"
 #include "glitch/core/quaternion.h"
 
@@ -20,13 +21,10 @@ struct CCollisionBodyCapsule : CCollisionBody {
     CCollisionBodyCapsule(float); // 0xe1d16
     void SetTransform(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0xe319e
 
-    float m_unk_38; // +0x38
-    float m_unk_3C; // +0x3C
-    float m_unk_40; // +0x40
+    glitch::core::vector3df m_unk_38; // +0x38
     glitch::core::quaternion m_quaternion; // +0x44
     float m_unk_54; // +0x54
 };
 SIZE_IS(CCollisionBodyCapsule, 0x58);
 AT(CCollisionBodyCapsule, m_unk_38, 0x38);
-AT(CCollisionBodyCapsule, m_unk_40, 0x40);
 AT(CCollisionBodyCapsule, m_unk_54, 0x54);

@@ -4,10 +4,11 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerRelations.h"
 
 // size 0x6C
 struct CComponentSoldierAI : IComponentBase {
-    HEADER_INLINE virtual ~CComponentSoldierAI(); // slot +0x00 0xe0dd0
+    HEADER_INLINE virtual ~CComponentSoldierAI() HEADER_EMPTY_BODY // slot +0x00 0xe0dd0
 
     HEADER_INLINE CComponentSoldierAI(); // 0xe0074
     HEADER_INLINE void Load(CMemoryStream *); // 0xe05c6

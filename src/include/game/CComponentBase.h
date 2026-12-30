@@ -8,7 +8,7 @@
 
 // size 0x30
 struct CComponentBase : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBase(); // slot +0x00 0x1cd8a
+    HEADER_INLINE virtual ~CComponentBase() HEADER_EMPTY_BODY // slot +0x00 0x1cd8a
 
     CComponentBase() : m_unk_8(0.0f, 0.0f, 0.0f), m_unk_14(0.0f, 0.0f, 0.0f), m_unk_20(0.0f, 0.0f, 0.0f) {}
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e50e

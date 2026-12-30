@@ -7,7 +7,7 @@
 
 // size 0xC
 struct CComponentBuiltinSkyBox : IComponentBase {
-    HEADER_INLINE virtual ~CComponentBuiltinSkyBox(); // slot +0x00 0x20662
+    HEADER_INLINE virtual ~CComponentBuiltinSkyBox() HEADER_EMPTY_BODY // slot +0x00 0x20662
 
     HEADER_INLINE void Load(CMemoryStream *); // 0x1e692
 

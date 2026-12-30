@@ -36,11 +36,8 @@
 extern "C" unsigned int CGMainDisplayID();
 extern "C" int CGDisplayHideCursor(unsigned int display);
 extern "C" int CGDisplayShowCursor(unsigned int display);
-
 bool g_bFailedMinigame = false;
-
 namespace {
-
 enum
 {
     ACTION_NONE = 0,
@@ -76,7 +73,8 @@ enum
     KEY_RIGHT = 0x27,
     KEY_DOWN = 0x28
 };
-
+}
+namespace {
 enum
 {
     E_STATE_NORMAL = 0,
@@ -84,17 +82,20 @@ enum
     E_STATE_RELEASED = 3,
     E_STATE_SELECTED = 8
 };
-
-const float ZOOM_TIME = 4000.0f;
-
 }
-
+namespace {
+const float ZOOM_TIME = 4000.0f;
+}
 static inline const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
 
+bool GS_MissionFailed::isKindOf(int kind)
+{
+    return kind == 0x23;
+}
 
 int GS_MissionFailed::Create()
 {
@@ -172,6 +173,121 @@ void GS_MissionFailed::Release()
     }
 }
 
+void GS_MissionFailed::Update()
+{
+    m_unk_14->Update();
+    m_unk_18->Update();
+
+    if (m_unk_28 <= 0.0f) {
+        m_unk_28 = 0.0f;
+    } else {
+        m_unk_28 -= static_cast<float>(Application::GetInstance()->m_unk_74);
+        float scale = (m_unk_28 - ZOOM_TIME) / -ZOOM_TIME * -3.7f + 5.0f;
+        m_flashCharacter->SetScaleAndRotation(scale, scale, 0.0f);
+        glitch::core::rect<int> bounds;
+        m_flashCharacter->GetBounds(bounds);
+        m_flashCharacter->SetPosition(g_ScreenW / 2 - bounds.getWidth() / 2, g_ScreenH / 2 - bounds.getHeight() / 2);
+    }
+
+    if (m_unk_2C
+        && !strstr(FlashManager::GetInstance()->m_myMenuFX->GetCurrentState()->pad_8, "ConfrimForActionMenuState")) {
+        char text[128];
+        memset(text, 0, sizeof(text));
+        GXCharToChar(text, GetString(STR_MAIN_MENU), false);
+        FlashManager::GetInstance()->SetText("txt_mainmenu_HUD", text, false);
+        FlashManager::GetInstance()->SetVisible("txt_mainmenu_HUD", true, false);
+        GXCharToChar(text, GetString(STR_RETRY), false);
+        FlashManager::GetInstance()->SetText("txt_retry_HUD", text, false);
+        FlashManager::GetInstance()->SetVisible("txt_retry_HUD", true, false);
+    }
+
+    if (m_unk_30 == ACTION_MAIN_MENU) {
+        if (m_unk_14->m_unk_4 == E_STATE_PRESSED && !m_unk_14->AnimationPlaying()) {
+            VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+            m_unk_14->SetState(E_STATE_RELEASED);
+        } else if (m_unk_14->m_unk_4 == E_STATE_NORMAL && !m_unk_14->AnimationPlaying()) {
+            MenuFX::State *state = FlashManager::GetInstance()->m_myMenuFX->GetCurrentState();
+            if (state && !strstr(state->pad_8, "ConfrimForActionMenuState")) {
+                FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
+                FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(CONFIRM_MAIN_MENU);
+                FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
+                m_unk_30 = ACTION_NONE;
+                m_unk_35 = false;
+                m_unk_34 = false;
+                m_unk_38 = BUTTON_MAIN_MENU;
+                m_unk_14->SetState(E_STATE_SELECTED);
+            }
+        }
+        m_unk_2C = true;
+    } else if (m_unk_30 == ACTION_RETRY) {
+        if (m_unk_18->m_unk_4 == E_STATE_PRESSED && !m_unk_18->AnimationPlaying()) {
+            VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+            m_unk_18->SetState(E_STATE_RELEASED);
+        } else if (m_unk_18->m_unk_4 == E_STATE_NORMAL && !m_unk_18->AnimationPlaying()
+            && !VoxSoundManager::GetInstance()->IsPlaying("sfx_menu_confirm")) {
+            FlashManager::GetInstance()->SetVisible("mission_failed", false, false);
+            m_flashCharacter->SetVisible(false);
+            m_unk_14->SetVisible(false);
+            m_unk_18->SetVisible(false);
+            Application::GetInstance()->m_gxStateStack.PopState();
+
+            // the armor lost in a failed minigame is given back
+            CArmorManager *armorManager = CGameProgress::GetInstance()->m_upgradesManager.m_armorManager;
+            if (armorManager->IsArmorActive() && g_bFailedMinigame) {
+                int type = armorManager->GetActiveArmorType();
+                armorManager->SetArmorCount(type, armorManager->GetArmorCount(type) + 1);
+                g_bFailedMinigame = false;
+            }
+
+            TrackingLog::GetInstance()->AddEntry(TRACK_MISSION_FAILED, CGameProgress::GetInstance()->m_unk_0, -1, -1,
+                CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[0],
+                MpManager::GetInstance()->MP_GetPlayerLevel(MpManager::GetInstance()->IsOnline()
+                        ? XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardXP()
+                        : MpProfile::GetInstance()->m_unk_20),
+                -1, -1, -1, -1, -1, CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[7], TRACK_RETRY);
+            CLevel::GetLevel()->RestartLevel(true);
+        }
+    }
+}
+
+GS_MissionFailed::GS_MissionFailed()
+    : m_unk_28(ZOOM_TIME)
+    , m_unk_30(ACTION_NONE)
+    , m_unk_34(false)
+    , m_unk_35(false)
+    , m_unk_38(0)
+{
+    m_flashCharacter = new FlashCharacter("txt_fail", false);
+    m_unk_20 = glitch::video::SColor(0xC0, 0, 0, 0);
+    m_unk_1C = glitch::video::SColor(0, 0, 0, 0);
+}
+
+GS_MissionFailed::~GS_MissionFailed()
+{
+    CGDisplayHideCursor(CGMainDisplayID());
+    if (m_flashCharacter) {
+        delete m_flashCharacter;
+        m_flashCharacter = NULL;
+    }
+}
+
+void GS_MissionFailed::Render()
+{
+    if (GetParent(0))
+        GetParent(0)->Render();
+
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
+    driver->beginScene2D();
+    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
+    Application::GetInstance()->DrawRectangle(m_unk_1C.getInterpolated(m_unk_20, m_unk_28 / ZOOM_TIME), screen);
+    driver->endScene2D();
+}
+
+void GS_MissionFailed::Resume()
+{
+}
+
+// place unknown
 void GS_MissionFailed::onEvent(const IEvent *event, const EventManager *)
 {
     MenuFX::State *state = FlashManager::GetInstance()->m_myMenuFX->GetCurrentState();
@@ -291,123 +407,4 @@ void GS_MissionFailed::onEvent(const IEvent *event, const EventManager *)
         GlobalEventManager::GetInstance()->raiseSync(pressed);
         GlobalEventManager::GetInstance()->raiseSync(released);
     }
-}
-
-void GS_MissionFailed::Update()
-{
-    m_unk_14->Update();
-    m_unk_18->Update();
-
-    if (m_unk_28 <= 0.0f) {
-        m_unk_28 = 0.0f;
-    } else {
-        m_unk_28 -= static_cast<float>(Application::GetInstance()->m_unk_74);
-        float scale = (m_unk_28 - ZOOM_TIME) / -ZOOM_TIME * -3.7f + 5.0f;
-        m_flashCharacter->SetScaleAndRotation(scale, scale, 0.0f);
-        glitch::core::rect<int> bounds;
-        m_flashCharacter->GetBounds(bounds);
-        m_flashCharacter->SetPosition(g_ScreenW / 2 - bounds.getWidth() / 2, g_ScreenH / 2 - bounds.getHeight() / 2);
-    }
-
-    if (m_unk_2C
-        && !strstr(FlashManager::GetInstance()->m_myMenuFX->GetCurrentState()->pad_8, "ConfrimForActionMenuState")) {
-        char text[128];
-        memset(text, 0, sizeof(text));
-        GXCharToChar(text, GetString(STR_MAIN_MENU), false);
-        FlashManager::GetInstance()->SetText("txt_mainmenu_HUD", text, false);
-        FlashManager::GetInstance()->SetVisible("txt_mainmenu_HUD", true, false);
-        GXCharToChar(text, GetString(STR_RETRY), false);
-        FlashManager::GetInstance()->SetText("txt_retry_HUD", text, false);
-        FlashManager::GetInstance()->SetVisible("txt_retry_HUD", true, false);
-    }
-
-    if (m_unk_30 == ACTION_MAIN_MENU) {
-        if (m_unk_14->m_unk_4 == E_STATE_PRESSED && !m_unk_14->AnimationPlaying()) {
-            VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-            m_unk_14->SetState(E_STATE_RELEASED);
-        } else if (m_unk_14->m_unk_4 == E_STATE_NORMAL && !m_unk_14->AnimationPlaying()) {
-            MenuFX::State *state = FlashManager::GetInstance()->m_myMenuFX->GetCurrentState();
-            if (state && !strstr(state->pad_8, "ConfrimForActionMenuState")) {
-                FlashManager::GetInstance()->PushMenu("ConfrimForActionMenuState", false);
-                FlashManager::GetInstance()->ConfrimForActionMenu()->SetConfirmActionType(CONFIRM_MAIN_MENU);
-                FlashManager::GetInstance()->ConfrimForActionMenu()->ShowConfirmText();
-                m_unk_30 = ACTION_NONE;
-                m_unk_35 = false;
-                m_unk_34 = false;
-                m_unk_38 = BUTTON_MAIN_MENU;
-                m_unk_14->SetState(E_STATE_SELECTED);
-            }
-        }
-        m_unk_2C = true;
-    } else if (m_unk_30 == ACTION_RETRY) {
-        if (m_unk_18->m_unk_4 == E_STATE_PRESSED && !m_unk_18->AnimationPlaying()) {
-            VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-            m_unk_18->SetState(E_STATE_RELEASED);
-        } else if (m_unk_18->m_unk_4 == E_STATE_NORMAL && !m_unk_18->AnimationPlaying()
-            && !VoxSoundManager::GetInstance()->IsPlaying("sfx_menu_confirm")) {
-            FlashManager::GetInstance()->SetVisible("mission_failed", false, false);
-            m_flashCharacter->SetVisible(false);
-            m_unk_14->SetVisible(false);
-            m_unk_18->SetVisible(false);
-            Application::GetInstance()->m_gxStateStack.PopState();
-
-            // the armor lost in a failed minigame is given back
-            CArmorManager *armorManager = CGameProgress::GetInstance()->m_upgradesManager.m_armorManager;
-            if (armorManager->IsArmorActive() && g_bFailedMinigame) {
-                int type = armorManager->GetActiveArmorType();
-                armorManager->SetArmorCount(type, armorManager->GetArmorCount(type) + 1);
-                g_bFailedMinigame = false;
-            }
-
-            TrackingLog::GetInstance()->AddEntry(TRACK_MISSION_FAILED, CGameProgress::GetInstance()->m_unk_0, -1, -1,
-                CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[0],
-                MpManager::GetInstance()->MP_GetPlayerLevel(MpManager::GetInstance()->IsOnline()
-                        ? XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardXP()
-                        : MpProfile::GetInstance()->m_unk_20),
-                -1, -1, -1, -1, -1, CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[7], TRACK_RETRY);
-            CLevel::GetLevel()->RestartLevel(true);
-        }
-    }
-}
-
-GS_MissionFailed::GS_MissionFailed()
-    : m_unk_28(ZOOM_TIME)
-    , m_unk_30(ACTION_NONE)
-    , m_unk_34(false)
-    , m_unk_35(false)
-    , m_unk_38(0)
-{
-    m_flashCharacter = new FlashCharacter("txt_fail", false);
-    m_unk_20 = glitch::video::SColor(0xC0, 0, 0, 0);
-    m_unk_1C = glitch::video::SColor(0, 0, 0, 0);
-}
-
-GS_MissionFailed::~GS_MissionFailed()
-{
-    CGDisplayHideCursor(CGMainDisplayID());
-    if (m_flashCharacter) {
-        delete m_flashCharacter;
-        m_flashCharacter = NULL;
-    }
-}
-
-void GS_MissionFailed::Render()
-{
-    if (GetParent(0))
-        GetParent(0)->Render();
-
-    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
-    driver->beginScene2D();
-    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
-    Application::GetInstance()->DrawRectangle(m_unk_1C.getInterpolated(m_unk_20, m_unk_28 / ZOOM_TIME), screen);
-    driver->endScene2D();
-}
-
-void GS_MissionFailed::Resume()
-{
-}
-
-bool GS_MissionFailed::isKindOf(int kind)
-{
-    return kind == 0x23;
 }

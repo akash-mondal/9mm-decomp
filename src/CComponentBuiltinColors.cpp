@@ -1,5 +1,3 @@
 #include "game/CComponentBuiltinColors.h"
 
-CComponentBuiltinColors::~CComponentBuiltinColors()
-{
-}
+DEFINED_IN_HEADER(CComponentBuiltinColors::~CComponentBuiltinColors() {})

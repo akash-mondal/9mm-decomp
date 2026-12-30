@@ -4,10 +4,13 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "game/CContainerDestroySound.h"
+#include "game/CContainerDestroyableObject.h"
+#include "game/CContainerHitProperty.h"
 
 // size 0x60
 struct CComponentDestroyable : IComponentBase {
-    HEADER_INLINE virtual ~CComponentDestroyable(); // slot +0x00 0x98a64
+    HEADER_INLINE virtual ~CComponentDestroyable() HEADER_EMPTY_BODY // slot +0x00 0x98a64
 
     HEADER_INLINE CComponentDestroyable(); // 0x98132
     HEADER_INLINE void Load(CMemoryStream *); // 0x98dec

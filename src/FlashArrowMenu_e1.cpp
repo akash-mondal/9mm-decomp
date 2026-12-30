@@ -18,111 +18,13 @@ static unsigned int RawPositionCount(const std::vector<glitch::core::position2d<
     return static_cast<unsigned int>((finish - start) >> 3);
 }
 
-void FlashArrowMenu::Move(int, int)
+FlashArrowMenu::~FlashArrowMenu()
 {
 }
 
-void FlashArrowMenu::SetBounds(int, int, int, int, bool)
+void FlashArrowMenu::ResetInitialContentPos()
 {
-}
-
-void FlashArrowMenu::SetPos(int, int)
-{
-}
-
-int FlashArrowMenu::GetCurrentMenuIndex()
-{
-    return m_currentMenuIndex;
-}
-
-bool FlashArrowMenu::IsSlideingNow()
-{
-    return m_isSlideingNow;
-}
-
-void FlashArrowMenu::SetOffset(int x, int y)
-{
-    m_unk_188 = x;
-    m_unk_18C = y;
-}
-
-void FlashArrowMenu::SetDirection(bool direction)
-{
-    m_direction = direction;
-}
-
-int FlashArrowMenu::GetItemCount()
-{
-    return static_cast<int>(m_unk_10.size());
-}
-
-bool FlashArrowMenu::IsPointIn(int x, int y) const
-{
-    if (!m_unk_160)
-        return true;
-    return m_unk_148.m_unk_0 <= x && m_unk_148.m_unk_4 <= y &&
-           x <= m_unk_148.m_unk_8 && y <= m_unk_148.m_unk_C;
-}
-
-void FlashArrowMenu::SetActiveSpot(std::string spot)
-{
-    FlashManager::GetInstance()->GetBounds(m_unk_148, spot.c_str());
-    int centerY = (m_unk_148.m_unk_4 + m_unk_148.m_unk_C) / 2;
-    int centerX = (m_unk_148.m_unk_0 + m_unk_148.m_unk_8) / 2;
-    m_unk_158 = centerX;
-    m_unk_15C = centerY;
-}
-
-void FlashArrowMenu::InterpolateTo()
-{
-    if (m_unk_10.empty())
-        return;
-    if (m_unk_1C.empty() ||
-        RawStringCount(m_unk_10) != RawPositionCount(m_unk_1C))
-        return;
-
-    int startX;
-    int startY;
-    int targetX;
-    int targetY;
-    FlashManager::GetInstance()->GetPosition(m_unk_10[m_unk_12C].c_str(), startX, startY);
-    FlashManager::GetInstance()->GetPosition(m_unk_10[m_currentMenuIndex].c_str(), targetX, targetY);
-
-    m_unk_163 = true;
-    int delta;
-    if (!m_unk_184)
-        delta = targetX - startX;
-    else
-        delta = targetY - startY;
-    m_unk_164 = delta < 0 ? -delta : delta;
-    m_unk_16C = 300;
-}
-
-void FlashArrowMenu::UpdateContentPositions(int offset)
-{
-    if (m_unk_10.empty())
-        return;
-    if (m_unk_1C.empty() || m_unk_10.size() != m_unk_1C.size())
-        return;
-
-    FlashManager *manager = FlashManager::GetInstance();
-    unsigned int positionIndex = 0;
-    unsigned int stringIndex = 0;
-    if (m_unk_184) {
-        for (; positionIndex < RawPositionCount(m_unk_1C); positionIndex++) {
-            m_unk_1C[positionIndex].Y += offset;
-            manager->SetPosition(m_unk_10[positionIndex].c_str(),
-                                 m_unk_1C[positionIndex].X,
-                                 m_unk_1C[positionIndex].Y);
-        }
-    } else {
-        for (; stringIndex < RawPositionCount(m_unk_1C); stringIndex++) {
-            m_unk_1C[stringIndex].X += offset;
-            manager->SetPosition(m_unk_10[stringIndex].c_str(),
-                                 m_unk_1C[stringIndex].X,
-                                 m_unk_1C[stringIndex].Y);
-        }
-    }
+    SetContentPositions(m_currentMenuIndex, true, false);
 }
 
 void FlashArrowMenu::Slide(int first, int second)
@@ -153,11 +55,109 @@ void FlashArrowMenu::Slide(int first, int second)
     m_unk_180 = m_unk_17C;
 }
 
-void FlashArrowMenu::ResetInitialContentPos()
+void FlashArrowMenu::UpdateContentPositions(int offset)
 {
-    SetContentPositions(m_currentMenuIndex, true, false);
+    if (m_unk_10.empty())
+        return;
+    if (m_unk_1C.empty() || m_unk_10.size() != m_unk_1C.size())
+        return;
+
+    FlashManager *manager = FlashManager::GetInstance();
+    unsigned int positionIndex = 0;
+    unsigned int stringIndex = 0;
+    if (m_unk_184) {
+        for (; positionIndex < RawPositionCount(m_unk_1C); positionIndex++) {
+            m_unk_1C[positionIndex].Y += offset;
+            manager->SetPosition(m_unk_10[positionIndex].c_str(),
+                                 m_unk_1C[positionIndex].X,
+                                 m_unk_1C[positionIndex].Y);
+        }
+    } else {
+        for (; stringIndex < RawPositionCount(m_unk_1C); stringIndex++) {
+            m_unk_1C[stringIndex].X += offset;
+            manager->SetPosition(m_unk_10[stringIndex].c_str(),
+                                 m_unk_1C[stringIndex].X,
+                                 m_unk_1C[stringIndex].Y);
+        }
+    }
 }
 
-FlashArrowMenu::~FlashArrowMenu()
+void FlashArrowMenu::InterpolateTo()
+{
+    if (m_unk_10.empty())
+        return;
+    if (m_unk_1C.empty() ||
+        RawStringCount(m_unk_10) != RawPositionCount(m_unk_1C))
+        return;
+
+    int startX;
+    int startY;
+    int targetX;
+    int targetY;
+    FlashManager::GetInstance()->GetPosition(m_unk_10[m_unk_12C].c_str(), startX, startY);
+    FlashManager::GetInstance()->GetPosition(m_unk_10[m_currentMenuIndex].c_str(), targetX, targetY);
+
+    m_unk_163 = true;
+    int delta;
+    if (!m_unk_184)
+        delta = targetX - startX;
+    else
+        delta = targetY - startY;
+    m_unk_164 = delta < 0 ? -delta : delta;
+    m_unk_16C = 300;
+}
+
+void FlashArrowMenu::SetActiveSpot(std::string spot)
+{
+    FlashManager::GetInstance()->GetBounds(m_unk_148, spot.c_str());
+    int centerY = (m_unk_148.m_unk_4 + m_unk_148.m_unk_C) / 2;
+    int centerX = (m_unk_148.m_unk_0 + m_unk_148.m_unk_8) / 2;
+    m_unk_158 = centerX;
+    m_unk_15C = centerY;
+}
+
+bool FlashArrowMenu::IsPointIn(int x, int y) const
+{
+    if (!m_unk_160)
+        return true;
+    return m_unk_148.m_unk_0 <= x && m_unk_148.m_unk_4 <= y &&
+           x <= m_unk_148.m_unk_8 && y <= m_unk_148.m_unk_C;
+}
+
+int FlashArrowMenu::GetItemCount()
+{
+    return static_cast<int>(m_unk_10.size());
+}
+
+void FlashArrowMenu::SetDirection(bool direction)
+{
+    m_direction = direction;
+}
+
+void FlashArrowMenu::SetOffset(int x, int y)
+{
+    m_unk_188 = x;
+    m_unk_18C = y;
+}
+
+bool FlashArrowMenu::IsSlideingNow()
+{
+    return m_isSlideingNow;
+}
+
+int FlashArrowMenu::GetCurrentMenuIndex()
+{
+    return m_currentMenuIndex;
+}
+
+void FlashArrowMenu::SetPos(int, int)
+{
+}
+
+void FlashArrowMenu::SetBounds(int, int, int, int, bool)
+{
+}
+
+void FlashArrowMenu::Move(int, int)
 {
 }

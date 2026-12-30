@@ -10,7 +10,7 @@ void setProcessBufferHeapExcessEnabled(bool);
 
 // size about 0x1 (never allocated alone)
 struct SScopedEnableProcessBufferHeapExcess {
-    HEADER_INLINE SScopedEnableProcessBufferHeapExcess(bool); // 0x37d4d8
+    HEADER_INLINE SScopedEnableProcessBufferHeapExcess(bool enabled) HEADER_BODY(: m_unk_0(isProcessBufferHeapExcessEnabled()) { setProcessBufferHeapExcessEnabled(enabled); }) // 0x37d4d8
     ~SScopedEnableProcessBufferHeapExcess() { glitch::core::setProcessBufferHeapExcessEnabled(m_unk_0); }
 
     bool m_unk_0; // +0x0
