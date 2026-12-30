@@ -1,4 +1,3 @@
-// The levels of the campaign and of the network game
 #include "glitch/ps/PSConstants.h"
 
 struct LevelInfo {
@@ -8,7 +7,6 @@ struct LevelInfo {
     int m_unk_C; // two texts of the loading screen
     int m_unk_10;
 };
-
 namespace {
 
 LevelInfo LevelInfoSP[12] = {

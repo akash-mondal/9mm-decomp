@@ -27,24 +27,33 @@ def key(f,A,tool):
                     break
     for p in sorted(seen): h.update(p.encode()+(TXT[p] or (b'',))[0])
     return h.digest()
-if __name__=='__main__':
-    if not os.path.exists(INC+'/all.h'): sys.exit('no headers in '+INC)
-    d=g.W(); L=collections.defaultdict(list)
+def save(mem):
+    pickle.dump(mem,open(MEM+'.new%d'%os.getpid(),'wb')); os.replace(MEM+'.new%d'%os.getpid(),MEM)
+def refresh(d,fresh=False,limit=0):
+    """-> ({file: (key, {address: (identical, share, differences)})}, files compiled, files left). Saves every 30 s, so a run that is stopped loses nothing."""
+    L=collections.defaultdict(list)
     for r in d.execute("select addr,file from fn where state in('pass','partial','untested') and file is not null"): L[r['file']].append(r['addr'])
     tool=b''.join(hashlib.md5(open(os.path.dirname(os.path.abspath(__file__))+'/'+x,'rb').read()).digest() for x in('m9.py','t9.py'))
     for r,_,F in sorted(os.walk(str(g.R/'stl/cinclude'))): tool+=b''.join(hashlib.md5(open(os.path.join(r,x),'rb').read()).digest() for x in sorted(F))
-    try: mem={} if 'fresh' in sys.argv else pickle.load(open(MEM,'rb'))
+    try: mem={} if fresh else pickle.load(open(MEM,'rb'))
     except Exception: mem={}
     K={f:key(f,A,tool) for f,A in L.items()}; new=[(f,A) for f,A in L.items() if mem.get(f,(0,))[0]!=K[f]]
-    g.t9.info(); m9.image(0,1); m9.tree(INC); t=time.time(); C=collections.Counter(); W=collections.Counter()
+    g.t9.info(); m9.image(0,1); m9.tree(INC); t=s=time.time(); n=0
     with Pool(max(4,os.cpu_count()-2)) as p:
-        for f,o in p.imap_unordered(one,new): mem[f]=(K[f],o)
-    mem={f:mem[f] for f in L}; pickle.dump(mem,open(MEM+'.new','wb')); os.replace(MEM+'.new',MEM)
+        for f,o in p.imap_unordered(one,new):
+            mem[f]=(K[f],o); n+=1
+            if time.time()-s>30: save(mem); s=time.time()
+            if limit and time.time()-t>limit: p.terminate(); break
+    mem={f:mem[f] for f in L if f in mem}; save(mem)
+    return {f:x for f,x in mem.items() if x[0]==K[f]},n,len(new)-n # never an old result for a changed file
+if __name__=='__main__':
+    if not os.path.exists(INC+'/all.h'): sys.exit('no headers in '+INC)
+    d=g.W(); t=time.time(); C=collections.Counter(); W=collections.Counter(); mem,n,left=refresh(d,'fresh' in sys.argv,int(os.environ.get('LIMIT','420')))
     for f,(_,o) in mem.items():
         for a,(s,q,w) in o.items():
             z=g.t9.info()['NEXT'][a]-a; C['functions']+=1; C['bytes']+=z; C['identical']+=s; C['identical bytes']+=z*s; C['>=90%']+=q>=.9; C['>=50%']+=q>=.5; C['not built']+=isinstance(w,str)
             if isinstance(w,str): W[w[:170]]+=1
             d.execute('update fn set bm=? where addr=?',(1.0 if s else q,a))
     d.commit()
-    print(dict(C),len(new),'files compiled',round(time.time()-t),'s')
+    print(dict(C),n,'files compiled,',left,'left,',round(time.time()-t),'s')
     if 'all' in sys.argv: [print(n,k) for k,n in W.most_common(25)]

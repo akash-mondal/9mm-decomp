@@ -53,8 +53,8 @@ namespace gameswf
 		glyph_texture_cache*	glyph_cache = context->m_glyph_provider->m_texture_cache;
 		bitmap_glyph_texture_cache*	bitmap_cache = context->m_bitmap_glyph_provider->m_texture_cache;
 
-		glyph_texture_cache::filter_info	no_filter = { 0, 0, 0 };
-		glyph_texture_cache::filter_info	blur_filter = { 0, blur_x, blur_y };
+		glyph_texture_cache::filter_info	no_filter;
+		glyph_texture_cache::filter_info	blur_filter(0, blur_x, blur_y);
 
 		fill_style	dummy_style_buffer;
 		line_style	dummy_line_style_buffer;
@@ -124,6 +124,7 @@ namespace gameswf
 
 			rgba	text_color = color ? *color : rec.m_style.m_color;
 			rgba	transformed_color = cx.transform(text_color);
+			float	unscaled_y = y * inv_scale;
 
 			for (int j = 0; j < rec.m_glyphs.size(); j++)
 			{
@@ -160,12 +161,11 @@ namespace gameswf
 						rh->set_matrix(mat);
 						rh->line_style_color(transformed_color);
 
-						coord_component	line[4] = { 0, 60, 0, 60 };
-						line[2] = rec.m_glyphs[j].m_glyph_advance / scale;
+						coord_component	line[4] = { 0, 60, rec.m_glyphs[j].m_glyph_advance / scale, 60 };
 						rh->draw_line_strip(line, 2);
 					}
 
-					if (g.m_fontlib_glyph != NULL)
+					if (g.m_fontlib_glyph.get_ptr())
 					{
 						rect	bounds;
 						rect	uv_bounds;
@@ -205,8 +205,8 @@ namespace gameswf
 									bitmap_cache->get_glyph_region(g.m_code, g.m_font_entity, g.m_fontsize, uv_bounds);
 								}
 
-								float	width = uv_bounds.width();
-								float	height = uv_bounds.height();
+								xscale = s_EM_scale * uv_bounds.width();
+								yscale = s_EM_scale * uv_bounds.height();
 
 								if ((blur_x || blur_y) && bi == glyph_cache->m_bitmap.get_ptr())
 								{
@@ -228,7 +228,7 @@ namespace gameswf
 								else
 								if (glow && bi == glyph_cache->m_bitmap.get_ptr())
 								{
-									glyph_texture_cache::filter_info	glow_filter = { glow, 0, 0 };
+									glyph_texture_cache::filter_info	glow_filter(glow, 0, 0);
 									rect	glowing;
 									glyph_cache->get_glyph_region(g.m_code, g.m_font_entity, g.m_fontsize, glow_filter, glowing);
 
@@ -246,12 +246,9 @@ namespace gameswf
 								}
 								else
 								{
-									uv_bounds.m_x_max -= (1.0f - g.m_bounds.m_x_max) * width;
+									uv_bounds.m_x_max -= (1.0f - g.m_bounds.m_x_max) * uv_bounds.width();
 									uv_bounds.m_y_max -= (1.0f - g.m_bounds.m_y_max) * uv_bounds.height();
 								}
-
-								xscale = s_EM_scale * width;
-								yscale = s_EM_scale * height;
 
 								uv_bounds.m_x_min /= bi->get_width();
 								uv_bounds.m_y_min /= bi->get_height();
@@ -292,22 +289,22 @@ namespace gameswf
 						{
 							bounds.m_x_min = (x * inv_scale + bounds.m_x_min) * scale + offset.m_x;
 							bounds.m_x_max = (x * inv_scale + bounds.m_x_max) * scale + offset.m_x;
-							bounds.m_y_min = (y * inv_scale + bounds.m_y_min) * scale + offset.m_y;
-							bounds.m_y_max = (y * inv_scale + bounds.m_y_max) * scale + offset.m_y;
+							bounds.m_y_min = (unscaled_y + bounds.m_y_min) * scale + offset.m_y;
+							bounds.m_y_max = (unscaled_y + bounds.m_y_max) * scale + offset.m_y;
 
 							vector3df	positions[4] =
 							{
-								{ bounds.m_x_min, bounds.m_y_min, 0 },
-								{ bounds.m_x_max, bounds.m_y_min, 0 },
-								{ bounds.m_x_min, bounds.m_y_max, 0 },
-								{ bounds.m_x_max, bounds.m_y_max, 0 }
+								vector3df(bounds.m_x_min, bounds.m_y_min, 0.0f),
+								vector3df(bounds.m_x_max, bounds.m_y_min, 0.0f),
+								vector3df(bounds.m_x_min, bounds.m_y_max, 0.0f),
+								vector3df(bounds.m_x_max, bounds.m_y_max, 0.0f)
 							};
 							vector2df	uvs[4] =
 							{
-								{ uv_bounds.m_x_min, uv_bounds.m_y_min },
-								{ uv_bounds.m_x_max, uv_bounds.m_y_min },
-								{ uv_bounds.m_x_min, uv_bounds.m_y_max },
-								{ uv_bounds.m_x_max, uv_bounds.m_y_max }
+								vector2df(uv_bounds.m_x_min, uv_bounds.m_y_min),
+								vector2df(uv_bounds.m_x_max, uv_bounds.m_y_min),
+								vector2df(uv_bounds.m_x_min, uv_bounds.m_y_max),
+								vector2df(uv_bounds.m_x_max, uv_bounds.m_y_max)
 							};
 							cache->record(g.m_fontlib_glyph.get_ptr(), positions, uvs, text_color, 4, indices, 6);
 						}
@@ -347,7 +344,7 @@ namespace gameswf
 					rect	bounds;
 					if (g.m_fontlib_glyph == glyph_cache->m_bitmap)
 					{
-						glyph_texture_cache::filter_info	info = { 0, 0, 0 };
+						glyph_texture_cache::filter_info	info;
 						if (f)
 						{
 							if (f->m_type == filter::GLOW)

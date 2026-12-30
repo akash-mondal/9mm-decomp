@@ -1,10 +1,8 @@
-// Which sound a step makes on each material
 #include "glitch/ps/PSConstants.h"
 #include <string>
 #include <utility>
 
-typedef std::pair<int, std::pair<std::string, std::string> > MaterialEvent; // material, the two sounds
-
+typedef std::pair<int, std::pair<std::string, std::string> > MaterialEvent;
 static const MaterialEvent MATERIAL_FOOTSTEP_EVENTS[] = {
     std::make_pair(0, std::make_pair("env_fs_run_concrete", "env_fs_walk_concrete")),
     std::make_pair(1, std::make_pair("env_fs_run_concrete", "env_fs_walk_concrete")),
@@ -26,7 +24,6 @@ static const MaterialEvent MATERIAL_FOOTSTEP_EVENTS[] = {
     std::make_pair(18, std::make_pair("env_fs_run_concrete", "env_fs_walk_concrete")),
     std::make_pair(19, std::make_pair("env_fs_run_concrete", "env_fs_walk_concrete")),
 };
-
 static const MaterialEvent MATERIAL_JUMP_EVENTS[] = {
     std::make_pair(0, std::make_pair("sfx_fs_jump_concrete", "sfx_body_roll_concrete")),
     std::make_pair(1, std::make_pair("sfx_fs_jump_concrete", "sfx_body_roll_concrete")),

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GS_IGP.h"
 #include "game/VoxSoundManager.h"
 #include "game/Application.h"
@@ -11,25 +12,9 @@ bool GS_IGP::isKindOf(int value)
     return value == 23;
 }
 
-void GS_IGP::Render()
-{
-}
-
-void GS_IGP::Resume()
-{
-}
-
-void GS_IGP::Pause()
-{
-}
-
 GS_IGP::GS_IGP()
 {
     m_unk_10 = 0;
-}
-
-GS_IGP::~GS_IGP()
-{
 }
 
 int GS_IGP::Create()
@@ -45,6 +30,10 @@ void GS_IGP::Release()
     VoxSoundManager::GetInstance()->StopAllSounds(100);
 }
 
+GS_IGP::~GS_IGP()
+{
+}
+
 void GS_IGP::Update()
 {
     if (UpdateIGP()) {
@@ -52,4 +41,16 @@ void GS_IGP::Update()
         GS_MainMenuLoading *gS_MainMenuLoading = new GS_MainMenuLoading(1);
         Application::GetInstance()->m_gxStateStack.PushState(gS_MainMenuLoading);
     }
+}
+
+void GS_IGP::Resume()
+{
+}
+
+void GS_IGP::Pause()
+{
+}
+
+void GS_IGP::Render()
+{
 }

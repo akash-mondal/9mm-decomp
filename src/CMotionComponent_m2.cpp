@@ -169,9 +169,7 @@ void CMotionComponent::StartStrafeRight(int /*unused*/)
     m_unk_20 = false;
     CGameObject* owner = IComponent::m_gameObject;
     if (owner->m_unk_CC->GetNavMesh()) {
-        m_unk_54.X = owner->m_unk_9C;
-        m_unk_54.Y = owner->m_unk_A0;
-        m_unk_54.Z = owner->m_unk_A4;
+        m_unk_54 = owner->m_unk_9C;
         m_unk_44 = 0.0f;
         m_unk_60 = owner->m_unk_58;
         m_unk_6C = m_unk_160 ? 170.0f : 600.0f;
@@ -224,9 +222,7 @@ void CMotionComponent::JumpRight()
 
     if (owner->m_unk_CC->GetNavMesh() && owner->m_npcAnimationComponent) {
         m_unk_44 = 0.0f;
-        m_unk_70.X = owner->m_unk_9C;
-        m_unk_70.Y = owner->m_unk_A0;
-        m_unk_70.Z = owner->m_unk_A4;
+        m_unk_70 = owner->m_unk_9C;
         m_unk_7C = owner->m_unk_58;
 
         NPCAnimationComponent* anim = reinterpret_cast<NPCAnimationComponent*>(owner->m_npcAnimationComponent);
@@ -293,9 +289,7 @@ void CMotionComponent::JumpLeft()
 
     if (owner->m_unk_CC->GetNavMesh() && owner->m_npcAnimationComponent) {
         m_unk_44 = 0.0f;
-        m_unk_70.X = -owner->m_unk_9C;
-        m_unk_70.Y = -owner->m_unk_A0;
-        m_unk_70.Z = -owner->m_unk_A4;
+        m_unk_70 = -owner->m_unk_9C;
         m_unk_7C = owner->m_unk_58;
 
         NPCAnimationComponent* anim = reinterpret_cast<NPCAnimationComponent*>(owner->m_npcAnimationComponent);

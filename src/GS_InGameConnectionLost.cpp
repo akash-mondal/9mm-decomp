@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GS_InGameConnectionLost.h"
 #include "Menus/ConfrimForActionMenuState.h"
 #include "game/CGameProgress.h"
@@ -17,7 +18,6 @@
 #include <cstring>
 
 extern "C" void ActivateStatusBar(int);
-
 enum
 {
     MODAL_CONNECTION_LOST = 22,
@@ -30,37 +30,6 @@ enum
 bool GS_InGameConnectionLost::isKindOf(int value)
 {
     return value == 0x2e;
-}
-
-void GS_InGameConnectionLost::Pause()
-{
-}
-
-void GS_InGameConnectionLost::Resume()
-{
-}
-
-void GS_InGameConnectionLost::Render()
-{
-    GetParent(0)->Render();
-}
-
-GS_InGameConnectionLost::~GS_InGameConnectionLost()
-{
-}
-
-GS_InGameConnectionLost::GS_InGameConnectionLost()
-{
-    m_unk_10 = 0x16;
-}
-
-void GS_InGameConnectionLost::Update()
-{
-    if (m_unk_14 <= 0) {
-        gxGameState *a_gxGameState = GetParent(0);
-        a_gxGameState->Update();
-        m_unk_14 = m_unk_14 + 1;
-    }
 }
 
 int GS_InGameConnectionLost::Create()
@@ -112,10 +81,41 @@ void GS_InGameConnectionLost::Release()
     ActivateStatusBar(0);
 }
 
+GS_InGameConnectionLost::GS_InGameConnectionLost()
+{
+    m_unk_10 = 0x16;
+}
+
+GS_InGameConnectionLost::~GS_InGameConnectionLost()
+{
+}
+
+void GS_InGameConnectionLost::Update()
+{
+    if (m_unk_14 <= 0) {
+        gxGameState *a_gxGameState = GetParent(0);
+        a_gxGameState->Update();
+        m_unk_14 = m_unk_14 + 1;
+    }
+}
+
+void GS_InGameConnectionLost::Render()
+{
+    GetParent(0)->Render();
+}
+
 void GS_InGameConnectionLost::SetModalType(int type)
 {
     if (type > 0 && type <= LAST_MODAL_TYPE)
         m_unk_10 = type;
     else
         m_unk_10 = MODAL_CONNECTION_LOST;
+}
+
+void GS_InGameConnectionLost::Resume()
+{
+}
+
+void GS_InGameConnectionLost::Pause()
+{
 }

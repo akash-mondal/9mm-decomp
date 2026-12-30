@@ -1,4 +1,3 @@
-// The texts, prices and order of everything that the shop of the in-game menu sells
 #include "glitch/ps/PSConstants.h"
 #include <string>
 
@@ -8,12 +7,10 @@ struct ShopItemInfo {
     int m_descriptionId; // -1: the text is put together from weapon and damage
     int m_itemId;
 };
-
 struct CoinItemInfo {
     std::string m_name;
     int m_cashPackageId;
 };
-
 struct UnlockDescription {
     int m_unk_0;
     int m_damageId;
@@ -21,32 +18,27 @@ struct UnlockDescription {
     int m_unk_C;
     bool m_dual;
 };
-
 ShopItemInfo AmmoItemsDataIGM[4] = {
     { "aitem1", 836, 867, 6 },
     { "aitem3", 838, 869, 8 },
     { "aitem5", 840, 871, 10 },
     { "aitem7", 842, 873, 12 },
 };
-
 ShopItemInfo ExplosiveAmmoItemsDataIGM[4] = {
     { "eaitem1", 844, 875, 16 },
     { "eaitem3", 846, 877, 18 },
     { "eaitem5", 848, 879, 20 },
     { "eaitem7", 850, 881, 22 },
 };
-
 ShopItemInfo ProtectionItemsDataIGM[3] = {
     { "pitem1", 861, 892, 0 },
     { "pitem3", 863, 894, 2 },
     { "pitem5", 865, 896, 4 },
 };
-
 ShopItemInfo SpecialItemsDataIGM[2] = {
     { "sitem1", 858, 889, 30 },
     { "sitem2", 859, 890, 14 },
 };
-
 ShopItemInfo ExtendedMagItemsDataIGM[6] = {
     { "exitem4", 852, 883, 24 },
     { "exitem5", 853, 884, 25 },
@@ -55,7 +47,6 @@ ShopItemInfo ExtendedMagItemsDataIGM[6] = {
     { "exitem8", 857, 888, 29 },
     { "exitem9", 856, 887, 28 },
 };
-
 CoinItemInfo CoinItemsDataIGM[5] = {
     { "gtcitem1", 0 },
     { "gtcitem2", 1 },
@@ -63,7 +54,6 @@ CoinItemInfo CoinItemsDataIGM[5] = {
     { "gtcitem4", 3 },
     { "gtcitem5", 4 },
 };
-
 ShopItemInfo UnlockPistolsDataIGM[8] = {
     { "uitem1", 627, -1, 31 },
     { "uitem2", 913, -1, 33 },
@@ -74,13 +64,11 @@ ShopItemInfo UnlockPistolsDataIGM[8] = {
     { "uitem7", 630, -1, 42 },
     { "uitem8", 916, -1, 34 },
 };
-
 ShopItemInfo UnlockShotgunsDataIGM[3] = {
     { "uitem9", 633, -1, 50 },
     { "uitem10", 635, -1, 44 },
     { "uitem11", 636, -1, 53 },
 };
-
 ShopItemInfo UnlockSmgsDataIGM[7] = {
     { "uitem12", 637, -1, 47 },
     { "uitem13", 917, -1, 36 },
@@ -90,7 +78,6 @@ ShopItemInfo UnlockSmgsDataIGM[7] = {
     { "uitem17", 639, -1, 48 },
     { "uitem18", 640, -1, 49 },
 };
-
 ShopItemInfo UnlockAssaultRiflesDataIGM[5] = {
     { "uitem19", 641, -1, 32 },
     { "uitem20", 642, -1, 40 },
@@ -98,7 +85,6 @@ ShopItemInfo UnlockAssaultRiflesDataIGM[5] = {
     { "uitem22", 644, -1, 41 },
     { "uitem23", 648, -1, 39 },
 };
-
 ShopItemInfo UnlockSkillsDataIGM[15] = {
     { "uitem24", 919, 920, 63 },
     { "uitem25", 921, 922, 64 },
@@ -116,7 +102,6 @@ ShopItemInfo UnlockSkillsDataIGM[15] = {
     { "uitem37", 953, 954, 58 },
     { "uitem38", 956, 957, 59 },
 };
-
 UnlockDescription UnlockPistolsDescriptions[8] = {
     { 649, 652, 650, 651, false },
     { 649, 652, 650, 651, true },
@@ -127,13 +112,11 @@ UnlockDescription UnlockPistolsDescriptions[8] = {
     { 661, 664, 662, 663, false },
     { 661, 664, 662, 663, true },
 };
-
 UnlockDescription UnlockShotgunsDescriptions[3] = {
     { 665, 668, 666, 667, false },
     { 673, 676, 674, 675, false },
     { 677, 680, 678, 679, false },
 };
-
 UnlockDescription UnlockSmgsDescriptions[8] = {
     { 681, 684, 682, 683, false },
     { 681, 684, 682, 683, true },
@@ -144,7 +127,6 @@ UnlockDescription UnlockSmgsDescriptions[8] = {
     { 693, 696, 694, 695, false },
     { 0, 0, 0, 0, false },
 };
-
 UnlockDescription UnlockAssaultRiflesDescriptions[5] = {
     { 697, 700, 698, 699, false },
     { 701, 704, 702, 703, false },

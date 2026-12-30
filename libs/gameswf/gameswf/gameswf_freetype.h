@@ -80,6 +80,13 @@ namespace gameswf
 			Uint8	m_glow;
 			Uint8	m_blur_x;
 			Uint8	m_blur_y;
+
+			filter_info(Uint8 glow = 0, Uint8 blur_x = 0, Uint8 blur_y = 0) :
+				m_glow(glow),
+				m_blur_x(blur_x),
+				m_blur_y(blur_y)
+			{
+			}
 		};
 
 		array<Uint8>	m_buffer;

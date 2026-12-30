@@ -1,5 +1,4 @@
-// Menus/JoinGameMenu.cpp
-// The table of games in the local network.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/JoinGameMenu.h"
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
@@ -30,7 +29,6 @@ struct SLevelInfoMP
     int m_nameId;
 };
 const SLevelInfoMP *GetLevelInfoMP(int);
-
 enum
 {
     GAMES_PER_PAGE = 6,
@@ -59,110 +57,17 @@ enum
     STATE_LOAD = 5,
     STATE_FAILED = 6
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
-JoinGameMenu::~JoinGameMenu()
-{
-}
-
-JoinGameMenu::JoinGameMenu()
-    : MenuState("JoinGameMenu"),
-      m_unk_D0(0),
-      m_unk_334(false),
-      m_unk_335(false),
-      m_unk_336(false),
-      m_unk_33C(0),
-      m_unk_340(0),
-      m_unk_344(-1)
-{
-    m_unk_90.push_back(10);
-
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
-    m_unk_5C.push_back(new FlashButton(
-        "btn_refresh", BUTTON_REFRESH, "txt_refresh", 817, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_join", BUTTON_JOIN, "txt_join4", 818, false, false));
-    m_unk_348 = static_cast<int>(m_unk_5C.size()) - 1;
-
-    m_unk_5C.push_back(new FlashButton(
-        "btn_arrow_join_l", BUTTON_PAGE_LEFT, 0, -1, false, false));
-    m_unk_5C.push_back(new FlashButton(
-        "btn_arrow_join_r", BUTTON_PAGE_RIGHT, 0, -1, false, false));
-
-    m_flashJoinGameTable = new FlashJoinGameTable("tjoin", "mc_tjoin", TABLE_GAMES, 6);
-    m_unk_5C.push_back(m_flashJoinGameTable);
-
-    m_flashCharacter = FlashCharacter("loading_animation_join", false);
-}
-
-void JoinGameMenu::GotFocus()
-{
-    MenuState::GotFocus();
-    LocalizePage();
-
-    for (int i = 0; i < m_unk_5C.size(); ++i)
-    {
-        FlashEventableObject *object = m_unk_5C[i];
-        bool isArrow;
-        if (object->m_unk_8 == BUTTON_PAGE_LEFT)
-            isArrow = true;
-        else if (object->m_unk_8 == BUTTON_PAGE_RIGHT)
-            isArrow = true;
-        else
-            isArrow = false;
-        if (isArrow)
-            object->SetState(4);
-    }
-
-    FlashManager::GetInstance()->SetVisible("txt_pages", false, false);
-    if (m_flashJoinGameTable)
-    {
-        m_flashJoinGameTable->SetVisible(false);
-        m_flashJoinGameTable->ResetTable();
-        m_flashJoinGameTable->SetScaleRatio(Application::GetInstance()->m_unk_88 == 9 ? 0.8f : 1.0f);
-    }
-
-    m_unk_344 = -1;
-    GetFlashEventManager()->SetHandler(this);
-    m_unk_D0 = STATE_START;
-    CGameSettings::GetInstance()->m_unk_68 = 4;
-    if (GetFlashEventManager()->GetObject(BUTTON_REFRESH))
-        GetFlashEventManager()->GetObject(BUTTON_REFRESH)->SetState(1);
-    CGameSettings::GetInstance()->m_unk_4 = false;
-}
-
-void JoinGameMenu::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(0);
-    m_unk_D0 = 0;
-}
-
-void JoinGameMenu::Update()
-{
-    MenuState::Update();
-    if (m_unk_344 == -1)
-        m_unk_5C[m_unk_348]->SetState(1);
-    UpdateInternalState();
-}
-
-bool JoinGameMenu::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
 void JoinGameMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -241,85 +146,19 @@ void JoinGameMenu::HandleEvent(const SEventInfo &event)
         break;
     }
 }
-
-void JoinGameMenu::HandleMouseMoveEvent(const SEventInfo &event)
-{
-    if (event.m_weaponSwitcher->m_unk_C != 0xe &&
-        event.m_unk_20 != BUTTON_PAGE_LEFT && event.m_unk_20 != BUTTON_PAGE_RIGHT) {
-        MenuState::HandleMouseMoveEvent(event);
-    }
 }
 
-void JoinGameMenu::FocusUpperControl()
+namespace Menus {
+void JoinGameMenu::Update()
 {
+    MenuState::Update();
+    if (m_unk_344 == -1)
+        m_unk_5C[m_unk_348]->SetState(1);
+    UpdateInternalState();
+}
 }
 
-void JoinGameMenu::FocusLowerControl()
-{
-}
-
-void JoinGameMenu::DeterminePageCount()
-{
-    m_unk_33C = 0;
-    int gameCount = (int)m_unk_C4.size();
-    if (gameCount > 0)
-    {
-        int pages = gameCount / GAMES_PER_PAGE;
-        if (gameCount % GAMES_PER_PAGE != 0)
-            ++pages;
-        m_unk_33C = pages;
-    }
-
-    if (m_unk_33C > 1)
-    {
-        for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
-        {
-            FlashEventableObject *object = m_unk_5C[i];
-            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
-            {
-                m_unk_5C[i]->SetState(1);
-                m_unk_5C[i]->SetState(0);
-            }
-        }
-    }
-}
-
-void JoinGameMenu::FocusRightControl()
-{
-    int previous = m_unk_A4;
-    int index = previous;
-
-    do
-    {
-        ++index;
-        if (index >= 3)
-            index = 0;
-
-        if (index == previous)
-            return;
-    } while (m_unk_5C[index]->m_unk_4 == 1);
-
-    FocusButton(index);
-}
-
-void JoinGameMenu::FocusLeftControl()
-{
-    int previous = m_unk_A4;
-    int index = previous;
-
-    do
-    {
-        --index;
-        if (index < 0)
-            index = 2;
-
-        if (index == previous)
-            return;
-    } while (m_unk_5C[index]->m_unk_4 == 1);
-
-    FocusButton(index);
-}
-
+namespace Menus {
 void JoinGameMenu::UpdateInternalState()
 {
     switch (m_unk_D0)
@@ -397,7 +236,93 @@ void JoinGameMenu::UpdateInternalState()
         break;
     }
 }
+}
 
+namespace Menus {
+void JoinGameMenu::ShowTablePage()
+{
+    if (m_unk_33C <= 0)
+    {
+        m_flashJoinGameTable->ResetTable();
+    }
+    else
+    {
+        if (m_unk_340 >= m_unk_33C)
+            m_unk_340 = 0;
+        else if (m_unk_340 < 0)
+            m_unk_340 = m_unk_33C - 1;
+
+        m_flashJoinGameTable->ResetTable();
+        int first = m_unk_340 * GAMES_PER_PAGE;
+        if (first < m_unk_C4.size())
+        {
+            for (int i = first; i < first + GAMES_PER_PAGE; ++i)
+            {
+                if (i >= m_unk_C4.size())
+                    break;
+                const DeviceDetails &game = m_unk_C4[i];
+                PrepParamsForJoinTable(reinterpret_cast<const char *>(&game), game.m_unk_14_text[0], game.m_unk_14_text[1], game.m_unk_14_text[2], game.m_unk_14_text[6]);
+            }
+        }
+    }
+
+    char pageText[128];
+    GXCharToChar(pageText, GetString(1039), false);
+    char ofText[128];
+    GXCharToChar(ofText, GetString(1038), false);
+    int page = m_unk_340 + 1;
+    int pageCount = m_unk_33C;
+    if (pageCount > 0)
+    {
+        std::string text(pageText);
+        text += " ";
+        text += m_flashJoinGameTable->IntToString(page);
+        text += " ";
+        text += ofText;
+        text += " ";
+        text += m_flashJoinGameTable->IntToString(pageCount);
+        FlashManager::GetInstance()->SetText("txt_pages", text.c_str(), false);
+        FlashManager::GetInstance()->SetVisible("txt_pages", true, false);
+    }
+    else
+    {
+        FlashManager::GetInstance()->SetVisible("txt_pages", false, false);
+    }
+
+    m_unk_344 = GetSelectedGame();
+}
+}
+
+namespace Menus {
+void JoinGameMenu::PrepParamsForJoinTable(const char *hostName, int level, int players, int maxPlayers, int gameType)
+{
+    std::string host;
+    std::string map;
+    std::string type;
+    char text[1024];
+
+    host = hostName;
+    GXCharToChar(text, GetString(GetLevelInfoMP(level)->m_nameId), false);
+    map = text;
+    if (gameType == 1)
+    {
+        GXCharToChar(text, GetString(606), false);
+        type = text;
+    }
+    else if (gameType == 2)
+    {
+        GXCharToChar(text, GetString(605), false);
+        type = text;
+    }
+    else
+    {
+        type = "TMP";
+    }
+    m_flashJoinGameTable->AddTableVisibleRow(host, map, players, maxPlayers, type);
+}
+}
+
+namespace Menus {
 void JoinGameMenu::HandleIncomingMessage(bool discard)
 {
     unsigned int size;
@@ -456,87 +381,164 @@ void JoinGameMenu::HandleIncomingMessage(bool discard)
         }
     }
 }
+}
 
-void JoinGameMenu::ShowTablePage()
+namespace Menus {
+int JoinGameMenu::GetRealGameIndex()
 {
-    if (m_unk_33C <= 0)
-    {
-        m_flashJoinGameTable->ResetTable();
-    }
-    else
-    {
-        if (m_unk_340 >= m_unk_33C)
-            m_unk_340 = 0;
-        else if (m_unk_340 < 0)
-            m_unk_340 = m_unk_33C - 1;
+    int selectedGame = GetSelectedGame();
+    if (selectedGame == -1)
+        return -1;
 
-        m_flashJoinGameTable->ResetTable();
-        int first = m_unk_340 * GAMES_PER_PAGE;
-        if (first < m_unk_C4.size())
-        {
-            for (int i = first; i < first + GAMES_PER_PAGE; ++i)
-            {
-                if (i >= m_unk_C4.size())
-                    break;
-                const DeviceDetails &game = m_unk_C4[i];
-                PrepParamsForJoinTable(reinterpret_cast<const char *>(&game), game.m_unk_14_text[0], game.m_unk_14_text[1], game.m_unk_14_text[2], game.m_unk_14_text[6]);
-            }
+    for (int index = 0; index < MAX_DEVICES; ++index)
+    {
+        const DeviceDetails *details = MpManager::GetInstance()->GetComms()->m_unk_5C[index];
+        if (details != NULL &&
+            memcmp(details, &m_unk_C4[selectedGame], sizeof(DeviceDetails)) == 0) {
+            return index;
         }
     }
 
-    char pageText[128];
-    GXCharToChar(pageText, GetString(1039), false);
-    char ofText[128];
-    GXCharToChar(ofText, GetString(1038), false);
-    int page = m_unk_340 + 1;
-    int pageCount = m_unk_33C;
-    if (pageCount > 0)
-    {
-        std::string text(pageText);
-        text += " ";
-        text += m_flashJoinGameTable->IntToString(page);
-        text += " ";
-        text += ofText;
-        text += " ";
-        text += m_flashJoinGameTable->IntToString(pageCount);
-        FlashManager::GetInstance()->SetText("txt_pages", text.c_str(), false);
-        FlashManager::GetInstance()->SetVisible("txt_pages", true, false);
-    }
-    else
-    {
-        FlashManager::GetInstance()->SetVisible("txt_pages", false, false);
-    }
-
-    m_unk_344 = GetSelectedGame();
+    return -1;
+}
 }
 
-void JoinGameMenu::PrepParamsForJoinTable(const char *hostName, int level, int players, int maxPlayers, int gameType)
+namespace Menus {
+void JoinGameMenu::GotFocus()
 {
-    std::string host;
-    std::string map;
-    std::string type;
-    char text[1024];
+    MenuState::GotFocus();
+    LocalizePage();
 
-    host = hostName;
-    GXCharToChar(text, GetString(GetLevelInfoMP(level)->m_nameId), false);
-    map = text;
-    if (gameType == 1)
+    for (int i = 0; i < m_unk_5C.size(); ++i)
     {
-        GXCharToChar(text, GetString(606), false);
-        type = text;
+        FlashEventableObject *object = m_unk_5C[i];
+        bool isArrow;
+        if (object->m_unk_8 == BUTTON_PAGE_LEFT)
+            isArrow = true;
+        else if (object->m_unk_8 == BUTTON_PAGE_RIGHT)
+            isArrow = true;
+        else
+            isArrow = false;
+        if (isArrow)
+            object->SetState(4);
     }
-    else if (gameType == 2)
+
+    FlashManager::GetInstance()->SetVisible("txt_pages", false, false);
+    if (m_flashJoinGameTable)
     {
-        GXCharToChar(text, GetString(605), false);
-        type = text;
+        m_flashJoinGameTable->SetVisible(false);
+        m_flashJoinGameTable->ResetTable();
+        m_flashJoinGameTable->SetScaleRatio(Application::GetInstance()->m_unk_88 == 9 ? 0.8f : 1.0f);
     }
-    else
-    {
-        type = "TMP";
-    }
-    m_flashJoinGameTable->AddTableVisibleRow(host, map, players, maxPlayers, type);
+
+    m_unk_344 = -1;
+    GetFlashEventManager()->SetHandler(this);
+    m_unk_D0 = STATE_START;
+    CGameSettings::GetInstance()->m_unk_68 = 4;
+    if (GetFlashEventManager()->GetObject(BUTTON_REFRESH))
+        GetFlashEventManager()->GetObject(BUTTON_REFRESH)->SetState(1);
+    CGameSettings::GetInstance()->m_unk_4 = false;
+}
 }
 
+namespace Menus {
+void JoinGameMenu::FocusLeftControl()
+{
+    int previous = m_unk_A4;
+    int index = previous;
+
+    do
+    {
+        --index;
+        if (index < 0)
+            index = 2;
+
+        if (index == previous)
+            return;
+    } while (m_unk_5C[index]->m_unk_4 == 1);
+
+    FocusButton(index);
+}
+}
+
+namespace Menus {
+void JoinGameMenu::FocusRightControl()
+{
+    int previous = m_unk_A4;
+    int index = previous;
+
+    do
+    {
+        ++index;
+        if (index >= 3)
+            index = 0;
+
+        if (index == previous)
+            return;
+    } while (m_unk_5C[index]->m_unk_4 == 1);
+
+    FocusButton(index);
+}
+}
+
+namespace Menus {
+JoinGameMenu::JoinGameMenu()
+    : MenuState("JoinGameMenu"),
+      m_unk_D0(0),
+      m_unk_334(false),
+      m_unk_335(false),
+      m_unk_336(false),
+      m_unk_33C(0),
+      m_unk_340(0),
+      m_unk_344(-1)
+{
+    m_unk_90.push_back(10);
+
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
+    m_unk_5C.push_back(new FlashButton(
+        "btn_refresh", BUTTON_REFRESH, "txt_refresh", 817, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_join", BUTTON_JOIN, "txt_join4", 818, false, false));
+    m_unk_348 = static_cast<int>(m_unk_5C.size()) - 1;
+
+    m_unk_5C.push_back(new FlashButton(
+        "btn_arrow_join_l", BUTTON_PAGE_LEFT, 0, -1, false, false));
+    m_unk_5C.push_back(new FlashButton(
+        "btn_arrow_join_r", BUTTON_PAGE_RIGHT, 0, -1, false, false));
+
+    m_flashJoinGameTable = new FlashJoinGameTable("tjoin", "mc_tjoin", TABLE_GAMES, 6);
+    m_unk_5C.push_back(m_flashJoinGameTable);
+
+    m_flashCharacter = FlashCharacter("loading_animation_join", false);
+}
+}
+
+namespace Menus {
+JoinGameMenu::~JoinGameMenu()
+{
+}
+}
+
+namespace Menus {
+void JoinGameMenu::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(0);
+    m_unk_D0 = 0;
+}
+}
+
+namespace Menus {
+void JoinGameMenu::HandleMouseMoveEvent(const SEventInfo &event)
+{
+    if (event.m_weaponSwitcher->m_unk_C != 0xe &&
+        event.m_unk_20 != BUTTON_PAGE_LEFT && event.m_unk_20 != BUTTON_PAGE_RIGHT) {
+        MenuState::HandleMouseMoveEvent(event);
+    }
+}
+}
+
+namespace Menus {
 int JoinGameMenu::GetSelectedGame()
 {
     int selected = m_flashJoinGameTable->GetActiveRow();
@@ -556,25 +558,9 @@ int JoinGameMenu::GetSelectedGame()
 
     return selected;
 }
-
-int JoinGameMenu::GetRealGameIndex()
-{
-    int selectedGame = GetSelectedGame();
-    if (selectedGame == -1)
-        return -1;
-
-    for (int index = 0; index < MAX_DEVICES; ++index)
-    {
-        const DeviceDetails *details = MpManager::GetInstance()->GetComms()->m_unk_5C[index];
-        if (details != NULL &&
-            memcmp(details, &m_unk_C4[selectedGame], sizeof(DeviceDetails)) == 0) {
-            return index;
-        }
-    }
-
-    return -1;
 }
 
+namespace Menus {
 void JoinGameMenu::LocalizePage()
 {
     float scale;
@@ -604,5 +590,51 @@ void JoinGameMenu::LocalizePage()
     FlashManager::GetInstance()->SetText("txt_jointitle", text, false, scale != 0.0f);
     FlashManager::GetInstance()->SetVisible("title_localjoin", true, false);
 }
+}
 
+namespace Menus {
+void JoinGameMenu::DeterminePageCount()
+{
+    m_unk_33C = 0;
+    int gameCount = (int)m_unk_C4.size();
+    if (gameCount > 0)
+    {
+        int pages = gameCount / GAMES_PER_PAGE;
+        if (gameCount % GAMES_PER_PAGE != 0)
+            ++pages;
+        m_unk_33C = pages;
+    }
+
+    if (m_unk_33C > 1)
+    {
+        for (unsigned int i = 0; i < m_unk_5C.size(); ++i)
+        {
+            FlashEventableObject *object = m_unk_5C[i];
+            if (m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_LEFT || m_unk_5C[i]->m_unk_8 == BUTTON_PAGE_RIGHT)
+            {
+                m_unk_5C[i]->SetState(1);
+                m_unk_5C[i]->SetState(0);
+            }
+        }
+    }
+}
+}
+
+namespace Menus {
+void JoinGameMenu::FocusLowerControl()
+{
+}
+}
+
+namespace Menus {
+void JoinGameMenu::FocusUpperControl()
+{
+}
+}
+
+namespace Menus {
+bool JoinGameMenu::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

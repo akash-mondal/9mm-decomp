@@ -71,17 +71,31 @@ def hid(s,d):
     n=os.path.basename(s); m=link.re.search(rb'/[A-Za-z0-9_./-]*/'+link.re.escape(n.encode())+rb'\x00',link.orig().d); q=d+'/'+n
     open(q,'wb').write((b'#line 1 "'+m[0][:-1]+b'"\n' if m else b'')+open(s,'rb').read()) # like named()
     return q,['-I'+d,'-I'+HID+'/lib','-Os','-mdynamic-no-pic','-mtune=core2','-msse3','-fno-strict-aliasing','-fno-regmove','-fnext-runtime','-fobjc-exceptions','-mconstant-cfstrings']
+STATES=('',0,1,2,3,4,5,12,13,14,15,49,50) # where the compiler begins its search for a free register ('': as it comes); one for a whole file
+def how(lib,s):
+    """(start state, additional declarations) of a file, from notes/lib_decl.json"""
+    x=DECL().get(key(lib,s),0); return tuple(x) if isinstance(x,list) else ('',x)
+def key(lib,s): return lib+'/'+os.path.relpath(s,libm.L).split('/',2)[-1]
+def DECL():
+    try: return json.load(open(t9.R+'/notes/lib_decl.json'))
+    except OSError: return {}
+def extra(n,w):
+    """GCC orders some tables by the running number of the declarations.  The system headers of the original declare more than ours; how many more is
+    one number for a whole file, found with -scan and kept in notes/lib_decl.json"""
+    if not n: return []
+    open(w+'/more.h','w').write(''.join(f'extern int more_declarations_{i};\n' for i in range(n))); return ['-include',w+'/more.h']
 def run(x):
-    lib,s=x
+    lib,s,n=(*x,None)[:3]
     if lib=='tinyxml':
         import tempfile
         with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: return run_(lib,s,named(s,w),TXF,link.m9.CC)
     if lib=='ddhidlib':
         import tempfile
         with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: return run_(lib,s,*hid(s,w),link.m9.G+'/cc1obj')
-    return run_(lib,s,s,[*libm.LIBS[lib][1],*libs.RECIPE[lib][1]],libs.RECIPE[lib][0])
-def run_(lib,s,src,args,cc):
-    nm=lib+'/'+(os.path.basename(s) if lib in('tinyxml','ddhidlib') else os.path.relpath(s,libm.L).split('/',2)[-1]); d,N=libm.comp(src,args,'',cc)
+    import tempfile
+    with tempfile.TemporaryDirectory(dir='/dev/shm/9mm/t') as w: k,n=how(lib,s) if n is None else n; return run_(lib,s,s,[*libm.LIBS[lib][1],*libs.RECIPE[lib][1],*extra(n,w)],libs.RECIPE[lib][0],k)
+def run_(lib,s,src,args,cc,start=''):
+    nm=lib+'/'+(os.path.basename(s) if lib in('tinyxml','ddhidlib') else os.path.relpath(s,libm.L).split('/',2)[-1]); d,N=libm.comp(src,args,start,cc)
     if d is None: return nm,None,['does not compile: '+N[:200]],{},{}
     try:
         e=extent(N)
@@ -93,11 +107,23 @@ def run_(lib,s,src,args,cc):
     except Exception:
         import traceback; return nm,None,['bug: '+traceback.format_exc()[-500:]],{},{}
     finally: shutil.rmtree(d,ignore_errors=True)
+def scan(x): return x,run(x)
 def main():
-    v='-v' in sys.argv; A=[x for x in sys.argv[1:] if x!='-v']; L=A[0].split(',') if A else [*libs.RECIPE,'tinyxml','ddhidlib','gameswf']; link.orig(); R=[]
+    v='-v' in sys.argv; A=[x for x in sys.argv[1:] if x not in('-v','-scan')]; L=A[0].split(',') if A else [*libs.RECIPE,'tinyxml','ddhidlib','gameswf']; link.orig(); R=[]
     with Pool(4) as p:
         for r in p.imap_unordered(run,[(l,s) for l in L if l!='gameswf' for s in files(l)]):
             if r[1] or r[2]: R.append(r)
+        if '-scan' in sys.argv: # which number of additional declarations makes an open file whole
+            D=DECL(); S={key(l,s):(l,s) for l in L if l in libs.RECIPE for s in files(l)}; near={r[0]:len(r[2]) for r in R if r[1] and 0<len(r[2])<=int(os.environ.get('NEAR','12'))}; best={}
+            def go(J):
+                for (l,s,n),r in p.imap_unordered(scan,J,chunksize=4):
+                    k=key(l,s); q=(len(r[2]),n[0]!='',n)
+                    if q[0]<near[k] and (k not in best or str(q)<str(best[k][0]) and q[:2]<=best[k][0][:2] or q[:2]<best[k][0][:2]): best[k]=(q,r); print('  ',k,near[k],'->',q[0],'problems with start state',repr(n[0]),'and',n[1],'more declarations',flush=True)
+            go([(*S[k],(z,0)) for z in STATES for k in near]); N=(*range(1,17),*range(20,64,4),80,100,128,160,200,233,256,300,377,450,512,610,750,900,1100)
+            go([(*S[k],(z,n)) for n in N for k in near if not(k in best and not best[k][0][0]) for z in {'',best[k][0][2][0] if k in best else ''}])
+            for k,((m,_,n),r) in best.items():
+                if not m: D[k]=n[1] if n[0]=='' else list(n); R=[x for x in R if x[0]!=k]+[r]
+            link.store(t9.R+'/notes/lib_decl.json',D)
         if 'gameswf' in L: R+=gameswf(p)
     R.sort(key=lambda r:r[1] or (0,)); ok=[r for r in R if not r[2]]
     for a,b in zip(R,R[1:]):
@@ -112,7 +138,7 @@ def main():
             if a in I['F'] and str(a) not in SM: SM[str(a)]=[nm.split('/')[0],os.path.basename(nm),'']; new+=1
     if new: json.dump(SM,open(PS+'.new','w'),indent=0,sort_keys=True); os.replace(PS+'.new',PS); print(new,'more functions in libs_same.json')
     P=t9.R+'/notes/linked_libs.json'; J=json.load(open(P)) if os.path.exists(P) else {}; J={a:x for a,x in J.items() if x['lib'] not in L}
-    J.update({str(r[1][0]):dict(name=r[0],end=r[1][1],lib=r[0].split('/')[0],**{k:v for k,v in r[4].items() if k!='why'}) for r in ok}); link.store(P,J)
+    J.update({str(r[1][0]):dict(name=r[0],end=r[1][1],lib=r[0].split('/')[0],**({'how':DECL()[r[0]]} if r[0] in DECL() else {}),**{k:v for k,v in r[4].items() if k!='why'}) for r in ok}); link.store(P,J)
     K=pickle.load(open(OUT,'rb')) if os.path.exists(OUT) else {}; K={n:x for n,x in K.items() if n.split('/')[0] not in L}; K.update({r[0]:r[3] for r in ok}); pickle.dump(K,open(OUT+'.new','wb')); os.replace(OUT+'.new',OUT)
     FN=t9.R+'/notes/lib_files.json'; Q=json.load(open(FN)) if os.path.exists(FN) else {}; Q={n:x for n,x in Q.items() if n.split('/')[0] not in L}; Q.update({r[0]:list(r[1]) for r in R if r[1]}); link.store(FN,Q) # every library file that has a place, linked or not
     print(len(ok),'of',len(R),'files linked;',sum(r[4]['functions'] for r in ok),'functions,',sum(r[4]['text'] for r in ok),'bytes of code,',sum(r[4]['data'] for r in ok),'bytes of data')

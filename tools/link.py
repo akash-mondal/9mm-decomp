@@ -511,25 +511,85 @@ def build_(F,u,q):
         if q is None: break
         p,e=build(F,u,q)
     return None,e0,q0
+REORDER='-fno-toplevel-reorder' # the functions come out in the order of the text; with increasing addresses some files are only then like the original
+def canonical(n):
+    n=n.replace('(anonymous namespace)','anon').replace('operator()','operator@'); return re.sub(r'\s','',re.sub(r'^(?:[\w:<>*& ]+ )(?=[\w:~]+(?:<.*>)?\()','',n).split('(')[0])
+def addresses(u,D):
+    """{index of a definition: its original address} by the full name; overloads stay out"""
+    A=collections.defaultdict(list); o={}
+    for a in u['strong']+u['weak']: A[canonical(g.dem(a))].append(a)
+    for i,p in enumerate(D):
+        if p[0]!='fn': continue
+        k=canonical(re.sub(r'namespace(\w+)\{',r'\1::',p[3])); c=A.get(k); w=k.split('::')
+        if c and (len(c)==1 or len(w)>1 and w[-1].lstrip('~')==w[-2]): o[i]=min(c)
+    return o
+def ascending(u,q):
+    """the same text with the functions in the order of their addresses (found by astra: FINDS.md)"""
+    D=defs(q); m=addresses(u,D); it=iter(sorted(m,key=m.get)); return '\n\n'.join(D[next(it)][1] if i in m else p[1] for i,p in enumerate(D))+'\n'
+def salvage(F,u):
+    """a file that does not compile as a whole: without the pieces that the compiler rejects.  Only for counting identical functions and for the list of
+    repairs, never a linked file.  -> (text, [(file, name, message)])"""
+    d=g.W(); I=t9.info(); inc=[]; dec=[]; fn=[]; seen=set(); R=files(d,u); bare=lambda s:base(re.sub(r'<[^<>]*>','',s).replace('operator()','operator@').split('(')[0])
+    for f in sorted(R,key=lambda f:-max(R[f])):
+        try: D=defs(open(g.SRC/f).read())
+        except OSError: continue
+        T={bare(g.dem(a)) for a in R[f]}; m=addresses(u,D)
+        for i,p in enumerate(D):
+            k=(p[0],p[3] if p[0]=='fn' else p[1])
+            if p[0]=='comment' or k in seen or p[0]=='fn' and p[2] and bare(p[2]) not in T: continue
+            seen.add(k)
+            if p[0]=='inc': inc.append(p[1])
+            else: (fn if p[0]=='fn' else dec).append((f,p[1],p[2],m.get(i)))
+    fn.sort(key=lambda x:-(x[3] or 0)); X=dec+fn; pre=variants(u,'\n'.join(inc)+'\n')[0]; live=set(range(len(X))); log=[]
+    for _ in range(14):
+        e,x=asm(F,pre+'\n'.join(f'#line 1 "part{k}.cpp"\n{X[k][1]}\n' for k in sorted(live)),fast.okey(u['start']))
+        if not e: return pre+'\n\n'.join(X[k][1] for k in sorted(live))+'\n',log
+        r=set()
+        for l in e.splitlines():
+            q=re.search(r'part(\d+)\.cpp:\d+:(?:\d+:)? (?:error|internal compiler error|sorry)',l)
+            if q and int(q[1]) in live and int(q[1]) not in r: k=int(q[1]); r.add(k); log.append((X[k][0],X[k][2] or X[k][1][:60],l.split(': ',1)[1][:200]))
+        if not r: log.append(('','',e[:200])); break
+        live-=r
+    return None,log
 def one(u,F=None):
-    F=F or fast.Fast()
+    F=F or fast.Fast(); A0=F.A
+    def result(q,own,asc):
+        OWN[0]=own; F.A=A0+[REORDER] if asc else A0
+        try:
+            p,e=build(F,u,q)
+            if e: return None
+            r=link(u,p); r[2]['how']=dict(own=own,ascending=asc); return (*r,q)
+        finally: OWN[0]=False; F.A=A0
+    better=lambda r,b:r is not None and (b is None or (not r[0],r[2]['text'],-len(r[0]))>(not b[0],b[2]['text'],-len(b[0])))
     try:
-        t,e=merged(F,u)
-        if e: return u['id'],[e],{},{},t
-        best=None
-        for own,q in [(o,q) for o in (True,False) for q in variants(u,t)]:
+        t,e=merged(F,u); best=None; fail=e
+        for own,q in [] if e else [(o,q) for o in (True,False) for q in variants(u,t)]:
             OWN[0]=own; p,e,q=build_(F,u,q)
-            if own and e: continue
+            if own and e: fail=e; continue
             if e:
                 q2='\n'.join(('#include "all.h"','#include "functions.h"','#include "globals.h"',*[l for l in q.split('\n') if l.startswith('#include <')],*([VH.strip()] if VH in q else [])))+'\n\n'+'\n\n'.join(p[1] for p in defs(q) if p[0] not in('inc','comment') and not(p[0]=='decl' and re.match(r'(namespace \w+ \{\s*)*(extern\b|(struct|class)\s+[\w:]+(\s*:[^{;]*)?\s*(\{|;)|void \w+\([^{]*;$)',p[1])))
                 p,e2,q2=build_(F,u,q2)
                 if not e2: q,e=q2,None
-            if e: r=([e],{},{})
-            else: r=link(u,p)
-            if best is None or len(r[0])<len(best[0]): best=(*r,q)
-            if not r[0]: break
-        OWN[0]=False; return (u['id'],*best)
+            if e: fail=e; continue
+            r=(*link(u,p),q); r[2]['how']=dict(own=own,ascending=False)
+            if better(r,best): best=r
+            if not best[0]: break
+            for k in (True,False) if own else (False,):
+                r=result(ascending(u,q),k,True)
+                if better(r,best): best=r
+                if not best[0]: break
+            if not best[0]: break
+        OWN[0]=False
+        if best is None: # some pieces do not compile together
+            q,log=salvage(F,u); left=[f'left out: {f} {n}: {m}' for f,n,m in log] or [fail]
+            for own,asc in ((False,False),(True,True)) if q else ():
+                r=result(ascending(u,q) if asc else q,own,asc)
+                if better(r,best): best=r
+            best=(left+best[0],*best[1:]) if best else (left,{},{},'')
+            best[2]['repair']=log
+        return (u['id'],*best)
     except Exception as z:
+        OWN[0]=False; F.A=A0
         import traceback; return u['id'],['bug: '+traceback.format_exc()[-500:]],{},{},''
 def files(d,u):
     R=collections.defaultdict(list)
@@ -558,8 +618,11 @@ def commit():
         if any(not all(S<=a<E for a in A) for A in own.values()): continue # shared with another original file: later
         p=re.sub(r'_[emh]\d+(?=\.cpp$)','',f0); 
         if p!=f0 and (g.SRC/p).exists() and p not in R: p=f0
-        b,e=build(F,u,text)
-        if e or link(u,b)[0]: continue
+        how=st.get('how',{}); A0=F.A; OWN[0]=how.get('own',False); F.A=A0+[REORDER] if how.get('ascending') else A0
+        try:
+            b,e=build(F,u,text)
+            if e or link(u,b)[0]: continue
+        finally: OWN[0]=False; F.A=A0
         with open(g.R/'tools/git.lock','w') as l:
             fcntl.flock(l,2); open(g.SRC/(p+'.tmp'),'w').write(text.rstrip()+'\n'); os.rename(g.SRC/(p+'.tmp'),g.SRC/p)
             for f in R:
@@ -600,12 +663,23 @@ def main():
     o=orig(); vh=set(o.L['__ZN6glitch2psL5vHalfE']); res={}; t0=time.time()
     L=[u for u in U if (any(a in B for a in u['strong']) or n>999 and u['init'] and any(struct.pack('<I',v) in o.b(u['init'][0],99) for v in vh)) and sum(B.get(a,1)<1 for a in u['strong'])<=n]; L.sort(key=lambda u:-len(u['strong']))
     with Pool(int(os.environ.get('LINKP','12'))) as p:
-        for i,bad,out,st,text in p.imap_unordered(one,L): res[i]=(bad,out,st,text)
+        CF='/dev/shm/9mm/link_cache.pkl'; mem=pickle.load(open(CF,'rb')) if os.path.exists(CF) else {}; K={u['id']:cachekey(d,u) for u in L}; at=time.time() # a run that is stopped goes on where it was; what did not change is not compiled again
+        def save(): pickle.dump(mem,open(f'{CF}.{os.getpid()}','wb')); os.replace(f'{CF}.{os.getpid()}',CF)
+        for u in L:
+            if mem.get(u['id'],(0,))[0]==K[u['id']]: res[u['id']]=mem[u['id']][1]
+        new=[u for u in L if u['id'] not in res]; print(len(res),'files are as in the last run,',len(new),'to compile',flush=True)
+        for i,bad,out,st,text in p.imap_unordered(one,new):
+            res[i]=(bad,out,st,text); mem[i]=(K[i],res[i])
+            if time.time()-at>60: save(); at=time.time()
+        save()
     ok=[i for i in res if not res[i][0]]; c=collections.Counter()
     for i in res:
         for x in {re.sub(r'\b[0-9a-f]+\b|_{1,2}Z\w+|\S*:(?= )','X',x)[:70] for x in res[i][0]}: c[x]+=1
     print(len(L),'files tried,',len(ok),'linked;',sum(res[i][2]['text'] for i in ok),'bytes of code,',sum(res[i][2]['data'] for i in ok),f'bytes of data; {time.time()-t0:.0f} s'); [print(v,k) for k,v in c.most_common(25)]
     for i in sorted(res,key=lambda i:len(res[i][0]))[:30]: u=U[i]; print(hex(u['start']),u['name'][:40],res[i][2],len(res[i][0]),res[i][0][:2])
+    if n>999: # the library files, when one of their sources or tools is newer than the last result
+        import glob; q='/dev/shm/9mm/linklib.pkl'; w=[f'{t9.R}/tools/{x}.py' for x in('linklib','libm','libs','link')]+[x for x in glob.glob(t9.R+'/src/libs/**',recursive=True) if x.endswith(('.cpp','.h'))]
+        if not os.path.exists(q) or max(map(os.path.getmtime,w))>os.path.getmtime(q): r=subprocess.run([sys.executable,t9.R+'/tools/linklib.py'],capture_output=True,text=True); print('libraries:',(r.stdout.strip().splitlines() or [r.stderr[-300:]])[-1])
     # the program again, linked ranges only from our objects
     o=orig(); b=bytearray(o.d); LB=pickle.load(open('/dev/shm/9mm/linklib.pkl','rb')) if os.path.exists('/dev/shm/9mm/linklib.pkl') else {}
     for blank in(True,False):
@@ -618,12 +692,27 @@ def main():
     if n>999: store(t9.R+'/notes/same.json',sorted(same))
     ok=[i for i in ok if str(U[i]['start']) in ST or files(d,U[i])]; LJ=t9.R+'/notes/linked.json'
     if n>999: # only a complete run says which files are linked
-        old=json.load(open(LJ)) if os.path.exists(LJ) else {}; now={str(U[i]['start']):dict(name=U[i]['name'],end=U[i]['end'],**{k:v for k,v in res[i][2].items() if k!='why'}) for i in ok}
+        old=json.load(open(LJ)) if os.path.exists(LJ) else {}; now={str(U[i]['start']):dict(name=U[i]['name'],end=U[i]['end'],**{k:v for k,v in res[i][2].items() if k not in('why','repair')}) for i in ok}
         store(LJ,now); lost=[x['name'] for a,x in old.items() if a not in now]
         if lost: print('no longer linked:',len(lost),lost[:20])
         import units; print('FILES:',units.count())
+        store(t9.R+'/notes/how.json',{str(U[i]['start']):r[2]['how'] for i,r in res.items() if r[2].get('how')}) # headers (own: only those that the file names) and order that gave the most; every later build of the file uses them
+        q=[dict(unit=hex(U[i]['start']),name=U[i]['name'],file=f,function=n,error=m,identical_alone=sum(B.get(a)==1 for a in U[i]['strong'])) for i,r in res.items() for f,n,m in r[2].get('repair',[])]; q.sort(key=lambda x:(-x['identical_alone'],x['unit'])); store(t9.R+'/notes/repair.json',q); print('to repair:',len(q),'pieces that keep',len({x['unit'] for x in q}),'files from compiling (notes/repair.json)')
     else: print('partial run: linked.json stays as it is')
     q=f'/dev/shm/9mm/link{"" if n>999 else "_part"}.pkl'; pickle.dump(res,open(q+'.new','wb')); os.replace(q+'.new',q)
+STAMP=[None]
+def cachekey(d,u):
+    """everything that the result for a file depends on: its sources, the headers, the tools"""
+    if STAMP[0] is None:
+        h=hashlib.sha1()
+        for b,_,F in sorted(os.walk(g.INC[1])):
+            for f in sorted(F):
+                if f.endswith('.h'): h.update(f.encode()+open(b+'/'+f,'rb').read())
+        for f in ('link','fast','m9','t9','gen','nine'): h.update(open(f'{t9.R}/tools/{f}.py','rb').read())
+        h.update(os.path.realpath(fast.O+'/now').encode()); STAMP[0]=h.hexdigest()
+    h=hashlib.sha1((STAMP[0]+json.dumps(u,sort_keys=True)).encode())
+    for f,A in sorted(files(d,u).items()): h.update((f+str(A)).encode()+(open(g.SRC/f,'rb').read() if (g.SRC/f).exists() else b''))
+    return h.hexdigest()
 def store(p,x):
     """in one step, so that a reader never sees half a file"""
     q=f'{p}.{os.getpid()}'; json.dump(x,open(q,'w')); os.replace(q,p)

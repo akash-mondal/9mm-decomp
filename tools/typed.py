@@ -236,7 +236,12 @@ def get(A):
         finally: os._exit(0)
     if not at: return {}
     try: o,_=drafts(A)
-    except Exception: return {}
+    except Exception:
+        if len(A)==1:
+            try: o,_=drafts(A,240)
+            except Exception: return {}
+        else:
+            o=''; h=len(A)//2; r=get(A[:h]); r.update(get(A[h:])); return r
     R={}
     for m in re.finditer(r"^// Function: .*? @ 0x([0-9a-f]+)\n(.*?)(?=^// Function: |\Z)",o,re.M|re.S): R[int(m[1],16)]=slots(re.sub(r"; // (?:e?[a-ds][xilh]|e[bs]p|stack - 0x[0-9a-f]+|xmm\w+|st\w*|[a-d][lh])$",";",m[2],flags=re.M).strip())
     return R
@@ -245,4 +250,4 @@ if __name__=="__main__":
     if sys.argv[1]=="build": print(build())
     elif sys.argv[1]=="facts": print("\n".join(facts(A)))
     elif sys.argv[1]=="get": [print(v+"\n") for v in get(A).values()]
-    else: t=time.time(); o,e=drafts(A); print(o); print(e[:3000]); print(round(time.time()-t,2),"s")
+    else: t=time.time(); o,e=drafts(A,300); print(o); print(e[:3000]); print(round(time.time()-t,2),"s")

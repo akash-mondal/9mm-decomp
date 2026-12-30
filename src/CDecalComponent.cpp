@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentDecal.h"
 #include "game/CMemoryStream.h"
 #include "game/CDecalComponent.h"
@@ -8,13 +9,27 @@
 float getRand(float, float);
 int getRand(int, int);
 
-void CComponentDecal::Load(CMemoryStream* stream)
+void CDecalComponent::Load(CMemoryStream *stream)
 {
-    m_unk_4 = stream->ReadFloat();
-    m_unk_8 = stream->ReadFloat();
-    m_unk_C = stream->ReadFloat();
-    m_unk_10 = stream->ReadInt();
-    m_unk_14 = stream->ReadInt();
+    if (stream != NULL) {
+        m_componentDecal = new CComponentDecal();
+        m_componentDecal->Load(stream);
+    } else {
+        m_componentDecal = static_cast<CComponentDecal *>(m_unk_8);
+    }
+
+    CComponentDecal *localTemplate = m_componentDecal;
+    if (localTemplate == NULL) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2d,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/DecalComponent.cpp");
+    }
+
+    m_unk_14 = getRand(m_componentDecal->m_unk_8, m_componentDecal->m_unk_C);
+    int duration = getRand(m_componentDecal->m_unk_10, m_componentDecal->m_unk_14);
+    m_unk_18 = (m_componentDecal->m_unk_4 - m_unk_14)
+             / (static_cast<float>(duration) / 1000.0f);
+    if (m_unk_18 < 0.0f)
+        m_unk_18 = -m_unk_18;
 }
 
 CComponentDecal::~CComponentDecal()
@@ -46,27 +61,13 @@ void CDecalComponent::Update(int dt)
     }
 }
 
-void CDecalComponent::Load(CMemoryStream *stream)
+void CComponentDecal::Load(CMemoryStream* stream)
 {
-    if (stream != NULL) {
-        m_componentDecal = new CComponentDecal();
-        m_componentDecal->Load(stream);
-    } else {
-        m_componentDecal = static_cast<CComponentDecal *>(m_unk_8);
-    }
-
-    CComponentDecal *localTemplate = m_componentDecal;
-    if (localTemplate == NULL) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2d,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/DecalComponent.cpp");
-    }
-
-    m_unk_14 = getRand(m_componentDecal->m_unk_8, m_componentDecal->m_unk_C);
-    int duration = getRand(m_componentDecal->m_unk_10, m_componentDecal->m_unk_14);
-    m_unk_18 = (m_componentDecal->m_unk_4 - m_unk_14)
-             / (static_cast<float>(duration) / 1000.0f);
-    if (m_unk_18 < 0.0f)
-        m_unk_18 = -m_unk_18;
+    m_unk_4 = stream->ReadFloat();
+    m_unk_8 = stream->ReadFloat();
+    m_unk_C = stream->ReadFloat();
+    m_unk_10 = stream->ReadInt();
+    m_unk_14 = stream->ReadInt();
 }
 
 CDecalComponent::~CDecalComponent()

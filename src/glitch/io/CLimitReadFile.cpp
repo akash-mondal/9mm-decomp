@@ -1,21 +1,30 @@
-// glitch/io/CLimitReadFile.cpp
-// A window of another file. After CLimitReadFile.cpp of the Irrlicht Engine 1.5 (zlib licence).
+#include "glitch/ps/PSConstants.h"
 #include "glitch/io/CLimitReadFile.h"
 #include "functions.h"
 
-namespace glitch { namespace io {
 
+
+namespace glitch {
+namespace io {
 IReadFile *createLimitReadFile(const char *fileName, IReadFile *alreadyOpenedFile, long areaSize)
 {
     return new CLimitReadFile(alreadyOpenedFile, areaSize, fileName);
 }
+}
+}
 
+namespace glitch {
+namespace io {
 CLimitReadFile::CLimitReadFile(IReadFile *alreadyOpenedFile, long areaSize, const char *name)
     : m_fileName(name), m_unk_14(0), m_unk_18(0), m_readFile(0), m_unk_20(0)
 {
     init(alreadyOpenedFile, areaSize, 0, true);
 }
+}
+}
 
+namespace glitch {
+namespace io {
 IReadFile *CLimitReadFile::clone(bool keepPosition) const
 {
     CLimitReadFile *file = new CLimitReadFile(m_readFile, getSize(), m_fileName.c_str(), m_fullPath.c_str(), true);
@@ -25,13 +34,21 @@ IReadFile *CLimitReadFile::clone(bool keepPosition) const
         file->m_unk_20 = m_unk_20;
     return file;
 }
+}
+}
 
+namespace glitch {
+namespace io {
 CLimitReadFile::CLimitReadFile(IReadFile *alreadyOpenedFile, long areaSize, const char *name, const char *fullPath, bool cloneFile)
     : m_fileName(name), m_unk_14(0), m_unk_18(0), m_readFile(0), m_unk_20(0)
 {
     init(alreadyOpenedFile, areaSize, fullPath, cloneFile);
 }
+}
+}
 
+namespace glitch {
+namespace io {
 void CLimitReadFile::init(IReadFile *alreadyOpenedFile, long areaSize, const char *fullPath, bool cloneFile)
 {
     if (!alreadyOpenedFile)
@@ -56,33 +73,57 @@ void CLimitReadFile::init(IReadFile *alreadyOpenedFile, long areaSize, const cha
         m_readFile = alreadyOpenedFile;
     }
 }
+}
+}
 
+namespace glitch {
+namespace io {
 CLimitReadFile::~CLimitReadFile()
 {
     if (m_readFile)
         m_readFile->drop();
 }
+}
+}
 
+namespace glitch {
+namespace io {
 const char *CLimitReadFile::getFileName() const
 {
     return m_fileName.c_str();
 }
+}
+}
 
+namespace glitch {
+namespace io {
 char *CLimitReadFile::getFullPath() const
 {
     return const_cast<char *>(m_fullPath.c_str());
 }
+}
+}
 
+namespace glitch {
+namespace io {
 long CLimitReadFile::getPos() const
 {
     return m_unk_20 - m_unk_14;
 }
+}
+}
 
+namespace glitch {
+namespace io {
 long CLimitReadFile::getSize() const
 {
     return m_unk_18 - m_unk_14;
 }
+}
+}
 
+namespace glitch {
+namespace io {
 bool CLimitReadFile::seek(long finalPos, bool relativeMovement)
 {
     const long pos = m_readFile->getPos();
@@ -99,7 +140,20 @@ bool CLimitReadFile::seek(long finalPos, bool relativeMovement)
     }
     return m_readFile->seek(finalPos, relativeMovement);
 }
+}
+}
 
+namespace glitch {
+namespace io {
+bool CLimitReadFile::readAsync(void *buffer, unsigned int sizeToRead, void (*callback)(int, int, IReadFile *, void *), void *userData)
+{
+    return readAsync(buffer, sizeToRead, getPos(), callback, userData);
+}
+}
+}
+
+namespace glitch {
+namespace io {
 bool CLimitReadFile::readAsync(void *buffer, unsigned int sizeToRead, long position, void (*callback)(int, int, IReadFile *, void *), void *userData)
 {
     m_unk_20 = position + m_unk_14;
@@ -113,12 +167,11 @@ bool CLimitReadFile::readAsync(void *buffer, unsigned int sizeToRead, long posit
     m_unk_20 += sizeToRead;
     return started;
 }
-
-bool CLimitReadFile::readAsync(void *buffer, unsigned int sizeToRead, void (*callback)(int, int, IReadFile *, void *), void *userData)
-{
-    return readAsync(buffer, sizeToRead, getPos(), callback, userData);
+}
 }
 
+namespace glitch {
+namespace io {
 int CLimitReadFile::read(void *buffer, unsigned int sizeToRead)
 {
     long pos = m_readFile->getPos();
@@ -136,5 +189,5 @@ int CLimitReadFile::read(void *buffer, unsigned int sizeToRead)
     }
     return bytesRead;
 }
-
-} }
+}
+}

@@ -1,5 +1,4 @@
-// Menus/CreateGameMenu.cpp
-// The pages on which the host of a local game chooses map, game type and limits.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/CreateGameMenu.h"
 #include "Menus/MpCreateAdvancedMenu.h"
 #include "Menus/MainMenuConfirm.h"
@@ -32,7 +31,6 @@ struct SLevelInfoMP
 };
 const SLevelInfoMP *GetLevelInfoMP(int);
 const SLevelInfoMP *GetIGMLevelInfoMP(int);
-
 enum
 {
     EVENT_SLIDE = 0,
@@ -69,7 +67,6 @@ enum
     STATE_START_SERVER = 3,
     STATE_LOAD = 4
 };
-
 namespace
 {
 const int BTN_TIME_LIMIT_VAL[] = { 5, 10, 15, 20 };
@@ -78,7 +75,6 @@ const int BTN_PLAYERL_VAL[] = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
 const int BTN_LVL_VAL[] = { 1, 3, 2, 0 };
 const int BTN_GAMET_VAL[] = { GAME_TYPE_DEATHMATCH, GAME_TYPE_TEAM };
 }
-
 #define COUNT_OF(table) (sizeof(table) / sizeof((table)[0]))
 
 static const char *GetString(int id)
@@ -86,25 +82,24 @@ static const char *GetString(int id)
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static inline bool IsArrowMenu(const FlashEventableObject *object)
 {
     return object->m_unk_C == OBJECT_ARROW_MENU;
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
 void CreateGameMenu::Update()
 {
     MenuState::Update();
     UpdateInternalState();
 }
+}
 
+namespace Menus {
 void CreateGameMenu::UpdateInternalState()
 {
     switch (m_unk_D8) {
@@ -148,7 +143,9 @@ void CreateGameMenu::UpdateInternalState()
     }
     }
 }
+}
 
+namespace Menus {
 void CreateGameMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -293,7 +290,9 @@ void CreateGameMenu::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
 void CreateGameMenu::GotFocus()
 {
     MenuState::GotFocus();
@@ -343,7 +342,9 @@ void CreateGameMenu::GotFocus()
     m_unk_D0 = 0;
     m_unk_D4->SetVisible(false);
 }
+}
 
+namespace Menus {
 void CreateGameMenu::SetDefaults()
 {
     int level = CGameSettings::GetInstance()->m_unk_584;
@@ -421,7 +422,9 @@ void CreateGameMenu::SetDefaults()
             MpManager::GetInstance()->m_unk_18 = 2;
     }
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::GotFocus()
 {
     MenuState::GotFocus();
@@ -476,7 +479,9 @@ void MpCreateAdvancedMenu::GotFocus()
     m_unk_C4 = MpManager::GetInstance()->m_unk_C == GAME_TYPE_DEATHMATCH ? 4 : 3;
     m_unk_C8 = 0;
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -562,7 +567,9 @@ void MpCreateAdvancedMenu::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::SetAdvancedScreenDefautls()
 {
     CGameSettings *settings = CGameSettings::GetInstance();
@@ -644,7 +651,9 @@ void MpCreateAdvancedMenu::SetAdvancedScreenDefautls()
         MpManager::GetInstance()->m_unk_18 = 2;
     MpManager::GetInstance()->m_unk_20 = 0;
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::FocusUpperControl()
 {
     int target = m_unk_A4 - 1;
@@ -656,7 +665,9 @@ void MpCreateAdvancedMenu::FocusUpperControl()
     }
     FocusButton(target);
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::FocusLowerControl()
 {
     int target = m_unk_A4 + 1;
@@ -668,7 +679,9 @@ void MpCreateAdvancedMenu::FocusLowerControl()
     }
     FocusButton(target);
 }
+}
 
+namespace Menus {
 CreateGameMenu::CreateGameMenu()
     : MenuState("CreateGameMenu"),
       m_unk_D8(0),
@@ -706,7 +719,9 @@ CreateGameMenu::CreateGameMenu()
     m_unk_E8 = new FlashCharacter("btn_gametype2", false);
     m_unk_EC = new FlashCharacter("txt_mode_create2", false);
 }
+}
 
+namespace Menus {
 MpCreateAdvancedMenu::MpCreateAdvancedMenu()
     : MenuState("MpCreateGameAdvanced")
 {
@@ -758,7 +773,9 @@ MpCreateAdvancedMenu::MpCreateAdvancedMenu()
     m_unk_5C.push_back(object);
     m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
 }
+}
 
+namespace Menus {
 void CreateGameMenu::HandleKeyboardEvent(EvKeyboard *event)
 {
     if (!event->m_pressed)
@@ -827,14 +844,18 @@ void CreateGameMenu::HandleKeyboardEvent(EvKeyboard *event)
         break;
     }
 }
+}
 
+namespace Menus {
 void CreateGameMenu::SetLevelNameField(int level)
 {
     char text[1024];
     GXCharToChar(text, GetString(GetIGMLevelInfoMP(level)->m_nameId), false);
     FlashManager::GetInstance()->SetText("txt_mapname", text, false);
 }
+}
 
+namespace Menus {
 void CreateGameMenu::FocusUpperControl()
 {
     int current = m_unk_A4;
@@ -854,7 +875,9 @@ void CreateGameMenu::FocusUpperControl()
     if (target == 3)
         m_unk_D4->SetVisible(true);
 }
+}
 
+namespace Menus {
 void CreateGameMenu::FocusLowerControl()
 {
     int current = m_unk_A4;
@@ -874,7 +897,9 @@ void CreateGameMenu::FocusLowerControl()
     if (target == 3)
         m_unk_D4->SetVisible(true);
 }
+}
 
+namespace Menus {
 void CreateGameMenu::FocusRightControl()
 {
     int current = m_unk_A4;
@@ -897,7 +922,9 @@ void CreateGameMenu::FocusRightControl()
     if (target == 3)
         m_unk_D4->SetVisible(true);
 }
+}
 
+namespace Menus {
 void CreateGameMenu::HandleMouseMoveEvent(const SEventInfo &event)
 {
     if (event.m_unk_20 == 0x102 || event.m_unk_20 == 0x103)
@@ -911,15 +938,21 @@ void CreateGameMenu::HandleMouseMoveEvent(const SEventInfo &event)
     if (m_unk_A4 == 3)
         m_unk_D4->SetVisible(true);
 }
+}
 
+namespace Menus {
 CreateGameMenu::~CreateGameMenu()
 {
 }
+}
 
+namespace Menus {
 MpCreateAdvancedMenu::~MpCreateAdvancedMenu()
 {
 }
+}
 
+namespace Menus {
 void CreateGameMenu::LostFocus()
 {
     m_unk_D8 = 0;
@@ -928,19 +961,25 @@ void CreateGameMenu::LostFocus()
     GetFlashEventManager()->SetHandler(0);
     m_unk_E0 = false;
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::LostFocus()
 {
     MenuState::LostFocus();
     GetFlashEventManager()->RemoveAllObjects();
     GetFlashEventManager()->SetHandler(0);
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::Update()
 {
     MenuState::Update();
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::HandleMouseMoveEvent(const SEventInfo &event)
 {
     MenuState::HandleMouseMoveEvent(event);
@@ -954,12 +993,16 @@ void MpCreateAdvancedMenu::HandleMouseMoveEvent(const SEventInfo &event)
         m_unk_CC = 0;
     }
 }
+}
 
-void MpCreateAdvancedMenu::FocusLeftControl()
+namespace Menus {
+void CreateGameMenu::FocusLeftControl()
 {
     FocusRightControl();
 }
+}
 
+namespace Menus {
 void MpCreateAdvancedMenu::FocusRightControl()
 {
     int current = m_unk_A4;
@@ -975,12 +1018,16 @@ void MpCreateAdvancedMenu::FocusRightControl()
     }
     FocusButton(target);
 }
-
-bool MpCreateAdvancedMenu::Notify(const MenuWidget *, int)
-{
-    return false;
 }
 
+namespace Menus {
+bool CreateGameMenu::Notify(const MenuWidget *, int)
+{
+    return true;
+}
+}
+
+namespace Menus {
 void CreateGameMenu::SetEnabledOtherObjects(int focused, bool enabled)
 {
     for (int index = 0; index < static_cast<int>(m_unk_5C.size()); ++index) {
@@ -988,15 +1035,18 @@ void CreateGameMenu::SetEnabledOtherObjects(int focused, bool enabled)
             m_unk_5C[index]->SetState(!enabled);
     }
 }
+}
 
-void CreateGameMenu::FocusLeftControl()
+namespace Menus {
+void MpCreateAdvancedMenu::FocusLeftControl()
 {
     FocusRightControl();
 }
-
-bool CreateGameMenu::Notify(const MenuWidget *, int)
-{
-    return true;
 }
 
+namespace Menus {
+bool MpCreateAdvancedMenu::Notify(const MenuWidget *, int)
+{
+    return false;
+}
 }

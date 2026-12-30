@@ -1,20 +1,33 @@
-// Menus/IgmOptionsSound.cpp
-// The sound page of the in-game menu.
+#include "glitch/ps/PSConstants.h"
+
 #include "Menus/IgmOptionsSound.h"
+
 #include "game/Application.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CStrings.h"
+
 #include "game/FlashButton.h"
+
 #include "game/FlashEventManager.h"
+
 #include "game/FlashManager.h"
+
 #include "game/FlashSliderCopSt.h"
+
 #include "game/FlashSwitchButtonCopSt.h"
+
 #include "game/MenuWidget.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "glitch/core/vector3d.h"
+
 #include <cstdio>
 
 void FLASH_DBG(int, char *, ...);
+
 void GXCharToChar(char *, const char *, bool);
 
 enum
@@ -32,6 +45,7 @@ enum
 
 #define VOICE_SAMPLE "vfx_level1_Kannon_14"
 
+
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
@@ -44,7 +58,35 @@ static FlashEventManager *GetFlashEventManager()
 }
 
 namespace Menus {
+bool IgmOptionsSound::Notify(const MenuWidget *, int)
+{
+    return true;
+}
+}
 
+namespace Menus {
+void IgmOptionsSound::Update()
+{
+    MenuState::Update();
+}
+}
+
+namespace Menus {
+void IgmOptionsSound::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+IgmOptionsSound::~IgmOptionsSound()
+{
+}
+}
+
+namespace Menus {
 IgmOptionsSound::IgmOptionsSound()
     : MenuState("IgmOptionsSound")
 {
@@ -61,11 +103,19 @@ IgmOptionsSound::IgmOptionsSound()
     m_flashButton = new FlashButton("btn_igmback", BUTTON_BACK, "txt_back", 764, false, false);
     m_unk_5C.push_back(m_flashButton);
 }
-
-IgmOptionsSound::~IgmOptionsSound()
-{
 }
 
+namespace Menus {
+void IgmOptionsSound::SetMasterVolume(int x, int y)
+{
+    m_unk_CC->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_3C = m_unk_CC->FloatValue();
+    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
+    FLASH_DBG(8, "master: %f", CGameSettings::GetInstance()->m_unk_3C);
+}
+}
+
+namespace Menus {
 void IgmOptionsSound::GotFocus()
 {
     MenuState::GotFocus();
@@ -93,48 +143,9 @@ void IgmOptionsSound::GotFocus()
     m_unk_C1 = false;
     GetFlashEventManager()->SetHandler(this);
 }
-
-void IgmOptionsSound::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
 }
 
-void IgmOptionsSound::Update()
-{
-    MenuState::Update();
-}
-
-bool IgmOptionsSound::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
-void IgmOptionsSound::SetMasterVolume(int x, int y)
-{
-    m_unk_CC->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_3C = m_unk_CC->FloatValue();
-    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
-    FLASH_DBG(8, "master: %f", CGameSettings::GetInstance()->m_unk_3C);
-}
-
-void IgmOptionsSound::SetSfxVolume(int x, int y)
-{
-    m_unk_D0->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_34 = m_unk_D0->FloatValue();
-    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
-    FLASH_DBG(8, "sfx: %f", CGameSettings::GetInstance()->m_unk_34);
-}
-
-void IgmOptionsSound::SetMusicVolume(int x, int y)
-{
-    m_unk_D4->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_38 = m_unk_D4->FloatValue();
-    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
-    FLASH_DBG(8, "music: %f", CGameSettings::GetInstance()->m_unk_38);
-}
-
+namespace Menus {
 void IgmOptionsSound::SetVfxVolume(int x, int y)
 {
     m_unk_D8->SetPos(x, y);
@@ -142,7 +153,29 @@ void IgmOptionsSound::SetVfxVolume(int x, int y)
     VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40, 0.0f);
     FLASH_DBG(8, "vfx: %f", CGameSettings::GetInstance()->m_unk_40);
 }
+}
 
+namespace Menus {
+void IgmOptionsSound::SetMusicVolume(int x, int y)
+{
+    m_unk_D4->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_38 = m_unk_D4->FloatValue();
+    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
+    FLASH_DBG(8, "music: %f", CGameSettings::GetInstance()->m_unk_38);
+}
+}
+
+namespace Menus {
+void IgmOptionsSound::SetSfxVolume(int x, int y)
+{
+    m_unk_D0->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_34 = m_unk_D0->FloatValue();
+    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
+    FLASH_DBG(8, "sfx: %f", CGameSettings::GetInstance()->m_unk_34);
+}
+}
+
+namespace Menus {
 void IgmOptionsSound::UpdateFocusedSlider(int slider, int x, int y)
 {
     if (slider == SLIDER_MASTER)
@@ -167,7 +200,9 @@ void IgmOptionsSound::UpdateFocusedSlider(int slider, int x, int y)
         VoxSoundManager::GetInstance()->Play(VOICE_SAMPLE, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
     }
 }
+}
 
+namespace Menus {
 void IgmOptionsSound::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -270,5 +305,4 @@ void IgmOptionsSound::HandleEvent(const SEventInfo &event)
         }
     }
 }
-
 }

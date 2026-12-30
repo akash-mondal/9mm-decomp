@@ -1,21 +1,35 @@
-// Menus/MainMenuControls.cpp
-// The sound and controls pages of the main menu.
+#include "glitch/ps/PSConstants.h"
+
 #include "Menus/MainMenuSounds.h"
+
 #include "Menus/MainMenuControls.h"
+
 #include "game/Application.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CStrings.h"
+
 #include "game/FlashButton.h"
+
 #include "game/FlashEventManager.h"
+
 #include "game/FlashManager.h"
+
 #include "game/FlashSliderCopSt.h"
+
 #include "game/FlashSwitchButtonCopSt.h"
+
 #include "game/MenuWidget.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "glitch/core/vector3d.h"
+
 #include <cstdio>
 
 void FLASH_DBG(int, char *, ...);
+
 void GXCharToChar(char *, const char *, bool);
 
 enum
@@ -41,6 +55,7 @@ enum
 
 #define VOICE_SAMPLE "vfx_level1_Kannon_14"
 
+
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
@@ -53,7 +68,64 @@ static FlashEventManager *GetFlashEventManager()
 }
 
 namespace Menus {
+bool MainMenuControls::Notify(const MenuWidget *, int)
+{
+    return true;
+}
+}
 
+namespace Menus {
+bool MainMenuSounds::Notify(const MenuWidget *, int)
+{
+    return true;
+}
+}
+
+namespace Menus {
+void MainMenuSounds::Update()
+{
+    MenuState::Update();
+}
+}
+
+namespace Menus {
+void MainMenuControls::Update()
+{
+    MenuState::Update();
+}
+}
+
+namespace Menus {
+void MainMenuSounds::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+void MainMenuControls::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+MainMenuSounds::~MainMenuSounds()
+{
+}
+}
+
+namespace Menus {
+MainMenuControls::~MainMenuControls()
+{
+}
+}
+
+namespace Menus {
 MainMenuSounds::MainMenuSounds()
     : MenuState("MainMenuSounds")
 {
@@ -70,213 +142,9 @@ MainMenuSounds::MainMenuSounds()
     m_flashButton = new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false);
     m_unk_5C.push_back(m_flashButton);
 }
-
-MainMenuSounds::~MainMenuSounds()
-{
 }
 
-void MainMenuSounds::GotFocus()
-{
-    MenuState::GotFocus();
-    FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
-
-    char title[1024];
-    GXCharToChar(title, GetString(128), false);
-    FlashManager::GetInstance()->SetText("txt_title_sounds", title, false);
-    FlashManager::GetInstance()->SetVisible("txt_title_sounds", true, false);
-
-    m_unk_CC->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_3C));
-    m_unk_D0->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_34));
-    m_unk_D4->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_38));
-    m_unk_D8->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_40));
-    m_unk_CC->UpdateSliderText();
-    m_unk_CC->UpdateSliderPosition();
-    m_unk_D0->UpdateSliderText();
-    m_unk_D0->UpdateSliderPosition();
-    m_unk_D4->UpdateSliderText();
-    m_unk_D4->UpdateSliderPosition();
-    m_unk_D8->UpdateSliderText();
-    m_unk_D8->UpdateSliderPosition();
-
-    m_unk_C1 = false;
-    GetFlashEventManager()->SetHandler(this);
-}
-
-void MainMenuSounds::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-void MainMenuSounds::Update()
-{
-    MenuState::Update();
-}
-
-bool MainMenuSounds::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
-void MainMenuSounds::SetMasterVolume(int x, int y)
-{
-    m_unk_CC->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_3C = m_unk_CC->FloatValue();
-    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
-    FLASH_DBG(8, "master: %f", CGameSettings::GetInstance()->m_unk_3C);
-}
-
-void MainMenuSounds::SetSfxVolume(int x, int y)
-{
-    m_unk_D0->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_34 = m_unk_D0->FloatValue();
-    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
-    FLASH_DBG(8, "sfx: %f", CGameSettings::GetInstance()->m_unk_34);
-}
-
-void MainMenuSounds::SetMusicVolume(int x, int y)
-{
-    m_unk_D4->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_38 = m_unk_D4->FloatValue();
-    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
-    FLASH_DBG(8, "music: %f", CGameSettings::GetInstance()->m_unk_38);
-}
-
-void MainMenuSounds::SetVfxVolume(int x, int y)
-{
-    m_unk_D8->SetPos(x, y);
-    CGameSettings::GetInstance()->m_unk_40 = m_unk_D8->FloatValue();
-    VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40, 0.0f);
-    FLASH_DBG(8, "vfx: %f", CGameSettings::GetInstance()->m_unk_40);
-}
-
-void MainMenuSounds::UpdateFocusedSlider(int slider, int x, int y)
-{
-    if (slider == SLIDER_MASTER)
-    {
-        SetMasterVolume(x, y);
-        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    }
-    else if (slider == SLIDER_SFX)
-    {
-        SetSfxVolume(x, y);
-        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    }
-    else if (slider == SLIDER_MUSIC)
-    {
-        SetMusicVolume(x, y);
-    }
-    else if (slider == SLIDER_VOICE)
-    {
-        SetVfxVolume(x, y);
-        if (VoxSoundManager::GetInstance()->IsPlaying(VOICE_SAMPLE))
-            VoxSoundManager::GetInstance()->Stop(VOICE_SAMPLE, 0);
-        VoxSoundManager::GetInstance()->Play(VOICE_SAMPLE, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    }
-}
-
-void MainMenuSounds::HandleEvent(const SEventInfo &event)
-{
-    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C == EVENT_SLIDE)
-    {
-        if (event.m_weaponSwitcher->m_unk_C != 10)
-            return;
-
-        if (event.m_unk_20 == SLIDER_MASTER)
-        {
-            SetMasterVolume(event.m_unk_18, event.m_unk_1C);
-            m_unk_D0->SetEnable(false);
-            m_unk_D4->SetEnable(false);
-            m_unk_D8->SetEnable(false);
-        }
-        else if (event.m_unk_20 == SLIDER_SFX)
-        {
-            SetSfxVolume(event.m_unk_18, event.m_unk_1C);
-            m_unk_CC->SetEnable(false);
-            m_unk_D4->SetEnable(false);
-            m_unk_D8->SetEnable(false);
-        }
-        else if (event.m_unk_20 == SLIDER_MUSIC)
-        {
-            SetMusicVolume(event.m_unk_18, event.m_unk_1C);
-            m_unk_CC->SetEnable(false);
-            m_unk_D0->SetEnable(false);
-            m_unk_D8->SetEnable(false);
-        }
-        else if (event.m_unk_20 == SLIDER_VOICE)
-        {
-            SetVfxVolume(event.m_unk_18, event.m_unk_1C);
-            m_unk_CC->SetEnable(false);
-            m_unk_D0->SetEnable(false);
-            m_unk_D4->SetEnable(false);
-        }
-
-        if (!m_unk_C1)
-        {
-            m_unk_B8 = 1;
-            m_flashButton->SetEnable(false);
-            m_unk_C1 = true;
-        }
-    }
-    else if (event.m_unk_C == EVENT_CLICK)
-    {
-        if (m_unk_C1)
-        {
-            m_unk_B8 = 0;
-            m_unk_BC = -1;
-            m_flashButton->SetState(1);
-            m_flashButton->SetState(0);
-            m_unk_C1 = false;
-
-            switch (event.m_unk_20)
-            {
-            case SLIDER_MASTER:
-                VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-                SetMasterVolume(event.m_unk_18, event.m_unk_1C);
-                break;
-            case SLIDER_SFX:
-                VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-                SetSfxVolume(event.m_unk_18, event.m_unk_1C);
-                break;
-            case SLIDER_MUSIC:
-                SetMusicVolume(event.m_unk_18, event.m_unk_1C);
-                break;
-            case SLIDER_VOICE:
-                if (VoxSoundManager::GetInstance()->IsPlaying(VOICE_SAMPLE))
-                    VoxSoundManager::GetInstance()->Stop(VOICE_SAMPLE, 0);
-                VoxSoundManager::GetInstance()->Play(VOICE_SAMPLE, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-                SetVfxVolume(event.m_unk_18, event.m_unk_1C);
-                break;
-            }
-
-            m_unk_CC->SetEnable(true);
-            m_unk_D0->SetEnable(true);
-            m_unk_D4->SetEnable(true);
-            m_unk_D8->SetEnable(true);
-            return;
-        }
-
-        switch (event.m_unk_20)
-        {
-        case BUTTON_BACK:
-            FLASH_DBG(8, "BACK");
-            VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-            FlashManager::GetInstance()->PopMenu(false);
-            CGameSettings::GetInstance()->Save();
-            break;
-        case BUTTON_MUSIC_BOX:
-            FLASH_DBG(8, "BACK");
-            FlashManager::GetInstance()->PushMenu("MainMenuMusicBox", false);
-            break;
-        }
-    }
-}
-
+namespace Menus {
 MainMenuControls::MainMenuControls()
     : MenuState("MainMenuControls")
 {
@@ -301,75 +169,9 @@ MainMenuControls::MainMenuControls()
     m_unk_E4 = new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false);
     m_unk_5C.push_back(m_unk_E4);
 }
-
-MainMenuControls::~MainMenuControls()
-{
 }
 
-void MainMenuControls::GotFocus()
-{
-    MenuState::GotFocus();
-
-    char title[128];
-    GXCharToChar(title, GetString(129), false);
-    FlashManager::GetInstance()->SetText("txt_title_controls", title, false);
-    FlashManager::GetInstance()->SetVisible("txt_title_controls", true, false);
-    GXCharToChar(m_unk_E8, GetString(1416), false);
-    GXCharToChar(m_unk_2E8, GetString(1415), false);
-
-    m_unk_C4->On(CGameSettings::GetInstance()->m_unk_51);
-    m_unk_C4->PrepSwitcher();
-    m_unk_C8->On(CGameSettings::GetInstance()->m_unk_1F);
-    m_unk_C8->PrepSwitcher();
-
-    bool crouchToggles = CGameSettings::GetInstance()->m_unk_6C;
-    m_unk_CC->On(crouchToggles);
-    m_unk_CC->PrepSwitcher();
-    if (crouchToggles)
-        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", m_unk_2E8, false);
-    else
-        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", m_unk_E8, false);
-    FlashManager::GetInstance()->SetVisible("txt_crouch_togglehold", true, false);
-
-    bool slowmoToggles = CGameSettings::GetInstance()->m_unk_6D;
-    m_unk_D0->On(slowmoToggles);
-    m_unk_D0->PrepSwitcher();
-    if (slowmoToggles)
-        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", m_unk_2E8, false);
-    else
-        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", m_unk_E8, false);
-    FlashManager::GetInstance()->SetVisible("txt_slowmo_togglehold", true, false);
-
-    m_unk_DC->On(CGameSettings::GetInstance()->m_unk_75);
-    m_unk_DC->PrepSwitcher();
-
-    int sensitivity = static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_54);
-    if (sensitivity < 5.0f)
-        sensitivity = 5;
-    m_flashSliderCopSt->SetValue(sensitivity);
-    m_flashSliderCopSt->UpdateSliderText();
-    m_flashSliderCopSt->UpdateSliderPosition();
-
-    GetFlashEventManager()->SetHandler(this);
-}
-
-void MainMenuControls::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
-void MainMenuControls::Update()
-{
-    MenuState::Update();
-}
-
-bool MainMenuControls::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
+namespace Menus {
 void MainMenuControls::SetSensitivity(int x, int y)
 {
     m_flashSliderCopSt->SetPos(x, y);
@@ -378,12 +180,16 @@ void MainMenuControls::SetSensitivity(int x, int y)
         sensitivity = 0.05f;
     CGameSettings::GetInstance()->m_unk_54 = sensitivity;
 }
+}
 
+namespace Menus {
 void MainMenuControls::UpdateFocusedSlider(int, int x, int y)
 {
     SetSensitivity(x, y);
 }
+}
 
+namespace Menus {
 void MainMenuControls::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -526,5 +332,252 @@ void MainMenuControls::HandleEvent(const SEventInfo &event)
         }
     }
 }
+}
 
+namespace Menus {
+void MainMenuControls::GotFocus()
+{
+    MenuState::GotFocus();
+
+    char title[128];
+    GXCharToChar(title, GetString(129), false);
+    FlashManager::GetInstance()->SetText("txt_title_controls", title, false);
+    FlashManager::GetInstance()->SetVisible("txt_title_controls", true, false);
+    GXCharToChar(m_unk_E8, GetString(1416), false);
+    GXCharToChar(m_unk_2E8, GetString(1415), false);
+
+    m_unk_C4->On(CGameSettings::GetInstance()->m_unk_51);
+    m_unk_C4->PrepSwitcher();
+    m_unk_C8->On(CGameSettings::GetInstance()->m_unk_1F);
+    m_unk_C8->PrepSwitcher();
+
+    bool crouchToggles = CGameSettings::GetInstance()->m_unk_6C;
+    m_unk_CC->On(crouchToggles);
+    m_unk_CC->PrepSwitcher();
+    if (crouchToggles)
+        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", m_unk_2E8, false);
+    else
+        FlashManager::GetInstance()->SetText("txt_crouch_togglehold", m_unk_E8, false);
+    FlashManager::GetInstance()->SetVisible("txt_crouch_togglehold", true, false);
+
+    bool slowmoToggles = CGameSettings::GetInstance()->m_unk_6D;
+    m_unk_D0->On(slowmoToggles);
+    m_unk_D0->PrepSwitcher();
+    if (slowmoToggles)
+        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", m_unk_2E8, false);
+    else
+        FlashManager::GetInstance()->SetText("txt_slowmo_togglehold", m_unk_E8, false);
+    FlashManager::GetInstance()->SetVisible("txt_slowmo_togglehold", true, false);
+
+    m_unk_DC->On(CGameSettings::GetInstance()->m_unk_75);
+    m_unk_DC->PrepSwitcher();
+
+    int sensitivity = static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_54);
+    if (sensitivity < 5.0f)
+        sensitivity = 5;
+    m_flashSliderCopSt->SetValue(sensitivity);
+    m_flashSliderCopSt->UpdateSliderText();
+    m_flashSliderCopSt->UpdateSliderPosition();
+
+    GetFlashEventManager()->SetHandler(this);
+}
+}
+
+namespace Menus {
+void MainMenuSounds::SetVfxVolume(int x, int y)
+{
+    m_unk_D8->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_40 = m_unk_D8->FloatValue();
+    VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40, 0.0f);
+    FLASH_DBG(8, "vfx: %f", CGameSettings::GetInstance()->m_unk_40);
+}
+}
+
+namespace Menus {
+void MainMenuSounds::SetMusicVolume(int x, int y)
+{
+    m_unk_D4->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_38 = m_unk_D4->FloatValue();
+    VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38, 0.0f);
+    FLASH_DBG(8, "music: %f", CGameSettings::GetInstance()->m_unk_38);
+}
+}
+
+namespace Menus {
+void MainMenuSounds::SetSfxVolume(int x, int y)
+{
+    m_unk_D0->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_34 = m_unk_D0->FloatValue();
+    VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34, 0.0f);
+    FLASH_DBG(8, "sfx: %f", CGameSettings::GetInstance()->m_unk_34);
+}
+}
+
+namespace Menus {
+void MainMenuSounds::SetMasterVolume(int x, int y)
+{
+    m_unk_CC->SetPos(x, y);
+    CGameSettings::GetInstance()->m_unk_3C = m_unk_CC->FloatValue();
+    VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C, 0.0f);
+    FLASH_DBG(8, "master: %f", CGameSettings::GetInstance()->m_unk_3C);
+}
+}
+
+namespace Menus {
+void MainMenuSounds::UpdateFocusedSlider(int slider, int x, int y)
+{
+    if (slider == SLIDER_MASTER)
+    {
+        SetMasterVolume(x, y);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    }
+    else if (slider == SLIDER_SFX)
+    {
+        SetSfxVolume(x, y);
+        VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    }
+    else if (slider == SLIDER_MUSIC)
+    {
+        SetMusicVolume(x, y);
+    }
+    else if (slider == SLIDER_VOICE)
+    {
+        SetVfxVolume(x, y);
+        if (VoxSoundManager::GetInstance()->IsPlaying(VOICE_SAMPLE))
+            VoxSoundManager::GetInstance()->Stop(VOICE_SAMPLE, 0);
+        VoxSoundManager::GetInstance()->Play(VOICE_SAMPLE, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    }
+}
+}
+
+namespace Menus {
+void MainMenuSounds::HandleEvent(const SEventInfo &event)
+{
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C == EVENT_SLIDE)
+    {
+        if (event.m_weaponSwitcher->m_unk_C != 10)
+            return;
+
+        if (event.m_unk_20 == SLIDER_MASTER)
+        {
+            SetMasterVolume(event.m_unk_18, event.m_unk_1C);
+            m_unk_D0->SetEnable(false);
+            m_unk_D4->SetEnable(false);
+            m_unk_D8->SetEnable(false);
+        }
+        else if (event.m_unk_20 == SLIDER_SFX)
+        {
+            SetSfxVolume(event.m_unk_18, event.m_unk_1C);
+            m_unk_CC->SetEnable(false);
+            m_unk_D4->SetEnable(false);
+            m_unk_D8->SetEnable(false);
+        }
+        else if (event.m_unk_20 == SLIDER_MUSIC)
+        {
+            SetMusicVolume(event.m_unk_18, event.m_unk_1C);
+            m_unk_CC->SetEnable(false);
+            m_unk_D0->SetEnable(false);
+            m_unk_D8->SetEnable(false);
+        }
+        else if (event.m_unk_20 == SLIDER_VOICE)
+        {
+            SetVfxVolume(event.m_unk_18, event.m_unk_1C);
+            m_unk_CC->SetEnable(false);
+            m_unk_D0->SetEnable(false);
+            m_unk_D4->SetEnable(false);
+        }
+
+        if (!m_unk_C1)
+        {
+            m_unk_B8 = 1;
+            m_flashButton->SetEnable(false);
+            m_unk_C1 = true;
+        }
+    }
+    else if (event.m_unk_C == EVENT_CLICK)
+    {
+        if (m_unk_C1)
+        {
+            m_unk_B8 = 0;
+            m_unk_BC = -1;
+            m_flashButton->SetState(1);
+            m_flashButton->SetState(0);
+            m_unk_C1 = false;
+
+            switch (event.m_unk_20)
+            {
+            case SLIDER_MASTER:
+                VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+                SetMasterVolume(event.m_unk_18, event.m_unk_1C);
+                break;
+            case SLIDER_SFX:
+                VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+                SetSfxVolume(event.m_unk_18, event.m_unk_1C);
+                break;
+            case SLIDER_MUSIC:
+                SetMusicVolume(event.m_unk_18, event.m_unk_1C);
+                break;
+            case SLIDER_VOICE:
+                if (VoxSoundManager::GetInstance()->IsPlaying(VOICE_SAMPLE))
+                    VoxSoundManager::GetInstance()->Stop(VOICE_SAMPLE, 0);
+                VoxSoundManager::GetInstance()->Play(VOICE_SAMPLE, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+                SetVfxVolume(event.m_unk_18, event.m_unk_1C);
+                break;
+            }
+
+            m_unk_CC->SetEnable(true);
+            m_unk_D0->SetEnable(true);
+            m_unk_D4->SetEnable(true);
+            m_unk_D8->SetEnable(true);
+            return;
+        }
+
+        switch (event.m_unk_20)
+        {
+        case BUTTON_BACK:
+            FLASH_DBG(8, "BACK");
+            VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+            FlashManager::GetInstance()->PopMenu(false);
+            CGameSettings::GetInstance()->Save();
+            break;
+        case BUTTON_MUSIC_BOX:
+            FLASH_DBG(8, "BACK");
+            FlashManager::GetInstance()->PushMenu("MainMenuMusicBox", false);
+            break;
+        }
+    }
+}
+}
+
+namespace Menus {
+void MainMenuSounds::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager::GetInstance()->SetVisible("widgetIGM", true, false);
+
+    char title[1024];
+    GXCharToChar(title, GetString(128), false);
+    FlashManager::GetInstance()->SetText("txt_title_sounds", title, false);
+    FlashManager::GetInstance()->SetVisible("txt_title_sounds", true, false);
+
+    m_unk_CC->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_3C));
+    m_unk_D0->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_34));
+    m_unk_D4->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_38));
+    m_unk_D8->SetValue(static_cast<int>(100.0f * CGameSettings::GetInstance()->m_unk_40));
+    m_unk_CC->UpdateSliderText();
+    m_unk_CC->UpdateSliderPosition();
+    m_unk_D0->UpdateSliderText();
+    m_unk_D0->UpdateSliderPosition();
+    m_unk_D4->UpdateSliderText();
+    m_unk_D4->UpdateSliderPosition();
+    m_unk_D8->UpdateSliderText();
+    m_unk_D8->UpdateSliderPosition();
+
+    m_unk_C1 = false;
+    GetFlashEventManager()->SetHandler(this);
+}
 }

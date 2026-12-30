@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GS_InGameMenuFlash.h"
 #include "game/FlashManager.h"
 #include "game/MpManager.h"
@@ -9,6 +10,10 @@ extern "C" void ActivateStatusBar(int activate);
 bool GS_InGameMenuFlash::isKindOf(int kind)
 {
     return kind == 2;
+}
+
+GS_InGameMenuFlash::GS_InGameMenuFlash()
+{
 }
 
 int GS_InGameMenuFlash::Create()
@@ -58,9 +63,5 @@ void GS_InGameMenuFlash::Resume()
 }
 
 void GS_InGameMenuFlash::Pause()
-{
-}
-
-GS_InGameMenuFlash::GS_InGameMenuFlash()
 {
 }

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentActorsCollision.h"
 #include "functions.h"
 #include "globals.h"
@@ -10,17 +11,6 @@
 
 
 
-void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
-{
-    m_unk_4 = memoryStream->ReadFloat();
-    m_unk_8 = memoryStream->ReadFloat();
-    m_unk_C = memoryStream->ReadFloat();
-}
-
-CComponentActorsCollision::~CComponentActorsCollision()
-{
-}
-
 void CActorsCollisionComponent::Load(CMemoryStream *stream)
 {
     if (stream) {
@@ -30,6 +20,28 @@ void CActorsCollisionComponent::Load(CMemoryStream *stream)
         m_componentActorsCollision =
             static_cast<CComponentActorsCollision *>(m_unk_8);
     }
+}
+
+CComponentActorsCollision::~CComponentActorsCollision()
+{
+}
+
+CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_18(false)
+{
+}
+
+void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
+{
+    m_unk_4 = memoryStream->ReadFloat();
+    m_unk_8 = memoryStream->ReadFloat();
+    m_unk_C = memoryStream->ReadFloat();
+}
+
+CActorsCollisionComponent::~CActorsCollisionComponent()
+{
+    if (m_componentActorsCollision && m_componentActorsCollision != m_unk_8)
+        delete m_componentActorsCollision;
 }
 
 void CActorsCollisionComponent::Init()
@@ -72,18 +84,7 @@ int CActorsCollisionComponent::GetType() const
     return 0x10;
 }
 
-
+// place unknown
 void CActorsCollisionComponent::onEvent(const IEvent *, const EventManager *)
-{
-}
-
-CActorsCollisionComponent::~CActorsCollisionComponent()
-{
-    if (m_componentActorsCollision && m_componentActorsCollision != m_unk_8)
-        delete m_componentActorsCollision;
-}
-
-CActorsCollisionComponent::CActorsCollisionComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_18(false)
 {
 }

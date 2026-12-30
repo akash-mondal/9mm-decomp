@@ -12,13 +12,6 @@ extern InteractiveMusicEntry SOUNDS[11];
 extern const char *SOUNDS_TO_TURN_OFF[7];
 
 template <>
-int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::compare(
-    const std::basic_string<char, std::char_traits<char>, std::allocator<char> > &) const;
-template <>
-std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(
-    const std::basic_string<char, std::char_traits<char>, std::allocator<char> > &);
-
-template <>
 void std::vector<std::pair<std::string, std::string> >::push_back(
     const std::pair<std::string, std::string> &) __attribute__((noinline));
 

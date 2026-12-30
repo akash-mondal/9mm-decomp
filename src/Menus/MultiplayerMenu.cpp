@@ -1,5 +1,4 @@
-// Menus/MultiplayerMenu.cpp
-// The first page of the multiplayer menu: online, local wireless network, bluetooth.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/MultiplayerMenu.h"
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
@@ -16,7 +15,6 @@
 void FLASH_DBG(int, char *, ...);
 void GXCharToChar(char *, const char *, bool);
 extern "C" bool MP_IsWLanEnabled();
-
 enum
 {
     EVENT_CLICK = 2,
@@ -31,68 +29,12 @@ enum
     GAME_LOCAL_WIFI = 2,
     GAME_LOCAL_BLUETOOTH = 3
 };
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
-MultiplayerMenu::MultiplayerMenu()
-    : MenuState("MultiplayerMenu")
-{
-    m_unk_C1 = false;
-    m_unk_C2 = true;
-    m_unk_90.push_back(4);
-    m_unk_5C.push_back(new FlashButton("btn_lok_online", BUTTON_ONLINE, "txt_online", 802, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_lok_localwifi", BUTTON_LOCAL_WIFI, "txt_localwifi", 160, false, false));
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
-    FlashManager::GetInstance();
-}
-
-MultiplayerMenu::~MultiplayerMenu()
-{
-}
-
-void MultiplayerMenu::GotFocus()
-{
-    MenuState::GotFocus();
-    ShowTexts(false);
-    m_unk_C1 = false;
-    FlashManager::GetInstance()->SetVisible("mc_logo", false, false);
-    for (int index = 0; index < m_unk_5C.size(); ++index)
-        GetFlashEventManager()->Add(m_unk_5C[index]);
-    GetFlashEventManager()->SetHandler(this);
-    CGameSettings::GetInstance()->m_unk_4 = true;
-}
-
-void MultiplayerMenu::LostFocus()
-{
-    MenuState::LostFocus();
-    FlashManager::GetInstance();
-    ShowTexts(false);
-    m_unk_C2 = true;
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(0);
-}
-
-void MultiplayerMenu::Update()
-{
-    MenuState::Update();
-    if (m_unk_C1 && !WidgetAnimationPlaying())
-        FlashManager::GetInstance()->PopMenu(false);
-    if (m_unk_C0 && m_unk_C2 && !WidgetAnimationPlaying()) {
-        ShowTexts(true);
-        m_unk_C2 = false;
-    }
-}
-
-bool MultiplayerMenu::Notify(const MenuWidget *, int)
-{
-    return true;
-}
-
 void MultiplayerMenu::HandleEvent(const SEventInfo &event)
 {
     if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
@@ -154,7 +96,68 @@ void MultiplayerMenu::HandleEvent(const SEventInfo &event)
         break;
     }
 }
+}
 
+namespace Menus {
+void MultiplayerMenu::GotFocus()
+{
+    MenuState::GotFocus();
+    ShowTexts(false);
+    m_unk_C1 = false;
+    FlashManager::GetInstance()->SetVisible("mc_logo", false, false);
+    for (int index = 0; index < m_unk_5C.size(); ++index)
+        GetFlashEventManager()->Add(m_unk_5C[index]);
+    GetFlashEventManager()->SetHandler(this);
+    CGameSettings::GetInstance()->m_unk_4 = true;
+}
+}
+
+namespace Menus {
+void MultiplayerMenu::Update()
+{
+    MenuState::Update();
+    if (m_unk_C1 && !WidgetAnimationPlaying())
+        FlashManager::GetInstance()->PopMenu(false);
+    if (m_unk_C0 && m_unk_C2 && !WidgetAnimationPlaying()) {
+        ShowTexts(true);
+        m_unk_C2 = false;
+    }
+}
+}
+
+namespace Menus {
+MultiplayerMenu::MultiplayerMenu()
+    : MenuState("MultiplayerMenu")
+{
+    m_unk_C1 = false;
+    m_unk_C2 = true;
+    m_unk_90.push_back(4);
+    m_unk_5C.push_back(new FlashButton("btn_lok_online", BUTTON_ONLINE, "txt_online", 802, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_lok_localwifi", BUTTON_LOCAL_WIFI, "txt_localwifi", 160, false, false));
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 764, false, false));
+    FlashManager::GetInstance();
+}
+}
+
+namespace Menus {
+MultiplayerMenu::~MultiplayerMenu()
+{
+}
+}
+
+namespace Menus {
+void MultiplayerMenu::LostFocus()
+{
+    MenuState::LostFocus();
+    FlashManager::GetInstance();
+    ShowTexts(false);
+    m_unk_C2 = true;
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(0);
+}
+}
+
+namespace Menus {
 void MultiplayerMenu::ShowTexts(bool visible)
 {
     FlashManager::GetInstance();
@@ -169,5 +172,11 @@ void MultiplayerMenu::ShowTexts(bool visible)
     for (int index = 0; index < m_unk_5C.size(); ++index)
         static_cast<FlashButton *>(m_unk_5C[index])->SetVisible(visible);
 }
+}
 
+namespace Menus {
+bool MultiplayerMenu::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

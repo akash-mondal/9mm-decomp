@@ -10,13 +10,13 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **6,245** | **600 KB** |
+| **Byte for byte the original** | **6,776** | **744 KB** |
 | Rewritten, every branch tested or bytes identical | 7,343 | 857 KB |
 | Rewritten, some branches not reached by the test | 464 | 239 KB |
 | Rewritten, cannot be run by the test yet | 100 | 54 KB |
 | **To write in all** | **12,764** | **2,689 KB** |
 
-Of the original's 707 source files, **149 are fully linked**: 39 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 53 of the open-source C libraries and 23 of gameswf. Another 2,623 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 707 source files, **175 are fully linked**: 56 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 59 of the open-source C libraries and 26 of gameswf. Another 3,561 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
 Tested so far: **61.2 %** of the functions, **40.7 %** of the code.
 
@@ -61,8 +61,10 @@ These are not rewritten. The official releases, compiled as whole files with the
 | Library | Compiler | Switches | Identical functions | Machine code |
 |---|---|---|---:|---:|
 | FreeType 2.3.7 | GCC 4.0.1 | `-O3 -mdynamic-no-pic -msse3` | 579 | 211 KB |
-| Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 452 | 151 KB |
-| libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 122 | 50 KB |
+| Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 454 | 160 KB |
+| libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 123 | 51 KB |
+| TinyXML 2.5.3, altered | GCC 4.2.1 | `-O3 -fPIC -fno-exceptions -fno-rtti -msse3 -mtune=core2` | 107 | 21 KB |
+| DDHidLib 1.1 (Objective-C) | GCC 4.2.1 | `-Os -fno-regmove -fnext-runtime -fobjc-exceptions -mdynamic-no-pic -mtune=core2 -msse3` | 198 | 19 KB |
 | Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 18 | 13 KB |
 | zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 11 | 6 KB |
 
@@ -70,7 +72,7 @@ FreeType was built with the older GCC 4.0.1, which still reorders instructions f
 
 ## Flash player (gameswf)
 
-The game's Flash menus run on gameswf, a public domain library that Gameloft changed. `libs/gameswf/` is the public release altered until it gives the bytes of the original: **2,042 functions, 295 KB** so far. These are counted from whole files.
+The game's Flash menus run on gameswf, a public domain library that Gameloft changed. `libs/gameswf/` is the public release altered until it gives the bytes of the original: **2,043 functions, 298 KB** so far. These are counted from whole files.
 
 ## Library templates
 
@@ -106,6 +108,8 @@ A passing test is strong evidence, not proof. Field names such as `m_unk_1C` mea
 - `src/include/`: class layouts worked out from the program
 - `src/start/`: files of which the original's linker left only the start-up routine
 - `libs/gameswf/`: gameswf, altered
+- `libs/tinyxml/`: TinyXML 2.5.3, altered (the game has a version in which nodes do not have to own their children)
+- `libs/ddhidlib/`: declarations with which DDHidLib 1.1 compiles without the headers of Apple
 - `templates/`: generated callers of library templates
 - `tools/`: the tester and the work queue
 - `progress.json`: the numbers above
@@ -116,6 +120,7 @@ Parts of the game's engine descend from open-source projects, and the rewritten 
 
 - `glitch`: [Irrlicht Engine](https://irrlicht.sourceforge.io) 1.5, Copyright (C) 2002-2009 Nikolaus Gebhardt, zlib licence
 - `gameswf`: gameswf by Thatcher Ulrich and others, public domain
+- `libs/tinyxml`: TinyXML by Lee Thomason, Yves Berquin and Andrew Ellerton, zlib licence
 - Some menu, Flash and app classes (`RenderFX`, `MenuFX`, `MenuState`, `MenuWidget`, `Application`, `PostEffects`): the [OpenGangstar](https://github.com/OpenGangstar) decompilations of other games on the same engine served as a guide. MIT licence, Copyright (c) 2026 the Gangstar: Miami Vindication, Gangstar Rio: City of Saints and Gangstar: West Coast Hustle decompilation contributors. The licence text is in `LICENSE.OpenGangstar`
 
 - `tools/mutate.py`: from [Byte Tactics](https://github.com/gibbo101/ra2-decomp), MIT licence, Copyright (c) 2026 Hector Bailey. The licence text is in the file

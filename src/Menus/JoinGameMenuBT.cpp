@@ -1,5 +1,4 @@
-// Menus/JoinGameMenuBT.cpp
-// Joins the bluetooth game of the device next to this one.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/JoinGameMenuBT.h"
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
@@ -22,7 +21,6 @@ struct SLevelInfoMP
     int m_nameId;
 };
 const SLevelInfoMP *GetLevelInfoMP(int);
-
 enum
 {
     MESSAGE_SERVER_FULL = 2,
@@ -35,70 +33,25 @@ enum
     STATE_WAIT_FOR_GAME = 3,
     STATE_LOAD = 4
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
-JoinGameMenuBT::JoinGameMenuBT()
-    : MenuState("JoinGameMenuBT")
-{
-    m_unk_C4 = 0;
-    m_unk_C8 = false;
-    m_unk_C9 = false;
-    m_unk_90.push_back(28);
-}
-
-JoinGameMenuBT::~JoinGameMenuBT()
-{
-}
-
-void JoinGameMenuBT::GotFocus()
-{
-    MenuState::GotFocus();
-    FlashManager *flash = FlashManager::GetInstance();
-    char text[1024];
-    GXCharToChar(text, GetString(1043), false);
-    flash->SetText("txt_loggingin", text, false);
-    flash->SetVisible("txt_loggingin", true, false);
-    GetFlashEventManager()->SetHandler(this);
-    m_unk_C4 = STATE_START;
-    CGameSettings::GetInstance()->m_unk_68 = 6;
-    CGameSettings::GetInstance()->m_unk_4 = false;
-}
-
-void JoinGameMenuBT::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-    m_unk_C4 = 0;
-}
-
 void JoinGameMenuBT::Update()
 {
     MenuState::Update();
     UpdateInternalState();
 }
-
-bool JoinGameMenuBT::Notify(const MenuWidget *, int)
-{
-    return true;
 }
 
-void JoinGameMenuBT::HandleEvent(const SEventInfo &)
-{
-}
-
+namespace Menus {
 void JoinGameMenuBT::UpdateInternalState()
 {
     switch (m_unk_C4)
@@ -146,7 +99,9 @@ void JoinGameMenuBT::UpdateInternalState()
     }
     }
 }
+}
 
+namespace Menus {
 void JoinGameMenuBT::HandleIncomingMessage()
 {
     unsigned int size;
@@ -202,5 +157,60 @@ void JoinGameMenuBT::HandleIncomingMessage()
         }
     }
 }
+}
 
+namespace Menus {
+void JoinGameMenuBT::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager *flash = FlashManager::GetInstance();
+    char text[1024];
+    GXCharToChar(text, GetString(1043), false);
+    flash->SetText("txt_loggingin", text, false);
+    flash->SetVisible("txt_loggingin", true, false);
+    GetFlashEventManager()->SetHandler(this);
+    m_unk_C4 = STATE_START;
+    CGameSettings::GetInstance()->m_unk_68 = 6;
+    CGameSettings::GetInstance()->m_unk_4 = false;
+}
+}
+
+namespace Menus {
+JoinGameMenuBT::JoinGameMenuBT()
+    : MenuState("JoinGameMenuBT")
+{
+    m_unk_C4 = 0;
+    m_unk_C8 = false;
+    m_unk_C9 = false;
+    m_unk_90.push_back(28);
+}
+}
+
+namespace Menus {
+JoinGameMenuBT::~JoinGameMenuBT()
+{
+}
+}
+
+namespace Menus {
+void JoinGameMenuBT::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+    m_unk_C4 = 0;
+}
+}
+
+namespace Menus {
+void JoinGameMenuBT::HandleEvent(const SEventInfo &)
+{
+}
+}
+
+namespace Menus {
+bool JoinGameMenuBT::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

@@ -21,11 +21,17 @@ namespace gameswf
 	struct vector2df
 	{
 		float	m_x, m_y;
+
+		vector2df() {}
+		vector2df(float x, float y) : m_x(x), m_y(y) {}
 	};
 
 	struct vector3df
 	{
 		float	m_x, m_y, m_z;
+
+		vector3df() {}
+		vector3df(float x, float y, float z) : m_x(x), m_y(y), m_z(z) {}
 	};
 
 	struct vertex

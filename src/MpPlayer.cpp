@@ -97,7 +97,7 @@ glitch::core::vector3df MpPlayer::GetPositionInTime(std::vector<PlayerPosition> 
     {
         const PlayerPosition &current = positions[i];
         if (current.m_unk_C == time)
-            return glitch::core::vector3df(current.m_unk_0, current.m_unk_4, current.m_unk_8);
+            return current.m_unk_0;
 
         if (current.m_unk_C < time)
         {
@@ -107,18 +107,18 @@ glitch::core::vector3df MpPlayer::GetPositionInTime(std::vector<PlayerPosition> 
                 float factor = 1.0f / static_cast<float>(current.m_unk_C - previous.m_unk_C);
                 float delta = static_cast<float>(time - previous.m_unk_C);
                 return glitch::core::vector3df(
-                    delta * (current.m_unk_0 - previous.m_unk_0) * factor + previous.m_unk_0,
-                    delta * (current.m_unk_4 - previous.m_unk_4) * factor + previous.m_unk_4,
-                    delta * (current.m_unk_8 - previous.m_unk_8) * factor + previous.m_unk_8);
+                    delta * (current.m_unk_0.X - previous.m_unk_0.X) * factor + previous.m_unk_0.X,
+                    delta * (current.m_unk_0.Y - previous.m_unk_0.Y) * factor + previous.m_unk_0.Y,
+                    delta * (current.m_unk_0.Z - previous.m_unk_0.Z) * factor + previous.m_unk_0.Z);
             }
 
             const PlayerPosition &next = positions[i + 1];
             float factor = 1.0f / static_cast<float>(next.m_unk_C - current.m_unk_C);
             float delta = static_cast<float>(time - current.m_unk_C);
             return glitch::core::vector3df(
-                delta * (next.m_unk_0 - current.m_unk_0) * factor + current.m_unk_0,
-                delta * (next.m_unk_4 - current.m_unk_4) * factor + current.m_unk_4,
-                delta * (next.m_unk_8 - current.m_unk_8) * factor + current.m_unk_8);
+                delta * (next.m_unk_0.X - current.m_unk_0.X) * factor + current.m_unk_0.X,
+                delta * (next.m_unk_0.Y - current.m_unk_0.Y) * factor + current.m_unk_0.Y,
+                delta * (next.m_unk_0.Z - current.m_unk_0.Z) * factor + current.m_unk_0.Z);
         }
     }
 
@@ -127,9 +127,9 @@ glitch::core::vector3df MpPlayer::GetPositionInTime(std::vector<PlayerPosition> 
     float factor = 1.0f / static_cast<float>(second.m_unk_C - first.m_unk_C);
     float delta = static_cast<float>(time - first.m_unk_C);
     return glitch::core::vector3df(
-        delta * (second.m_unk_0 - first.m_unk_0) * factor + first.m_unk_0,
-        delta * (second.m_unk_4 - first.m_unk_4) * factor + first.m_unk_4,
-        delta * (second.m_unk_8 - first.m_unk_8) * factor + first.m_unk_8);
+        delta * (second.m_unk_0.X - first.m_unk_0.X) * factor + first.m_unk_0.X,
+        delta * (second.m_unk_0.Y - first.m_unk_0.Y) * factor + first.m_unk_0.Y,
+        delta * (second.m_unk_0.Z - first.m_unk_0.Z) * factor + first.m_unk_0.Z);
 }
 
 IComponent *MpPlayer::GetRemotePlayerComponent()

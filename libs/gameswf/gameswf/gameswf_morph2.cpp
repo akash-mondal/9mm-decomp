@@ -269,8 +269,8 @@ namespace gameswf
 
 				if( has_fill_flag == 0 )
 				{
-					rgba start_color; start_color.read_rgba( in );
-					rgba end_color; end_color.read_rgba( in );
+					ls1.m_color.read(in, tag_type);
+					ls2.m_color.read(in, tag_type);
 				}
 				else
 				{
@@ -358,12 +358,8 @@ namespace gameswf
 					}
 				}
 
-				/*
-				ls1.m_color.read(in, tag_type);
-				ls2.m_color.read(in, tag_type);
 				m_shape1->m_line_styles.push_back(ls1);
 				m_shape2->m_line_styles.push_back(ls2);
-				*/
 			}
 		}
 

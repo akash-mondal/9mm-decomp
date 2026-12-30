@@ -20,7 +20,8 @@ CAT={'game':'Game code','engine':'Engine and middleware','templates':'Files with
 def main(out):
     I=t9.info(); d=g.W(); rows={r['addr']:r for r in d.execute('select addr,cls,state,file from fn')}; done={a:r for a,r in rows.items() if r['state'] in('pass','partial','untested')}
     L=collections.defaultdict(list); [L[r['file']].append(a) for a,r in done.items()]; m9.image(0,1); m9.tree(g.INC[1]); Q={}
-    with Pool(int(os.environ.get('LINKP','12'))) as p: [Q.update({a:(100 if x[0] else min(99.9,100*x[1])) for a,x in o.items()}) for o in p.imap_unordered(one,L.items())]
+    import m9all # the results of the recheck; compiles only what has changed since
+    for _,o in m9all.refresh(d)[0].values(): Q.update({a:(100 if x[0] else min(99.9,100*x[1])) for a,x in o.items()})
     try: same=set(json.load(open(t9.R+'/notes/same.json')))
     except OSError: same=set()
     import glob
@@ -33,7 +34,7 @@ def main(out):
             OF[a]=x['start']
             if x['linked'] and x['kind'] in('library','gameswf'): Q[a]=100; M.add(a) # every byte of the file was compared by linklib.py
         n=re.sub(r'[^\w./:-]','_',x['name']).replace('::','/').strip('_./') or 'file'; seen[n]+=1; NM[x['start']]=n if seen[n]==1 else f"{n}_{x['start']:x}"
-        if x['kind']=='gameswf': TREE[x['start']]='libs/'+x['name']
+        if x['name'].split('/')[0] in('gameswf','tinyxml'): TREE[x['start']]='libs/'+x['name']
     U=collections.defaultdict(list); K={}; P={}; fun=[]
     for a in I['A']:
         r=rows.get(a); c=todo.cls(a); cl=re.sub(r'[^\w:]','_',r['cls'] if r and r['cls'] else '') if r else ''

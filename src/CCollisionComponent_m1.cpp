@@ -69,8 +69,6 @@ void CCollisionComponent::UpdateDinamicCollision()
 
         m_unk_38[i] = transformed;
         glitch::core::vector3df normal = transformed.getNormal();
-        m_unk_44[i].m_unk_0 = normal.X;
-        m_unk_44[i].m_unk_4 = normal.Y;
-        m_unk_44[i].m_unk_8 = normal.Z;
+        m_unk_44[i].m_unk_0 = normal;
     }
 }

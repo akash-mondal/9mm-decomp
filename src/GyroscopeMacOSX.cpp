@@ -1,12 +1,8 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/GyroscopeMacOSX.h"
 #include <stdio.h>
 
 GyroscopeMacOSX *GyroscopeMacOSX::Singleton = 0;
-
-bool GyroscopeMacOSX::onEvent(const glitch::SEvent &)
-{
-    return false;
-}
 
 GyroscopeMacOSX::GyroscopeMacOSX()
 {
@@ -22,4 +18,10 @@ GyroscopeMacOSX::~GyroscopeMacOSX()
         printf("assert %s failed(%d) %s\n", "Singleton", 0x12,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Gyroscope/GyroscopeMacOSX.cpp");
     Singleton = 0;
+}
+
+// place unknown
+bool GyroscopeMacOSX::onEvent(const glitch::SEvent &)
+{
+    return false;
 }

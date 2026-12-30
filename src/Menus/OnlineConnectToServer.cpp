@@ -1,5 +1,4 @@
-// Menus/OnlineConnectToServer.cpp
-// Waits in the lobby until the host has started, then connects to its game.
+#include "glitch/ps/PSConstants.h"
 #include "Menus/OnlineConnectToServer.h"
 #include "Menus/MainMenuConfirm.h"
 #include "game/Application.h"
@@ -28,20 +27,17 @@ void GXCharToChar(char *, const char *, bool);
 int S_GetTime();
 int random(int);
 extern "C" void XP_API_MEMSET(void *, int, unsigned int);
-
 struct SLevelInfoMP
 {
     const char *m_mapPath;
 };
 const SLevelInfoMP *GetLevelInfoMP(int);
-
 struct CLobbyRoomEntry
 {
     int m_unk_0;
     int m_unk_4;
     char m_state;
 };
-
 enum
 {
     LEVEL_COUNT = 4,
@@ -72,90 +68,25 @@ enum
     STATE_LOAD = 7,
     STATE_FAILED = 8
 };
-
 static const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
-
 static FlashEventManager *GetFlashEventManager()
 {
     return FlashManager::GetInstance()->GetEvManager();
 }
 
 namespace Menus {
-
-OnlineConnectToServer::OnlineConnectToServer()
-    : MenuState("OnlineConnectToServer")
-{
-    m_unk_C4 = 0;
-    m_unk_C8 = 0;
-    m_unk_CC = false;
-    m_unk_CD = false;
-
-    m_unk_90.push_back(23);
-    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
-}
-
-OnlineConnectToServer::~OnlineConnectToServer()
-{
-}
-
-void OnlineConnectToServer::GotFocus()
-{
-    MenuState::GotFocus();
-    FlashManager::GetInstance()->SetVisible("txt_ConnectingToServer", false, false);
-    GetFlashEventManager()->SetHandler(this);
-
-    m_unk_C4 = STATE_JOIN;
-    m_unk_CC = false;
-    m_unk_CD = false;
-    XPlayerManager::GetInstance()->m_unk_4->m_unk_4 = false;
-    m_unk_C8 = S_GetTime();
-}
-
-void OnlineConnectToServer::LostFocus()
-{
-    MenuState::LostFocus();
-    GetFlashEventManager()->RemoveAllObjects();
-    GetFlashEventManager()->SetHandler(NULL);
-}
-
 void OnlineConnectToServer::Update()
 {
     if (!UpdateLobbyConnectionStatus())
         UpdateInternalState();
 }
-
-bool OnlineConnectToServer::Notify(const MenuWidget *, int)
-{
-    return true;
 }
 
-void OnlineConnectToServer::HandleEvent(const SEventInfo &event)
-{
-    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
-        m_eventInfo = event;
-    m_eventInfo.m_unk_4 = 0;
-
-    if (event.m_unk_C != EVENT_CLICK)
-        return;
-
-    switch (event.m_unk_20)
-    {
-    case BUTTON_BACK:
-        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-        XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
-        XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
-        MpManager::GetInstance()->m_unk_4D9 = false;
-        MpManager::GetInstance()->MP_EndCommunication();
-        FlashManager::GetInstance()->PopMenu(false);
-        FLASH_DBG(8, "FlashButton::BACK");
-        break;
-    }
-}
-
+namespace Menus {
 void OnlineConnectToServer::UpdateInternalState()
 {
     switch (m_unk_C4)
@@ -347,7 +278,9 @@ void OnlineConnectToServer::UpdateInternalState()
         break;
     }
 }
+}
 
+namespace Menus {
 void OnlineConnectToServer::HandleIncomingMessages()
 {
     unsigned int size;
@@ -404,5 +337,80 @@ void OnlineConnectToServer::HandleIncomingMessages()
         }
     }
 }
+}
 
+namespace Menus {
+void OnlineConnectToServer::HandleEvent(const SEventInfo &event)
+{
+    if (m_eventInfo.m_unk_4 == 0 && event.m_unk_C == EVENT_CLICK)
+        m_eventInfo = event;
+    m_eventInfo.m_unk_4 = 0;
+
+    if (event.m_unk_C != EVENT_CLICK)
+        return;
+
+    switch (event.m_unk_20)
+    {
+    case BUTTON_BACK:
+        VoxSoundManager::GetInstance()->Play("sfx_menu_back", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(LOBBY_STATE_18, LOBBY_STATE_3);
+        XPlayerManager::GetInstance()->m_unk_4->IsHandleEventLeaveRoom();
+        MpManager::GetInstance()->m_unk_4D9 = false;
+        MpManager::GetInstance()->MP_EndCommunication();
+        FlashManager::GetInstance()->PopMenu(false);
+        FLASH_DBG(8, "FlashButton::BACK");
+        break;
+    }
+}
+}
+
+namespace Menus {
+OnlineConnectToServer::OnlineConnectToServer()
+    : MenuState("OnlineConnectToServer")
+{
+    m_unk_C4 = 0;
+    m_unk_C8 = 0;
+    m_unk_CC = false;
+    m_unk_CD = false;
+
+    m_unk_90.push_back(23);
+    m_unk_5C.push_back(new FlashButton("btn_back", BUTTON_BACK, "txt_back", 84, false, false));
+}
+}
+
+namespace Menus {
+OnlineConnectToServer::~OnlineConnectToServer()
+{
+}
+}
+
+namespace Menus {
+void OnlineConnectToServer::GotFocus()
+{
+    MenuState::GotFocus();
+    FlashManager::GetInstance()->SetVisible("txt_ConnectingToServer", false, false);
+    GetFlashEventManager()->SetHandler(this);
+
+    m_unk_C4 = STATE_JOIN;
+    m_unk_CC = false;
+    m_unk_CD = false;
+    XPlayerManager::GetInstance()->m_unk_4->m_unk_4 = false;
+    m_unk_C8 = S_GetTime();
+}
+}
+
+namespace Menus {
+void OnlineConnectToServer::LostFocus()
+{
+    MenuState::LostFocus();
+    GetFlashEventManager()->RemoveAllObjects();
+    GetFlashEventManager()->SetHandler(NULL);
+}
+}
+
+namespace Menus {
+bool OnlineConnectToServer::Notify(const MenuWidget *, int)
+{
+    return true;
+}
 }

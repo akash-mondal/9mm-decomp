@@ -5,9 +5,9 @@
 #include "glitch/core/SAllocator.h"
 #include "glitch/io/IAttribute.h"
 
-glitch::IReferenceCounted *glitch::io::CAttributes::getGroupName()
+const glitch::core::stringc &glitch::io::CAttributes::getGroupName()
 {
-    return &m_referenceCounted[1];
+    return m_referenceCounted->m_unk_8;
 }
 
 unsigned int glitch::io::CAttributes::getAttributeCount() const

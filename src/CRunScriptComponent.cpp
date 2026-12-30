@@ -1,19 +1,63 @@
+#include "glitch/ps/PSConstants.h"
+
 #include "game/CComponentRunScript.h"
+
 #include "game/CRunScriptComponent.h"
+
 #include "game/CMemoryStream.h"
+
 #include "game/CLuaScriptManager.h"
+
 #include "game/CGameObject.h"
+
 #include "game/CHealthComponent.h"
 
+void CRunScriptComponent::ResetComponent()
+{
+    m_unk_14 = -1;
+}
 
+void CRunScriptComponent::Init()
+{
+    ReInit();
+}
 
-CComponentRunScript::~CComponentRunScript()
+void CRunScriptComponent::Update(int)
 {
 }
 
-int CRunScriptComponent::GetType() const
+CRunScriptComponent::~CRunScriptComponent()
 {
-    return 20;
+    if (m_componentRunScript != 0 && m_componentRunScript != m_unk_8) {
+        delete m_componentRunScript;
+    }
+}
+
+void CRunScriptComponent::Load(CMemoryStream *stream)
+{
+    if (stream != 0) {
+        m_componentRunScript = new CComponentRunScript();
+        stream->ReadString(m_componentRunScript->m_unk_4);
+    } else {
+        m_componentRunScript = static_cast<CComponentRunScript *>(m_unk_8);
+    }
+
+    const char *buffer = m_componentRunScript->m_unk_4.c_str();
+    int bufferSize = static_cast<int>(m_componentRunScript->m_unk_4.length());
+    if (CLuaScriptManager::Singleton == 0) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
+               "../../src/Gameplay/Core/Scripts/LuaScript.h");
+    }
+    CLuaScriptManager::Singleton->LoadFromBuffer(buffer, bufferSize, "runScript", true);
+}
+
+void CRunScriptComponent::OnEvent(int event, const void *)
+{
+    if (event == 10) {
+        int function = m_unk_14;
+        if (function >= 0)
+            CLuaScriptManager::GetInstance()->StartFunction(function, 0, 0);
+    }
 }
 
 void CRunScriptComponent::ReInit()
@@ -44,55 +88,16 @@ void CRunScriptComponent::ReInit()
     }
 }
 
-void CRunScriptComponent::OnEvent(int event, const void *)
-{
-    if (event == 10) {
-        int function = m_unk_14;
-        if (function >= 0)
-            CLuaScriptManager::GetInstance()->StartFunction(function, 0, 0);
-    }
-}
-
-void CRunScriptComponent::Load(CMemoryStream *stream)
-{
-    if (stream != 0) {
-        m_componentRunScript = new CComponentRunScript();
-        stream->ReadString(m_componentRunScript->m_unk_4);
-    } else {
-        m_componentRunScript = static_cast<CComponentRunScript *>(m_unk_8);
-    }
-
-    const char *buffer = m_componentRunScript->m_unk_4.c_str();
-    int bufferSize = static_cast<int>(m_componentRunScript->m_unk_4.length());
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    CLuaScriptManager::Singleton->LoadFromBuffer(buffer, bufferSize, "runScript", true);
-}
-
-CRunScriptComponent::~CRunScriptComponent()
-{
-    if (m_componentRunScript != 0 && m_componentRunScript != m_unk_8) {
-        delete m_componentRunScript;
-    }
-}
-
-void CRunScriptComponent::Update(int)
-{
-}
-
-void CRunScriptComponent::Init()
-{
-    ReInit();
-}
-
-void CRunScriptComponent::ResetComponent()
-{
-    m_unk_14 = -1;
-}
-
 CRunScriptComponent::CRunScriptComponent(CGameObject *gameObject)
     : IComponent(gameObject), m_unk_14(-1)
+{
+}
+
+int CRunScriptComponent::GetType() const
+{
+    return 20;
+}
+
+CComponentRunScript::~CComponentRunScript()
 {
 }

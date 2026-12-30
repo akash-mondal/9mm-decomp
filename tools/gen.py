@@ -145,6 +145,39 @@ def cname(n):
             if c=='(': break
             o+=c
     return o.split(' ')[-1]
+def guard(d):
+    """without the check of the stack: the compiler writes that itself"""
+    if '__stack_chk_guard' not in d: return d
+    F=r'__stack_chk_fail\(\);(?:[ \t]*//[^\n]*)?'
+    d=re.sub(r'\n\s*\w+ = __stack_chk_guard;','',d)
+    d=re.sub(r'if \(\w+ != __stack_chk_guard\)\s*(?:\{\s*'+F+r'\s*\}|'+F+')','',d)
+    d=re.sub(r'if \(\w+ == __stack_chk_guard\)\s*(return[^;]*;)\s*'+F,r'\1',d)
+    d=re.sub(r'(?s)\n( *)if \(\w+ == __stack_chk_guard\)[^\n]*\{\n(.*?)\n\1\}\s*'+F,r'\n\2',d)
+    return d
+def commas(d):
+    """(v = f(), v != 0) -> ((v = f()), v != 0): the parser wants it so"""
+    if ', ' not in d and ',' not in d: return d
+    st=[]; ins=[]; i=0; n=len(d); q=None
+    while i<n:
+        c=d[i]
+        if c in '"\'':
+            j=i+1
+            while j<n and d[j]!=c: j+=2 if d[j]=='\\' else 1
+            i=j+1; continue
+        if d.startswith('//',i): i=d.find('\n',i); i=n if i<0 else i; continue
+        if c in '([{': st.append([i,[i+1],bool(re.search(r'[\w\])>]$',d[i-1:i]) and not re.search(r'\b(if|while|return|switch)$',d[max(0,i-8):i])) or bool(re.search(r'\b(for)\s*$',d[max(0,i-8):i])),[]])
+        elif c==',' and st: st[-1][1].append(i+1)
+        elif c=='=' and st and d[i-1]==' ' and d[i+1]==' ': st[-1][3].append(i)
+        elif c in ')]}' and st:
+            o,P,call,E=st.pop()
+            if c==')' and not call and len(P)>1 and E:
+                P=P+[i+1]
+                for x,y in zip(P,P[1:]):
+                    if any(x<=e<y for e in E): ins+=[(x,'('),(y-1,')')]
+        i+=1
+    if not ins: return d
+    for x,t in sorted(ins,key=lambda z:(z[0],z[1]=='('),reverse=True): d=d[:x]+t+d[x:]
+    return d
 class Gen:
     def __init__(s,a,draft,opt):
         s.k=know(); s.a=a; s.opt=opt; s.h=sib(s.k,a) or synth(s.k,a,draft[:draft.index('\n{')]); I=t9.info()
@@ -160,14 +193,14 @@ class Gen:
         d=re.sub(r'&\{vtable\}','&dat_0',d); d=re.sub(r'\boperator new\[\]','OPNEWA',d); d=re.sub(r'\boperator new\b','OPNEW',d); d=re.sub(r'\boperator delete\[\]','OPDELA',d); d=re.sub(r'\boperator delete\b','OPDEL',d)
         d=re.sub(r'\(\w+ \*\)&([\w>.()\-]+?)->(?:gap|pad)_\w+\[\(int\)&\1->vt\[-?\d+\]\.\w+\[-?\d+\]\]',r'\1',d)
         d=re.sub(r'result->(?:px|m_\w+) = (\w+);\s*if \(\1\)\s*(?:\{\s*\1->m_refCounter = \1->m_refCounter \+ 1;\s*\}|\1->m_refCounter = \1->m_refCounter \+ 1;)',r'RETP(\1);',d)
-        d='\n'.join(x if re.match(r'\s*(?!return\b|else\b)[A-Za-z_][\w:<>, ]*[ *]*\(\*+v\d+\)\([^;]*\);\s*$',x) else re.sub(r'\(\*(v\d+)\)\(',r'\1(',x) for x in d.split('\n'))
+        d='\n'.join(x if re.match(r'\s*(?!return\b|else\b)[A-Za-z_][\w:<>, ]*[ *]*\(\*+v\d+\)\([^;]*\);\s*(?://.*)?$',x) else re.sub(r'\(\*(v\d+)\)\(',r'\1(',x) for x in d.split('\n'))
         d=re.sub(r'\bSUB41\(((?:[^()]|\([^()]*\)|\((?:[^()]|\([^()]*\))*\))*),0\)',r'(bool)(\1)',d)
         i=d.index('\n{'); d=d[:i]+re.sub(r'::~(\w+)\(',r'::DTOR_\1(',d[i:])
         s.pro=set(); s.vtv=set()
         for m in list(re.finditer(r'\n\s*(\w+) = ptr_(\w+)_Singleton;\s*if \(!\*(?:ptr_\w+|\1)\)\s*(?:\{\s*)?printf\("assert %s failed\(%d\) %s\\n","0 != Singleton",[^;]*\);(?:\s*\})?',d)):
             v,c=m[1],m[2]; z=next((x for x,y in s.k.D['cpp'].items() if y.split('::')[-1]==c),None)
             if z and '(*'+v+')' in d: d=d.replace(m[0],f'\n  {v} = {c}::GetInstance();'); d=d.replace('(*'+v+')',v).replace('*'+v+';',v+';'); d=re.sub(r'\w+ \*\*'+v+';',f'{z} *{v};',d); s.T[c+'::GetInstance'].append(('gi',c,z))
-        i=d.index('\n{'); s.head=d[:i]; b='void f()'+d[i:]
+        d=guard(d); i=d.index('\n{'); s.head=d[:i]; b='void f()'+commas(d[i:])
         s.b=b.encode(); r=PA.parse(s.b).root_node
         if r.has_error: raise No('draft not parsed')
         s.org={}; s.v={}; s.used=set(); s.init=[]; s.decls={}; s.pre=set()
@@ -467,7 +500,20 @@ class Gen:
     def e_conditional_expression(s,n):
         c,a,b=[s.E(n.child_by_field_name(x)) for x in('condition','consequence','alternative')]
         return (f'{s.P(c,2)} ? {s.P(a,2)} : {s.P(b,2)}',a[1] if a[0]!='0' else b[1],3)
-    def e_comma_expression(s,n): raise No('comma')
+    def e_comma_expression(s,n):
+        L=[]; q=n
+        while q.type=='comma_expression': L.insert(0,q.child_by_field_name('right')); q=q.child_by_field_name('left')
+        L.insert(0,q); o=[]
+        for x in L[:-1]:
+            while x.type=='parenthesized_expression': x=x.named_children[0]
+            y=s.st(x,[],0)
+            if y: o.append(y[0] if isinstance(y,tuple) else y)
+        e=s.E(L[-1])
+        if not o: return e
+        m=re.match(r'^(\w+) = ',o[-1])
+        if m and len(re.findall(r'\b'+m[1]+r'\b',e[0]))==1 and (z:=re.match(m[1]+r'( (?:==|!=|<=|>=|<|>) .*)?$',e[0],re.S)) and len(o)==1:
+            return (f'({o[0]}){z[1] or " != 0"}','_Bool',2)
+        return ('('+', '.join(o+[e[0]])+')',e[1],0)
     def e_sizeof_expression(s,n): raise No('sizeof')
     def args(s,E_,H,skip=0):
         o=[]; P=H.par if H else []
@@ -507,7 +553,7 @@ class Gen:
     def e_call_expression(s,n):
         f=n.child_by_field_name('function'); s.jump=not n.child_by_field_name('arguments').named_children; A=[c for c in n.child_by_field_name('arguments').named_children]
         while f.type=='parenthesized_expression': f=f.named_children[0]
-        r=s.rawv(f)
+        r=s.vtsub(f) or s.rawv(f)
         if f.type=='pointer_expression' and s.tx(f)[0]=='*': f=f.child_by_field_name('argument')
         if r: return s.virt(('@vt',r[0],9),'pure_%X'%r[1],[s.E(x) for x in A],r[1])
         while f.type=='parenthesized_expression': f=f.named_children[0]
@@ -516,10 +562,26 @@ class Gen:
             if q[0]!='@vt': raise No('function pointer')
             return s.virt(q,m,[s.E(x) for x in A])
         if f.type=='identifier' and s.tx(f) in s.v:
-            if s.tx(f) in getattr(s,'fp',{}): q,m=s.fp[s.tx(f)]; return s.virt(q,m,[s.E(x) for x in A])
+            if s.tx(f) in getattr(s,'fp',{}): q,m,*z=s.fp[s.tx(f)]; return s.virt(q,m,[s.E(x) for x in A],*z)
             raise No('function pointer')
         if f.type not in('identifier','qualified_identifier','destructor_name','operator_name'): raise No('call of '+f.type)
         nm=s.tx(f).replace(' ','').replace('::DTOR_','::~'); E_=[s.E(x) for x in A]; return s.call(nm,E_)
+    def vtsub(s,f):
+        """object->vt[9], object->vt[1].name: the object and the offset"""
+        while f.type in('parenthesized_expression',) or f.type=='pointer_expression' and s.tx(f)[0]=='*': f=f.named_children[0] if f.type[1]=='a' else f.child_by_field_name('argument')
+        fld=None
+        if f.type=='field_expression' and f.child_by_field_name('argument').type=='subscript_expression': fld=s.tx(f.child_by_field_name('field')); f=f.child_by_field_name('argument')
+        if f.type!='subscript_expression': return None
+        b=f.child_by_field_name('argument'); m=re.search(r'\[(0x[0-9a-f]+|\d+)\]$',s.tx(f))
+        if b.type!='field_expression' or s.tx(b.child_by_field_name('field'))!='vt' or not m: return None
+        o=s.E(b.child_by_field_name('argument')); k=int(m[1],0)
+        if not isp(o[1]) or base(o[1]) not in s.k.D['cpp']: return None
+        V=vtbl(s.k,base(o[1]))
+        if fld:
+            if fld not in V: return None
+            k=k*(max(x[1] for x in V.values())+4)+V[fld][1]
+        else: k*=4
+        return (o,base(o[1])),k
     def rawv(s,f):
         """(**(T (**)(..))(*(int *)obj + N)): the object and N"""
         while f.type=='parenthesized_expression': f=f.named_children[0]
@@ -748,6 +810,10 @@ class Gen:
                     if q.type!='case_statement': continue
                     v=q.child_by_field_name('value'); o.append(I+('case '+s.tx(v)+':' if v else 'default:')); K_=[z for z in q.named_children if z!=v]; o+=s.S(K_,ind+1)
                 o.append(I+'}'); continue
+            if t=='goto_statement': s.goto=True; o.append(I+s.tx(n).rstrip(';')+';'); continue
+            if t=='labeled_statement':
+                s.goto=True; c=n.named_children; o.append(I[4:]+s.tx(c[0])+':'); K=c[1:]
+                z=s.S(K+L[i:],ind,top); i=len(L); o+=z if z else [I+';']; continue
             raise No('statement '+t)
         return o
     def bl(s,n): return n.named_children if n.type=='compound_statement' else [n]
@@ -797,6 +863,9 @@ class Gen:
         if e.type=='assignment_expression' and s.tx(e.child_by_field_name('operator'))=='=':
             lhs=e.child_by_field_name('left'); c=e.child_by_field_name('right')
             while c.type in('cast_expression',): c=c.child_by_field_name('value')
+            if s.tx(lhs) in s.pre and (q:=s.vtsub(c) or s.rawv(c)):
+                if not hasattr(s,'fp'): s.fp={}
+                s.fp[s.tx(lhs)]=(('@vt',q[0],9),'pure_%X'%q[1],q[1]); return None
             if c.type=='field_expression' and s.tx(lhs) in s.pre:
                 q=s.E(c.child_by_field_name('argument'))
                 if q[0]=='@vt':
@@ -865,7 +934,8 @@ class Gen:
             if not any(re.search(r'\b'+v+r'\b',x) for x in B): continue
             t=s.cpp(ty); d=t+('' if t.endswith('*') else ' ')+v+ar; i=next(i for i,x in enumerate(B) if re.search(r'\b'+v+r'\b',x))
             m=re.match(r'^    '+v+r' = (.*;)$',B[i])
-            if m and not ar and not re.search(r'\b'+v+r'\b',m[1]): B[i]=f'    {d} = {m[1]}'
+            if getattr(s,'goto',False): B.insert(0,'    '+d+';')
+            elif m and not ar and not re.search(r'\b'+v+r'\b',m[1]): B[i]=f'    {d} = {m[1]}'
             else:
                 m=re.match(r'^( +)'+v+r' = (.*;)$',B[i]); ind=len(m[1]) if m else 0; j=i
                 while m and j<len(B) and (len(B[j])-len(B[j].lstrip())>=ind): j+=1

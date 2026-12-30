@@ -4,7 +4,7 @@
 #include "glitch/collada/CTimelineController.h"
 #include <algorithm>
 
-glitch::collada::ISceneNodeAnimator *BlendController::findActiveAnimation(int type)
+CustomSceneNodeAnimatorSet *BlendController::findActiveAnimation(int type)
 {
     BlendController *controller = this;
     if (type < 0) {
@@ -20,7 +20,7 @@ glitch::collada::ISceneNodeAnimator *BlendController::findActiveAnimation(int ty
         if (!(controller->m_rootAnimator->m_unk_34[i] > 0.0f))
             continue;
 
-        glitch::collada::ISceneNodeAnimator *animator = controller->getSetAnimator(i);
+        CustomSceneNodeAnimatorSet *animator = controller->getSetAnimator(i);
         if (animator) {
             if (type == controller->m_unk_4)
                 return animator;
@@ -32,7 +32,7 @@ glitch::collada::ISceneNodeAnimator *BlendController::findActiveAnimation(int ty
                 static_cast<CustomSceneNodeAnimatorBlender *>(controller->m_rootAnimator->m_unk_28[i]);
             if (blender) {
                 if (blender->m_blendController) {
-                    glitch::collada::ISceneNodeAnimator *active =
+                    CustomSceneNodeAnimatorSet *active =
                         blender->m_blendController->findActiveAnimation(type);
                     if (active)
                         return active;

@@ -1,4 +1,3 @@
-// The weapons and skills of the weapon menu, in the order in which it shows them
 #include "glitch/ps/PSConstants.h"
 #include <stdio.h>
 #include <string>
@@ -15,7 +14,6 @@ struct SWeaponSelectData {
     int m_unk_20; // id of the weapon
     int m_unk_24; // number of the item in the shop
 };
-
 struct SSkillData {
     std::string m_unk_0;
     std::string m_unk_4;
@@ -25,7 +23,6 @@ struct SSkillData {
     int m_unk_14; // number of the item in the shop
     int m_unk_18; // text that says what must be bought first, or -1
 };
-
 SWeaponSelectData PrimWeaponsDataIGM[16] = {
     { "big_primary_remington_igm", "small_primary_remington_igm", "mp_remington", 633, 665, 666, 667, 668, 5026, 50 },
     { "big_primary_mp5sd_igm", "small_primary_mp5sd_igm", "mp_mp5sd", 639, 689, 690, 691, 692, 9149, 48 },
@@ -44,7 +41,6 @@ SWeaponSelectData PrimWeaponsDataIGM[16] = {
     { "big_primary_sniper_igm", "small_primary_sniper_igm", "mp_sniper", 648, 725, 726, 727, 728, 9120, 39 },
     { "big_primary_rpg_igm", "small_primary_rpg_igm", "mp_rpg", 647, 721, 722, 723, 724, 9121, 30 },
 };
-
 SWeaponSelectData SecWeaponsDataIGM[8] = {
     { "big_secondary_beretta_igm", "small_secondary_beretta_igm", "mp_berreta", 627, 649, 650, 651, 652, 9053, 31 },
     { "big_secondary_usp_igm", "small_secondary_usp_igm", "mp_usp", 628, 653, 654, 655, 656, 9102, 46 },
@@ -55,7 +51,6 @@ SWeaponSelectData SecWeaponsDataIGM[8] = {
     { "big_secondary_taurus_akimbo_igm", "small_secondary_taurus_akimbo_igm", "mp_taurus_akimbo", 915, 1323, 658, 659, 1317, 9155, 37 },
     { "big_secondary_deagle_akimbo_igm", "small_secondary_deagle_akimbo_igm", "mp_deagle_akimbo", 916, 1324, 662, 663, 1318, 9156, 34 },
 };
-
 SSkillData SkillDataIGM[19] = {
     { "big_skill_noskill_igm", "small_noskill_igm", 1160, 1161, 0, -1, -1 },
     { "big_skill_vest1_igm", "small_skill_vest1_igm", 861, 892, 16, 0, -1 },

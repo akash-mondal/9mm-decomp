@@ -57,9 +57,7 @@ bool get_fontfile(const char *fontName, bool bold, bool italic, char *outPath, i
     }
 
     gameswf::tu_string workingFolder = GetConfigValue("WorkingFolder", "./");
-    const char *folder = workingFolder.m_unk_0[0] == '\xff'
-        ? workingFolder.m_unk_C
-        : &workingFolder.m_unk_0[1];
+    const char *folder = workingFolder.c_str();
 
     std::sprintf(outPath, "%s/%s%s.ttf", folder, fontName, suffix);
 

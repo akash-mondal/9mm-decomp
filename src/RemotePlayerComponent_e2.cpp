@@ -7,6 +7,7 @@
 #include "game/CWeaponComponent.h"
 #include "game/PlayerAnimationComponent.h"
 #include "game/VoxSoundManager.h"
+#include "glitch/collada/CColladaDatabase.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
 #include <math.h>
