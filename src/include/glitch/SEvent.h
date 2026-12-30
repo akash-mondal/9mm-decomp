@@ -13,7 +13,7 @@ struct SEvent {
     union { // which one is valid: m_unk_0
         struct { // 0: gui
             glitch::gui::IGUIElement *m_iguiElement; // +0x8
-            glitch::gui::CGUIModalScreen *m_cguiModalScreen; // +0xC
+            glitch::gui::IGUIElement *m_cguiModalScreen; // +0xC
             int m_unk_10; // +0x10
             int m_unk_14; // +0x14
             float m_unk_18; // +0x18

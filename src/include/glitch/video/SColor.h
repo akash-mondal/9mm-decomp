@@ -9,7 +9,13 @@ namespace glitch { namespace video {
 struct SColor {
     // inlined everywhere in the original (from Irrlicht 1.5.1, but the four bytes are stored as red, green, blue, alpha)
     FORCE_INLINE SColor() {} // leaves the colour unset
-    FORCE_INLINE SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b) { set(a, r, g, b); }
+    FORCE_INLINE SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+    {
+        c[0] = (unsigned char)r;
+        c[1] = (unsigned char)g;
+        c[2] = (unsigned char)b;
+        c[3] = (unsigned char)a;
+    }
     FORCE_INLINE SColor(const unsigned char (&bytes)[4]) { __builtin_memcpy(c, bytes, 4); } // SColor{{r, g, b, a}}
     FORCE_INLINE unsigned int getAlpha() const { return c[3]; }
     FORCE_INLINE unsigned int getRed() const { return c[0]; }
@@ -37,6 +43,9 @@ struct SColor {
     HEADER_INLINE glitch::video::SColor getInterpolated(const glitch::video::SColor &, float) const; // 0x28be4
 
     union {
+        struct {
+            unsigned char Red, Green, Blue, Alpha;
+        };
         unsigned char c[4]; // +0x0
         unsigned int color;
     };

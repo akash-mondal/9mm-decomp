@@ -1,38 +1,41 @@
-#include "game/CActorsCollisionComponent.h"
 #include "game/CComponentActorsCollision.h"
+#include "functions.h"
+#include "globals.h"
+#include "game/CMemoryStream.h"
+#include "game/CActorsCollisionComponent.h"
 #include "game/CGameObject.h"
 #include "game/CHealthComponent.h"
-#include "game/CMemoryStream.h"
 #include "game/VoxSoundManager.h"
 #include <stdio.h>
 
-int CActorsCollisionComponent::GetType() const
+
+
+void CComponentActorsCollision::Load(CMemoryStream *memoryStream)
 {
-    return 0x10;
+    m_unk_4 = memoryStream->ReadFloat();
+    m_unk_8 = memoryStream->ReadFloat();
+    m_unk_C = memoryStream->ReadFloat();
 }
 
-void CActorsCollisionComponent::Update(int)
-{
-}
-
-void CActorsCollisionComponent::OnEvent(int, const void *)
-{
-}
-
-void CActorsCollisionComponent::onEvent(const IEvent *, const EventManager *)
+CComponentActorsCollision::~CComponentActorsCollision()
 {
 }
 
-float CActorsCollisionComponent::GetRadius() const
+void CActorsCollisionComponent::Load(CMemoryStream *stream)
 {
-    return m_componentActorsCollision->m_unk_4;
+    if (stream) {
+        m_componentActorsCollision = new CComponentActorsCollision();
+        m_componentActorsCollision->Load(stream);
+    } else {
+        m_componentActorsCollision =
+            static_cast<CComponentActorsCollision *>(m_unk_8);
+    }
 }
 
-float CActorsCollisionComponent::GetHeight() const
+void CActorsCollisionComponent::Init()
 {
-    if (m_unk_18)
-        return m_componentActorsCollision->m_unk_C;
-    return m_componentActorsCollision->m_unk_8;
+    if (m_gameObject->m_healthComponent)
+        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
 }
 
 void CActorsCollisionComponent::SetCrouching(bool crouching)
@@ -47,10 +50,34 @@ void CActorsCollisionComponent::SetCrouching(bool crouching)
     VoxSoundManager::Singleton->Play(sound, m_gameObject->m_unk_58, 0, false);
 }
 
-void CActorsCollisionComponent::Init()
+float CActorsCollisionComponent::GetHeight() const
 {
-    if (m_gameObject->m_healthComponent)
-        m_gameObject->m_healthComponent->m_unk_A0.AddComponent(this);
+    if (m_unk_18)
+        return m_componentActorsCollision->m_unk_C;
+    return m_componentActorsCollision->m_unk_8;
+}
+
+float CActorsCollisionComponent::GetRadius() const
+{
+    return m_componentActorsCollision->m_unk_4;
+}
+
+void CActorsCollisionComponent::OnEvent(int, const void *)
+{
+}
+
+void CActorsCollisionComponent::Update(int)
+{
+}
+
+int CActorsCollisionComponent::GetType() const
+{
+    return 0x10;
+}
+
+
+void CActorsCollisionComponent::onEvent(const IEvent *, const EventManager *)
+{
 }
 
 CActorsCollisionComponent::~CActorsCollisionComponent()
@@ -58,15 +85,3 @@ CActorsCollisionComponent::~CActorsCollisionComponent()
     if (m_componentActorsCollision && m_componentActorsCollision != m_unk_8)
         delete m_componentActorsCollision;
 }
-
-void CActorsCollisionComponent::Load(CMemoryStream *stream)
-{
-    if (stream) {
-        m_componentActorsCollision = new CComponentActorsCollision();
-        m_componentActorsCollision->Load(stream);
-    } else {
-        m_componentActorsCollision =
-            static_cast<CComponentActorsCollision *>(m_unk_8);
-    }
-}
-

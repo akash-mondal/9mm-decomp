@@ -15,7 +15,8 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
 
         glitch::core::stringw m_unk_0; // +0x0
         bool m_unk_4; // +0x4
-        bool m_unk_5[2]; // +0x5
+        bool m_unk_5; // +0x5
+        bool m_checked; // +0x6
         glitch::core::dimension2d<int> m_unk_8; // +0x8
         int m_unk_10; // +0x10
         glitch::gui::CGUIContextMenu *m_cguiContextMenu; // +0x14
@@ -41,7 +42,7 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     virtual int getSelectedItem() const; // slot +0xA8 0x2f8ce6
     virtual int getItemCommandId(unsigned int) const; // slot +0xAC 0x2f8e5a
     virtual void setItemCommandId(unsigned int, int); // slot +0xB0 0x2f8e2a
-    virtual glitch::gui::CGUIContextMenu *getSubMenu(unsigned int) const; // slot +0xB4 0x2f8e90
+    virtual glitch::gui::IGUIContextMenu *getSubMenu(unsigned int) const; // slot +0xB4 0x2f8e90
     virtual void setSubMenu(unsigned int, glitch::gui::CGUIContextMenu *); // slot +0xB8 0x2f92ca
     virtual void recalculateSize(); // slot +0xBC 0x2f89c8
     virtual bool highlight(const glitch::core::position2d<int> &, bool); // slot +0xC0 0x2f939a
@@ -49,19 +50,18 @@ struct CGUIContextMenu : glitch::gui::IGUIContextMenu {
     virtual glitch::core::recti getHRect(const glitch::gui::CGUIContextMenu::SItem &, const glitch::core::recti &) const; // slot +0xC8 0x2f9254
     virtual glitch::core::recti getRect(const glitch::gui::CGUIContextMenu::SItem &, const glitch::core::recti &) const; // slot +0xCC 0x2f920e
 
-    CGUIContextMenu(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool, bool); // 0x2f8ba0
+    CGUIContextMenu(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool = true, bool = true); // 0x2f8ba0
     void setEventParent(glitch::gui::IGUIElement *); // 0x2f8cf4
     void closeAllSubMenus(); // 0x2f8d5c
     bool hasOpenSubMenu() const; // 0x2f8dbe
 
     int m_unk_BC; // +0xBC
     std::vector<glitch::gui::CGUIContextMenu::SItem, glitch::core::SAllocator<glitch::gui::CGUIContextMenu::SItem> > m_unk_C0; // +0xC0
-    int m_position; // +0xCC
-    int m_position_D0; // +0xD0
+    glitch::core::position2d<int> m_position; // +0xCC
     unsigned int m_unk_D4; // +0xD4
     glitch::gui::IGUIElement *m_iguiElement; // +0xD8
     bool m_unk_DC; // +0xDC
-    glitch::IReferenceCounted *m_referenceCounted; // +0xE0
+    glitch::gui::IGUIFont *m_referenceCounted; // +0xE0
 };
 }}
 SIZE_IS(glitch::gui::CGUIContextMenu, 0xF0);

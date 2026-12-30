@@ -6,37 +6,60 @@
 #include "game/CTriggerShapeBox.h"
 #include "game/Capsule.h"
 
-int CJumpZoneComponent::GetType() const
+
+
+CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    return 0x3c;
+    m_triggerShapeBox = 0;
+    m_unk_1C = 0;
 }
 
-void CJumpZoneComponent::Update(int)
+bool CJumpZoneComponent::CheckTarget(CGameObject *target, glitch::core::vector3df velocity, glitch::core::vector3df &outNormal, bool &)
 {
-}
-
-bool CJumpZoneComponent::CheckIntersection(const Capsule &capsule)
-{
-    return m_triggerShapeBox->IntersectWith(capsule);
-}
-
-bool CJumpZoneComponent::CheckCinematicCamera()
-{
-    if (m_unk_1C <= 0)
+    if (!m_unk_D || !m_triggerShapeBox)
         return false;
 
-    --m_unk_1C;
-    return true;
+    glitch::core::vector3df normal = m_gameObject->m_unk_A8;
+    glitch::core::vector3df pos = target->m_unk_58;
+    float side = (pos.X - m_gameObject->m_unk_58.X) * normal.X
+        + (pos.Y - m_gameObject->m_unk_58.Y) * normal.Y
+        + (pos.Z - m_gameObject->m_unk_58.Z) * normal.Z;
+    if (side > 0.0f) {
+        normal.X = -normal.X;
+        normal.Y = -normal.Y;
+        normal.Z = -normal.Z;
+    }
+
+    float dirDot = normal.X * target->m_unk_A8.X + normal.Y * target->m_unk_A8.Y + normal.Z * target->m_unk_A8.Z;
+    if (dirDot >= 0.8f) {
+        float velDot = normal.X * velocity.X + normal.Y * velocity.Y + normal.Z * velocity.Z;
+        if (velDot > 50.0f) {
+            Capsule capsule;
+            capsule.m_unk_0 = pos.X;
+            capsule.m_unk_4 = pos.Y;
+            capsule.m_unk_8 = pos.Z;
+            capsule.m_unk_C = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+            capsule.m_unk_18 = 0.0f;
+            capsule.m_unk_C.Z = target->GetHeight() + target->m_unk_58.Z;
+            capsule.m_unk_C.Y = target->m_unk_58.Y + 0.0f;
+            capsule.m_unk_C.X = target->m_unk_58.X + 0.0f;
+            capsule.m_unk_18 = target->GetRadius();
+
+            if (m_triggerShapeBox->IntersectWith(capsule)) {
+                outNormal = normal;
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
-void CJumpZoneComponent::SaveLoad(CMemoryStream *stream)
+CJumpZoneComponent::~CJumpZoneComponent()
 {
-    stream->Read(m_unk_1C);
-}
-
-void CJumpZoneComponent::SaveSave(CMemoryStream *stream)
-{
-    stream->Write(m_unk_1C);
+    delete m_triggerShapeBox;
+    if (m_componentJumpZone != 0 && m_componentJumpZone != m_unk_8)
+        delete m_componentJumpZone;
 }
 
 void CJumpZoneComponent::Init()
@@ -49,16 +72,35 @@ void CJumpZoneComponent::Init()
     m_triggerShapeBox = new CTriggerShapeBox(m_gameObject, &boxComponent->m_componentBuiltinBox);
 }
 
-CJumpZoneComponent::~CJumpZoneComponent()
+void CJumpZoneComponent::SaveSave(CMemoryStream *stream)
 {
-    delete m_triggerShapeBox;
-    if (m_componentJumpZone != 0 && m_componentJumpZone != m_unk_8)
-        delete m_componentJumpZone;
+    stream->Write(m_unk_1C);
 }
 
-CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+void CJumpZoneComponent::SaveLoad(CMemoryStream *stream)
 {
-    m_triggerShapeBox = 0;
-    m_unk_1C = 0;
+    stream->Read(m_unk_1C);
+}
+
+bool CJumpZoneComponent::CheckCinematicCamera()
+{
+    if (m_unk_1C <= 0)
+        return false;
+
+    --m_unk_1C;
+    return true;
+}
+
+bool CJumpZoneComponent::CheckIntersection(const Capsule &capsule)
+{
+    return m_triggerShapeBox->IntersectWith(capsule);
+}
+
+void CJumpZoneComponent::Update(int)
+{
+}
+
+int CJumpZoneComponent::GetType() const
+{
+    return 0x3c;
 }

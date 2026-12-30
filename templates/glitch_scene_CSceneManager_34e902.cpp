@@ -67,7 +67,7 @@ void op3_use5030(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); }
 void op3_use5031(op3_t<char const* >::t *a0) { std::__throw_logic_error(*a0); } 
 void op3_use5032() { std::__throw_bad_alloc(); } 
 
-// 353a54 353a76 353c84 353cc4 353e28 353eac 354122 354170 35439e 3543ea 3545be 354b78 354c40 354d14 354f70 354f92 3553d0 355408 355bea 355f52 355fc4 3561dc  start 0
+// 353a54 353a76 353c84 353cc4 353e28 353eac 354122 354170 35439e 3543ea 3545be 354b78 354c40 354d14 354f70 354f92 3553d0 355bea 355f52 355fc4 3561dc  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::_Rb_tree<unsigned int, std::pair<unsigned int const, glitch::scene::SBatchConfig>, std::_Select1st<std::pair<unsigned int const, glitch::scene::SBatchConfig> >, std::less<unsigned int>, std::allocator<std::pair<unsigned int const, glitch::scene::SBatchConfig> > > >::t *o, op3_t<std::pair<unsigned int const, glitch::scene::SBatchConfig> const >::t *a0) { o->_M_create_node(*a0); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<glitch::video::SVertexStreamData> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 

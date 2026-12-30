@@ -12,7 +12,7 @@ struct CLimitReadFile : glitch::io::IReadFile {
     virtual int read(void *, unsigned int); // slot +0x0C 0x32a788
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x10 0x32a804
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x14 0x32a84a
-    virtual bool seek(long, bool); // slot +0x18 0x32a8b6
+    virtual bool seek(long, bool = false); // slot +0x18 0x32a8b6
     virtual glitch::io::IReadFile *clone(bool) const; // slot +0x1C 0x32ab6c
     virtual long getSize() const; // slot +0x20 0x32a936
     virtual long getPos() const; // slot +0x24 0x32a944

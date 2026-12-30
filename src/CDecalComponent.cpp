@@ -1,56 +1,53 @@
+#include "game/CComponentDecal.h"
+#include "game/CMemoryStream.h"
 #include "game/CDecalComponent.h"
 #include "game/CAnimationComponent.h"
-#include "game/CComponentDecal.h"
 #include "game/CGameObject.h"
-#include "game/CMemoryStream.h"
 #include "glitch/core/vector3d.h"
 
 float getRand(float, float);
 int getRand(int, int);
 
-void CDecalComponent::ReInit()
+void CComponentDecal::Load(CMemoryStream* stream)
 {
-    Init();
+    m_unk_4 = stream->ReadFloat();
+    m_unk_8 = stream->ReadFloat();
+    m_unk_C = stream->ReadFloat();
+    m_unk_10 = stream->ReadInt();
+    m_unk_14 = stream->ReadInt();
 }
 
-void CDecalComponent::ResetComponent()
+CComponentDecal::~CComponentDecal()
 {
-    Init();
 }
 
-void CDecalComponent::Init()
+void CDecalComponent::Enable(bool enabled)
 {
-    m_gameObject->Enable(false);
-    m_gameObject->SetVisible(false);
+    m_unk_D = enabled;
 }
 
-void CDecalComponent::Activate()
+int CDecalComponent::GetType() const
 {
-    m_gameObject->Enable(true);
-
-    float scale = m_componentDecal->m_unk_4;
-    glitch::core::vector3df scaleVector(scale, scale, scale);
-    m_gameObject->SetScale(scaleVector);
-
-    if (m_gameObject->m_animationComponent != NULL) {
-        if (m_gameObject->m_animationComponent->m_unk_14 != 0)
-            m_gameObject->m_animationComponent->m_unk_34 = false;
-        if (m_gameObject->m_animationComponent->m_unk_14 != 0)
-            m_gameObject->m_animationComponent->m_unk_3C = 0;
-    }
+    return 0x1f;
 }
 
-void CDecalComponent::SetScaleTarget(float scale)
+__attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-    float scaleStart = getRand(m_componentDecal->m_unk_8, m_componentDecal->m_unk_C);
-    m_unk_14 = scaleStart * scale;
+    m_unk_14 = 0.0f;
+    m_unk_18 = 0.0f;
 }
 
-CDecalComponent::~CDecalComponent()
+void CDecalComponent::Update(int dt)
 {
-    if (m_componentDecal != NULL && m_componentDecal != m_unk_8) {
-        delete m_componentDecal;
-        m_componentDecal = NULL;
+    CGameObject *gameObject = m_gameObject;
+    if (gameObject->m_scale.X < m_unk_14) {
+        glitch::core::vector3df scaleVector;
+        scaleVector.X = static_cast<float>(dt) * (m_unk_18 / 1000.0f)
+                      + gameObject->m_scale.X;
+        scaleVector.Y = scaleVector.X;
+        scaleVector.Z = scaleVector.X;
+        gameObject->SetScale(scaleVector);
     }
 }
 
@@ -77,32 +74,48 @@ void CDecalComponent::Load(CMemoryStream *stream)
         m_unk_18 = -m_unk_18;
 }
 
-void CDecalComponent::Update(int dt)
+CDecalComponent::~CDecalComponent()
 {
-    CGameObject *gameObject = m_gameObject;
-    if (gameObject->m_scale.X < m_unk_14) {
-        glitch::core::vector3df scaleVector;
-        scaleVector.X = static_cast<float>(dt) * (m_unk_18 / 1000.0f)
-                      + gameObject->m_scale.X;
-        scaleVector.Y = scaleVector.X;
-        scaleVector.Z = scaleVector.X;
-        gameObject->SetScale(scaleVector);
+    if (m_componentDecal != NULL && m_componentDecal != m_unk_8) {
+        delete m_componentDecal;
+        m_componentDecal = NULL;
     }
 }
 
-__attribute__((flatten)) CDecalComponent::CDecalComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+void CDecalComponent::SetScaleTarget(float scale)
 {
-    m_unk_14 = 0.0f;
-    m_unk_18 = 0.0f;
+    float scaleStart = getRand(m_componentDecal->m_unk_8, m_componentDecal->m_unk_C);
+    m_unk_14 = scaleStart * scale;
 }
 
-int CDecalComponent::GetType() const
+void CDecalComponent::Activate()
 {
-    return 0x1f;
+    m_gameObject->Enable(true);
+
+    float scale = m_componentDecal->m_unk_4;
+    glitch::core::vector3df scaleVector(scale, scale, scale);
+    m_gameObject->SetScale(scaleVector);
+
+    if (m_gameObject->m_animationComponent != NULL) {
+        if (m_gameObject->m_animationComponent->m_unk_14 != 0)
+            m_gameObject->m_animationComponent->m_unk_34 = false;
+        if (m_gameObject->m_animationComponent->m_unk_14 != 0)
+            m_gameObject->m_animationComponent->m_unk_3C = 0;
+    }
 }
 
-void CDecalComponent::Enable(bool enabled)
+void CDecalComponent::Init()
 {
-    m_unk_D = enabled;
+    m_gameObject->Enable(false);
+    m_gameObject->SetVisible(false);
+}
+
+void CDecalComponent::ResetComponent()
+{
+    Init();
+}
+
+void CDecalComponent::ReInit()
+{
+    Init();
 }

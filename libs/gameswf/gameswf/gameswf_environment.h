@@ -101,9 +101,9 @@ namespace gameswf
 		void set_target(character* target);
 		void set_target(as_value& target, character* original_target);
 
-		as_value	get_variable(const tu_string& varname, const array<with_stack_entry>& with_stack) const;
+		as_value	get_variable(const tu_string& varname, const array<with_stack_entry>& with_stack, int* with_stack_index = NULL) const;
 		// no path stuff:
-		as_value	get_variable_raw(const tu_string& varname, const array<with_stack_entry>& with_stack) const;
+		as_value	get_variable_raw(const tu_string& varname, const array<with_stack_entry>& with_stack, int* with_stack_index = NULL) const;
 
 		void	set_variable(const tu_string& path, const as_value& val, const array<with_stack_entry>& with_stack);
 		// no path stuff:
@@ -130,8 +130,14 @@ namespace gameswf
 			m_local_register.resize(m_local_register.size() - register_count - 1);
 		}
 
-		as_value* get_register(int reg);
-		void set_register(int reg, const as_value& val);
+		as_value* get_register(int reg)
+		{
+			return local_register_ptr(reg);
+		}
+		void set_register(int reg, const as_value& val)
+		{
+			*local_register_ptr(reg) = val;
+		}
 
 		// may be used in outside of class instance
 		static bool	parse_path(const tu_string& var_path, tu_string* path, tu_string* var);
@@ -141,12 +147,29 @@ namespace gameswf
 		character* load_file(const char* url, const as_value& target);
 		as_object*	find_target(const as_value& target) const;
 		void clear_refs(hash<as_object*, bool>* visited_objects, as_object* this_ptr);
-		player* get_player() const;
+		player* get_player() const { return m_player.get_ptr(); }
 		root* get_root() const;
 
 		private:
 
-		as_value*	local_register_ptr(int reg);
+		as_value*	local_register_ptr(int reg)
+		// Return a pointer to the specified local register.
+		// Local registers are numbered starting with 1.
+		//
+		// Return value will never be NULL.  If reg is out of bounds,
+		// we log an error, but still return a valid pointer (to
+		// global reg[0]).  So the behavior is a bit undefined, but
+		// not dangerous.
+		{
+			// We index the registers from the end of the register
+			// array, so we don't have to keep base/frame
+			// pointers.
+	
+			assert(reg >=0 && reg <= m_local_register.size());
+	
+			// Flash 8 can have zero register (-1 for zero)
+			return &m_local_register[m_local_register.size() - reg - 1];
+		}
 
 	};
 
@@ -180,7 +203,7 @@ namespace gameswf
 			return env->bottom(first_arg_bottom_index - n);
 		}
 
-		exported_module player* get_player() const;
+		player* get_player() const { return env->get_player(); }
 		exported_module root* get_root() const;
 	};
 

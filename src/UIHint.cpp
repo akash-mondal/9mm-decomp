@@ -7,8 +7,14 @@ extern const char *HintButtons[16];
 
 }
 
-UIHint::~UIHint()
+void UIHint::ShowUIHint(int index, bool visible)
 {
+    FlashManager::GetInstance()->SetVisible(HintButtons[index], visible, false);
+}
+
+UIHint::UIHint()
+{
+    HideAll();
 }
 
 void UIHint::HideAll()
@@ -19,7 +25,6 @@ void UIHint::HideAll()
     }
 }
 
-void UIHint::ShowUIHint(int index, bool visible)
+UIHint::~UIHint()
 {
-    FlashManager::GetInstance()->SetVisible(HintButtons[index], visible, false);
 }

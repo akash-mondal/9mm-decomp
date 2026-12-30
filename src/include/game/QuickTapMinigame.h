@@ -1,5 +1,6 @@
 #pragma once
 #include "std.h"
+#include "game/SourceRoot.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
@@ -14,6 +15,13 @@ struct QuickTapMinigame {
     void Update(int); // 0x152846
     void IncreaseButtonCountdown(int); // 0x152912
     void StartGame(bool, int, int); // 0x152940
+
+    static QuickTapMinigame *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 18, SOURCE_ROOT "../../src/Game/Gameplay/QuickTapMinigame.h");
+        return Singleton;
+    }
 
     static QuickTapMinigame *Singleton; // 0x518c60
 

@@ -1,4 +1,4 @@
-// 141d52 142000 14206a 142082  start 0
+// 141d52 141d76 142000 14206a 142082  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<DeviceDetails> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<std::vector<DeviceDetails, std::allocator<DeviceDetails> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<DeviceDetails*, std::vector<DeviceDetails, std::allocator<DeviceDetails> > > >::t *a0, op3_t<DeviceDetails const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

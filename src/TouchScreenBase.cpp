@@ -1,10 +1,22 @@
-#include "game/TouchScreenBase.h"
-#include "game/Application.h"
 #include "game/EvTouchScreenMove.h"
 #include "game/EvTouchScreenPress.h"
+#include "game/TouchScreenBase.h"
+#include "game/Application.h"
 #include "game/GlobalEventManager.h"
 #include "game/gxGameState.h"
 #include "glitch/core/position2d.h"
+
+
+
+int EvTouchScreenMove::GetSize() const
+{
+    return 16;
+}
+
+int EvTouchScreenPress::GetSize() const
+{
+    return 0x14;
+}
 
 bool TouchScreenBase::AllowBackgroundTouch()
 {

@@ -66,16 +66,16 @@ void glitch::gui::IGUIElement::setAlignment(glitch::gui::EGUI_ALIGNMENT eGUI_ALI
         float amount = static_cast<float>(guiElement->m_unk_24.m_unk_C - guiElement->m_unk_24.m_unk_4);
         float amount2 = static_cast<float>(guiElement->m_unk_24.m_unk_8 - guiElement->m_unk_24.m_unk_0);
         if (m_leftAlign == 3) {
-            m_unk_64 = static_cast<float>(m_rect.m_unk_0) / amount2;
+            m_unk_64.m_unk_0 = static_cast<float>(m_rect.m_unk_0) / amount2;
         }
         if (m_rightAlign == 3) {
-            m_unk_6C = static_cast<float>(m_rect.m_unk_8) / amount2;
+            m_unk_64.m_unk_8 = static_cast<float>(m_rect.m_unk_8) / amount2;
         }
         if (m_topAlign == 3) {
-            m_unk_68 = static_cast<float>(m_rect.m_unk_4) / amount;
+            m_unk_64.m_unk_4 = static_cast<float>(m_rect.m_unk_4) / amount;
         }
         if (m_bottomAlign == 3) {
-            m_unk_70 = static_cast<float>(m_rect.m_unk_C) / amount;
+            m_unk_64.m_unk_C = static_cast<float>(m_rect.m_unk_C) / amount;
         }
     }
 }

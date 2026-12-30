@@ -103,7 +103,7 @@ namespace gameswf
 		as_value() : m_flags(0), m_type(UNDEFINED) {}
 		as_value(const as_value& v) : m_flags(0), m_type(UNDEFINED) { *this = v; }
 		as_value(const char* str) : m_flags(0), m_type(UNDEFINED) { set_string(str); }
-		as_value(const tu_string& str) : m_flags(0), m_type(UNDEFINED) { set_tu_string(str); }
+		as_value(const tu_string& str) : m_flags(0), m_type(UNDEFINED), m_string(NULL) { set_tu_string(str); }
 		exported_module as_value(const wchar_t* wstr);
 		as_value(bool val) : m_flags(0), m_type(BOOLEAN), m_bool(val) {}
 		as_value(int val) : m_flags(0), m_type(NUMBER) { set_number(val); }
@@ -112,7 +112,6 @@ namespace gameswf
 		inline as_value(as_object* obj);
 		as_value(const tu_string* str) : m_flags(0), m_type(STRING_REF), m_string(str), m_string_object(NULL) {}
 		as_value(as_c_function_ptr func) : m_flags(0), m_type(UNDEFINED) { set_as_c_function(func); }
-		as_value(as_s_function* func);
 		as_value(const as_value& getter, const as_value& setter);
 
 		~as_value() { drop_refs(); }
@@ -130,7 +129,7 @@ namespace gameswf
 		exported_module float	to_float() const { return (float) to_number(); };
 		exported_module bool	to_bool() const;
 		exported_module as_function*	to_function() const;
-		exported_module as_object*	to_object() const;
+		as_object*	to_object() const { return m_type == OBJECT ? m_object : NULL; }
 		exported_module as_property*	to_property() const;
 
 		// These set_*()'s are more type-safe; should be used

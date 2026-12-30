@@ -467,17 +467,6 @@ namespace gameswf
 
 
 	
-	as_object*	as_value::to_object() const
-	// Return value as an object.
-	{
-		if (m_type == OBJECT)
-		{
-			// OK.
-			return m_object;
-		}
-		return NULL;
-	}
-
 	as_function*	as_value::to_function() const
 	// Return value as an function.
 	{

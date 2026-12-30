@@ -15,7 +15,7 @@ struct IGUISpinBox : glitch::gui::IGUIElement {
     virtual void setRange(float, float) = 0; // slot +0x88
     virtual float getMin() const = 0; // slot +0x8C
     virtual float getMax() const = 0; // slot +0x90
-    virtual void setStepSize(float) = 0; // slot +0x94
+    virtual void setStepSize(float = 1.f) = 0; // slot +0x94
     virtual void setDecimalPlaces(int) = 0; // slot +0x98
     virtual float getStepSize() const = 0; // slot +0x9C
 

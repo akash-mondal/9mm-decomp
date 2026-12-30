@@ -1,4 +1,4 @@
-// 14cadb 14cb17 14cb54 14cc3c 14cc9e 14cd14  start 0
+// 14cadb 14cb17 14cb54 14cbb7 14cc3c 14cc9e 14cd14  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<std::string* >::t *a0, op3_t<std::string* >::t *a1, op3_t<std::string* >::t *a2) { o->copy<std::string*, std::string*>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<std::__copy<false, std::random_access_iterator_tag> >::t *o, op3_t<std::string const* >::t *a0, op3_t<std::string const* >::t *a1, op3_t<std::string* >::t *a2) { o->copy<std::string const*, std::string*>(*a0, *a1, *a2); } 

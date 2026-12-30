@@ -12,7 +12,7 @@ struct IReadFile : glitch::IReferenceCounted {
     virtual int read(void *, unsigned int) = 0; // slot +0x0C
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x10
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *) = 0; // slot +0x14
-    virtual bool seek(long, bool) = 0; // slot +0x18
+    virtual bool seek(long, bool = false) = 0; // slot +0x18
     virtual glitch::io::IReadFile *clone(bool) const = 0; // slot +0x1C
     virtual long getSize() const = 0; // slot +0x20
     virtual long getPos() const = 0; // slot +0x24

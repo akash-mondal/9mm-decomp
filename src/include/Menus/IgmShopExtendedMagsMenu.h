@@ -19,8 +19,8 @@ struct IgmShopExtendedMagsMenu : MenuState {
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x184d1c
 
     IgmShopExtendedMagsMenu(); // 0x199104
-    int ShowMoney(); // 0x18563e
-    int SetItemTexts(); // 0x1894f8
+    void ShowMoney(); // 0x18563e
+    void SetItemTexts(); // 0x1894f8
     void UpdateButtonPositions(); // 0x189cbe
     void ShowConfirmDialog(int); // 0x191ade
     void InitButtons(); // 0x198df6

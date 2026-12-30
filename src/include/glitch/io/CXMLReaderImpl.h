@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/irrEnums.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/io/IIrrXMLReader.h"
@@ -21,7 +22,7 @@ template<typename T0, typename T1> struct CXMLReaderImpl : glitch::io::IIrrXMLRe
     virtual ~CXMLReaderImpl(); // slot +0x00
     HEADER_INLINE virtual T0 read(); // slot +0x0C 0x32fb82
     HEADER_INLINE virtual int readToNextElement(); // slot +0x10 0x32e144
-    HEADER_INLINE virtual int getNodeType() const; // slot +0x14 0x32e172
+    HEADER_INLINE virtual glitch::io::EXML_NODE getNodeType() const; // slot +0x14 0x32e172
     HEADER_INLINE virtual int getAttributeCount() const; // slot +0x18 0x32e1e6
     HEADER_INLINE virtual int getAttributeName(int) const; // slot +0x1C 0x32e99c
     HEADER_INLINE virtual T0 *getAttributeValue(int) const; // slot +0x20 0x32e978

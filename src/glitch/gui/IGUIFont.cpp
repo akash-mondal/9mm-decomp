@@ -2,7 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 
-int glitch::gui::IGUIFont::getType() const
+glitch::gui::EGUI_FONT_TYPE glitch::gui::IGUIFont::getType() const
 {
-    return 3;
+    return EGFT_CUSTOM;
 }

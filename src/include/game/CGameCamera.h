@@ -48,7 +48,7 @@ struct CGameCamera : CGameObject {
     void StartKillCamera(CGameObject *, bool); // 0xfa2cc
     void LookTo(const glitch::core::vector3df &, int); // 0xfa734
 
-    static unsigned char DEFAULT_FOV[1424]; // 0x477310
+    static float DEFAULT_FOV; // 0x477310
     static CGameObject *s_animObject; // 0x518c30
     static float FOV; // 0x518c24
     static float ZFAR; // 0x518c2c

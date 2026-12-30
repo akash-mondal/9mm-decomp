@@ -23,7 +23,7 @@ struct IgmShopBuyMoreCoinsMenu : MenuState {
     void ShowMoney(); // 0x185b3e
     void ShowUsername(); // 0x186c28
     void ShowConfirmDialog(int); // 0x1889a2
-    int SetItemTexts(); // 0x18adba
+    void SetItemTexts(); // 0x18adba
     void InitButtons(); // 0x19b6c2
 
     char pad_C1[7]; // +0xC1

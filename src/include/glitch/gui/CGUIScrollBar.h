@@ -24,12 +24,12 @@ struct CGUIScrollBar : glitch::gui::IGUIScrollBar {
     virtual int getPos() const; // slot +0x94 0x30d12e
     virtual void setPos(int); // slot +0x98 0x30cf74
 
-    CGUIScrollBar(bool, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool); // 0x30db4a
+    CGUIScrollBar(bool, glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool = false); // 0x30db4a
     int getPosFromMousePos(int, int) const; // 0x30cee8
     void refreshControls(); // 0x30d13c
 
-    int m_unk_BC; // +0xBC
-    glitch::gui::CGUIButton *m_cguiButton; // +0xC0
+    glitch::gui::IGUIButton *m_unk_BC; // +0xBC
+    glitch::gui::IGUIButton *m_cguiButton; // +0xC0
     glitch::core::recti m_unk_C4; // +0xC4
     bool m_unk_D4; // +0xD4
     bool m_horizontal; // +0xD5

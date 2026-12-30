@@ -12,9 +12,9 @@ bool glitch::gui::CGUIFont::getTracking() const
     return 0;
 }
 
-bool glitch::gui::CGUIFont::getType() const
+glitch::gui::EGUI_FONT_TYPE glitch::gui::CGUIFont::getType() const
 {
-    return 0;
+    return EGFT_BITMAP;
 }
 
 void glitch::gui::CGUIFont::setBorder(unsigned int value, glitch::video::SColor color)

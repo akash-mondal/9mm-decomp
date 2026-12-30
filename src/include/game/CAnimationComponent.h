@@ -51,6 +51,21 @@ struct CAnimationComponent : IComponent {
     };
 
     glitch::scene::ISceneNode *m_unk_10; // +0x10
+    void SetLoop(bool loop)
+    {
+        if (m_unk_14)
+            m_unk_34 = loop;
+    }
+    void SetSpeed(float speed)
+    {
+        if (m_unk_14) {
+            const bool wasReverse = m_unk_30 < 0.0f;
+            m_unk_30 = speed;
+            if ((m_unk_30 < 0.0f) != wasReverse)
+                m_unk_3C = m_unk_24 - 1 - m_unk_3C;
+        }
+    }
+
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
     glitch::collada::CAnimationSet *m_animationSet; // +0x1C

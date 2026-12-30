@@ -1,12 +1,64 @@
 #include "game/CFpsParticleFadeOutAffector.h"
 #include "game/CMemoryStream.h"
+#include "game/IFpsParticleAttractionAffector.h"
+#include "game/IFpsParticleFadeOutAffector.h"
+#include "game/IFpsParticleGravityAffector.h"
+#include "game/IFpsParticleRotationAffector.h"
+#include "game/IFpsParticleSizeAffector.h"
+#include "game/IFpsParticleSpinAffector.h"
 
-CFpsParticleFadeOutAffector::CFpsParticleFadeOutAffector(const glitch::video::SColor &targetColor, float startTimePercent, float endTimePercent)
-    : m_targetColor(targetColor)
-    , m_startTimePercent(startTimePercent)
-    , m_endTimePercent(endTimePercent)
+#pragma GCC visibility push(default)
+
+#pragma GCC visibility pop
+
+
+float CFpsParticleFadeOutAffector::getEndTimePercent() const
 {
-    m_enabled = true;
+    return m_endTimePercent;
+}
+
+float CFpsParticleFadeOutAffector::getStartTimePercent() const
+{
+    return m_startTimePercent;
+}
+
+const glitch::video::SColor &CFpsParticleFadeOutAffector::getTargetColor() const
+{
+    return m_targetColor;
+}
+
+void CFpsParticleFadeOutAffector::setEndTimePercent(float endTimePercent)
+{
+    m_endTimePercent = endTimePercent;
+}
+
+void CFpsParticleFadeOutAffector::setStartTimePercent(float startTimePercent)
+{
+    m_startTimePercent = startTimePercent;
+}
+
+void CFpsParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &targetColor)
+{
+    m_targetColor = targetColor;
+}
+
+int IFpsParticleFadeOutAffector::getType() const
+{
+    return 2;
+}
+
+void CFpsParticleFadeOutAffector::affect(unsigned int, unsigned int, CParticleArray &, unsigned int)
+{
+}
+
+void CFpsParticleFadeOutAffector::Serialize(CMemoryStream &stream)
+{
+    stream.WriteInt(static_cast<int>((static_cast<unsigned int>(m_targetColor.c[3]) << 24) |
+        (static_cast<unsigned int>(m_targetColor.c[0]) << 16) |
+        (static_cast<unsigned int>(m_targetColor.c[1]) << 8) |
+        m_targetColor.c[2]));
+    stream.WriteInt(static_cast<int>(100.0f * m_startTimePercent));
+    stream.WriteInt(static_cast<int>(100.0f * m_endTimePercent));
 }
 
 int CFpsParticleFadeOutAffector::Deserialize(CMemoryStream &stream)
@@ -22,50 +74,43 @@ int CFpsParticleFadeOutAffector::Deserialize(CMemoryStream &stream)
     return endTimePercent;
 }
 
-void CFpsParticleFadeOutAffector::Serialize(CMemoryStream &stream)
+CFpsParticleFadeOutAffector::CFpsParticleFadeOutAffector(const glitch::video::SColor &targetColor, float startTimePercent, float endTimePercent)
+    : m_targetColor(targetColor)
+    , m_startTimePercent(startTimePercent)
+    , m_endTimePercent(endTimePercent)
 {
-    stream.WriteInt(static_cast<int>((static_cast<unsigned int>(m_targetColor.c[3]) << 24) |
-        (static_cast<unsigned int>(m_targetColor.c[0]) << 16) |
-        (static_cast<unsigned int>(m_targetColor.c[1]) << 8) |
-        m_targetColor.c[2]));
-    stream.WriteInt(static_cast<int>(100.0f * m_startTimePercent));
-    stream.WriteInt(static_cast<int>(100.0f * m_endTimePercent));
+    m_enabled = true;
 }
 
-void CFpsParticleFadeOutAffector::affect(unsigned int, unsigned int, CParticleArray &, unsigned int)
-{
-}
-
-void CFpsParticleFadeOutAffector::setTargetColor(const glitch::video::SColor &targetColor)
-{
-    m_targetColor = targetColor;
-}
-
-void CFpsParticleFadeOutAffector::setStartTimePercent(float startTimePercent)
-{
-    m_startTimePercent = startTimePercent;
-}
-
-void CFpsParticleFadeOutAffector::setEndTimePercent(float endTimePercent)
-{
-    m_endTimePercent = endTimePercent;
-}
-
-const glitch::video::SColor &CFpsParticleFadeOutAffector::getTargetColor() const
-{
-    return m_targetColor;
-}
-
-float CFpsParticleFadeOutAffector::getStartTimePercent() const
-{
-    return m_startTimePercent;
-}
-
-float CFpsParticleFadeOutAffector::getEndTimePercent() const
-{
-    return m_endTimePercent;
-}
 
 CFpsParticleFadeOutAffector::~CFpsParticleFadeOutAffector()
+{
+}
+
+IFpsParticleAttractionAffector::~IFpsParticleAttractionAffector()
+{
+}
+
+IFpsParticleFadeOutAffector::~IFpsParticleFadeOutAffector()
+{
+}
+
+IFpsParticleGravityAffector::~IFpsParticleGravityAffector()
+{
+}
+
+IFpsParticleRotationAffector::~IFpsParticleRotationAffector()
+{
+}
+
+IFpsParticleSizeAffector::~IFpsParticleSizeAffector()
+{
+}
+
+IFpsParticleSpinAffector::~IFpsParticleSpinAffector()
+{
+}
+
+IFpsParticleAffector::~IFpsParticleAffector()
 {
 }

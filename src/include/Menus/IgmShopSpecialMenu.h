@@ -19,8 +19,8 @@ struct IgmShopSpecialMenu : MenuState {
     virtual void HandleMouseMoveEvent(const SEventInfo &); // slot +0x84 0x184e20
 
     IgmShopSpecialMenu(); // 0x199516
-    int ShowMoney(); // 0x1856de
-    int SetItemTexts(); // 0x192844
+    void ShowMoney(); // 0x1856de
+    void SetItemTexts(); // 0x192844
     void UpdateButtonPositions(); // 0x19304e
     void ShowConfirmDialog(int); // 0x19345c
     void InitButtons(); // 0x19920e

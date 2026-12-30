@@ -19,7 +19,7 @@ struct CGUIModalScreen : glitch::gui::IGUIElement {
 
     CGUIModalScreen(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int); // 0x30cb74
 
-    int m_unk_BC; // +0xBC
+    unsigned int m_unk_BC; // +0xBC
 };
 }}
 SIZE_IS(glitch::gui::CGUIModalScreen, 0xCC);

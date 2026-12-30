@@ -58,7 +58,7 @@ bool CPlayerControl::CheckForLookAround(void *data)
     return false;
 }
 
-void CPlayerControl::RotateTo(float target, int speed)
+int CPlayerControl::RotateTo(float target, int speed)
 {
     if (speed <= 0) {
         std::printf("assert %s failed(%d) %s\n", "speed > 0", 0x6ba,
@@ -78,6 +78,7 @@ void CPlayerControl::RotateTo(float target, int speed)
     int duration = angle / speed;
     m_unk_124 = duration;
     m_unk_120 = m_unk_124;
+    return duration;
 }
 
 void CPlayerControl::PitchTo(float target, int speed)
@@ -119,7 +120,7 @@ void CPlayerControl::PitchTo(const glitch::core::vector3df &target, int speed)
     PitchTo(angle, speed);
 }
 
-void CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
+int CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
 {
     if (speed <= 0) {
         std::printf("assert %s failed(%d) %s\n", "speed > 0", 0x6c2,
@@ -131,12 +132,12 @@ void CPlayerControl::RotateTo(const glitch::core::vector3df &target, int speed)
         target.X - m_unk_4->m_unk_58.X,
         target.Y - m_unk_4->m_unk_58.Y);
     float angle = static_cast<float>(-90.0 - direction.getAngle());
-    RotateTo(angle, rotationSpeed);
+    return RotateTo(angle, rotationSpeed);
 }
 
-void CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
+int CPlayerControl::LookAt(const glitch::core::vector3df &target, int speed)
 {
-    RotateTo(target, speed);
+    return RotateTo(target, speed);
 }
 
 float CPlayerControl::GetSensitivityX()

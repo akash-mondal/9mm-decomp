@@ -12,10 +12,10 @@ struct SAnimationAccessor {
         const void *m_data; // +0x4
     };
     bool hasDefaultValue() const; // 0x3c2824
-    int getOffsets() const; // 0x3c283a
-    int getScales() const; // 0x3c284a
+    const float *getOffsets() const; // 0x3c283a
+    const float *getScales() const; // 0x3c284a
     const SOutput &getOutput(int) const; // 0x3c285a
-    int getDefaultValue() const; // 0x3c2878
+    const void *getDefaultValue() const; // 0x3c2878
     int getChannelsCount() const; // 0x3c2888
     void getValue(int, void *, int &, bool) const; // 0x3c2896
     void applyValue(int, int, void *, glitch::collada::animation_track::CApplicatorInfo *, int &, bool) const; // 0x3c28d4

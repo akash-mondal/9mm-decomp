@@ -10,18 +10,18 @@ namespace glitch { namespace io {
 struct CFileSystem : glitch::io::IFileSystem {
     virtual ~CFileSystem(); // slot +0x00 0x328f06
     virtual glitch::io::IReadFile *createAndOpenFile(const char *); // slot +0x0C 0x3298ec
-    virtual glitch::io::CMemoryReadFile *createMemoryReadFile(void *, int, const char *, bool); // slot +0x10 0x328c62
-    virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool); // slot +0x14 0x32981c
+    virtual glitch::io::CMemoryReadFile *createMemoryReadFile(void *, int, const char *, bool = false); // slot +0x10 0x328c62
+    virtual glitch::io::CWriteFile *createAndWriteFile(const char *, bool = false); // slot +0x14 0x32981c
     virtual bool addZipFileArchive(const char *, bool, bool, unsigned int); // slot +0x18 0x328b0c
-    virtual bool addFolderFileArchive(const char *, bool, bool); // slot +0x1C 0x328bb6
-    virtual bool addPakFileArchive(const char *, bool, bool); // slot +0x20 0x328a6c
+    virtual bool addFolderFileArchive(const char *, bool = true, bool = true); // slot +0x1C 0x328bb6
+    virtual bool addPakFileArchive(const char *, bool = true, bool = true); // slot +0x20 0x328a6c
     virtual bool addObfuscationFileMap(const char *, unsigned char, const glitch::core::stringc &); // slot +0x24 0x3295ae
     virtual bool removeFileArchive(const char *); // slot +0x28 0x328d8e
     virtual const char *getWorkingDirectory(); // slot +0x2C 0x328a4a
     virtual bool changeWorkingDirectoryTo(const char *); // slot +0x30 0x328a10
     virtual glitch::core::stringc getAbsolutePath(const glitch::core::stringc &) const; // slot +0x34 0x329038
     virtual glitch::core::stringc getFileDir(const glitch::core::stringc &) const; // slot +0x38 0x328fa2
-    virtual glitch::core::stringc getFileBasename(const glitch::core::stringc &, bool) const; // slot +0x3C 0x329120
+    virtual glitch::core::stringc getFileBasename(const glitch::core::stringc &, bool = true) const; // slot +0x3C 0x329120
     virtual glitch::io::CFileList *createFileList() const; // slot +0x40 0x3289ea
     virtual bool existFile(const char *) const; // slot +0x44 0x3294f8
     virtual bool existFile(const glitch::core::stringc &) const; // slot +0x48 0x328d3a

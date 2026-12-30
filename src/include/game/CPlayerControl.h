@@ -18,11 +18,11 @@ struct CPlayerControl : IEventRecv {
     bool ControlRunActive(); // 0xcc50a
     void RotateCameraTo(float, float); // 0xcc534
     static bool CheckForLookAround(void *); // 0xcc54e
-    void RotateTo(float, int); // 0xcc59a
+    int RotateTo(float, int); // 0xcc59a
     void PitchTo(float, int); // 0xcc65c
     void PitchTo(const glitch::core::vector3df &, int); // 0xcc724
-    void RotateTo(const glitch::core::vector3df &, int); // 0xcc79c
-    void LookAt(const glitch::core::vector3df &, int); // 0xcc838
+    int RotateTo(const glitch::core::vector3df &, int); // 0xcc79c
+    int LookAt(const glitch::core::vector3df &, int); // 0xcc838
     void ResetControls(); // 0xcc842
     float GetSensitivityY(); // 0xccc5e
     float GetSensitivityX(); // 0xccd08

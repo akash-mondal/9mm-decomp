@@ -1,12 +1,21 @@
+#include "game/CComponentFollowWaypoint.h"
+#include "game/CMemoryStream.h"
 #include "game/CFollowWaypointComponent.h"
 #include "functions.h"
 #include "globals.h"
 #include "game/CLevel.h"
 #include "game/CWayPointObject.h"
 
-int CFollowWaypointComponent::GetType() const
+
+
+void CComponentFollowWaypoint::Load(CMemoryStream* stream)
 {
-    return 0x33;
+    m_unk_4 = stream->ReadInt();
+    m_unk_8 = stream->ReadInt();
+}
+
+CComponentFollowWaypoint::~CComponentFollowWaypoint()
+{
 }
 
 void CFollowWaypointComponent::Init()
@@ -22,4 +31,9 @@ void CFollowWaypointComponent::Init()
         m_gameObject->SetPosition(m_unk_14->m_unk_C);
         SetNextPoint(m_unk_14);
     }
+}
+
+int CFollowWaypointComponent::GetType() const
+{
+    return 0x33;
 }

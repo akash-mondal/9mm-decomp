@@ -16,7 +16,7 @@ struct IgmShopAmmoMenu : MenuState {
     virtual void HandleEvent(const SEventInfo &); // slot +0x40 0x187b06
 
     IgmShopAmmoMenu(); // 0x186470
-    int ShowMoney(); // 0x18595e
+    void ShowMoney(); // 0x18595e
 };
 }
 SIZE_IS(Menus::IgmShopAmmoMenu, 0xC4);

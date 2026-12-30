@@ -179,7 +179,7 @@ namespace gameswf
 	}
 
 
-	as_value	as_environment::get_variable(const tu_string& varname, const array<with_stack_entry>& with_stack) const
+	as_value	as_environment::get_variable(const tu_string& varname, const array<with_stack_entry>& with_stack, int* with_stack_index) const
 	// Return the value of the given var, if it's defined.
 	{
 		// Path lookup rigamarole.
@@ -210,14 +210,15 @@ namespace gameswf
 		}
 		else
 		{
-			return get_variable_raw(varname, with_stack);
+			return get_variable_raw(varname, with_stack, with_stack_index);
 		}
 	}
 
 
 	as_value	as_environment::get_variable_raw(
 		const tu_string& varname,
-		const array<with_stack_entry>& with_stack) const
+		const array<with_stack_entry>& with_stack,
+		int* with_stack_index) const
 	// varname must be a plain variable name; no path parsing.
 	{
 		as_value	val;
@@ -229,6 +230,10 @@ namespace gameswf
 			if (obj && obj->get_member(varname, &val))
 			{
 				// Found the var in this context.
+				if (with_stack_index)
+				{
+					*with_stack_index = i;
+				}
 				return val;
 			}
 		}
@@ -255,6 +260,10 @@ namespace gameswf
 
 			case M_GLOBAL:
 				val.set_as_object(get_player()->get_global());
+				return val;
+
+			case M_STAGE:
+				val.set_as_object(get_player()->get_stage());
 				return val;
 
 			case MTHIS:
@@ -450,39 +459,6 @@ namespace gameswf
 		}
 	}
 
-	as_value* as_environment::get_register(int reg)
-	{
-		as_value* val = local_register_ptr(reg);
-		IF_VERBOSE_ACTION(log_msg("-------------- get_register(%d): %s at %p\n", 
-			reg, val->to_string(), val->to_object()));
-		return val;
-	}
-
-	void as_environment::set_register(int reg, const as_value& val)
-	{
-		IF_VERBOSE_ACTION(log_msg("-------------- set_register(%d): %s at %p\n",
-			reg, val.to_string(), val.to_object()));
-		*local_register_ptr(reg) = val;
-	}
-
-	as_value*	as_environment::local_register_ptr(int reg)
-	// Return a pointer to the specified local register.
-	// Local registers are numbered starting with 1.
-	//
-	// Return value will never be NULL.  If reg is out of bounds,
-	// we log an error, but still return a valid pointer (to
-	// global reg[0]).  So the behavior is a bit undefined, but
-	// not dangerous.
-	{
-		// We index the registers from the end of the register
-		// array, so we don't have to keep base/frame
-		// pointers.
-
-		assert(reg >=0 && reg <= m_local_register.size());
-
-		// Flash 8 can have zero register (-1 for zero)
-		return &m_local_register[m_local_register.size() - reg - 1];
-	}
 
 
 	int	as_environment::find_local(const tu_string& varname, bool ignore_barrier) const
@@ -672,10 +648,6 @@ namespace gameswf
 		}
 	}
 
-	player* as_environment::get_player() const
-	{
-		return m_player.get_ptr();
-	}
 
 	root* as_environment::get_root() const
 	{
@@ -684,11 +656,6 @@ namespace gameswf
 
 	//  fn_call 
 
-	player* fn_call::get_player() const
-	{
-		assert(env);
-		return env->get_player();
-	}
 
 	root* fn_call::get_root() const
 	{

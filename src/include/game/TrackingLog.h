@@ -1,4 +1,6 @@
 #pragma once
+#include "game/SourceRoot.h"
+#include <cstdio>
 #include "std.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
@@ -32,6 +34,12 @@ struct TrackingLog {
 
     static unsigned char m_szRecievedResponse[32]; // 0x5982e0
     static TrackingLog *Singleton[2]; // 0x519098
+    static TrackingLog *GetInstance()
+    {
+        if (!Singleton[0])
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 67, SOURCE_ROOT "../../src/Game/Progress/TrackingLog.h");
+        return Singleton[0];
+    }
 
     glitch::core::stringc m_unk_0; // +0x0
     union {

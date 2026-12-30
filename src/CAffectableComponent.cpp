@@ -1,49 +1,31 @@
-#include "game/CAffectableComponent.h"
 #include "game/CComponentAffectable.h"
+#include "functions.h"
+#include "globals.h"
+#include "game/CAffectableComponent.h"
 #include "game/CGameObject.h"
 #include "game/CMemoryStream.h"
 #include "game/CSoldierAIComponent.h"
 #include "game/CZone.h"
 
-void CAffectableComponent::Init()
+
+
+CComponentAffectable::~CComponentAffectable()
 {
 }
 
-void CAffectableComponent::ReInit()
+void CAffectableComponent::Enable(bool enabled)
 {
-    Init();
+    m_unk_D = enabled;
 }
 
-void CAffectableComponent::ResetComponent()
+int CAffectableComponent::GetType() const
 {
-    Init();
+    return 0x35;
 }
 
-void CAffectableComponent::Update(int)
+CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
 {
-}
-
-CAffectableComponent::~CAffectableComponent()
-{
-    if (m_componentAffectable != 0 && m_componentAffectable != m_unk_8) {
-        delete m_componentAffectable;
-        m_componentAffectable = 0;
-    }
-}
-
-void CAffectableComponent::Load(CMemoryStream *stream)
-{
-    if (stream != 0) {
-        m_componentAffectable = new CComponentAffectable();
-        m_componentAffectable->m_unk_4 = stream->ReadFloat();
-    } else {
-        m_componentAffectable = static_cast<CComponentAffectable *>(m_unk_8);
-    }
-
-    if (m_componentAffectable == 0) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2b,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/AffectableComponent.cpp");
-    }
 }
 
 void CAffectableComponent::GetHit()
@@ -65,17 +47,43 @@ void CAffectableComponent::GetHit()
     }
 }
 
-CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+void CAffectableComponent::Load(CMemoryStream *stream)
+{
+    if (stream != 0) {
+        m_componentAffectable = new CComponentAffectable();
+        m_componentAffectable->m_unk_4 = stream->ReadFloat();
+    } else {
+        m_componentAffectable = static_cast<CComponentAffectable *>(m_unk_8);
+    }
+
+    if (m_componentAffectable == 0) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2b,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/AffectableComponent.cpp");
+    }
+}
+
+CAffectableComponent::~CAffectableComponent()
+{
+    if (m_componentAffectable != 0 && m_componentAffectable != m_unk_8) {
+        delete m_componentAffectable;
+        m_componentAffectable = 0;
+    }
+}
+
+void CAffectableComponent::Update(int)
 {
 }
 
-int CAffectableComponent::GetType() const
+void CAffectableComponent::ResetComponent()
 {
-    return 0x35;
+    Init();
 }
 
-void CAffectableComponent::Enable(bool enabled)
+void CAffectableComponent::ReInit()
 {
-    m_unk_D = enabled;
+    Init();
+}
+
+void CAffectableComponent::Init()
+{
 }

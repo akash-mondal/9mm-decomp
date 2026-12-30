@@ -1,4 +1,4 @@
-// 9819d 981d0 981f2 98214 98238 9825a 98356 98392 983aa 983b4 984c6 98502 9851a 98532 9854a 98595 98616 98776 987a7 989d4 98d9e  start 0
+// 9819d 981d0 981f2 98214 98238 9825a 98356 98392 983aa 983b4 984c6 98502 9851a 98532 9854a 98595 98616 98776 989d4 98d9e  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<char const** >::t *a0, op3_t<char const** >::t *a1, op3_t<char const** >::t *a2) { std::uninitialized_copy<char const**, char const**>(*a0, *a1, *a2); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<char const*> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 

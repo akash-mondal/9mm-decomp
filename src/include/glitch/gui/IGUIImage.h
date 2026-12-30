@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIElement.h"

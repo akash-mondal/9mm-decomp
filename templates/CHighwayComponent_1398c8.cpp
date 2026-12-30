@@ -1,4 +1,4 @@
-// 13a3ca 13a3e2 13a3fa 13a404 13a41c 13a4b0 13a4d4 13a634 13a67a 13a69c 13a6c0 13a6f0 13a752 13a7b2 13a812 13a8e2 13a958 13aaa8 13ab97 13ac0c 13ac82 13accd 13ad0d 13ad4e 13ae88 13af5f  start 0
+// 13a3ca 13a3e2 13a3fa 13a404 13a41c 13a4b0 13a4d4 13a634 13a67a 13a69c 13a6c0 13a6f0 13a752 13a7b2 13a812 13a8e2 13a958 13aaa8 13ac0c 13ac82 13accd 13ad0d 13ad4e 13ae88 13af5f  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<std::vector<glitch::scene::ISceneNode*, std::allocator<glitch::scene::ISceneNode*> >, std::allocator<std::vector<glitch::scene::ISceneNode*, std::allocator<glitch::scene::ISceneNode*> > > > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::_Vector_base<CHighwayComponent::Segment, std::allocator<CHighwayComponent::Segment> > op3_c1; void op3_use1(op3_c1 *o) { o->~_Vector_base(); } 

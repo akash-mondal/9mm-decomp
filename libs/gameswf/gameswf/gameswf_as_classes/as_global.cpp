@@ -39,22 +39,28 @@ namespace gameswf
 	void  as_global_setinterval(const fn_call& fn)
 	{
 		as_timer* timer = NULL;
-		if (fn.nargs >= 3)
+		as_value this_value;
+		as_value func;
+		int first_arg;
+		if (fn.arg(0).is_function())
 		{
-			as_value func;
-			if (fn.arg(0).is_object())
-			{
-				fn.arg(0).to_object()->get_member(fn.arg(1).to_tu_string(), &func);
-			}
-			else
-			{
-				func = fn.arg(0);
-			}
+			// setInterval(function, interval, params...)
+			func = fn.arg(0);
+			first_arg = 1;
+		}
+		else
+		{
+			// setInterval(object, "method", interval, params...)
+			this_value = fn.arg(0);
+			as_value method = fn.arg(1);
+			this_value.to_object()->get_member(method.to_tu_string(), &func);
+			first_arg = 2;
+		}
 
-			if (func.is_function())
-			{
-				timer = new (swf::MEM_HINT_0) as_timer(func, fn.arg(2).to_number(), fn);
-			}
+		if (func.is_function() && fn.nargs > first_arg)
+		{
+			as_value interval = fn.arg(first_arg);
+			timer = new (swf::MEM_HINT_0) as_timer(this_value, func, interval.to_number(), fn, first_arg + 1);
 		}
 		fn.result->set_as_object(timer);
 	}

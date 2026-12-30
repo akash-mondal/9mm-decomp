@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/core/rect.h"
@@ -16,7 +17,7 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
     virtual void setText(const wchar_t *); // slot +0x44 0x2fc544
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x2fbcb2
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x2fb9f8
-    virtual void setOverrideFont(glitch::gui::IGUIFont *); // slot +0x7C 0x2fe16c
+    virtual void setOverrideFont(glitch::gui::IGUIFont * = 0); // slot +0x7C 0x2fe16c
     virtual void setOverrideColor(glitch::video::SColor); // slot +0x80 0x2fafaa
     virtual void enableOverrideColor(bool); // slot +0x84 0x2fafd4
     virtual void setDrawBorder(bool); // slot +0x88 0x2fafc2
@@ -27,9 +28,9 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
     virtual bool isMultiLineEnabled() const; // slot +0x9C 0x2fb008
     virtual void setAutoScroll(bool); // slot +0xA0 0x2fb042
     virtual bool isAutoScrollEnabled() const; // slot +0xA4 0x2fb054
-    virtual void setPasswordBox(bool, wchar_t); // slot +0xA8 0x2fb4cc
+    virtual void setPasswordBox(bool, wchar_t = L'*'); // slot +0xA8 0x2fb4cc
     virtual bool isPasswordBox() const; // slot +0xAC 0x2fb018
-    virtual int getTextDimension(); // slot +0xB0 0x2fb3e6
+    virtual glitch::core::dimension2d<int> getTextDimension(); // slot +0xB0 0x2fb3e6
     virtual void setMax(unsigned int); // slot +0xB4 0x2fbc2c
     virtual unsigned int getMax() const; // slot +0xB8 0x2fb064
 
@@ -46,14 +47,14 @@ struct CGUIEditBox : glitch::gui::IGUIEditBox {
     bool m_unk_BC; // +0xBC
     bool m_unk_BD; // +0xBD
     bool m_unk_BE; // +0xBE
-    wchar_t m_unk_C0; // +0xC0
-    wchar_t m_unk_C4; // +0xC4
-    CGameObject *m_overrideColor; // +0xC8
+    int m_unk_C0; // +0xC0
+    int m_unk_C4; // +0xC4
+    glitch::video::SColor m_overrideColor; // +0xC8
     glitch::gui::IGUIFont *m_unk_CC; // +0xCC
     glitch::gui::IGUIFont *m_unk_D0; // +0xD0
     glitch::IOSOperator *m_iosOperator; // +0xD4
     unsigned int m_unk_D8; // +0xD8
-    wchar_t m_unk_DC; // +0xDC
+    int m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
     int m_unk_E4; // +0xE4
     unsigned int m_max; // +0xE8

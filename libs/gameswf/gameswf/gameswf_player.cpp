@@ -494,7 +494,7 @@ namespace gameswf
 
 		for (int i = 0, n = m_context->m_players.size(); i < n; i++)
 		{
-			if (m_context->m_players[i] == this)
+			if (this == m_context->m_players[i])
 			{
 				m_context->m_players.remove(i);
 				break;
@@ -587,6 +587,10 @@ namespace gameswf
 
 		switch (ch->m_instance_class)
 		{
+			case AS_SPRITE:
+				m_unused_sprites.push_back(ch);
+				break;
+
 			case AS_GENERIC_CHARACTER:
 				cast_to<generic_character>(ch)->m_def = NULL;
 				m_unused_generic_characters.push_back(ch);
@@ -595,10 +599,6 @@ namespace gameswf
 			case AS_EDIT_TEXT:
 				cast_to<edit_text_character>(ch)->set_text_value(tu_string(""), false);
 				m_unused_edit_texts.push_back(ch);
-				break;
-
-			case AS_SPRITE:
-				m_unused_sprites.push_back(ch);
 				break;
 
 			default:
@@ -805,7 +805,7 @@ namespace gameswf
 
 		ensure_loaders_registered();
 
-		movie_def_impl*	m = new (swf::MEM_HINT_0) movie_def_impl(this, DO_LOAD_BITMAPS, DO_LOAD_FONT_SHAPES);
+		movie_def_impl*	m = new (swf::MEM_HINT_0) movie_def_impl(this, DO_LOAD_BITMAPS, DO_NOT_LOAD_FONT_SHAPES);
 
 		m->read(in);
 

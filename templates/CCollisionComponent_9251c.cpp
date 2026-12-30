@@ -1,4 +1,4 @@
-// 938a0 938b8 938c2 938da 938fc 93a7e 93aca 93b1e 93b60 93bbc 93c46 93c92 93fee  start 0
+// 938a0 938b8 938c2 938da 938fc 93a7e 93aca 93b1e 93b60 93bbc 93c46 93c92 93d5a 93fee  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<SCollisionTriangleInfo, std::allocator<SCollisionTriangleInfo> > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 typedef std::vector<SCollisionTriangleInfo, std::allocator<SCollisionTriangleInfo> > op3_c1; void op3_use1(op3_c1 *o) { o->~vector(); } 

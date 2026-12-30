@@ -14,7 +14,7 @@ struct CGUITab : glitch::gui::IGUITab {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3146f6
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3148ae
     virtual int getNumber() const; // slot +0x7C 0x31300e
-    virtual void setDrawBackground(bool); // slot +0x80 0x313096
+    virtual void setDrawBackground(bool = true); // slot +0x80 0x313096
     virtual void setBackgroundColor(glitch::video::SColor); // slot +0x84 0x3130a8
     virtual bool isDrawingBackground() const; // slot +0x88 0x3130da
     virtual glitch::video::SColor getBackgroundColor() const; // slot +0x8C 0x3130ea

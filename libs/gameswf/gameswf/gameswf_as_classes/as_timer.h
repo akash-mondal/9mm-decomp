@@ -21,14 +21,17 @@ namespace gameswf
 		}
 
 		float m_interval;	// sec
+		as_value m_this;
 		as_value m_func;
 		float m_delta_time;
 		array<as_value> m_param;
 
-		as_timer(as_value& func, double intarval, const fn_call& fn);
+		as_timer(as_value& this_value, as_value& func, double interval, const fn_call& fn, int first_param);
 		~as_timer();
 
 		virtual void advance(float delta_time);
+
+		virtual void clear_refs(hash<as_object*, bool>* visited_objects, as_object* this_ptr);
 
 		void clear();
 	};

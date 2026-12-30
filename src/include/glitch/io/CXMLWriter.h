@@ -11,7 +11,7 @@ namespace glitch { namespace io {
 struct CXMLWriter : glitch::io::IXMLWriter {
     virtual ~CXMLWriter(); // slot +0x00 0x33174a
     virtual void writeXMLHeader(); // slot +0x0C 0x3316ac
-    virtual void writeElement(const wchar_t *, bool, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *); // slot +0x10 0x331560
+    virtual void writeElement(const wchar_t *, bool = false, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0); // slot +0x10 0x331560
     virtual void writeElement(const wchar_t *, bool, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &); // slot +0x14 0x331772
     virtual void writeComment(const wchar_t *); // slot +0x18 0x331348
     virtual void writeClosingTag(const wchar_t *); // slot +0x1C 0x3313d6

@@ -1,4 +1,4 @@
-// 7b5d2 7b5eb 7b63a 7b65e 7b680 7b87a 7baf0 7bb1e 7bb5c 7bb8e 7bbd0 7bcce 7bd4e 7bf2e  start 0
+// 7b5d2 7b5eb 7b63a 7b65e 7b680 7b87a 7baf0 7bb1e 7bb5c 7bb8e 7bbd0 7bd4e 7bf2e  start 0
 template<class T> struct op3_t { typedef T t; };
 typedef std::_Vector_base<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> >, std::allocator<std::basic_string<char, std::char_traits<char>, glitch::core::SAllocator<char, (glitch::memory::E_MEMORY_HINT)0> > > > op3_c0; void op3_use0(op3_c0 *o) { o->~_Vector_base(); } 
 void op3_use1(op3_t<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > >::t *a0, op3_t<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > >::t *a1) { std::random_shuffle<__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > > >(*a0, *a1); } 

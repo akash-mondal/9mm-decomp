@@ -1,4 +1,4 @@
-// 6c282 6c2c2 6c2f2 6c314 6c32c 6c378 6c3ac 6c5e1  start 0
+// 6c282 6c2c2 6c2f2 6c314 6c32c 6c378 6c3ac 6c473 6c5e1 6c6cd 6c77e 6cb3e  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::bitset<128ul> >::t *o, op3_t<unsigned long >::t *a0, op3_t<int >::t *a1) { o->_Unchecked_set(*a0, *a1); } 
 void op3_use1(op3_t<std::_Deque_iterator<int, int&, int*> const >::t *a0, op3_t<std::_Deque_iterator<int, int&, int*> const >::t *a1) { std::operator-<int, int&, int*>(*a0, *a1); } 

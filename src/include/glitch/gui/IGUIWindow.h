@@ -9,9 +9,9 @@ namespace glitch { namespace gui {
 // size about 0xC8 (never allocated alone)
 struct IGUIWindow : glitch::gui::IGUIElement {
     HEADER_INLINE virtual ~IGUIWindow(); // slot +0x00 0x31b31c
-    virtual glitch::gui::CGUIButton *getCloseButton() const = 0; // slot +0x7C
-    virtual glitch::gui::CGUIButton *getMinimizeButton() const = 0; // slot +0x80
-    virtual glitch::gui::CGUIButton *getMaximizeButton() const = 0; // slot +0x84
+    virtual glitch::gui::IGUIButton *getCloseButton() const = 0; // slot +0x7C
+    virtual glitch::gui::IGUIButton *getMinimizeButton() const = 0; // slot +0x80
+    virtual glitch::gui::IGUIButton *getMaximizeButton() const = 0; // slot +0x84
 
     HEADER_INLINE IGUIWindow(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x31b19e
 };

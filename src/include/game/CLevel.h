@@ -103,7 +103,7 @@ struct CLevel : ILevelPool {
     bool ShouldLoadZone(int); // 0x1a810
     void ReloadRequest(bool); // 0x1a89a
     int LoadRawLvl(const char *); // 0x1a90a
-    bool ReloadDone(); // 0x1aa62
+    static bool ReloadDone(); // 0x1aa62
     void ReloadInit(); // 0x1aa86
     void ObjectLoadingFinished(); // 0x1aefa
     void SetZoneGroup(int, bool, bool); // 0x1b032

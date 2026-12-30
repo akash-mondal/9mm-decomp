@@ -69,18 +69,6 @@ void ShowTransactionSuccessfulMessage()
     }
 }
 
-void MakeMultiplayerSummary(int level, bool online)
-{
-    SummaryScreen::s_bIsSingleplayerGame = false;
-    SummaryScreen::s_bIsOnlineGame[0] = online;
-    SummaryScreen::s_nMultiplayerLevel = level;
-}
-
-void MakeSingleplayerSummary()
-{
-    SummaryScreen::s_bIsSingleplayerGame = true;
-}
-
 }
 
 void Menus::SetAlternativeTouchZone(FlashButton *flashButton, const char *text)

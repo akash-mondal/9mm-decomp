@@ -27,6 +27,32 @@ struct CStringAttribute : glitch::io::IAttribute {
     HEADER_INLINE CStringAttribute(const char *, const char *, bool); // 0x3263b4
     HEADER_INLINE CStringAttribute(const char *, const wchar_t *, bool); // 0x3272ca
 
+    // inlined everywhere in the original (from Irrlicht 1.5)
+    FORCE_INLINE static int getByteFromHex(char h)
+    {
+        if (h >= '0' && h <='9')
+            return h-'0';
+
+        if (h >= 'a' && h <='f')
+            return h-'a' + 10;
+
+        return 0;
+        }
+    FORCE_INLINE static void getHexStrFromByte(char byte, char *out)
+    {
+        int b = (byte & 0xf0) >> 4;
+
+        for (int i=0; i<2; ++i)
+        {
+            if (b >=0 && b <= 9)
+            out[i] = b+'0';
+            if (b >=10 && b <= 15)
+            out[i] = (b-10)+'a';
+
+            b = byte & 0x0f;
+        }
+        }
+
     glitch::core::stringc m_unk_10; // +0x10
     glitch::core::stringw m_unk_14; // +0x14
 };

@@ -16,7 +16,7 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
     virtual void draw(); // slot +0x20 0x313a16
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x74 0x3145fe
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x78 0x3147c2
-    virtual glitch::gui::IGUITab *addTab(const wchar_t *, int); // slot +0x7C 0x314472
+    virtual glitch::gui::IGUITab *addTab(const wchar_t *, int = -1); // slot +0x7C 0x314472
     virtual int getTabCount() const; // slot +0x80 0x3136ca
     virtual glitch::gui::IGUITab *getTab(int) const; // slot +0x84 0x3136a0
     virtual bool setActiveTab(int); // slot +0x88 0x31395a
@@ -30,11 +30,12 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
     virtual int getTabExtraWidth() const; // slot +0xA8 0x31333e
     virtual void addTab(glitch::gui::CGUITab *); // slot +0xAC 0x3136e2
 
-    CGUITabControl(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, const glitch::core::recti &, bool, bool, int); // 0x313fc2
-    bool needScrollControl(int, bool); // 0x3130f8
+    CGUITabControl(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, const glitch::core::recti &, bool = true, bool = true, int = -1); // 0x313fc2
+    bool needScrollControl(int = 0, bool = false); // 0x3130f8
     bool selectTab(glitch::core::position2d<int>); // 0x3131f4
     void recalculateScrollBar(); // 0x31334c
     void scrollRight(); // 0x313450
+    void scrollLeft(); // only inlined in the original
 
     std::vector<glitch::gui::CGUITab *, glitch::core::SAllocator<glitch::gui::CGUITab *> > m_unk_BC; // +0xBC
     int m_activeTab; // +0xC8
@@ -43,8 +44,8 @@ struct CGUITabControl : glitch::gui::IGUITabControl {
     bool m_unk_CE; // +0xCE
     int m_tabHeight; // +0xD0
     glitch::gui::EGUI_ALIGNMENT m_tabVerticalAlignment; // +0xD4
-    glitch::gui::CGUIButton *m_unk_D8; // +0xD8
-    glitch::gui::CGUIButton *m_unk_DC; // +0xDC
+    glitch::gui::IGUIButton *m_unk_D8; // +0xD8
+    glitch::gui::IGUIButton *m_unk_DC; // +0xDC
     int m_unk_E0; // +0xE0
     int m_unk_E4; // +0xE4
     int m_tabExtraWidth; // +0xE8

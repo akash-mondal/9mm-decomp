@@ -1,4 +1,4 @@
-// 3c57f2 3c585e 3c5958 3c5ae9 3c5b3c  start 0
+// 3c57f2 3c585e 3c5958 3c5ae9 3c5b3c 3c5e84  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use1(op3_t<std::__copy_backward<true, std::random_access_iterator_tag> >::t *o, op3_t<glitch::collada::CAnimationBlock* const* >::t *a0, op3_t<glitch::collada::CAnimationBlock* const* >::t *a1, op3_t<glitch::collada::CAnimationBlock** >::t *a2) { o->__copy_b<glitch::collada::CAnimationBlock*>(*a0, *a1, *a2); } 
 void op3_use2(op3_t<std::vector<glitch::collada::CAnimationBlock*, glitch::core::SAllocator<glitch::collada::CAnimationBlock*, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::collada::CAnimationBlock**, std::vector<glitch::collada::CAnimationBlock*, glitch::core::SAllocator<glitch::collada::CAnimationBlock*, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0) { o->erase(*a0); } 

@@ -1,4 +1,4 @@
-// 3b032c  start 0
+// 3affa0 3b0012 3b02ae 3b032c  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use1(op3_t<std::__copy_backward<false, std::random_access_iterator_tag> >::t *o, op3_t<glitch::io::SZIPCDFileHeader* >::t *a0, op3_t<glitch::io::SZIPCDFileHeader* >::t *a1, op3_t<glitch::io::SZIPCDFileHeader* >::t *a2) { o->__copy_b<glitch::io::SZIPCDFileHeader*, glitch::io::SZIPCDFileHeader*>(*a0, *a1, *a2); } 
 void op3_use2(op3_t<std::vector<glitch::io::SZIPCDFileHeader, glitch::core::SAllocator<glitch::io::SZIPCDFileHeader, (glitch::memory::E_MEMORY_HINT)0> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<glitch::io::SZIPCDFileHeader*, std::vector<glitch::io::SZIPCDFileHeader, glitch::core::SAllocator<glitch::io::SZIPCDFileHeader, (glitch::memory::E_MEMORY_HINT)0> > > >::t *a0, op3_t<glitch::io::SZIPCDFileHeader const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

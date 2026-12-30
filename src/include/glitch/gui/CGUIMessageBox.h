@@ -16,11 +16,11 @@ struct CGUIMessageBox : glitch::gui::CGUIWindow {
     CGUIMessageBox(glitch::gui::IGUIEnvironment *, const wchar_t *, const wchar_t *, int, glitch::gui::IGUIElement *, int, glitch::core::recti); // 0x30c4c8
     void refreshControls(); // 0x30bcc6
 
-    glitch::gui::CGUIButton *m_okButton; // +0xD4
-    glitch::gui::CGUIButton *m_cancelButton; // +0xD8
-    glitch::gui::CGUIButton *m_yesButton; // +0xDC
-    glitch::gui::CGUIButton *m_cguiButton; // +0xE0
-    glitch::gui::CGUIStaticText *m_cguiStaticText; // +0xE4
+    glitch::gui::IGUIButton *m_okButton; // +0xD4
+    glitch::gui::IGUIButton *m_cancelButton; // +0xD8
+    glitch::gui::IGUIButton *m_yesButton; // +0xDC
+    glitch::gui::IGUIButton *m_cguiButton; // +0xE0
+    glitch::gui::IGUIStaticText *m_cguiStaticText; // +0xE4
     int m_unk_E8; // +0xE8
     glitch::core::stringw m_messageText; // +0xEC
     bool m_unk_F0; // +0xF0

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIElement.h"
@@ -10,7 +11,7 @@ namespace glitch { namespace gui {
 struct IGUITab : glitch::gui::IGUIElement {
     HEADER_INLINE virtual ~IGUITab(); // slot +0x00 0x31517c
     virtual int getNumber() const = 0; // slot +0x7C
-    virtual void setDrawBackground(bool) = 0; // slot +0x80
+    virtual void setDrawBackground(bool = true) = 0; // slot +0x80
     virtual void setBackgroundColor(glitch::video::SColor) = 0; // slot +0x84
     virtual bool isDrawingBackground() const = 0; // slot +0x88
     virtual glitch::video::SColor getBackgroundColor() const = 0; // slot +0x8C

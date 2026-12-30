@@ -1,8 +1,168 @@
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
+// For conditions of distribution and use, see copyright notice in irrlicht.h
+
 #include "glitch/gui/CGUIFileOpenDialog.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/gui/IGUIElement.h"
+#include "glitch/gui/IGUIEnvironment.h"
+#include "glitch/gui/IGUIFileOpenDialog.h"
+#include "glitch/gui/IGUIFont.h"
+#include "glitch/gui/IGUISkin.h"
+#include "glitch/gui/IGUISpriteBank.h"
+#include "glitch/video/SColor.h"
+#include "glitch/SEvent.h"
+#include "glitch/irrEnums.h"
+#include "glitch/irrNames.h"
+#include "glitch/irrString.h"
 #include "functions.h"
 #include "globals.h"
 
-wchar_t *glitch::gui::CGUIFileOpenDialog::getFileName() const
+namespace glitch { namespace gui {
+
+const int FOD_WIDTH = 350;
+const int FOD_HEIGHT = 250;
+
+FORCE_INLINE void CGUIFileOpenDialog::sendSelectedEvent()
 {
-    return const_cast<wchar_t *>(m_fileName.c_str());
+	SEvent event;
+	event.m_unk_0 = EET_GUI_EVENT;
+	event.m_iguiElement = this;
+	event.m_cguiModalScreen = 0;
+	event.m_unk_10 = EGET_FILE_SELECTED;
+	m_iguiElement->onEvent(event);
 }
+
+FORCE_INLINE void CGUIFileOpenDialog::sendCancelEvent()
+{
+	SEvent event;
+	event.m_unk_0 = EET_GUI_EVENT;
+	event.m_iguiElement = this;
+	event.m_cguiModalScreen = 0;
+	event.m_unk_10 = EGET_FILE_CHOOSE_DIALOG_CANCELLED;
+	m_iguiElement->onEvent(event);
+}
+
+CGUIFileOpenDialog::~CGUIFileOpenDialog()
+{
+	if (m_unk_CC)
+		m_unk_CC->drop();
+
+	if (m_unk_D0)
+		m_unk_D0->drop();
+
+	if (m_unk_D4)
+		m_unk_D4->drop();
+
+	if (m_cguiListBox)
+		m_cguiListBox->drop();
+
+	if (m_cguiStaticText)
+		m_cguiStaticText->drop();
+
+
+	if (m_fileList)
+		m_fileList->drop();
+}
+
+CGUIFileOpenDialog::CGUIFileOpenDialog(const wchar_t *title, glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id)
+: IGUIFileOpenDialog(environment, parent, id,
+		core::recti((parent->getAbsolutePosition().getWidth()-FOD_WIDTH)/2,
+					(parent->getAbsolutePosition().getHeight()-FOD_HEIGHT)/2,
+					(parent->getAbsolutePosition().getWidth()-FOD_WIDTH)/2+FOD_WIDTH,
+					(parent->getAbsolutePosition().getHeight()-FOD_HEIGHT)/2+FOD_HEIGHT)),
+	m_unk_C8(false), m_cguiStaticText(0), m_fileList(0)
+{
+
+	m_text = title;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+	IGUISpriteBank* sprites = 0;
+	video::SColor color(255,255,255,255);
+	if (skin)
+	{
+		sprites = skin->getSpriteBank();
+		color = skin->getColor(EGUIDC_WINDOW_SYMBOL);
+	}
+
+	int buttonw = environment->getSkin()->getSize(EGUIDS_WINDOW_BUTTON_WIDTH);
+	int posx = m_unk_14.getWidth() - buttonw - 4;
+
+	m_unk_CC = m_cguiEnvironment->addButton(core::recti(posx, 3, posx + buttonw, 3 + buttonw), this, -1,
+		L"", skin ? skin->getDefaultText(EGUIDT_WINDOW_BUTTON_CLOSE) : L"Close");
+	m_unk_CC->setSubElement(true);
+	m_unk_CC->setTabStop(false);
+	if (sprites)
+	{
+		m_unk_CC->setSpriteBank(sprites);
+		m_unk_CC->setSprite(EGUIBS_0, skin->getIcon(EGUIDI_WINDOW_CLOSE), color);
+		m_unk_CC->setSprite(static_cast<EGUI_BUTTON_STATE>(1), skin->getIcon(EGUIDI_WINDOW_CLOSE), color);
+	}
+	m_unk_CC->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_UPPER_LEFT);
+	m_unk_CC->grab();
+
+	m_unk_D0 = m_cguiEnvironment->addButton(
+		core::recti(m_unk_14.getWidth()-80, 30, m_unk_14.getWidth()-10, 50),
+		this, -1, skin ? skin->getDefaultText(EGUIDT_MESSAGE_BOX_OKAY) : L"OK");
+	m_unk_D0->setSubElement(true);
+	m_unk_D0->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_UPPER_LEFT);
+	m_unk_D0->grab();
+
+	m_unk_D4 = m_cguiEnvironment->addButton(
+		core::recti(m_unk_14.getWidth()-80, 55, m_unk_14.getWidth()-10, 75),
+		this, -1, skin ? skin->getDefaultText(EGUIDT_MESSAGE_BOX_CANCEL) : L"Cancel");
+	m_unk_D4->setSubElement(true);
+	m_unk_D4->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_UPPER_LEFT);
+	m_unk_D4->grab();
+
+	m_cguiListBox = m_cguiEnvironment->addListBox(core::recti(10, 55, m_unk_14.getWidth()-90, 230), this, -1, true);
+	m_cguiListBox->setSubElement(true);
+	m_cguiListBox->setAlignment(EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT);
+	m_cguiListBox->grab();
+
+	m_cguiStaticText = m_cguiEnvironment->addStaticText(0, core::recti(10, 30, m_unk_14.getWidth()-90, 50), true, false, this);
+	m_cguiStaticText->setSubElement(true);
+	m_cguiStaticText->setAlignment(EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_UPPER_LEFT);
+	m_cguiStaticText->grab();
+
+	m_fileSystem = m_cguiEnvironment->getFileSystem();
+
+
+	setTabGroup(true);
+
+	fillListBox();
+}
+
+void CGUIFileOpenDialog::draw()
+{
+	if (!m_visible)
+		return;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+
+	core::recti rect = m_unk_24;
+
+	rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
+		rect, &m_unk_34);
+
+	if (m_text.size())
+	{
+		rect.m_unk_0 += 2;
+		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
+
+		IGUIFont* font = skin->getFont(EGDF_WINDOW);
+		if (font)
+			font->draw(m_text.c_str(), rect,
+					skin->getColor(EGUIDC_ACTIVE_CAPTION),
+					false, true, &m_unk_34);
+	}
+
+	IGUIElement::draw();
+}
+
+const wchar_t *CGUIFileOpenDialog::getFileName() const
+{
+	return m_fileName.c_str();
+}
+
+}}

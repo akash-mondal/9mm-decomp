@@ -39,6 +39,9 @@ struct CZonePortal {
     int m_unk_54; // +0x54
     int m_unk_58; // +0x58
     glitch::core::plane3df m_unk_5C; // +0x5C
+    void AddOcclusion(const CZonePortal *portal) { m_unk_6C.insert(portal); }
+    void RemoveOcclusion(const CZonePortal *portal) { m_unk_6C.erase(portal); }
+
     std::set<const CZonePortal *> m_unk_6C; // +0x6C
 };
 SIZE_IS(CZonePortal, 0x84);

@@ -10,7 +10,7 @@ namespace glitch { namespace gui {
 struct SGUISprite {
 
     std::vector<glitch::gui::SGUISpriteFrame, glitch::core::SAllocator<glitch::gui::SGUISpriteFrame> > m_unk_0; // +0x0
-    int m_unk_C; // +0xC
+    unsigned int m_unk_C; // +0xC
 };
 }}
 SIZE_IS(glitch::gui::SGUISprite, 0x10); // estimated

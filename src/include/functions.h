@@ -59,7 +59,7 @@ int RegisterEnums(lua_State *); // 0xf1bcf
 void *ReloadComponentTemplate(void *, int, CMemoryStream *); // 0xf4acf
 CComponentBuiltinCollisionPlane *GenerateComponentTemplate(int, CMemoryStream *); // 0xf5030
 int lua_stackDump(lua_State *); // 0x1015a2
-bool LuaAllocator(void *, void *, unsigned long, unsigned long); // 0x10185e
+void *LuaAllocator(void *, void *, unsigned long, unsigned long); // 0x10185e
 int RestoreDefaultFov(lua_State *); // 0x102f8f
 int SetActionMusicState(lua_State *); // 0x102fa4
 int ChangeDefaultFov(lua_State *); // 0x102fe0
@@ -298,8 +298,8 @@ const std::string *GetUnlockAssaultRiflesInfoIGM(int); // 0x1a09d0
 int GetUnlockAssaultRiflesDescriptionsIGM(int); // 0x1a09e0
 const std::string *GetUnlockSkillsInfoIGM(int); // 0x1a09f2
 glitch::collada::CSceneNodeAnimator *ConstructColladaAnimator(const char *); // 0x1aaa1a
-CBoxSceneNode *ConstructColladaScene(const char *); // 0x1aaa36
-int GetFootstepSoundEvent(int, bool); // 0x1b53d1
+glitch::scene::ISceneNode *ConstructColladaScene(const char *); // 0x1aaa36
+const char **GetFootstepSoundEvent(int, bool); // 0x1b53d1
 bool UpdateIGP(); // 0x1b5ef1
 bool IsInGLLive(); // 0x1b5f02
 void ChangeGameResolution(int); // 0x1b5f88

@@ -20,8 +20,8 @@ struct IgmShopAmunitionMenu : MenuState {
 
     IgmShopAmunitionMenu(); // 0x19a14c
     void UpdateButtonPositions(); // 0x182eb6
-    int ShowMoney(); // 0x1858be
-    int SetItemTexts(); // 0x196bac
+    void ShowMoney(); // 0x1858be
+    void SetItemTexts(); // 0x196bac
     void ShowConfirmDialog(int); // 0x19737c
     void InitButtons(); // 0x199e44
 

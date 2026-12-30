@@ -48,7 +48,7 @@ enum EGUI_ELEMENT_TYPE { // names from the string table in the binary
 enum EGUI_BUTTON_STATE { EGUIBS_0 = 0 }; // values seen in the code, names unknown
 enum EGUI_ALIGNMENT { EGUIA_UPPER_LEFT = 0, EGUIA_LOWER_RIGHT = 1, EGUIA_CENTER = 2, EGUIA_SCALE = 3 }; // names from the string table in the binary
 enum EGUI_SKIN_TYPE { EGUIST_WINDOWS_CLASSIC = 0, EGUIST_WINDOWS_METALLIC = 1, EGUIST_BURNING = 2, EGUIST_UNKNOWN = 3 }; // names from the string table in the binary
-enum EGUI_LISTBOX_COLOR { EGUILC_0 = 0 }; // values seen in the code, names unknown
+enum EGUI_LISTBOX_COLOR { EGUI_LBC_TEXT = 0, EGUI_LBC_TEXT_HIGHLIGHT = 1, EGUI_LBC_ICON = 2, EGUI_LBC_ICON_HIGHLIGHT = 3, EGUI_LBC_COUNT = 4, EGUILC_0 = 0 }; // names from Irrlicht 1.5
 enum EGUI_DEFAULT_COLOR { // names from the string table in the binary
     EGUIDC_3_DDARK_SHADOW = 0, EGUIDC_3_DSHADOW = 1, EGUIDC_3_DFACE = 2, EGUIDC_3_DHIGHLIGHT = 3, EGUIDC_3_DLIGHT = 4, EGUIDC_ACTIVE_BORDER = 5,
     EGUIDC_ACTIVE_CAPTION = 6, EGUIDC_APP_WORKSPACE = 7, EGUIDC_BUTTON_TEXT = 8, EGUIDC_GRAY_TEXT = 9, EGUIDC_HIGHLIGHT = 10, EGUIDC_HIGHLIGHT_TEXT = 11,
@@ -59,7 +59,7 @@ enum EGUI_DEFAULT_SIZE { // names from the string table in the binary
     EGUIDS_SCROLL_BAR_SIZE = 0, EGUIDS_MENU_HEIGHT = 1, EGUIDS_WINDOW_BUTTON_WIDTH = 2, EGUIDS_CHECK_BOX_WIDTH = 3, EGUIDS_MESSAGE_BOX_WIDTH = 4, EGUIDS_MESSAGE_BOX_HEIGHT = 5,
     EGUIDS_BUTTON_WIDTH = 6, EGUIDS_BUTTON_HEIGHT = 7, EGUIDS_TEXT_DISTANCE_X = 8, EGUIDS_TEXT_DISTANCE_Y = 9,
 };
-enum EGUI_DEFAULT_FONT { EGUIDF_0 = 0 }; // values seen in the code, names unknown
+enum EGUI_DEFAULT_FONT { EGDF_DEFAULT = 0, EGDF_BUTTON = 1, EGDF_WINDOW = 2, EGDF_MENU = 3, EGDF_TOOLTIP = 4, EGDF_COUNT = 5, EGUIDF_0 = 0 }; // names from Irrlicht 1.5
 enum EGUI_DEFAULT_ICON { // names from the string table in the binary
     EGUIDI_WINDOW_MAXIMIZE = 0, EGUIDI_WINDOW_RESTORE = 1, EGUIDI_WINDOW_CLOSE = 2, EGUIDI_WINDOW_MINIMIZE = 3, EGUIDI_WINDOW_RESIZE = 4, EGUIDI_CURSOR_UP = 5,
     EGUIDI_CURSOR_DOWN = 6, EGUIDI_CURSOR_LEFT = 7, EGUIDI_CURSOR_RIGHT = 8, EGUIDI_MENU_MORE = 9, EGUIDI_CHECK_BOX_CHECKED = 10, EGUIDI_DROP_DOWN = 11,
@@ -1469,6 +1469,8 @@ struct IFileList;
 struct IFileReadCallBack;
 struct IFileSystem;
 template<typename T0, typename T1> struct IIrrXMLReader;
+typedef IIrrXMLReader<wchar_t, glitch::IReferenceCounted> IXMLReader;
+typedef IIrrXMLReader<char, glitch::IReferenceCounted> IXMLReaderUTF8;
 struct IReadFile;
 struct IWriteFile;
 struct IXMLWriter;

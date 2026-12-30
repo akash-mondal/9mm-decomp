@@ -378,16 +378,6 @@ extern int BuiltInFontDataSize; // 0x51cb6c size 0x4, type not known
 extern const char *GLITCH_XML_FORMAT_GUI_ENV; // 0x51cb70 size 0x4
 extern const char *GLITCH_XML_FORMAT_GUI_ELEMENT; // 0x51cb74 size 0x4
 extern const wchar_t *GLITCH_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE; // 0x51cb78 size 0x4
-extern const wchar_t *Template[56]; // 0x53afc0 size 0xe0
-extern const char *const GUIElementTypeNames[23]; // 0x53c8e0 size 0x5c
-extern const char *const GUISkinTypeNames[9]; // 0x53c93c size 0x24
-extern const char *GUISkinColorNames[24]; // 0x53fd60 size 0x60
-extern const char *GUISkinSizeNames[16]; // 0x53fdc0 size 0x40
-extern const char *GUISkinTextNames[16]; // 0x53fe00 size 0x40
-extern const char *GUISkinIconNames[24]; // 0x53fe40 size 0x60
-extern const char *const GUIAlignmentNames[7]; // 0x541364 size 0x1c
-extern const char *const GUIColumnOrderingNames[6]; // 0x541c7c size 0x18
-extern const char *const GUIOrderingModeNames[3]; // 0x541c94 size 0xc
 }}
 namespace glitch { namespace io {
 extern wchar_t XMLWSChar[10]; // 0x545960 size 0x28
@@ -399,10 +389,6 @@ extern unsigned char Aabbox3dfPool[24]; // 0x599050 size 0x18, type not known
 namespace glitch { namespace ps {
 }}
 namespace glitch { namespace scene {
-extern const char *const SceneNodeAnimatorTypeNames[16]; // 0x547500 size 0x40
-extern const char *const ParticleEmitterTypeNames[8]; // 0x54bea0 size 0x20
-extern const char *const ParticleAffectorTypeNames[8]; // 0x54bec0 size 0x20
-extern const char *const AutomaticCullingNames[7]; // 0x54f404 size 0x1c
 }}
 namespace glitch { namespace scene { namespace {
 extern int ColladaPrimitiveMap[8]; // 0x495a40 size 0x20

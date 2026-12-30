@@ -138,7 +138,7 @@ void op3_use5034(op3_t<char const* >::t *a0) { std::__throw_length_error(*a0); }
 void op3_use5035(op3_t<__gnu_cxx::new_allocator<int> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use5036(op3_t<CZone** >::t *a0, op3_t<CZone** >::t *a1, op3_t<CZone** >::t *a2) { std::uninitialized_copy<CZone**, CZone**>(*a0, *a1, *a2); } 
 
-// 1d5c0 1d5fc 1d620 1d642 1d664 1d776 1d7b2 1d7d4 1d8e6 1d922 1d944 1da76 1dab6 1dad8 1dc0a 1dc4a 1dc6c 1dcce 1dd92 1ddb4 1dec6 1df02 1df26 1e086 1e0cc 1e6fc 1e757 1e8e4 1ea16  start 0
+// 1d5c0 1d5fc 1d620 1d642 1d664 1d776 1d7b2 1d7d4 1d8e6 1d922 1d944 1da76 1dab6 1dad8 1dc0a 1dc4a 1dc6c 1dcce 1dd1e 1dd92 1dec6 1df02 1df26 1e086 1e0cc 1e6fc 1e757 1e8e4 1ea16  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<std::vector<CContainerWeapon, std::allocator<CContainerWeapon> > >::t *o, op3_t<CContainerWeapon const >::t *a0) { o->push_back(*a0); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<CContainerAmbient> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
@@ -322,7 +322,7 @@ void op3_use5049(op3_t<__gnu_cxx::new_allocator<CContainerAmmo> >::t *o, op3_t<u
 void op3_use5050(op3_t<CContainerAmmo* >::t *a0, op3_t<CContainerAmmo* >::t *a1, op3_t<CContainerAmmo* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerAmmo*, CContainerAmmo*>(*a0, *a1, *a2, *a3); } 
 typedef std::_Vector_base<CContainerAmmo, std::allocator<CContainerAmmo> > op3_c5051; void op3_use5051(op3_c5051 *o) { o->~_Vector_base(); } 
 
-// 1fc31 1fe5e 1feac 1ff38 1ff94 20008 20052 20129 20322 20370 203e7 20440 20482 207e8 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
+// 1fc31 1fe5e 1feac 1ff38 1ff94 20008 20052 20129 20322 20370 203e7 20440 20482 20868 20aac 20c4c 20e2c 210ac 215dc  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<CContainerWeaponVariation* >::t *a0, op3_t<CContainerWeaponVariation* >::t *a1, op3_t<CContainerWeaponVariation* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CContainerWeaponVariation*, CContainerWeaponVariation*>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<std::vector<CContainerWeaponVariation, std::allocator<CContainerWeaponVariation> > >::t *o, op3_t<__gnu_cxx::__normal_iterator<CContainerWeaponVariation*, std::vector<CContainerWeaponVariation, std::allocator<CContainerWeaponVariation> > > >::t *a0, op3_t<CContainerWeaponVariation const >::t *a1) { o->_M_insert_aux(*a0, *a1); } 

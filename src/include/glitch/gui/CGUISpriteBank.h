@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUISpriteBank.h"
@@ -15,7 +16,7 @@ struct CGUISpriteBank : glitch::gui::IGUISpriteBank {
     virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(unsigned int) const; // slot +0x18 0x3115fa
     virtual void addTexture(const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x1C 0x311958
     virtual void setTexture(unsigned int, const boost::intrusive_ptr<glitch::video::ITexture> &); // slot +0x20 0x3118e8
-    virtual void draw2DSprite(unsigned int, const glitch::core::position2d<int> &, const glitch::core::recti *, const glitch::video::SColor &, unsigned int, unsigned int, bool, bool); // slot +0x24 0x3116b6
+    virtual void draw2DSprite(unsigned int, const glitch::core::position2d<int> &, const glitch::core::recti * = 0, const glitch::video::SColor & = video::SColor(255,255,255,255), unsigned int = 0, unsigned int = 0, bool = true, bool = false); // slot +0x24 0x3116b6
 
     CGUISpriteBank(glitch::gui::IGUIEnvironment *); // 0x311546
 

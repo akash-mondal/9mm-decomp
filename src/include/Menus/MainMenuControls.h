@@ -29,10 +29,8 @@ struct MainMenuControls : MenuState {
     FlashSwitchButtonCopSt *m_unk_DC; // +0xDC
     FlashSliderCopSt *m_flashSliderCopSt; // +0xE0
     FlashButton *m_unk_E4; // +0xE4
-    char m_unk_E8; // +0xE8
-    char pad_E9[511]; // +0xE9
-    char m_unk_2E8; // +0x2E8
-    char pad_2E9[511]; // +0x2E9
+    char m_unk_E8[512]; // +0xE8
+    char m_unk_2E8[512]; // +0x2E8
 };
 }
 SIZE_IS(Menus::MainMenuControls, 0x4E8);

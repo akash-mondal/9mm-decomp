@@ -1,4 +1,4 @@
-// 3b1d10 3b1d32 3b1d54 3b1d78 3b1f1a 3b1f60 3b1f78 3b2262 3b22f6  start 0
+// 3b1d10 3b1d32 3b1d54 3b1d78 3b1f1a 3b1f60 3b1f78 3b2262 3b22f6 3b25a2  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<glitch::io::SStreamItrLoader> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<glitch::io::SStreamItrWriter> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 

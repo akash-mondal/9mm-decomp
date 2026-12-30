@@ -13,7 +13,7 @@ struct CReadFile : glitch::io::IReadFile {
     virtual int read(void *, unsigned int); // slot +0x0C 0x32be7e
     virtual bool readAsync(void *, unsigned int, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x10 0x32bdc6
     virtual bool readAsync(void *, unsigned int, long, void (*)(int, int, glitch::io::IReadFile *, void *), void *); // slot +0x14 0x32bf76
-    virtual bool seek(long, bool); // slot +0x18 0x32bf2c
+    virtual bool seek(long, bool = false); // slot +0x18 0x32bf2c
     virtual glitch::io::IReadFile *clone(bool) const; // slot +0x1C 0x32c374
     virtual long getSize() const; // slot +0x20 0x32be0c
     virtual long getPos() const; // slot +0x24 0x32bf16

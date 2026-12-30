@@ -10,7 +10,7 @@ namespace glitch { namespace gui {
 struct IGUIComboBox : glitch::gui::IGUIElement {
     HEADER_INLINE virtual ~IGUIComboBox(); // slot +0x00 0x2f87aa
     virtual unsigned int getItemCount() const = 0; // slot +0x7C
-    virtual wchar_t *getItem(unsigned int) const = 0; // slot +0x80
+    virtual const wchar_t *getItem(unsigned int) const = 0; // slot +0x80
     virtual unsigned int addItem(const wchar_t *) = 0; // slot +0x84
     virtual void removeItem(unsigned int) = 0; // slot +0x88
     virtual void clear() = 0; // slot +0x8C

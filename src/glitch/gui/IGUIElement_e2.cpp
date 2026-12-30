@@ -1,3 +1,4 @@
+#define OWNS_IGUIELEMENT
 #include "glitch/gui/IGUIElement.h"
 #include "functions.h"
 #include "globals.h"
@@ -38,7 +39,7 @@ void glitch::gui::IGUIElement::setText(const wchar_t *value)
     m_text = value;
 }
 
-wchar_t *glitch::gui::IGUIElement::getText() const
+const wchar_t *glitch::gui::IGUIElement::getText() const
 {
-    return const_cast<wchar_t *>(m_text.c_str());
+    return m_text.c_str();
 }

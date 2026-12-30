@@ -133,7 +133,7 @@ namespace gameswf
 	// Bitmap character
 	struct bitmap_character : public bitmap_character_def
 	{
-		bitmap_character(player* player, bitmap_info* bi, const rect* bound = NULL) :
+		bitmap_character(player* player, bitmap_info* bi, rect* bound = NULL) :
 			bitmap_character_def(player),
 			m_bitmap_info(bi)
 		{

@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIListBox.h"
@@ -16,10 +17,15 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     };
     // size about 0x1C (never allocated alone)
     struct ListItem {
+        struct ListItemOverrideColor {
+            ListItemOverrideColor() : Use(false) {}
+            bool Use;
+            glitch::video::SColor Color;
+        };
 
         glitch::core::stringw m_unk_0; // +0x0
         int m_unk_4; // +0x4
-        glitch::gui::CGUIListBox::ListItemOverrideColor m_unk_8[4]; // +0x8
+        glitch::gui::CGUIListBox::ListItem::ListItemOverrideColor m_unk_8[4]; // +0x8
     };
     virtual ~CGUIListBox(); // slot +0x00 0x30a09c
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x3099b0
@@ -50,11 +56,11 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     virtual int insertItem(unsigned int, const wchar_t *, int); // slot +0xCC 0x3092d6
     virtual void swapItems(unsigned int, unsigned int); // slot +0xD0 0x3091b4
 
-    CGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool, bool, bool); // 0x3083dc
+    CGUIListBox(glitch::gui::IGUIEnvironment *, glitch::gui::IGUIElement *, int, glitch::core::recti, bool = true, bool = false, bool = false); // 0x3083dc
     void recalculateItemHeight(); // 0x307c24
     void recalculateScrollPos(); // 0x307d5e
     void recalculateItemWidth(int); // 0x307e44
-    void selectNew(int, bool); // 0x307f02
+    void selectNew(int, bool = false); // 0x307f02
     bool getSerializationLabels(glitch::gui::EGUI_LISTBOX_COLOR, glitch::core::stringc &, glitch::core::stringc &) const; // 0x308de0
 
     std::vector<glitch::gui::CGUIListBox::ListItem, glitch::core::SAllocator<glitch::gui::CGUIListBox::ListItem> > m_unk_BC; // +0xBC
@@ -62,9 +68,9 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
     int m_unk_CC; // +0xCC
     int m_unk_D0; // +0xD0
     unsigned int m_unk_D4; // +0xD4
-    glitch::IReferenceCounted *m_referenceCounted; // +0xD8
+    glitch::gui::IGUIFont *m_referenceCounted; // +0xD8
     glitch::gui::IGUISpriteBank *m_iguiSpriteBank; // +0xDC
-    glitch::gui::CGUIScrollBar *m_cguiScrollBar; // +0xE0
+    glitch::gui::IGUIScrollBar *m_cguiScrollBar; // +0xE0
     bool m_unk_E4; // +0xE4
     bool m_drawBack; // +0xE5
     bool m_moveOverSelect; // +0xE6

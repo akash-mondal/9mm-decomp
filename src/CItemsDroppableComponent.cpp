@@ -1,9 +1,9 @@
-#include "game/CItemsDroppableComponent.h"
 #include "game/CComponentItemsDroppable.h"
 #include "game/CContainerItemsToDrop.h"
+#include "game/CMemoryStream.h"
+#include "game/CItemsDroppableComponent.h"
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
-#include "game/CMemoryStream.h"
 #include "game/CSoldierAIComponent.h"
 #include "game/CWeaponComponent.h"
 #include "game/CComponentWeapon.h"
@@ -13,63 +13,37 @@
 int random(int, int);
 int getRand(int, int);
 
-CItemsDroppableComponent::~CItemsDroppableComponent()
+void CComponentItemsDroppable::Load(CMemoryStream *stream)
 {
-    if (m_componentItemsDroppable != NULL &&
-        m_componentItemsDroppable != m_unk_8) {
-        delete m_componentItemsDroppable;
-        m_componentItemsDroppable = NULL;
+    m_unk_4 = stream->ReadChar() != '\0';
+
+    int count = stream->ReadInt();
+    m_unk_8.clear();
+    for (int i = 0; i < count; ++i)
+    {
+        m_unk_8.push_back(CContainerItemsToDrop());
+        m_unk_8.back().Load(stream);
     }
 }
 
-void CItemsDroppableComponent::Init()
+void CContainerItemsToDrop::Load(CMemoryStream* stream)
+{
+    m_unk_0 = stream->ReadInt();
+    m_unk_4 = stream->ReadInt();
+}
+
+CComponentItemsDroppable::~CComponentItemsDroppable()
 {
 }
 
-void CItemsDroppableComponent::ReInit()
+void CItemsDroppableComponent::Enable(bool enabled)
 {
+    IComponent::m_unk_D = enabled;
 }
 
-void CItemsDroppableComponent::ResetComponent()
+int CItemsDroppableComponent::GetType() const
 {
-}
-
-void CItemsDroppableComponent::Update(int)
-{
-}
-
-void CItemsDroppableComponent::DropItem(int itemId) const
-{
-    if (m_gameObject->GetComponent(0x2f) != NULL)
-        return;
-
-    CGameObject *object =
-        CLevel::GetLevel()->GetElementById(itemId, true, false);
-    if (object == NULL)
-        return;
-
-    object->Init(NULL);
-    object->SetPosition(m_gameObject->m_unk_58);
-
-    glitch::core::vector3df rotation(
-        0.0f, 0.0f, static_cast<float>(random(0, 0x168)));
-    object->SetRotation(rotation);
-}
-
-void CItemsDroppableComponent::Load(CMemoryStream *stream)
-{
-    if (stream != NULL) {
-        m_componentItemsDroppable = new CComponentItemsDroppable;
-        m_componentItemsDroppable->Load(stream);
-    } else {
-        m_componentItemsDroppable =
-            static_cast<CComponentItemsDroppable *>(m_unk_8);
-    }
-
-    if (m_componentItemsDroppable == NULL) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2c,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/ItemsDroppableComponent.cpp");
-    }
+    return 0x37;
 }
 
 void CItemsDroppableComponent::DropItems()
@@ -121,12 +95,61 @@ void CItemsDroppableComponent::DropItems()
     }
 }
 
-int CItemsDroppableComponent::GetType() const
+void CItemsDroppableComponent::Load(CMemoryStream *stream)
 {
-    return 0x37;
+    if (stream != NULL) {
+        m_componentItemsDroppable = new CComponentItemsDroppable;
+        m_componentItemsDroppable->Load(stream);
+    } else {
+        m_componentItemsDroppable =
+            static_cast<CComponentItemsDroppable *>(m_unk_8);
+    }
+
+    if (m_componentItemsDroppable == NULL) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x2c,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/ItemsDroppableComponent.cpp");
+    }
 }
 
-void CItemsDroppableComponent::Enable(bool enabled)
+CItemsDroppableComponent::~CItemsDroppableComponent()
 {
-    IComponent::m_unk_D = enabled;
+    if (m_componentItemsDroppable != NULL &&
+        m_componentItemsDroppable != m_unk_8) {
+        delete m_componentItemsDroppable;
+        m_componentItemsDroppable = NULL;
+    }
+}
+
+void CItemsDroppableComponent::DropItem(int itemId) const
+{
+    if (m_gameObject->GetComponent(0x2f) != NULL)
+        return;
+
+    CGameObject *object =
+        CLevel::GetLevel()->GetElementById(itemId, true, false);
+    if (object == NULL)
+        return;
+
+    object->Init(NULL);
+    object->SetPosition(m_gameObject->m_unk_58);
+
+    glitch::core::vector3df rotation(
+        0.0f, 0.0f, static_cast<float>(random(0, 0x168)));
+    object->SetRotation(rotation);
+}
+
+void CItemsDroppableComponent::Update(int)
+{
+}
+
+void CItemsDroppableComponent::ResetComponent()
+{
+}
+
+void CItemsDroppableComponent::ReInit()
+{
+}
+
+void CItemsDroppableComponent::Init()
+{
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "std.h"
+#include "game/SourceRoot.h"
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
@@ -19,6 +20,13 @@ struct CAIController {
     void UnregisterEnemy(CGameObject *); // 0x129a4c
     void Reset(); // 0x129b74
     void ClearAll(); // 0x129bda
+
+    static CAIController *GetInstance()
+    {
+        if (!Singleton)
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 39, SOURCE_ROOT "../../src/Gameplay/Core/AI/AIController.h");
+        return Singleton;
+    }
 
     static CAIController *Singleton; // 0x518c54
 

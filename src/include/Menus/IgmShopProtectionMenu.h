@@ -20,8 +20,8 @@ struct IgmShopProtectionMenu : MenuState {
 
     IgmShopProtectionMenu(); // 0x199928
     void UpdateButtonPositions(); // 0x182bc2
-    int ShowMoney(); // 0x18577e
-    int SetItemTexts(); // 0x193ed4
+    void ShowMoney(); // 0x18577e
+    void SetItemTexts(); // 0x193ed4
     void ShowConfirmDialog(int); // 0x194756
     void InitButtons(); // 0x199620
 

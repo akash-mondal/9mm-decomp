@@ -787,10 +787,7 @@ namespace gameswf
 	inline void matrix::set_identity()
 	// Set the matrix to identity.
 	{
-		m_[0][1] = 0;
-		m_[0][2] = 0;
-		m_[1][0] = 0;
-		m_[1][2] = 0;
+		memset(&m_[0], 0, sizeof(m_));
 		m_[0][0] = 1;
 		m_[1][1] = 1;
 	}

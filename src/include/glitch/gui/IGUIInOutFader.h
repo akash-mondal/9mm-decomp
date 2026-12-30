@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/video/SColor.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/gui/IGUIElement.h"
@@ -11,7 +12,7 @@ struct IGUIInOutFader : glitch::gui::IGUIElement {
     HEADER_INLINE virtual ~IGUIInOutFader(); // slot +0x00 0x307a90
     virtual glitch::video::SColor getColor() const = 0; // slot +0x7C
     virtual void setColor(glitch::video::SColor) = 0; // slot +0x80
-    virtual int setColor(glitch::video::SColor, glitch::video::SColor) = 0; // slot +0x84
+    virtual void setColor(glitch::video::SColor, glitch::video::SColor) = 0; // slot +0x84
     virtual void fadeIn(unsigned int) = 0; // slot +0x88
     virtual void fadeOut(unsigned int) = 0; // slot +0x8C
     virtual bool isReady() const = 0; // slot +0x90

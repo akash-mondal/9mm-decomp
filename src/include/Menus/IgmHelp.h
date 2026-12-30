@@ -21,7 +21,7 @@ struct IgmHelp : MenuState {
     virtual void FocusLeftControl(); // slot +0x64 0x1b3056
 
     IgmHelp(); // 0x1b3e2c
-    int FormatHelpString(char *, int, int); // 0x1b278c
+    void FormatHelpString(char *, int, int); // 0x1b278c
     void DisplayHelpMessage(int); // 0x1b2cee
     void GoBackward(); // 0x1b3006
     void GoForward(); // 0x1b3102

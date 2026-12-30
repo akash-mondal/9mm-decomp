@@ -1,4 +1,4 @@
-// 66dea 66e0e 66e26 66e30 66e48  start 0
+// 66d89 66dbb 66dea 66e0e 66e26 66e30 66e48 66e52 67094  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<CGesture::SKey* >::t *a0, op3_t<CGesture::SKey* >::t *a1, op3_t<CGesture::SKey* >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_copy_aux<CGesture::SKey*, CGesture::SKey*>(*a0, *a1, *a2, *a3); } 
 void op3_use1(op3_t<CGesture::SKey* >::t *a0, op3_t<unsigned long >::t *a1, op3_t<CGesture::SKey const >::t *a2, op3_t<std::__false_type >::t *a3) { std::__uninitialized_fill_n_aux<CGesture::SKey*, unsigned long, CGesture::SKey>(*a0, *a1, *a2, *a3); } 

@@ -2,7 +2,7 @@
 #include "functions.h"
 #include "globals.h"
 
-int glitch::collada::SAnimationAccessor::getOffsets() const
+const float *glitch::collada::SAnimationAccessor::getOffsets() const
 {
     return *reinterpret_cast<int *>(*reinterpret_cast<int *>(m_unk_0 + 0x1c) + 8);
 }
@@ -12,12 +12,12 @@ int glitch::collada::SAnimationAccessor::getChannelsCount() const
     return *reinterpret_cast<int *>(m_unk_0 + 0xc);
 }
 
-int glitch::collada::SAnimationAccessor::getDefaultValue() const
+const void *glitch::collada::SAnimationAccessor::getDefaultValue() const
 {
     return *reinterpret_cast<int *>(*reinterpret_cast<int *>(m_unk_0 + 0x18) + 8);
 }
 
-int glitch::collada::SAnimationAccessor::getScales() const
+const float *glitch::collada::SAnimationAccessor::getScales() const
 {
     return *reinterpret_cast<int *>(*reinterpret_cast<int *>(m_unk_0 + 0x1c) + 4);
 }

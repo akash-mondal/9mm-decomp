@@ -21,7 +21,7 @@ struct MainMenuHelpScrn : MenuState {
     virtual void FocusLeftControl(); // slot +0x64 0x1b0592
 
     MainMenuHelpScrn(); // 0x1b1338
-    int FormatHelpString(char *, int, int); // 0x1afd54
+    void FormatHelpString(char *, int, int); // 0x1afd54
     void DisplayHelpMessage(int); // 0x1b02bc
     void GoBackward(); // 0x1b0542
     void GoForward(); // 0x1b063e

@@ -1,0 +1,966 @@
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
+// For conditions of distribution and use, see copyright notice in irrlicht.h
+
+#include "glitch/gui/CGUIEnvironment.h"
+#include "glitch/gui/CDefaultGUIElementFactory.h"
+#include "glitch/gui/CGUIButton.h"
+#include "glitch/gui/CGUICheckBox.h"
+#include "glitch/gui/CGUIColorSelectDialog.h"
+#include "glitch/gui/CGUIComboBox.h"
+#include "glitch/gui/CGUIContextMenu.h"
+#include "glitch/gui/CGUIEditBox.h"
+#include "glitch/gui/CGUIFileOpenDialog.h"
+#include "glitch/gui/CGUIFont.h"
+#include "glitch/gui/CGUIImage.h"
+#include "glitch/gui/CGUIInOutFader.h"
+#include "glitch/gui/CGUIListBox.h"
+#include "glitch/gui/CGUIMenu.h"
+#include "glitch/gui/CGUIMeshViewer.h"
+#include "glitch/gui/CGUIMessageBox.h"
+#include "glitch/gui/CGUIModalScreen.h"
+#include "glitch/gui/CGUIScrollBar.h"
+#include "glitch/gui/CGUISkin.h"
+#include "glitch/gui/CGUISpinBox.h"
+#include "glitch/gui/CGUISpriteBank.h"
+#include "glitch/gui/CGUIStaticText.h"
+#include "glitch/gui/CGUITab.h"
+#include "glitch/gui/CGUITabControl.h"
+#include "glitch/gui/CGUITable.h"
+#include "glitch/gui/CGUIToolBar.h"
+#include "glitch/gui/CGUIWindow.h"
+#include "glitch/io/IAttributes.h"
+#include "glitch/IEventReceiver.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/gui/IGUIButton.h"
+#include "glitch/gui/IGUICheckBox.h"
+#include "glitch/gui/IGUIColorSelectDialog.h"
+#include "glitch/gui/IGUIComboBox.h"
+#include "glitch/gui/IGUIContextMenu.h"
+#include "glitch/gui/IGUIEditBox.h"
+#include "glitch/gui/IGUIElement.h"
+#include "glitch/gui/IGUIElementFactory.h"
+#include "glitch/gui/IGUIFileOpenDialog.h"
+#include "glitch/gui/IGUIFont.h"
+#include "glitch/gui/IGUIFontBitmap.h"
+#include "glitch/gui/IGUIImage.h"
+#include "glitch/gui/IGUIInOutFader.h"
+#include "glitch/gui/IGUIListBox.h"
+#include "glitch/gui/IGUIMeshViewer.h"
+#include "glitch/gui/IGUIScrollBar.h"
+#include "glitch/gui/IGUISkin.h"
+#include "glitch/gui/IGUISpinBox.h"
+#include "glitch/gui/IGUISpriteBank.h"
+#include "glitch/gui/IGUIStaticText.h"
+#include "glitch/gui/IGUITab.h"
+#include "glitch/gui/IGUITabControl.h"
+#include "glitch/gui/IGUITable.h"
+#include "glitch/gui/IGUIToolBar.h"
+#include "glitch/gui/IGUIWindow.h"
+#include "glitch/io/IIrrXMLReader.h"
+#include "glitch/IOSOperator.h"
+#include "glitch/io/IReadFile.h"
+#include "glitch/IReferenceCounted.h"
+#include "glitch/video/ITexture.h"
+#include "glitch/video/IVideoDriver.h"
+#include "glitch/io/IWriteFile.h"
+#include "glitch/io/IXMLWriter.h"
+#include "glitch/os/Printer.h"
+#include "glitch/core/SAllocator.h"
+#include "glitch/io/SAttributeReadWriteOptions.h"
+#include "glitch/SEvent.h"
+#include "glitch/os/Timer.h"
+#include "glitch/irrEnums.h"
+#include "glitch/irrNames.h"
+#include "glitch/irrString.h"
+#include "functions.h"
+#include "globals.h"
+
+namespace glitch { namespace gui {
+
+const wchar_t* IRR_XML_FORMAT_GUI_ENV			= L"irr_gui";
+const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT		= L"element";
+const wchar_t* IRR_XML_FORMAT_GUI_ELEMENT_ATTR_TYPE	= L"type";
+
+CGUIEnvironment::CGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSystem> &fs, glitch::video::IVideoDriver *driver, glitch::IOSOperator *op)
+: IGUIElement(EGUIET_23, 0, 0, 0, core::recti(core::position2d<int>(0,0), driver ? driver->getScreenSize() : core::dimension2d<int>(0,0))),
+	m_videoDriver(driver), m_unk_F8(0), m_focus(0), m_unk_100(0,0), m_skin(0),
+	m_fileSystem(fs), m_userEventReceiver(0), m_osOperator(op)
+{
+	if (m_videoDriver)
+		m_videoDriver->grab();
+
+
+	if (m_osOperator)
+		m_osOperator->grab();
+
+
+	// gui factory
+	IGUIElementFactory* factory = new CDefaultGUIElementFactory(this);
+	registerGUIElementFactory(factory);
+	factory->drop();
+
+	loadBuiltInFont();
+
+	IGUISkin* skin = createSkin( gui::EGUIST_WINDOWS_METALLIC );
+	setSkin(skin);
+	skin->drop();
+
+	//set tooltip default
+	m_toolTip.LastTime = 0;
+	m_toolTip.LaunchTime = 1000;
+	m_toolTip.Element = 0;
+
+	// environment is root tab group
+	m_cguiEnvironment = this;
+	setTabGroup(true);
+}
+
+glitch::gui::IGUIInOutFader *CGUIEnvironment::addInOutFader(const glitch::core::recti *rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	core::recti rect;
+
+	if (rectangle)
+		rect = *rectangle;
+	else
+		if (m_videoDriver)
+			rect = core::recti(core::position2d<int>(0,0), m_videoDriver->getScreenSize());
+
+	if (!parent)
+		parent = this;
+
+	IGUIInOutFader* fader = new CGUIInOutFader(this, parent, id, rect);
+	fader->drop();
+	return fader;
+}
+
+void CGUIEnvironment::drawAll()
+{
+	if (m_videoDriver)
+	{
+		core::dimension2d<int> dim = m_videoDriver->getScreenSize();
+		if (m_unk_24.m_unk_8 != dim.Width ||
+			m_unk_24.m_unk_C != dim.Height)
+		{
+			// resize gui environment
+			m_rect.m_unk_8 = m_videoDriver->getScreenSize().Width;
+			m_rect.m_unk_C = m_videoDriver->getScreenSize().Height;
+			m_unk_34 = m_rect;
+			m_unk_24 = m_rect;
+			updateAbsolutePosition();
+		}		
+	}
+
+	// make sure tooltip is always on top
+	if (m_toolTip.Element)
+		bringToFront(m_toolTip.Element);
+
+	draw();
+	OnPostRender ( os::Timer::getTime () );
+}
+
+glitch::gui::IGUIWindow *CGUIEnvironment::addMessageBox(const wchar_t *caption, const wchar_t *text, bool modal, int flag, glitch::gui::IGUIElement *parent, int id)
+{
+	if (!m_skin)
+		return 0;
+
+	parent = parent ? parent : this;
+
+	core::recti rect;
+	core::dimension2d<int> screenDim, msgBoxDim;
+
+	screenDim.Width = parent->getAbsolutePosition().getWidth();
+	screenDim.Height = parent->getAbsolutePosition().getHeight();
+	msgBoxDim.Width = m_skin->getSize(gui::EGUIDS_MESSAGE_BOX_WIDTH);
+	msgBoxDim.Height = m_skin->getSize(gui::EGUIDS_MESSAGE_BOX_HEIGHT);
+
+	rect.m_unk_0 = (screenDim.Width - msgBoxDim.Width) / 2;
+	rect.m_unk_4 = (screenDim.Height - msgBoxDim.Height) / 2;
+	rect.m_unk_8 = rect.m_unk_0 + msgBoxDim.Width;
+	rect.m_unk_C = rect.m_unk_4 + msgBoxDim.Height;
+
+	if (modal)
+	{
+		parent = new CGUIModalScreen(this, parent, -1);
+		parent->drop();
+	}
+
+	IGUIWindow* win = new CGUIMessageBox(this, caption, text, flag,
+		parent, id, rect);
+
+	win->drop();
+	return win;
+}
+
+void CGUIEnvironment::OnPostRender(unsigned int time)
+{
+	// check tooltip
+
+	// launch tooltip
+	if ( time - m_toolTip.LastTime >= m_toolTip.LaunchTime &&
+		m_unk_F8 && m_unk_F8 != this &&
+		m_toolTip.Element == 0 &&
+		m_unk_F8 != m_toolTip.Element &&
+		m_unk_F8->getToolTipText().size() &&
+		getSkin() && 
+		getSkin()->getFont(EGDF_TOOLTIP)
+		)
+	{
+		core::recti pos;
+
+		pos.m_unk_0 = m_unk_100.X;
+		pos.m_unk_4 = m_unk_100.Y;
+		core::dimension2di dim = getSkin()->getFont(EGDF_TOOLTIP)->getDimension(m_unk_F8->getToolTipText().c_str());
+		dim.Width += getSkin()->getSize(EGUIDS_TEXT_DISTANCE_X)*2;
+		dim.Height += getSkin()->getSize(EGUIDS_TEXT_DISTANCE_Y)*2;
+
+		pos.m_unk_4 -= dim.Height+1;
+		pos.m_unk_C = pos.m_unk_4 + dim.Height-1;
+		pos.m_unk_8 = pos.m_unk_0 + dim.Width;
+
+		pos.constrainTo(getAbsolutePosition());
+
+		m_toolTip.Element = addStaticText(m_unk_F8->getToolTipText().c_str(), pos, true, true, this, -1, true);
+		m_toolTip.Element->setOverrideColor(getSkin()->getColor(EGUIDC_TOOL_TIP));
+		m_toolTip.Element->setBackgroundColor(getSkin()->getColor(EGUIDC_TOOL_TIP_BACKGROUND));
+		m_toolTip.Element->setOverrideFont(getSkin()->getFont(EGDF_TOOLTIP));
+		m_toolTip.Element->setSubElement(true);
+		m_toolTip.Element->grab();
+
+		int textHeight = m_toolTip.Element->getTextHeight();
+		pos = m_toolTip.Element->getRelativePosition();
+		pos.m_unk_C = pos.m_unk_4 + textHeight;
+		m_toolTip.Element->setRelativePosition(pos);
+
+	}
+
+	IGUIElement::OnPostRender ( time );
+}
+
+unsigned int CGUIEnvironment::getRegisteredGUIElementFactoryCount() const
+{
+	return m_unk_D0.size();
+}
+
+glitch::gui::IGUIElementFactory *CGUIEnvironment::getGUIElementFactory(unsigned int index) const
+{
+	if (index < m_unk_D0.size())
+		return m_unk_D0[index];
+	else
+		return 0;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::addGUIElement(const char *elementName, glitch::gui::IGUIElement *parent)
+{
+	IGUIElement* node=0;
+
+	if (!parent)
+		parent = this;
+
+	for (unsigned int i=0; i<m_unk_D0.size() && !node; ++i)
+		node = m_unk_D0[i]->addGUIElement(elementName, parent);
+
+	return node;
+}
+
+glitch::gui::IGUIContextMenu *CGUIEnvironment::addMenu(glitch::gui::IGUIElement *parent, int id)
+{
+	if (!parent)
+		parent = this;
+
+	IGUIContextMenu* c = new CGUIMenu(this, 
+		parent, id, core::recti(0,0,
+				parent->getAbsolutePosition().getWidth(),
+				parent->getAbsolutePosition().getHeight()));
+
+	c->drop();
+	return c;
+}
+
+glitch::gui::IGUIToolBar *CGUIEnvironment::addToolBar(glitch::gui::IGUIElement *parent, int id)
+{
+	if (!parent)
+		parent = this;
+
+	IGUIToolBar* b = new CGUIToolBar(this, parent, id, core::recti(0,0,10,10));
+	b->drop();
+	return b;
+}
+
+void CGUIEnvironment::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	if (in->existsAttribute("Skin"))
+	{
+		IGUISkin *skin = getSkin();
+
+		EGUI_SKIN_TYPE t = (EGUI_SKIN_TYPE) in->getEnum("Skin",GUISkinTypeNames);
+		if ( !skin || t != skin->getType())
+		{
+			skin = createSkin(t);
+			setSkin(skin);
+			skin->drop();
+		}
+
+		skin = getSkin();
+
+		if (skin)
+		{
+			skin->deserializeAttributes(in, options);
+		}
+
+	}
+
+	m_unk_14 = m_unk_24 = 
+			core::recti(core::position2d<int>(0,0), 
+					m_videoDriver ? m_videoDriver->getScreenSize() : core::dimension2d<int>(0,0));
+}
+
+bool CGUIEnvironment::setFocus(glitch::gui::IGUIElement *element)
+{
+	if (m_focus == element)
+	{
+				return false;
+	}
+
+	// GUI Environment should not get the focus
+	if (element == this)
+		element = 0;
+
+	// stop element from being deleted
+	if (element)
+		element->grab();
+
+	// focus may change or be removed in this call
+	IGUIElement *currentFocus = 0;
+	if (m_focus)
+	{
+		currentFocus = m_focus;
+		currentFocus->grab();
+		SEvent e;
+		e.m_unk_0 = EET_GUI_EVENT;
+		e.m_iguiElement = m_focus;
+		e.m_cguiModalScreen = element;
+		e.m_unk_10 = EGET_ELEMENT_FOCUS_LOST;
+		if (m_focus->onEvent(e))
+		{
+			if (element)
+				element->drop();
+			currentFocus->drop();
+						return false;
+		}
+		currentFocus->drop();
+		currentFocus = 0;
+	}
+	
+	if (element)
+	{
+		currentFocus = m_focus;
+		if (currentFocus)
+			currentFocus->grab();
+
+		// send focused event
+		SEvent e;
+		e.m_unk_0 = EET_GUI_EVENT;
+		e.m_iguiElement = element;
+		e.m_cguiModalScreen = m_focus;
+		e.m_unk_10 = EGET_ELEMENT_FOCUSED;
+		if (element->onEvent(e))
+		{
+			if (element)
+				element->drop();
+			if (currentFocus)
+				currentFocus->drop();
+						return false;
+		}
+	}
+
+	if (currentFocus)
+		currentFocus->drop();
+
+	if (m_focus)
+		m_focus->drop();
+
+	// element is the new focus so it doesn't have to be dropped
+	m_focus = element;
+	
+	return true;
+}
+
+bool CGUIEnvironment::postEventFromUser(const glitch::SEvent &event)
+{
+	switch(event.m_unk_0)
+	{
+	case EET_GUI_EVENT:
+		// hey, why is the user sending gui events..?
+		break;
+	case EET_MOUSE_INPUT_EVENT:
+
+		updateHoveredElement(core::position2d<int>(event.m_mouseX, event.m_mouseY));
+
+		if (event.m_mouseEvent == EMIE_LMOUSE_PRESSED_DOWN)
+			if ( (m_unk_F8 && m_unk_F8 != m_focus) || !m_focus )
+		{
+			setFocus(m_unk_F8);
+		}
+
+		// sending input to focus
+		if (m_focus && m_focus->onEvent(event))
+			return true;
+
+		// focus could have died in last call
+		if (!m_focus && m_unk_F8)
+		{
+						return m_unk_F8->onEvent(event);
+		}
+
+		break;
+	case EET_KEY_INPUT_EVENT:
+		{
+			// send focus changing event
+			if (event.m_unk_0 == EET_KEY_INPUT_EVENT && 
+				event.m_isKeyPressed && 
+				event.m_key == KEY_TAB)
+			{
+				IGUIElement *next = getNextElement(event.m_isShift, event.m_isControl);
+				if (next && next != m_focus)
+				{
+					if (setFocus(next))
+						return true;
+				}
+			}
+			if (m_focus)
+			{
+								return m_focus->onEvent(event);
+			}
+		}
+		break;
+	default:
+		break;
+	} // end switch
+
+		return false;
+}
+
+glitch::gui::IGUIWindow *CGUIEnvironment::addWindow(const glitch::core::recti &rectangle, bool modal, const wchar_t *text, glitch::gui::IGUIElement *parent, int id)
+{
+	parent = parent ? parent : this;
+
+	if (modal)
+	{
+		parent = new CGUIModalScreen(this, parent, -1);
+		parent->drop();
+	}
+
+	IGUIWindow* win = new CGUIWindow(this, parent, id, rectangle);
+	if (text)
+		win->setText(text);
+	win->drop();
+
+	return win;
+}
+
+glitch::gui::IGUIScrollBar *CGUIEnvironment::addScrollBar(bool horizontal, const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUIScrollBar* bar = new CGUIScrollBar(horizontal, this, parent ? parent : this, id, rectangle);
+	bar->drop();
+	return bar;
+}
+
+glitch::gui::IGUITable *CGUIEnvironment::addTable(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, bool drawBackground)
+{
+	CGUITable* b = new CGUITable(this, parent ? parent : this, id, rectangle, true, drawBackground, false);
+	b->drop();
+	return b;
+}
+
+glitch::gui::IGUIMeshViewer *CGUIEnvironment::addMeshViewer(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, const wchar_t *text)
+{
+	IGUIMeshViewer* v = new CGUIMeshViewer(this, parent ? parent : this,
+		id, rectangle);
+
+	if (text)
+		v->setText(text);
+
+	v->drop();
+	return v;
+}
+
+glitch::gui::IGUICheckBox *CGUIEnvironment::addCheckBox(bool checked, const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, const wchar_t *text)
+{
+	IGUICheckBox* b = new CGUICheckBox(checked, this, 
+		parent ? parent : this , id , rectangle);
+
+	if (text)
+		b->setText(text);
+
+	b->drop();
+	return b;
+}
+
+glitch::gui::IGUIListBox *CGUIEnvironment::addListBox(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, bool drawBackground)
+{
+	IGUIListBox* b = new CGUIListBox(this, parent ? parent : this, id, rectangle,
+		true, drawBackground, false);
+
+	if (m_skin && m_skin->getSpriteBank())
+	{
+		b->setSpriteBank(m_skin->getSpriteBank());
+	}
+	else if (getBuiltInFont() && getBuiltInFont()->getType() == EGFT_BITMAP)
+	{
+		b->setSpriteBank( ((IGUIFontBitmap*)getBuiltInFont())->getSpriteBank());
+	}
+
+	b->drop();
+	return b;
+}
+
+glitch::gui::IGUIContextMenu *CGUIEnvironment::addContextMenu(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUIContextMenu* c = new CGUIContextMenu(this, 
+		parent ? parent : this, id, rectangle, true);
+	c->drop();
+	return c;
+}
+
+glitch::gui::IGUIComboBox *CGUIEnvironment::addComboBox(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUIComboBox* t = new CGUIComboBox(this, parent ? parent : this,
+		id, rectangle);
+	t->drop();
+	return t;
+}
+
+bool CGUIEnvironment::saveGUI(glitch::io::IWriteFile *file, glitch::gui::IGUIElement *start)
+{
+	if (!file)
+	{
+				return false;
+	}
+
+	io::IXMLWriter* writer = m_fileSystem->createXMLWriter(file);
+	if (!writer)
+	{
+				return false;
+	}
+
+	writer->writeXMLHeader();
+	writeGUIElement(writer, start ? start : this);
+	writer->drop();
+
+	return true;
+}
+
+bool CGUIEnvironment::loadGUI(const char *filename, glitch::gui::IGUIElement *parent)
+{
+	io::IReadFile* read = m_fileSystem->createAndOpenFile(filename);
+	if (!read)
+	{
+		os::Printer::log("Unable to open gui file", filename, ELOGL_3);
+				return false;
+	}
+
+	bool ret = loadGUI(read, parent);
+	read->drop();
+
+		return ret;
+}
+
+bool CGUIEnvironment::loadGUI(glitch::io::IReadFile *file, glitch::gui::IGUIElement *parent)
+{
+	if (!file)
+	{
+		os::Printer::log("Unable to open GUI file", ELOGL_3);
+				return false;
+	}
+
+	io::IXMLReader* reader = m_fileSystem->createXMLReader(file);
+	if (!reader)
+	{
+		os::Printer::log("GUI is not a valid XML file", file->getFileName(), ELOGL_3);
+				return false;
+	}
+	
+	// read file
+	while(reader->read())
+	{
+		readGUIElement(reader, parent);
+	}
+
+	// finish up
+
+	reader->drop(); 
+	return true; 
+}
+
+void CGUIEnvironment::updateHoveredElement(glitch::core::position2d<int> mousePos)
+{
+	IGUIElement* lastHovered = m_unk_F8;
+	m_unk_100 = mousePos;
+
+	m_unk_F8 = getElementFromPoint(mousePos);
+
+	if (m_unk_F8)
+	{
+		unsigned int now = os::Timer::getTime ();
+
+		if (m_unk_F8 != this)
+			m_unk_F8->grab();
+
+		if (m_unk_F8 != lastHovered)
+		{
+			SEvent event; 
+			event.m_unk_0 = EET_GUI_EVENT;
+
+			if (lastHovered)
+			{
+				event.m_iguiElement = lastHovered;
+				event.m_unk_10 = EGET_ELEMENT_LEFT;
+				lastHovered->onEvent(event);
+			}
+
+			if ( m_toolTip.Element )
+			{
+				m_toolTip.Element->remove();
+				m_toolTip.Element->drop();
+				m_toolTip.Element = 0;
+				m_toolTip.LastTime += 500;
+			}
+			else
+			{
+				// boost tooltip generation for relaunch
+				if ( now - m_toolTip.LastTime < m_toolTip.LastTime )
+				{
+					m_toolTip.LastTime += 500;
+				}
+				else
+				{
+					m_toolTip.LastTime = now;
+				}
+			}
+
+
+			event.m_iguiElement = m_unk_F8;
+			event.m_unk_10 = EGET_ELEMENT_HOVERED;
+			m_unk_F8->onEvent(event);
+		}
+	}	
+
+	if (lastHovered && lastHovered != this)
+		lastHovered->drop();
+}
+
+glitch::gui::IGUISkin *CGUIEnvironment::createSkin(glitch::gui::EGUI_SKIN_TYPE type)
+{
+	IGUISkin* skin = new CGUISkin(type, m_videoDriver);
+
+	IGUIFont* builtinfont = getBuiltInFont();
+	IGUIFontBitmap* bitfont = 0;
+	if (builtinfont && builtinfont->getType() == EGFT_BITMAP)
+		bitfont = (IGUIFontBitmap*)builtinfont;
+
+	IGUISpriteBank* bank = 0;
+	skin->setFont(builtinfont);
+
+	if (bitfont)
+		bank = bitfont->getSpriteBank();
+
+	skin->setSpriteBank(bank);
+
+	return skin;
+}
+
+glitch::gui::IGUIButton *CGUIEnvironment::addButton(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id, const wchar_t *text, const wchar_t *tooltiptext)
+{
+	IGUIButton* button = new CGUIButton(this, parent ? parent : this, id, rectangle);
+	if (text)
+		button->setText(text);
+
+	if ( tooltiptext )
+		button->setToolTipText ( tooltiptext );
+
+	button->drop();
+	return button;
+}
+
+glitch::gui::IGUIFileOpenDialog *CGUIEnvironment::addFileOpenDialog(const wchar_t *title, bool modal, glitch::gui::IGUIElement *parent, int id)
+{
+	parent = parent ? parent : this;
+
+	if (modal)
+	{
+		parent = new CGUIModalScreen(this, parent, -1);
+		parent->drop();
+	}
+
+	IGUIFileOpenDialog* d = new CGUIFileOpenDialog(title, this, parent, id);
+
+	d->drop();
+	return d;
+}
+
+glitch::gui::IGUIColorSelectDialog *CGUIEnvironment::addColorSelectDialog(const wchar_t *title, bool modal, glitch::gui::IGUIElement *parent, int id)
+{
+	parent = parent ? parent : this;
+
+	if (modal)
+	{
+		parent = new CGUIModalScreen(this, parent, -1);
+		parent->drop();
+	}
+
+	IGUIColorSelectDialog* d = new CGUIColorSelectDialog( title,
+			this, parent, id);
+
+	d->drop();
+	return d;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::addModalScreen(glitch::gui::IGUIElement *parent)
+{
+	parent = parent ? parent : this;
+
+	IGUIElement *win = new CGUIModalScreen(this, parent, -1);
+	win->drop();
+
+	return win;
+}
+
+glitch::gui::IGUIStaticText *CGUIEnvironment::addStaticText(const wchar_t *text, const glitch::core::recti &rectangle, bool border, bool wordWrap, glitch::gui::IGUIElement *parent, int id, bool background)
+{
+	IGUIStaticText* d = new CGUIStaticText(text, border, this,
+			parent ? parent : this, id, rectangle, background);
+
+	d->setWordWrap(wordWrap);
+	d->drop();
+
+	return d;
+}
+
+glitch::gui::IGUIEditBox *CGUIEnvironment::addEditBox(const wchar_t *text, const glitch::core::recti &rectangle, bool border, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUIEditBox* d = new CGUIEditBox(text, border, this,
+			parent ? parent : this, id, rectangle);
+
+	d->drop();
+	return d;
+}
+
+glitch::gui::IGUISpinBox *CGUIEnvironment::addSpinBox(const wchar_t *text, const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUISpinBox* d = new CGUISpinBox(text, this, parent ? parent : this, id, rectangle);
+
+	d->drop();
+	return d;
+}
+
+glitch::gui::IGUITabControl *CGUIEnvironment::addTabControl(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, bool fillbackground, bool border, int id)
+{
+	IGUITabControl* t = new CGUITabControl(this, parent ? parent : this,
+		rectangle, fillbackground, border, id);
+	t->drop();
+	return t;
+}
+
+glitch::gui::IGUITab *CGUIEnvironment::addTab(const glitch::core::recti &rectangle, glitch::gui::IGUIElement *parent, int id)
+{
+	IGUITab* t = new CGUITab(-1, this, parent ? parent : this,
+		rectangle, id);
+	t->drop();
+	return t;
+}
+
+void CGUIEnvironment::registerGUIElementFactory(glitch::gui::IGUIElementFactory *factoryToAdd)
+{
+	if (factoryToAdd)
+	{
+		factoryToAdd->grab();
+		m_unk_D0.push_back(factoryToAdd);
+	}
+}
+
+void CGUIEnvironment::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	IGUISkin* skin = getSkin();
+
+	if (skin)
+	{
+		out->addEnum("Skin", static_cast<int>(getSkin()->getType()), GUISkinTypeNames);
+		skin->serializeAttributes(out, options);
+	}
+}
+
+void CGUIEnvironment::clear()
+{
+	// Remove the focus
+	if (m_focus)
+	{
+		m_focus->drop();
+		m_focus = 0;
+	}
+
+	if (m_unk_F8 && m_unk_F8 != this)
+	{
+		m_unk_F8->drop();
+		m_unk_F8 = 0;
+	}
+
+	// get the root's children in case the root changes in future
+	const std::list<IGUIElement*, glitch::core::SAllocator<IGUIElement*> >& children = getRootGUIElement()->getChildren();
+
+	while (!children.empty())
+		children.back()->remove();
+}
+
+bool CGUIEnvironment::saveGUI(const char *filename, glitch::gui::IGUIElement *start)
+{
+	io::IWriteFile* file = m_fileSystem->createAndWriteFile(filename);
+	if (!file)
+	{
+				return false;
+	}
+
+	bool ret = saveGUI(file, start);
+	file->drop();
+		return ret;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::getNextElement(bool reverse, bool group)
+{
+	// start the search at the root of the current tab group
+	IGUIElement *startPos = m_focus ? m_focus->getTabGroup() : 0;
+	int startOrder = -1;
+
+	// if we're searching for a group
+	if (group && startPos)
+	{
+		startOrder = startPos->getTabOrder();
+	}
+	else 
+	if (!group && m_focus && !m_focus->isTabGroup())
+	{
+		startOrder = m_focus->getTabOrder();
+		if (startOrder == -1)
+		{
+			// this element is not part of the tab cycle, 
+			// but its parent might be...
+			IGUIElement *el = m_focus;
+			while (el && el->getParent() && startOrder == -1)
+			{
+				el = el->getParent();
+				startOrder = el->getTabOrder();
+			}
+
+		}
+	}
+
+	if (group || !startPos)
+		startPos = this; // start at the root
+
+	// find the element
+	IGUIElement *closest = 0;
+	IGUIElement *first = 0;
+	startPos->getNextElement(startOrder, reverse, group, first, closest);
+
+	if (closest)
+		return closest; // we found an element
+	else if (first)
+		return first; // go to the end or the start
+	else if (group)
+		return this; // no group found? root group
+	else
+		return 0;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::getRootGUIElement()
+{
+	return this;
+}
+
+glitch::gui::IGUIElementFactory *CGUIEnvironment::getDefaultGUIElementFactory() const
+{
+	return getGUIElementFactory(0);
+}
+
+void CGUIEnvironment::setSkin(glitch::gui::IGUISkin *skin)
+{
+	if (m_skin==skin)
+		return;
+
+	if (m_skin)
+		m_skin->drop();
+
+	m_skin = skin;
+
+	if (m_skin)
+		m_skin->grab();
+}
+
+glitch::gui::IGUISkin *CGUIEnvironment::getSkin() const
+{
+	return m_skin;
+}
+
+void CGUIEnvironment::setUserEventReceiver(glitch::IEventReceiver *evr)
+{
+	m_userEventReceiver = evr;
+}
+
+bool CGUIEnvironment::onEvent(const glitch::SEvent &event)
+{
+	bool ret = false;
+	if (m_userEventReceiver
+		&& (event.m_unk_0 != EET_MOUSE_INPUT_EVENT)
+		&& (event.m_unk_0 != EET_KEY_INPUT_EVENT)
+		&& (event.m_unk_0 != EET_GUI_EVENT || event.m_iguiElement != this)) 
+	{
+		ret = m_userEventReceiver->onEvent(event);
+	}
+
+		return ret;
+}
+
+glitch::IOSOperator *CGUIEnvironment::getOSOperator() const
+{
+	return m_osOperator;
+}
+
+glitch::video::IVideoDriver *CGUIEnvironment::getVideoDriver() const
+{
+	return m_videoDriver;
+}
+
+bool CGUIEnvironment::hasFocus(glitch::gui::IGUIElement *element) const
+{
+		return (element == m_focus); 
+}
+
+bool CGUIEnvironment::removeFocus(glitch::gui::IGUIElement *element)
+{
+	if (m_focus && m_focus==element)
+	{
+		SEvent e;
+		e.m_unk_0 = EET_GUI_EVENT;
+		e.m_iguiElement = m_focus;
+		e.m_cguiModalScreen = 0;
+		e.m_unk_10 = EGET_ELEMENT_FOCUS_LOST;
+		if (m_focus->onEvent(e))
+		{
+						return false;
+		}
+	}
+	if (m_focus)
+	{
+		m_focus->drop();
+		m_focus = 0;
+	}
+	
+	return true;
+}
+
+glitch::gui::IGUIElement *CGUIEnvironment::getFocus() const
+{
+	return m_focus;
+}
+
+}}

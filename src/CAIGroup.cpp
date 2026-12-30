@@ -77,12 +77,10 @@ void CAIGroup::Activate(CGameObject *gameObject)
     m_unk_4 = true;
 }
 
-void CAIGroup::RemoveMember(CGameObject *gameObject)
+void CAIGroup::RemoveMember(CGameObject *object)
 {
-    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it)
-    {
-        if (it->m_gameObject == gameObject)
-        {
+    for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it) {
+        if (it->m_gameObject == object) {
             m_unk_8.erase(it);
             return;
         }

@@ -10,7 +10,7 @@ namespace glitch { namespace io {
 struct IXMLWriter : glitch::IReferenceCounted {
     virtual ~IXMLWriter() {} // slot +0x00
     virtual void writeXMLHeader() = 0; // slot +0x0C
-    virtual void writeElement(const wchar_t *, bool, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *) = 0; // slot +0x10
+    virtual void writeElement(const wchar_t *, bool = false, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0, const wchar_t * = 0) = 0; // slot +0x10
     virtual void writeElement(const wchar_t *, bool, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &, std::vector<glitch::core::stringw, glitch::core::SAllocator<glitch::core::stringw> > &) = 0; // slot +0x14
     virtual void writeComment(const wchar_t *) = 0; // slot +0x18
     virtual void writeClosingTag(const wchar_t *) = 0; // slot +0x1C

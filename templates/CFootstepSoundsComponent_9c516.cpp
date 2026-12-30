@@ -1,4 +1,4 @@
-// 9c9cc 9c9ee 9ca10 9ca28 9ca41 9ca7d 9cab9 9caf6 9cb58 9cb9a 9cc21 9cd22 9cd84 9ce06 9ce7c 9d05c 9d0aa 9d1d7 9d21e 9d400  start 0
+// 9c9cc 9c9ee 9ca10 9ca28 9ca41 9ca7d 9cab9 9caf6 9cb58 9cb9a 9cca1 9cd22 9ce06 9ce7c 9d05c 9d0aa 9d1d7 9d21e 9d400  start 0
 template<class T> struct op3_t { typedef T t; };
 void op3_use0(op3_t<__gnu_cxx::new_allocator<CContainerSoundsForSurfaces> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
 void op3_use1(op3_t<__gnu_cxx::new_allocator<CContainerSurfaceSoundList> >::t *o, op3_t<unsigned long >::t *a0, op3_t<void const* >::t *a1) { o->allocate(*a0, *a1); } 
