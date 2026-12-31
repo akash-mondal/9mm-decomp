@@ -16,11 +16,10 @@ CMemoryWriteFile::~CMemoryWriteFile()
 
 unsigned int CMemoryWriteFile::write(const void *data, unsigned int size)
 {
-    unsigned int needed = static_cast<unsigned int>(m_pos) + size;
-    if (m_data.size() < needed) {
-        if (m_data.capacity() < needed)
-            m_data.reserve(needed * 2);
-        m_data.resize(needed);
+    if (m_pos + size > m_data.size()) {
+        if (m_pos + size > m_data.capacity())
+            m_data.reserve((m_pos + size) * 2);
+        m_data.resize(m_pos + size);
     }
     memcpy(&m_data[m_pos], data, size);
     m_pos += static_cast<int>(size);

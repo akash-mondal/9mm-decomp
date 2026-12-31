@@ -183,19 +183,7 @@ void CRollingBarrelComponent::SetState(int state)
             offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
 
         if (distance < explosionRadius) {
-            CDamage damage;
-            damage.m_unk_0 = m_componentRollingBarrel->m_unk_1C;
-            damage.m_unk_4 = 0;
-            damage.m_unk_8 = -1;
-            damage.m_unk_C = 0;
-            damage.m_unk_10 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-            damage.m_unk_1C = 0;
-            damage.m_unk_20 = -1;
-            damage.m_unk_24 = 1;
-            damage.m_gameObject = 0;
-            damage.m_unk_2C = false;
-            damage.m_unk_2D = false;
-            damage.m_unk_2E = false;
+            CDamage damage(m_componentRollingBarrel->m_unk_1C);
             CLevel::GetLevel()->GetPlayer()->ReceiveDamage(damage);
         }
 
@@ -209,7 +197,8 @@ void CRollingBarrelComponent::SetState(int state)
         if (effect == 0)
             return;
 
-        (*g_005146b0)->m_globalRootSceneNode->addChild(effectObject->GetSceneNode());
+        glitch::scene::ISceneNode *root = (*g_005146b0)->m_globalRootSceneNode;
+        root->addChild(effectObject->GetSceneNode());
         effectObject->SetPosition(barrelPosition);
         effect->SetVisible(true);
         effect->Restart(false);

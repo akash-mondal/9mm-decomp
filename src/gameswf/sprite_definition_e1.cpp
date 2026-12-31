@@ -36,11 +36,7 @@ float gameswf::sprite_definition::get_height_pixels() const
 gameswf::character *gameswf::sprite_definition::create_character_instance(gameswf::character *a_character, int value)
 {
     gameswf::root *a_root = a_character->get_root();
-    if (m_unk_18.m_player && !m_unk_18.m_weak_proxy->m_unk_4) {
-        m_unk_18.set_ref(0);
-        m_unk_18.m_player = 0;
-    }
-    gameswf::player *a_player = reinterpret_cast<gameswf::player *>(m_unk_18.m_player);
+    gameswf::player *a_player = get_player();
     return a_player->create_sprite_instance(this, a_root, a_character, value);
 }
 

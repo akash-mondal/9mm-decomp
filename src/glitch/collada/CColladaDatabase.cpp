@@ -490,8 +490,7 @@ CSceneNodeAnimator *CColladaDatabase::constructAnimator(const char *fileName, CC
 SAnimation *CColladaDatabase::getAnimation(const char *target, SChannel::Type type, const char *parameterName) const
 {
     SCollada *collada = getCollada();
-    const int count = collada->m_animations.m_count;
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < collada->m_animations.m_count; ++i) {
         SAnimation *animation = &collada->m_animations.m_items[i];
         const SChannel *channel = animation->m_unk_10;
         if (channel->m_unk_8 != type)

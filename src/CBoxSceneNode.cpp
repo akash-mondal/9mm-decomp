@@ -16,7 +16,7 @@ int CBoxSceneNode::getMaterialCount()
 
 const glitch::core::aabbox3df &CBoxSceneNode::getBoundingBox() const
 {
-    return *reinterpret_cast<const glitch::core::aabbox3d<float> *>(&m_unk_124[0xc]);
+    return m_boundingBox;
 }
 
 void CBoxSceneNode::ChangeSize(const glitch::core::vector3df &vector3df2)
@@ -31,7 +31,7 @@ void CBoxSceneNode::ChangeSize(const glitch::core::vector3df &vector3df2)
 void CBoxSceneNode::SetFaceType(int value, int value2)
 {
     if (static_cast<unsigned int>(value) <= 5) {
-        m_unk_124[value + 6] = value2;
+        m_unk_13C[value] = value2;
         GenerateBoxIndices();
         UpdateVertexBuffer();
     }
@@ -40,7 +40,7 @@ void CBoxSceneNode::SetFaceType(int value, int value2)
 void CBoxSceneNode::ChangeFaceColor(int value, const glitch::video::SColor &color)
 {
     if (static_cast<unsigned int>(value) <= 5) {
-        *reinterpret_cast<glitch::video::SColor *>(&m_unk_124[value]) = color;
+        m_unk_124[value] = color;
         GenerateBoxVertices();
         GenerateBoxIndices();
         UpdateVertexBuffer();

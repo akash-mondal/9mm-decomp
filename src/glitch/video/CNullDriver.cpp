@@ -78,12 +78,14 @@ CNullDriver::~CNullDriver()
 
 void CNullDriver::initDriver()
 {
-    m_unk_64 = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
+    int *p = reinterpret_cast<int *>(&m_unk_64);
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
     const core::dimension2di &screenSize = m_device->m_creationParameters.m_unk_4;
-    IVideoDriver::pushRenderTarget(new CFramebuffer(this, screenSize));
+    boost::intrusive_ptr<IRenderTarget> framebuffer(new CFramebuffer(this, screenSize));
+    IVideoDriver::pushRenderTarget(framebuffer);
 }
 
 bool CNullDriver::endScene()

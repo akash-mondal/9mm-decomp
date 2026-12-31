@@ -6,6 +6,9 @@
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
 
+#include "glitch/core/aabbox3d.h"
+#include "glitch/video/SColor.h"
+
 // size 0x198
 struct CBoxSceneNode : glitch::scene::ISceneNode {
     virtual ~CBoxSceneNode(); // slot +0x08 0x11885c
@@ -27,7 +30,9 @@ struct CBoxSceneNode : glitch::scene::ISceneNode {
     void Init(bool); // 0x118124
 
     glitch::core::vector3df m_unk_118; // +0x118
-    int m_unk_124[18]; // +0x124
+    glitch::video::SColor m_unk_124[6]; // +0x124, face colors
+    int m_unk_13C[6]; // +0x13C, face types
+    glitch::core::aabbox3df m_boundingBox; // +0x154
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_16C; // +0x16C
     boost::intrusive_ptr<glitch::video::CMaterial> m_unk_170; // +0x170
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_174; // +0x174

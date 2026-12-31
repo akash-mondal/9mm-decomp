@@ -197,8 +197,9 @@ void ISceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWr
 
     setPosition(in->getVector3d("Position"));
     if (wcscmp(L"vector3d", in->getAttributeTypeString("Rotation")) == 0) {
-        const core::vector3df rotation = in->getVector3d("Rotation");
-        setRotation(core::quaternion(rotation.X * core::DEGTORAD, rotation.Y * core::DEGTORAD, rotation.Z * core::DEGTORAD));
+        core::vector3df rotation = in->getVector3d("Rotation");
+        rotation *= 3.141593f / 180.0f;
+        setRotation(core::quaternion(rotation.X, rotation.Y, rotation.Z));
     } else {
         setRotation(in->getQuaternion("Rotation"));
     }
@@ -230,7 +231,7 @@ void ISceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWri
     out->addQuaternion("Rotation", getRotation());
     out->addVector3d("Scale", getScale());
 
-    out->addBool("Visible", (m_unk_108 & ESNF_VISIBLE) != 0);
+    out->addBool("Visible", static_cast<unsigned char>(m_unk_108) & ESNF_VISIBLE);
     out->addEnum("AutomaticCulling", static_cast<int>(m_automaticCulling), AutomaticCullingNames);
     out->addBool("IsDebugObject", (m_unk_108 & ESNF_DEBUG_OBJECT) != 0);
 

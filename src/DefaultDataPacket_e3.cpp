@@ -10,7 +10,7 @@ struct PacketBody {
     unsigned char bytes[0x1000];
 };
 
-bool DefaultDataPacket::getByteLenString(char *&string, unsigned char &length)
+int DefaultDataPacket::getByteLenString(char *&string, unsigned char &length)
 {
     int offset = m_unk_1004;
     PacketBody *packet = reinterpret_cast<PacketBody *>(this);
@@ -66,27 +66,27 @@ void DefaultDataPacket::getPacket(DataPacket *&packet)
     m_unk_1004 += length;
 }
 
-bool DefaultDataPacket::addQueryString(const char *, short)
+int DefaultDataPacket::addQueryString(const char *, short)
 {
     return false;
 }
 
-bool DefaultDataPacket::addShortLenString(const char *, short)
+int DefaultDataPacket::addShortLenString(const char *, short)
 {
     return false;
 }
 
-bool DefaultDataPacket::getShortLenString(char *&, short &)
+int DefaultDataPacket::getShortLenString(char *&, short &)
 {
     return false;
 }
 
-bool DefaultDataPacket::addShortLenWideString(const wchar_t *, unsigned char)
+int DefaultDataPacket::addShortLenWideString(const wchar_t *, unsigned char)
 {
     return false;
 }
 
-bool DefaultDataPacket::getShortLenWideString(wchar_t *&, unsigned char &)
+int DefaultDataPacket::getShortLenWideString(wchar_t *&, unsigned char &)
 {
     return false;
 }

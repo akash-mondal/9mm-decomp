@@ -7,7 +7,7 @@ static inline unsigned char *packet_body(DefaultDataPacket *p)
     return reinterpret_cast<unsigned char *>(&p->m_messageBody);
 }
 
-bool DefaultDataPacket::addByte(unsigned char value)
+int DefaultDataPacket::addByte(unsigned char value)
 {
     if (m_messageLen >= 4096) {
         return false;
@@ -16,7 +16,7 @@ bool DefaultDataPacket::addByte(unsigned char value)
     return true;
 }
 
-bool DefaultDataPacket::getByte(unsigned char &value)
+int DefaultDataPacket::getByte(unsigned char &value)
 {
     if (m_unk_1004 < m_messageLen) {
         value = packet_body(this)[m_unk_1004++];
@@ -26,90 +26,80 @@ bool DefaultDataPacket::getByte(unsigned char &value)
     return false;
 }
 
-bool DefaultDataPacket::addShort(short value)
+int DefaultDataPacket::addShort(short value)
 {
-    if (m_messageLen > 4094) {
-        return false;
-    }
-    unsigned char *body = packet_body(this);
-    unsigned short bits = static_cast<unsigned short>(value);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 8);
-    body[m_messageLen++] = static_cast<unsigned char>(bits);
-    return true;
+    if (m_messageLen > 4094)
+        return 0;
+    packet_body(this)[m_messageLen++] = (value & 0xff00) >> 8;
+    packet_body(this)[m_messageLen++] = value;
+    return 1;
 }
 
-bool DefaultDataPacket::getShort(short &value)
+int DefaultDataPacket::getShort(short &value)
 {
     value = 0;
-    if (m_messageLen - 1 <= m_unk_1004) {
-        return false;
+    int result = 0;
+    if (m_unk_1004 <= m_messageLen - 2) {
+        unsigned char *body = packet_body(this);
+        value = body[m_unk_1004++] << 8;
+        value |= body[m_unk_1004++];
+        result = 1;
     }
-    unsigned char *body = packet_body(this);
-    unsigned short hi = body[m_unk_1004++];
-    unsigned short lo = body[m_unk_1004++];
-    value = static_cast<short>((hi << 8) | lo);
-    return true;
+    return result;
 }
 
-bool DefaultDataPacket::addInt(int value)
+int DefaultDataPacket::addInt(int value)
 {
-    if (m_messageLen > 4092) {
-        return false;
-    }
-    unsigned char *body = packet_body(this);
-    unsigned int bits = static_cast<unsigned int>(value);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 24);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 16);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 8);
-    body[m_messageLen++] = static_cast<unsigned char>(bits);
-    return true;
+    if (m_messageLen > 4092)
+        return 0;
+    packet_body(this)[m_messageLen++] = static_cast<unsigned int>(value) >> 24;
+    packet_body(this)[m_messageLen++] = static_cast<unsigned int>(value) >> 16;
+    packet_body(this)[m_messageLen++] = (value & 0xff00) >> 8;
+    packet_body(this)[m_messageLen++] = value;
+    return 1;
 }
 
-bool DefaultDataPacket::getInt(int &value)
+int DefaultDataPacket::getInt(int &value)
 {
     value = 0;
-    if (m_messageLen - 3 <= m_unk_1004) {
-        return false;
+    int result = 0;
+    if (m_unk_1004 <= m_messageLen - 4) {
+        unsigned char *body = packet_body(this);
+        value = body[m_unk_1004++] << 24;
+        value |= body[m_unk_1004++] << 16;
+        value |= body[m_unk_1004++] << 8;
+        value |= body[m_unk_1004++];
+        result = 1;
     }
-    unsigned char *body = packet_body(this);
-    unsigned int bits = (static_cast<unsigned int>(body[m_unk_1004]) << 24) |
-                        (static_cast<unsigned int>(body[m_unk_1004 + 1]) << 16) |
-                        (static_cast<unsigned int>(body[m_unk_1004 + 2]) << 8) |
-                        static_cast<unsigned int>(body[m_unk_1004 + 3]);
-    m_unk_1004 += 4;
-    value = static_cast<int>(bits);
-    return true;
+    return result;
 }
 
-bool DefaultDataPacket::addFloat(float value)
+int DefaultDataPacket::addFloat(float value)
 {
-    if (m_messageLen > 4092) {
-        return false;
-    }
-    unsigned char *body = packet_body(this);
-    unsigned int bits = 0;
-    std::memcpy(&bits, &value, sizeof(bits));
-    body[m_messageLen++] = static_cast<unsigned char>(bits);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 8);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 16);
-    body[m_messageLen++] = static_cast<unsigned char>(bits >> 24);
-    return true;
+    if (m_messageLen > 4092)
+        return 0;
+    packet_body(this)[m_messageLen++] = reinterpret_cast<const unsigned char *>(&value)[0];
+    packet_body(this)[m_messageLen++] = reinterpret_cast<const unsigned char *>(&value)[1];
+    packet_body(this)[m_messageLen++] = reinterpret_cast<const unsigned char *>(&value)[2];
+    packet_body(this)[m_messageLen++] = reinterpret_cast<const unsigned char *>(&value)[3];
+    return 1;
 }
 
-bool DefaultDataPacket::getFloat(float &value)
+int DefaultDataPacket::getFloat(float &value)
 {
     value = 0.0f;
-    if (m_messageLen - 3 <= m_unk_1004) {
-        return false;
+    int result = 0;
+    if (m_unk_1004 <= m_messageLen - 4) {
+        const unsigned char *body = packet_body(this) + m_unk_1004;
+        unsigned char *bytes = reinterpret_cast<unsigned char *>(&value);
+        bytes[0] = body[0];
+        bytes[1] = body[1];
+        bytes[2] = body[2];
+        bytes[3] = body[3];
+        m_unk_1004 += 4;
+        result = 1;
     }
-    unsigned char *body = packet_body(this);
-    unsigned int bits = static_cast<unsigned int>(body[m_unk_1004]) |
-                        (static_cast<unsigned int>(body[m_unk_1004 + 1]) << 8) |
-                        (static_cast<unsigned int>(body[m_unk_1004 + 2]) << 16) |
-                        (static_cast<unsigned int>(body[m_unk_1004 + 3]) << 24);
-    m_unk_1004 += 4;
-    std::memcpy(&value, &bits, sizeof(value));
-    return true;
+    return result;
 }
 
 extern "C" void *XP_API_MEMCPY(void *dst, const void *src, unsigned int n);

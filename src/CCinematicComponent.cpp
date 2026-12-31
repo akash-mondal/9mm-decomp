@@ -438,10 +438,10 @@ void CCinematicComponent::UpdateObjectRotation(int index, int time)
         } else {
             trackRotation = GetInterpolatedRotation(glitch::core::vector3df(0.0f, 0.0f, 0.0f), nextEvent.m_unk_4, 0, nextEvent.m_unk_10, time);
         }
-        if (i == 0)
-            rotation = trackRotation;
-        else
+        if (i != 0)
             rotation = trackRotation * rotation;
+        else
+            rotation = trackRotation;
         isAnimated = true;
     }
 

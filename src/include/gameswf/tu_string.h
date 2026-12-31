@@ -11,7 +11,7 @@ struct tu_string {
     // inlined everywhere in the original (from gameswf). Up to 14 characters are kept inside the object, from the second byte on.
     FORCE_INLINE tu_string() : m_unk_0(1) { m_unk_1[0] = 0; m_hash = 0xffffff; m_flag = 0; }
     FORCE_INLINE ~tu_string() { if (using_heap()) free_internal(m_unk_C, m_unk_8); }
-FORCE_INLINE bool using_heap() const { return reinterpret_cast<const unsigned char &>(m_unk_0) == 0xff; }
+    FORCE_INLINE bool using_heap() const { return m_onHeap == static_cast<char>(~0); }
 FORCE_INLINE int size() const { return (using_heap() == false ? m_unk_0 : m_unk_4) - 1; }
     FORCE_INLINE int length() const { return size(); }
 FORCE_INLINE char *get_buffer() { if (using_heap() == false) return m_unk_1; else return m_unk_C; }
@@ -60,7 +60,7 @@ FORCE_INLINE const char *get_buffer() const { return const_cast<tu_string *>(thi
             char m_unk_1[15]; // +0x1 the text, when it is not on the heap
         };
         struct {
-            char pad_0[4];
+            char m_onHeap; // +0x0 -1 when the text is on the heap
             int m_unk_4; // +0x4 heap: size + 1
             int m_unk_8; // +0x8 heap: capacity
             char *m_unk_C; // +0xC heap: text

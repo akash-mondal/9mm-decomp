@@ -184,9 +184,9 @@ bool CCommonGLDriverBase::CRenderTargetBase::removeTarget(E_ATTACHMENT_TYPE type
     case 0: {
         SAttachment &removed = m_unk_30[index];
         removed.~SAttachment();
-        const int last = m_unk_61 - 1;
+        const unsigned char last = m_unk_61 - 1;
         m_unk_61 = last;
-        if (static_cast<unsigned char>(last)) {
+        if (last) {
             for (unsigned char i = index; i < index; ++i) // sic
                 copyAttachment(removed, m_unk_30[i + 1]);
             m_unk_30[static_cast<unsigned char>(last - 1)].~SAttachment();
@@ -599,8 +599,7 @@ void *CCommonGLDriverBase::CTextureBase::mapImpl(unsigned char access, E_TEXTURE
     if (m_unk_18) {
         m_unk_2C |= 1;
         const unsigned int image = face * m_unk_2A + level;
-        unsigned int *changedImages = reinterpret_cast<unsigned int *>(m_unk_1C + 1 + m_unk_2A);
-        changedImages[image / 32] |= 1 << (image % 32);
+        getDirtyBits()[image >> 5] |= 1 << (image & 31);
     }
     if (!m_unk_18) {
         const bool onlyFirstLevel = (m_unk_2B & 2) != 0;

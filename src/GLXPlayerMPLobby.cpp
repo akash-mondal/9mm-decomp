@@ -131,13 +131,14 @@ void GLXPlayerMPLobby::mpSendCreateLobbyWithGameCenter(
 
     m_unk_50 = -1;
 
-    int version = 0;
-    if (versionString.empty()) {
-        version = 1;
-    } else if (!VerNumber2Int(version, versionString)) {
+    int version = 1;
+    if (!versionString.empty()) {
+        version = 0;
+        if (!VerNumber2Int(version, versionString)) {
         m_unk_50 = 0x4081;
         m_glxPlayerMPBaseObserver->OnMPFunctionError(m_unk_4C, 0x4081);
         return;
+        }
     }
 
     XP_DEBUG_OUT("Game client version:%s, %d\n", versionString.c_str(), version);

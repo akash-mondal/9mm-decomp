@@ -7,25 +7,25 @@
 // size about 0x24 (never allocated alone)
 struct DataPacket {
     virtual ~DataPacket() HEADER_EMPTY_BODY // slot +0x00 0x208230
-    virtual bool addByte(unsigned char) = 0; // slot +0x08
-    virtual bool getByte(unsigned char &) = 0; // slot +0x0C
-    virtual bool addInt(int) = 0; // slot +0x10
-    virtual bool getInt(int &) = 0; // slot +0x14
-    virtual bool addFloat(float) = 0; // slot +0x18
-    virtual bool getFloat(float &) = 0; // slot +0x1C
-    virtual bool addShort(short) = 0; // slot +0x20
-    virtual bool getShort(short &) = 0; // slot +0x24
-    virtual bool addByteLenString(const char *, unsigned char) = 0; // slot +0x28
-    virtual bool getByteLenString(char *&, unsigned char &) = 0; // slot +0x2C
-    virtual bool addByteLenWideString(const wchar_t *, unsigned char) = 0; // slot +0x30
-    virtual bool getByteLenWideString(wchar_t *&, unsigned char &) = 0; // slot +0x34
-    virtual bool addQueryString(const char *, short) = 0; // slot +0x38
-    virtual bool addShortLenString(const char *, short) = 0; // slot +0x3C
-    virtual bool getShortLenString(char *&, short &) = 0; // slot +0x40
-    virtual bool addShortLenWideString(const wchar_t *, unsigned char) = 0; // slot +0x44
-    virtual bool getShortLenWideString(wchar_t *&, unsigned char &) = 0; // slot +0x48
-    HEADER_INLINE virtual bool addBlob(char *, short); // slot +0x4C 0x2081b8
-    HEADER_INLINE virtual bool getBlob(char *&, short &); // slot +0x50 0x2081c0
+    virtual int addByte(unsigned char) = 0; // slot +0x08
+    virtual int getByte(unsigned char &) = 0; // slot +0x0C
+    virtual int addInt(int) = 0; // slot +0x10
+    virtual int getInt(int &) = 0; // slot +0x14
+    virtual int addFloat(float) = 0; // slot +0x18
+    virtual int getFloat(float &) = 0; // slot +0x1C
+    virtual int addShort(short) = 0; // slot +0x20
+    virtual int getShort(short &) = 0; // slot +0x24
+    virtual int addByteLenString(const char *, unsigned char) = 0; // slot +0x28
+    virtual int getByteLenString(char *&, unsigned char &) = 0; // slot +0x2C
+    virtual int addByteLenWideString(const wchar_t *, unsigned char) = 0; // slot +0x30
+    virtual int getByteLenWideString(wchar_t *&, unsigned char &) = 0; // slot +0x34
+    virtual int addQueryString(const char *, short) = 0; // slot +0x38
+    virtual int addShortLenString(const char *, short) = 0; // slot +0x3C
+    virtual int getShortLenString(char *&, short &) = 0; // slot +0x40
+    virtual int addShortLenWideString(const wchar_t *, unsigned char) = 0; // slot +0x44
+    virtual int getShortLenWideString(wchar_t *&, unsigned char &) = 0; // slot +0x48
+    HEADER_INLINE virtual int addBlob(char *, short); // slot +0x4C 0x2081b8
+    HEADER_INLINE virtual int getBlob(char *&, short &); // slot +0x50 0x2081c0
     virtual void addPacket(DataPacket *) = 0; // slot +0x54
     virtual void getPacket(DataPacket *&) = 0; // slot +0x58
     virtual void packMessage() = 0; // slot +0x5C

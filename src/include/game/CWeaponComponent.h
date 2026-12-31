@@ -68,8 +68,7 @@ struct CWeaponComponent : IComponent {
     bool m_unk_78; // +0x78
     bool m_unk_79; // +0x79
     bool m_unk_7A; // +0x7A
-    int m_unk_7C; // +0x7C
-    int m_unk_80; // +0x80
+    long long m_unk_7C; // +0x7C, handle of the looping shot sound
     int m_unk_84; // +0x84
     int m_unk_88; // +0x88
 };

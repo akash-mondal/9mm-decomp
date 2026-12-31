@@ -1,4 +1,5 @@
 #include "glitch/ps/PSConstants.h"
+#include "game/CGameProgress.h"
 // Menus/IgmHelp.cpp
 // The help pages of the in-game menu.
 #include "Menus/IgmHelp.h"

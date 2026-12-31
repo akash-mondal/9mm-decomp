@@ -1197,7 +1197,7 @@ core::dimension2di IVideoDriver::setFramebufferScreenInternal(const core::recti 
 {
     IFramebuffer *framebuffer = static_cast<IFramebuffer *>(m_unk_A0.front().get());
     const core::dimension2di previous = framebuffer->m_unk_C;
-    const core::dimension2di device(framebuffer->m_unk_34.Width + previous.Width, framebuffer->m_unk_34.Height + previous.Height);
+    const core::dimension2di device = framebuffer->m_unk_C + framebuffer->m_unk_34;
     core::recti area(screen);
     area.clipAgainst(core::recti(0, 0, device.Width, device.Height));
     framebuffer->m_unk_2C.X = area.m_unk_0;

@@ -17,10 +17,7 @@ glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE CustomSceneNodeAnimatorBlender::getTyp
 
 void CustomSceneNodeAnimatorBlender::applyAnimationValues(unsigned int time)
 {
-    unsigned int count = static_cast<unsigned int>(
-        (reinterpret_cast<int>(m_unk_28.end().base()) -
-         reinterpret_cast<int>(m_unk_28.begin().base())) >> 2);
-    for (unsigned int i = 0; i < count; ++i)
+    for (unsigned int i = 0; i < m_unk_28.size(); ++i)
     {
         if (m_unk_34[i] != 0.0f)
             m_unk_28[i]->computeAnimationValues(time);
@@ -43,15 +40,15 @@ void CustomSceneNodeAnimatorBlender::applyAnimationValues(unsigned int time)
 
         const glitch::collada::CAnimationTrackEx *track =
             m_unk_28[0]->getAnimationTrackEx(targetIndex);
-        if (m_additiveAnimator)
+        if (!m_additiveAnimator)
         {
-            track->applyAddedValue(m_unk_4C[targetIndex],
+            track->applyBlendedValue(m_unk_4C[targetIndex],
                 &m_unk_34[0], m_unk_34.size(), m_unk_58[targetIndex],
                 m_unk_64[targetIndex]);
         }
         else
         {
-            track->applyBlendedValue(m_unk_4C[targetIndex],
+            track->applyAddedValue(m_unk_4C[targetIndex],
                 &m_unk_34[0], m_unk_34.size(), m_unk_58[targetIndex],
                 m_unk_64[targetIndex]);
         }

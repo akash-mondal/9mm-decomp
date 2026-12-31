@@ -211,7 +211,7 @@ const float DefaultAttributeValue[][4] = {
     { 0, 1, 0, 1 }, { 0, 1, 0, 1 }, { 0, 1, 0, 1 }, { 0, 1, 0, 1 }, { 0, 0, 0, 1 }, { 0, 0, 0, 1 }
 };
 
-enum { UnknownPixelFormat = EPF_36 };
+const E_PIXEL_FORMAT UnknownPixelFormat = EPF_36;
 
 // IVideoDriver::m_unk_74
 enum E_DRIVER_FEATURE {
@@ -2369,7 +2369,7 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         0);
     m_unk_484[EPF_RGB32_F].set(hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
         hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
-        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? GL_RGB32F : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? GL_RGB32F : 0 : 0,
         hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_RGB : 0,
         hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_FLOAT : 0,
         0);
@@ -2407,7 +2407,9 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         m_unk_C = vendor;
     }
 
-    init(8, 8, stencilBits);
+    unsigned short textureCount = 8;
+    unsigned short attributeCount = 8;
+    init(core::min_<unsigned short>(textureCount, attributeCount), 8, stencilBits);
     boost::intrusive_ptr<IRenderTarget> framebuffer(new CFramebuffer(this, size));
     pushRenderTarget(framebuffer);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);

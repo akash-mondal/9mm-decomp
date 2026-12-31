@@ -14,58 +14,58 @@ unsigned int DataPacketLobby::GetMessageType()
     return static_cast<unsigned int>(value);
 }
 
-bool DataPacketLobby::getByte(unsigned char &value)
+int DataPacketLobby::getByte(unsigned char &value)
 {
-    if (m_unk_C < m_messageLen) {
-        value = lobby_buf(this)[m_unk_C++];
-        return true;
-    }
-    value = 0;
-    return false;
-}
-
-bool DataPacketLobby::getShort(short &value)
-{
-    value = 0;
-    if (m_unk_C + 2 > m_messageLen) {
+    if (m_unk_C >= m_messageLen) {
+        value = 0;
         return false;
     }
-    unsigned char *buf = lobby_buf(this);
-    value = static_cast<short>((buf[m_unk_C] << 8) | buf[m_unk_C + 1]);
-    m_unk_C += 2;
+    value = lobby_buf(this)[m_unk_C++];
     return true;
 }
 
-bool DataPacketLobby::getInt(int &value)
+int DataPacketLobby::getShort(short &value)
 {
     value = 0;
-    if (m_unk_C + 4 > m_messageLen) {
+    int pos = m_unk_C;
+    if (pos > m_messageLen - 2) {
         return false;
     }
-    unsigned char *buf = lobby_buf(this);
-    unsigned int bits = (static_cast<unsigned int>(buf[m_unk_C]) << 24) |
-                        (static_cast<unsigned int>(buf[m_unk_C + 1]) << 16) |
-                        (static_cast<unsigned int>(buf[m_unk_C + 2]) << 8) |
-                        static_cast<unsigned int>(buf[m_unk_C + 3]);
-    value = static_cast<int>(bits);
-    m_unk_C += 4;
+    value = static_cast<short>(lobby_buf(this)[pos] << 8);
+    int p2 = pos + 1;
+    m_unk_C = p2;
+    value |= lobby_buf(this)[p2];
+    m_unk_C = pos + 2;
     return true;
 }
 
-bool DataPacketLobby::getFloat(float &value)
+int DataPacketLobby::getInt(int &value)
+{
+    value = 0;
+    int result = 0;
+    if (m_unk_C <= m_messageLen - 4) {
+        value = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++] << 24;
+        value |= reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++] << 16;
+        value |= reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++] << 8;
+        value |= reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+        result = 1;
+    }
+    return result;
+}
+
+int DataPacketLobby::getFloat(float &value)
 {
     value = 0.0f;
-    if (m_unk_C + 4 > m_messageLen) {
-        return false;
+    int result = 0;
+    if (m_unk_C <= m_messageLen - 4) {
+        unsigned char *bytes = reinterpret_cast<unsigned char *>(&value);
+        bytes[0] = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+        bytes[1] = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+        bytes[2] = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+        bytes[3] = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+        result = 1;
     }
-    unsigned char *buf = lobby_buf(this);
-    unsigned int bits = static_cast<unsigned int>(buf[m_unk_C]) |
-                        (static_cast<unsigned int>(buf[m_unk_C + 1]) << 8) |
-                        (static_cast<unsigned int>(buf[m_unk_C + 2]) << 16) |
-                        (static_cast<unsigned int>(buf[m_unk_C + 3]) << 24);
-    std::memcpy(&value, &bits, sizeof(value));
-    m_unk_C += 4;
-    return true;
+    return result;
 }
 
 glitch::core::stringw *DataPacketLobby::getMessageBody()
@@ -76,10 +76,8 @@ glitch::core::stringw *DataPacketLobby::getMessageBody()
 void DataPacketLobby::packMessage()
 {
     m_messageLen = m_unk_C;
-    unsigned short body = static_cast<unsigned short>(m_messageLen - 2);
-    unsigned char *buf = lobby_buf(this);
-    buf[0] = static_cast<unsigned char>(body >> 8);
-    buf[1] = static_cast<unsigned char>(body);
+    reinterpret_cast<unsigned char *>(m_messageBody_8)[0] = ((m_messageLen - 2) & 0xff00) >> 8;
+    reinterpret_cast<unsigned char *>(m_messageBody_8)[1] = m_messageLen - 2;
 }
 
 DataPacketLobby::~DataPacketLobby()

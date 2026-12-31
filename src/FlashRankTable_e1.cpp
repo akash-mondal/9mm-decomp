@@ -32,19 +32,17 @@ void FlashRankTable::SetVisible(bool visible)
 
 void FlashRankTable::FillInTableField(int row, int col, std::string text, int numCols, float scale)
 {
-    if (static_cast<int>(m_unk_14.size()) <= row || col >= numCols) {
-        return;
+    if (static_cast<int>(m_unk_14.size()) > row && col < numCols) {
+        FlashManager *manager = FlashManager::GetInstance();
+        if (scale < 0.0f) {
+            manager->SetTextWithCorrection(
+                m_unk_14[row][col].c_str(), text.c_str(), false, scale, m_scaleRatio);
+        } else {
+            manager->SetTextScaled(
+                m_unk_14[row][col].c_str(), text.c_str(), false, m_scaleRatio);
+        }
+        manager->SetVisible(m_unk_14[row][col].c_str(), true, false);
     }
-
-    FlashManager *manager = FlashManager::GetInstance();
-    if (scale < 0.0f) {
-        manager->SetTextWithCorrection(
-            m_unk_14[row][col].c_str(), text.c_str(), false, scale, m_scaleRatio);
-    } else {
-        manager->SetTextScaled(
-            m_unk_14[row][col].c_str(), text.c_str(), false, m_scaleRatio);
-    }
-    manager->SetVisible(m_unk_14[row][col].c_str(), true, false);
 }
 
 std::string FlashRankTable::XPIntToString(int value)

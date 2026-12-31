@@ -9,17 +9,38 @@
 #include "glitch/video/SShaderParameterBinding.h"
 #include "glitch/video/detail/IMaterialParameters.h"
 #include "functions.h"
+#include <algorithm>
+#include <boost/iterator/reverse_iterator.hpp>
 
 namespace glitch { namespace video {
 
 namespace {
 
+const unsigned short GlobalParameterBit = 0x8000;
+
 typedef std::list<STechnique, core::SProcessBufferAllocator<STechnique> > TechniqueList;
 
-unsigned short getBindingCount(const IShader *shader)
+unsigned short getBindingCount(const IShader::SParameterList &list)
 {
-    return (shader->m_parameterLists[1].m_count - shader->m_parameterLists[1].m_automaticCount)
-         + (shader->m_parameterLists[0].m_count - shader->m_parameterLists[0].m_automaticCount);
+    return list.m_count - list.m_automaticCount;
+}
+
+unsigned int getBindingCount(const IShader *shader)
+{
+    return getBindingCount(shader->m_parameterLists[1]) + getBindingCount(shader->m_parameterLists[0]);
+}
+
+bool isTexture(int type)
+{
+    return type == 2 || type == 0x20;
+}
+
+unsigned char countTechniques(const TechniqueList &techniques)
+{
+    unsigned int count = 0;
+    for (TechniqueList::const_iterator it = techniques.begin(); techniques.end() != it; ++it)
+        ++count;
+    return count;
 }
 
 } // namespace
@@ -107,124 +128,102 @@ CMaterialRenderer::CMaterialRenderer(
     , m_unk_8(0)
     , m_unk_C(id)
     , m_unk_E(parameterCount)
-    , m_unk_10(0)
+    , m_unk_10(countTechniques(reinterpret_cast<const TechniqueList &>(techniques)))
     , m_unk_11(true)
     , m_unk_14(valueBufferSize)
-    , m_unk_18(0)
-    , m_unk_1C(0)
-    , m_unk_20(0)
-    , m_unk_24(0)
 {
     const TechniqueList &list = reinterpret_cast<const TechniqueList &>(techniques);
-    unsigned char techniqueCount = 0;
-    for (TechniqueList::const_iterator it = list.begin(); it != list.end(); ++it)
-        ++techniqueCount;
 
-    m_unk_10 = techniqueCount;
-    STechnique *techOut = reinterpret_cast<STechnique *>(this + 1);
-    m_unk_18 = techOut;
-    SShaderParameterDef *paramOut = reinterpret_cast<SShaderParameterDef *>(techOut + techniqueCount);
-    m_unk_20 = paramOut;
-    unsigned char *valuesOut = reinterpret_cast<unsigned char *>(paramOut + m_unk_E);
-    m_unk_24 = valuesOut;
-    SRenderPass *passOut = reinterpret_cast<SRenderPass *>(valuesOut + m_unk_14);
-    m_unk_1C = passOut;
+    // everything lies behind the renderer in one block
+    m_unk_18 = reinterpret_cast<STechnique *>(this + 1);
+    m_unk_20 = reinterpret_cast<SShaderParameterDef *>(m_unk_18 + m_unk_10);
+    m_unk_24 = reinterpret_cast<unsigned char *>(m_unk_20 + m_unk_E);
+    SRenderPass *passes = reinterpret_cast<SRenderPass *>(const_cast<unsigned char *>(m_unk_24) + m_unk_14);
+    m_unk_1C = passes;
 
-    unsigned short *idCursor = 0;
+    STechnique *technique = m_unk_18;
+    unsigned short *ids = 0;
     if (bindingCount)
-        idCursor = reinterpret_cast<unsigned short *>(passOut + passTotal);
+        ids = reinterpret_cast<unsigned short *>(passes + passTotal);
 
-    const unsigned short *srcIds = bindingIds;
-    for (TechniqueList::const_iterator it = list.begin(); it != list.end(); ++it) {
-        const STechnique &srcTech = *it;
-        SRenderPass *techPassStart = passOut;
-        for (unsigned char p = 0; p < srcTech.m_unk_4; ++p) {
-            const SRenderPass &srcPass = srcTech.m_renderPass[p];
-            unsigned short *myIds = 0;
-            SShaderParameterBinding *records = 0;
-            unsigned short otherCount = 0;
-            unsigned short frontCount = 0;
-            if (srcPass.m_unk_24) {
-                const unsigned short count = getBindingCount(srcPass.m_shader.get());
-                myIds = idCursor;
-                records = reinterpret_cast<SShaderParameterBinding *>(idCursor + count);
-                memcpy(myIds, srcIds, count * sizeof(unsigned short));
+    for (TechniqueList::const_iterator it = list.begin(); list.end() != it; ++it, ++technique) {
+        unsigned char passCount = it->m_unk_4;
+        for (unsigned char p = 0; p != passCount; ++p) {
+            SRenderPass *target = &passes[p];
+            const SRenderPass &source = it->m_renderPass[p];
+            const unsigned short count = getBindingCount(source.m_shader.get());
+            unsigned short *nextIds;
+            SShaderParameterBinding *records;
+            unsigned short otherCount;
+            unsigned short textureCount;
+            if (source.m_unk_24) {
+                records = reinterpret_cast<SShaderParameterBinding *>(ids + count);
+                memcpy(ids, bindingIds, count * sizeof(unsigned short));
 
-                const unsigned short *idRead = myIds;
-                SShaderParameterBinding *recWrite = records;
+                const unsigned short *currentId = ids;
+                SShaderParameterBinding *record = records;
                 for (int stage = 0; stage < 2; ++stage) {
-                    const IShader::SParameterList &plist = srcPass.m_shader->m_parameterLists[stage];
-                    const unsigned short stageBit = static_cast<unsigned short>(stage << 15);
-                    for (unsigned short idx = plist.m_automaticCount; idx < plist.m_count; ++idx) {
-                        const unsigned short matId = *idRead++;
-                        recWrite->m_unk_0 = stageBit | idx;
-                        recWrite->m_unk_2 = matId;
-                        if (matId & 0x8000)
-                            driver->m_globalMaterialParameterManager->grabInternal(matId & 0x7fff);
-                        ++recWrite;
+                    const IShader::SParameterList &parameterList = source.m_shader->m_parameterLists[stage];
+                    unsigned short i = parameterList.m_automaticCount;
+                    unsigned short end = parameterList.m_count;
+                    for (; i < end; ++i, ++record, ++currentId) {
+                        const unsigned short parameterId = *currentId;
+                        record->m_unk_2 = parameterId;
+                        record->m_unk_0 = (stage << 15) | i;
+                        if (parameterId & GlobalParameterBit)
+                            driver->m_globalMaterialParameterManager->grabInternal(parameterId & ~GlobalParameterBit);
                     }
                 }
+                nextIds = reinterpret_cast<unsigned short *>(record);
 
-                idCursor = reinterpret_cast<unsigned short *>(recWrite);
-
-                core::SScopedProcessArray<SShaderParameterBinding> scratch(count);
-                SShaderParameterBinding *frontWrite = scratch.get();
-                SShaderParameterBinding *backWrite = scratch.get() + count;
-                SShaderParameterBinding *otherWrite = records;
-                for (SShaderParameterBinding *cur = records; cur != records + count; ++cur) {
-                    if (cur->m_unk_2 & 0x8000) {
-                        --backWrite;
-                        backWrite->m_unk_0 = cur->m_unk_0;
-                        backWrite->m_unk_2 = cur->m_unk_2 & 0x7fff;
+                // order: values, then textures and lights, then the global parameters
+                core::SScopedProcessArray<SShaderParameterBinding> sorted(count);
+                SShaderParameterBinding *textureEnd = sorted.get();
+                SShaderParameterBinding *globalBegin = sorted.get() + count;
+                SShaderParameterBinding *otherEnd = records;
+                for (const SShaderParameterBinding *current = records, *end = records + count; current != end; ++current) {
+                    if (current->m_unk_2 & GlobalParameterBit) {
+                        --globalBegin;
+                        globalBegin->m_unk_2 = current->m_unk_2 & ~GlobalParameterBit;
+                        globalBegin->m_unk_0 = ((current->m_unk_0 >> 15) << 15) | (current->m_unk_0 & 0x7fff);
                     } else {
-                        const unsigned short ptype = parameters[cur->m_unk_2]->m_type;
-                        if (ptype == 2 || ptype == 0x20 || ptype == 0x11) {
-                            *frontWrite++ = *cur;
-                        } else {
-                            *otherWrite++ = *cur;
-                        }
+                        const unsigned short type = parameters[current->m_unk_2]->m_type;
+                        if (isTexture(type) || type == 0x11)
+                            *textureEnd++ = *current;
+                        else
+                            *otherEnd++ = *current;
                     }
                 }
-                otherCount = static_cast<unsigned short>(otherWrite - records);
-                frontCount = static_cast<unsigned short>(frontWrite - scratch.get());
-                memcpy(otherWrite, scratch.get(), frontCount * sizeof(SShaderParameterBinding));
-
-                SShaderParameterBinding *backRead = scratch.get() + count;
-                int backCount = static_cast<int>(backRead - backWrite);
-                SShaderParameterBinding *backDest = otherWrite + frontCount;
-                while (backCount > 0) {
-                    *backDest++ = *--backRead;
-                    --backCount;
-                }
-                srcIds += count;
+                otherCount = otherEnd - records;
+                textureCount = textureEnd - sorted.get();
+                memcpy(otherEnd, sorted.get(), textureCount * sizeof(SShaderParameterBinding));
+                otherEnd += textureCount;
+                std::copy(boost::make_reverse_iterator(sorted.get() + count), boost::make_reverse_iterator(globalBegin), otherEnd);
+                bindingIds += count;
+            } else {
+                nextIds = ids;
+                otherCount = 0;
+                textureCount = 0;
+                records = 0;
             }
-            if (passOut) {
-                new (passOut) SRenderPass(srcPass.getRenderState(), srcPass.m_shader, myIds);
-                passOut->m_buffer = records;
-                passOut->m_unk_2C = otherCount;
-                passOut->m_unk_2E = frontCount;
-                passOut->m_unk_30 = true;
-            }
-            ++passOut;
+            void *boundIds = source.m_unk_24 ? ids : 0;
+            new (target) SRenderPass(source, boundIds, records, otherCount, textureCount);
+            ids = nextIds;
         }
-        if (techOut)
-            new (techOut) STechnique(srcTech.m_unk_0, srcTech.m_unk_4, techPassStart);
-        ++techOut;
+        new (technique) STechnique(it->m_unk_0, it->m_unk_4, passes);
+        passes += it->m_unk_4;
     }
 
-    SShaderParameterDef *defOut = m_unk_20;
-    for (unsigned short i = 0; i < parameterCount; ++i) {
-        if (defOut)
-            new (defOut) SShaderParameterDef(*parameters[i]);
-        ++defOut;
-    }
+    SShaderParameterDef *parameter = m_unk_20;
+    for (const SShaderParameterDef *const *it = parameters, *const *end = parameters + parameterCount; it != end; ++it, ++parameter)
+        new (parameter) SShaderParameterDef(**it);
 
     if (m_unk_14)
         memset(const_cast<unsigned char *>(m_unk_24), 0, m_unk_14);
 
-    char *nameOut = reinterpret_cast<char *>(passOut) + (((bindingCount * 3 + 1) >> 1) * 4);
-    m_unk_8 = nameOut;
-    strcpy(nameOut, name);
+    char *nameBuffer = reinterpret_cast<char *>(passes) + (bindingCount * 3 + 1) / 2 * 4;
+    m_unk_8 = nameBuffer;
+    strcpy(nameBuffer, name);
 }
 
 CMaterialRenderer::~CMaterialRenderer()

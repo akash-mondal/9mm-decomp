@@ -7,18 +7,9 @@
 #include "glitch/io/IReadFile.h"
 #include "glitch/io/IWriteFile.h"
 
-namespace {
+const char *TRACKING_LOG_FILE[7] = {"tracklog.sav"};
 
-const char *const TRACKING_LOG_FILE[7] = {"tracklog.sav"};
-
-}
-
-struct DeviceEx : glitch::IDevice {
-    char pad_24[0x10];
-    glitch::io::IFileSystem *m_fileSystem; // +0x34
-};
-
-extern DeviceEx *g_device;
+extern glitch::IDevice *g_device;
 
 TrackingLog::TrackingLog()
 {
@@ -37,30 +28,28 @@ TrackingLog::TrackingLog()
 void TrackingLog::SaveLog()
 {
     glitch::core::stringc logName(TRACKING_LOG_FILE[0]);
-    glitch::io::IWriteFile *file = g_device->m_fileSystem->createAndWriteFile(logName.c_str(), false);
-    if (!file)
-        return;
-
-    int size = 0x38;
-    file->write(&size, 4);
-    file->write(&m_unk_DAC4, 4);
-    file->write(&m_unk_4, m_unk_DAC4 * 0x38);
-    file->flush();
-    file->drop();
+    glitch::io::IWriteFile *file = g_device->m_fileSystem.get()->createAndWriteFile(logName.c_str(), false);
+    if (file) {
+        int size = 0x38;
+        file->write(&size, 4);
+        file->write(&m_unk_DAC4, 4);
+        file->write(&m_unk_4, m_unk_DAC4 * 0x38);
+        file->flush();
+        file->drop();
+    }
 }
 
 void TrackingLog::LoadLog()
 {
     glitch::core::stringc logName(TRACKING_LOG_FILE[0]);
-    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(logName.c_str());
-    if (!file)
-        return;
-
-    int size;
-    file->read(&size, 4);
-    if (size == 0x38) {
-        file->read(&m_unk_DAC4, 4);
-        file->read(&m_unk_4, m_unk_DAC4 * 0x38);
+    glitch::io::IReadFile *file = g_device->m_fileSystem.get()->createAndOpenFile(logName.c_str());
+    if (file) {
+        int size;
+        file->read(&size, 4);
+        if (size == 0x38) {
+            file->read(&m_unk_DAC4, 4);
+            file->read(&m_unk_4, m_unk_DAC4 * 0x38);
+        }
+        file->drop();
     }
-    file->drop();
 }

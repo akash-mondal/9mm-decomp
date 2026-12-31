@@ -164,39 +164,20 @@ void CDestroyableComponent::DamageSingleObject(CGameObject *target) const
     if (object == target)
         return;
 
-    float offsetX = object->m_unk_58.X - target->m_unk_58.X;
-    float offsetY = object->m_unk_58.Y - target->m_unk_58.Y;
-    float offsetZ = object->m_unk_58.Z - target->m_unk_58.Z;
-    float distance = __builtin_sqrtf(offsetX * offsetX +
-                                     offsetY * offsetY +
-                                     offsetZ * offsetZ);
+    float distance = (object->m_unk_58 - target->m_unk_58).getLength();
 
     float damageRange = static_cast<float>(m_componentDestroyable->m_unk_50);
-    if (distance > damageRange)
+    if (!(distance <= damageRange))
         return;
 
+    float maxDamage = m_componentDestroyable->m_unk_54;
     float damageAmount = m_componentDestroyable->m_unk_58;
     if (damageRange == 0.0f)
-        damageAmount =
-            (m_componentDestroyable->m_unk_54 + damageAmount) * 0.5f;
+        damageAmount = (maxDamage + damageAmount) * 0.5f;
     else
-        damageAmount =
-            (distance / damageRange) *
-                (m_componentDestroyable->m_unk_54 - damageAmount) +
-            damageAmount;
+        damageAmount = (distance / damageRange) * (maxDamage - damageAmount) + damageAmount;
 
-    CDamage damage;
-    damage.m_unk_0 = damageAmount;
-    damage.m_unk_4 = 0;
-    damage.m_unk_8 = -1;
-    damage.m_unk_C = 0;
-    damage.m_unk_10 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    damage.m_unk_1C = 0;
-    damage.m_unk_20 = -1;
-    damage.m_unk_24 = 1;
-    damage.m_gameObject = NULL;
-    damage.m_unk_2C = false;
-    damage.m_unk_2D = false;
+    CDamage damage(damageAmount);
     damage.m_unk_2E = !m_componentDestroyable->m_unk_5D;
     target->ReceiveDamage(damage);
 }

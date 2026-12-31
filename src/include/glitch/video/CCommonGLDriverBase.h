@@ -56,7 +56,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
     // how a pixel format is stored
     struct SPixelFormat {
         SPixelFormat() : m_textureFormat(36), m_renderTargetFormat(36), m_internalFormat(0), m_format(0), m_type(0), m_renderBufferFormat(0) {}
-        SPixelFormat &set(unsigned short textureFormat, unsigned short renderTargetFormat, int internalFormat, int format, int type, int renderBufferFormat)
+        SPixelFormat &set(glitch::video::E_PIXEL_FORMAT textureFormat, glitch::video::E_PIXEL_FORMAT renderTargetFormat, int internalFormat, int format, int type, int renderBufferFormat)
         {
             m_textureFormat = textureFormat;
             m_renderTargetFormat = renderTargetFormat;

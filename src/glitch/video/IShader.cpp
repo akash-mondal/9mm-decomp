@@ -49,8 +49,9 @@ boost::intrusive_ptr<IBatchBaker> IShaderManager::getBatchBaker(unsigned short i
     detail::shadermanager::SShaderProperties &properties = m_entries[id].m_name->second;
     if (!properties.m_unk_0) {
         const boost::intrusive_ptr<CGenericBaker> baker = createBatchBaker(shader.get());
-        properties.m_unk_0 = baker;
-        baker->drop();
+        CGenericBaker *created = baker.get();
+        properties.m_unk_0 = created;
+        created->drop();
     }
     return static_cast<IBatchBaker *>(properties.m_unk_0.get());
 }

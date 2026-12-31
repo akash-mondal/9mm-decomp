@@ -37,7 +37,7 @@ struct CGUIScrollBar : glitch::gui::IGUIScrollBar {
     bool m_unk_D7; // +0xD7
     int m_pos; // +0xD8
     int m_unk_DC; // +0xDC
-    unsigned int m_unk_E0; // +0xE0
+    int m_unk_E0; // +0xE0
     int m_max; // +0xE4
     int m_smallStep; // +0xE8
     int m_largeStep; // +0xEC

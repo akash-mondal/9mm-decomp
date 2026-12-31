@@ -16,7 +16,7 @@ inline void copyKey(const float *source, float *target)
 
 const float *getKeys(const SAnimationAccessor &accessor)
 {
-    const SAnimationAccessor::SOutput output = accessor.getOutput(0);
+    const SAnimationAccessor::SOutput &output = accessor.getOutput(0);
     return static_cast<const float *>(output.m_data);
 }
 }

@@ -276,7 +276,7 @@ inline const char *getName(const core::detail::SSharedStringHeapEntry::SData *da
 }
 
 inline const char *getMaterialName(const video::CMaterialRenderer &renderer) { return renderer.m_unk_8; }
-inline const char *getMaterialName(const video::CMaterial &material) { return getName(material.m_data); }
+inline const char *getMaterialName(const video::CMaterial &material) { return reinterpret_cast<const core::SSharedString &>(material.m_data).c_str(); }
 
 // the values stand behind the object, IMaterialParameters works on them
 template<typename T0> inline video::detail::IMaterialParameters<T0, ISharedMemoryBlockHeader<T0> > *getParameters(const boost::intrusive_ptr<T0> &material)
@@ -296,7 +296,7 @@ const video::E_SHADER_PARAMETER_VALUE_TYPE ParameterValueTypes[] = {
 };
 
 // can a parameter of the shader take a value of the type in the file?
-inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE type, unsigned char source)
+inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE type, int source)
 {
     static const unsigned int cvt[] = {
         0x0, 0x1f, 0xe, 0xc, 0x8, 0xf1, 0xe0, 0xc0, 0x18080, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x180cc, 0x180cc, 0xa0000
@@ -1045,7 +1045,7 @@ boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CColladaFactory::create
             binding = &instance->m_profileBindings[PROFILE_CG];
         else if (driverType & 0x300)
             binding = &instance->m_profileBindings[PROFILE_GLSL];
-        if (!binding)
+        else
             return 0;
 
         map = video::CMaterialVertexAttributeMap::allocate(renderer);
@@ -1071,10 +1071,10 @@ boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CColladaFactory::create
 
         // passes without a binding take the streams as they are
         boost::intrusive_ptr<video::CVertexAttributeMap> defaultAttributes;
-        const unsigned char rendererTechniqueCount = renderer->m_unk_10;
-        for (unsigned char technique = 0; technique != rendererTechniqueCount; ++technique) {
-            const unsigned char passCount = renderer->m_unk_18[technique].m_unk_4;
-            for (unsigned char pass = 0; pass != passCount; ++pass) {
+        const unsigned int rendererTechniqueCount = renderer->m_unk_10;
+        for (unsigned int technique = 0; technique != rendererTechniqueCount; ++technique) {
+            const unsigned int passCount = renderer->m_unk_18[technique].m_unk_4;
+            for (unsigned int pass = 0; pass != passCount; ++pass) {
                 if (!map->get(technique, pass)) {
                     if (!defaultAttributes)
                         defaultAttributes = new video::CVertexAttributeMap(streams);

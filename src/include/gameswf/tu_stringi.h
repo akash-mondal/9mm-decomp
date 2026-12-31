@@ -9,6 +9,7 @@ namespace gameswf {
 // size about 0x14 (never allocated alone)
 struct tu_stringi {
     tu_stringi(const char *str) : m_string(str) {}
+    tu_stringi(const tu_string &str) : m_string(str) {}
 
     gameswf::tu_string m_string; // +0x0
 };

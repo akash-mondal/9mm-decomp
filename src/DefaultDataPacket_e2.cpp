@@ -102,7 +102,7 @@ void DefaultDataPacket::setMessageBody(unsigned char *messageBody, int length)
     m_unk_1004 = 0;
 }
 
-bool DefaultDataPacket::addByteLenWideString(const wchar_t *string,
+int DefaultDataPacket::addByteLenWideString(const wchar_t *string,
                                                unsigned char length)
 {
     unsigned char *message =
@@ -122,7 +122,7 @@ bool DefaultDataPacket::addByteLenWideString(const wchar_t *string,
     return true;
 }
 
-bool DefaultDataPacket::addByteLenString(const char *string,
+int DefaultDataPacket::addByteLenString(const char *string,
                                           unsigned char length)
 {
     unsigned char *message =
@@ -150,7 +150,7 @@ void DefaultDataPacket::setIP(char *ip)
     m_ip = static_cast<int>(reinterpret_cast<unsigned long>(XP_API_STRNEW(ip)));
 }
 
-bool DefaultDataPacket::getByteLenWideString(wchar_t *&string,
+int DefaultDataPacket::getByteLenWideString(wchar_t *&string,
                                               unsigned char &length)
 {
     unsigned char *message =

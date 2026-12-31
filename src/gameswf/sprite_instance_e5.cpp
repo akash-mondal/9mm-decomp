@@ -54,3 +54,8 @@ gameswf::character *gameswf::sprite_instance::get_root_movie()
     gameswf::root *a_root = m_root;
     return a_root->get_root_movie();
 }
+
+int gameswf::sprite_instance::get_current_frame() const
+{
+    return static_cast<short>(m_current_frame);
+}

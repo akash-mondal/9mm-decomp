@@ -88,7 +88,8 @@ void CPlaneSceneNode::Init()
     m_unk_148->m_data = 4;
     m_unk_14C->reset(0x40, new char[0x40], true);
 
-    m_unk_150 = m_sceneManager->m_unk_14->createBuffer(
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+    m_unk_150 = driver->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
         0x18,

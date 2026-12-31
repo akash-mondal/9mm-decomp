@@ -1,18 +1,18 @@
 {
  "files": 716,
- "files_linked": 276,
- "files_linked_game_and_engine": 127,
+ "files_linked": 272,
+ "files_linked_game_and_engine": 123,
  "files_linked_only_startup_routine": 34,
  "files_linked_libraries": 89,
  "files_linked_gameswf": 26,
- "startup_and_templates_identical": 7032,
- "byte_identical": 10366,
- "byte_identical_bytes": 1650316,
+ "startup_and_templates_identical": 7010,
+ "byte_identical": 10489,
+ "byte_identical_bytes": 1670011,
  "functions": 13059,
  "bytes": 2830928,
- "tested": 11637,
- "tested_bytes": 2360235,
- "fully_covered": 10936,
- "partly_covered": 701,
- "written_not_tested": 216
+ "tested": 11656,
+ "tested_bytes": 2369318,
+ "fully_covered": 10959,
+ "partly_covered": 697,
+ "written_not_tested": 213
 }

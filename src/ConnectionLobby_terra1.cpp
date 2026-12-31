@@ -1,6 +1,7 @@
 // 9mm decompilation
 #include "game/ConnectionLobby.h"
 #include "game/CIPhoneSocket.h"
+#include "game/CLobbyParameterAndQuery.h"
 #include "game/DataPacketLobby.h"
 
 ConnectionLobby::ConnectionLobby(char *host, int port)
@@ -11,6 +12,8 @@ ConnectionLobby::ConnectionLobby(char *host, int port)
 extern "C" {
 void XP_API_MEMSET(void *, int, unsigned int);
 void XP_DEBUG_OUT(const char *, ...);
+int XP_API_GET_TIME();
+int XP_API_STRLEN(const char *);
 }
 
 int ConnectionLobby::receiveDataLen()
@@ -131,4 +134,119 @@ int ConnectionLobby::receiveDataLen()
         "ConnectionLobby::receiveDataLen-- error m_iRecvStep = %d\n",
         m_unk_204C);
     return -5;
+}
+
+void ConnectionLobby::sendGetLobbyListPackage(int, int start, int count, unsigned char type, CLobbyParameterAndQuery *query, unsigned char flag, LobbyVersion version)
+{
+    DataPacketLobby *packet = new DataPacketLobby();
+    if (version == 2)
+        packet->InitMessage(0x80);
+    else if (version == 1)
+        packet->InitMessage(0x60);
+    else
+        packet->InitMessage(0xd);
+    packet->addInt(start);
+    packet->addByte(type);
+    packet->addInt(count);
+    char *buffer;
+    int length;
+    if (query && (length = 0, buffer = query->PackParameter(length))) {
+        if (length > 0)
+            packet->addQueryString(buffer, length);
+        else
+            packet->addByte(0);
+        operator delete(buffer);
+    } else {
+        packet->addByte(0);
+    }
+    packet->addByte(flag);
+    packet->packMessage();
+    saveRetryData(packet);
+    addOutgoingPacket(packet);
+}
+
+void ConnectionLobby::sendJoinPredefinedLobbyPackage(char *name, int nameLength, char *password, int passwordLength, int lobby, CLobbyParameterAndQuery *first, CLobbyParameterAndQuery *second)
+{
+    DataPacketLobby *packet = new DataPacketLobby();
+    packet->InitMessage(0x67);
+    packet->addBlob(name, nameLength);
+    packet->addBlob(password, passwordLength);
+    packet->addShort(lobby);
+    char *buffer;
+    int length;
+    if (first && (length = 0, buffer = first->PackParameter(length))) {
+        packet->addQueryString(buffer, length);
+        operator delete(buffer);
+    } else {
+        packet->addByte(0);
+    }
+    if (second && (length = 0, buffer = second->PackParameter(length))) {
+        packet->addQueryString(buffer, length);
+        operator delete(buffer);
+    } else {
+        packet->addByte(0);
+    }
+    packet->packMessage();
+    saveRetryData(packet);
+    addOutgoingPacket(packet);
+}
+
+void ConnectionLobby::sendData()
+{
+    if (!m_unk_2024)
+        return;
+    if (!isConnected()) {
+        XP_DEBUG_OUT("sendData: PPP not open, disconnect.");
+    } else {
+        if (m_ciPhoneSocket->Select(GLXPlayerSocket::XSOCKET_SELECT_FLAG_1) < 0) {
+            XP_DEBUG_OUT("sendData: select error.");
+            return;
+        }
+        const int length = m_unk_2024->getMessageLen();
+        char *message = reinterpret_cast<char *>(m_unk_2024->getMessageBody());
+        if (m_ciPhoneSocket->Send(message, length) >= 0) {
+            m_unk_2034 = XP_API_GET_TIME();
+            DataPacket *sent = m_unk_2024;
+            m_unk_2024 = sent->getNextPacket();
+            delete sent;
+            if (!m_unk_2024) {
+                m_unk_2028 = 0;
+                return;
+            }
+            sendData();
+            return;
+        }
+    }
+    disconnect();
+}
+
+void ConnectionLobby::sendGetLobbyForName(char *name, LobbyVersion version)
+{
+    DataPacketLobby *packet = new DataPacketLobby();
+    if (version == 2)
+        packet->InitMessage(0x82);
+    else if (version == 1)
+        packet->InitMessage(0x61);
+    else
+        packet->InitMessage(0x34);
+    packet->addInt(0);
+    packet->addByte(0);
+    packet->addInt(0);
+    packet->addBlob(name, XP_API_STRLEN(name));
+    packet->packMessage();
+    saveRetryData(packet);
+    addOutgoingPacket(packet);
+}
+
+void ConnectionLobby::saveRetryData(DataPacket *packet)
+{
+    if (!packet)
+        return;
+    cleanRetryData();
+    DataPacketLobby *copy = new DataPacketLobby();
+    m_dataPacketLobby = copy;
+    const int length = packet->getMessageLen();
+    unsigned char *body = reinterpret_cast<unsigned char *>(packet->getMessageBody());
+    m_dataPacketLobby->setMessageBody(body, length);
+    m_unk_2038 = XP_API_GET_TIME();
 }

@@ -269,15 +269,14 @@ void CFpsParticleSystemSceneNode::render(void *renderData)
             up = vertical;
         }
 
-        SParticleVertex *vertex = &vertices[idx];
-        vertex[3].Pos = particle.m_position + right + up;
-        vertex[3].Color = particle.m_color;
-        vertex[2].Pos = particle.m_position + right - up;
-        vertex[2].Color = particle.m_color;
-        vertex[1].Pos = particle.m_position - right - up;
-        vertex[1].Color = particle.m_color;
-        vertex[0].Pos = particle.m_position - right + up;
-        vertex[0].Color = particle.m_color;
+        vertices[idx + 3].Pos = particle.m_position + right + up;
+        vertices[idx + 3].Color = particle.m_color;
+        vertices[idx + 2].Pos = particle.m_position + right - up;
+        vertices[idx + 2].Color = particle.m_color;
+        vertices[idx + 1].Pos = particle.m_position - right - up;
+        vertices[idx + 1].Color = particle.m_color;
+        vertices[idx + 0].Pos = particle.m_position - right + up;
+        vertices[idx + 0].Color = particle.m_color;
         idx += 4;
     }
     vertexMap.reset(NULL, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));

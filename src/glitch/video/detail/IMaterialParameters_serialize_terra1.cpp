@@ -13,6 +13,9 @@
 #include "glitch/video/detail/IMaterialParameters.h"
 #include "globals.h"
 #include "functions.h"
+#include "glitch/core/SAlignedMalloc.h"
+#include <boost/iterator/counting_iterator.hpp>
+#include <boost/range/iterator_range.hpp>
 #include <sstream>
 
 namespace glitch { namespace io {
@@ -28,93 +31,99 @@ IAttributes::addEnum(const char *attributeName, M0 enumValue, bool readOnly)
 
 namespace glitch { namespace video { namespace detail {
 
-typedef std::basic_stringstream<char, std::char_traits<char>, core::SAllocator<char> > ParamStringStream;
+typedef std::basic_stringstream<char, std::char_traits<char>, core::SAllocator<char> > stringstreamc;
+template<typename T> inline boost::iterator_range<boost::counting_iterator<T> > countingRange(const T &first, const T &last)
+{
+    return boost::make_iterator_range(boost::counting_iterator<T>(first), boost::counting_iterator<T>(last));
+}
+typedef boost::iterator_range<boost::counting_iterator<unsigned short> > ParameterRange;
+
+inline const char *getText(const core::detail::SSharedStringHeapEntry::SData *text)
+{
+    return text ? reinterpret_cast<const char *>(&text->m_unk_4) : 0;
+}
 
 template<typename T0, typename T1>
 void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attributes) const
 {
-    const T0 *owner = self();
-    const unsigned short count = owner->getParameterCount();
-    const char *base = owner->getParameterBlock();
-
-    for (unsigned short id = 0; id < count; ++id) {
-        const SShaderParameterDef *def = owner->getParameterDef(id);
-        const char *name = def->m_data ? reinterpret_cast<const char *>(&def->m_data->m_unk_4) : 0;
-        attributes->push(name);
+    for (ParameterRange ids = countingRange<unsigned short>(0, self()->getParameterCount()); !ids.empty(); ids.advance_begin(1)) {
+        const SShaderParameterDef *def = self()->getParameterDef(ids.front());
+        attributes->push(getText(def->m_data.get()));
         attributes->addEnum("Type", static_cast<E_SHADER_PARAMETER_TYPE>(def->m_type), true);
-        attributes->addEnum("Value Type", static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(def->m_valueType), true);
-        attributes->addInt("Array Size", static_cast<int>(def->m_arraySize), true);
+        attributes->addEnum("Value Type", def->getValueType(), true);
+        attributes->addInt("Array Size", def->m_arraySize, true);
 
-        ParamStringStream ss;
+        const char *value = self()->getParameterBlock() + def->m_index;
+        stringstreamc name;
         if (def->m_arraySize == 1)
-            ss << "value";
+            name << "value";
 
-        const char *ptr = base + def->m_index;
-        for (unsigned int i = 0; i < def->m_arraySize; ++i) {
+        for (unsigned int i = 0, arraySize = def->m_arraySize; i != arraySize; ++i) {
             if (def->m_arraySize > 1) {
-                ss.str("");
-                ss << "[" << i << "]";
+                name.str("");
+                name << "[" << i << "]";
             }
-            const std::basic_string<char, std::char_traits<char>, core::SAllocator<char> > elemName = ss.str();
-            const char *attrName = elemName.c_str();
+            core::matrix4 identity;
+            identity.makeIdentity();
 
-            switch (def->m_valueType) {
+            switch (def->getValueType()) {
             case 1:
-                attributes->addInt(attrName, *reinterpret_cast<const int *>(ptr), false);
-                ptr += sizeof(int);
+                attributes->addInt(name.str().c_str(), *reinterpret_cast<const int *>(value));
+                value += sizeof(int);
                 break;
             case 2:
-                attributes->addVector2di(attrName, *reinterpret_cast<const core::vector2di *>(ptr), false);
-                ptr += sizeof(core::vector2di);
+                attributes->addVector2di(name.str().c_str(), *reinterpret_cast<const core::vector2di *>(value));
+                value += sizeof(core::vector2di);
                 break;
             case 3:
-                attributes->addVector3di(attrName, *reinterpret_cast<const core::vector3di *>(ptr), false);
-                ptr += sizeof(core::vector3di);
+                attributes->addVector3di(name.str().c_str(), *reinterpret_cast<const core::vector3di *>(value));
+                value += sizeof(core::vector3di);
                 break;
             case 4:
-                attributes->addVector4di(attrName, *reinterpret_cast<const core::vector4d<int> *>(ptr), false);
-                ptr += sizeof(core::vector4d<int>);
+                attributes->addVector4di(name.str().c_str(), *reinterpret_cast<const core::vector4d<int> *>(value));
+                value += sizeof(core::vector4d<int>);
                 break;
             case 5:
-                attributes->addFloat(attrName, *reinterpret_cast<const float *>(ptr), false);
-                ptr += sizeof(float);
+                attributes->addFloat(name.str().c_str(), *reinterpret_cast<const float *>(value));
+                value += sizeof(float);
                 break;
             case 6:
-                attributes->addVector2d(attrName, *reinterpret_cast<const core::vector2df *>(ptr), false);
-                ptr += sizeof(core::vector2df);
+                attributes->addVector2d(name.str().c_str(), *reinterpret_cast<const core::vector2df *>(value));
+                value += sizeof(core::vector2df);
                 break;
             case 7:
-                attributes->addVector3d(attrName, *reinterpret_cast<const core::vector3df *>(ptr), false);
-                ptr += sizeof(core::vector3df);
+                attributes->addVector3d(name.str().c_str(), *reinterpret_cast<const core::vector3df *>(value));
+                value += sizeof(core::vector3df);
                 break;
             case 8:
-                attributes->addVector4d(attrName, *reinterpret_cast<const core::vector4d<float> *>(ptr), false);
-                ptr += sizeof(core::vector4d<float>);
+                attributes->addVector4d(name.str().c_str(), *reinterpret_cast<const core::vector4d<float> *>(value));
+                value += sizeof(core::vector4d<float>);
                 break;
-            case 11: {
-                const core::matrix4 *slot = *reinterpret_cast<const core::matrix4 *const *>(ptr);
-                attributes->addMatrix(attrName, slot ? *slot : core::IdentityMatrix, false);
-                ptr += sizeof(core::matrix4 *);
+            case 11:
+                if (const core::matrix4 *matrix = *reinterpret_cast<const core::matrix4 *const *>(value))
+                    attributes->addMatrix(name.str().c_str(), *matrix);
+                else
+                    attributes->addMatrix(name.str().c_str(), identity);
+                value += sizeof(core::matrix4 *);
                 break;
-            }
             case 12:
             case 13:
             case 14:
             case 15:
-                attributes->addTexture(attrName, *reinterpret_cast<const boost::intrusive_ptr<ITexture> *>(ptr), false);
-                ptr += sizeof(boost::intrusive_ptr<ITexture>);
+                attributes->addTexture(name.str().c_str(), *reinterpret_cast<const boost::intrusive_ptr<ITexture> *>(value));
+                value += sizeof(boost::intrusive_ptr<ITexture>);
                 break;
             case 16:
-                attributes->addColor(attrName, *reinterpret_cast<const SColor *>(ptr), false);
-                ptr += sizeof(SColor);
+                attributes->addColor(name.str().c_str(), *reinterpret_cast<const SColor *>(value));
+                value += sizeof(SColor);
                 break;
             case 17:
-                attributes->addColorf(attrName, *reinterpret_cast<const SColorf *>(ptr), false);
-                ptr += sizeof(SColorf);
+                attributes->addColorf(name.str().c_str(), *reinterpret_cast<const SColorf *>(value));
+                value += sizeof(SColorf);
                 break;
             case 18:
-                attributes->addLight(attrName, *reinterpret_cast<const boost::intrusive_ptr<CLight> *>(ptr), false);
-                ptr += sizeof(boost::intrusive_ptr<CLight>);
+                attributes->addLight(name.str().c_str(), *reinterpret_cast<const boost::intrusive_ptr<CLight> *>(value));
+                value += sizeof(boost::intrusive_ptr<CLight>);
                 break;
             default:
                 break;
@@ -124,79 +133,78 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
     }
 }
 
+const int FIRST_VALUE = 3; // after "Type", "Value Type" and "Array Size"
+
 template<typename T0, typename T1>
 void IMaterialParameters<T0, T1>::deserializeAttributes(io::IAttributes *attributes)
 {
-    T0 *owner = self();
-    const unsigned short count = owner->getParameterCount();
-    char *base = owner->getParameterBlock();
+    for (ParameterRange ids = countingRange<unsigned short>(0, self()->getParameterCount()); !ids.empty(); ids.advance_begin(1)) {
+        const SShaderParameterDef *def = self()->getParameterDef(ids.front());
+        attributes->push(getText(def->m_data.get()));
 
-    for (unsigned short id = 0; id < count; ++id) {
-        const SShaderParameterDef *def = owner->getParameterDef(id);
-        const char *name = def->m_data ? reinterpret_cast<const char *>(&def->m_data->m_unk_4) : 0;
-        attributes->push(name);
-
-        char *ptr = base + def->m_index;
-        ParamStringStream ss;
-        int attrIndex = 3;
-        for (unsigned int i = 0; i < def->m_arraySize; ++i, ++attrIndex) {
-            switch (def->m_valueType) {
+        char *value = self()->getParameterBlock() + def->m_index;
+        stringstreamc name; // not used
+        for (unsigned int i = 0; i < def->m_arraySize; ++i) {
+            core::matrix4 matrix;
+            switch (def->getValueType()) {
             case 1:
-                *reinterpret_cast<int *>(ptr) = attributes->getInt(attrIndex);
-                ptr += sizeof(int);
+                *reinterpret_cast<int *>(value) = attributes->getInt(i + FIRST_VALUE);
+                value += sizeof(int);
                 break;
             case 2:
-                *reinterpret_cast<core::vector2di *>(ptr) = attributes->getVector2di(attrIndex);
-                ptr += sizeof(core::vector2di);
+                *reinterpret_cast<core::vector2di *>(value) = attributes->getVector2di(i + FIRST_VALUE);
+                value += sizeof(core::vector2di);
                 break;
             case 3:
-                *reinterpret_cast<core::vector3di *>(ptr) = attributes->getVector3di(attrIndex);
-                ptr += sizeof(core::vector3di);
+                *reinterpret_cast<core::vector3di *>(value) = attributes->getVector3di(i + FIRST_VALUE);
+                value += sizeof(core::vector3di);
                 break;
             case 4:
-                *reinterpret_cast<core::vector4d<int> *>(ptr) = attributes->getVector4di(attrIndex);
-                ptr += sizeof(core::vector4d<int>);
+                *reinterpret_cast<core::vector4d<int> *>(value) = attributes->getVector4di(i + FIRST_VALUE);
+                value += sizeof(core::vector4d<int>);
                 break;
             case 5:
-                *reinterpret_cast<float *>(ptr) = attributes->getFloat(attrIndex);
-                ptr += sizeof(float);
+                *reinterpret_cast<float *>(value) = attributes->getFloat(i + FIRST_VALUE);
+                value += sizeof(float);
                 break;
             case 6:
-                *reinterpret_cast<core::vector2df *>(ptr) = attributes->getVector2d(attrIndex);
-                ptr += sizeof(core::vector2df);
+                *reinterpret_cast<core::vector2df *>(value) = attributes->getVector2d(i + FIRST_VALUE);
+                value += sizeof(core::vector2df);
                 break;
             case 7:
-                *reinterpret_cast<core::vector3df *>(ptr) = attributes->getVector3d(attrIndex);
-                ptr += sizeof(core::vector3df);
+                *reinterpret_cast<core::vector3df *>(value) = attributes->getVector3d(i + FIRST_VALUE);
+                value += sizeof(core::vector3df);
                 break;
             case 8:
-                *reinterpret_cast<core::vector4d<float> *>(ptr) = attributes->getVector4d(attrIndex);
-                ptr += sizeof(core::vector4d<float>);
+                *reinterpret_cast<core::vector4d<float> *>(value) = attributes->getVector4d(i + FIRST_VALUE);
+                value += sizeof(core::vector4d<float>);
                 break;
-            case 11: {
-                core::matrix4 value = attributes->getMatrix(attrIndex);
-                setParameter(id, i, value);
-                ptr += sizeof(core::matrix4 *);
+            case 11:
+                matrix = attributes->getMatrix(i + FIRST_VALUE);
+                if (matrix.isIdentity())
+                    *reinterpret_cast<core::matrix4 **>(value) = 0;
+                else
+                    *reinterpret_cast<core::matrix4 **>(value) = new (memory::Matrix4Pool) core::matrix4(matrix, core::matrix4::EM4CONST_COPY);
+                value += sizeof(core::matrix4 *);
                 break;
-            }
             case 12:
             case 13:
             case 14:
             case 15:
-                *reinterpret_cast<boost::intrusive_ptr<ITexture> *>(ptr) = attributes->getTexture(attrIndex);
-                ptr += sizeof(boost::intrusive_ptr<ITexture>);
+                *reinterpret_cast<boost::intrusive_ptr<ITexture> *>(value) = attributes->getTexture(i + FIRST_VALUE);
+                value += sizeof(boost::intrusive_ptr<ITexture>);
                 break;
             case 16:
-                *reinterpret_cast<SColor *>(ptr) = attributes->getColor(attrIndex);
-                ptr += sizeof(SColor);
+                *reinterpret_cast<SColor *>(value) = attributes->getColor(i + FIRST_VALUE);
+                value += sizeof(SColor);
                 break;
             case 17:
-                *reinterpret_cast<SColorf *>(ptr) = attributes->getColorf(attrIndex);
-                ptr += sizeof(SColorf);
+                *reinterpret_cast<SColorf *>(value) = attributes->getColorf(i + FIRST_VALUE);
+                value += sizeof(SColorf);
                 break;
             case 18:
-                *reinterpret_cast<boost::intrusive_ptr<CLight> *>(ptr) = attributes->getLight(attrIndex);
-                ptr += sizeof(boost::intrusive_ptr<CLight>);
+                *reinterpret_cast<boost::intrusive_ptr<CLight> *>(value) = attributes->getLight(i + FIRST_VALUE);
+                value += sizeof(boost::intrusive_ptr<CLight>);
                 break;
             default:
                 break;

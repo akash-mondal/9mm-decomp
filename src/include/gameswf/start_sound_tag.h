@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "gameswf/array.h"
 #include "gameswf/execute_tag.h"
+#include "gameswf/sound_envelope.h"
 
 namespace gameswf {
 // size 0x20
@@ -14,9 +15,11 @@ struct start_sound_tag : gameswf::execute_tag {
 
     HEADER_INLINE void read(gameswf::stream *, int, gameswf::movie_definition_sub *, const gameswf::sound_sample *); // 0x41bb5e
 
-    unsigned short m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    bool m_unk_C; // +0xC
+    start_sound_tag() : m_unk_4(0), m_unk_8(0), m_unk_C(false) {}
+
+    unsigned short m_unk_4; // +0x4, id of the handler
+    int m_unk_8; // +0x8, loop count
+    bool m_unk_C; // +0xC, stop playback
     gameswf::array<gameswf::sound_envelope> m_unk_10; // +0x10
 };
 }

@@ -16,6 +16,7 @@ else:
     d=tempfile.mkdtemp(); tarfile.open(fileobj=sys.stdin.buffer,mode='r|gz').extractall(d,filter='data')
     if os.path.exists(d+'/b'):
         git('fetch','-q',d+'/b','+master:refs/heads/other')
+        import fcntl; sy=open(R+'/tools/sync.lock','w'); fcntl.flock(sy,fcntl.LOCK_EX) # the swarm stores nothing meanwhile
         dirty=git('status','--porcelain','-uno').stdout.splitlines()
         if dirty: git('commit','-qam','work in progress, before the merge')
         m=git('merge','--no-commit','--no-ff','other',ok=False); note=[]
@@ -41,6 +42,8 @@ else:
         try: shutil.rmtree(m9.compile_(q,SRC+'/include'),ignore_errors=True)
         except m9.GccError as e: git('merge','--abort',ok=False); raise SystemExit('the merged headers do not compile, nothing merged ('+', '.join(note)+'):\n'+str(e)[:1500])
         r=git('commit','-q','-m','merge of the other machine'+(' ('+', '.join(note)[:600]+')' if note else ''),ok=False); print('merged;',len(note),'conflicts settled:',*note[:40])
+    try: sy.close()
+    except NameError: pass
     db=sqlite3.connect(R+'/work.db',timeout=60); H={a:(b,f) for a,b,f in db.execute('select addr,bm,file from fn')}; n=0
     for r in json.load(open(d+'/r')):
         b,f=H.get(r[0],(None,None))

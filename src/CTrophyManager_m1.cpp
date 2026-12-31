@@ -33,16 +33,14 @@ void CTrophyManager::OnSpLevelSuccess()
     if (!m_unk_0[8] && !m_unk_39)
         UnlockTrophy(8);
 
-    if (!m_unk_39) {
-        if (!m_unk_0[10]) {
-            int streak = ++m_unk_3C;
-            if (!m_unk_0[9] && streak >= 5)
-                UnlockTrophy(9);
-            else if (streak >= 12)
-                UnlockTrophy(10);
-        }
-    } else {
+    if (m_unk_39) {
         m_unk_3C = 0;
+    } else if (!m_unk_0[10]) {
+        int streak = ++m_unk_3C;
+        if (!m_unk_0[9] && streak >= 5)
+            UnlockTrophy(9);
+        else if (streak >= 12)
+            UnlockTrophy(10);
     }
 
     if (!m_unk_0[0x10]) {

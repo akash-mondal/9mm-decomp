@@ -88,7 +88,7 @@ void define_native_image_loader(stream *in, int, movie_definition_sub *m)
     const unsigned short width = in->read_u16();
     const unsigned short height = in->read_u16();
     const unsigned char compressed = in->read_u8();
-    const int size = in->read_u32();
+    const unsigned int size = in->read_u32();
 
     membuf *buf = new (swf::MEM_HINT_0) membuf();
     buf->resize(size);
@@ -98,7 +98,7 @@ void define_native_image_loader(stream *in, int, movie_definition_sub *m)
         in->m_tu_file->read_fully(buf, -1);
 
     bitmap_info *bi = reinterpret_cast<bitmap_info *>(render::create_bitmap_info_native(width, height, buf));
-    player *pl = reinterpret_cast<weak_ptr<player> *>(&m->m_unk_18)->get_ptr();
+    player *pl = m->get_player();
     bitmap_character *ch = new (swf::MEM_HINT_0) bitmap_character(pl, bi, 0);
     m->add_bitmap_character(0, ch);
 }
@@ -245,7 +245,7 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
         bi = reinterpret_cast<bitmap_info *>(render::create_bitmap_info_empty());
     }
 
-    player *pl = reinterpret_cast<weak_ptr<player> *>(&m->m_unk_18)->get_ptr();
+    player *pl = m->get_player();
     bitmap_character *ch = new (swf::MEM_HINT_0) bitmap_character(pl, bi, 0);
     m->add_bitmap_character(character_id, ch);
 }

@@ -25,9 +25,8 @@ as_s_function::as_s_function(player *p, const action_buffer *ab, int start, cons
     , m_unk_74()
 {
     m_action_buffer = *ab;
-    m_as_object = this;
-    builtin_member("prototype", as_value(new (static_cast<swf::MemHint>(0)) as_object(p)));
-    builtin_member("call", as_value(as_s_function_call));
+    m_unk_20 = this;
+    m_unk_38 = new (static_cast<swf::MemHint>(0)) as_object(p);
 }
 
 } // namespace gameswf

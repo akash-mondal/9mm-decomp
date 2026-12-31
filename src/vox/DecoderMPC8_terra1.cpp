@@ -120,13 +120,22 @@ DecoderMPC8Cursor::DecoderMPC8Cursor(DecoderInterface *decoder, StreamCursorInte
     if (demux) {
         void **links = static_cast<void **>(demux);
         if (links[1] && links[0]) {
-            unsigned int info[94];
-            mpc_demux_get_info(demux, info);
+            struct StreamInfo {
+                unsigned int sample_freq;
+                unsigned int channels;
+                unsigned int unused_08[11];
+                unsigned int samples;
+                char unused_38[0x160 - 0x38];
+            } info;
+            mpc_demux_get_info(demux, &info);
             m_trackParams.m_bitsPerSample = 16;
-            m_trackParams.m_numChannels = static_cast<int>(info[1]);
+            m_trackParams.m_numChannels = static_cast<int>(info.channels);
             int param = *reinterpret_cast<int *>(static_cast<DecoderMPC8 *>(decoder)->pad_4);
-            m_trackParams.m_samplingRate = param > 0 ? param : static_cast<int>(info[0]);
-            m_trackParams.m_numSamples = static_cast<int>(info[13]);
+            if (param > 0)
+                m_trackParams.m_samplingRate = param;
+            else
+                m_trackParams.m_samplingRate = info.sample_freq;
+            m_trackParams.m_numSamples = static_cast<int>(info.samples);
             return;
         }
     }

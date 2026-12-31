@@ -3,12 +3,25 @@
 #include "functions.h"
 #include "globals.h"
 
+glitch::video::IBuffer::IBuffer(E_BUFFER_TYPE type, E_BUFFER_USAGE usage, unsigned int size, void *data, unsigned char flags)
+    : IReferenceCounted(0)
+    , m_vertex(static_cast<const Vertex *>(data))
+    , m_unk_C(size)
+    , m_unk_10(type)
+    , m_unk_11(usage)
+    , m_unk_12(flags)
+    , m_unk_13(0)
+{
+    if (size)
+        markChanged();
+}
+
 glitch::video::IBuffer::~IBuffer()
 {
     reset(0, 0, 1);
 }
 
-__attribute__((noinline)) void glitch::video::IBuffer::unmap() const
+void glitch::video::IBuffer::unmap() const
 {
     unsigned char count = m_unk_13 & 0x1f;
     if (count > 1) {

@@ -19,7 +19,7 @@ struct stream {
     void set_position(int); // 0x420966
     int get_tag_end_position(); // 0x420988
     float read_float16(); // 0x42099a
-    int read_u32(); // 0x4209fa
+    unsigned int read_u32(); // 0x4209fa
     float read_float(); // 0x420a2a
     unsigned short read_u16(); // 0x420a56
     short read_s16(); // 0x420a88
@@ -29,7 +29,7 @@ struct stream {
     bool read_bool(); // 0x420be0
     void close_tag(); // 0x420c04
     int open_tag(); // 0x420c52
-    int read_vu32(); // 0x420ce4
+    unsigned int read_vu32(); // 0x420ce4
     void read_string(gameswf::tu_string *); // 0x420e00
     void read_string_with_length(int, gameswf::tu_string *); // 0x420ecc
     void read_string_with_length(gameswf::tu_string *); // 0x420f9c

@@ -205,9 +205,8 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
             const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
             const unsigned int particleCount = BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
-            const unsigned int size = sizeof(unsigned short) * indexCount * particleCount;
-            if (size > target->m_unk_C)
-                target->reset(size, ps::PS_NEW(size), true);
+            if (target->m_unk_C < sizeof(unsigned short) * indexCount * particleCount)
+                target->reset(sizeof(unsigned short) * indexCount * particleCount, ps::PS_NEW(sizeof(unsigned short) * indexCount * particleCount), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
             for (int i = 0; i < BillboardMaxParticles; ++i, out += INDICES_PER_BILLBOARD) {
@@ -324,7 +323,7 @@ void CParticleSystemSceneNode::init()
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)
-            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), color->m_data.c_str());
+            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), getText(color->m_data.get()));
         if (!colorTrack)
             colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x19), static_cast<unsigned char>(0xff));
         if (!colorTrack)

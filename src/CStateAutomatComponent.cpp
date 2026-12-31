@@ -26,16 +26,11 @@ void CStateAutomatComponent::Load(glitch::core::stringc &script)
 {
     std::vector<glitch::core::stringc> tokens;
     int length = script.length();
-    int start = 0;
-
-    while (true) {
-        start = script.find_first_not_of(" ,;", start);
-        if (start == -1 || start >= length)
-            break;
-
+    for (int start = script.find_first_not_of(" ,;", 0); start != -1 && start < length;
+         start = script.find_first_not_of(" ,;", start)) {
         int end = script.find_first_of(" ,;", start);
         if (end == -1) {
-            tokens.push_back(script.substr(start, length - start));
+            tokens.push_back(script.substr(start, script.length() - start));
             break;
         }
 
@@ -131,7 +126,7 @@ int CStateAutomatComponent::SA_CheckCondition(const StateAutomat::State &, int c
         direction.normalize();
         return direction.X * player->m_unk_A8.X
             + direction.Y * player->m_unk_A8.Y
-            + direction.Z * player->m_unk_A8.Z >= 0.5f;
+            + direction.Z * player->m_unk_A8.Z >= 0.0f;
     }
     case 0x1E:
         return *g_005146cc > 4;

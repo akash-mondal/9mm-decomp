@@ -23,7 +23,6 @@
 #include "glitch/video/IRenderTarget.h"
 #include "glitch/video/ITexture.h"
 #include "glitch/video/IVideoDriver.h"
-#include "glitch/video/SColor.h"
 #include "glitch/video/SVertexStream.h"
 #include "glitch/video/SVertexStreamData.h"
 #include "glitch/video/detail/IMaterialParameters.h"
@@ -88,22 +87,27 @@ FORCE_INLINE void SetWrapV(glitch::video::ITexture *texture, unsigned int mode)
     }
 }
 
+static inline float ChannelToFloat(unsigned char channel)
+{
+    return channel / 255.0f;
+}
+
 HEADER_INLINE PostEffects::EffectParamFlash::EffectParamFlash()
-    : m_unk_10(0.0f, 0.0f, 0.0f, 0.0f)
+    : m_unk_10(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
 {
 }
 
 HEADER_INLINE PostEffects::EffectParamBloomHD::EffectParamBloomHD()
-    : m_unk_10(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_20(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_30(0.0f, 0.0f, 0.0f, 0.0f)
+    : m_unk_10(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
+    , m_unk_20(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
+    , m_unk_30(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
 {
 }
 
 HEADER_INLINE PostEffects::EffectParamBloom::EffectParamBloom()
-    : m_unk_10(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_20(0.0f, 0.0f, 0.0f, 0.0f)
-    , m_unk_30(0.0f, 0.0f, 0.0f, 0.0f)
+    : m_unk_10(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
+    , m_unk_20(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
+    , m_unk_30(ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0), ChannelToFloat(0))
 {
 }
 
@@ -376,7 +380,8 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
     m_unk_58 = driver->createRenderBuffer(textureSize, static_cast<glitch::video::E_PIXEL_FORMAT>(0x1e));
     m_unk_48 = driver->createMultipleRenderTarget();
     glitch::video::IMultipleRenderTarget *sceneTarget = static_cast<glitch::video::IMultipleRenderTarget *>(m_unk_48.get());
-    sceneTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(0), m_unk_50, static_cast<glitch::video::E_TEXTURE_CUBE_MAP_FACE>(0), 0);
+    const boost::intrusive_ptr<glitch::video::ITexture> &sceneTexture = m_unk_50;
+    sceneTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(0), sceneTexture, static_cast<glitch::video::E_TEXTURE_CUBE_MAP_FACE>(0), 0);
     sceneTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(1), m_unk_58);
 
     m_unk_54 = driver->m_textureManager->addTexture(textureSize, "MRTColorTarget_2", static_cast<glitch::video::E_PIXEL_FORMAT>(5), true);
@@ -384,7 +389,8 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
     SetWrapV(m_unk_54.get(), TEXTURE_WRAP_CLAMP);
     m_unk_4C = driver->createMultipleRenderTarget();
     glitch::video::IMultipleRenderTarget *copyTarget = static_cast<glitch::video::IMultipleRenderTarget *>(m_unk_4C.get());
-    copyTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(0), m_unk_54, static_cast<glitch::video::E_TEXTURE_CUBE_MAP_FACE>(0), 0);
+    const boost::intrusive_ptr<glitch::video::ITexture> &copyTexture = m_unk_54;
+    copyTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(0), copyTexture, static_cast<glitch::video::E_TEXTURE_CUBE_MAP_FACE>(0), 0);
     copyTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(1), m_unk_58);
 
     m_unk_78.m_unk_0 = 0;

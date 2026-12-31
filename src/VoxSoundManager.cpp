@@ -674,13 +674,23 @@ void VoxSoundManager::OnStartCinematic()
 void VoxSoundManager::OnSkipCinematic()
 {
     m_unk_94 = false;
-    for (int i = 0; i != m_unk_98.size(); i++) {
+    int i = 0;
+    while (i != m_unk_98.size()) {
         if (m_unk_98[i] == SOUNDS_TO_REPLACE_ON_SKIP_CINEMATIC[0].first) {
             StopByHandleId(m_unk_98[i].c_str(), -1, 0);
             Play(SOUNDS_TO_REPLACE_ON_SKIP_CINEMATIC[0].second.c_str(), glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-        } else if (!IsInList(SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC, m_unk_98[i])) {
-            StopByHandleId(m_unk_98[i].c_str(), -1, SKIPPED_SOUND_FADE_MS);
+        } else {
+            bool found = false;
+            for (int j = 1; j != 26; j++) {
+                if (m_unk_98[i] == SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC[j - 1]) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                StopByHandleId(m_unk_98[i].c_str(), -1, SKIPPED_SOUND_FADE_MS);
         }
+        i++;
     }
 }
 

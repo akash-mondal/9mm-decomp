@@ -60,11 +60,7 @@ void gameswf::shape_character_def::tesselate(float value, gameswf::tesselate::tr
 
 gameswf::character *gameswf::shape_character_def::create_character_instance(gameswf::character *a_character, int value)
 {
-    if (m_unk_18.m_player && !m_unk_18.m_weak_proxy->m_unk_4) {
-        m_unk_18.set_ref(0);
-        m_unk_18.m_player = 0;
-    }
-    gameswf::player *a_player = reinterpret_cast<gameswf::player *>(m_unk_18.m_player);
+    gameswf::player *a_player = get_player();
     return a_player->create_generic_character(this, a_character, value);
 }
 

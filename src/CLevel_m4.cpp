@@ -179,13 +179,12 @@ void CLevel::RespawnInit()
 char CLevel::Save(CMemoryStream *stream)
 {
     stream->Write(m_unk_30);
-    stream->Write(static_cast<unsigned char>(CLevel::s_bHideInterface));
+    stream->Write(static_cast<bool>(CLevel::s_bHideInterface));
 
-    unsigned char *fogBytes = reinterpret_cast<unsigned char *>(&m_fogColor);
-    stream->Write(fogBytes[3]);
-    stream->Write(fogBytes[0]);
-    stream->Write(fogBytes[1]);
-    stream->Write(fogBytes[2]);
+    stream->Write(m_fogColor.Alpha);
+    stream->Write(m_fogColor.Red);
+    stream->Write(m_fogColor.Green);
+    stream->Write(m_fogColor.Blue);
     stream->Write(m_unk_64);
     stream->Write(m_unk_68);
     stream->Write(m_unk_5C);
@@ -228,30 +227,25 @@ char CLevel::Save(CMemoryStream *stream)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
     CGameProgress::Singleton[0]->Save();
 
-    getHud()->ShowCheckpoint();
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ShowCheckpoint();
     return true;
 }
 
 char CLevel::Load(CMemoryStream *stream)
 {
-    int levelId = 0;
+    int levelId;
     stream->Read(levelId);
-    stream->Read(reinterpret_cast<unsigned char &>(CLevel::s_bHideInterface));
+    stream->Read(reinterpret_cast<bool &>(CLevel::s_bHideInterface));
 
-    unsigned char a, r, g, b;
-    stream->Read(a);
-    stream->Read(r);
-    stream->Read(g);
-    stream->Read(b);
     glitch::video::SColor fogColor;
-    fogColor.Alpha = a;
-    fogColor.Red = r;
-    fogColor.Green = g;
-    fogColor.Blue = b;
+    stream->Read(fogColor.Alpha);
+    stream->Read(fogColor.Red);
+    stream->Read(fogColor.Green);
+    stream->Read(fogColor.Blue);
     SetFogColor(fogColor);
 
-    float fogNear = 0.0f;
-    float fogFar = 0.0f;
+    float fogNear;
+    float fogFar;
     stream->Read(fogNear);
     stream->Read(fogFar);
     SetFogDistance(fogNear, fogFar);
@@ -285,7 +279,7 @@ char CLevel::Load(CMemoryStream *stream)
     std::list<CGameObject *> *savedList = reinterpret_cast<std::list<CGameObject *> *>(&m_unk_22C);
     savedList->clear();
 
-    for (int i = 0; i < savedCount; ++i)
+    for (int i = 0; i != savedCount; ++i)
     {
         CGameObject *obj = GetElementById(stream->ReadInt(), true, false);
         obj->Init(0);

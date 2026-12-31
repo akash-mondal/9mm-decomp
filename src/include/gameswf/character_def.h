@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "gameswf/as_object_interface.h"
 #include "gameswf/smart_ptr_proxy.h"
+#include "gameswf/weak_ptr.h"
 
 namespace gameswf {
 // size about 0x20 (never allocated alone)
@@ -24,9 +25,11 @@ struct character_def : gameswf::as_object_interface {
     void set_registered_class_constructor(const gameswf::as_value &); // 0x3ff31e
     void instanciate_registered_class(gameswf::character *); // 0x4017b4
 
+    FORCE_INLINE gameswf::player *get_player() const { return m_unk_18.get_ptr(); }
+
     int m_unk_C; // +0xC
-    gameswf::smart_ptr_proxy m_unk_10; // +0x10
-    gameswf::smart_ptr_proxy m_unk_18; // +0x18
+    gameswf::weak_ptr<gameswf::as_function> m_unk_10; // +0x10, constructor of the registered class
+    gameswf::weak_ptr<gameswf::player> m_unk_18; // +0x18
 };
 }
 SIZE_IS(gameswf::character_def, 0x20); // estimated

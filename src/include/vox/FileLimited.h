@@ -12,7 +12,7 @@ struct FileLimited : vox::FileInterface {
     virtual int Read(void *, int, int); // slot +0x08 0x1cd132
     virtual int Seek(int, vox::VoxFileSeekOrigin); // slot +0x0C 0x1cd1c4
     virtual int Tell(); // slot +0x10 0x1cd26c
-    HEADER_INLINE virtual bool Write(const void *, int, int); // slot +0x14 0x1cd782
+    HEADER_INLINE virtual int Write(const void *, int, int); // slot +0x14 0x1cd782
 
     FileLimited(void *, const char *, int, int); // 0x1cd3c4
 

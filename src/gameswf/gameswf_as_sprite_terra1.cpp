@@ -67,12 +67,10 @@ void sprite_goto_and_play(const fn_call &fn)
         log_error("error: sprite_goto_and_play needs one arg\n");
         return;
     }
-    const as_value &arg = fn_arg(fn, 0);
-    if (arg.is_string() || (arg.m_unk_1 == 2 && arg.get_number() == arg.get_number())) {
+    if (fn.arg(0).is_string() || fn.arg(0).is_number()) {
         tu_string str;
-        if (sprite->goto_frame(arg.to_string(str))) {
+        if (sprite->goto_frame(fn.arg(0).to_string(str)))
             sprite->set_play_state(static_cast<character::play_state>(0));
-        }
     }
 }
 

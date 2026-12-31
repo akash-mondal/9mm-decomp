@@ -730,8 +730,9 @@ void PlayerAnimationComponent::SetupCustomEvents()
                 m_unk_7C[17]->addEvent("MC_SND_STEP", 3.0f / 44.0f + step * 0.25f);
             }
         } else {
-            m_unk_7C[stepStates[i]]->addEvent("MC_SND_STEP", 1.0f / 14.0f);
-            m_unk_7C[stepStates[i]]->addEvent("MC_SND_STEP", 1.0f / 14.0f + 0.5f);
+            BlendController *&controller = m_unk_7C[stepStates[i]];
+            controller->addEvent("MC_SND_STEP", 1.0f / 14.0f);
+            controller->addEvent("MC_SND_STEP", 1.0f / 14.0f + 0.5f);
         }
     }
 

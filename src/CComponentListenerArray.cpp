@@ -31,15 +31,14 @@ CComponentListenerArray::CComponentListenerArray() throw()
 
 void CComponentListenerArray::AddComponent(IComponentEventListener *component)
 {
-    if (m_unk_30 > 7) {
+    if (m_unk_30 <= 7) {
+        if (!m_unk_20.test(component->GetType())) {
+            int index = m_unk_30;
+            pad_0[index] = component;
+            m_unk_30 = index + 1;
+            m_unk_20.set(component->GetType(), true);
+        }
+    } else {
         printf("assert %s failed(%d) %s\n", "0 && \"\"", 37, "../../src/Gameplay/Core/Components/ComponentListenerArray.h");
-        return;
-    }
-
-    if (!m_unk_20.test(component->GetType())) {
-        int index = m_unk_30;
-        pad_0[index] = component;
-        m_unk_30 = index + 1;
-        m_unk_20.set(component->GetType(), true);
     }
 }

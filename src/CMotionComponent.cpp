@@ -766,47 +766,57 @@ void CMotionComponent::StartRunToPosition(
     StartRunPath();
 }
 
+static inline void StopMotionBody(CMotionComponent *self)
+{
+    if (self->m_unk_24 != 11 && !self->IComponent::m_gameObject->IsDead()) {
+        self->m_unk_44 = 0.0f;
+        self->m_unk_24 = 0;
+        self->m_unk_15D = false;
+        self->m_unk_160 = false;
+        self->m_unk_15F = false;
+    }
+}
+
 void CMotionComponent::JumpLeft()
 {
     const int objectId = IComponent::m_gameObject->m_unk_54;
     m_unk_20 = false;
-    if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh()) {
+    if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh() || !IComponent::m_gameObject->m_npcAnimationComponent) {
         m_unk_20 = true;
-        StopMotion(false);
+        StopMotionBody(this);
         return;
     }
 
     float closestX, closestY, closestZ;
-    if (IComponent::m_gameObject->m_npcAnimationComponent) {
-        m_unk_44 = 0.0f;
-        m_unk_70 = -IComponent::m_gameObject->m_unk_9C;
-        m_unk_7C = IComponent::m_gameObject->m_unk_58;
+    m_unk_44 = 0.0f;
+    m_unk_70 = -IComponent::m_gameObject->m_unk_9C;
+    m_unk_7C = IComponent::m_gameObject->m_unk_58;
 
-        glitch::core::vector3df motion(0.0f, 0.0f, 0.0f);
-        IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(
-            IComponent::m_gameObject->m_npcAnimationComponent->GetAnimnationIdFromName(
-                IComponent::m_gameObject->m_npcAnimationComponent->GetLeftJumpAnim()),
-            motion);
-        m_unk_88 = motion.getLength();
+    glitch::core::vector3df motion(0.0f, 0.0f, 0.0f);
+    IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(
+        IComponent::m_gameObject->m_npcAnimationComponent->GetAnimnationIdFromName(
+            IComponent::m_gameObject->m_npcAnimationComponent->GetLeftJumpAnim()),
+        motion);
+    m_unk_88 = motion.getLength();
 
-        glitch::core::vector3df target = m_unk_7C + m_unk_70 * m_unk_88;
-        const glitch::core::vector3df closest = IComponent::m_gameObject->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target);
-        closestX = closest.X;
-        closestY = closest.Y;
-        closestZ = closest.Z;
-    }
+    glitch::core::vector3df target = m_unk_7C + m_unk_70 * m_unk_88;
+    const glitch::core::vector3df closest = IComponent::m_gameObject->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target);
+    closestX = closest.X;
+    closestY = closest.Y;
+    closestZ = closest.Z;
 
+    const float z = m_unk_7C.Z;
     if (objectId != 7324) {
         const float difference =
-            (m_unk_7C - glitch::core::vector3df(closestX, closestY, m_unk_7C.Z)).getLengthSQ() - m_unk_88 * m_unk_88;
-        if ((difference < 0.0f ? -difference : difference) > 3.0f) {
+            (m_unk_7C - glitch::core::vector3df(closestX, closestY, z)).getLengthSQ() - m_unk_88 * m_unk_88;
+        if (__builtin_fabsf(difference) > 3.0f) {
             m_unk_20 = true;
-            StopMotion(false);
+            StopMotionBody(this);
             return;
         }
     } else if ((m_unk_7C - glitch::core::vector3df(closestX, closestY, closestZ)).getLengthSQ() < m_unk_88 * m_unk_88) {
         m_unk_20 = true;
-        StopMotion(false);
+        StopMotionBody(this);
         return;
     }
 
@@ -820,7 +830,7 @@ void CMotionComponent::JumpLeft()
         end = glitch::core::vector3df(closestX, closestY, closestZ);
     if (CLevel::GetLevel()->RayCollision(m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f), end, hit, triangle, type, false, false)) {
         m_unk_20 = true;
-        StopMotion(false);
+        StopMotionBody(this);
         return;
     }
 

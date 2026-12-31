@@ -11,7 +11,7 @@ struct FileInterface {
     virtual int Read(void *, int, int); // slot +0x08 0x1cd044
     virtual int Seek(int, vox::VoxFileSeekOrigin); // slot +0x0C 0x1cd094
     virtual int Tell(); // slot +0x10 0x1cd0be
-    virtual bool Write(const void *, int, int); // slot +0x14 0x1cd0e2
+    virtual int Write(const void *, int, int); // slot +0x14 0x1cd0e2
     HEADER_INLINE virtual char *GetFilePath(); // slot +0x18 0x1cd78a
     HEADER_INLINE virtual void *GetFilePtr(); // slot +0x1C 0x1cd776
 

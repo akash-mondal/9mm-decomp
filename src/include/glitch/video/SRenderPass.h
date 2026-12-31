@@ -14,6 +14,12 @@ struct SRenderPass : glitch::video::detail::renderpass::SRenderState {
     {
     }
 
+    // copies state and shader of another pass, with its own bindings
+    SRenderPass(const SRenderPass &other, void *ids, glitch::video::SShaderParameterBinding *bindings, unsigned short valueCount, unsigned short textureCount)
+        : glitch::video::detail::renderpass::SRenderState(other), m_shader(other.m_shader), m_unk_24(ids), m_buffer(bindings), m_unk_2C(valueCount), m_unk_2E(textureCount), m_unk_30(true)
+    {
+    }
+
     const glitch::video::detail::renderpass::SRenderState &getRenderState() const { return *this; }
     boost::intrusive_ptr<const glitch::video::IShader> m_shader; // +0x20
     void *m_unk_24; // +0x24, while the renderer is made: SCreationState::SBinding; then the ids of the parameters

@@ -10,14 +10,10 @@ namespace gameswf {
 
 void as_object::this_alive()
 {
-    if (!m_smart_ptr_proxy.get_ptr())
+    if (!m_smart_ptr_proxy.get_ptr() || m_unk_34 == m_smart_ptr_proxy.get_ptr()->m_unk_30)
         return;
 
-    player *p = m_smart_ptr_proxy.get_ptr();
-    if (m_unk_34 == p->m_unk_30)
-        return;
-
-    m_unk_34 = p->m_unk_30;
+    m_unk_34 = m_smart_ptr_proxy.get_ptr()->m_unk_30;
 
     typedef hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> > MemberHash;
     for (MemberHash::iterator it = m_unk_C.begin(); it != m_unk_C.end(); ++it) {

@@ -99,8 +99,8 @@ void CCoronasSceneNode::render(void *userData)
     core::matrix4 inverseView;
     view.getInverse(inverseView);
 
-    core::vector3df position;
-    position = getAbsolutePosition();
+    const core::vector3df worldPosition = getAbsolutePosition();
+    core::vector3df position(worldPosition.X, worldPosition.Y, worldPosition.Z);
     core::vector3df cameraPosition;
     cameraPosition = camera->getAbsolutePosition();
     core::vector3df direction = cameraPosition - camera->getTarget();
@@ -111,9 +111,10 @@ void CCoronasSceneNode::render(void *userData)
     m_vertices[3].Normal = direction;
 
     // the axes of the screen in the world
-    core::vector3df origin(0.0f, 0.0f, 0.0f);
-    inverseProjection.transformVect(origin);
-    inverseView.transformVect(origin);
+    core::vector3df viewOrigin;
+    inverseProjection.transformVect(viewOrigin, core::vector3df(0.0f, 0.0f, 0.0f));
+    core::vector3df origin;
+    inverseView.transformVect(origin, viewOrigin);
 
     core::vector3df right(1.0f, 0.0f, 0.0f);
     inverseProjection.transformVect(right);
@@ -126,18 +127,17 @@ void CCoronasSceneNode::render(void *userData)
     up = (up - origin).normalize() * m_width.Height * 2.0f;
 
     // move the node onto the near plane
-    view.transformVect(position);
-    const float scale = 1.0f / (position.X * projection[2] + position.Y * projection[6] + position.Z * projection[10] + projection[14]);
-    projection.transformVect(position);
-    core::vector3df nearPoint(position.X * scale * 2.0f, position.Y * scale * 2.0f, 0.0f);
+    core::vector3df viewPosition;
+    view.transformVect(viewPosition, position);
+    const float scale = 1.0f / (viewPosition.X * projection[2] + viewPosition.Y * projection[6] + viewPosition.Z * projection[10] + projection[14]);
+    projection.transformVect(viewPosition);
+    core::vector3df nearPoint(viewPosition.X * scale * 2.0f, viewPosition.Y * scale * 2.0f, 0.0f);
     inverseProjection.transformVect(nearPoint);
     inverseView.transformVect(nearPoint);
     const core::vector3df center = nearPoint - direction;
 
     core::matrix4 rotation;
-    float angle = (getAbsolutePosition() - cameraPosition).getLength() / DISTANCE_FOR_TURN * core::PI;
-    angle *= m_unk_11C;
-    angle += m_unk_120;
+    const float angle = (getAbsolutePosition() - cameraPosition).getLength() / DISTANCE_FOR_TURN * core::PI * m_unk_11C + m_unk_120;
     core::vector3df axis = direction;
     if (angle < 0.0f) {
         axis = -direction;

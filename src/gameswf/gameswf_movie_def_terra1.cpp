@@ -41,7 +41,7 @@ const int CACHE_FILE_VERSION = 6;
 
 int movie_def_impl::add_frame_name(const char *name)
 {
-    player *p = reinterpret_cast<weak_ptr<player> *>(&static_cast<character_def *>(this)->m_unk_18)->get_ptr();
+    player *p = get_player();
     tu_string s(name);
     const tu_string *n = p->m_permanent_string_cache.get(s);
     stringi_pointer key;

@@ -40,15 +40,17 @@ bool StreamMemoryBufferCursor::EndOfStream()
 
 int StreamMemoryBufferCursor::Read(unsigned char *out, int count)
 {
-    if (!out || !m_streamInterface || !m_streamInterface->m_unk_8 || count <= 0)
-        return 0;
-    int pos = reinterpret_cast<int>(m_fileInterface);
-    int remaining = m_streamInterface->Size() - pos;
-    if (count < remaining)
-        remaining = count;
-    std::memcpy(out, m_streamInterface->m_unk_8 + pos, remaining);
-    m_fileInterface = reinterpret_cast<FileInterface *>(pos + remaining);
-    return remaining;
+    int result = 0;
+    StreamInterface *stream = m_streamInterface;
+    if (out && stream && stream->m_unk_8 && count > 0) {
+        int &pos = reinterpret_cast<int &>(m_fileInterface);
+        result = stream->Size() - pos;
+        if (result > count)
+            result = count;
+        std::memcpy(out, stream->m_unk_8 + pos, result);
+        pos += result;
+    }
+    return result;
 }
 
 int StreamMemoryBufferCursor::ReadRef(unsigned char *&out, int count)

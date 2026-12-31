@@ -43,21 +43,18 @@ int buffered_read(void *dst, int bytes, void *appdata)
 int buffered_seek(int pos, void *appdata)
 {
     buffered_file_data *bd = static_cast<buffered_file_data *>(appdata);
-    if (bd->m_buf_avail != 0 || bd->m_buf_read != 0) {
-        int delta = pos - bd->m_buf_pos;
-        if (pos >= bd->m_buf_pos && static_cast<unsigned int>(delta) <= 4095u) {
-            int diff = delta - bd->m_buf_read;
-            bd->m_buf_read = delta;
-            bd->m_buf_avail -= diff;
-            return bd->m_buf_pos + bd->m_buf_read;
-        }
+    int diff;
+    if ((bd->m_buf_avail == 0 && bd->m_buf_read == 0) || pos < bd->m_buf_pos
+        || static_cast<unsigned int>((diff = pos - bd->m_buf_pos - bd->m_buf_read) + bd->m_buf_read) > 4095) {
+        bd->m_file->set_position(pos);
+        bd->m_buf_pos = bd->m_file->get_position();
+        bd->m_buf_avail = 0;
+        bd->m_buf_read = 0;
+    } else {
+        bd->m_buf_avail -= diff;
+        bd->m_buf_read += diff;
     }
-    bd->m_file->set_position(pos);
-    int new_pos = bd->m_file->get_position();
-    bd->m_buf_pos = new_pos;
-    bd->m_buf_avail = 0;
-    bd->m_buf_read = 0;
-    return new_pos;
+    return bd->m_buf_pos + bd->m_buf_read;
 }
 
 void tu_file::read_fully(membuf *buf, int bytes)

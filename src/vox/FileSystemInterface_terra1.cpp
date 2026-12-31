@@ -12,7 +12,7 @@
 namespace vox {
 
 typedef int (*ReadFn)(void *, int, int, void *);
-typedef bool (*WriteFn)(const void *, int, int, void *);
+typedef int (*WriteFn)(const void *, int, int, void *);
 typedef int (*SeekFn)(void *, int, VoxFileSeekOrigin);
 typedef int (*TellFn)(void *);
 typedef void *(*OpenFn)(const char *, VoxFileAccessMode);
@@ -27,8 +27,13 @@ static inline CloseFn io_close() { return reinterpret_cast<CloseFn *>(FileSystem
 
 int FileInterface::Read(void *dst, int size, int count)
 {
-    if (!dst || !m_filePtr || !io_read()) return 0;
-    return io_read()(dst, size, count, m_filePtr);
+    void *file = m_filePtr;
+    if (file && dst) {
+        const ReadFn read = io_read();
+        if (read)
+            return read(dst, size, count, file);
+    }
+    return 0;
 }
 
 int FileInterface::Seek(int offset, VoxFileSeekOrigin whence)
@@ -43,10 +48,11 @@ int FileInterface::Tell()
     return -1;
 }
 
-bool FileInterface::Write(const void *src, int size, int count)
+int FileInterface::Write(const void *src, int size, int count)
 {
-    if (!src || !m_filePtr || !io_write()) return false;
-    return io_write()(src, size, count, m_filePtr);
+    if (m_filePtr && src && io_write())
+        return io_write()(src, size, count, m_filePtr);
+    return 0;
 }
 
 int FileLimited::Read(void *dst, int size, int count)
@@ -166,7 +172,8 @@ int FileSystemInterface::PushDirectory(char *path)
 
 int FileSystemInterface::PopDirectory()
 {
-    if (!m_unk_C.empty()) m_unk_C.pop_back();
+    if (m_unk_C.size() != 0)
+        m_unk_C.pop_back();
     return -1;
 }
 

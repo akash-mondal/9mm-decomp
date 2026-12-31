@@ -50,7 +50,7 @@ void LensFlareSceneNode::AddBillboard(
     glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
 
     if (m_unk_130.size() == 0) {
-        const unsigned char technique = hasAlpha ? 2 : 0;
+        const int technique = hasAlpha ? 2 : 0;
         glitch::collada::CColladaDatabase db("sof_lensflare.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
         boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
             db.constructEffect(driver, "sof_lensflare-fx", NULL);
@@ -59,7 +59,7 @@ void LensFlareSceneNode::AddBillboard(
         material->setTechnique(technique);
         m_unk_130.push_back(material);
     } else {
-        const unsigned char technique = hasAlpha ? 1 : 3;
+        const unsigned char technique = hasAlpha ? 3 : 1;
         glitch::collada::CColladaDatabase db("sof_lensflare.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
         boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
             db.constructEffect(driver, "sof_lensflare-fx", NULL);
@@ -72,7 +72,7 @@ void LensFlareSceneNode::AddBillboard(
     boost::intrusive_ptr<glitch::video::CMaterial> &lastMat = m_unk_130.back();
     const unsigned short paramId = lastMat->m_unk_4->getParameterID(
         static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0);
-    reinterpret_cast<LensFlareMaterialParams *>(lastMat.get())->setParameter(paramId, 0, texture);
+    reinterpret_cast<LensFlareMaterialParams *>(lastMat.get())->setParameterCvt(paramId, 0, texture);
 
     m_unk_148.push_back(size);
     m_unk_154.push_back(offset);
@@ -82,8 +82,8 @@ void LensFlareSceneNode::AddBillboard(
     glitch::scene::CBillboardSceneNode *billboard =
         new glitch::scene::CBillboardSceneNode(
             driver, 0, zero, billboardSize,
-            glitch::video::SColor(0xffffffff),
-            glitch::video::SColor(0xffffffff));
+            glitch::video::SColor(255, 255, 255, 255),
+            glitch::video::SColor(255, 255, 255, 255));
     m_unk_13C.push_back(billboard);
 
     m_unk_13C.back()->setMaterial(m_unk_130.back());
@@ -105,17 +105,10 @@ void LensFlareSceneNode::render(void *)
         return;
     }
 
-    glitch::core::vector3df cameraPos = sceneManager->m_cameraSceneNode->getAbsolutePosition();
-    glitch::core::vector3df camPos;
-    camPos.X = cameraPos.X;
-    camPos.Y = cameraPos.Y;
-    camPos.Z = cameraPos.Z;
+    glitch::core::vector3df camPos = sceneManager->m_cameraSceneNode->getAbsolutePosition();
     glitch::core::vector3df nodePos = getAbsolutePosition();
 
-    float diffZ = camPos.Z - nodePos.Z;
-    float diffY = camPos.Y - nodePos.Y;
-    float diffX = camPos.X - nodePos.X;
-    float dist = sqrtf(diffX * diffX + diffY * diffY + diffZ * diffZ);
+    float dist = (camPos - nodePos).getLength();
 
     const glitch::core::vector3df &target = sceneManager->m_cameraSceneNode->getTarget();
     glitch::core::vector3df camDir(

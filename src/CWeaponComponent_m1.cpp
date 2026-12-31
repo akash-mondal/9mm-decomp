@@ -46,25 +46,6 @@ static CGameProgress *GetGameProgress()
     return CGameProgress::Singleton[0];
 }
 
-static long long ReadSoundHandle(int low, int high)
-{
-    long long handle;
-    unsigned int parts[2] = {
-        static_cast<unsigned int>(low),
-        static_cast<unsigned int>(high)
-    };
-    __builtin_memcpy(&handle, parts, sizeof(handle));
-    return handle;
-}
-
-static void WriteSoundHandle(long long handle, int &low, int &high)
-{
-    unsigned int parts[2];
-    __builtin_memcpy(parts, &handle, sizeof(handle));
-    low = static_cast<int>(parts[0]);
-    high = static_cast<int>(parts[1]);
-}
-
 void CWeaponComponent::PlayShootSound()
 {
     if (m_componentWeapon->m_unk_80.empty()) {
@@ -89,21 +70,18 @@ void CWeaponComponent::PlayShootSound()
             }
         }
 
-        long long handle = ReadSoundHandle(m_unk_7C, m_unk_80);
-        if (handle != -1LL &&
-            GetVoxSoundManager()->IsPlayingByHandleId(soundName.c_str(), handle)) {
+        if (m_unk_7C != -1LL &&
+            GetVoxSoundManager()->IsPlayingByHandleId(soundName.c_str(), m_unk_7C)) {
             glitch::core::vector3df pos =
                 IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
             GetVoxSoundManager()->SetSoundPositionByHandleId(
-                soundName.c_str(), ReadSoundHandle(m_unk_7C, m_unk_80), pos);
+                soundName.c_str(), m_unk_7C, pos);
             return;
         }
 
         glitch::core::vector3df pos =
             IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
-        long long newHandle =
-            GetVoxSoundManager()->Play(soundName.c_str(), pos, 0, false);
-        WriteSoundHandle(newHandle, m_unk_7C, m_unk_80);
+        m_unk_7C = GetVoxSoundManager()->Play(soundName.c_str(), pos, 0, false);
     } else {
         int index = getRand(0, static_cast<int>(m_componentWeapon->m_unk_80.size()) - 1);
         const glitch::core::stringc &chosen = isExterior
@@ -128,31 +106,27 @@ void CWeaponComponent::Init()
 {
     ReInit();
 
-    CGameObject *owner = IComponent::m_gameObject;
-    m_unk_24 = owner->GetSceneNode()->getSceneNodeFromUID("shell-node");
-    m_unk_20 = owner->GetSceneNode()->getSceneNodeFromUID("muzzle-node");
+    m_unk_24 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("shell-node");
+    m_unk_20 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("muzzle-node");
 
     if (m_componentWeapon->m_unk_4 == 5) {
-        m_unk_30 = owner->GetSceneNode()->getSceneNodeFromUID("muzzle-node");
+        m_unk_30 = IComponent::m_gameObject->GetSceneNode()->getSceneNodeFromUID("muzzle-node");
     }
     if (m_componentWeapon->m_unk_C) {
         m_unk_2C = m_unk_38->getSceneNodeFromUID("shell-node");
         m_unk_28 = m_unk_38->getSceneNodeFromUID("muzzle-node");
     }
 
-    owner->SetVisible(false);
+    IComponent::m_gameObject->SetVisible(false);
     m_unk_44.clear();
 
     m_unk_74 = 0;
     m_unk_70 = 0;
     m_unk_88 = 0;
 
-    switch (owner->m_unk_7C) {
-    case 0x236e:
-        m_unk_70 = 100;
-        break;
-    case 0x2382:
-        m_unk_70 = 110;
+    switch (IComponent::m_gameObject->m_unk_7C) {
+    case 0x23c0:
+        m_unk_70 = 75;
         break;
     case 0x2390:
         m_unk_70 = 162;
@@ -160,8 +134,11 @@ void CWeaponComponent::Init()
     case 0x23be:
         m_unk_70 = 76;
         break;
-    case 0x23c0:
-        m_unk_70 = 75;
+    case 0x236e:
+        m_unk_70 = 100;
+        break;
+    case 0x2382:
+        m_unk_70 = 110;
         break;
     default:
         break;
@@ -200,7 +177,7 @@ void CWeaponComponent::StopPlayingShootSound(bool force)
     }
 
     m_isShooting = false;
-    long long handle = ReadSoundHandle(m_unk_7C, m_unk_80);
+    long long handle = m_unk_7C;
     if (GetVoxSoundManager()->IsPlayingByHandleId(loopSound.c_str(), handle)) {
         if (m_gameObject && m_gameObject->m_unk_CC) {
             m_unk_78 = false;
@@ -209,9 +186,8 @@ void CWeaponComponent::StopPlayingShootSound(bool force)
             GetVoxSoundManager()->Play(stopSound.c_str(), pos, 0, false);
         }
         GetVoxSoundManager()->StopByHandleId(
-            loopSound.c_str(), ReadSoundHandle(m_unk_7C, m_unk_80), 0);
+            loopSound.c_str(), m_unk_7C, 0);
         m_unk_7C = -1;
-        m_unk_80 = -1;
     }
 }
 

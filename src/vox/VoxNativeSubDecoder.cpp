@@ -73,8 +73,6 @@ int VoxNativeSubDecoder::EmulateDecode(int size)
             decoded = EmulateDecodeSegment(bytes, &m_currentSegment);
     } else if (m_activeSegmentCount > 1) {
         decoded = EmulateMixMultipleSegments(bytes);
-    } else {
-        decoded = 0;
     }
 
     if (m_dyingSegment.m_state <= SegmentState::STATE_STOPPING)

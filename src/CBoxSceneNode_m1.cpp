@@ -57,7 +57,7 @@ static void WriteFaceIndices(unsigned short *&out, int &count, unsigned short ba
 
 void CBoxSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
 {
-    glitch::core::aabbox3df &box = *reinterpret_cast<glitch::core::aabbox3df *>(&m_unk_124[0xc]);
+    glitch::core::aabbox3df &box = m_boundingBox;
     box.MinEdge.X = value.MinEdge.X;
     box.MinEdge.Y = value.MinEdge.Y;
     box.MinEdge.Z = value.MinEdge.Z;
@@ -105,12 +105,14 @@ void CBoxSceneNode::Init(bool isTrigger)
     m_unk_174->m_data = 24;
     m_unk_178->reset(0x180, new char[0x180], true);
 
-    m_unk_17C = m_sceneManager->m_unk_14->createBuffer(
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+    m_unk_17C = driver->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
         0x90, new char[0x90], true);
 
-    m_unk_180 = m_sceneManager->m_unk_14->createBuffer(
+    glitch::video::IVideoDriver *driver2 = m_sceneManager->m_unk_14;
+    m_unk_180 = driver2->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
         0x90, new char[0x90], true);
@@ -119,14 +121,24 @@ void CBoxSceneNode::Init(bool isTrigger)
     m_unk_118 = glitch::core::vector3df(50.0f, 50.0f, 50.0f);
 
     for (int i = 0; i < 6; ++i) {
+        glitch::video::SColor &color = m_unk_124[i];
         if (i < 2) {
-            m_unk_124[i] = static_cast<int>(0xff00ff00u | 0xffu);
+            color.setAlpha(0xff);
+            color.setBlue(0);
+            color.setGreen(0xff);
+            color.setRed(0xff);
         } else if (i & 1) {
-            m_unk_124[i] = static_cast<int>(0xffff0000u);
+            color.setAlpha(0xff);
+            color.setBlue(0xff);
+            color.setGreen(0);
+            color.setRed(0);
         } else {
-            m_unk_124[i] = static_cast<int>(0xff0000ffu);
+            color.setAlpha(0xff);
+            color.setBlue(0);
+            color.setGreen(0);
+            color.setRed(0xff);
         }
-        m_unk_124[6 + i] = 1;
+        m_unk_13C[i] = 1;
     }
 
     GenerateBoxVertices();
@@ -145,7 +157,7 @@ void CBoxSceneNode::GenerateBoxVertices()
 
     float minX = -halfX;
     float minY = -halfY;
-    unsigned int *colors = reinterpret_cast<unsigned int *>(m_unk_124);
+    const unsigned int *colors = reinterpret_cast<const unsigned int *>(m_unk_124);
 
     // Top face (+Z)
     verts[0] = BoxVertex(minX, minY, height, colors[0]);
@@ -198,10 +210,10 @@ void CBoxSceneNode::GenerateBoxIndices()
     unsigned short *alphaIndices = reinterpret_cast<unsigned short *>(alphaMap.m_vertex);
 
     for (int face = 0; face < 6; ++face) {
-        unsigned char alpha = static_cast<unsigned char>(m_unk_124[face] >> 24);
+        unsigned char alpha = static_cast<unsigned char>(m_unk_124[face].getAlpha());
         int &count = (alpha == 0xff) ? m_unk_184 : m_unk_188;
         unsigned short *indices = (alpha == 0xff) ? opaqueIndices : alphaIndices;
-        WriteFaceIndices(indices, count, static_cast<unsigned short>(face * 4), m_unk_124[6 + face]);
+        WriteFaceIndices(indices, count, static_cast<unsigned short>(face * 4), m_unk_13C[face]);
     }
 
     opaqueMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
@@ -259,15 +271,10 @@ CBoxSceneNode::CBoxSceneNode(int type)
           type,
           glitch::core::vector3df(0.0f, 0.0f, 0.0f),
           glitch::core::quaternion{0.0f, 0.0f, 0.0f, 1.0f},
-          glitch::core::vector3df(1.0f, 1.0f, 1.0f))
+          glitch::core::vector3df(1.0f, 1.0f, 1.0f)),
+      m_unk_118(0.0f, 0.0f, 0.0f),
+      m_boundingBox(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f)
 {
-    glitch::core::aabbox3df &box = *reinterpret_cast<glitch::core::aabbox3df *>(&m_unk_124[0xc]);
-    box.MinEdge.X = -1.0f;
-    box.MinEdge.Y = -1.0f;
-    box.MinEdge.Z = -1.0f;
-    box.MaxEdge.X = 1.0f;
-    box.MaxEdge.Y = 1.0f;
-    box.MaxEdge.Z = 1.0f;
 }
 
 boost::intrusive_ptr<glitch::video::CMaterial> CBoxSceneNode::getMaterial(unsigned int materialIndex) const

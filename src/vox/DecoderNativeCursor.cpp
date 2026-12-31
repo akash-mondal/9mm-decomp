@@ -356,9 +356,10 @@ DecoderNative::~DecoderNative()
 
 void DecoderNativeCursor::SetInteractiveMusicState(const char *state)
 {
+    typedef std::map<VoxString, int, StringCompare, SAllocator<std::pair<const VoxString, int> > > StateMap;
     m_mutex.Lock();
     VoxString name(state);
-    std::map<VoxString, int, StringCompare, SAllocator<std::pair<const VoxString, int> > >::iterator found = m_stateIndices->find(name);
+    StateMap::const_iterator found = m_stateIndices->find(name);
     if (found != m_stateIndices->end())
         m_pendingStates.push_front(found->second);
     m_mutex.Unlock();

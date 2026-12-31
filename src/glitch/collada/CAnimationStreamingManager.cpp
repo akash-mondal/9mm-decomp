@@ -204,7 +204,9 @@ void CAnimationStreamingManager::cache(CAnimationBlock *block)
     const int size = segment->m_unk_8.m_unk_8;
     m_unk_1C += size;
     checkMemoryUsage();
-    m_unk_C.push_back(SegmentCacheEntry(size, res::onDemandPointer<SAnimationData>(&segment->m_unk_8), getFileName(block->m_colladaDatabase)));
+    res::onDemandPointer<SAnimationData> data(&segment->m_unk_8);
+    const char *name = getFileName(block->m_colladaDatabase);
+    m_unk_C.push_back(SegmentCacheEntry(size, data, name));
 }
 
 void CAnimationStreamingManager::checkMemoryUsage()

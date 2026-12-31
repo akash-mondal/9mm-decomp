@@ -65,3 +65,8 @@ int gameswf::character::get_frame_count() const
 {
     return -1;
 }
+
+int gameswf::character::get_current_frame() const
+{
+    return -1;
+}

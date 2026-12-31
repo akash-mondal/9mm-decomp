@@ -242,17 +242,13 @@ void VoxEngineInternal::PauseAllEmitters(unsigned int groups, float fadeTime)
 {
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator end = m_emitters.m_objects.end();
-    HandlableMap::iterator it = m_emitters.m_objects.begin();
-    for (; it != end; it++) {
+    for (HandlableMap::iterator it = m_emitters.m_objects.begin(), end = m_emitters.m_objects.end(); it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Pause(fadeTime);
         }
     }
-    end = m_newEmitters.m_objects.end();
-    it = m_newEmitters.m_objects.begin();
-    for (; it != end; it++) {
+    for (HandlableMap::iterator it = m_newEmitters.m_objects.begin(), end = m_newEmitters.m_objects.end(); it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Pause(fadeTime);
@@ -266,17 +262,13 @@ void VoxEngineInternal::ResumeAllEmitters(unsigned int groups, float fadeTime)
 {
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator end = m_emitters.m_objects.end();
-    HandlableMap::iterator it = m_emitters.m_objects.begin();
-    for (; it != end; it++) {
+    for (HandlableMap::iterator it = m_emitters.m_objects.begin(), end = m_emitters.m_objects.end(); end != it; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Resume(fadeTime);
         }
     }
-    end = m_newEmitters.m_objects.end();
-    it = m_newEmitters.m_objects.begin();
-    for (; it != end; it++) {
+    for (HandlableMap::iterator it = m_newEmitters.m_objects.begin(), end = m_newEmitters.m_objects.end(); it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Resume(fadeTime);

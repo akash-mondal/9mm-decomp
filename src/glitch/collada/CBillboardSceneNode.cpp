@@ -23,13 +23,6 @@ enum
 	FLAG_ABSOLUTE_CHANGED = 0x20
 };
 
-static inline core::vector3df transform(const core::matrix4 &m, const core::vector3df &v)
-{
-	return core::vector3df(v.X * m[0] + v.Y * m[4] + v.Z * m[8] + m[12],
-		v.X * m[1] + v.Y * m[5] + v.Z * m[9] + m[13],
-		v.X * m[2] + v.Y * m[6] + v.Z * m[10] + m[14]);
-}
-
 CBillboardSceneNode::~CBillboardSceneNode()
 {
 }
@@ -40,20 +33,22 @@ void CBillboardSceneNode::updateAbsolutePosition(bool updateChildren)
 	{
 		core::matrix4 parentRotation(m_parent->getAbsoluteTransformation(), core::matrix4::EM4CONST_COPY);
 		parentRotation.setTranslation(core::vector3df(0.0f, 0.0f, 0.0f));
-		core::vector3df position = m_parent->getAbsolutePosition();
+		core::vector3df position;
+		position = m_parent->getAbsolutePosition();
 
 		const scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode;
-		core::vector3df cameraPosition = camera->getAbsolutePosition();
+		core::vector3df cameraPosition;
+		cameraPosition = camera->getAbsolutePosition();
 		core::matrix4 view(camera->getViewMatrix(), core::matrix4::EM4CONST_COPY);
 		core::vector3df viewUp(view[1], view[5], view[9]);
 		core::vector3df viewDirection(view[2], view[6], view[10]);
 		core::vector3df viewRight(view[0], view[4], view[8]);
 
 		core::vector3df front = m_node->m_unk_4C->m_front;
-		front = transform(parentRotation, front);
+		parentRotation.transformVect(front);
 		front.normalize();
 		core::vector3df axis = m_node->m_unk_4C->m_axis;
-		axis = transform(parentRotation, axis);
+		parentRotation.transformVect(axis);
 		axis.normalize();
 
 		core::vector3df right = axis.crossProduct(front).normalize();

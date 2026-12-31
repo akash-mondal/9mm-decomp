@@ -1,6 +1,6 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/collada/animation_track/CTextureTransformEx.h"
-#include "glitch/collada/animation_track/CApplicatorInfo.h"
+#include "glitch/collada/animation_track/CMaterialApplicatorInfo.h"
 #include "glitch/collada/SAnimationAccessor.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/detail/IMaterialParameters.h"
@@ -35,7 +35,7 @@ void CTextureTransformEx::applyValueEx(void *target, SData &data, CApplicatorInf
     const core::vector2d<float> scale(data.m_unk_C, data.m_unk_10);
     const core::matrix4 matrix = core::buildTextureTransform<float>(data.m_unk_8 / 180.0f * 3.141596f, center, translation, scale);
     typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > SParameters;
-    static_cast<SParameters *>(target)->setParameter(applicatorInfo->m_unk_8, 0, matrix);
+    static_cast<SParameters *>(target)->setParameter(static_cast<const CMaterialApplicatorInfo *>(applicatorInfo)->m_unk_8, 0, matrix);
 }
 
 void CTextureTransformEx::applyBlendedValueEx(void *values, float *weights, int count, void *target)

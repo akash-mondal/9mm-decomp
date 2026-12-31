@@ -132,18 +132,23 @@ void CImage::copyTo(const boost::intrusive_ptr<CImage> &target, const core::posi
         return;
 
     core::recti clip;
-    if (clipRect)
+    if (clipRect) {
         clip = *clipRect;
-    else
-        clip = core::recti(0, 0, getLevelSize(target->m_unk_10.Width, level), getLevelSize(target->m_unk_10.Height, level));
+    } else {
+        const int w = getLevelSize(target->m_unk_10.Width, level);
+        const int h = getLevelSize(target->m_unk_10.Height, level);
+        clip = core::recti(0, 0, w, h);
+    }
 
-    int x = position.X;
-    if (clip.m_unk_8 < x)
+    const int x0 = position.X;
+    if (clip.m_unk_8 < x0)
         return;
-    int y = position.Y;
-    if (clip.m_unk_C < y)
+    const int y0 = position.Y;
+    if (clip.m_unk_C < y0)
         return;
 
+    int x = x0;
+    int y = y0;
     core::recti source(sourceRect);
     int left = source.m_unk_0;
     if (x < clip.m_unk_0) {

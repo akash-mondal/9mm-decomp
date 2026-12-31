@@ -9,6 +9,7 @@
 #include "gameswf/player.h"
 #include "gameswf/weak_ptr.h"
 #include "gameswf/weak_proxy.h"
+#include "gameswf/as_value.h"
 
 void gameswf::character_def::display(gameswf::character *a_character)
 {
@@ -46,25 +47,15 @@ bool gameswf::character_def::is(int value) const
 }
 
 gameswf::character_def::character_def(gameswf::player *a_player)
+    : m_unk_C(-1), m_unk_18(a_player)
 {
-    m_unk_C = -1;
-    m_unk_10.m_weak_proxy = 0;
-    m_unk_10.m_player = 0;
-    m_unk_18.m_weak_proxy = 0;
-    m_unk_18.m_player = 0;
-    reinterpret_cast<gameswf::weak_ptr<gameswf::player> *>(&m_unk_18)->operator=(a_player);
 }
 
 gameswf::character_def::~character_def()
 {
-    int number;
-    int number2;
-    gameswf::weak_proxy *a_weak_proxy = m_unk_18.m_weak_proxy;
-    if (a_weak_proxy != 0 && (number2 = a_weak_proxy->m_unk_0 - 1, (a_weak_proxy->m_unk_0 = number2, !number2))) {
-        gameswf::free_internal(a_weak_proxy, 0);
-    }
-    a_weak_proxy = m_unk_10.m_weak_proxy;
-    if (a_weak_proxy != 0 && (number = a_weak_proxy->m_unk_0 - 1, (a_weak_proxy->m_unk_0 = number, !number))) {
-        gameswf::free_internal(a_weak_proxy, 0);
-    }
+}
+
+void gameswf::character_def::set_registered_class_constructor(const gameswf::as_value &value)
+{
+    m_unk_10 = value.to_function();
 }

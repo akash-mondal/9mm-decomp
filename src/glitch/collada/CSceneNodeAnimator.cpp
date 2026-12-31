@@ -79,7 +79,7 @@ void CSceneNodeAnimator::computeAnimationValues(unsigned int time)
 
 void CSceneNodeAnimator::removeAnimationTrack(SAnimation *animation)
 {
-    for (int i = 0, count = m_unk_44.size(); i != count; ++i) {
+    for (unsigned int i = 0, count = m_unk_44.size(); i != count; ++i) {
         if (m_unk_44[i].m_unk_0 == animation) {
             if (m_unk_44[i].m_unk_8) {
                 delete m_unk_44[i].m_unk_8;

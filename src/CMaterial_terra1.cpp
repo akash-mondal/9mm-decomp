@@ -283,10 +283,13 @@ CMaterial::CMaterial(
     const detail::material::SRenderState *renderState)
     : m_unk_0(0)
     , m_unk_4(renderer)
-    , m_stateWithoutRenderState(state)
-    , m_unk_C(0)
     , m_data(0)
 {
+    m_stateWithoutRenderState.m_unk_0 = state.m_unk_0;
+    m_stateWithoutRenderState.m_unk_1 = state.m_unk_1;
+    m_stateWithoutRenderState.m_unk_2 = state.m_unk_2;
+    m_stateWithoutRenderState.m_unk_3 = state.m_unk_3;
+    m_unk_C = 0;
     m_data = core::detail::SSharedStringHeapEntry::SData::get(name, true);
     if (m_data)
         ++m_data->m_unk_0;
@@ -294,10 +297,9 @@ CMaterial::CMaterial(
     m_unk_C = reinterpret_cast<unsigned int *>(&m_unk_14 + renderer->m_unk_14);
     init(values, renderState, false);
 
-    const unsigned char count = m_unk_4->m_unk_10;
-    for (unsigned char i = 0; i < count; ++i) {
+    for (unsigned char i = 0, count = m_unk_4->m_unk_10; i != count; ++i) {
         const unsigned short shaderId = m_unk_4->m_unk_18[i].m_renderPass->m_shader->m_unk_2C;
-        reinterpret_cast<unsigned char *>(&m_unk_C[i])[3] = static_cast<unsigned char>((shaderId >> 8) ^ shaderId);
+        reinterpret_cast<unsigned char *>(&m_unk_C[i])[3] = ((shaderId & 0xff00) >> 8) ^ shaderId;
     }
 }
 

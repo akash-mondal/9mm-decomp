@@ -9,15 +9,13 @@ void FlashJoinGameTable::InitTable(std::string name)
 
     FlashManager *flash = FlashManager::GetInstance();
 
-    for (unsigned int row = 0; row < m_unk_14.size(); row++)
+    for (int row = 0; row < m_unk_14.size(); ++row)
     {
-        const std::string rowName = IntToString(row + 1);
-        std::vector<std::string> &cells = m_unk_14[row];
-
-        for (unsigned int column = 0; column < cells.size(); column++)
+        for (int column = 0; column < m_unk_14[row].size(); ++column)
         {
+            const std::string rowName = IntToString(row + 1);
             const std::string columnName = IntToString(column + 1);
-            cells[column] = "txt_" + name + "f" + rowName + "mc_" + columnName;
+            m_unk_14[row][column] = "txt_" + name + "f" + rowName + "mc_" + columnName;
         }
 
         std::pair<std::string, glitch::core::recti> selection;

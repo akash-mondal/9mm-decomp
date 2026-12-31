@@ -74,8 +74,8 @@ void TrackingLog::TrackingLogCallback(char *response)
         if (pending > 0) {
             memmove(log->m_entries, log->m_entries + pending,
                     (1000 - pending) * sizeof(TrackingLogEntry));
-            memset(log->m_entries + (999 - pending), 0,
-                   pending * sizeof(TrackingLogEntry));
+            memset(log->m_entries + (999 - log->m_unk_DAC8), 0,
+                   log->m_unk_DAC8 * sizeof(TrackingLogEntry));
             pending = log->m_unk_DAC8;
         }
 

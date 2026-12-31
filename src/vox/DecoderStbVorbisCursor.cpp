@@ -43,16 +43,14 @@ DecoderStbVorbisCursor::~DecoderStbVorbisCursor()
 
 int DecoderStbVorbisCursor::Seek(unsigned int position)
 {
-    if (position == 0) {
-        if (m_stb_vorbis) {
-            stb_vorbis_seek_start(m_stb_vorbis);
-            m_unk_24 = 0;
-            return 0;
-        }
-    } else {
+    if (__builtin_expect(position != 0, 1)) {
         printf("[VOX W%d] Assertion failed (%s:%d): Vorbis decoder can only seek to 0\n", 1, __FUNCTION__, 228);
         if (static_cast<unsigned int>(m_trackParams.m_numSamples) < position)
             printf("[VOX W%d] %s\n", 4, "Decoder seek failed : position is outside stream");
+    } else if (m_stb_vorbis) {
+        stb_vorbis_seek_start(m_stb_vorbis);
+        m_unk_24 = 0;
+        return 0;
     }
     return -1;
 }

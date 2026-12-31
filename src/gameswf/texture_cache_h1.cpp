@@ -18,8 +18,14 @@ static inline int round_up_to_cells(int size)
 
 void texture_cache::get_region_size_requirement(int &width, int &height)
 {
-    width = round_up_to_cells(width);
-    height = round_up_to_cells(height);
+    int widthSize = (width % 16 > 0 ? width / 16 + 1 : width / 16) * 16;
+    if (widthSize < 16)
+        widthSize = 16;
+    width = widthSize;
+    int heightSize = (height % 16 > 0 ? height / 16 + 1 : height / 16) * 16;
+    if (heightSize < 16)
+        heightSize = 16;
+    height = heightSize;
 }
 
 const texture_cache::region *texture_cache::find_used_region(int width, int height)

@@ -835,7 +835,7 @@ void CStringAttribute::getBinary(void *outData, int maxLength)
 
 void CColorAttribute::setInt(int intValue)
 {
-    const video::SColorf color(colorFromInt(intValue));
+    const video::SColorf color((video::SColor(static_cast<unsigned int>(intValue))));
     m_unk_1C[0] = color.m_unk_0;
     m_unk_1C[1] = color.m_unk_4;
     m_unk_1C[2] = color.m_unk_8;
@@ -1528,7 +1528,7 @@ void CNumbersAttribute::setString(const char *text)
 
 void CColorfAttribute::setInt(int intValue)
 {
-    const video::SColorf color(colorFromInt(intValue));
+    const video::SColorf color((video::SColor(static_cast<unsigned int>(intValue))));
     m_unk_1C[0] = color.m_unk_0;
     m_unk_1C[1] = color.m_unk_4;
     m_unk_1C[2] = color.m_unk_8;
@@ -3819,10 +3819,8 @@ core::stringw CLightAttribute::getStringW()
 core::matrix4 CVector4DAttribute::getMatrix()
 {
     core::matrix4 m;
-    m.M[12] = m_unk_1C[0];
-    m.M[13] = m_unk_1C[1];
-    m.M[14] = m_unk_1C[2];
-    m.definitelyIdentityMatrix = false;
+    m.makeIdentity();
+    m.setTranslation(core::vector3df(m_unk_1C[0], m_unk_1C[1], m_unk_1C[2]));
     m.M[15] = m_unk_1C[3];
     return m;
 }

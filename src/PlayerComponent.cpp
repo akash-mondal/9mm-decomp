@@ -1855,7 +1855,7 @@ void PlayerComponent::UpdateFromInput(int time)
         m_unk_5C = 0.0f;
     }
 
-    if ((m_unk_180 == PLAYER_STATE_ROLL) ? !m_unk_1D5 : m_unk_180 != PLAYER_STATE_SPECIAL_JUMP) {
+    if ((m_unk_180 == PLAYER_STATE_ROLL && !m_unk_1D5) || (m_unk_180 != PLAYER_STATE_ROLL && m_unk_180 != PLAYER_STATE_SPECIAL_JUMP)) {
         if (ControlMovementActive() || m_unk_25C > 0 || m_isSprinting || m_autoRun || m_unk_3B3) {
             float turn = m_aimYawOffset * 0.25f;
             AddToAngle(m_aimYawOffset, -turn);

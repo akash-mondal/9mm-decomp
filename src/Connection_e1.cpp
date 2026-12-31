@@ -34,19 +34,19 @@ void Connection::cleanRetryData()
     }
 }
 
+extern const char k_00467f5c[];
+
 void Connection::addIncomingPacket(DataPacket *packet)
 {
     if (!packet)
         return;
 
-    if (!m_unk_202C) {
+    if (!m_unk_202C)
         m_unk_202C = packet;
-    } else {
-        if (!m_unk_2030) {
-            return reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467f5c, packet);
-        }
+    else if (m_unk_2030)
         m_unk_2030->setNextPacket(packet);
-    }
+    else
+        return reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467f5c);
     m_unk_2030 = packet;
 }
 

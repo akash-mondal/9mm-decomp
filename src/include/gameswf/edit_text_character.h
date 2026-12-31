@@ -21,16 +21,12 @@ struct edit_text_character : gameswf::character {
     struct text_attributes;
     // size about 0x10 (never allocated alone)
     struct text_attributes {
-        FORCE_INLINE text_attributes() : m_font(), m_unk_4(12), m_unk_C(false)
-        {
-            reinterpret_cast<rgba *>(&m_unk_8)->set(0, 0, 0, 1);
-        }
+        FORCE_INLINE text_attributes() : m_unk_4(12), m_unk_8(0, 0, 0, 1), m_unk_C(false) {}
 
         gameswf::smart_ptr<gameswf::font> m_font; // +0x0
         int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
+        gameswf::rgba m_unk_8; // +0x8
         bool m_unk_C; // +0xC
-        char pad_D[3]; // +0xD
     };
     virtual ~edit_text_character(); // slot +0x00 0x4279c8
     HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x42aadc

@@ -106,8 +106,10 @@ bool ISceneNodeAnimator::hasCompatibleTarget(const SChannel &channel)
     } else {
         int count = getTargetCount();
         for (int i = 0; i < count; ++i) {
-            if (!strcmp(getBindURI(i), uri) && isCompatible(getAnimationTrack(i)->m_unk_8, channel.m_unk_8)) {
-                return true;
+            if (!strcmp(getBindURI(i), uri)) {
+                const SChannel *track = getAnimationTrack(i);
+                if (isCompatible(track->m_unk_8, channel.m_unk_8))
+                    return true;
             }
         }
     }
@@ -154,9 +156,12 @@ bool ISceneNodeAnimator::setCompatibleTarget(const SChannel &channel, void *targ
     } else {
         int count = getTargetCount();
         for (int i = 0; i < count; ++i) {
-            if (!strcmp(getBindURI(i), uri) && isCompatible(getAnimationTrack(i)->m_unk_8, channel.m_unk_8)) {
-                setTarget(i, target, 0);
-                return true;
+            if (!strcmp(getBindURI(i), uri)) {
+                const SChannel *track = getAnimationTrack(i);
+                if (isCompatible(track->m_unk_8, channel.m_unk_8)) {
+                    setTarget(i, target, 0);
+                    return true;
+                }
             }
         }
     }
@@ -171,19 +176,21 @@ ISceneNodeAnimator::~ISceneNodeAnimator()
 }
 
 #define BIND_PARTICLE_PARAMETER(NAME) \
-    if (IParticleSystemSceneNode *particles = root->getParticleSystem(uri)) { \
-        setTarget(i, particles->getParticleSystemParameter(NAME), 0); \
-    } else { \
-        setTarget(i, 0, 0); \
+    { \
+        IParticleSystemSceneNode *particles = root->getParticleSystem(uri); \
+        if (!particles) \
+            setTarget(i, 0, 0); \
+        else \
+            setTarget(i, particles->getParticleSystemParameter(NAME), 0); \
     }
 
 #define BIND_PARTICLE_PARAMETER_UNLESS(NAME, FLAG) \
-    if (IParticleSystemSceneNode *particles = root->getParticleSystem(uri)) { \
-        if (!particles->FLAG) { \
+    { \
+        IParticleSystemSceneNode *particles = root->getParticleSystem(uri); \
+        if (!particles) \
+            setTarget(i, 0, 0); \
+        else if (!particles->FLAG) \
             setTarget(i, particles->getParticleSystemParameter(NAME), 0); \
-        } \
-    } else { \
-        setTarget(i, 0, 0); \
     }
 
 void ISceneNodeAnimator::forceBind()
@@ -206,49 +213,60 @@ void ISceneNodeAnimator::forceBind()
         case 11:
         case 12:
         case 13:
-        case 20:
-            setTarget(i, root->getSceneNodeFromUID(uri), 0);
+        case 20: {
+            scene::ISceneNode *node = root->getSceneNodeFromUID(uri);
+            setTarget(i, node, 0);
             break;
-        case CHANNEL_MORPH_WEIGHT:
-            if (CMorphingMesh *mesh = root->getMorphingMesh(uri)) {
-                setTarget(i, &mesh->m_unk_24[getAnimationTrack(i)->m_unk_C + 1].m_unk_4, 0);
-            } else {
+        }
+        case CHANNEL_MORPH_WEIGHT: {
+            CMorphingMesh *mesh = root->getMorphingMesh(uri);
+            if (!mesh) {
                 setTarget(i, 0, 0);
+            } else {
+                const int target = getAnimationTrack(i)->m_unk_C;
+                setTarget(i, &mesh->m_unk_24[target + 1].m_unk_4, 0);
             }
             break;
+        }
         case 15:
             setTarget(i, root, 0);
             break;
-        case 16:
-            if (CLightSceneNode *light = root->getLight(uri)) {
-                setTarget(i, light->m_unk_11C.get(), 0);
-            } else {
+        case 16: {
+            CLightSceneNode *light = root->getLight(uri);
+            if (!light) {
                 setTarget(i, 0, 0);
+            } else {
+                setTarget(i, light->m_unk_11C.get(), 0);
             }
             break;
+        }
         case 86:
         case 87:
         case 88:
         case 89:
         case 90:
-        case 91:
-            if (boost::intrusive_ptr<video::CMaterial> material = root->getMaterial(uri, 0)) {
+        case 91: {
+            boost::intrusive_ptr<video::CMaterial> material = root->getMaterial(uri, 0);
+            if (!material) {
+                setTarget(i, 0, 0);
+            } else {
                 const SChannel *channel = getAnimationTrack(i);
                 animation_track::CMaterialApplicatorInfo info;
                 info.m_unk_4 = channel->m_parameterName;
                 info.m_unk_8 = material->m_unk_4->getParameterID(channel->m_parameterName, 0);
-                setTarget(i, material.get(), reinterpret_cast<animation_track::CApplicatorInfo *>(&info));
-            } else {
-                setTarget(i, 0, 0);
+                setTarget(i, material.get(), &info);
             }
             break;
-        case 26:
-            if (boost::intrusive_ptr<video::CMaterial> material = root->getMaterial(uri, 0)) {
+        }
+        case 26: {
+            boost::intrusive_ptr<video::CMaterial> material = root->getMaterial(uri, 0);
+            if (!material) {
+                setTarget(i, 0, 0);
+            } else {
                 setTarget(i, material.get(), 0);
-            } else {
-                setTarget(i, 0, 0);
             }
             break;
+        }
         case 28:
             BIND_PARTICLE_PARAMETER("BirthRate");
             break;

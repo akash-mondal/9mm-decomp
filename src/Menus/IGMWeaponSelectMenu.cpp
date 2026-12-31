@@ -1,4 +1,5 @@
 #include "glitch/ps/PSConstants.h"
+#include "game/GlobalEventManager.h"
 // Menus/IGMWeaponSelectMenu.cpp
 // Choice of weapons and skill in the multiplayer game.
 #include "Menus/IGMWeaponSelectMenu.h"

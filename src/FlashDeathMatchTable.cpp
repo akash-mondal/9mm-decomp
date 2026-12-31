@@ -157,9 +157,8 @@ void FlashDeathMatchTable::FillInTableRows()
             MpPlayerInfo info = MpManager::GetInstance()->m_playerInfos[i];
             if (info.m_unk_0 && static_cast<signed char>(info.m_unk_15) != -1) {
                 data.m_name = reinterpret_cast<const char *>(info.m_name);
-                int index = static_cast<signed char>(info.m_unk_17);
-                data.m_playerIndex = index;
-                MpPlayer *player = MpManager::GetInstance()->m_unk_4510[index];
+                data.m_playerIndex = static_cast<signed char>(info.m_unk_17);
+                MpPlayer *player = MpManager::GetInstance()->m_unk_4510[data.m_playerIndex];
                 data.m_level = player->GetPlayerLevel();
                 data.m_kills = player->m_unk_38;
                 data.m_deaths = player->m_unk_3C;
@@ -189,20 +188,18 @@ void FlashDeathMatchTable::FillInTableRows()
                 ShowSelector(true);
             }
         }
-        size_t position = 0;
-        for (int row = MAX_TEAM_PLAYERS; position < gangs.size(); ++row) {
-            if (position == MAX_TEAM_PLAYERS)
+        for (int row = 0; row < gangs.size(); ++row) {
+            if (row == MAX_TEAM_PLAYERS)
                 break;
-            FillTableField(row, COLUMN_LEVEL, IntToString(gangs[row - MAX_TEAM_PLAYERS].m_level), 1.0f);
-            FillTableField(row, COLUMN_KILLS, IntToString(gangs[row - MAX_TEAM_PLAYERS].m_kills), 1.0f);
-            FillTableField(row, COLUMN_DEATHS, IntToString(gangs[row - MAX_TEAM_PLAYERS].m_deaths), 1.0f);
-            FillTableField(row, COLUMN_XP, XPIntToString(gangs[row - MAX_TEAM_PLAYERS].m_xp), -20.0f);
-            ++position;
-            FillTableField(row, COLUMN_POSITION, IntToString(position), 1.0f);
-            FillInTableNameField(row, COLUMN_NAME, gangs[row - MAX_TEAM_PLAYERS].m_name, MAX_NAME_LENGTH, nameScale);
-            m_unk_64[row] = gangs[row - MAX_TEAM_PLAYERS].m_name;
-            if (gangs[row - MAX_TEAM_PLAYERS].m_playerIndex == ownIndex) {
-                m_unk_34 = row;
+            FillTableField(row + MAX_TEAM_PLAYERS, COLUMN_LEVEL, IntToString(gangs[row].m_level), 1.0f);
+            FillTableField(row + MAX_TEAM_PLAYERS, COLUMN_KILLS, IntToString(gangs[row].m_kills), 1.0f);
+            FillTableField(row + MAX_TEAM_PLAYERS, COLUMN_DEATHS, IntToString(gangs[row].m_deaths), 1.0f);
+            FillTableField(row + MAX_TEAM_PLAYERS, COLUMN_XP, XPIntToString(gangs[row].m_xp), -20.0f);
+            FillTableField(row + MAX_TEAM_PLAYERS, COLUMN_POSITION, IntToString(row + 1), 1.0f);
+            FillInTableNameField(row + MAX_TEAM_PLAYERS, COLUMN_NAME, gangs[row].m_name, MAX_NAME_LENGTH, nameScale);
+            m_unk_64[row + MAX_TEAM_PLAYERS] = gangs[row].m_name;
+            if (gangs[row].m_playerIndex == ownIndex) {
+                m_unk_34 = row + MAX_TEAM_PLAYERS;
                 ShowSelector(true);
             }
         }
@@ -220,17 +217,17 @@ void FlashDeathMatchTable::UpdateTimeLeft()
     FlashManager *flash = FlashManager::GetInstance();
     MpManager *manager = MpManager::GetInstance();
 
-    if (manager->m_unk_10 > 0 && !unlimited) {
+    const bool isLimited = manager->m_unk_10 > 0 && !unlimited;
+    if (isLimited) {
         int startTime = manager->m_unk_4C;
         int timeLimit = manager->m_unk_10 * 60000;
         int offset = manager->m_unk_4D4;
         int now = S_GetTime();
         int timeLeft = timeLimit;
-        bool started = MpManager::GetInstance()->m_unk_4D4 > 0;
-        if (started)
+        if (MpManager::GetInstance()->m_unk_4D4 > 0)
             timeLeft = offset + startTime + timeLimit - now;
 
-        if (!started || timeLeft > 0) {
+        if (timeLeft > 0) {
             int seconds = timeLeft / 1000 % 60;
             std::string text = IntToString(timeLeft / 60000);
             if (seconds < 10)
@@ -284,9 +281,7 @@ void FlashDeathMatchTable::DetectSelection(int x, int y, bool click)
         }
     }
 
-    if (row >= 0) {
-        if (static_cast<unsigned int>(row) >= m_unk_64.size())
-            return;
+    if (row >= 0 && row < m_unk_64.size()) {
         if (click) {
             if (m_unk_70 != m_unk_34 && m_unk_54 != "") {
                 m_unk_4C = 0;
@@ -373,11 +368,8 @@ void FlashDeathMatchTable::SetTableTitleFields()
     flash->SetText("txt_title_dmxp", text, false, true);
     flash->SetVisible("txt_title_dmxp", true, false);
 
-    int scoreText = 0x123;
+    int scoreText;
     switch (MpManager::GetInstance()->m_unk_14) {
-    case 10:
-        scoreText = 0x125;
-        break;
     case 15:
         scoreText = 0x126;
         break;
@@ -386,6 +378,12 @@ void FlashDeathMatchTable::SetTableTitleFields()
         break;
     case 50:
         scoreText = 0x12d;
+        break;
+    case 10:
+        scoreText = 0x125;
+        break;
+    default:
+        scoreText = 0x123;
         break;
     }
 

@@ -17,7 +17,7 @@ void vox::closeStdIO(void *data)
     fclose(static_cast<FILE *>(data));
 }
 
-bool vox::funcUpdate(void *data)
+void *vox::funcUpdate(void *data)
 {
     reinterpret_cast<vox::VoxThread *>(data)->_Update();
     return 0;

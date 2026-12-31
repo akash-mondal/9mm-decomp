@@ -48,7 +48,9 @@ void CGUIFont::draw(const wchar_t *text, const glitch::core::recti &position, gl
 		return;
 
 	core::dimension2d<int> textDimension;
-	core::position2d<int> offset = core::position2d<int>(position.m_unk_0, position.m_unk_4);
+	core::position2d<int> offset;
+	offset.X = position.m_unk_0;
+	offset.Y = position.m_unk_4;
 
 	if (hcenter || vcenter || clip)
 		textDimension = getDimension(text);
@@ -427,17 +429,26 @@ bool CGUIFont::loadTexture(const boost::intrusive_ptr<glitch::video::CImage> &im
 
 	// output warnings
 	if (!lowerRightPositions || !m_spriteBank->getSprites().size())
-		os::Printer::log("Either no upper or lower corner pixels in the font file. If this font was made using the new font tool, please load the XML file instead. If not, the font may be corrupted.", ELOGL_3);
+		os::Printer::log("Either no upper or lower corner pixels in the font file. If this font was made using the newly font tool, please load the XML file instead. If not, the font may be corrupted.", ELOGL_3);
 	else
 	if (lowerRightPositions != (int)m_spriteBank->getPositions().size())
 		os::Printer::log("The amount of upper corner pixels and the lower corner pixels is not equal, font file may be corrupted.", ELOGL_3);
 
 	bool ret = ( !m_spriteBank->getSprites().empty() && lowerRightPositions );
 
-
 	if ( ret )
 	{
-		m_spriteBank->addTexture(m_videoDriver->m_textureManager->addTexture(name, tmpImage, true, static_cast<video::E_TEXTURE_LAYOUT>(0)));
+		const bool mipmap = (m_videoDriver->m_unk_60 & CREATE_MIP_MAPS) != 0;
+		m_videoDriver->setOption(CREATE_MIP_MAPS, false);
+		boost::intrusive_ptr<video::ITexture> texture = m_videoDriver->m_textureManager->addTexture(name, tmpImage, true, static_cast<video::E_TEXTURE_LAYOUT>(0));
+		if (mipmap)
+			m_videoDriver->setOption(CREATE_MIP_MAPS, true);
+		if (texture)
+		{
+			texture->setMinFilter(0);
+			texture->setMagFilter(0);
+		}
+		m_spriteBank->addTexture(texture);
 	}
 	setMaxHeight();
 

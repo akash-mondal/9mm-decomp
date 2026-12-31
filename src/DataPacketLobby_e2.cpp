@@ -38,18 +38,16 @@ int DataPacketLobby::getIP()
 
 int DataPacketLobby::String2Packet(char *packet, int length)
 {
-    int offset = m_unk_C;
-    short bodyLength = static_cast<short>(
-        (static_cast<unsigned char>(packet[offset]) << 8) |
-        static_cast<unsigned char>(packet[offset + 1]));
-    m_unk_C = offset + 2;
-
-    int totalLength = static_cast<int>(bodyLength) + 2;
-    if (totalLength <= length) {
+    short bodyLength = reinterpret_cast<unsigned char *>(packet)[m_unk_C++] << 8;
+    bodyLength |= reinterpret_cast<unsigned char *>(packet)[m_unk_C++];
+    int result;
+    if (bodyLength + 2 > length) {
+        result = -1;
+    } else {
+        result = bodyLength + 2;
         setMessageBody(reinterpret_cast<unsigned char *>(packet + 2), bodyLength);
-        return totalLength;
     }
-    return -1;
+    return result;
 }
 
 void DataPacketLobby::Packet2String(char *packet, int &packetLength)
@@ -77,37 +75,28 @@ void DataPacketLobby::setIP(char *ip)
     m_ip = static_cast<int>(reinterpret_cast<unsigned long>(XP_API_STRNEW(ip)));
 }
 
-bool DataPacketLobby::getShortLenString(char *&string, short &length)
+int DataPacketLobby::getShortLenString(char *&string, short &length)
 {
     length = 0;
-    int offset = m_unk_C;
-    unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
-    length = static_cast<short>(
-        static_cast<unsigned short>(message[offset]) << 8);
-    m_unk_C = offset + 1;
-    length = static_cast<short>(
-        static_cast<unsigned short>(length) |
-        static_cast<unsigned short>(message[offset + 1]));
-    m_unk_C = offset + 2;
-
-    int stringLength = static_cast<int>(length);
-    if (m_messageLen - stringLength < m_unk_C)
-        return false;
-
-    if (length == 0) {
-        string = 0;
-        return false;
+    length = reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++] << 8;
+    length |= reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C++];
+    int result = 0;
+    if (m_unk_C <= m_messageLen - length) {
+        if (length == 0) {
+            string = 0;
+            result = 0;
+        } else {
+            string = new char[length + 1];
+            XP_API_MEMCPY(string, reinterpret_cast<unsigned char *>(m_messageBody_8) + m_unk_C, length);
+            string[length] = 0;
+            m_unk_C += length;
+            result = 1;
+        }
     }
-
-    string = new char[stringLength + 1];
-    XP_API_MEMCPY(string, message + m_unk_C,
-                  static_cast<unsigned int>(stringLength));
-    string[stringLength] = 0;
-    m_unk_C += stringLength;
-    return true;
+    return result;
 }
 
-bool DataPacketLobby::getBlob(char *&blob, short &length)
+int DataPacketLobby::getBlob(char *&blob, short &length)
 {
     if (!getShort(length) || length < 0) {
         blob = 0;

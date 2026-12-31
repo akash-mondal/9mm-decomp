@@ -40,7 +40,9 @@ void C2DDriver::draw2DImage(IVideoDriver *driver, const boost::intrusive_ptr<ITe
 void C2DDriver::draw2DImage(const boost::intrusive_ptr<ITexture> &texture, const core::position2d<int> &position, const core::recti &source, const core::recti *clip, SColor color, bool useAlpha)
 {
     set2DTexture(texture, useAlpha);
-    const core::recti destination(position, core::dimension2di(__builtin_abs(source.getWidth()), __builtin_abs(source.getHeight())));
+    const int width = __builtin_abs(source.getWidth());
+    const int height = __builtin_abs(source.getHeight());
+    const core::recti destination(position.X, position.Y, position.X + width, position.Y + height);
     const SColor colors[4] = {color, color, color, color};
     m_videoDriver->draw2DRectangle(destination, source, colors, clip);
 }

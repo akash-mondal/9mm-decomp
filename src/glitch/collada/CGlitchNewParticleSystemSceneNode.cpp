@@ -2,6 +2,7 @@
 #include "glitch/collada/CGlitchNewParticleSystemSceneNode.h"
 
 #include "globals.h"
+#include "glitch/core/SSharedString.h"
 #include "glitch/collada/CAnimationBlock.h"
 #include "glitch/collada/CAnimationStreamingManager.h"
 #include "glitch/collada/SAnimationBlockSearchKey.h"
@@ -26,7 +27,7 @@ inline PRenderData::~PRenderData()
 }
 
 // room for the vertices of a mesh, in the vertex buffer that is there already
-inline void PRenderData::setRenderDataInfo(scene::CMeshBuffer *mesh, video::IVideoDriver *)
+void PRenderData::setRenderDataInfo(scene::CMeshBuffer *mesh, video::IVideoDriver *)
 {
     boost::intrusive_ptr<video::IBuffer> buffer;
     if (m_vertexStreams)
@@ -281,6 +282,11 @@ void CGlitchNewParticleSystemSceneNode::deleteSharedBuffer()
     BillboardMaxParticles = 0;
 }
 
+static inline const char *sharedStringText(const glitch::core::detail::SSharedStringHeapEntry::SData *d)
+{
+    return d ? reinterpret_cast<const char *>(&d->m_unk_4) : 0;
+}
+
 void CGlitchNewParticleSystemSceneNode::init()
 {
     typedef std::vector<boost::intrusive_ptr<video::CMaterial>, core::SAllocator<boost::intrusive_ptr<video::CMaterial> > > MaterialList;
@@ -299,7 +305,7 @@ void CGlitchNewParticleSystemSceneNode::init()
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)
-            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), color->m_data.c_str());
+            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), sharedStringText(color->m_data.get()));
         if (!colorTrack)
             colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x19), static_cast<unsigned char>(0xff));
         if (!colorTrack)

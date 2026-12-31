@@ -2,19 +2,13 @@
 #include "game/CComponentWeapon.h"
 #include "game/CGameObject.h"
 #include "game/CGameProgress.h"
+#include "game/CUpgradesManager.h"
 #include "game/CMemoryStream.h"
 #include "game/MpManager.h"
 #include "game/VoxSoundManager.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
 glitch::scene::ISceneNode *ConstructColladaScene(const char *);
-extern "C" unsigned char IsXMagUnlockedRaw(const CUpgradesManager *, int);
-extern "C" int DequeDistanceRaw(const void *, const void *);
-extern "C" int *DequeIndexRaw(const void *, int);
-#pragma redefine_extname IsXMagUnlockedRaw __ZNK16CUpgradesManager14IsXMagUnlockedEi
-#pragma redefine_extname DequeDistanceRaw __ZStmiIiRiPiENSt15_Deque_iteratorIT_T0_T1_E15difference_typeERKS6_S9_
-#pragma redefine_extname DequeIndexRaw __ZNKSt15_Deque_iteratorIiRiPiEixEi
-
 template <>
 std::deque<int>::~deque() ;
 
@@ -126,7 +120,6 @@ CWeaponComponent::CWeaponComponent(CGameObject *gameObject)
     m_unk_79 = true;
     m_unk_7A = false;
     m_unk_7C = -1;
-    m_unk_80 = -1;
     m_unk_84 = 0;
     m_unk_88 = 0;
 }
@@ -137,7 +130,7 @@ int CWeaponComponent::GetClipSize() const
     if (CGameProgress::Singleton[0] == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
                "../../src/GameProgress.h");
-    if (IsXMagUnlockedRaw(&CGameProgress::Singleton[0]->m_upgradesManager, weaponType) != 0)
+    if (CGameProgress::Singleton[0]->m_upgradesManager.IsXMagUnlocked(weaponType))
         return m_componentWeapon->m_unk_58 * 2;
     return m_componentWeapon->m_unk_58;
 }

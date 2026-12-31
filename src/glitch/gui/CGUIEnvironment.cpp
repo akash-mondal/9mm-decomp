@@ -119,9 +119,12 @@ glitch::gui::IGUIFont *CGUIEnvironment::getFont(const char *filename)
 	if (!filename)
 		f.m_unk_0 = "";
 	else
-		f.m_unk_0 = filename ? filename : "";
+		f.m_unk_0 = filename;
 
-	core::makeLower<core::stringc>(f.m_unk_0);
+	for (unsigned int i = 0; i < f.m_unk_0.size(); ++i) {
+		unsigned char c = static_cast<unsigned char>(f.m_unk_0[i]);
+		f.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+	}
 
 	int index = core::binary_search(m_unk_DC, f);
 	if (index != -1)
@@ -334,12 +337,12 @@ glitch::gui::IGUISpriteBank *CGUIEnvironment::getSpriteBank(const char *filename
 	// search for the file name
 
 	SSpriteBank b;
-	if (!filename)
-		b.m_unk_0 = "";
-	else
-		b.m_unk_0 = filename ? filename : "";
+	b.m_unk_0 = filename ? filename : "";
 
-	core::makeLower<core::stringc>(b.m_unk_0);
+	for (unsigned int i = 0; i < b.m_unk_0.size(); ++i) {
+		unsigned char c = static_cast<unsigned char>(b.m_unk_0[i]);
+		b.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+	}
 
 	int index = core::binary_search(m_unk_E8, b);
 	if (index != -1)

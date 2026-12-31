@@ -6,7 +6,7 @@
 #include "fwd.h"
 #include "glitch/collada/CAnimationTrackEx.h"
 #include "glitch/collada/SAnimationAccessor.h"
-#include "glitch/collada/animation_track/CApplicatorInfo.h"
+#include "glitch/collada/animation_track/CMaterialApplicatorInfo.h"
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector2d.h"
 #include "glitch/core/vector3d.h"
@@ -458,7 +458,7 @@ template<typename Types> struct CApplicator<SMaterialSetParam<Types> > {
     typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > Parameters; // base class of CMaterial
     FORCE_INLINE static void applyValueEx(void *target, void *value, CApplicatorInfo *info)
     {
-        static_cast<Parameters *>(target)->setParameterCvt(info->m_unk_8, 0, Types::convert(value));
+        static_cast<Parameters *>(target)->setParameterCvt(static_cast<const CMaterialApplicatorInfo *>(info)->m_unk_8, 0, Types::convert(value));
     }
     static void retrieveValueEx(void *, void *) {}
 };
@@ -468,7 +468,7 @@ template<typename Value> struct CApplicator<SMaterialSetParam<SAnimationTypes<Va
     {
         video::SColor color;
         SAnimationTypes<Value, video::SColor>::convert(value, color);
-        static_cast<Parameters *>(target)->setParameterCvt(info->m_unk_8, 0, color);
+        static_cast<Parameters *>(target)->setParameterCvt(static_cast<const CMaterialApplicatorInfo *>(info)->m_unk_8, 0, color);
     }
     static void retrieveValueEx(void *, void *) {}
 };

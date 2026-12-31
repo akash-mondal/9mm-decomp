@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **10,366** | **1,612 KB** |
-| Rewritten, every branch tested or bytes identical | 10,936 | 1,728 KB |
-| Rewritten, some branches not reached by the test | 701 | 577 KB |
-| Rewritten, cannot be run by the test yet | 216 | 184 KB |
+| **Byte for byte the original** | **10,489** | **1,631 KB** |
+| Rewritten, every branch tested or bytes identical | 10,959 | 1,741 KB |
+| Rewritten, some branches not reached by the test | 697 | 573 KB |
+| Rewritten, cannot be run by the test yet | 213 | 181 KB |
 | **To write in all** | **13,059** | **2,765 KB** |
 
-Of the original's 716 source files, **276 are fully linked**: 127 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 7,032 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **272 are fully linked**: 123 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 7,010 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **89.1 %** of the functions, **83.4 %** of the code.
+Tested so far: **89.3 %** of the functions, **83.7 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -38,15 +38,15 @@ Classes with the most finished functions:
 | `glitch::scene::ISceneNode` | 71 | 73 |
 | `glitch::gui::CGUIEnvironment` | 69 | 70 |
 | `Comms` | 69 | 69 |
-| `gameswf::character` | 67 | 85 |
+| `gameswf::character` | 68 | 85 |
 | `CWeaponManager` | 67 | 71 |
 | `glitch::video::CCommonGLDriver` | 66 | 68 |
 | `FlashManager` | 66 | 66 |
 | `glitch::io::IAttribute` | 64 | 64 |
+| `gameswf` | 62 | 284 |
 | `Menus::HudState` | 62 | 63 |
 | `glitch::collada::CColladaDatabase` | 62 | 63 |
 | `PlayerAnimationComponent` | 60 | 61 |
-| `gameswf` | 59 | 284 |
 | `vox::VoxEngineInternal` | 59 | 65 |
 | `CSoldierAIComponent` | 56 | 58 |
 | `CFpsParticleSystemSceneNode` | 55 | 56 |
