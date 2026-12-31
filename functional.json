@@ -9,10 +9,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN6CLevel14StartCinematicERKN6glitch4core8vector3dIfEEfb",
-"confidence": "low"
-},
-{
 "name": "__ZN6CLevel19UpdateAmbientSoundsEi",
 "confidence": "medium"
 },
@@ -59,18 +55,6 @@
 {
 "name": "__ZN14CWeaponManager13AcquireTargetEf",
 "confidence": "medium"
-},
-{
-"name": "__ZN6CLevel10ReloadInitEv",
-"confidence": "low"
-},
-{
-"name": "__ZN6CLevel12SetZoneGroupEibb",
-"confidence": "high"
-},
-{
-"name": "__ZN6CLevel11InitLoadingEPKc",
-"confidence": "low"
 },
 {
 "name": "__ZN13CTemplateZoneC2Ev",
@@ -145,10 +129,6 @@
 "confidence": "low"
 },
 {
-"name": "__ZN9MpManager25MP_HandleIncomingMessagesEv",
-"confidence": "low"
-},
-{
 "name": "__ZN17GenericDataPacket7getByteEv",
 "confidence": "high"
 },
@@ -201,6 +181,10 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN5Comms17HandleLowLevelMsgEPhii",
+"confidence": "high"
+},
+{
 "name": "__ZN5Comms26UpdateDiscoverServers_WIFIEv",
 "confidence": "medium"
 },
@@ -241,36 +225,8 @@
 "confidence": "high"
 },
 {
-"name": "__ZNK14WeaponSwitcher9IsPointInEii",
-"confidence": "high"
-},
-{
-"name": "__ZN14WeaponSwitcher8SwitchToEi",
-"confidence": "high"
-},
-{
-"name": "__ZN14WeaponSwitcher13OnStateChangeEN20FlashEventableObject6eStateE",
+"name": "__ZN17FlashEventManager17ProcessEventAsyncEPK6IEventPK12EventManager",
 "confidence": "medium"
-},
-{
-"name": "__ZNK14WeaponSwitcher21FindIndexAfterReleaseEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN14WeaponSwitcher23InterpolateAfterReleaseEv",
-"confidence": "high"
-},
-{
-"name": "__ZN14WeaponSwitcher15UpdateInstantlyEv",
-"confidence": "low"
-},
-{
-"name": "__ZN14WeaponSwitcherC2EPKcS1_S1_",
-"confidence": "medium"
-},
-{
-"name": "__ZN17FlashEventManager11OnInterruptEb",
-"confidence": "low"
 },
 {
 "name": "__ZN8MpPlayer17GetPositionInTimeERSt6vectorI14PlayerPositionSaIS1_EEi",
@@ -293,27 +249,11 @@
 "confidence": "medium"
 },
 {
-"name": "__ZNK11CBulletTime36SFXThatForbidsBulletTimeSFXIsPlayingEv",
-"confidence": "high"
-},
-{
-"name": "__ZN11CBulletTime8ActivateEb",
-"confidence": "high"
-},
-{
 "name": "__ZN11CBulletTime10DeactivateEv",
 "confidence": "high"
 },
 {
-"name": "__ZNK14RotateJoystick9IsPointInEii",
-"confidence": "high"
-},
-{
 "name": "__ZN14RotateJoystick7onEventEffffff",
-"confidence": "medium"
-},
-{
-"name": "__ZN14RotateJoystickC2Ev",
 "confidence": "medium"
 },
 {
@@ -385,10 +325,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN15VoxSoundManager23GetPlayCursorByHandleIdEPKcx",
-"confidence": "medium"
-},
-{
 "name": "__ZN15VoxSoundManager15OnSkipCinematicEv",
 "confidence": "high"
 },
@@ -413,10 +349,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN11SlomoButtonC2Ei",
-"confidence": "medium"
-},
-{
 "name": "__ZN16CBulletComponent18DamageSingleObjectEP11CGameObject",
 "confidence": "medium"
 },
@@ -437,44 +369,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CCameraShaker11GetInstanceEv",
-"confidence": "high"
-},
-{
 "name": "__ZN13CCameraShaker11StartRecoilEv",
 "confidence": "low"
 },
 {
 "name": "__ZN13CCameraShaker12UpdateRecoilEi",
 "confidence": "medium"
-},
-{
-"name": "__ZN12StanceButton9SetBoundsEPN6glitch4core4rectIiEEii",
-"confidence": "high"
-},
-{
-"name": "__ZNK12StanceButton9IsPointInEii",
-"confidence": "high"
-},
-{
-"name": "__ZN12StanceButtonD2Ev",
-"confidence": "high"
-},
-{
-"name": "__ZN12StanceButton13OnStateChangeEN20FlashEventableObject6eStateE",
-"confidence": "high"
-},
-{
-"name": "__ZN12StanceButtonC2EPKcS1_i",
-"confidence": "medium"
-},
-{
-"name": "__ZNK16InteractableText9IsPointInEii",
-"confidence": "high"
-},
-{
-"name": "__ZN16InteractableText6UpdateEv",
-"confidence": "high"
 },
 {
 "name": "__ZN16InteractableTextC2EPKcS1_S1_i",
@@ -573,18 +473,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN19CAnimationComponent26IsCurrentAnimationFinishedEPv",
-"confidence": "high"
-},
-{
-"name": "__ZN19CAnimationComponentD2Ev",
-"confidence": "low"
-},
-{
-"name": "__ZN19CAnimationComponent4LoadEP13CMemoryStream",
-"confidence": "high"
-},
-{
 "name": "__ZN23CComponentListenerArrayC2Ev",
 "confidence": "high"
 },
@@ -634,14 +522,6 @@
 },
 {
 "name": "__ZN17CBoxNodeComponent4InitEv",
-"confidence": "high"
-},
-{
-"name": "__ZN6Circle4DrawERKN6glitch4core8vector3dIfEEf",
-"confidence": "medium"
-},
-{
-"name": "__ZN19CDebugDrawComponent12DebugCapsuleaSERKS0_",
 "confidence": "high"
 },
 {
@@ -753,10 +633,6 @@
 "confidence": "high"
 },
 {
-"name": "__ZN5Menus16CustomizeGamepadD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN15CLightComponent4LoadEP13CMemoryStream",
 "confidence": "low"
 },
@@ -842,10 +718,6 @@
 },
 {
 "name": "__ZN24PlayerAnimationComponent22AnimationEventCallbackERKN6glitch7collada15STriggeredEventEPv",
-"confidence": "medium"
-},
-{
-"name": "__ZN15BlendController11checkEventsEv",
 "confidence": "medium"
 },
 {
@@ -1009,10 +881,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN11CGameObject13PlayAnimationEPKcbbi",
-"confidence": "high"
-},
-{
 "name": "__ZN11CGameObject18OnReceiverAttachedEjb",
 "confidence": "high"
 },
@@ -1047,10 +915,6 @@
 {
 "name": "__ZN11CGameObject17InitComponentMeshEP14CComponentMesh",
 "confidence": "low"
-},
-{
-"name": "__ZN11CGameCamera16StartDeathCameraEP11CGameObject",
-"confidence": "high"
 },
 {
 "name": "__ZN11CGameCamera6UpdateEi",
@@ -1137,8 +1001,8 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CZonesManager4InitEv",
-"confidence": "low"
+"name": "__ZN13CZonesManager16UpdateVisibilityEPKN6glitch5scene12SViewFrustumE",
+"confidence": "high"
 },
 {
 "name": "__ZN11PostEffects14ActivateEffectENS_12EPostEffectsE",
@@ -1153,7 +1017,35 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN11PostEffects16EffectParamFlash4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE",
+"confidence": "high"
+},
+{
+"name": "__ZN11PostEffects18EffectParamBloomHD4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE",
+"confidence": "high"
+},
+{
+"name": "__ZN11PostEffects16EffectParamBloom4InitEN5boost13intrusive_ptrIN6glitch5video9CMaterialEEE",
+"confidence": "high"
+},
+{
 "name": "__ZN6glitch5video12IVideoDriver11setViewportERKNS_4core4rectIiEE",
+"confidence": "high"
+},
+{
+"name": "__ZN13CBoxSceneNode18UpdateVertexBufferEv",
+"confidence": "medium"
+},
+{
+"name": "__ZNK13CBoxSceneNode11getMaterialEj",
+"confidence": "high"
+},
+{
+"name": "__ZN13CBoxSceneNodeC1Ei",
+"confidence": "medium"
+},
+{
+"name": "__ZN13CBoxSceneNode19onRegisterSceneNodeEv",
 "confidence": "high"
 },
 {
@@ -1173,6 +1065,10 @@
 "confidence": "low"
 },
 {
+"name": "__ZN13CBoxSceneNodeD1Ev",
+"confidence": "medium"
+},
+{
 "name": "__ZN16CBulletSceneNode6renderEPv",
 "confidence": "medium"
 },
@@ -1182,6 +1078,10 @@
 },
 {
 "name": "__ZN26CustomSceneNodeAnimatorSet18updateRotationNodeEv",
+"confidence": "high"
+},
+{
+"name": "__ZN26CustomSceneNodeAnimatorSet12setAnimationEibf",
 "confidence": "high"
 },
 {
@@ -1210,6 +1110,10 @@
 },
 {
 "name": "__ZN30CustomSceneNodeAnimatorBlender20applyAnimationValuesEj",
+"confidence": "medium"
+},
+{
+"name": "__ZN26CustomSceneNodeAnimatorSet20applyAnimationValuesEj",
 "confidence": "medium"
 },
 {
@@ -1246,6 +1150,22 @@
 },
 {
 "name": "__ZN18CCylinderSceneNode24GenerateCylinderVerticesEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN18LensFlareSceneNode8SetAlphaEh",
+"confidence": "high"
+},
+{
+"name": "__ZN18LensFlareSceneNode19onRegisterSceneNodeEv",
+"confidence": "low"
+},
+{
+"name": "__ZN18LensFlareSceneNode8SetScaleEf",
+"confidence": "medium"
+},
+{
+"name": "__ZN18LensFlareSceneNode9onAnimateEj",
 "confidence": "medium"
 },
 {
@@ -1301,6 +1221,18 @@
 "confidence": "low"
 },
 {
+"name": "__ZN13CAIController12AlertEnemiesEP11CGameObject",
+"confidence": "low"
+},
+{
+"name": "__ZN13CAIController13RegisterEnemyEP11CGameObject",
+"confidence": "high"
+},
+{
+"name": "__ZN8CAIGroup10DeactivateEP11CGameObject",
+"confidence": "high"
+},
+{
 "name": "__ZN18CJumpZoneComponentD2Ev",
 "confidence": "high"
 },
@@ -1342,14 +1274,6 @@
 },
 {
 "name": "__ZN10CLobbySkinC2ER12_FRIEND_LISTPcS2_iiSs",
-"confidence": "medium"
-},
-{
-"name": "__ZN18XPlayerLeaderBoard16processMyRankingEPc",
-"confidence": "medium"
-},
-{
-"name": "__ZN18XPlayerLeaderBoard20processRankingAroundEPc",
 "confidence": "medium"
 },
 {
@@ -1409,10 +1333,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZNK14FlashArrowMenu9IsPointInEii",
-"confidence": "high"
-},
-{
 "name": "__ZN14FlashArrowMenu13InterpolateToEv",
 "confidence": "medium"
 },
@@ -1457,10 +1377,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN14FlashArrowMenu12ProcessSlideEib",
-"confidence": "high"
-},
-{
 "name": "__ZN14FlashArrowMenu14LoadNewContentERSt6vectorISsSaISsEEiSs",
 "confidence": "medium"
 },
@@ -1477,11 +1393,27 @@
 "confidence": "high"
 },
 {
+"name": "__ZN14FlashRankTable16FillInTableFieldEiiSsif",
+"confidence": "high"
+},
+{
+"name": "__ZN14FlashRankTable10SetVisibleEb",
+"confidence": "low"
+},
+{
 "name": "__ZN14FlashRankTable9InitTableESs",
 "confidence": "low"
 },
 {
 "name": "__ZN23CRollingBarrelComponent8SetStateEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN18FlashJoinGameTable15DetectSelectionEv",
+"confidence": "high"
+},
+{
+"name": "__ZN18FlashJoinGameTable18AddTableVisibleRowESsSsiiSs",
 "confidence": "medium"
 },
 {
@@ -1595,14 +1527,6 @@
 {
 "name": "__ZN16GS_FlashMainMenu6CreateEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN14CTrophyManager16OnMpMatchStartedEv",
-"confidence": "high"
-},
-{
-"name": "__ZN14CTrophyManager14OnSpLevelStartEv",
-"confidence": "high"
 },
 {
 "name": "__ZN14CTrophyManager14LoadCheckpointER13CMemoryStream",
@@ -1949,10 +1873,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN3vox14NativePlaylist17PeekAtNextElementEv",
-"confidence": "high"
-},
-{
 "name": "__ZN3vox14NativePlaylist8SetStateERS0_",
 "confidence": "high"
 },
@@ -2023,10 +1943,6 @@
 {
 "name": "__ZN3vox22VoxNativeSubDecoderPCM13DecodeSegmentEPviPNS_12SegmentStateE",
 "confidence": "medium"
-},
-{
-"name": "__ZN3vox19VoxNativeSubDecoder25EmulateMixSegmentInBufferEiPNS_12SegmentStateE",
-"confidence": "high"
 },
 {
 "name": "__ZN3vox19VoxNativeSubDecoder18MixSegmentInBufferEPsiPNS_12SegmentStateE",
@@ -2233,20 +2149,12 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CIPhoneSocket4SendEPci",
-"confidence": "medium"
-},
-{
 "name": "__ZN13CIPhoneSocket6SelectEN15GLXPlayerSocket17XSocketSelectFlagE",
 "confidence": "high"
 },
 {
 "name": "__ZN13CIPhoneSocket7ConnectEv",
 "confidence": "medium"
-},
-{
-"name": "__ZN13CIPhoneSocketD2Ev",
-"confidence": "high"
 },
 {
 "name": "__ZN13CIPhoneSocket13ConnectByNameEPct",
@@ -2273,10 +2181,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN13CIPhoneSocketC1EPciP23GLXPlayerSocketObserver",
-"confidence": "high"
-},
-{
 "name": "__ZN13CIPhoneSocket6AcceptEv",
 "confidence": "medium"
 },
@@ -2301,8 +2205,12 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN15ConnectionLobby23sendGetLobbyListPackageEiiihP23CLobbyParameterAndQueryh12LobbyVersion",
+"confidence": "medium"
+},
+{
 "name": "__ZN15ConnectionLobby14receiveDataLenEv",
-"confidence": "high"
+"confidence": "medium"
 },
 {
 "name": "__ZN15ConnectionLobby36sendCreateLobbyPackageWithGameCenterEiPchhiS0_iS0_iP23CLobbyParameterAndQuerySt4listISsSaISsEEi",
@@ -2377,6 +2285,22 @@
 "confidence": "high"
 },
 {
+"name": "__ZN6glitch2ps5PDBoxC2Efff",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2ps8PDSphereC2ERKNS_4core8vector3dIfEEff",
+"confidence": "high"
+},
+{
+"name": "__ZNK6glitch2ps10PDCylinder8generateERNS0_8PSRandomE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2ps10PDCylinder9transformERKNS_4core8CMatrix4IfEE",
+"confidence": "high"
+},
+{
 "name": "__ZN6glitch7collada15animation_track13CVisibilityEx18getKeyBasedValueExERKNS0_18SAnimationAccessorEiPv",
 "confidence": "high"
 },
@@ -2407,6 +2331,10 @@
 {
 "name": "__ZN6glitch7collada16CColladaDatabase19getAnimationTrackExEPKNS0_10SAnimationE",
 "confidence": "medium"
+},
+{
+"name": "___tcf_32",
+"confidence": "high"
 },
 {
 "name": "__ZNK6glitch7collada16CColladaDatabase12getAnimationEPKcNS0_8SChannel4TypeES3_",
@@ -2443,6 +2371,174 @@
 {
 "name": "__ZNK6glitch7collada16CColladaDatabase15getDefaultValueEPKcNS0_8SChannel4TypeEPPvS6_",
 "confidence": "medium"
+},
+{
+"name": "___tcf_7",
+"confidence": "high"
+},
+{
+"name": "___tcf_6",
+"confidence": "high"
+},
+{
+"name": "___tcf_48",
+"confidence": "high"
+},
+{
+"name": "___tcf_15",
+"confidence": "high"
+},
+{
+"name": "___tcf_14",
+"confidence": "high"
+},
+{
+"name": "___tcf_13",
+"confidence": "high"
+},
+{
+"name": "___tcf_12",
+"confidence": "high"
+},
+{
+"name": "___tcf_11",
+"confidence": "high"
+},
+{
+"name": "___tcf_10",
+"confidence": "high"
+},
+{
+"name": "___tcf_9",
+"confidence": "high"
+},
+{
+"name": "___tcf_8",
+"confidence": "high"
+},
+{
+"name": "___tcf_31",
+"confidence": "high"
+},
+{
+"name": "___tcf_30",
+"confidence": "high"
+},
+{
+"name": "___tcf_29",
+"confidence": "high"
+},
+{
+"name": "___tcf_28",
+"confidence": "high"
+},
+{
+"name": "___tcf_27",
+"confidence": "high"
+},
+{
+"name": "___tcf_26",
+"confidence": "high"
+},
+{
+"name": "___tcf_25",
+"confidence": "high"
+},
+{
+"name": "___tcf_24",
+"confidence": "high"
+},
+{
+"name": "___tcf_23",
+"confidence": "high"
+},
+{
+"name": "___tcf_22",
+"confidence": "high"
+},
+{
+"name": "___tcf_21",
+"confidence": "high"
+},
+{
+"name": "___tcf_20",
+"confidence": "high"
+},
+{
+"name": "___tcf_19",
+"confidence": "high"
+},
+{
+"name": "___tcf_18",
+"confidence": "high"
+},
+{
+"name": "___tcf_17",
+"confidence": "high"
+},
+{
+"name": "___tcf_16",
+"confidence": "high"
+},
+{
+"name": "___tcf_47",
+"confidence": "high"
+},
+{
+"name": "___tcf_46",
+"confidence": "high"
+},
+{
+"name": "___tcf_45",
+"confidence": "high"
+},
+{
+"name": "___tcf_44",
+"confidence": "high"
+},
+{
+"name": "___tcf_43",
+"confidence": "high"
+},
+{
+"name": "___tcf_42",
+"confidence": "high"
+},
+{
+"name": "___tcf_41",
+"confidence": "high"
+},
+{
+"name": "___tcf_40",
+"confidence": "high"
+},
+{
+"name": "___tcf_39",
+"confidence": "high"
+},
+{
+"name": "___tcf_38",
+"confidence": "high"
+},
+{
+"name": "___tcf_37",
+"confidence": "high"
+},
+{
+"name": "___tcf_36",
+"confidence": "high"
+},
+{
+"name": "___tcf_35",
+"confidence": "high"
+},
+{
+"name": "___tcf_34",
+"confidence": "high"
+},
+{
+"name": "___tcf_33",
+"confidence": "high"
 },
 {
 "name": "__ZN6glitch7collada14CEventsManagerD2Ev",
@@ -2521,6 +2617,10 @@
 "confidence": "high"
 },
 {
+"name": "__ZN6glitch7collada24CParticleSystemSceneNode4initEv",
+"confidence": "low"
+},
+{
 "name": "__ZN6glitch7collada24CParticleSystemSceneNode6renderEPv",
 "confidence": "medium"
 },
@@ -2553,16 +2653,24 @@
 "confidence": "low"
 },
 {
-"name": "__ZN6glitch7collada18CSceneNodeAnimatorC1ERKNS0_16CColladaDatabaseERNS0_22SLibraryAnimationClipsE",
+"name": "__ZNK6glitch7collada14CRootSceneNode11getMaterialEj",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada14CRootSceneNode15getMorphingMeshEPKc",
 "confidence": "low"
 },
 {
-"name": "__ZN6glitch7collada21CSceneNodeAnimatorSet22computeAnimationValuesEj",
-"confidence": "medium"
+"name": "__ZNK6glitch7collada14CRootSceneNode11hasMaterialEPKc",
+"confidence": "low"
 },
 {
-"name": "__ZN6glitch7collada21CSceneNodeAnimatorSet20applyAnimationValuesEj",
-"confidence": "medium"
+"name": "__ZN6glitch7collada14CRootSceneNode11resolveURLsEv",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch7collada18CSceneNodeAnimatorC1ERKNS0_16CColladaDatabaseERNS0_22SLibraryAnimationClipsE",
+"confidence": "low"
 },
 {
 "name": "__ZN6glitch7collada13CAnimationSet7compileEv",
@@ -2633,18 +2741,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6glitch3gui11CGUIEditBox9breakTextEv",
-"confidence": "high"
-},
-{
-"name": "__ZN6glitch3gui11CGUIEditBox4drawEv",
-"confidence": "medium"
-},
-{
-"name": "__ZN6glitch3gui11CGUIEditBox10processKeyERKNS_6SEventE",
-"confidence": "high"
-},
-{
 "name": "__ZN6glitch3gui15CGUIEnvironment21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE",
 "confidence": "high"
 },
@@ -2681,10 +2777,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6glitch3gui8CGUIFontD2Ev",
-"confidence": "high"
-},
-{
 "name": "__ZN6glitch3gui8CGUIFont18readPositions32bitERKN5boost13intrusive_ptrINS_5video6CImageEEERi",
 "confidence": "medium"
 },
@@ -2703,14 +2795,6 @@
 {
 "name": "__ZN6glitch3gui9CGUIImage8setImageERKN5boost13intrusive_ptrINS_5video8ITextureEEE",
 "confidence": "high"
-},
-{
-"name": "__ZN6glitch3gui11CGUIListBox10insertItemEjPKwi",
-"confidence": "high"
-},
-{
-"name": "__ZN6glitch3gui11CGUIListBox21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE",
-"confidence": "low"
 },
 {
 "name": "__ZN6glitch3gui11CGUIListBox7onEventERKNS_6SEventE",
@@ -2753,10 +2837,6 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6glitch3gui14CGUIStaticText4drawEv",
-"confidence": "medium"
-},
-{
 "name": "__ZN6glitch3gui7CGUITabC1EiPNS0_15IGUIEnvironmentEPNS0_11IGUIElementERKNS_4core4rectIiEEi",
 "confidence": "high"
 },
@@ -2777,19 +2857,7 @@
 "confidence": "medium"
 },
 {
-"name": "__ZN6glitch3gui9CGUITableC1EPNS0_15IGUIEnvironmentEPNS0_11IGUIElementEiNS_4core4rectIiEEbbb",
-"confidence": "medium"
-},
-{
 "name": "__ZN6glitch3gui9CGUITable7onEventERKNS_6SEventE",
-"confidence": "medium"
-},
-{
-"name": "__ZN6glitch3gui9CGUITable21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE",
-"confidence": "low"
-},
-{
-"name": "__ZN6glitch3gui11CGUIToolBarC1EPNS0_15IGUIEnvironmentEPNS0_11IGUIElementEiNS_4core4rectIiEE",
 "confidence": "medium"
 },
 {
@@ -2827,6 +2895,42 @@
 {
 "name": "__ZN6glitch2io9CReadFile9readAsyncEPvjlPFviiPNS0_9IReadFileES2_ES2_",
 "confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io20CXMLAttributesReader20readAttributeFromXMLEPNS0_11IAttributesE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io20CXMLAttributesWriter10writeGroupEPNS0_11IAttributesE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter14writeLineBreakEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter15writeClosingTagEPKw",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter14writeAttributeEPKwS3_",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter12writeElementEPKwbS3_S3_S3_S3_S3_S3_S3_S3_S3_S3_",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter14writeXMLHeaderEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriter9writeTextEPKw",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io10CXMLWriterC1EPNS0_10IWriteFileE",
+"confidence": "high"
 },
 {
 "name": "__ZN6glitch2io10CZipReader24releaseUnusedPoolHandlesEv",
@@ -2931,6 +3035,10 @@
 {
 "name": "__ZN6glitch5scene13SAnimatedMesh7getMeshEiiii",
 "confidence": "high"
+},
+{
+"name": "__ZN6glitch5scene37CParticleAnimatedMeshSceneNodeEmitter24setAnimatedMeshSceneNodeEPNS0_22IAnimatedMeshSceneNodeE",
+"confidence": "low"
 },
 {
 "name": "__ZN6glitch5scene24CParticleSystemSceneNode5cloneEv",
@@ -3049,6 +3157,18 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN6glitch5scene16CSkyBoxSceneNode6renderEPv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5scene16CSkyBoxSceneNodeC1EPNS_5video12IVideoDriverERKN5boost13intrusive_ptrINS2_8ITextureEEESA_SA_SA_SA_SA_i",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch5video8ITexture7setWrapENS0_15E_TEXTURE_CLAMPE",
+"confidence": "high"
+},
+{
 "name": "__ZN6glitch5scene17CTerrainSceneNode28preRenderIndicesCalculationsEv",
 "confidence": "medium"
 },
@@ -3133,11 +3253,31 @@
 "confidence": "low"
 },
 {
-"name": "__ZN6glitch5video19CCommonGLDriverBase9drawQuadsERKNS_4core4rectIiEERKNS3_IfEEPKNS0_6SColorE",
+"name": "__ZN6glitch5video19CCommonGLDriverBase14initExtensionsEPKh",
 "confidence": "medium"
 },
 {
-"name": "__ZN6glitch5video19CCommonGLDriverBase12CTextureBaseD1Ev",
+"name": "__ZN6glitch5video19CCommonGLDriverBaseC2EPNS_7IDeviceEPNS0_14IShaderManagerE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video19CCommonGLDriverBase12CTextureBase7mapImplEhNS0_23E_TEXTURE_CUBE_MAP_FACEEh",
+"confidence": "high"
+},
+{
+"name": "__ZNK6glitch5video19CCommonGLDriverBase17CRenderTargetBase14getTargetCountENS0_13IRenderTarget17E_ATTACHMENT_TYPEE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video19CCommonGLDriverBase17CRenderTargetBase9setTargetENS0_13IRenderTarget17E_ATTACHMENT_TYPEENS0_14E_PIXEL_FORMATERKNS_4core11dimension2dIiEEPvj",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video19CCommonGLDriverBase17CRenderTargetBase12removeTargetENS0_13IRenderTarget17E_ATTACHMENT_TYPEEj",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video19CCommonGLDriverBase15fixUpScreenAreaERKNS_4core4rectIiEERiS7_S7_S7_bb",
 "confidence": "high"
 },
 {
@@ -3145,11 +3285,47 @@
 "confidence": "low"
 },
 {
-"name": "__ZN6glitch5video6CImage8initDataEb",
+"name": "__ZN6glitch5video18CGLSLShaderManager20createShaderInternalEPKcN5boost13intrusive_ptrINS0_15CGLSLShaderCodeEEES7_",
 "confidence": "high"
 },
 {
+"name": "__ZN6glitch5video18CGLSLShaderManager16createShaderCodeEPKcNS0_13E_SHADER_TYPEES3_PNS_2io9IReadFileE",
+"confidence": "low"
+},
+{
+"name": "__ZNK6glitch5video6CImage8getPixelEjj",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6CImage8setPixelEjjRKNS0_6SColorE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6CImage13copyToScalingEPvjjNS0_14E_PIXEL_FORMATEji",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch5video6CImage4fillERKNS0_6SColorE",
+"confidence": "medium"
+},
+{
 "name": "__ZN6glitch5video6CImage6copyToERKN5boost13intrusive_ptrIS1_EERKNS_4core10position2dIiEERKNS7_4rectIiEEPSE_j",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video6CImage13copyToScalingERKN5boost13intrusive_ptrIS1_EEi",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video16A1R5G5B5toSColorEt",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video14R5G6B5toSColorEt",
+"confidence": "high"
+},
+{
+"name": "__ZNK6glitch5video15CImageLoaderBMP9loadImageEPNS_2io9IReadFileE",
 "confidence": "medium"
 },
 {
@@ -3251,6 +3427,10 @@
 {
 "name": "__ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE14grabParametersEv",
 "confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt",
+"confidence": "high"
 },
 {
 "name": "__ZN6glitch5video6detail19IMaterialParametersINS0_17CMaterialRendererENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS0_6SColorEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSC_",
@@ -3693,8 +3873,40 @@
 "confidence": "high"
 },
 {
+"name": "__ZNK6glitch5video14CVertexStreams9getStreamENS0_18E_VERTEX_ATTRIBUTEEPKNS0_13SVertexStreamES5_",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video14CVertexStreams9getStreamENS0_18E_VERTEX_ATTRIBUTEEPNS0_13SVertexStreamES4_",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video14CVertexStreams11copyStreamsERKN5boost13intrusive_ptrIKS1_EEjjij",
+"confidence": "medium"
+},
+{
+"name": "__ZNK6glitch5video14CVertexStreams18computeBoundingBoxEjjRNS_4core8aabbox3dIfEE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video14CVertexStreams12setupStreamsERKN5boost13intrusive_ptrINS0_7IBufferEEEj",
+"confidence": "medium"
+},
+{
 "name": "__ZN6glitch5video14CVertexStreams10setStreamsERKN5boost13intrusive_ptrIS1_EEjib",
 "confidence": "medium"
+},
+{
+"name": "__ZN6glitch5video14CVertexStreams12updateStatesEb",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch5video14CVertexStreams8allocateEhj",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5video14IShaderManager28clearDriverSpecificResourcesEv",
+"confidence": "low"
 },
 {
 "name": "__ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video7IShaderEEEtLb0ENS5_6detail13shadermanager17SShaderPropertiesENS1_15sidedcollection12SValueTraitsEE6removeEtb",
@@ -3703,6 +3915,10 @@
 {
 "name": "__ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video7IShaderEEEtLb0ENS5_6detail13shadermanager17SShaderPropertiesENS1_15sidedcollection12SValueTraitsEE6insertEPKcRKS7_b",
 "confidence": "low"
+},
+{
+"name": "__ZN6glitch5video14IShaderManager4initEPNS0_12IVideoDriverEb",
+"confidence": "high"
 },
 {
 "name": "__ZN6glitch5video12IVideoDriver28setFramebufferScreenInternalERKNS_4core4rectIiEE",
@@ -3769,12 +3985,24 @@
 "confidence": "high"
 },
 {
+"name": "__ZN6glitch5scene17CAppendMeshBuffer11beginAppendEv",
+"confidence": "high"
+},
+{
 "name": "__ZN6glitch5video23makeDefaultAttributeMapEPKNS0_14CVertexStreamsEPh",
 "confidence": "low"
 },
 {
 "name": "__ZN6glitch5video12IVideoDriver16drawPendingBatchEv",
 "confidence": "medium"
+},
+{
+"name": "__ZN6glitch3res4File4InitEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch3res4File4InitEPNS0_10FileReaderE",
+"confidence": "low"
 },
 {
 "name": "__ZN6glitch5scene14createConeMeshEjPNS_5video12IVideoDriverEffjRKNS1_6SColorES6_f",
@@ -3801,7 +4029,91 @@
 "confidence": "low"
 },
 {
+"name": "__ZN6glitch4core18computeBoundingBoxEPKvNS_5video29E_VERTEX_ATTRIBUTE_VALUE_TYPEEjjjRNS0_8aabbox3dIfEE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada23CSceneNodeAnimatorDelta20applyAnimationValuesEj",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail35CColladaHardwareMatrixSkinTechnique23checkAvailabilityStaticERKNS_5video10STechniqueE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail35CColladaHardwareMatrixSkinTechnique15preparePtrCacheEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail35CColladaHardwareMatrixSkinTechnique18computeBoundingBoxEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail35CColladaHardwareMatrixSkinTechniqueC1ERNS0_5SSkinERNS0_10SSkinCacheE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail35CColladaHardwareMatrixSkinTechnique12prepareCacheEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail29CColladaSoftwareSkinTechnique15preparePtrCacheEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail29CColladaSoftwareSkinTechnique18computeBoundingBoxEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail29CColladaSoftwareSkinTechnique4skinERNS0_11SSkinBufferEPNS_5scene11CMeshBufferE",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch7collada6detail29CColladaSoftwareSkinTechniqueC1ERNS0_5SSkinERNS0_10SSkinCacheE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail21IColladaSkinTechnique15initProxyBufferEPNS_5scene11CMeshBufferERNS0_11SSkinBufferERNS0_5SSkinEPNS_5video12IVideoDriverE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail33CColladaHardwareQuatSkinTechnique23checkAvailabilityStaticERKNS_5video10STechniqueE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail33CColladaHardwareQuatSkinTechnique15preparePtrCacheEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail33CColladaHardwareQuatSkinTechnique4skinERNS0_11SSkinBufferEPNS_5scene11CMeshBufferE",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch7collada6detail33CColladaHardwareQuatSkinTechnique18computeBoundingBoxEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail33CColladaHardwareQuatSkinTechniqueC1ERNS0_5SSkinERNS0_10SSkinCacheE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail36CColladaHardwareTextureSkinTechnique15preparePtrCacheEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada6detail36CColladaHardwareTextureSkinTechnique18computeBoundingBoxEv",
+"confidence": "medium"
+},
+{
 "name": "__ZN6glitch7collada6detail36CColladaHardwareTextureSkinTechnique12prepareCacheEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada6detail36CColladaHardwareTextureSkinTechniqueC1ERNS0_5SSkinERNS0_10SSkinCacheE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch5scene17CMeshConnectivity13creatEdgeListEb",
 "confidence": "medium"
 },
 {
@@ -3810,6 +4122,18 @@
 },
 {
 "name": "__ZN6glitch5video6detail19IMaterialParametersINS0_31CGlobalMaterialParameterManagerENS1_30globalmaterialparametermanager10SEmptyBaseEE14dropParametersEv",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch4core23overridePrimitiveStreamERKNS_5video16CPrimitiveStreamEjjRS2_ji",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch4core13copyParameterERKN5boost13intrusive_ptrINS_5video9CMaterialEEEtRKNS2_IKS4_EEt",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch4core22copyMaterialParametersERKN5boost13intrusive_ptrINS_5video9CMaterialEEERKNS2_IKS4_EE",
 "confidence": "low"
 },
 {
@@ -3849,7 +4173,31 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN6glitch2io16CMemoryWriteFile5writeEPKvj",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2io10CZipWriter5closeEv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io4saveERKNS_5video16CPrimitiveStreamEPNS0_10IWriteFileEb",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io4saveERKN5boost13intrusive_ptrIKNS_5video14CVertexStreamsEEEPNS0_10IWriteFileEb",
+"confidence": "low"
+},
+{
+"name": "__ZN6glitch2io6loadVSEPNS0_9IReadFileEbPNS_5video12IVideoDriverE",
+"confidence": "low"
+},
+{
 "name": "__ZN6glitch2io16SStreamItrWriter15writeAndAdvanceEPNS0_10IWriteFileEb",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch2io16SStreamItrLoader14loadAndAdvanceEPNS0_9IReadFileEb",
 "confidence": "medium"
 },
 {
@@ -3909,12 +4257,52 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN6glitch2ps25PSBillboardTexCoordsBakerINS0_12GNPSParticleEE23getPerParticleTexCoordsEPKNS0_16IParticleContextIS2_EEN9__gnu_cxx17__normal_iteratorIPKS2_St6vectorIS2_NS_4core10SAllocatorIS2_LNS_6memory13E_MEMORY_HINTE0EEEEEE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2ps24PSBillboardPositionBakerINS0_9SParticleEE22getPerParticlePositionEPKNS0_16IParticleContextIS2_EEN9__gnu_cxx17__normal_iteratorIPKS2_St6vectorIS2_NS_4core10SAllocatorIS2_LNS_6memory13E_MEMORY_HINTE0EEEEEE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch2ps24PSBillboardPositionBakerINS0_12GNPSParticleEE22getPerParticlePositionEPKNS0_16IParticleContextIS2_EEN9__gnu_cxx17__normal_iteratorIPKS2_St6vectorIS2_NS_4core10SAllocatorIS2_LNS_6memory13E_MEMORY_HINTE0EEEEEE",
+"confidence": "high"
+},
+{
+"name": "__ZNK6glitch7collada18SAnimationAccessor9getLengthEi",
+"confidence": "medium"
+},
+{
 "name": "__ZN6glitch7collada17CCoronasSceneNode6renderEPv",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada26CAnimationStreamingManager7releaseEPNS0_16CColladaDatabaseE",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada15CAnimationBlockC2ERKNS0_16CColladaDatabaseEPKNS0_14SAnimationClipEi",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada26CAnimationStreamingManager17getAnimationBlockERNS0_24SAnimationBlockSearchKeyE",
+"confidence": "medium"
+},
+{
+"name": "__ZN6glitch7collada15CAnimationBlock16prepareNextBlockEv",
+"confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada26CAnimationStreamingManager17getAnimationBlockERNS0_24SAnimationBlockSearchKeyERN5boost13intrusive_ptrINS0_15CAnimationBlockEEE",
 "confidence": "medium"
 },
 {
 "name": "__ZNK6glitch7collada33CGlitchNewParticleSystemSceneNode14getBoundingBoxEv",
 "confidence": "high"
+},
+{
+"name": "__ZN6glitch7collada33CGlitchNewParticleSystemSceneNode4initEv",
+"confidence": "low"
 },
 {
 "name": "__ZN6glitch7collada33CGlitchNewParticleSystemSceneNode6renderEPv",
@@ -3937,8 +4325,68 @@
 "confidence": "medium"
 },
 {
+"name": "__ZN7gameswf12display_list7advanceEf",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf12display_list22replace_display_objectEPNS_9characterEiPKNS_6cxformEPKNS_6matrixEPKNS_6effectEft",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf15gaussian_kernelEPfi",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf13filter_engine12apply_blur_vERNS0_6paramsE",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf13filter_engine12apply_blur_hERNS0_6paramsE",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf13filter_engine5applyERNS0_6paramsE",
+"confidence": "low"
+},
+{
+"name": "__ZN7gameswf9as_object9to_numberEv",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf9as_object12create_protoERKNS_8as_valueE",
+"confidence": "low"
+},
+{
 "name": "__ZN7gameswf9as_object4dumpERNS_9tu_stringE",
 "confidence": "low"
+},
+{
+"name": "__ZN7gameswf6player22notify_unused_instanceEPNS_9characterE",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf9character19notify_need_advanceEv",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf15sprite_instance10goto_frameEi",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf20triangle_intersector7processEPNS_5pointES2_RNS_5arrayIS1_EE",
+"confidence": "high"
+},
+{
+"name": "__ZN7gameswf19tesselator_accepter17callback_end_trisEPS0_",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf19tesselator_accepter18callback_end_stripEPS0_",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf19edit_text_character10get_memberERKNS_10tu_stringiEPNS_8as_valueE",
+"confidence": "medium"
 },
 {
 "name": "__ZNK7gameswf8as_valueeqERKS0_",
@@ -4019,6 +4467,22 @@
 {
 "name": "__ZN8RenderFX6UpdateEib",
 "confidence": "medium"
+},
+{
+"name": "__ZN7gameswf26default_bitmap_font_entity14get_char_imageEPNS_17bitmap_glyph_dataEtiPNS_20bitmap_glyph_metricsE",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf21bitmap_glyph_provider15get_font_entityERKNS_9tu_stringEbb",
+"confidence": "low"
+},
+{
+"name": "__ZN7gameswf13texture_cache27get_region_size_requirementERiS1_",
+"confidence": "medium"
+},
+{
+"name": "__ZN7gameswf13texture_cache16find_used_regionEii",
+"confidence": "low"
 },
 {
 "name": "__ZN15bitmap_info_ogl6layoutEv",
