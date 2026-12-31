@@ -153,17 +153,18 @@ void CMotionComponent::OnEvent(int eventType, const void *data)
                     break;
             }
             IComponent::m_gameObject->SetPosition(position);
-        } else {
-            if (m_unk_24 == MOTION_WALK || m_unk_24 == MOTION_RUN || m_unk_24 == 8 || m_unk_24 == MOTION_SLIDE ||
-                m_unk_24 == MOTION_STRAFE_LEFT || m_unk_24 == MOTION_STRAFE_RIGHT) {
-                m_unk_48 = *static_cast<const glitch::core::vector3df *>(data);
-                m_unk_48.rotateXYBy(IComponent::m_gameObject->m_unk_64.Z);
-                UpdateMotion();
-            } else if (m_unk_24 == MOTION_JUMP_LEFT || m_unk_24 == MOTION_JUMP_RIGHT || m_unk_24 == MOTION_JUMP_FORWARD) {
-                m_unk_48 = *static_cast<const glitch::core::vector3df *>(data);
-                m_unk_48.rotateXYBy(IComponent::m_gameObject->m_unk_64.Z);
-                UpdateMotion();
-            }
+            break;
+        }
+
+        if (m_unk_24 == MOTION_WALK || m_unk_24 == MOTION_RUN || m_unk_24 == 8 || m_unk_24 == MOTION_SLIDE ||
+            m_unk_24 == MOTION_STRAFE_LEFT || m_unk_24 == MOTION_STRAFE_RIGHT) {
+            m_unk_48 = *static_cast<const glitch::core::vector3df *>(data);
+            m_unk_48.rotateXYBy(IComponent::m_gameObject->m_unk_64.Z);
+            UpdateMotion();
+        } else if (m_unk_24 == MOTION_JUMP_LEFT || m_unk_24 == MOTION_JUMP_RIGHT || m_unk_24 == MOTION_JUMP_FORWARD) {
+            m_unk_48 = *static_cast<const glitch::core::vector3df *>(data);
+            m_unk_48.rotateXYBy(IComponent::m_gameObject->m_unk_64.Z);
+            UpdateMotion();
         }
         break;
     }

@@ -22,7 +22,7 @@ DataPacketLobby::DataPacketLobby()
 
 bool DataPacketLobby::addByte(unsigned char value)
 {
-    if (m_messageBody < m_unk_C + 1 && !AllocateMoreMomery())
+    if (m_unk_C + 1 > m_messageBody && !AllocateMoreMomery())
         return false;
 
     unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
@@ -36,7 +36,7 @@ void DataPacketLobby::addPacket(DataPacket *packet)
 {
     int length = packet->getMessageLen();
 
-    if (m_messageBody < length + m_unk_C && !AllocateMoreMomery()) {
+    if (length + m_unk_C > m_messageBody && !AllocateMoreMomery()) {
         return XP_DEBUG_OUT("addPacket failed : memory leak\n", packet);
     }
 
@@ -59,19 +59,19 @@ bool DataPacketLobby::addShortLenString(const char *string, short length)
         return false;
 
     int byteLength = static_cast<int>(length);
-    if (m_messageBody < byteLength + m_unk_C && !AllocateMoreMomery())
-        return false;
-
-    unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
-    int offset = m_unk_C;
-    unsigned short stringLength = static_cast<unsigned short>(length);
-    message[offset] = static_cast<unsigned char>(stringLength >> 8);
-    message[offset + 1] = static_cast<unsigned char>(stringLength);
-    m_unk_C = offset + 2;
-    XP_API_MEMCPY(reinterpret_cast<unsigned char *>(m_messageBody_8) + m_unk_C,
-                  string, static_cast<unsigned int>(byteLength));
-    m_unk_C += byteLength;
-    return true;
+    if (byteLength + m_unk_C <= m_messageBody || AllocateMoreMomery()) {
+        unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
+        int offset = m_unk_C;
+        unsigned short stringLength = static_cast<unsigned short>(length);
+        message[offset] = static_cast<unsigned char>(stringLength >> 8);
+        message[offset + 1] = static_cast<unsigned char>(stringLength);
+        m_unk_C = offset + 2;
+        XP_API_MEMCPY(reinterpret_cast<unsigned char *>(m_messageBody_8) + m_unk_C,
+                      string, static_cast<unsigned int>(byteLength));
+        m_unk_C += byteLength;
+        return true;
+    }
+    return false;
 }
 
 bool DataPacketLobby::addQueryString(const char *string, short length)
@@ -80,14 +80,14 @@ bool DataPacketLobby::addQueryString(const char *string, short length)
         return false;
 
     int byteLength = static_cast<int>(length);
-    if (m_messageBody < byteLength + m_unk_C && !AllocateMoreMomery())
-        return false;
-
-    unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
-    XP_API_MEMCPY(message + m_unk_C, string,
-                  static_cast<unsigned int>(byteLength));
-    m_unk_C += byteLength;
-    return true;
+    if (byteLength + m_unk_C <= m_messageBody || AllocateMoreMomery()) {
+        unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
+        XP_API_MEMCPY(message + m_unk_C, string,
+                      static_cast<unsigned int>(byteLength));
+        m_unk_C += byteLength;
+        return true;
+    }
+    return false;
 }
 
 bool DataPacketLobby::addBlob(char *blob, short length)
@@ -96,7 +96,7 @@ bool DataPacketLobby::addBlob(char *blob, short length)
         length = 0;
 
     int byteLength = static_cast<int>(length);
-    if (m_messageBody < byteLength + 2 + m_unk_C && !AllocateMoreMomery())
+    if (byteLength + 2 + m_unk_C > m_messageBody && !AllocateMoreMomery())
         return false;
 
     addShort(length);
@@ -112,7 +112,7 @@ bool DataPacketLobby::addBlob(char *blob, short length)
 
 bool DataPacketLobby::addFloat(float value)
 {
-    if (m_messageBody < m_unk_C + 4 && !AllocateMoreMomery())
+    if (m_unk_C + 4 > m_messageBody && !AllocateMoreMomery())
         return false;
 
     unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
@@ -128,7 +128,7 @@ bool DataPacketLobby::addFloat(float value)
 
 bool DataPacketLobby::addInt(int value)
 {
-    if (m_messageBody < m_unk_C + 4 && !AllocateMoreMomery())
+    if (m_unk_C + 4 > m_messageBody && !AllocateMoreMomery())
         return false;
 
     unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
@@ -144,7 +144,7 @@ bool DataPacketLobby::addInt(int value)
 
 bool DataPacketLobby::addShort(short value)
 {
-    if (m_messageBody < m_unk_C + 2 && !AllocateMoreMomery())
+    if (m_unk_C + 2 > m_messageBody && !AllocateMoreMomery())
         return false;
 
     unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);

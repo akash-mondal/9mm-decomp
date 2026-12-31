@@ -6,6 +6,16 @@
 #include "game/IComponentEventListener.h"
 #include "game/IEventRecv.h"
 
+struct ScriptParam {
+    enum EType { INTEGER = 0, FLOAT = 1 };
+
+    unsigned char m_type; // +0x0 an EType
+    union {
+        int m_integer; // +0x4
+        float m_float; // +0x4
+    };
+};
+
 // size about 0x38 (never allocated alone)
 struct LuaThread : IEventRecv, IComponentEventListener {
     virtual ~LuaThread(); // slot +0x00 0x1019a2
@@ -27,13 +37,13 @@ struct LuaThread : IEventRecv, IComponentEventListener {
     int m_unk_10; // +0x10
     unsigned int m_unk_14; // +0x14
     CGameObject *m_gameObject; // +0x18
-    int m_unk_1C; // +0x1C
+    lua_State *m_unk_1C; // +0x1C the state of this thread
     lua_State *m_lua_State; // +0x20
     int m_unk_24; // +0x24
     int m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
-    int m_unk_30; // +0x30
-    int m_unk_34; // +0x34
+    void *m_unk_2C; // +0x2C
+    void *m_unk_30; // +0x30
+    bool (*m_unk_34)(void *); // +0x34
 };
 SIZE_IS(LuaThread, 0x38); // estimated
 AT(LuaThread, m_unk_8, 0x8);

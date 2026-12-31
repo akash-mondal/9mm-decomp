@@ -53,13 +53,13 @@ void ConnectionLobby::sendCreateLobbyPackageWithGameCenter(
 
     int friendCount = 0;
     for (std::list<std::string>::iterator it = friendNames.begin();
-         it != friendNames.end(); ++it) {
+         friendNames.end() != it; ++it) {
         ++friendCount;
     }
     packet->addByte(static_cast<unsigned char>(friendCount));
 
     for (std::list<std::string>::iterator it = friendNames.begin();
-         it != friendNames.end(); ++it) {
+         friendNames.end() != it; ++it) {
         std::string friendName(*it);
         packet->addShortLenString(
             friendName.c_str(), static_cast<short>(friendName.size()));
@@ -317,10 +317,10 @@ void ConnectionLobby::sendGetLobbyListPackage(int, int start, int count,
     if (query) {
         data = query->PackParameter(length);
     }
-    if (data && length > 0) {
-        packet->addQueryString(data, static_cast<short>(length));
-    } else {
+    if (!data || length <= 0) {
         packet->addByte(0);
+    } else {
+        packet->addQueryString(data, static_cast<short>(length));
     }
     if (data) {
         delete data;
@@ -384,10 +384,10 @@ void ConnectionLobby::sendGetLobbyForFriend(
         if (parameterQuery != NULL) {
             queryData = parameterQuery->PackParameter(queryLength);
         }
-        if (queryData != NULL && queryLength > 0) {
-            packet->addQueryString(queryData, static_cast<short>(queryLength));
-        } else {
+        if (queryData == NULL || queryLength <= 0) {
             packet->addByte(0);
+        } else {
+            packet->addQueryString(queryData, static_cast<short>(queryLength));
         }
         if (queryData != NULL) {
             delete queryData;

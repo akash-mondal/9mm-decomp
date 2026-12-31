@@ -99,7 +99,6 @@ void as_array::this_alive()
 void as_array::clear_refs(hash<as_object *, bool, fixed_size_hash<as_object *> > *visited, as_object *this_ptr)
 {
     if (visited->find_index(this) < 0) {
-        as_object::clear_refs(visited, this_ptr);
         for (int i = 0; i < m_unk_4C.size(); ++i) {
             as_value &value = m_unk_4C[i];
             if (value.m_unk_1 == 5 && value.m_tu_string) {
@@ -107,6 +106,7 @@ void as_array::clear_refs(hash<as_object *, bool, fixed_size_hash<as_object *> >
                 obj->clear_refs(visited, this_ptr);
             }
         }
+        as_object::clear_refs(visited, this_ptr);
     }
 }
 

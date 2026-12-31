@@ -1071,10 +1071,10 @@ int RemoveOcclusion(lua_State *L)
 int KillAllEnabledEnemies(lua_State *L)
 {
     std::vector<CZone *> &zones = CZonesManager::GetInstance()->m_unk_24;
-    for (std::vector<CZone *>::iterator it = zones.begin(); zones.end() != it; ++it) {
+    for (std::vector<CZone *>::iterator it = zones.begin(); zones.end() != it; it++) {
         CZone *zone = *it;
         if (zone->m_unk_8C > 0) {
-            for (std::vector<CGameObject *>::iterator object = zone->m_unk_54.begin(); zone->m_unk_54.end() != object; ++object) {
+            for (std::vector<CGameObject *>::iterator object = zone->m_unk_54.begin(); std::vector<CGameObject *>::const_iterator(zone->m_unk_54.end()) != std::vector<CGameObject *>::const_iterator(object); ++object) {
                 CGameObject *enemy = *object;
                 if (enemy->GetComponent(COMPONENT_SOLDIER_AI)) {
                     CDamage damage(1000.0f);
@@ -1091,7 +1091,7 @@ int DespawnEnemies(lua_State *L)
     std::vector<CZone *> &zones = CZonesManager::GetInstance()->m_unk_24;
     for (std::vector<CZone *>::iterator it = zones.begin(); zones.end() != it; ++it) {
         CZone *zone = *it;
-        for (std::vector<CGameObject *>::iterator object = zone->m_unk_54.begin(); zone->m_unk_54.end() != object; ++object) {
+        for (std::vector<CGameObject *>::iterator object = zone->m_unk_54.begin(); std::vector<CGameObject *>::const_iterator(zone->m_unk_54.end()) != std::vector<CGameObject *>::const_iterator(object); ++object) {
             if ((*object)->m_enemySpawnPointComponent)
                 (*object)->m_enemySpawnPointComponent->DespawnEnemies();
         }

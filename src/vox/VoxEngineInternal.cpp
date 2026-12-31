@@ -144,15 +144,15 @@ VoxEngineInternal::~VoxEngineInternal()
 
 void VoxEngineInternal::_ReleaseAllDatasource() throw()
 {
-    HandlableMap::iterator it = m_dataObjects.m_objects.begin();
     HandlableMap::iterator end = m_dataObjects.m_objects.end();
+    HandlableMap::iterator it = m_dataObjects.m_objects.begin();
     for (; it != end; it++) {
         ReleaseDatasource(static_cast<DataObj *>(it->second));
     }
     m_dataObjects.m_objects.clear();
 
-    it = m_newDataObjects.m_objects.begin();
     end = m_newDataObjects.m_objects.end();
+    it = m_newDataObjects.m_objects.begin();
     for (; it != end; it++) {
         ReleaseDatasource(static_cast<DataObj *>(it->second));
     }
@@ -167,8 +167,8 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
     if (data) {
         m_emitterAccess.GetReadAccess();
         m_newEmitterAccess.GetReadAccess();
-        HandlableMap::iterator it = m_emitters.m_objects.begin();
         HandlableMap::iterator end = m_emitters.m_objects.end();
+        HandlableMap::iterator it = m_emitters.m_objects.begin();
         for (; it != end && count < maxHandles; it++) {
             EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
             if (emitter->m_dataObj == data) {
@@ -178,7 +178,7 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
         }
         it = m_newEmitters.m_objects.begin();
         end = m_newEmitters.m_objects.end();
-        for (; it != end && count < maxHandles; it++) {
+        for (; end != it && count < maxHandles; it++) {
             EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
             if (emitter->m_dataObj == data) {
                 handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
@@ -197,14 +197,14 @@ int VoxEngineInternal::GetAllEmitters(EmitterHandle *handles, int maxHandles)
     int count = 0;
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator it = m_emitters.m_objects.begin();
     HandlableMap::iterator end = m_emitters.m_objects.end();
+    HandlableMap::iterator it = m_emitters.m_objects.begin();
     for (; it != end && count < maxHandles; it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
     }
-    it = m_newEmitters.m_objects.begin();
     end = m_newEmitters.m_objects.end();
+    it = m_newEmitters.m_objects.begin();
     for (; it != end && count < maxHandles; it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
@@ -242,16 +242,16 @@ void VoxEngineInternal::PauseAllEmitters(unsigned int groups, float fadeTime)
 {
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator it = m_emitters.m_objects.begin();
     HandlableMap::iterator end = m_emitters.m_objects.end();
+    HandlableMap::iterator it = m_emitters.m_objects.begin();
     for (; it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Pause(fadeTime);
         }
     }
-    it = m_newEmitters.m_objects.begin();
     end = m_newEmitters.m_objects.end();
+    it = m_newEmitters.m_objects.begin();
     for (; it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
@@ -266,16 +266,16 @@ void VoxEngineInternal::ResumeAllEmitters(unsigned int groups, float fadeTime)
 {
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator it = m_emitters.m_objects.begin();
     HandlableMap::iterator end = m_emitters.m_objects.end();
+    HandlableMap::iterator it = m_emitters.m_objects.begin();
     for (; it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {
             emitter->Resume(fadeTime);
         }
     }
-    it = m_newEmitters.m_objects.begin();
     end = m_newEmitters.m_objects.end();
+    it = m_newEmitters.m_objects.begin();
     for (; it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         if (emitter->IsGroup(groups) && emitter) {

@@ -45,9 +45,9 @@ VoxNativeSubDecoderPCM::VoxNativeSubDecoderPCM(StreamCursorInterface *stream, Na
 
 int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *segment)
 {
+    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
     unsigned int loopEnd = segment->m_loopEnd;
-    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     int dataOffset = m_dataOffset;
     int position = segmentOffset + segment->m_bytePosition + dataOffset;
     if (m_streamCursorInterface->Tell() != position)
@@ -102,9 +102,9 @@ int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *seg
 
 int VoxNativeSubDecoderPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 {
+    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
     unsigned int loopEnd = m_currentSegment.m_loopEnd;
-    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
     int dataOffset = m_dataOffset;
     int decoded = 0;
     if (m_updateOffset > 0) {
@@ -160,9 +160,9 @@ int VoxNativeSubDecoderPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 
 int VoxNativeSubDecoderPCM::EmulateDecodeSegment(int size, SegmentState *segment)
 {
+    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
     unsigned int loopEnd = segment->m_loopEnd;
-    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     int dataOffset = m_dataOffset;
     int position = segmentOffset + segment->m_bytePosition + dataOffset;
     if (m_streamCursorInterface->Tell() != position)
@@ -219,9 +219,9 @@ int VoxNativeSubDecoderPCM::EmulateDecodeSegment(int size, SegmentState *segment
 
 int VoxNativeSubDecoderPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
+    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
     unsigned int loopEnd = m_currentSegment.m_loopEnd;
-    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
     int dataOffset = m_dataOffset;
     int decoded = 0;
     if (m_updateOffset > 0) {

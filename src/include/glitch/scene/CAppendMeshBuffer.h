@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size 0x64
 struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
-    HEADER_INLINE virtual ~CAppendMeshBuffer() HEADER_EMPTY_BODY // slot +0x00 0x3af6da
+    HEADER_INLINE virtual ~CAppendMeshBuffer() HEADER_BODY({ endAppend(); }) // slot +0x00 0x3af6da
 
     CAppendMeshBuffer(unsigned int, unsigned int, glitch::video::IVideoDriver *, glitch::video::E_BUFFER_USAGE, unsigned int); // 0x3af2c0
     HEADER_INLINE glitch::video::CPrimitiveStream getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54

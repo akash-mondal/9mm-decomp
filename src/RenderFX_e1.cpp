@@ -49,14 +49,11 @@ void RenderFX::ClearGlyphTextureCaches(gameswf::player_context* context)
     if (!context) {
         context = s_default_context;
     }
-    gameswf::glyph_provider* glyphProvider = context->m_glyph_provider;
-    if (glyphProvider && glyphProvider->m_texture_cache) {
-        glyphProvider->m_texture_cache->reset();
+    if (context->m_glyph_provider && context->m_glyph_provider->m_texture_cache) {
+        context->m_glyph_provider->m_texture_cache->reset();
     }
-    gameswf::default_bitmap_glyph_provider* bitmapProvider =
-        context->m_default_bitmap_glyph_provider;
-    if (bitmapProvider && bitmapProvider->m_bitmap_glyph_texture_cache) {
-        bitmapProvider->m_bitmap_glyph_texture_cache->reset();
+    if (context->m_default_bitmap_glyph_provider && context->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache) {
+        context->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache->reset();
     }
 }
 

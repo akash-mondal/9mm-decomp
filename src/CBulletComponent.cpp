@@ -121,7 +121,7 @@ static inline const std::string &GetImpactEvent(unsigned int material)
     return MATERIAL_IMPACT_EVENTS[0].event;
 }
 
-static inline void PlayEventAt(const char *event, const glitch::core::vector3df &position, int channel = 0)
+static inline void PlayEventAt(const char *event, glitch::core::vector3df position, int channel = 0)
 {
     VoxSoundManager::GetInstance()->PlayEvent(event, position, channel);
 }
@@ -263,6 +263,17 @@ int EvBulletTravel::GetSize() const
     return sizeof(EvBulletTravel);
 }
 
+static inline bool CanPierce(const CBulletComponent *bullet, int material)
+{
+    if (material == MATERIAL_UNKNOWN || material == MATERIAL_NONE)
+        return false;
+    for (std::vector<CContainerSurface>::const_iterator surface = bullet->m_componentBullet->m_unk_1C.begin(); surface != bullet->m_componentBullet->m_unk_1C.end(); ++surface) {
+        if (surface->m_unk_0 == material)
+            return true;
+    }
+    return false;
+}
+
 void CBulletComponent::Update(int milliseconds)
 {
     const bool isFlying = UpdateBullet(milliseconds);
@@ -359,16 +370,8 @@ void CBulletComponent::Update(int milliseconds)
             TriggerExplosion(impact);
     }
 
-    bool canPierce = false;
-    if (m_unk_78 != MATERIAL_UNKNOWN && m_unk_78 != MATERIAL_NONE) {
-        for (std::vector<CContainerSurface>::iterator surface = m_componentBullet->m_unk_1C.begin(); surface != std::vector<CContainerSurface>::const_iterator(m_componentBullet->m_unk_1C.end()); ++surface) {
-            if (surface->m_unk_0 == m_unk_78) {
-                canPierce = true;
-                break;
-            }
-        }
-    }
-    if (canPierce && m_unk_B8 > 0) {
+    const bool canPierce = CanPierce(this, m_unk_78) && m_unk_B8 > 0;
+    if (canPierce) {
         --m_unk_B8;
         m_unk_7C = m_unk_88;
         m_unk_88 = m_unk_88 + m_unk_94 * 10000.0f;
@@ -423,7 +426,7 @@ void CBulletComponent::ApplySplashDamage()
     for (std::vector<CZone *>::const_iterator zone = manager->m_unk_24.begin(); zone != manager->m_unk_24.end(); ++zone) {
         if ((*zone)->m_unk_8C > 0) {
             std::vector<CGameObject *> &objects = (*zone)->m_unk_54;
-            for (std::vector<CGameObject *>::const_iterator object = objects.begin(); object != objects.end(); ++object) {
+            for (std::vector<CGameObject *>::const_iterator object = objects.begin(); object != objects.end(); object++) {
                 if (player != *object)
                     DamageSingleObject(*object);
             }

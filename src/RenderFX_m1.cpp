@@ -51,13 +51,12 @@ gameswf::character* RenderFX::DepthSearch(int level)
     int* offsets = reinterpret_cast<int*>(levelOffsets.m_unk_0);
     int start = offsets[level];
     int end;
-    int nextLevelStart = m_depthSearchData.m_unk_10.m_unk_4;
     if (level + 1 < levelOffsets.m_unk_4) {
         end = offsets[level + 1];
     } else {
-        end = nextLevelStart;
+        end = m_depthSearchData.m_unk_10.m_unk_4;
     }
-    levelOffsets.push_back(nextLevelStart);
+    levelOffsets.push_back(m_depthSearchData.m_unk_10.m_unk_4);
 
     const char* lastPath = 0;
     const char* lastDot = 0;
@@ -134,12 +133,6 @@ void RenderFX::SetPosition(gameswf::character* ch, int x, int y)
 
     gameswf::matrix* cur = ch->m_matrix;
     gameswf::matrix m;
-    m.m_unk_0 = 1.0f;
-    m.m_unk_4 = 0.0f;
-    m.m_unk_8 = 0.0f;
-    m.m_unk_C = 0.0f;
-    m.m_unk_10 = 1.0f;
-    m.m_unk_14 = 0.0f;
 
     float fx = static_cast<float>(x) * 20.0f;
     float fy = static_cast<float>(y) * 20.0f;
@@ -211,21 +204,19 @@ void RenderFX::SendEvent(RenderFX::Event& ev)
 {
     m_unk_FC->OnEvent(ev);
     if (!ev.m_unk_24) {
-        const char* callback = 0;
         switch (ev.m_unk_8) {
-        case 0: callback = "on_focus_in"; break;
-        case 1: callback = "on_focus_out"; break;
-        case 2: callback = "on_clicked"; break;
-        case 4: callback = "onPress"; break;
-        case 6: callback = "onRelease"; break;
-        case 7: callback = "onReleaseOutside"; break;
-        case 8: callback = "onRollOver"; break;
-        case 9: callback = "onRollOut"; break;
-        case 10: callback = "onDragOver"; break;
-        case 11: callback = "onDragOut"; break;
-        default: return;
+        case 0: InvokeASCallback(ev.m_character, "on_focus_in", 0, 0); break;
+        case 1: InvokeASCallback(ev.m_character, "on_focus_out", 0, 0); break;
+        case 2: InvokeASCallback(ev.m_character, "on_clicked", 0, 0); break;
+        case 4: InvokeASCallback(ev.m_character, "onPress", 0, 0); break;
+        case 6: InvokeASCallback(ev.m_character, "onRelease", 0, 0); break;
+        case 7: InvokeASCallback(ev.m_character, "onReleaseOutside", 0, 0); break;
+        case 8: InvokeASCallback(ev.m_character, "onRollOver", 0, 0); break;
+        case 9: InvokeASCallback(ev.m_character, "onRollOut", 0, 0); break;
+        case 10: InvokeASCallback(ev.m_character, "onDragOver", 0, 0); break;
+        case 11: InvokeASCallback(ev.m_character, "onDragOut", 0, 0); break;
+        default: break;
         }
-        InvokeASCallback(ev.m_character, callback, 0, 0);
     }
 }
 

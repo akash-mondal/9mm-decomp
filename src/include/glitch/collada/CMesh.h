@@ -4,6 +4,10 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/collada/IMesh.h"
+#include "glitch/scene/CMeshBuffer.h"
+#include "glitch/video/CMaterial.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/CMaterialVertexAttributeMap.h"
 #include "glitch/core/aabbox3d.h"
 
 namespace glitch { namespace collada {
@@ -13,9 +17,12 @@ struct CMesh : glitch::collada::IMesh {
     // size about 0xC (never allocated alone)
     struct SBuffer {
         HEADER_IMPLICIT(HEADER_INLINE ~SBuffer();) // 0x2d8f54
-        HEADER_INLINE glitch::collada::CMesh::SBuffer &operator=(const glitch::collada::CMesh::SBuffer &); // 0x2d91b8
+        HEADER_IMPLICIT(HEADER_INLINE glitch::collada::CMesh::SBuffer &operator=(const glitch::collada::CMesh::SBuffer &);) // 0x2d91b8
+        SBuffer(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &meshBuffer, const boost::intrusive_ptr<glitch::video::CMaterial> &material = 0,
+            const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &attributeMap = 0) // only inlined in the original
+            : m_referenceCounted(meshBuffer), m_unk_4(material), m_unk_8(attributeMap) {}
 
-        glitch::IReferenceCounted *m_referenceCounted; // +0x0
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
         boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
     };

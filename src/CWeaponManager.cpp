@@ -1207,7 +1207,7 @@ bool CWeaponManager::CurrentWeaponIsSniper() const
 void CWeaponManager::SaveSave(CMemoryStream *stream)
 {
     stream->Write(static_cast<int>(m_unk_28.size()));
-    for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(); it != m_unk_28.end(); ++it) {
+    for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(); it != m_unk_28.end(); it++) {
         CWeaponComponent *weapon = static_cast<CWeaponComponent *>((*it)->GetComponent(COMPONENT_WEAPON));
         stream->Write(weapon->GetWeaponID());
         const int type = weapon->m_componentWeapon->m_unk_48;
@@ -1479,7 +1479,8 @@ CWeaponComponent *CWeaponManager::GetWeaponComponentFromType(int type)
         return NULL;
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(), end = m_unk_28.end(); it != end; ++it) {
         CWeaponComponent *weapon = static_cast<CWeaponComponent *>((*it)->GetComponent(COMPONENT_WEAPON));
-        if (weapon && weapon->m_componentWeapon->m_unk_4 == type)
+        const bool isFound = weapon && weapon->m_componentWeapon->m_unk_4 == type;
+        if (isFound)
             return weapon;
     }
     return NULL;
@@ -1489,7 +1490,8 @@ CGameObject *CWeaponManager::GetWeaponObjectFromType(int type)
 {
     for (std::vector<CGameObject *>::iterator it = m_unk_28.begin(), end = m_unk_28.end(); it != end; ++it) {
         CWeaponComponent *weapon = static_cast<CWeaponComponent *>((*it)->GetComponent(COMPONENT_WEAPON));
-        if (weapon && weapon->m_componentWeapon->m_unk_4 == type)
+        const bool isFound = weapon && weapon->m_componentWeapon->m_unk_4 == type;
+        if (isFound)
             return *it;
     }
     return NULL;

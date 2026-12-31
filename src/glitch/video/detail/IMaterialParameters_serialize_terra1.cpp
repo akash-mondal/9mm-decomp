@@ -137,6 +137,7 @@ void IMaterialParameters<T0, T1>::deserializeAttributes(io::IAttributes *attribu
         attributes->push(name);
 
         char *ptr = base + def->m_index;
+        ParamStringStream ss;
         int attrIndex = 3;
         for (unsigned int i = 0; i < def->m_arraySize; ++i, ++attrIndex) {
             switch (def->m_valueType) {

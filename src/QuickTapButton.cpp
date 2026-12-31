@@ -19,6 +19,42 @@ QuickTapButton::QuickTapButton(int type, int x, int y)
     SetPos(x, y);
 }
 
+void QuickTapButton::SetPos(int x, int y)
+{
+    int oldX = m_unk_60.m_unk_0;
+    int oldBottom = m_unk_60.m_unk_C;
+    int oldY = m_unk_60.m_unk_4;
+    m_unk_60.m_unk_0 = x;
+    m_unk_60.m_unk_4 = y;
+    m_unk_60.m_unk_8 = (m_unk_60.m_unk_8 - oldX) + x;
+    m_unk_60.m_unk_C = (oldBottom - oldY) + y;
+    m_unk_10.SetPosition(x, y);
+    m_unk_38.SetPosition(x, y);
+}
+
+void QuickTapButton::Update()
+{
+    if (m_unk_4 == E_STATE_5 && !m_unk_38.IsPlaying()) {
+        SetState(E_STATE_4);
+    }
+}
+
+void QuickTapButton::SetTapCount(int count)
+{
+    m_unk_74 = count;
+    if (count >= m_unk_70) {
+        glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                "../../src/Io/Audio/VoxSoundManager.h");
+        }
+        VoxSoundManager::Singleton->Play("sfx_dealer_int_good_answer", pos, 0, false);
+        SetState(E_STATE_5);
+    } else {
+        SetState(E_STATE_0);
+    }
+}
+
 void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
 {
     if (prevState == E_STATE_4) {

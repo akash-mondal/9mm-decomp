@@ -168,25 +168,23 @@ void CPlaneSceneNode::GenerateBoxIndices()
     unsigned short *indices = reinterpret_cast<unsigned short *>(indexMap.m_vertex);
 
     if (m_unk_124 == 0 || m_unk_124 == 2) {
-        int count = m_unk_15C;
-        indices[count + 0] = 0;
-        indices[count + 1] = 1;
-        indices[count + 2] = 2;
-        indices[count + 3] = 2;
-        indices[count + 4] = 3;
-        indices[count + 5] = 0;
-        m_unk_15C = count + 6;
+        indices[m_unk_15C + 0] = 0;
+        indices[m_unk_15C + 1] = 1;
+        indices[m_unk_15C + 2] = 2;
+        indices[m_unk_15C + 3] = 2;
+        indices[m_unk_15C + 4] = 3;
+        indices[m_unk_15C + 5] = 0;
+        m_unk_15C += 6;
     }
 
     if (m_unk_124 == 1 || m_unk_124 == 2) {
-        int count = m_unk_15C;
-        indices[count + 0] = 0;
-        indices[count + 1] = 2;
-        indices[count + 2] = 1;
-        indices[count + 3] = 2;
-        indices[count + 4] = 0;
-        indices[count + 5] = 3;
-        m_unk_15C = count + 6;
+        indices[m_unk_15C + 0] = 0;
+        indices[m_unk_15C + 1] = 2;
+        indices[m_unk_15C + 2] = 1;
+        indices[m_unk_15C + 3] = 2;
+        indices[m_unk_15C + 4] = 0;
+        indices[m_unk_15C + 5] = 3;
+        m_unk_15C += 6;
     }
 
     indexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);

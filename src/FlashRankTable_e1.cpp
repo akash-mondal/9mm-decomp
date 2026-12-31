@@ -8,11 +8,12 @@
 
 FlashRankTable::FlashRankTable(const char *name, int unk8, int rowCount, bool init)
     : m_unk_10(),
-      m_unk_14(rowCount),
+      m_unk_14(),
       m_scaleRatio(1.0f)
 {
     m_unk_10 = name;
     m_unk_8 = unk8;
+    m_unk_14.resize(rowCount);
     if (init) {
         InitTable(name);
     }

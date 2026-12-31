@@ -722,8 +722,8 @@ void CZone::SetInvisible()
     --m_unk_8C;
     m_zoneSceneNode->setVisible(false);
     m_unk_A4.clear();
-    for (std::vector<CZonePortal *>::const_iterator portal = m_unk_98.begin(); portal != m_unk_98.end(); ++portal)
+    for (std::vector<CZonePortal *>::const_iterator portal = m_unk_98.begin(); std::vector<CZonePortal *>::const_iterator(portal) != std::vector<CZonePortal *>::const_iterator(m_unk_98.end()); portal++)
         (*portal)->GetOtherZone(this)->SetInvisible();
-    for (std::vector<CZone *>::const_iterator zone = m_unk_104.begin(); zone != m_unk_104.end(); ++zone)
+    for (std::vector<CZone *>::const_iterator zone = m_unk_104.begin(); std::vector<CZone *>::const_iterator(zone) != std::vector<CZone *>::const_iterator(m_unk_104.end()); zone++)
         (*zone)->SetInvisible();
 }

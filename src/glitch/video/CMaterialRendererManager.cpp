@@ -79,6 +79,11 @@ inline bool isLightComponent(int type)
         return false;
     return type <= ESPT_LIGHT_CONE_ANGLES;
 }
+// a light goes with each of its components
+inline bool isCompatibleParameter(int type, int component)
+{
+    return (type == ESPT_LIGHT && isLightComponent(component)) || type == component;
+}
 inline bool isFogComponent(int type)
 {
     if (type < ESPT_FOG_DENSITY)
@@ -203,7 +208,7 @@ bool CMaterialRendererManager::bindParameter(const SShaderParameterDef *def, uns
         os::Printer::log("texture parameter type mismatch", ELOGL_3);
         return false;
     }
-    if (!(def->m_type == ESPT_LIGHT && isLightComponent(type)) && def->m_type != type) {
+    if (!isCompatibleParameter(def->m_type, type)) {
         os::Printer::log("invalid subtype", ELOGL_3);
         return false;
     }
@@ -218,7 +223,7 @@ bool CMaterialRendererManager::bindParameter(const SShaderParameterDef *def, uns
         }
         boost::intrusive_ptr<IShader> ownShader = m_videoDriver->m_shaderManager->get(shader->m_unk_2C);
         SShaderParameterDef &ownDef = ownShader->m_parameterLists[stage].m_parameters[shaderParameter];
-        ownDef = SShaderParameterDef(reinterpret_cast<const core::SSharedString &>(ownDef.m_data), type, ownDef.m_valueType, ownDef.m_subID, ownDef.m_arraySize, ownDef.m_index);
+        ownDef = SShaderParameterDef(reinterpret_cast<const core::SSharedString &>(ownDef.m_data), type, ownDef.m_valueType, ownDef.m_arraySize, ownDef.m_index, ownDef.m_subID);
     }
     if (def->m_valueType != ESPVT_255 && !(isLightParameter(shaderDef.m_type) && def->m_valueType == ESPVT_LIGHT)
         && !(detail::SShaderParameterTypeInspection::Convertions[shaderDef.m_valueType] & (1 << def->m_valueType))) {
@@ -231,15 +236,17 @@ bool CMaterialRendererManager::bindParameter(const SShaderParameterDef *def, uns
     }
 
     unsigned short binding = 0;
-    for (int i = 0; i < stage; ++i)
+    for (int i = 0; stage > i; ++i)
         binding += shader->m_parameterLists[i].m_count - shader->m_parameterLists[i].m_automaticCount;
     shaderParameter -= shader->m_parameterLists[stage].m_automaticCount;
     binding += shaderParameter;
 
     SCreationState::SBinding &bound = static_cast<SCreationState::SBinding *>(pass.m_unk_24)[binding];
     if (!bound.m_unk_0 && bound.m_parameter) {
-        if (--bound.m_parameter->m_unk_18 == 0)
-            bound.m_parameter->m_subID = 0xff;
+        SCreationState::SParameterDef *previous = bound.m_parameter;
+        --previous->m_unk_18;
+        if (previous->m_unk_18 == 0)
+            previous->m_subID = 0xff;
         bound.m_parameter = 0;
     }
     bound.m_unk_0 = globalID != 0xffff;
@@ -471,7 +478,7 @@ void CMaterialRendererManager::createPinkWireFrameRenderPass()
     boost::intrusive_ptr<IShader> shader = createPinkWireFrameShader();
     SRenderState state;
     state.m_unk_C = (state.m_unk_C & ~0x78000) | 0x28000; // lines
-    addRenderPass(boost::intrusive_ptr<const IShader>(shader), detail::renderpass::SRenderState(state), detail::material::SRenderState());
+    addRenderPass(shader, detail::renderpass::SRenderState(state), detail::material::SRenderState());
     const unsigned short colour = shader->getParameterID(ESPT_DIFFUSE_COLOR, ESS_0, 0);
     if (colour != 0xffff)
         m_creationState->addPinkBind(addParameterInternal("invalid pink stuff", ESPT_255, ESPVT_255, 0xffffffff, true), colour);
@@ -750,26 +757,61 @@ boost::intrusive_ptr<CMaterialRenderer> CMaterialRendererManager::createPinkWire
     return getMaterialRenderer(endMaterialRenderer());
 }
 
+// access to the packed fields of the render states
+inline unsigned int getBits(unsigned int bits, unsigned int mask, int shift)
+{
+    return (bits & mask) >> shift;
+}
+
+inline bool getFlag(unsigned int bits, unsigned int flag)
+{
+    return (bits & flag) != 0;
+}
+
+inline void setBits(unsigned int &bits, unsigned int mask, int shift, unsigned int value)
+{
+    bits = (value << shift) | (bits & ~mask);
+}
+
+inline void setFlag(unsigned int &bits, unsigned int flag, bool on)
+{
+    const unsigned int old = bits;
+    if (on)
+        bits = old | flag;
+    else
+        bits = old & ~flag;
+}
+
 SRenderState::SRenderState()
     : m_unk_14(0, 0, 0, 0), m_unk_18(0, 0, 0, 0), m_unk_1C(1.0f), m_unk_20(0.0f), m_unk_24(1.0f), m_unk_28(1.0f), m_unk_2C(1.0f), m_unk_30(0.0f, 1.0f), m_unk_38(1.0f),
       m_unk_3C(0), m_unk_40(0), m_unk_44(0), m_unk_48(0)
 {
+    m_unk_0 = 0;
+    m_unk_4 = 0;
+    m_unk_8 = 0;
+    m_unk_C = 0;
     m_unk_10 = 0;
-    m_unk_0 = 0xff000101;
-    m_unk_C = 0x1c03007;
-    m_unk_4 = 0xffff00ff;
-    m_unk_8 = 0x1c0f00;
+    setBits(m_unk_0, 0xff, 0, 1);
+    setBits(m_unk_0, 0xff00, 8, 1);
+    setBits(m_unk_0, 0xff0000, 16, 0);
+    setBits(m_unk_0, 0xff000000, 24, 0xff);
+    setBits(m_unk_C, 0x7, 0, 7);
+    setBits(m_unk_C, 0x7000, 12, 3);
+    setBits(m_unk_C, 0x18000, 15, 0);
+    setBits(m_unk_C, 0x60000, 17, 0);
+    setFlag(m_unk_C, 0x400000, true);
+    setFlag(m_unk_C, 0x800000, true);
+    setFlag(m_unk_C, 0x1000000, true);
+    setBits(m_unk_4, 0xff, 0, 0xff);
+    setBits(m_unk_4, 0xff00, 8, 0);
+    setBits(m_unk_4, 0xff0000, 16, 0xff);
+    setBits(m_unk_4, 0xff000000, 24, 0xff);
+    setBits(m_unk_8, 0xf00, 8, 0xf);
+    setBits(m_unk_8, 0x7000, 12, 0);
+    setBits(m_unk_8, 0x1c0000, 18, 7);
 }
 
 namespace detail { namespace renderpass {
-
-inline void setFlag(unsigned int &flags, unsigned int flag, bool on)
-{
-    if (on)
-        flags |= flag;
-    else
-        flags &= ~flag;
-}
 
 // packs the state of the driver for a pass
 inline SRenderState::SRenderState(const video::SRenderState &state)
@@ -777,30 +819,30 @@ inline SRenderState::SRenderState(const video::SRenderState &state)
 {
     m_unk_0 = 0;
     m_unk_4 = 0;
-    setFlag(m_unk_4, 0x10000, (state.m_unk_C & 0x80000) != 0);
-    m_bits24 = state.m_unk_8 >> 12 & 7;
-    m_bits0 = state.m_unk_0 & 0xff;
-    setFlag(m_unk_4, 0x20000, (state.m_unk_C & 0x100000) != 0);
-    m_bits30 = state.m_unk_8 >> 30 & 3;
-    m_flag18 = state.m_unk_C >> 21 & 1;
-    setFlag(m_unk_4, 0x80000, (state.m_unk_C & 0x400000) != 0);
-    m_bits27 = state.m_unk_C >> 12 & 7;
-    setFlag(m_unk_4, 0x100000, (state.m_unk_C & 0x800000) != 0);
-    m_mode12 = state.m_unk_C >> 15 & 3;
-    m_mode14 = state.m_unk_C >> 17 & 3;
-    setFlag(m_unk_4, 0x200000, (state.m_unk_C & 0x2000000) != 0);
-    setFlag(m_unk_4, 0x400000, (state.m_unk_C & 0x4000000) != 0);
-    setFlag(m_unk_4, 0x800000, (state.m_unk_C & 0x8000000) != 0);
-    setFlag(m_unk_4, 0x1000000, (state.m_unk_C & 0x10000000) != 0);
-    setFlag(m_unk_4, 0x2000000, (state.m_unk_C & 0x20000000) != 0);
-    setFlag(m_unk_4, 0x4000000, (state.m_unk_C & 0x40000000) != 0);
-    setFlag(m_unk_4, 0x8000000, (state.m_unk_10 & 1) != 0);
-    m_mode0 = state.m_unk_8 >> 18 & 7;
-    m_bits8 = state.m_unk_0 >> 16 & 255;
-    m_bits16 = state.m_unk_0 >> 24 & 255;
-    m_mode3 = state.m_unk_8 >> 21 & 7;
-    m_mode6 = state.m_unk_8 >> 24 & 7;
-    m_mode9 = state.m_unk_8 >> 27 & 7;
+    setFlag(m_unk_4, 0x10000, getBits(state.m_unk_C, 0x80000, 19));
+    setBits(m_unk_0, 0x7000000, 24, getBits(state.m_unk_8, 0x7000, 12));
+    setBits(m_unk_0, 0xff, 0, getBits(state.m_unk_0, 0xff, 0));
+    setFlag(m_unk_4, 0x20000, getBits(state.m_unk_C, 0x100000, 20));
+    setBits(m_unk_0, 0xc0000000, 30, getBits(state.m_unk_8, 0xc0000000, 30));
+    setBits(m_unk_4, 0x40000, 18, getBits(state.m_unk_C, 0x200000, 21));
+    setFlag(m_unk_4, 0x80000, getBits(state.m_unk_C, 0x400000, 22));
+    setBits(m_unk_0, 0x38000000, 27, getBits(state.m_unk_C, 0x7000, 12));
+    setFlag(m_unk_4, 0x100000, getBits(state.m_unk_C, 0x800000, 23));
+    setBits(m_unk_4, 0x3000, 12, getBits(state.m_unk_C, 0x18000, 15));
+    setBits(m_unk_4, 0xc000, 14, getBits(state.m_unk_C, 0x60000, 17));
+    setFlag(m_unk_4, 0x200000, getBits(state.m_unk_C, 0x2000000, 25));
+    setFlag(m_unk_4, 0x400000, getBits(state.m_unk_C, 0x4000000, 26));
+    setFlag(m_unk_4, 0x800000, getBits(state.m_unk_C, 0x8000000, 27));
+    setFlag(m_unk_4, 0x1000000, getBits(state.m_unk_C, 0x10000000, 28));
+    setFlag(m_unk_4, 0x2000000, getBits(state.m_unk_C, 0x20000000, 29));
+    setFlag(m_unk_4, 0x4000000, getBits(state.m_unk_C, 0x40000000, 30));
+    setFlag(m_unk_4, 0x8000000, getBits(state.m_unk_10, 1, 0));
+    setBits(m_unk_4, 7, 0, getBits(state.m_unk_8, 0x1c0000, 18));
+    m_bits8 = getBits(state.m_unk_0, 0xff0000, 16);
+    m_bits16 = getBits(state.m_unk_0, 0xff000000, 24);
+    setBits(m_unk_4, 0x38, 3, getBits(state.m_unk_8, 0xe00000, 21));
+    setBits(m_unk_4, 0x1c0, 6, getBits(state.m_unk_8, 0x7000000, 24));
+    setBits(m_unk_4, 0xe00, 9, getBits(state.m_unk_8, 0x38000000, 27));
     m_unk_14 = state.m_unk_30;
 }
 
@@ -826,9 +868,16 @@ void CMaterialRendererManager::SCreationState::addPinkBind(STemporaryID paramete
     }
 }
 
+// the parameters of a shader stage that a material has to bind
+template<typename ParameterList> inline unsigned short getBindingCount(const ParameterList &list)
+{
+    return list.m_count - list.m_automaticCount;
+}
+
 void CMaterialRendererManager::SCreationState::addRenderPass(const boost::intrusive_ptr<const IShader> &shader, const detail::renderpass::SRenderState &state, const detail::material::SRenderState &)
 {
-    const unsigned short bindingCount = (shader->m_parameterLists[1].m_count - shader->m_parameterLists[1].m_automaticCount) + (shader->m_parameterLists[0].m_count - shader->m_parameterLists[0].m_automaticCount);
+    unsigned short bindingCount = getBindingCount(shader->m_parameterLists[1]);
+    bindingCount += getBindingCount(shader->m_parameterLists[0]);
     SBinding *bindings = 0;
     if (bindingCount)
         bindings = static_cast<SBinding *>(core::allocProcessBuffer(bindingCount * sizeof(SBinding)));

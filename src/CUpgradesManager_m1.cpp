@@ -313,11 +313,11 @@ void CUpgradesManager::GiveRewardLevelUp(int level)
     int reward = level;
     if (level > 15) {
         if (level <= 30) {
-            reward = static_cast<int>(ceilf(static_cast<float>(level) / 3.0f)) + 9;
+            reward = static_cast<int>(ceilf(static_cast<float>(level) * (1.0f / 3.0f))) + 9;
         } else if (level <= 45) {
-            reward = static_cast<int>(ceilf(static_cast<float>(level) / 4.0f)) + 11;
+            reward = static_cast<int>(ceilf(static_cast<float>(level) * (1.0f / 4.0f))) + 11;
         } else if (level <= 72) {
-            reward = static_cast<int>(ceilf(static_cast<float>(level) / 5.0f)) + 14;
+            reward = static_cast<int>(ceilf(static_cast<float>(level) * (1.0f / 5.0f))) + 14;
         } else {
             return;
         }

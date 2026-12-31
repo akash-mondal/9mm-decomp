@@ -535,9 +535,9 @@ void CCinematicComponent::GetPosEventsForTime(CContainerTracksAnimatedPos &track
 {
     previous = NO_EVENT;
     next = NO_EVENT;
-    const int count = track.m_unk_4.size();
     int previousTime = -1;
     int nextTime = MAX_EVENT_TIME;
+    const int count = track.m_unk_4.size();
     for (int i = 0; i != count; ++i) {
         const int eventTime = track.m_unk_4[i].m_unk_C;
         if (eventTime <= time && eventTime > previousTime) {

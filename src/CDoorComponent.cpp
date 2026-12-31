@@ -106,19 +106,7 @@ void CDoorComponent::Update(int)
 
     m_gameObject->m_interactiveComponent->Enable(m_isEnabled && !m_isOpened);
 
-    bool portalOpen;
-    if (m_isOpened) {
-        portalOpen = true;
-    } else {
-        CAnimationComponent *animation = m_gameObject->m_animationComponent;
-        portalOpen = false;
-        if (animation->m_unk_14 != 0) {
-            if (animation->m_controllers[0].m_unk_40 != 0)
-                portalOpen = animation->m_controllers[0].m_unk_34 == true;
-            else
-                portalOpen = true;
-        }
-    }
+    const bool portalOpen = m_isOpened || !m_gameObject->m_animationComponent->IsAnimationFinished();
 
     int portalId = m_unk_18;
     if (portalId > 0) {

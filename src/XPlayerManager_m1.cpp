@@ -7,6 +7,29 @@
 #include <cstdio>
 
 extern "C" bool ReadUserInfoLive(char *userName, int userLen, char *password, int passLen);
+extern "C" bool SaveUserInfoLive(bool flag, char *userName, char *password);
+
+int XPlayerManager::SaveProfile()
+{
+    return SaveUserInfoLive(m_unk_11, m_userName, m_password);
+}
+
+int XPlayerManager::LoadProfile()
+{
+    m_unk_11 = ReadUserInfoLive(m_userName, 16, m_password, 16);
+    return m_unk_11;
+}
+
+bool XPlayerManager::IsAvailable()
+{
+    if (m_serverConfig) {
+        if (m_serverConfig->m_unk_4 == 2)
+            return true;
+        if (m_serverConfig->m_unk_4 == 0 && (m_serverConfig->m_unk_C == -1 || m_serverConfig->m_unk_C == 0))
+            return m_serverConfig->Configure();
+    }
+    return m_unk_10;
+}
 
 XPlayerManager::XPlayerManager()
 {

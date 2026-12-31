@@ -10,7 +10,7 @@
 struct CComponentCollision : IComponentBase {
     HEADER_INLINE virtual ~CComponentCollision() HEADER_EMPTY_BODY // slot +0x00 0x93cd4
 
-    HEADER_INLINE CComponentCollision(); // 0x937ba
+    HEADER_INLINE __attribute__((nothrow)) CComponentCollision(); // 0x937ba
     HEADER_INLINE void Load(CMemoryStream *); // 0x9404c
 
     unsigned char m_unk_4; // +0x4

@@ -158,6 +158,20 @@ void CMeleeCombatComponent::SetWeaponsVisible(bool value)
     CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(value);
 }
 
+void CMeleeCombatComponent::Load(CMemoryStream *stream)
+{
+    if (stream) {
+        m_componentMeleeCombat = new CComponentMeleeCombat();
+        m_componentMeleeCombat->Load(stream);
+    } else {
+        m_componentMeleeCombat = static_cast<CComponentMeleeCombat *>(m_unk_8);
+    }
+    if (!m_componentMeleeCombat) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x89,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/MeleeCombatComponent.cpp");
+    }
+}
+
 void CMeleeCombatComponent::Init()
 {
     m_unk_1C = 3000;

@@ -32,10 +32,9 @@ void CLobbyParameterAndQuery::AddQueryCondition(int index, compareOptT option, c
         return;
 
     length = XP_API_STRLEN(value);
-    char *oldValue = m_unk_14[index];
-    if (oldValue)
+    if (m_unk_14[index])
     {
-        delete oldValue;
+        delete m_unk_14[index];
         m_unk_14[index] = 0;
     }
 
@@ -61,10 +60,9 @@ void CLobbyParameterAndQuery::SetParameterValue(int index, char *value)
         return;
 
     length = XP_API_STRLEN(value);
-    char *oldValue = m_unk_14[index];
-    if (oldValue)
+    if (m_unk_14[index])
     {
-        delete oldValue;
+        delete m_unk_14[index];
         m_unk_14[index] = 0;
     }
 

@@ -1,3 +1,4 @@
+#define AI_CONTROLLER_FILE "../../src/Gameplay/Core/Ai/AiController.h"
 // CSoldierAIComponent.cpp
 #include "game/CSoldierAIComponent.h"
 #include "game/Application.h"
@@ -465,14 +466,11 @@ void CSoldierAIComponent::ReInit()
 
 void CSoldierAIComponent::Update(int delta)
 {
-    if (m_gameObject->m_pool) {
-        if (!m_wayPointObject || !m_wayPointObject->m_unk_34 || (m_wayPointObject->m_zone && m_wayPointObject->m_zone->m_unk_8C <= 0))
-            m_unk_E0 = true;
-        else
-            m_unk_E0 = false;
-    } else {
+    const bool isOutside = m_gameObject->m_pool && (!m_wayPointObject || !m_wayPointObject->m_unk_34 || (m_wayPointObject->m_zone && m_wayPointObject->m_zone->m_unk_8C <= 0));
+    if (isOutside)
+        m_unk_E0 = true;
+    else
         m_unk_E0 = false;
-    }
 
     if (!m_unk_CC && m_gameObject->IsDead()) {
         CMotionComponent *motion = m_gameObject->m_motionComponent;
@@ -597,8 +595,7 @@ void CSoldierAIComponent::OnEvent(int event, const void *data)
         if (strcmp(name, "WEAPON_SWAP") == 0) {
             SwitchToSecondaryWeapon();
             m_gameObject->m_npcAnimationComponent->SetMoveAnimations(m_weaponComponent->m_componentWeapon->m_unk_8);
-        }
-        if (strcmp(name, "MELEE_HIT") == 0) {
+        } else if (strcmp(name, "MELEE_HIT") == 0) {
             CGameObject *target = gameObject->m_awarenessComponent->m_unk_78;
             if (target && (gameObject->m_unk_58 - target->m_unk_58).getLengthSQ() < 19600.0f) {
                 CDamage damage(0.0f, 0, -1, 0, glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0x1e);

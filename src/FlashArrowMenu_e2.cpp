@@ -289,22 +289,19 @@ glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 
 void FlashArrowMenu::AddMenuBtnsForEvents()
 {
-    if (m_unk_160)
-    {
-        GetFlashEventManager()->Add(&m_unk_A4);
-        GetFlashEventManager()->Add(&m_unk_28);
-        GetFlashEventManager()->Add(this);
-        return;
-    }
+    if (!m_unk_160)
+        GetFlashEventManager()->Remove(this);
 
-    GetFlashEventManager()->Remove(this);
     GetFlashEventManager()->Add(&m_unk_A4);
     GetFlashEventManager()->Add(&m_unk_28);
+
+    if (!m_unk_160)
+        GetFlashEventManager()->Add(this);
 }
 
 void FlashArrowMenu::UpdateMenu(bool a1)
 {
-    if (m_unk_10.size() == 0)
+    if (m_unk_10.empty())
         return;
 
     if (a1)
@@ -321,7 +318,7 @@ void FlashArrowMenu::UpdateMenu(bool a1)
     {
         RefreshMenuButtons();
         int newIndex = m_unk_12C;
-        if (newIndex >= 0 && (unsigned int)newIndex < m_unk_10.size())
+        if (newIndex >= 0 && m_unk_10.size() > static_cast<unsigned int>(newIndex))
         {
             m_currentMenuIndex = newIndex;
         }
@@ -339,7 +336,7 @@ void FlashArrowMenu::RefreshMenuButtons()
         prevButton = &m_unk_A4;
     }
 
-    if (m_currentMenuIndex >= (int)m_unk_10.size() + (-1 - m_unk_18C))
+    if (m_currentMenuIndex >= (int)m_unk_10.size() - 1 - m_unk_18C)
     {
         nextButton->SetEnable(false);
         nextButton->SetVisible(false);

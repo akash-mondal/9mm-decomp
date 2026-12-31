@@ -44,9 +44,7 @@ struct CSceneNodeAnimatorCameraMaya : glitch::scene::ISceneNodeAnimatorCameraMay
     float m_unk_4C; // +0x4C
     float m_unk_50; // +0x50
     glitch::core::vector3df m_unk_54; // +0x54
-    float m_unk_60; // +0x60
-    float m_unk_64; // +0x64
-    float m_unk_68; // +0x68
+    glitch::core::vector3df m_unk_60; // +0x60
     glitch::scene::ICameraSceneNode *m_sceneNode; // +0x6C
     glitch::core::position2d<float> m_unk_70; // +0x70
 };

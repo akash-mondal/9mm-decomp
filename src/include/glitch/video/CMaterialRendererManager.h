@@ -34,7 +34,7 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
         // size 0x20
         struct SParameterDef : glitch::video::SShaderParameterDef {
             SParameterDef(const glitch::core::SSharedString &name, glitch::video::E_SHADER_PARAMETER_TYPE type, glitch::video::E_SHADER_PARAMETER_VALUE_TYPE valueType, unsigned int arraySize)
-                : glitch::video::SShaderParameterDef(name, static_cast<unsigned short>(type), static_cast<unsigned char>(valueType), 0xff, arraySize, -1), m_unk_10(0), m_unk_14(0xffff), m_unk_18(0),
+                : glitch::video::SShaderParameterDef(name, static_cast<unsigned short>(type), static_cast<unsigned char>(valueType), arraySize, -1), m_unk_10(0), m_unk_14(0xffff), m_unk_18(0),
                   m_unk_1C(type == ESPT_255), m_unk_1D(valueType == ESPVT_255), m_unk_1E(arraySize == 0xffffffff)
             {
             }

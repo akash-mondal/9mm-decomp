@@ -29,6 +29,29 @@ static long long PackSoundHandle(int low, int high)
     return handle.value;
 }
 
+CRollingBarrelComponent::CRollingBarrelComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+    , m_sceneNode(NULL)
+    , m_unk_24(-1)
+    , m_unk_28(-1)
+    , m_unk_2C(-1)
+{
+}
+
+void CRollingBarrelComponent::Load(CMemoryStream *stream)
+{
+    if (stream) {
+        m_componentRollingBarrel = new CComponentRollingBarrel();
+        m_componentRollingBarrel->Load(stream);
+    } else {
+        m_componentRollingBarrel = static_cast<CComponentRollingBarrel *>(m_unk_8);
+    }
+    if (!m_componentRollingBarrel) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x45,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/RollingBarrelComponent.cpp");
+    }
+}
+
 void CRollingBarrelComponent::Init()
 {
     char *text = reinterpret_cast<char **>(m_componentRollingBarrel)[1];

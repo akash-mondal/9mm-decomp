@@ -152,10 +152,11 @@ void CUpgradesManager::MoneyBuyingSuccess(int moneyPack)
 
 void CUpgradesManager::GiveRewardLevelWin(int level)
 {
-    if (m_unk_4 & (1 << level)) {
+    const int mask = 1 << level;
+    if (m_unk_4 & mask) {
         return;
     }
-    m_unk_4 |= (1 << level);
+    m_unk_4 |= mask;
     GetGameProgress()->m_trophyManager.OnMoneyReceived(20);
     m_unk_0 += 20;
 }

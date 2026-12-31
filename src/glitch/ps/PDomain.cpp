@@ -35,7 +35,7 @@ void PDCylinder::transform(const core::matrix4 &matrix)
 	core::vector3df basis(1.0f, 0.0f, 0.0f);
 	if (__builtin_fabsf(basis.dotProduct(normal)) > 0.999f)
 		basis = core::vector3df(0.0f, 1.0f, 0.0f);
-	m_unk_1C = basis - basis.dotProduct(normal) * normal;
+	m_unk_1C = basis - normal * basis.dotProduct(normal);
 	m_unk_1C.normalize();
 	m_unk_28 = m_unk_1C.crossProduct(normal);
 
@@ -137,7 +137,7 @@ PDCylinder::PDCylinder(float height, float radius)
 	core::vector3df basis(1.0f, 0.0f, 0.0f);
 	if (__builtin_fabsf(basis.dotProduct(normal)) > 0.999f)
 		basis = core::vector3df(0.0f, 1.0f, 0.0f);
-	m_unk_1C = basis - basis.dotProduct(normal) * normal;
+	m_unk_1C = basis - normal * basis.dotProduct(normal);
 	m_unk_1C.normalize();
 	m_unk_28 = m_unk_1C.crossProduct(normal);
 
@@ -188,7 +188,7 @@ PDSphere::PDSphere(const core::vector3df &center, float radius1, float radius2)
 	if (m_unk_28)
 		m_unk_24 = 4.0 * M_PI * m_unk_18;
 	else
-		m_unk_24 = static_cast<float>((4.0 / 3.0) * Pi * m_unk_18 * m_unk_10) - static_cast<float>((4.0 / 3.0) * Pi * m_unk_1C * m_unk_14);
+		m_unk_24 = static_cast<float>((4.0f / 3.0f) * M_PI * m_unk_18 * m_unk_10) - static_cast<float>((4.0f / 3.0f) * M_PI * m_unk_1C * m_unk_14);
 }
 
 float PDCylinder::size() const

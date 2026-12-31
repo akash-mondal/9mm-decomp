@@ -59,7 +59,7 @@ int VoxNativeSubDecoderMSADPCM::Seek(unsigned int)
 int VoxNativeSubDecoderMSADPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
     if (m_updateOffset > 0) {
@@ -117,10 +117,10 @@ int VoxNativeSubDecoderMSADPCM::DecodeCurrentSegmentWithOffset(void *out, int si
 
 int VoxNativeSubDecoderMSADPCM::DecodeSegment(void *out, int size, SegmentState *segment)
 {
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
-    int buffer = segment->m_decodingBuffer;
     int samplesLeft = samplesWanted;
+    int buffer = segment->m_decodingBuffer;
     while (samplesLeft > 0) {
         if (segment->m_needsSeek) {
             SetDecodingBufferToSegmentPosition(segment);
@@ -272,7 +272,7 @@ NativeSubDecoderMSADPCMState::NativeSubDecoderMSADPCMState(NativePlaylistsManage
 int VoxNativeSubDecoderMSADPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 {
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
     if (m_updateOffset > 0) {
@@ -327,10 +327,10 @@ int VoxNativeSubDecoderMSADPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 
 int VoxNativeSubDecoderMSADPCM::EmulateDecodeSegment(int size, SegmentState *segment)
 {
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
-    int buffer = segment->m_decodingBuffer;
     int samplesLeft = samplesWanted;
+    int buffer = segment->m_decodingBuffer;
     while (samplesLeft > 0) {
         if (segment->m_needsSeek) {
             EmulateSetDecodingBufferToSegmentPosition(segment);
@@ -529,7 +529,7 @@ int VoxNativeSubDecoderMSADPCM::EmulateDecodeBlock(SegmentState *segment)
 {
     unsigned int sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
     unsigned int bytesLeft = m_audioSegments->m_segments[segment->m_segmentIndex].m_size - segment->m_bytePosition;
-    unsigned int bytes = bytesLeft < m_format.m_blockAlign ? bytesLeft : m_format.m_blockAlign;
+    unsigned int bytes = m_format.m_blockAlign > bytesLeft ? bytesLeft : m_format.m_blockAlign;
     segment->m_bytePosition += bytes;
 
     int dataSize = bytes - m_format.m_channels * 7;
@@ -571,7 +571,7 @@ int VoxMSWavSubDecoderMSADPCM::Decode(void *out, int size)
         if (samplesLeft <= samples)
             samples = samplesLeft;
         memcpy(static_cast<short *>(out) + (samplesWanted - samplesLeft) * m_unk_10, m_unk_2C + m_unk_3C * m_unk_10,
-               samples * m_unk_10 * sizeof(short));
+               m_unk_10 * samples * sizeof(short));
         samplesLeft -= samples;
         m_unk_3C += samples;
         m_unk_40 += samples;

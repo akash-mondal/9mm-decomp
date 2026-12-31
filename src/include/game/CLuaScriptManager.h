@@ -9,7 +9,7 @@
 struct CLuaScriptManager {
     ~CLuaScriptManager(); // 0x101dde
     CLuaScriptManager(); // 0x102a3a
-    static bool funcPanic(lua_State *); // 0x10151a
+    static int funcPanic(lua_State *); // 0x10151a
     int GetFuncRef(const char *); // 0x101692
     void SetGlobal(const char *, int); // 0x1016ea
     bool LoadFromString(const char *); // 0x101728
@@ -25,7 +25,7 @@ struct CLuaScriptManager {
     int StartFunction(int, int, ScriptParam *); // 0x10260e
     void Update(int); // 0x10291e
 
-    static unsigned char s_streamBuffer[12]; // 0x58dd0c
+    static std::vector<char> s_streamBuffer; // 0x58dd0c
     static int m_currentObjectPtr; // 0x518c40
     static int m_currentObjectType; // 0x518c44
     static bool s_isConsumingThreads; // 0x518c3c

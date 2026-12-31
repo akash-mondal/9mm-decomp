@@ -29,9 +29,9 @@ void FlashJoinGameTable::ResetTable()
             for (unsigned int col = 0; col < m_unk_14[row].size(); ++col)
                 FlashManager::GetInstance()->SetVisible(m_unk_14[row][col].c_str(), false, false);
         }
+        if (m_activeRow > -1)
+            FlashManager::GetInstance()->SetVisible(m_unk_34[m_activeRow].first.c_str(), false, false);
     }
-    if (m_activeRow > -1)
-        FlashManager::GetInstance()->SetVisible(m_unk_34[m_activeRow].first.c_str(), false, false);
     m_unk_44 = -1;
     m_activeRow = -1;
     m_unk_48 = 0;
@@ -39,22 +39,23 @@ void FlashJoinGameTable::ResetTable()
 
 void FlashJoinGameTable::DetectSelection()
 {
-    if (m_unk_48 == 0 || static_cast<unsigned int>(m_unk_48 - 1) >= m_unk_14.size())
-        return;
-    if (m_unk_4C == -1)
-        return;
-    const int touchY = m_unk_50;
-    if (touchY == 1)
-        return;
-    for (int i = 0; i < m_unk_48; ++i)
+    if (m_unk_48 != 0 && static_cast<unsigned int>(m_unk_48 - 1) < m_unk_14.size())
     {
-        const glitch::core::recti &rect = m_unk_34[i].second;
-        if (m_unk_4C >= rect.m_unk_0 && touchY >= rect.m_unk_4 &&
-            m_unk_4C <= rect.m_unk_8 && touchY <= rect.m_unk_C)
-        {
-            if (m_activeRow != i)
-                SelectRow(i);
+        if (m_unk_4C == -1)
             return;
+        const int touchY = m_unk_50;
+        if (touchY == 1)
+            return;
+        for (int i = 0; i < m_unk_48; ++i)
+        {
+            const glitch::core::recti &rect = m_unk_34[i].second;
+            if (m_unk_4C >= rect.m_unk_0 && touchY >= rect.m_unk_4 &&
+                m_unk_4C <= rect.m_unk_8 && touchY <= rect.m_unk_C)
+            {
+                if (m_activeRow != i)
+                    SelectRow(i);
+                return;
+            }
         }
     }
 }

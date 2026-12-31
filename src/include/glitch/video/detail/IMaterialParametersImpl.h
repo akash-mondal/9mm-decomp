@@ -115,7 +115,7 @@ IMaterialParameters<T0, T1>::getParameter(unsigned short id, unsigned int index,
 {
     const SShaderParameterDef *def = self()->getParameterDef(id);
     if (isParameterReadableAs(def, &value) && index < def->m_arraySize) {
-        value = reinterpret_cast<const M0 *>(self()->getParameterBlock() + def->m_index)[index];
+        assignParameter(value, reinterpret_cast<const M0 *>(self()->getParameterBlock() + def->m_index)[index]);
         return true;
     }
     return false;
@@ -148,7 +148,7 @@ IMaterialParameters<T0, T1>::getParameter(unsigned short id, M0 *values, int str
             int count = def->m_arraySize;
             const M0 *parameter = reinterpret_cast<const M0 *>(self()->getParameterBlock() + def->m_index);
             while (count--) {
-                *values = *parameter;
+                assignParameter(*values, *parameter);
                 values = advance(values, stride);
                 ++parameter;
             }
@@ -178,7 +178,7 @@ IMaterialParameters<T0, T1>::setParameter(unsigned short id, const M0 *values, i
             M0 *parameter = reinterpret_cast<M0 *>(self()->getParameterBlock() + def->m_index);
             int count = def->m_arraySize;
             while (count--) {
-                *parameter = *values;
+                assignParameter(*parameter, *values);
                 ++parameter;
                 values = advance(values, stride);
             }
@@ -190,7 +190,7 @@ IMaterialParameters<T0, T1>::setParameter(unsigned short id, const M0 *values, i
 
 // conversion of a value between the type of the parameter and the type of the caller
 template<typename T, typename M0> static inline void convertParameter(const T &, M0 &) {} // no conversion
-template<typename T> static inline void convertParameter(const T &source, T &destination) { destination = source; }
+template<typename T> static inline void convertParameter(const T &source, T &destination) { assignParameter(destination, source); }
 static inline void convertParameter(int source, float &destination) { destination = static_cast<float>(source); }
 static inline void convertParameter(float source, int &destination) { destination = static_cast<int>(source); }
 static inline void convertParameter(const SColorf &source, SColor &destination) { destination = source.toSColor(); }
@@ -202,12 +202,12 @@ static inline void convertParameter(const core::vector4d<float> &source, SColor 
 static inline void convertParameter(const SColor &source, core::vector4d<float> &destination)
 {
     const SColorf color(source);
-    destination = reinterpret_cast<const core::vector4d<float> &>(color);
+    assignParameter(destination, reinterpret_cast<const core::vector4d<float> &>(color));
 }
 static inline void convertParameter(const core::vector4d<float> &source, SColorf &destination) { destination = reinterpret_cast<const SColorf &>(source); }
 static inline void convertParameter(const SColorf &source, core::vector4d<float> &destination)
 {
-    destination = reinterpret_cast<const core::vector4d<float> &>(source);
+    assignParameter(destination, reinterpret_cast<const core::vector4d<float> &>(source));
 }
 
 // one value of a parameter, converted
@@ -438,8 +438,9 @@ template<> struct SArrayConversion<SColorf, SColor> : SColorArrayConversion {};
                               reinterpret_cast<const boost::intrusive_ptr<ITexture> *>(values), stride); \
         } else if (int(SArrayConversion<T, M0>::Write) == EAC_VALUE) { \
             T *parameter = reinterpret_cast<T *>(data); \
-            for (int count = def->m_arraySize; count--; ++parameter) { \
+            for (int count = def->m_arraySize; count--; ) { \
                 convertParameter(*values, *parameter); \
+                ++parameter; \
                 values = advance(values, stride); \
             } \
         } else if (int(SArrayConversion<T, M0>::Write) == EAC_COLOR) { \
@@ -495,14 +496,17 @@ IMaterialParameters<T0, T1>::getParameterCvt(unsigned short id, M0 *values, int 
     const SShaderParameterDef *def = self()->getParameterDef(id);
     if (def && isParameterConvertible(def->getValueType(), values)) {
         const bool isZeroStride = (stride == 0);
-        if (SParameterArray<M0>::IsPlainData && (isZeroStride || stride == sizeof(M0))) {
+        if (!SParameterArray<M0>::IsPlainData) {
+            if (isZeroStride)
+                return true;
+        } else if (isZeroStride || stride == sizeof(M0)) {
             if (def->m_valueType == SParameterValueType<M0>::Value) {
                 memcpy(values, self()->getParameterBlock() + def->m_index, def->m_arraySize * sizeof(M0));
                 return true;
             }
+            if (isZeroStride)
+                return true;
         }
-        if (isZeroStride)
-            return true;
         const char *data = self()->getParameterBlock() + def->m_index;
         switch (def->getValueType()) {
             PARAMETER_TYPES(READ_ARRAY_CASE)
@@ -522,14 +526,17 @@ IMaterialParameters<T0, T1>::setParameterCvt(unsigned short id, const M0 *values
     if (def && isParameterConvertible(def->getValueType(), values)) {
         self()->setParametersDirty();
         const bool isZeroStride = (stride == 0);
-        if (SParameterArray<M0>::IsPlainData && (isZeroStride || stride == sizeof(M0))) {
+        if (!SParameterArray<M0>::IsPlainData) {
+            if (isZeroStride)
+                return true;
+        } else if (isZeroStride || stride == sizeof(M0)) {
             if (def->m_valueType == SParameterValueType<M0>::Value) {
                 memcpy(self()->getParameterBlock() + def->m_index, values, def->m_arraySize * sizeof(M0));
                 return true;
             }
+            if (isZeroStride)
+                return true;
         }
-        if (isZeroStride)
-            return true;
         char *data = self()->getParameterBlock() + def->m_index;
         switch (def->getValueType()) {
             PARAMETER_TYPES(WRITE_ARRAY_CASE)

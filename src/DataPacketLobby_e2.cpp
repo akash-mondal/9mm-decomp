@@ -54,8 +54,7 @@ int DataPacketLobby::String2Packet(char *packet, int length)
 
 void DataPacketLobby::Packet2String(char *packet, int &packetLength)
 {
-    packet[0] =
-        static_cast<char>(static_cast<unsigned int>(m_messageLen) >> 8);
+    packet[0] = static_cast<char>(static_cast<unsigned short>(m_messageLen) >> 8);
     packet[1] = static_cast<char>(m_messageLen);
     packetLength = 2;
     XP_API_MEMCPY(packet + 2, m_messageBody_8, m_messageLen);

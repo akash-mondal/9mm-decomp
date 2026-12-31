@@ -23,10 +23,10 @@ NativeSubDecoderIMAADPCMState::NativeSubDecoderIMAADPCMState(NativePlaylistsMana
 
 int VoxNativeSubDecoderIMAADPCM::DecodeSegment(void *out, int size, SegmentState *segment)
 {
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
-    int buffer = segment->m_decodingBuffer;
     int samplesLeft = samplesWanted;
+    int buffer = segment->m_decodingBuffer;
     while (samplesLeft > 0) {
         if (segment->m_needsSeek) {
             SetDecodingBufferToSegmentPosition(segment);
@@ -81,7 +81,7 @@ int VoxNativeSubDecoderIMAADPCM::DecodeSegment(void *out, int size, SegmentState
 int VoxNativeSubDecoderIMAADPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 {
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
     if (m_updateOffset > 0) {
@@ -136,10 +136,10 @@ int VoxNativeSubDecoderIMAADPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 
 int VoxNativeSubDecoderIMAADPCM::EmulateDecodeSegment(int size, SegmentState *segment)
 {
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
-    int buffer = segment->m_decodingBuffer;
     int samplesLeft = samplesWanted;
+    int buffer = segment->m_decodingBuffer;
     while (samplesLeft > 0) {
         if (segment->m_needsSeek) {
             EmulateSetDecodingBufferToSegmentPosition(segment);
@@ -192,7 +192,7 @@ int VoxNativeSubDecoderIMAADPCM::EmulateDecodeSegment(int size, SegmentState *se
 int VoxNativeSubDecoderIMAADPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * channels);
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
     if (m_updateOffset > 0) {

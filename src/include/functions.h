@@ -904,7 +904,7 @@ boost::intrusive_ptr<glitch::scene::IMesh> createHillPlaneMesh(unsigned int, gli
 boost::intrusive_ptr<glitch::scene::IMesh> createCubeMesh(unsigned int, glitch::video::IVideoDriver *, float); // 0x39e7eb
 }}
 namespace glitch { namespace scene { namespace {
-glitch::collada::SMeshBuffer *addStream(glitch::video::IVideoDriver *, glitch::collada::SMesh &, glitch::collada::SMeshBuffer &, char, glitch::video::SVertexStreamData *, unsigned char, const glitch::collada::SBufferConfig &); // 0x39bb41
+unsigned char addStream(glitch::video::IVideoDriver *, glitch::collada::SMesh &, glitch::collada::SMeshBuffer &, char, glitch::video::SVertexStreamData *, unsigned char, const glitch::collada::SBufferConfig &); // 0x39bb41
 boost::intrusive_ptr<glitch::scene::CMeshBuffer> createMeshBuffer(unsigned int, glitch::video::IVideoDriver *, unsigned int, unsigned int); // 0x39c425
 void mapMeshBuffer(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector2df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::video::SColor> *, glitch::video::E_BUFFER_MAP_ACCESS); // 0x39c599
 }}}

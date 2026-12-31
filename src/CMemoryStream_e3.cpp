@@ -39,8 +39,9 @@ void CMemoryStream::WriteBlockEnd()
 
     m_unk_C = endPosition;
     if (AssureAddSize(1)) {
-        m_unk_0[m_unk_C] = 'U';
-        ++m_unk_C;
+        int pos = m_unk_C;
+        m_unk_0[pos] = 'U';
+        m_unk_C = pos + 1;
         if (m_unk_C > m_unk_8)
             m_unk_8 = m_unk_C;
     }
@@ -158,7 +159,7 @@ void CMemoryStream::WriteChar(char a_character)
 void CMemoryStream::Write(const std::vector<int> &values)
 {
     WriteInt(static_cast<int>(values.size()));
-    for (unsigned int index = 0; index < values.size(); ++index)
+    for (unsigned int index = 0; values.size() > index; ++index)
         Write(values[index]);
 }
 
@@ -167,11 +168,10 @@ void CMemoryStream::WriteShort(short value)
     if (!AssureAddSize(2))
         return;
 
-    unsigned short bits = static_cast<unsigned short>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 8);
-    data[1] = static_cast<char>(bits);
-    m_unk_C += 2;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>(value >> 8);
+    m_unk_0[pos + 1] = static_cast<char>(value);
+    m_unk_C = pos + 2;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }

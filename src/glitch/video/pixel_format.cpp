@@ -209,6 +209,13 @@ bool swapBytes(E_PIXEL_FORMAT format, const void *src, unsigned int size, bool a
 
 namespace {
 
+enum E_COMPONENT {
+    EC_RED,
+    EC_GREEN,
+    EC_BLUE,
+    EC_ALPHA
+};
+
 struct SPackedConverterBase {
     static const unsigned short OneBitCvtTable[2];
     static const unsigned short TwoBitsCvtTable[4];
@@ -271,14 +278,15 @@ template<typename Derived, typename Base> struct SRGBUpscalePackedConverter : Ba
     {
         const detail::SPixelFormatDescription &src = getDescription(srcFormat);
         const detail::SPixelFormatDescription &dst = getDescription(dstFormat);
-        for (int i = 0; i < 3; ++i) {
+        for (E_COMPONENT component = EC_RED; component < EC_ALPHA; component = static_cast<E_COMPONENT>(component + 1)) {
+            const int i = component;
             const unsigned char srcBits = src.Bits[i];
             const unsigned char dstBits = dst.Bits[i];
-            SrcMasks[i] = src.Masks[i];
+            SrcMasks[component] = src.Masks[i];
             const unsigned char missing = 2 * srcBits - dstBits;
-            RepeatMasks[i] = (SrcMasks[i] << missing) & SrcMasks[i];
-            RepeatSrcShifts[i] = missing + this->SrcShifts[i];
-            RepeatDstShifts[i] = dst.Shifts[i];
+            RepeatMasks[component] = (SrcMasks[component] << missing) & SrcMasks[component];
+            RepeatSrcShifts[component] = missing + this->SrcShifts[i];
+            RepeatDstShifts[component] = dst.Shifts[i];
         }
     }
 
@@ -300,10 +308,11 @@ template<typename Derived, typename Base> struct SRGBIndexedPackedConverter : Ba
     {
         const detail::SPixelFormatDescription &src = getDescription(srcFormat);
         const detail::SPixelFormatDescription &dst = getDescription(dstFormat);
-        for (int i = 0; i < 3; ++i) {
-            SrcMasks[i] = src.Masks[i];
-            SPackedConverterBase::setCvtTable(CvtTables[i], src.Bits[i]);
-            CvtShifts[i] = 16 - dst.Bits[i];
+        for (E_COMPONENT component = EC_RED; component < EC_ALPHA; component = static_cast<E_COMPONENT>(component + 1)) {
+            const int i = component;
+            SrcMasks[component] = src.Masks[i];
+            SPackedConverterBase::setCvtTable(CvtTables[component], src.Bits[i]);
+            CvtShifts[component] = 16 - dst.Bits[i];
         }
     }
 
@@ -332,10 +341,9 @@ template<typename Derived, typename RGBConverter> struct SAlphaUpscalePackedConv
     {
         const detail::SPixelFormatDescription &src = getDescription(srcFormat);
         const detail::SPixelFormatDescription &dst = getDescription(dstFormat);
-        const unsigned int mask = src.Masks[3];
+        AlphaSrcMask = src.Masks[3];
         const unsigned char missing = 2 * src.Bits[3] - dst.Bits[3];
-        AlphaSrcMask = mask;
-        AlphaRepeatMask = (mask << missing) & mask;
+        AlphaRepeatMask = (AlphaSrcMask << missing) & AlphaSrcMask;
         AlphaRepeatSrcShift = missing + this->SrcShifts[3];
         AlphaRepeatDstShift = dst.Shifts[3];
     }
@@ -652,16 +660,16 @@ bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, u
 
     if (sizeof(Src) == sizeof(Dst) && static_cast<const void *>(src) == static_cast<const void *>(dst)) {
         if (flip) {
-            unsigned char *upper = reinterpret_cast<unsigned char *>(dst);
-            unsigned char *lower = upper + (height - 1) * dstPitch;
             const int step = -static_cast<int>(dstPitch);
-            for (; lower >= upper; upper += srcPitch, lower += step) {
-                unsigned char *upperPixel = upper;
-                Dst *lowerPixel = reinterpret_cast<Dst *>(lower);
+            Dst *lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
+            for (Dst *upper = dst; lower >= upper; upper = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upper) + srcPitch), lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(lower) + step)) {
+                unsigned char *upperPixel = reinterpret_cast<unsigned char *>(upper);
+                Dst *lowerPixel = lower;
                 for (unsigned int i = width; i != 0; --i) {
-                    const Dst converted = convert(Reader::read(lowerPixel));
+                    Dst converted[4];
+                    converted[0] = convert(Reader::read(lowerPixel));
                     *lowerPixel++ = convert(Reader::read(upperPixel));
-                    memcpy(upperPixel, &converted, pixelSize);
+                    memcpy(upperPixel, converted, pixelSize);
                     upperPixel += pixelSize;
                 }
             }
@@ -670,7 +678,7 @@ bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, u
                 const unsigned char *srcPixel = reinterpret_cast<const unsigned char *>(src);
                 Dst *dstPixel = dst;
                 for (unsigned int i = width; i != 0; --i) {
-                    unsigned char pixel[4];
+                    Src pixel[4];
                     memcpy(pixel, srcPixel, pixelSize);
                     *dstPixel++ = convert(Reader::read(pixel));
                     srcPixel += pixelSize;
@@ -708,12 +716,16 @@ bool convertPackedImpl(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int sr
     const unsigned char dstGreenBits = getDescription(dstFormat).Bits[1];
     if (srcGreenBits == 0)
         srcGreenBits = dstGreenBits;
-    if (dstGreenBits == 0 || srcGreenBits >= dstGreenBits) {
+    const unsigned char &srcGreen = srcGreenBits;
+    const unsigned char &dstGreen = dstGreenBits;
+    if (dstGreen == 0 || srcGreen >= dstGreen) {
         unsigned char srcAlphaBits = getDescription(srcFormat).Bits[3];
         const unsigned char dstAlphaBits = getDescription(dstFormat).Bits[3];
         if (srcAlphaBits == 0)
             srcAlphaBits = dstAlphaBits;
-        if (dstAlphaBits == 0 || srcAlphaBits >= dstAlphaBits)
+    const unsigned char &srcAlpha = srcAlphaBits;
+    const unsigned char &dstAlpha = dstAlphaBits;
+        if (dstAlpha == 0 || srcAlpha >= dstAlpha)
             return convertPixels<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
         // The factor belongs to the other side, as below: the last converter is never used.
         if (srcAlphaBits < 2 * dstAlphaBits)
@@ -727,7 +739,9 @@ bool convertPackedImpl(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int sr
     const unsigned char dstAlphaBits = getDescription(dstFormat).Bits[3];
     if (srcAlphaBits == 0)
         srcAlphaBits = dstAlphaBits;
-    if (dstAlphaBits == 0 || srcAlphaBits >= dstAlphaBits)
+    const unsigned char &srcAlpha = srcAlphaBits;
+    const unsigned char &dstAlpha = dstAlphaBits;
+    if (dstAlpha == 0 || srcAlpha >= dstAlpha)
         return convertPixels<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
     if (2 * srcAlphaBits < dstAlphaBits)
         return convertPixels<SPackedConverter<EPCT_1, EPCT_2>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);

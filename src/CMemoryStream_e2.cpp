@@ -24,13 +24,12 @@ void CMemoryStream::Write(int value)
     if (!AssureAddSize(4))
         return;
 
-    unsigned int bits = static_cast<unsigned int>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 24);
-    data[1] = static_cast<char>(bits >> 16);
-    data[2] = static_cast<char>(bits >> 8);
-    data[3] = static_cast<char>(bits);
-    m_unk_C += 4;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>(value >> 24);
+    m_unk_0[pos + 1] = static_cast<char>(value >> 16);
+    m_unk_0[pos + 2] = static_cast<char>(value >> 8);
+    m_unk_0[pos + 3] = static_cast<char>(value);
+    m_unk_C = pos + 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -40,11 +39,10 @@ void CMemoryStream::Write(short value)
     if (!AssureAddSize(2))
         return;
 
-    unsigned short bits = static_cast<unsigned short>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 8);
-    data[1] = static_cast<char>(bits);
-    m_unk_C += 2;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>(value >> 8);
+    m_unk_0[pos + 1] = static_cast<char>(value);
+    m_unk_C = pos + 2;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -54,13 +52,12 @@ void CMemoryStream::WriteInt(int value)
     if (!AssureAddSize(4))
         return;
 
-    unsigned int bits = static_cast<unsigned int>(value);
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 24);
-    data[1] = static_cast<char>(bits >> 16);
-    data[2] = static_cast<char>(bits >> 8);
-    data[3] = static_cast<char>(bits);
-    m_unk_C += 4;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>(value >> 24);
+    m_unk_0[pos + 1] = static_cast<char>(value >> 16);
+    m_unk_0[pos + 2] = static_cast<char>(value >> 8);
+    m_unk_0[pos + 3] = static_cast<char>(value);
+    m_unk_C = pos + 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -92,21 +89,12 @@ void CMemoryStream::WriteFloat(float value)
     if (!AssureAddSize(4))
         return;
 
-    union FloatBits
-    {
-        float value;
-        unsigned int bits;
-    };
-
-    FloatBits converter;
-    converter.value = value;
-    unsigned int bits = converter.bits;
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 24);
-    data[1] = static_cast<char>(bits >> 16);
-    data[2] = static_cast<char>(bits >> 8);
-    data[3] = static_cast<char>(bits);
-    m_unk_C += 4;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 24);
+    m_unk_0[pos + 1] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 16);
+    m_unk_0[pos + 2] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 8);
+    m_unk_0[pos + 3] = static_cast<char>(*reinterpret_cast<int *>(&value));
+    m_unk_C = pos + 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -116,21 +104,12 @@ void CMemoryStream::Write(float value)
     if (!AssureAddSize(4))
         return;
 
-    union FloatBits
-    {
-        float value;
-        unsigned int bits;
-    };
-
-    FloatBits converter;
-    converter.value = value;
-    unsigned int bits = converter.bits;
-    char *data = m_unk_0 + m_unk_C;
-    data[0] = static_cast<char>(bits >> 24);
-    data[1] = static_cast<char>(bits >> 16);
-    data[2] = static_cast<char>(bits >> 8);
-    data[3] = static_cast<char>(bits);
-    m_unk_C += 4;
+    int pos = m_unk_C;
+    m_unk_0[pos] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 24);
+    m_unk_0[pos + 1] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 16);
+    m_unk_0[pos + 2] = static_cast<char>((*reinterpret_cast<int *>(&value)) >> 8);
+    m_unk_0[pos + 3] = static_cast<char>(*reinterpret_cast<int *>(&value));
+    m_unk_C = pos + 4;
     if (m_unk_C > m_unk_8)
         m_unk_8 = m_unk_C;
 }
@@ -168,7 +147,7 @@ bool CMemoryStream::AssureAddSize(int size)
         return false;
 
     int requiredSize = m_unk_C + size;
-    if (static_cast<int>(m_unk_4) < requiredSize)
+    if (requiredSize > static_cast<int>(m_unk_4))
     {
         char *oldData = m_unk_0;
         int newCapacity = requiredSize * 2;

@@ -77,9 +77,6 @@ void CXMLWriter::writeElement(const wchar_t *name, bool empty,
     if (!m_memoryWriteFile || !name)
         return;
 
-    if (names.size() != values.size())
-        return;
-
     if (m_unk_C > 0) {
         for (int i = 0; i < m_unk_C; ++i)
             m_memoryWriteFile->write(L"\t", sizeof(wchar_t));
@@ -126,6 +123,7 @@ void CXMLWriter::writeClosingTag(const wchar_t *name)
     m_memoryWriteFile->write(L"</", 2 * sizeof(wchar_t));
     m_memoryWriteFile->write(name, wcslen(name) * sizeof(wchar_t));
     m_memoryWriteFile->write(L">", sizeof(wchar_t));
+    m_memoryWriteFile->flush();
     m_unk_10 = false;
 }
 
@@ -171,8 +169,10 @@ void CXMLWriter::writeText(const wchar_t *text)
                 break;
             }
         }
-        if (!found)
-            s.append(1, *p);
+        if (!found) {
+            wchar_t ch[2] = { *p, 0 };
+            s.append(ch);
+        }
         ++p;
     }
 

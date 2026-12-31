@@ -50,19 +50,18 @@ void RenderFX::SetTextWithCorrection(
     const char* name, const char* text, bool update, float correction, float scale)
 {
     gameswf::edit_text_character* character = Find(name);
-    if (!character || !character->is(0x20)) {
-        return;
-    }
+    if (character && character->is(0x20)) {
+        if (correction < 0.0f) {
+            character->m_unk_1B0 = correction;
+        }
+        double s = scale;
+        if (s < 0.99) {
+            character->Resize(scale);
+        }
 
-    if (correction < 0.0f) {
-        character->m_unk_1B0 = correction;
+        gameswf::tu_string value(text);
+        character->set_text_value(value, update);
     }
-    if (static_cast<double>(scale) < 1.0) {
-        character->Resize(scale);
-    }
-
-    gameswf::tu_string value(text);
-    character->set_text_value(value, update);
 }
 
 int RenderFX::Load(const char* path, gameswf::player_context* context)

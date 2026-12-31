@@ -955,7 +955,8 @@ void CGameObject::OnReceiverDetached(unsigned int eventId, bool detached)
     if (!detached)
         return;
 
-    if (m_unk_CC && !m_unk_175)
+    const bool isInZone = m_unk_CC && !m_unk_175;
+    if (isInZone)
         m_unk_CC->detach(eventId, this);
     else
         GlobalEventManager::GetInstance()->detach(eventId, this);
@@ -1095,7 +1096,8 @@ void CGameObject::OnReceiverAttached(unsigned int eventId, bool attached)
     if (!attached)
         return;
 
-    if (m_unk_CC && !m_unk_175)
+    const bool isInZone = m_unk_CC && !m_unk_175;
+    if (isInZone)
         m_unk_CC->attach(eventId, this);
     else
         GlobalEventManager::GetInstance()->attach(eventId, this);

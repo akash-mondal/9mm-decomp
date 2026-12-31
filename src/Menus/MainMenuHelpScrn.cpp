@@ -257,7 +257,7 @@ void MainMenuHelpScrn::FocusRightControl()
 
 void MainMenuHelpScrn::GoForward()
 {
-    if (m_unk_118.empty())
+    if (m_unk_118.begin() == m_unk_118.end())
         return;
 
     if (m_unk_114 == (int)m_unk_118.size() - 1)
@@ -277,7 +277,7 @@ void MainMenuHelpScrn::FocusLeftControl()
 
 void MainMenuHelpScrn::GoBackward()
 {
-    if (m_unk_118.empty())
+    if (m_unk_118.begin() == m_unk_118.end())
         return;
 
     if (m_unk_114 == 0)
@@ -289,7 +289,7 @@ void MainMenuHelpScrn::GoBackward()
 
 void MainMenuHelpScrn::DisplayHelpMessage(int page)
 {
-    if (m_unk_118.empty())
+    if (m_unk_118.begin() == m_unk_118.end())
     {
         m_unk_C4.SetVisible(false);
         m_unk_EC.SetVisible(false);

@@ -401,12 +401,12 @@ void OnlineJoinFriendsMenu::FocusLeftControl()
     }
 
     int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (m_unk_A4 == next && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
 
-    if (next != m_unk_A4)
+    if (m_unk_A4 != next)
         FocusButton(next);
 }
 
@@ -420,12 +420,12 @@ void OnlineJoinFriendsMenu::FocusRightControl()
     }
 
     int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (m_unk_A4 == next && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
 
-    if (next != m_unk_A4)
+    if (m_unk_A4 != next)
         FocusButton(next);
 }
 

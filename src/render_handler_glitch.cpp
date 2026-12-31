@@ -388,7 +388,7 @@ bool render_handler_glitch::is_visible(const gameswf::rect &bound)
         return false;
     if (frame.m_unk_8 > bound.m_unk_C)
         return false;
-    return bound.m_unk_8 <= frame.m_unk_C;
+    return frame.m_unk_C >= bound.m_unk_8;
 }
 
 void bitmap_info_ogl::unlock()
@@ -719,7 +719,11 @@ void render_handler_glitch::begin_display(gameswf::rgba, int x, int y,
     m_unk_34.m_unk_88 = *m_videoDriver->getTransform(
         static_cast<glitch::video::E_TRANSFORMATION_STATE>(1));
 
-    m_unk_34.m_unk_CC = reinterpret_cast<const glitch::core::recti &>(m_videoDriver->m_unk_A0.back()->m_unk_14);
+    const glitch::core::recti &srcRect = reinterpret_cast<const glitch::core::recti &>(m_videoDriver->m_unk_A0.back()->m_unk_14);
+    m_unk_34.m_unk_CC.m_unk_0 = srcRect.m_unk_0;
+    m_unk_34.m_unk_CC.m_unk_4 = srcRect.m_unk_4;
+    m_unk_34.m_unk_CC.m_unk_8 = srcRect.m_unk_8;
+    m_unk_34.m_unk_CC.m_unk_C = srcRect.m_unk_C;
     m_unk_325 = ((m_videoDriver->m_unk_60 >> 8) & 1) != 0;
     m_videoDriver->getRenderState(m_renderState);
 
@@ -1128,7 +1132,7 @@ void render_handler_glitch::draw_bitmap(const gameswf::matrix &matrix, gameswf::
 void render_handler_glitch::draw(gameswf::render_cache *cache, gameswf::character *character)
 {
     const int vertexCount = cache->m_unk_10.size();
-    if (vertexCount != cache->m_unk_30.size()) {
+    if (cache->m_unk_30.size() != vertexCount) {
         cache->m_unk_30.resize(vertexCount);
         for (int i = 0; i < cache->m_unk_20.size(); ++i)
             *reinterpret_cast<gameswf::vector2df *>(&cache->m_unk_30[i].m_unk_0) = cache->m_unk_20[i];

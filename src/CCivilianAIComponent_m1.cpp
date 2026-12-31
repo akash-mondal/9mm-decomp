@@ -1,8 +1,37 @@
 #include "game/CCivilianAIComponent.h"
+#include "game/CComponentCivilianAI.h"
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
+#include "game/CMemoryStream.h"
 #include "game/PlayerComponent.h"
 #include "glitch/core/vector2d.h"
+
+void CCivilianAIComponent::Load(CMemoryStream *stream)
+{
+    if (stream) {
+        m_componentCivilianAI = new CComponentCivilianAI();
+        stream->ReadString(m_componentCivilianAI->m_unk_4);
+    } else {
+        m_componentCivilianAI = static_cast<CComponentCivilianAI *>(IComponent::m_unk_8);
+    }
+    CStateAutomatComponent::Load(m_componentCivilianAI->m_unk_4);
+}
+
+int CCivilianAIComponent::SA_CheckCondition(const StateAutomat::State &state, int condition)
+{
+    switch (condition) {
+    case 0x53:
+        return m_unk_3C == 1;
+    case 0x54:
+        return m_unk_3C == 2;
+    case 0x55:
+        return m_unk_3C == 3;
+    case 0x56:
+        return m_unk_3C == 4;
+    default:
+        return CStateAutomatComponent::SA_CheckCondition(state, condition);
+    }
+}
 
 void CCivilianAIComponent::CheckJumpDir()
 {

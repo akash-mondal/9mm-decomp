@@ -34,17 +34,20 @@ unsigned int hashBytes(unsigned int hash, const unsigned char *data, unsigned in
 
 unsigned char CMaterial::getTechnique() const
 {
+    const unsigned char remapSet = m_stateWithoutRenderState.m_unk_3;
     unsigned char technique = m_stateWithoutRenderState.m_unk_0;
     const CMaterialRenderer *renderer = m_unk_4.get();
+    const unsigned short rendererId = renderer->m_unk_C;
     const IVideoDriver *driver = renderer->m_videoDriver;
     const unsigned char *const *remapTable = reinterpret_cast<const unsigned char *const *>(driver->m_unk_E0);
+    const char *const mgr = reinterpret_cast<const char *>(driver->m_unk_DC);
     if (remapTable) {
         const int *entry = *reinterpret_cast<const int *const *>(
-            *reinterpret_cast<const char *const *>(reinterpret_cast<const char *>(driver->m_unk_DC) + 0x18)
-            + renderer->m_unk_C * 8 + 4);
+            *reinterpret_cast<const char *const *>(mgr + 0x18)
+            + rendererId * 8 + 4);
         const int base = entry[7]; // +0x1c
         if (base != -1)
-            technique = remapTable[m_stateWithoutRenderState.m_unk_3][base + technique];
+            technique = remapTable[remapSet][base + technique];
     }
     return technique;
 }
@@ -246,8 +249,9 @@ CMaterial::~CMaterial()
     IVideoDriver *driver = m_unk_4->m_videoDriver;
     if (driver)
         driver->onMaterialDestroyed(this);
-    if (m_data && --m_data->m_unk_0 == 0)
-        core::detail::SSharedStringHeapEntry::SData::release(m_data);
+    core::detail::SSharedStringHeapEntry::SData *data = m_data;
+    if (data && --data->m_unk_0 == 0)
+        core::detail::SSharedStringHeapEntry::SData::release(data);
 }
 
 void CMaterial::updateHashCode(unsigned char technique) const
@@ -315,15 +319,16 @@ CMaterial *CMaterial::allocateProcessBufferHeap(
 
 CMaterial *CMaterial::cloneHeap(const char *name) const
 {
+    const unsigned char *values = &m_unk_14;
+    const unsigned int valueSize = m_unk_4->m_unk_14;
     if (!name && m_data)
         name = reinterpret_cast<const char *>(&m_data->m_unk_4);
-    const unsigned int valueSize = m_unk_4->m_unk_14;
     return allocateProcessBufferHeap(
         m_unk_4,
         name,
         m_stateWithoutRenderState,
-        &m_unk_14,
-        reinterpret_cast<const detail::material::SRenderState *>(&m_unk_14 + valueSize));
+        values,
+        reinterpret_cast<const detail::material::SRenderState *>(values + valueSize));
 }
 
 boost::intrusive_ptr<CMaterial> CMaterial::allocate(
@@ -349,25 +354,27 @@ boost::intrusive_ptr<CMaterial> CMaterial::allocate(
     const char *name,
     unsigned char)
 {
+    const unsigned char *values = renderer->m_unk_24;
     SStateWithoutRenderState state;
     state.m_unk_0 = 0;
     state.m_unk_3 = false;
     state.m_unk_1 = 0xff;
     state.m_unk_2 = 0xff;
-    return allocate(renderer, name, state, renderer->m_unk_24, 0);
+    return allocate(renderer, name, state, values, 0);
 }
 
 boost::intrusive_ptr<CMaterial> CMaterial::clone(const char *name) const
 {
+    const unsigned char *values = &m_unk_14;
+    const unsigned int valueSize = m_unk_4->m_unk_14;
     if (!name && m_data)
         name = reinterpret_cast<const char *>(&m_data->m_unk_4);
-    const unsigned int valueSize = m_unk_4->m_unk_14;
     return allocate(
         m_unk_4,
         name,
         m_stateWithoutRenderState,
-        &m_unk_14,
-        reinterpret_cast<const detail::material::SRenderState *>(&m_unk_14 + valueSize));
+        values,
+        reinterpret_cast<const detail::material::SRenderState *>(values + valueSize));
 }
 
 bool SColorf::equals(const SColorf &other, float tolerance) const

@@ -367,7 +367,6 @@ namespace glitch { namespace ps {
 namespace glitch { namespace scene {
 }}
 namespace glitch { namespace scene { namespace {
-extern int ColladaPrimitiveMap[8]; // 0x495a40 size 0x20
 }}}
 namespace glitch { namespace video { namespace {
 extern int BlendEquationMap[7]; // 0x495544 size 0x1c

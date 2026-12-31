@@ -34,9 +34,7 @@ bool CMemoryStream::ReadBool()
     if (m_unk_8 == m_unk_C)
         ReportAssertFailure("m_length - m_pos >= sizeof(bool)", 93, kMemoryStreamSource);
 
-    bool result = m_unk_0[m_unk_C] != '\0';
-    m_unk_C++;
-    return result;
+    return m_unk_0[m_unk_C++] != '\0';
 }
 
 char CMemoryStream::ReadChar()
@@ -61,18 +59,16 @@ void CMemoryStream::Read(unsigned char &value)
 
 int CMemoryStream::ReadShort()
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(short)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(short)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(short)", 205, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
+    int pos = m_unk_C;
     char *data = m_unk_0;
-    unsigned short value = static_cast<unsigned short>(
-        static_cast<unsigned int>(static_cast<unsigned char>(data[position])) << 8);
-    m_unk_C = position + 1;
-    value |= static_cast<unsigned short>(static_cast<unsigned char>(data[position + 1]));
-    m_unk_C = position + 2;
+    unsigned short value = static_cast<unsigned short>(static_cast<unsigned char>(data[pos]) << 8);
+    m_unk_C = pos + 1;
+    value |= static_cast<unsigned char>(data[pos + 1]);
+    m_unk_C = pos + 2;
     return static_cast<short>(value);
 }
 
@@ -85,55 +81,39 @@ int CMemoryStream::ReadBlockStart()
 
 void CMemoryStream::Read(int &value)
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(int)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(int)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(int)", 323, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    value = static_cast<int>(static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position])) << 24);
-    m_unk_C = position + 1;
-    value |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 1])) << 16;
-    m_unk_C = position + 2;
-    value |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 2])) << 8;
-    m_unk_C = position + 3;
-    value |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 3]));
-    m_unk_C = position + 4;
+    int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 24;
+    int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 16;
+    int b2 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    int b3 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
+    value = b0 | b1 | b2 | b3;
 }
 
 void CMemoryStream::Read(unsigned short &value)
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(unsigned short)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(unsigned short)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(unsigned short)", 261, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    value = static_cast<unsigned short>(
-        static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position])) << 8);
-    m_unk_C = position + 1;
-    value |= static_cast<unsigned short>(static_cast<unsigned char>(m_unk_0[position + 1]));
-    m_unk_C = position + 2;
+    unsigned int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    unsigned int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
+    value = static_cast<unsigned short>(b0 | b1);
 }
 
 int CMemoryStream::ReadInt()
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(int)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(int)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(int)", 289, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    char *data = m_unk_0;
-    int result = static_cast<int>(static_cast<unsigned int>(static_cast<unsigned char>(data[position])) << 24);
-    m_unk_C = position + 1;
-    result |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 1])) << 16;
-    m_unk_C = position + 2;
-    result |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 2])) << 8;
-    m_unk_C = position + 3;
-    result |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 3]));
-    m_unk_C = position + 4;
-    return result;
+    int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 24;
+    int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 16;
+    int b2 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    int b3 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
+    return b0 | b1 | b2 | b3;
 }
 
 void CMemoryStream::Read(glitch::core::vector3df &value)
@@ -145,58 +125,41 @@ void CMemoryStream::Read(glitch::core::vector3df &value)
 
 void CMemoryStream::Read(short &value)
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(short)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(short)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(short)", 235, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    value = static_cast<short>(
-        static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position])) << 8);
-    m_unk_C = position + 1;
-    value = static_cast<short>(
-        static_cast<unsigned short>(value) | static_cast<unsigned char>(m_unk_0[position + 1]));
-    m_unk_C = position + 2;
+    unsigned int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    unsigned int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
+    value = static_cast<short>(b0 | b1);
 }
 
 float CMemoryStream::ReadFloat()
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(float)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(float)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(float)", 355, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    char *data = m_unk_0;
+    int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 24;
+    int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 16;
+    int b2 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    int b3 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
     FloatBits result;
-    result.bits = static_cast<unsigned int>(static_cast<unsigned char>(data[position])) << 24;
-    m_unk_C = position + 1;
-    result.bits |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 1])) << 16;
-    m_unk_C = position + 2;
-    result.bits |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 2])) << 8;
-    m_unk_C = position + 3;
-    result.bits |= static_cast<unsigned int>(static_cast<unsigned char>(data[position + 3]));
-    m_unk_C = position + 4;
+    result.bits = b0 | b1 | b2 | b3;
     return result.value;
 }
 
 void CMemoryStream::Read(float &value)
 {
-    int position = m_unk_C;
-    if (static_cast<unsigned int>(m_unk_8 - position) < sizeof(float)) {
+    if (static_cast<unsigned int>(m_unk_8 - m_unk_C) < sizeof(float)) {
         ReportAssertFailure("m_length - m_pos >= sizeof(float)", 392, kMemoryStreamSource);
-        position = m_unk_C;
     }
 
-    unsigned int &bits = *reinterpret_cast<unsigned int *>(&value);
-    bits = static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position])) << 24;
-    m_unk_C = position + 1;
-    bits |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 1])) << 16;
-    m_unk_C = position + 2;
-    bits |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 2])) << 8;
-    m_unk_C = position + 3;
-    bits |= static_cast<unsigned int>(static_cast<unsigned char>(m_unk_0[position + 3]));
-    m_unk_C = position + 4;
+    int b0 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 24;
+    int b1 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 16;
+    int b2 = static_cast<unsigned char>(m_unk_0[m_unk_C++]) << 8;
+    int b3 = static_cast<unsigned char>(m_unk_0[m_unk_C++]);
+    *reinterpret_cast<int *>(&value) = b0 | b1 | b2 | b3;
 }
 
 char *CMemoryStream::GetData(int size)

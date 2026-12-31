@@ -41,7 +41,8 @@ unsigned short CMaterialRenderer::getParameterID(const char *name, unsigned shor
     core::SSharedString sharedName(name, false);
     if (!(sharedName == static_cast<const char *>(0))) {
         for (unsigned short id = first; id < m_unk_E; ++id) {
-            if (m_unk_20[id].m_data.get() == sharedName.m_data.get())
+            const char *paramName = m_unk_20[id].m_data ? reinterpret_cast<const char *>(&m_unk_20[id].m_data->m_unk_4) : 0;
+            if (paramName == sharedName.c_str())
                 return id;
         }
     }
@@ -53,7 +54,7 @@ unsigned char CMaterialRenderer::getTechniqueID(const char *name) const
     core::SSharedString sharedName(name, false);
     if (!(sharedName == static_cast<const char *>(0))) {
         for (unsigned char id = 0; id < m_unk_10; ++id) {
-            if (m_unk_18[id].m_unk_0.m_data.get() == sharedName.m_data.get())
+            if (m_unk_18[id].m_unk_0.c_str() == sharedName.c_str())
                 return id;
         }
     }
@@ -62,10 +63,10 @@ unsigned char CMaterialRenderer::getTechniqueID(const char *name) const
 
 void CMaterialRenderer::setRenderState(unsigned char technique, unsigned char pass, const detail::renderpass::SRenderState &state)
 {
-    SRenderPass &target = m_unk_18[technique].m_renderPass[pass];
-    if (memcmp(&target, &state, sizeof(state)) != 0) {
-        static_cast<detail::renderpass::SRenderState &>(target) = state;
-        target.m_unk_30 = true;
+    STechnique *techniques = m_unk_18;
+    if (memcmp(&techniques[technique].m_renderPass[pass], &state, sizeof(state)) != 0) {
+        static_cast<detail::renderpass::SRenderState &>(techniques[technique].m_renderPass[pass]) = state;
+        techniques[technique].m_renderPass[pass].m_unk_30 = true;
     }
 }
 
@@ -268,12 +269,10 @@ boost::intrusive_ptr<CMaterialRenderer> CMaterialRenderer::allocate(
     boost::intrusive_ptr<CMaterialRenderer> result;
     const TechniqueList &list = reinterpret_cast<const TechniqueList &>(techniques);
     const size_t nameLen = strlen(name);
-    int techniqueCount = 0;
-    for (TechniqueList::const_iterator it = list.begin(); it != list.end(); ++it)
-        ++techniqueCount;
+    const size_t techniqueCount = list.size();
 
     unsigned short passTotal = 0;
-    for (TechniqueList::const_iterator it = list.begin(); it != list.end(); ++it)
+    for (TechniqueList::const_iterator it = list.begin(); list.end() != it; ++it)
         passTotal += it->m_unk_4;
 
     const size_t totalSize = nameLen + 0x29

@@ -64,9 +64,10 @@ void MenuFX::SwitchMenu(const char *name)
 
 void MenuFX::PopAll()
 {
-    while (0 < m_unk_114.m_unk_4) {
+    while (m_unk_114.m_unk_4 > 0) {
         m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->Hide();
-        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->m_unk_58 = 2;
+        int last = m_unk_114.m_unk_4 - 1;
+        m_unk_114.m_unk_0[last]->m_unk_58 = 2;
         m_unk_114.resize(m_unk_114.m_unk_4 - 1);
     }
     m_character = m_root.m_traits_info->m_root_movie.m_traits_info;
@@ -111,15 +112,12 @@ MenuFX::MenuFX()
 
 MenuState *MenuFX::GetState(const char *name)
 {
-    MenuState *result = NULL;
     for (int index = 0; index < m_unk_104.m_unk_4; index++) {
         MenuState *state = static_cast<MenuState *>(m_unk_104.m_unk_0[index]);
-        if (!strcmp(state->pad_8, name)) {
-            result = state;
-            break;
-        }
+        if (!strcmp(state->pad_8, name))
+            return state;
     }
-    return result;
+    return NULL;
 }
 
 MenuFX::State *MenuFX::GetCurrentState()
