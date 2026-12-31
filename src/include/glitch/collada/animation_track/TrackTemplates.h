@@ -199,7 +199,7 @@ template<typename Mixin, typename T, int Size, typename InT> struct CInterpreter
     {
         Reader reader(accessor);
         typename Reader::Key valueBuffer;
-        const T *value = reader.get(key, &valueBuffer);
+        const T (&value)[Size] = *reinterpret_cast<const T (*)[Size]>(reader.get(key, &valueBuffer));
         T (&out)[Size] = *static_cast<T (*)[Size]>(result);
         for (int i = 0; i < Size; ++i)
             out[i] = value[i];
@@ -212,8 +212,8 @@ template<typename Mixin, typename T, int Size, typename InT> struct CInterpreter
         typename Reader::Key baseBuffer;
         const T *base = reader.get(baseKey, &baseBuffer);
         T *out = static_cast<T *>(result);
-        for (int i = 0; i < Size; ++i, ++out)
-            *out = value[i] - base[i];
+        for (int i = 0; i < Size; ++i)
+            *out++ = *value++ - *base++;
     }
     HEADER_INLINE static void getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *result)
     {
@@ -232,8 +232,8 @@ template<typename Mixin, typename T, int Size, typename InT> struct CInterpreter
         typename Reader::Key baseBuffer;
         const T *base = reader.get(baseKey, &baseBuffer);
         T *out = static_cast<T *>(result);
-        for (int i = 0; i < Size; ++i, ++out)
-            *out = interpolate(value[i], nextValue[i], ratio) - base[i];
+        for (int i = 0; i < Size; ++i)
+            *out++ = interpolate(value[i], nextValue[i], ratio) - base[i];
     }
 };
 
@@ -433,27 +433,23 @@ template<> struct SAnimationTypes<float, float> {
     static const float &convert(void *value) { return *static_cast<float *>(value); }
 };
 template<> struct SAnimationTypes<unsigned char[3], video::SColor> {
-    FORCE_INLINE static video::SColor convert(void *value)
+    FORCE_INLINE static void convert(void *value, video::SColor &color)
     {
         const unsigned char (&in)[3] = *static_cast<const unsigned char (*)[3]>(value);
-        video::SColor color;
-        color.setAlpha(255);
-        color.setRed(in[0]);
-        color.setGreen(in[1]);
-        color.setBlue(in[2]);
-        return color;
+        color.Alpha = 255;
+        color.Red = in[0];
+        color.Green = in[1];
+        color.Blue = in[2];
     }
 };
 template<> struct SAnimationTypes<unsigned char[4], video::SColor> {
-    FORCE_INLINE static video::SColor convert(void *value)
+    FORCE_INLINE static void convert(void *value, video::SColor &color)
     {
         const unsigned char (&in)[4] = *static_cast<const unsigned char (*)[4]>(value);
-        video::SColor color;
-        color.setAlpha(in[3]);
-        color.setRed(in[0]);
-        color.setGreen(in[1]);
-        color.setBlue(in[2]);
-        return color;
+        color.Alpha = in[3];
+        color.Red = in[0];
+        color.Green = in[1];
+        color.Blue = in[2];
     }
 };
 
@@ -463,6 +459,16 @@ template<typename Types> struct CApplicator<SMaterialSetParam<Types> > {
     FORCE_INLINE static void applyValueEx(void *target, void *value, CApplicatorInfo *info)
     {
         static_cast<Parameters *>(target)->setParameterCvt(info->m_unk_8, 0, Types::convert(value));
+    }
+    static void retrieveValueEx(void *, void *) {}
+};
+template<typename Value> struct CApplicator<SMaterialSetParam<SAnimationTypes<Value, video::SColor> > > {
+    typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > Parameters; // base class of CMaterial
+    FORCE_INLINE static void applyValueEx(void *target, void *value, CApplicatorInfo *info)
+    {
+        video::SColor color;
+        SAnimationTypes<Value, video::SColor>::convert(value, color);
+        static_cast<Parameters *>(target)->setParameterCvt(info->m_unk_8, 0, color);
     }
     static void retrieveValueEx(void *, void *) {}
 };

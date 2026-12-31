@@ -220,13 +220,9 @@ bool GenericDataPacket::addInt(int value)
 
 unsigned char GenericDataPacket::getByte()
 {
-    int offset = m_unk_8;
-    if (offset >= m_messageLen)
+    if (m_unk_8 >= m_messageLen)
         m_isPacketError = true;
-
-    unsigned char value = m_messageBody[offset];
-    m_unk_8 = offset + 1;
-    return value;
+    return m_messageBody[m_unk_8++];
 }
 
 void GenericDataPacket::addByte(unsigned char value)

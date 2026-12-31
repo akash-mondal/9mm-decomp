@@ -5,6 +5,7 @@
 #include "game/CLevel.h"
 #include "game/CZonesManager.h"
 #include "game/PostEffects.h"
+#include "game/SStats.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/scene/CCameraSceneNode.h"
@@ -22,7 +23,110 @@ void heapsort(T *array, int size);
 
 }}
 
-extern int Stats[2];
+extern SStats Stats;
+
+void C9mmSceneManager::drawAll(glitch::scene::ISceneNode *root)
+{
+    if (!CLevel::GetLevel()) {
+        glitch::scene::CSceneManager::drawAll(root);
+        return;
+    }
+
+    drawInit(m_unk_18);
+    setupCamera();
+    registerSceneNodes(root);
+
+    PostEffects *postEffects = CLevel::GetLevel()->m_postEffects;
+    bool drawRefraction = false;
+    if (hasRefractionObjects()) {
+        const PostEffects::EPostEffects effect = postEffects->m_unk_8;
+        if (effect == -1) {
+            postEffects->ActivateEffect(static_cast<PostEffects::EPostEffects>(0));
+            drawRefraction = true;
+        } else if (effect == 0 || effect == 8 || effect == 1) {
+            drawRefraction = true;
+        }
+    }
+
+    if (Application::GetInstance()->m_unk_B7) {
+        postEffects->PreDraw();
+    }
+    if (!postEffects->SkipDraw()) {
+        renderLists(m_unk_18);
+        CLevel::GetLevel()->RenderActiveCollisions();
+    }
+
+    m_unk_160 = static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(9);
+    Stats.reset(&m_attributes);
+    if (Application::GetInstance()->m_unk_B7) {
+        postEffects->PostDraw(false);
+    }
+    drawAllRefraction(drawRefraction);
+}
+
+void C9mmSceneManager::drawAllRefraction(bool enabled)
+{
+    if (enabled && (m_unk_1B4.size() != 0 || m_unk_1C0.size() != 0)) {
+        if (m_cameraSceneNode) {
+            m_cameraSceneNode->onRegisterSceneNode();
+            renderList(static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(0), m_unk_3C, true, false);
+        }
+
+        if (m_unk_1B4.size() != 0) {
+            if (m_unk_1B4.size() > 1) {
+                glitch::core::heapsort(&m_unk_1B4[0], static_cast<int>(m_unk_1B4.size()));
+            }
+            renderList(static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(4), m_unk_1B4, true, false);
+        }
+
+        if (m_unk_1C0.size() != 0) {
+            if (m_unk_1C0.size() > 1) {
+                glitch::core::heapsort(&m_unk_1C0[0], static_cast<int>(m_unk_1C0.size()));
+            }
+            renderList(static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(4), m_unk_1C0, true, false);
+        }
+    }
+
+    m_unk_3C.resize(0);
+    m_unk_1B4.resize(0);
+    m_unk_1C0.resize(0);
+}
+
+void C9mmSceneManager::registerSceneNodes(glitch::scene::ISceneNode *root)
+{
+    if (!root) {
+        root = m_name;
+    }
+
+    glitch::scene::ISceneNode *const stopParent = root->getParent();
+    glitch::scene::ISceneNode::ChildList::iterator it =
+        glitch::scene::ISceneNode::ChildList::s_iterator_to(*root);
+    glitch::scene::ISceneNode::ChildList::iterator end = it;
+    ++end;
+    glitch::scene::ISceneNode *parent = stopParent;
+
+    do {
+        glitch::scene::ISceneNode *node = &(*it);
+        if ((node->m_unk_108 & 1) != 0 && !isCulled(node) && node->onRegisterSceneNode()) {
+            parent = node;
+            it = node->m_children.begin();
+            end = node->m_children.end();
+        } else {
+            ++it;
+        }
+
+        while (it == end) {
+            if (parent == stopParent) {
+                return;
+            }
+            glitch::scene::ISceneNode *child = parent;
+            parent = child->getParent();
+            it = glitch::scene::ISceneNode::ChildList::s_iterator_to(*child);
+            ++it;
+            end = parent->m_children.end();
+        }
+    } while (parent != stopParent);
+}
 
 bool C9mmSceneManager::hasRefractionObjects()
 {
@@ -84,8 +188,8 @@ bool C9mmSceneManager::registerNodeForRendering(
                 node, material, userData, pass, pos, layer);
         }
 
-        ++::Stats[0];
-        ++::Stats[1];
+        ++::Stats.m_unk_0;
+        ++::Stats.m_unk_4;
         return true;
     }
 

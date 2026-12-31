@@ -707,7 +707,7 @@ void CParticleSystemBaker<T0>::bake(const ps::IParticleContext<T0> *context, con
     normals.reset(getStream(target, (unsigned char)(target->m_unk_C + 1)), EBMA_5);
     SVertexStream::SMapBuffer<core::vector2df> texCoords;
     texCoords.reset(getStream(target, 1), EBMA_5);
-    SVertexStream::SMapBuffer<SColor> colors;
+    typename M0::Colors colors;
     if (M0::HAS_COLORS) {
         colors.reset(*target->getStream(EVA_COLOR0, &getStream(target, 0), target->m_unk_10), EBMA_5);
     }

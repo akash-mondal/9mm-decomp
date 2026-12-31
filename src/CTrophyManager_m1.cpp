@@ -3,12 +3,13 @@
 
 #include "game/CGameProgress.h"
 #include "game/CUpgradesManager.h"
-#include "game/TrackingLog.h"
 #include "game/MpManager.h"
 #include "game/MpProfile.h"
 #include "game/CBulletTime.h"
 #include "game/XPlayerManager.h"
 #include "game/XPlayerLeaderBoard.h"
+#define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
+#include "game/TrackingLog.h"
 #include <cstdio>
 
 namespace Menus {

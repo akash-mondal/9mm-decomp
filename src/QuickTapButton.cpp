@@ -6,6 +6,19 @@
 #include "globals.h"
 #include "glitch/core/position2d.h"
 
+QuickTapButton::QuickTapButton(int type, int x, int y)
+    : m_unk_60(0, 0, 0, 0)
+{
+    m_unk_10 = type == 0 ? "qte_pump1" : "qte_pump2";
+    m_unk_38 = type == 0 ? "qte_success1" : "qte_success2";
+    m_unk_8 = type == 0 ? 18 : 19;
+    m_unk_78 = false;
+    m_unk_4 = E_STATE_4;
+    m_unk_C = 9;
+    m_unk_10.GetBounds(m_unk_60);
+    SetPos(x, y);
+}
+
 void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
 {
     if (prevState == E_STATE_4) {

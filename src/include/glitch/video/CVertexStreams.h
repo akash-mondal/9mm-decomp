@@ -35,6 +35,8 @@ struct CVertexStreams {
 
     int m_unk_0; // +0x0, reference counter
     unsigned int m_unk_4; // +0x4
+    void setVertexCount(unsigned int count) { m_data = count; } // only inlined in the original
+
     unsigned int m_data; // +0x8
     unsigned char m_unk_C; // +0xC
     unsigned char m_unk_D; // +0xD

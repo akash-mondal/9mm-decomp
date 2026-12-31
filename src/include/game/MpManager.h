@@ -146,8 +146,7 @@ struct MpManager {
     int m_unk_20; // +0x20
     int m_unk_24; // +0x24
     int m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
-    int m_unk_30; // +0x30
+    int m_unk_2C[2]; // +0x2C
     bool m_unk_34; // +0x34
     bool m_unk_35; // +0x35
     bool m_unk_36; // +0x36

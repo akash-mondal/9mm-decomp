@@ -58,9 +58,8 @@ CDoorComponent::~CDoorComponent()
 }
 
 CDoorComponent::CDoorComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
+    : IComponent(gameObject), m_componentDoor(NULL)
 {
-    m_componentDoor = NULL;
     m_unk_34 = NULL;
     m_unk_38 = NULL;
     m_isEnabled = true;
@@ -115,7 +114,7 @@ void CDoorComponent::Update(int)
         portalOpen = false;
         if (animation->m_unk_14 != 0) {
             if (animation->m_controllers[0].m_unk_40 != 0)
-                portalOpen = animation->m_controllers[0].m_unk_34 != 0;
+                portalOpen = animation->m_controllers[0].m_unk_34 == true;
             else
                 portalOpen = true;
         }

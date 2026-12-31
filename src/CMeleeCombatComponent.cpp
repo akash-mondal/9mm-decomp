@@ -59,6 +59,31 @@ void CMeleeCombatComponent::ResetComponent()
     m_unk_1C = 3000;
 }
 
+bool CMeleeCombatComponent::MayStartCombat()
+{
+    if (m_unk_14 != 0 || m_unk_1C <= 2999) {
+        return false;
+    }
+
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    if (CLevel::GetLevel()->GetPlayerComponent()->m_unk_180 != 0) {
+        return false;
+    }
+
+    CGameObject *owner = m_gameObject;
+    glitch::core::vector3df dir = player->GetPosition() - owner->GetPosition();
+    const float dist = dir.getLength();
+    if (dist > 130.0f) {
+        return false;
+    }
+
+    dir /= dist;
+    if (dir.dotProduct(owner->m_unk_A8) < -1.0f) {
+        return false;
+    }
+    return -1.0f <= (-dir).dotProduct(player->m_unk_A8);
+}
+
 void CMeleeCombatComponent::Update(int deltaTime)
 {
     CGameObject *player = CLevel::GetLevel()->GetPlayer();

@@ -32,7 +32,6 @@ typedef video::SVertexStream::SMapBuffer<core::vector2df> TexCoordMap;
 typedef video::SVertexStream::SMapBuffer<video::SColor> ColorMap;
 typedef video::CPrimitiveStream::SMapBuffer<unsigned short> IndexMap;
 
-template<typename T0> inline void setValue(const video::SVertexStream::SMapBuffer<T0> &map, unsigned int index, const T0 &value) { if (map.m_unk_4) map[index] = value; }
 enum
 {
 	ATTRIBUTE_TEXCOORD0 = 1,
@@ -106,9 +105,12 @@ boost::intrusive_ptr<IMesh> createCubeMesh(unsigned int attributes, video::IVide
 		for (unsigned int i = 0; i < 24; ++i)
 		{
 			positions[i] = Vertices[i].Pos * size;
-			setValue(texCoords, i, Vertices[i].TCoords);
-			setValue(normals, i, Vertices[i].Normal);
-			setValue(colors, i, video::SColor(255, 255, 255, 255));
+			if (texCoords.m_unk_4)
+				texCoords[i] = Vertices[i].TCoords;
+			if (normals.m_unk_4)
+				normals[i] = Vertices[i].Normal;
+			if (colors.m_unk_4)
+				colors[i] = video::SColor(255, 255, 255, 255);
 		}
 	}
 
@@ -246,10 +248,7 @@ boost::intrusive_ptr<IMesh> createArrowMesh(unsigned int attributes, video::IVid
 		boost::intrusive_ptr<CMeshBuffer> buffer = mesh2->getMeshBuffer(i);
 		VectorMap positions(buffer->m_unk_8->getStreams()[0], video::EBMA_3);
 		for (unsigned int j = 0; j < buffer->getVertexStreams()->m_data; ++j)
-		{
-			const core::vector3df position = positions[j];
-			positions[j].set(position.X, position.Y + cylinderHeight, position.Z);
-		}
+			positions[j].Y += cylinderHeight;
 		mesh->addMeshBuffer(buffer, 0, 0);
 	}
 

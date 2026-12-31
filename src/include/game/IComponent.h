@@ -26,10 +26,7 @@ struct IComponent : IComponentEventListener {
     void *m_unk_8; // +0x8
     unsigned char m_unk_C; // +0xC
     bool m_unk_D; // +0xD
-    bool m_immortal; // +0xE
-    char pad_F[1]; // +0xF
 };
 SIZE_IS(IComponent, 0x10); // estimated
 AT(IComponent, m_gameObject, 0x4);
 AT(IComponent, m_unk_C, 0xC);
-AT(IComponent, m_immortal, 0xE);

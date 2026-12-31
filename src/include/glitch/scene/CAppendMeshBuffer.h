@@ -20,6 +20,10 @@ struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
     HEADER_INLINE bool compareUsedStreams(const glitch::scene::CAppendMeshBuffer *) const; // 0x3987b8
     HEADER_INLINE bool hasEnoughSpace(unsigned int, unsigned int) const; // 0x3987f8
     HEADER_INLINE void beginAppend(); // 0x39890a
+    unsigned int getVertexCount() const { return m_unk_30 / m_unk_3C; } // only inlined in the original
+    unsigned int getIndexCount() const { return m_unk_38 / m_unk_40; } // only inlined in the original
+    unsigned int getMaxVertexCount() const { return m_unk_2C / m_unk_3C; } // only inlined in the original
+    unsigned int getMaxIndexCount() const { return m_unk_34 / m_unk_40; } // only inlined in the original
     void setVertexCount(unsigned int count) // only inlined in the original
     {
         m_unk_30 = std::max<unsigned long>(count * m_unk_3C, m_unk_30);

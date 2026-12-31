@@ -243,8 +243,8 @@ void MpManager::MP_HandleIncomingMessages()
         }
 
         case MP_MESSAGE_GAME_STATE: {
-            m_unk_2C = packet->getByte();
-            m_unk_30 = packet->getByte();
+            m_unk_2C[0] = packet->getByte();
+            m_unk_2C[1] = packet->getByte();
             for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
                 int used = packet->getByte();
                 int playerId = packet->getByte();
@@ -1337,9 +1337,9 @@ void MpManager::MP_UpdatePlayerStatistics()
     if (GetInstance()->m_unk_34F8) {
         if (m_unk_C == MP_MODE_TEAM) {
             if (m_unk_4510[m_unk_4]->m_unk_18 == 1)
-                won = m_unk_2C > m_unk_30;
+                won = m_unk_2C[0] > m_unk_2C[1];
             else
-                won = m_unk_2C < m_unk_30;
+                won = m_unk_2C[0] < m_unk_2C[1];
         } else {
             MpPlayer *best = m_unk_4510[0];
             int bestKills = best->m_unk_38;
@@ -1887,7 +1887,7 @@ int MpManager::MP_GetPlayerDefaultTeam(int playerId)
         else if (team1 < team2)
             defaultTeam = 1;
         else
-            defaultTeam = m_unk_30 > m_unk_2C ? 1 : 2;
+            defaultTeam = m_unk_2C[1] > m_unk_2C[0] ? 1 : 2;
     }
     return defaultTeam;
 }
@@ -1902,7 +1902,7 @@ bool MpManager::MP_CheckEndGame()
                 if (m_unk_4510[i]->m_unk_38 >= m_unk_14)
                     finished = true;
             } else if (m_unk_C == MP_MODE_TEAM) {
-                if (m_unk_2C >= m_unk_14 || m_unk_30 >= m_unk_14)
+                if (m_unk_2C[0] >= m_unk_14 || m_unk_2C[1] >= m_unk_14)
                     finished = true;
             }
         }
@@ -2012,8 +2012,8 @@ void MpManager::MP_ResetGameDetails()
     m_unk_20 = 0;
     m_unk_24 = 0;
     m_unk_34F8 = false;
-    m_unk_2C = 0;
-    m_unk_30 = 0;
+    m_unk_2C[0] = 0;
+    m_unk_2C[1] = 0;
     m_unk_36 = true;
     m_unk_38 = 0;
     m_unk_3C = 0;
@@ -2260,8 +2260,8 @@ void MpManager::MP_ServerSendGameState(int device)
 {
     UDPPacket *packet = new UDPPacket(196);
     packet->addByte(MP_MESSAGE_GAME_STATE);
-    packet->addByte(m_unk_2C);
-    packet->addByte(m_unk_30);
+    packet->addByte(m_unk_2C[0]);
+    packet->addByte(m_unk_2C[1]);
 
     for (int i = 0; i < MP_MAX_PLAYERS; ++i) {
         int playerId = m_playerInfos[i].m_unk_17;
@@ -2327,8 +2327,8 @@ MpManager::MpManager()
 {
     MP_ASSERT(0 == Singleton, 164);
     Singleton = this;
-    m_unk_2C = 0;
-    m_unk_30 = 0;
+    m_unk_2C[0] = 0;
+    m_unk_2C[1] = 0;
     m_unk_35 = true;
 }
 

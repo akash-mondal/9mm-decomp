@@ -174,7 +174,7 @@ struct PlayerComponent : IComponent, CPlayerControl {
     int m_unk_398; // +0x398
     int m_unk_39C; // +0x39C
     int m_unk_3A0; // +0x3A0
-    int m_unk_3A4; // +0x3A4
+    float m_unk_3A4; // +0x3A4
     glitch::scene::ISceneNode *m_sceneNode; // +0x3A8
     CWayPointObject *m_wayPointObject; // +0x3AC
     bool m_unk_3B0; // +0x3B0

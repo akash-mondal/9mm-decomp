@@ -13,6 +13,12 @@ namespace video {
 
 enum { NO_RENDERER = 0xffff };
 
+inline const SShaderParameterDef *findParameterDef(const CMaterial &material, unsigned short id)
+{
+    const CMaterialRenderer *renderer = material.m_unk_4.get();
+    return id < renderer->m_unk_E ? &renderer->m_unk_20[id] : 0;
+}
+
 boost::intrusive_ptr<CMaterial> CGenericBaker::getBatchMaterial(const boost::intrusive_ptr<const CMaterial> &material, unsigned char techniqueIndex) const
 {
     CMaterialRenderer *renderer = material->m_unk_4.get();
@@ -61,6 +67,7 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
     unsigned short offset = 0;
     for (const SShaderVertexAttributeDef *def = m_shader->m_unk_10; def != m_shader->m_unk_10 + m_shader->m_unk_28; ++def) {
         const E_VERTEX_ATTRIBUTE attribute = static_cast<E_VERTEX_ATTRIBUTE>(def->m_type);
+        const unsigned int position = offset;
         switch (attribute) {
         case 1:
         case 2:
@@ -70,7 +77,7 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
         case 6:
         case 7:
         case 8:
-            buffer->configureStream(attribute, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 2);
+            buffer->configureStream(attribute, position, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 2);
             offset += 2 * sizeof(float);
             break;
         case 9:
@@ -81,7 +88,7 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
         case 14:
         case 15:
         case 16:
-            buffer->configureStream(attribute, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 2);
+            buffer->configureStream(attribute, position, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 2);
             offset += 2 * sizeof(float);
             break;
         case 0:
@@ -94,16 +101,17 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
         case 25:
         case 26:
         case 27:
-            buffer->configureStream(attribute, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 3);
+            buffer->configureStream(attribute, position, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(core::VALUE_FLOAT), 3);
             offset += 3 * sizeof(float);
             break;
         case 18:
         case 19:
-            buffer->configureStream(attribute, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4);
+            buffer->configureStream(attribute, position, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4);
             offset += sizeof(SColor);
             break;
         }
-        m_vertexAttributeMap->m_unk_4[def->m_type] = def->m_type;
+        const unsigned int type = def->m_type;
+        m_vertexAttributeMap->m_unk_4[type] = type;
     }
     buffer->adjustStride(offset);
 }
@@ -120,61 +128,25 @@ void CGenericBaker::initParameters(const boost::intrusive_ptr<const CMaterial> &
     const unsigned short *targetIds = static_cast<const unsigned short *>(pass->m_unk_24);
     const unsigned short *sourceIds = static_cast<const unsigned short *>(material->m_unk_4->m_unk_18[technique].m_renderPass->m_unk_24);
     for (int stage = 0; stage < 2; ++stage) {
-        const IShader::SParameterList &list = pass->m_shader->m_parameterLists[stage];
-        const unsigned short count = list.m_count - list.m_automaticCount;
+        const unsigned short count = pass->m_shader->m_parameterLists[stage].m_count - pass->m_shader->m_parameterLists[stage].m_automaticCount;
         const unsigned short *targetId = targetIds;
         const unsigned short *sourceId = sourceIds;
-        for (unsigned short i = 0; i != count; ++i, ++targetId, ++sourceId) {
-            const unsigned short targetIndex = *targetId;
-            const SShaderParameterDef *targetDef = m_unk_14->m_unk_4->getParameterDef(targetIndex);
-            const unsigned short sourceIndex = *sourceId;
-            const SShaderParameterDef *sourceDef = material->m_unk_4->getParameterDef(sourceIndex);
+        for (unsigned short i = 0; i != count; ++i) {
+            const unsigned short targetIndex = *targetId++;
+            const SShaderParameterDef *targetDef = findParameterDef(*m_unk_14, targetIndex);
+            const unsigned short sourceIndex = *sourceId++;
+            const SShaderParameterDef *sourceDef = findParameterDef(*material, sourceIndex);
             if (targetDef && sourceDef)
                 core::copyParameter(m_unk_14, targetIndex, material, sourceIndex);
         }
-        targetIds += count;
         sourceIds += count;
+        targetIds += count;
     }
 }
 
 const boost::intrusive_ptr<CVertexAttributeMap> &CGenericBaker::getVertexAttributeMap() const
 {
     return m_vertexAttributeMap;
-}
-
-}
-
-namespace core {
-
-void STransformPositionComponent::setConvertType(void *)
-{
-    if (!definitelyIdentityMatrix) {
-        const vector3df offset = *m_offset;
-        vector3df translation;
-        transformVect(translation, offset);
-        setTranslation(translation);
-        postScale(*m_scale);
-    }
-}
-
-void STransformTexCoordComponent::setConvertType(void *)
-{
-    if (!definitelyIdentityMatrix) {
-        const float offsetY = m_offset->Y;
-        const float offsetX = m_offset->X;
-        vector2df translation;
-        translation.X = offsetX * M[0] + offsetY * M[4] + M[8];
-        translation.Y = offsetX * M[1] + offsetY * M[5] + M[9];
-        M[8] = translation.X;
-        M[9] = translation.Y;
-        definitelyIdentityMatrix = false;
-        const float scaleY = m_scale->Y;
-        const float scaleX = m_scale->X;
-        M[0] *= scaleX;
-        M[1] *= scaleX;
-        M[4] *= scaleY;
-        M[5] *= scaleY;
-    }
 }
 
 }

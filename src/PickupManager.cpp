@@ -80,10 +80,10 @@ void PickupManager::Update(int)
 }
 
 PickupManager::PickupManager()
-    : m_gameObject(NULL)
-    , m_unk_C(0)
+    : m_unk_C(0)
     , m_unk_10(0)
 {
+    m_gameObject = NULL;
 }
 
 void PickupManager::PickUpLastClosestWeapon()
@@ -95,6 +95,7 @@ void PickupManager::PickUpLastClosestWeapon()
         static_cast<CPickableComponent *>(m_gameObject->GetComponent(0x36));
     if (pickable) {
         pickable->ForcePickupAsWeapon();
-        m_unk_0.remove(m_gameObject);
+        CGameObject *obj = m_gameObject;
+        m_unk_0.remove(obj);
     }
 }

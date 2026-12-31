@@ -124,7 +124,7 @@ stringw stringc2stringw(const char *text)
 namespace glitch { namespace video {
 
 detail::renderpass::SRenderState::SRenderState()
-    : m_unk_8(0, 0, 0, 0), m_unk_C(1.0f), m_unk_10(1.0f), m_unk_14(0.0f), m_unk_18(1.0f), m_unk_1C(1.0f)
+    : m_unk_8(0, 0, 0, 0), m_unk_C(1.0f), m_unk_10(1.0f), m_unk_14(0.0f, 1.0f), m_unk_1C(1.0f)
 {
     m_unk_0 = 0x18ff0001;
     m_unk_4 = 0x180007;

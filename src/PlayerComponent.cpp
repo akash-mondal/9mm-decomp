@@ -767,7 +767,7 @@ void PlayerComponent::CheckJumpZones()
 PlayerComponent::PlayerComponent(CGameObject *gameObject)
         : IComponent(gameObject), CPlayerControl(gameObject), m_unk_170(0), m_unk_17C(true), m_unk_1D5(false), m_unk_1D6(false), m_unk_1D7(false),
       m_unk_1D8(false), m_unk_1DC(0.0f), m_unk_1E0(false), m_unk_1E4(0.0f), m_unk_1E8(0), m_unk_278(1.0f, 1.0f, 1.0f), m_unk_380(0), m_unk_384(0),
-      m_unk_388(0), m_unk_38C(0), m_unk_390(0), m_unk_394(0), m_unk_398(0), m_unk_39C(0), m_unk_3A0(0), m_unk_3A4(0), m_sceneNode(0),
+      m_unk_388(0), m_unk_38C(0), m_unk_390(0), m_unk_394(0), m_unk_398(0), m_unk_39C(0), m_unk_3A0(0), m_unk_3A4(0.0f), m_sceneNode(0),
       m_wayPointObject(new CWayPointObject(0)), m_unk_3B0(false), m_unk_3B1(false), m_autoRun(false), m_unk_3B3(false), m_unk_3E4(0),
       m_unk_3E8(false), m_unk_408(0), m_unk_40C(false), m_unk_40D(true), m_unk_410(0), m_unk_414(false), m_unk_415(false), m_unk_416(false),
       m_unk_424(0.0f), m_unk_428(0.0f), m_unk_42C(0.0f), m_unk_430(0.0f), m_unk_434(0.0f), m_unk_438(0.0f), m_unk_43C(0.0f), m_unk_440(0.0f),
@@ -1650,10 +1650,8 @@ void PlayerComponent::Draw()
 
 bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
 {
-    const int MAX_TRIES = 6;
-
-    float height = m_gameObject->GetHeight();
-    glitch::core::vector3df size(m_gameObject->GetRadius(), m_gameObject->GetRadius(), height * 0.5f);
+    glitch::core::vector3df size(m_gameObject->GetRadius(), m_gameObject->GetRadius(), m_gameObject->GetHeight());
+    size.Z *= 0.5f;
     bool onGround = false;
     glitch::core::vector3df position;
     CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->GetPosition()), target, size, position, m_unk_1F0,
@@ -1668,7 +1666,7 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
         if (__builtin_fabsf(wantedDirection.Z) < 0.4f) {
             glitch::core::vector3df movedDirection = moved * (1.0f / movedLength);
             if (wantedDirection.dotProduct(movedDirection) < -0.01f) {
-                position = m_gameObject->GetPosition();
+                position = glitch::core::vector3df(m_gameObject->GetPosition());
                 moved = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
                 movedLength = 0.0f;
             }
@@ -1682,54 +1680,44 @@ bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
 
     CZone *zone = m_gameObject->m_unk_CC;
     bool collided = false;
-    for (int i = 0; i < MAX_TRIES; ++i) {
-        Capsule capsule;
-        capsule.m_unk_18 = m_gameObject->GetRadius();
-        capsule.m_unk_0.X = m_gameObject->GetPosition().X;
-        capsule.m_unk_0.Y = m_gameObject->GetPosition().Y;
-        capsule.m_unk_0.Z = m_gameObject->GetPosition().Z;
-        capsule.m_unk_C = position;
+    int triesLeft = 6;
+    while (triesLeft--) {
+        Capsule capsule(glitch::core::vector3df(m_gameObject->GetPosition()), position, m_gameObject->GetRadius());
 
         bool found = false;
         for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); ++it) {
             if (!(*it)->HasActorsCollision() || (*it)->IsDead() || !(*it)->IsVisible() || *it == m_gameObject)
                 continue;
-
-            glitch::core::vector3df toObject = (*it)->m_unk_58 - m_gameObject->GetPosition();
-            float distance = sqrtf(toObject.getLengthSQ());
-            if (distance > 1.0f && movedLength > 1.0f && (moved * (1.0f / movedLength)).dotProduct(toObject * (1.0f / distance)) < 0.0f)
-                continue;
-
-            Sphere sphere;
-            sphere.m_unk_C = (*it)->GetRadius();
-            sphere.m_unk_0 = (*it)->m_unk_58.X;
-            sphere.m_unk_4 = (*it)->m_unk_58.Y;
-            sphere.m_unk_8 = (*it)->m_unk_58.Z;
-            glitch::core::vector3df contact;
-            if (capsule.TestSphereIntersection(sphere, contact)) {
-                glitch::core::vector3df push = contact - (*it)->m_unk_58;
-                push.Z = 0.0f;
-                push.normalize();
-                float reach = capsule.m_unk_18 + sphere.m_unk_C + 1.0f;
-                position.Z = push.Z * reach + position.Z;
-                position.Y = push.Y * reach + sphere.m_unk_4;
-                position.X = push.X * reach + sphere.m_unk_0;
-                (*it)->OnEvent(20, 0);
-                collided = true;
-                found = true;
-                break;
+                const glitch::core::vector3df toObject = (*it)->GetPosition() - m_gameObject->GetPosition();
+                const float distance = sqrtf(toObject.getLengthSQ());
+            if (distance > 1.0f && movedLength > 1.0f) {
+                if ((toObject * (1.0f / distance)).dotProduct(moved * (1.0f / movedLength)) < 0.0f)
+                    continue;
             }
+
+                Sphere sphere((*it)->GetPosition(), (*it)->GetRadius());
+            glitch::core::vector3df contact;
+                if (capsule.TestSphereIntersection(sphere, contact)) {
+                    glitch::core::vector3df push(contact.X - (*it)->GetPosition().X, contact.Y - (*it)->GetPosition().Y, 0.0f);
+                    push.normalize();
+                    const float reach = capsule.m_unk_18 + sphere.m_unk_C + 1.0f;
+                    position = glitch::core::vector3df(sphere.m_unk_0 + push.X * reach, sphere.m_unk_4 + push.Y * reach, position.Z + push.Z * reach);
+                    (*it)->OnEvent(20, 0);
+                    collided = true;
+                    found = true;
+                    break;
+                }
         }
         if (!found)
             break;
     }
 
     if (collided) {
-        if (CLevel::s_bNoClip)
-            position = target;
-        else
+        if (!CLevel::s_bNoClip)
             CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(glitch::core::vector3df(m_gameObject->GetPosition()), position, size, position,
                                                                               m_unk_1F0, onGround, true, true, false);
+        else
+            position = target;
     }
 
     CheckObjectsCollision(position);

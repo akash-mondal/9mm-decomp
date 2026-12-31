@@ -61,13 +61,13 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     struct CTexture : glitch::video::CCommonGLDriverBase::CTextureBase {
         CTexture(const char *name, glitch::video::CCommonGLDriverBase *driver, const glitch::video::STextureDesc &desc) : glitch::video::CCommonGLDriverBase::CTextureBase(name, driver, desc) {}
         virtual ~CTexture(); // slot +0x00
-        HEADER_INLINE virtual int bindImpl(bool); // slot +0x0C 0x386212
+        HEADER_INLINE virtual bool bindImpl(bool); // slot +0x0C 0x386212
         HEADER_INLINE virtual void unbindImpl(); // slot +0x10 0x38553e
         HEADER_INLINE virtual void generateMipmapsImpl(); // slot +0x20 0x385738
 
         HEADER_INLINE void updateParameters() const; // 0x3818d2
         HEADER_INLINE bool updateData(bool) const; // 0x381aca
-        HEADER_INLINE int update(bool) const; // 0x382126
+        HEADER_INLINE bool update(bool) const; // 0x382126
     };
     CCommonGLDriver(glitch::IDevice *device, glitch::video::IShaderManager *shaderManager) : glitch::video::CCommonGLDriverBase(device, shaderManager) {}
     virtual ~CCommonGLDriver(); // slot +0x00

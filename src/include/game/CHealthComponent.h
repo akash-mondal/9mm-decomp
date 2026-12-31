@@ -32,6 +32,7 @@ struct CHealthComponent : IComponent {
     void GoToDeathState(const CDamage &); // 0xa3cae
     void ReceiveDamage(CDamage &); // 0xa40c0
 
+    bool m_immortal; // +0xE, in the padding of IComponent
     CComponentHealth *m_componentHealth; // +0x10
     float m_unk_14; // +0x14
     int m_unk_18; // +0x18

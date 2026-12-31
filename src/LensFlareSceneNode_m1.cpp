@@ -1,4 +1,5 @@
 #include "game/LensFlareSceneNode.h"
+#include "glitch/collada/CColladaDatabase.h"
 #include "glitch/core/dimension2d.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/CBillboardSceneNode.h"
@@ -6,8 +7,16 @@
 #include "glitch/scene/CSceneManager.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/ITexture.h"
 #include "glitch/video/SColor.h"
+#include "glitch/video/detail/IMaterialParameters.h"
 #include <cmath>
+#include <cstdio>
+
+typedef glitch::video::detail::IMaterialParameters<
+    glitch::video::CMaterial,
+    glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> >
+    LensFlareMaterialParams;
 
 LensFlareSceneNode::LensFlareSceneNode(int type)
     : glitch::scene::ISceneNode(
@@ -29,6 +38,61 @@ LensFlareSceneNode::~LensFlareSceneNode()
     m_unk_13C.clear();
     m_unk_148.clear();
     m_unk_154.clear();
+}
+
+void LensFlareSceneNode::AddBillboard(
+    boost::intrusive_ptr<glitch::video::ITexture> texture,
+    bool hasAlpha,
+    float size,
+    float offset)
+{
+    glitch::core::vector3df zero(0.0f, 0.0f, 0.0f);
+    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+
+    if (m_unk_130.size() == 0) {
+        const unsigned char technique = hasAlpha ? 2 : 0;
+        glitch::collada::CColladaDatabase db("sof_lensflare.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
+        boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+            db.constructEffect(driver, "sof_lensflare-fx", NULL);
+        boost::intrusive_ptr<glitch::video::CMaterial> material =
+            glitch::video::CMaterial::allocate(renderer, NULL, technique);
+        material->setTechnique(technique);
+        m_unk_130.push_back(material);
+    } else {
+        const unsigned char technique = hasAlpha ? 1 : 3;
+        glitch::collada::CColladaDatabase db("sof_lensflare.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
+        boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer =
+            db.constructEffect(driver, "sof_lensflare-fx", NULL);
+        boost::intrusive_ptr<glitch::video::CMaterial> material =
+            glitch::video::CMaterial::allocate(renderer, NULL, technique);
+        material->setTechnique(technique);
+        m_unk_130.push_back(material);
+    }
+
+    boost::intrusive_ptr<glitch::video::CMaterial> &lastMat = m_unk_130.back();
+    const unsigned short paramId = lastMat->m_unk_4->getParameterID(
+        static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0);
+    reinterpret_cast<LensFlareMaterialParams *>(lastMat.get())->setParameter(paramId, 0, texture);
+
+    m_unk_148.push_back(size);
+    m_unk_154.push_back(offset);
+
+    const float scaledSize = m_unk_128 * m_unk_148.back();
+    const glitch::core::dimension2df billboardSize(scaledSize, scaledSize);
+    glitch::scene::CBillboardSceneNode *billboard =
+        new glitch::scene::CBillboardSceneNode(
+            driver, 0, zero, billboardSize,
+            glitch::video::SColor(0xffffffff),
+            glitch::video::SColor(0xffffffff));
+    m_unk_13C.push_back(billboard);
+
+    m_unk_13C.back()->setMaterial(m_unk_130.back());
+    m_unk_13C.back()->setRenderingLayer(m_unk_13C.size() == 1 ? 0x400 : -0x400);
+
+    char name[32];
+    sprintf(name, "flare: %d", static_cast<int>(m_unk_13C.size()));
+    m_unk_13C.back()->setName(name);
+    addChild(m_unk_13C.back());
 }
 
 void LensFlareSceneNode::render(void *)
@@ -93,7 +157,7 @@ void LensFlareSceneNode::onAnimate(unsigned int timeMs)
 void LensFlareSceneNode::SetScale(float scale)
 {
     m_unk_128 = scale;
-    for (int i = 0; i < static_cast<int>(m_unk_13C.size()); ++i) {
+    for (unsigned int i = 0; i < m_unk_13C.size(); ++i) {
         const float size = m_unk_148[i] * m_unk_128;
         m_unk_13C[i]->setSize(glitch::core::dimension2df(size, size));
     }
@@ -108,7 +172,7 @@ bool LensFlareSceneNode::onRegisterSceneNode()
             static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(8), NULL, 0x400);
     }
     m_unk_13C[0]->setVisible(visible);
-    for (int i = 1; i < static_cast<int>(m_unk_13C.size()); ++i) {
+    for (unsigned int i = 1; i < m_unk_13C.size(); ++i) {
         m_unk_13C[i]->setVisible(m_unk_12C > 0);
     }
     return true;
@@ -117,7 +181,7 @@ bool LensFlareSceneNode::onRegisterSceneNode()
 void LensFlareSceneNode::SetAlpha(unsigned char alpha)
 {
     m_unk_12C = alpha;
-    for (int i = 1; i < static_cast<int>(m_unk_13C.size()); ++i) {
+    for (unsigned int i = 1; i < m_unk_13C.size(); ++i) {
         m_unk_13C[i]->setColor(glitch::video::SColor(alpha, 255, 255, 255));
     }
 }

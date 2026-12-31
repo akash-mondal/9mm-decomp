@@ -24,7 +24,7 @@ void glitch::video::CNullDriver::CTexture::unbindImpl()
 {
 }
 
-int glitch::video::CNullDriver::CTexture::bindImpl(bool enabled)
+bool glitch::video::CNullDriver::CTexture::bindImpl(bool enabled)
 {
     m_unk_2C = m_unk_2C & 0xfffc;
     return 0;

@@ -4,6 +4,7 @@
 #include "game/CCollisionManager.h"
 #include "game/Application.h"
 #include "game/CBulletTime.h"
+#include "game/CGameSettings.h"
 #include "game/CCollisionComponent.h"
 #include "game/CCollisionZone.h"
 #include "game/CLevel.h"

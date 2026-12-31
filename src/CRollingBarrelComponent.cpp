@@ -17,6 +17,7 @@
 #include <cstdio>
 
 extern C9mmSceneManager **g_005146b0;
+int random(int, int);
 static long long PackSoundHandle(int low, int high)
 {
     union {
@@ -44,6 +45,45 @@ void CRollingBarrelComponent::Init()
 void CRollingBarrelComponent::SaveLoad(CMemoryStream *memoryStream)
 {
     SetState(memoryStream->ReadInt());
+}
+
+void CRollingBarrelComponent::StartRolling()
+{
+    m_unk_1C = random(
+        static_cast<int>(m_componentRollingBarrel->m_unk_10),
+        static_cast<int>(m_componentRollingBarrel->m_unk_14));
+    SetState(1);
+
+    if (m_sceneNode) {
+        glitch::core::vector3df pos = m_sceneNode->getAbsolutePosition();
+        if (!VoxSoundManager::Singleton) {
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+                "../../src/IO/Audio/VoxSoundManager.h");
+        }
+        *reinterpret_cast<long long *>(&m_unk_28) = VoxSoundManager::Singleton->Play(
+            "sfx_metallic_barrel_roll_start_loop", pos, 0, false);
+    }
+}
+
+void CRollingBarrelComponent::Update(int dt)
+{
+    if (m_unk_14 == 1) {
+        if (m_gameObject->IsDead()) {
+            SetState(2);
+        } else {
+            glitch::core::vector3df barrelPos = m_sceneNode->getAbsolutePosition();
+            CGameObject *player = CLevel::GetLevel()->GetPlayer();
+            float diffZ = barrelPos.Z - player->m_unk_58.Z;
+            float diffY = barrelPos.Y - player->m_unk_58.Y;
+            float diffX = barrelPos.X - player->m_unk_58.X;
+            float distSq = diffX * diffX + diffY * diffY + diffZ * diffZ;
+            if (distSq < static_cast<float>(m_unk_1C * m_unk_1C) ||
+                m_gameObject->m_animationComponent->IsAnimationFinished()) {
+                SetState(2);
+            }
+        }
+    }
+    m_unk_18 += dt;
 }
 
 void CRollingBarrelComponent::SetState(int state)

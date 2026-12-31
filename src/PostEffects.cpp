@@ -720,12 +720,10 @@ void PostEffects::ActivateEffect(PostEffects::EPostEffects effect)
         printf("assert %s failed(%d) %s\n", "0 <= effect && effect < k_numEffects", 0x37b, SOURCE_FILE);
     m_unk_8 = effect;
     m_unk_C[effect]->Activate();
-    if (!IsHighGraphicsDevice() && !CLevel::GetLevel()->s_bHideInterface && MpManager::GetInstance()->IsMultiplayerGame() && Is1024x768Res()) {
-        const float downScale = m_unk_C[m_unk_8]->GetDownScaleFactor();
-        CLevel::GetLevel()->SetDownScale(downScale);
-    } else {
-        CLevel::GetLevel()->SetDownScale(1.0f);
-    }
+    const float downScale = (!IsHighGraphicsDevice() && !CLevel::GetLevel()->s_bHideInterface && MpManager::GetInstance()->IsMultiplayerGame() && Is1024x768Res())
+        ? m_unk_C[m_unk_8]->GetDownScaleFactor()
+        : 1.0f;
+    CLevel::GetLevel()->SetDownScale(downScale);
 }
 
 void PostEffects::PreDraw_2()

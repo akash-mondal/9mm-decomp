@@ -1,7 +1,7 @@
 // glitch/collada/CColladaDatabase.cpp
 // Finds the objects of a COLLADA file by name or index and builds scene nodes, meshes, materials and animators from them.
 // The animation tracks of the same original file are in animation_track/TrackInstances.cpp.
-#include "glitch/ps/PSConstants.h"
+#include "glitch/ps/PSHalf.h"
 #include "glitch/collada/animation_track/TrackTemplates.h"
 #include "glitch/collada/animation_track/CFloatEx.h"
 #include "glitch/collada/animation_track/CVector3dEx.h"
@@ -227,17 +227,17 @@ CSceneNodeAnimator *CColladaDatabase::constructAnimator() const
             ++animatedImageCount;
     }
 
+    CSceneNodeAnimator *animator = 0;
     if (collada->m_animations.m_count || animatedImageCount || collada->m_eventsTrack) {
-        CSceneNodeAnimator *animator = m_colladaFactory->createAnimator(*this, &collada->m_animationClips);
+        animator = m_colladaFactory->createAnimator(*this, &collada->m_animationClips);
         for (int i = 0; i < getCollada()->m_animations.m_count; ++i) {
             SAnimation *animation = &getCollada()->m_animations.m_items[i];
             if (animation->m_unk_14)
                 animator->addAnimationTrack(animation);
         }
         animator->setEventsTrack(getCollada()->m_eventsTrack);
-        return animator;
     }
-    return 0;
+    return animator;
 }
 
 CCameraSceneNode *CColladaDatabase::constructCamera(SCamera *camera, CRootSceneNode *root) const
@@ -252,12 +252,12 @@ CCameraSceneNode *CColladaDatabase::constructCamera(SCamera *camera, CRootSceneN
 
 CLightSceneNode *CColladaDatabase::constructLight(SLight *light, CRootSceneNode *root) const
 {
+    CLightSceneNode *node = 0;
     if (light) {
-        CLightSceneNode *node = m_colladaFactory->createLight(*this, light);
+        node = m_colladaFactory->createLight(*this, light);
         root->addLight(node);
-        return node;
     }
-    return 0;
+    return node;
 }
 
 CColladaDatabase::~CColladaDatabase()
@@ -347,10 +347,12 @@ inline int getComponentIndex(int componentMask)
 
 const CAnimationTrackEx *CColladaDatabase::getAnimationTrackEx(const SAnimation *animation)
 {
+    const CAnimationTrackEx *track = 0;
     if (animation) {
         switch (animation->m_unk_10->m_unk_8) {
         case 33: case 39: case 57: case 58: case 67:
-            return &CVector3dEx::s_Instance;
+            track = &CVector3dEx::s_Instance;
+            break;
         case 5:
             TRACK_OF_NODE(CSceneNodeQuaternionMixin, core::quaternion)
         case 6: case 7: case 8: case 9:
@@ -372,18 +374,22 @@ const CAnimationTrackEx *CColladaDatabase::getAnimationTrackEx(const SAnimation 
         case 13:
             TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleZEx, 2)
         case 14:
-            return &CWeightEx::s_Instance;
+            track = &CWeightEx::s_Instance;
+            break;
         case 87: case 88: case 89: case 90: case 91:
-            return &CTextureTransformEx::s_Instance;
+            track = &CTextureTransformEx::s_Instance;
+            break;
         case 16:
             return CVirtualEx<CApplyValueEx<core::vector3df, CLightColorMixin<unsigned char> > >::getInstance();
         case 20:
-            return &CVisibilityEx::s_Instance;
+            track = &CVisibilityEx::s_Instance;
+            break;
         case 28: case 29: case 30: case 31: case 32: case 34: case 35: case 36: case 37: case 38:
         case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49:
         case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 59: case 60: case 61:
         case 62: case 63: case 64: case 65: case 66: case 68: case 69: case 70:
-            return &CFloatEx::s_Instance;
+            track = &CFloatEx::s_Instance;
+            break;
         case SChannel::TYPE_86: {
             const SAnimation::SSampler *sampler = animation->m_unk_8;
             switch (sampler->m_type) {
@@ -436,7 +442,7 @@ const CAnimationTrackEx *CColladaDatabase::getAnimationTrackEx(const SAnimation 
         }
         }
     }
-    return 0;
+    return track;
 }
 
 SAnimationSegment *CColladaDatabase::getAnimationSegment(int time) const
@@ -750,11 +756,11 @@ CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *
     for (int i = 0; i < description->m_unk_40; ++i) {
         SNode::SInstance &instance = description->m_unk_44[i];
         switch (instance.m_type) {
-        case SNode::SInstance::CAMERA:
-            attachChild(node, constructCamera(instance.m_url->m_url + 1, root));
-            break;
         case SNode::SInstance::LIGHT:
             attachChild(node, constructLight(instance.m_url->m_url + 1, root));
+            break;
+        case SNode::SInstance::CAMERA:
+            attachChild(node, constructCamera(instance.m_url->m_url + 1, root));
             break;
         case SNode::SInstance::GEOMETRY: {
             boost::intrusive_ptr<IMesh> mesh = boost::static_pointer_cast<IMesh>(constructGeometry(driver, instance.m_geometry, root));
@@ -839,6 +845,7 @@ CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *
 
 CRootSceneNode *CColladaDatabase::constructVisualScene(video::IVideoDriver *driver, SVisualScene *scene, CRootSceneNode *root) const
 {
+    CRootSceneNode *result = 0;
     if (scene) {
         if (!root)
             root = m_colladaFactory->createScene(*this);
@@ -848,9 +855,9 @@ CRootSceneNode *CColladaDatabase::constructVisualScene(video::IVideoDriver *driv
             root->addChild(node);
             node->drop();
         }
-        return root;
+        result = root;
     }
-    return 0;
+    return result;
 }
 
 CRootSceneNode *CColladaDatabase::constructVisualScene(video::IVideoDriver *driver, const char *name, CRootSceneNode *root) const
@@ -860,15 +867,16 @@ CRootSceneNode *CColladaDatabase::constructVisualScene(video::IVideoDriver *driv
 
 CRootSceneNode *CColladaDatabase::constructScene(video::IVideoDriver *driver) const
 {
-    if (!m_resFile)
-        return 0;
-    CRootSceneNode *root = m_colladaFactory->createScene(*this);
-    for (int i = 0; i < getCollada()->m_scenes.m_count; ++i) {
-        if (getCollada()->m_scenes.m_items[i].m_type == SNode::SInstance::VISUAL_SCENE)
-            constructVisualScene(driver, getCollada()->m_scenes.m_items[i].m_url->m_url + 1, root);
+    CRootSceneNode *root = 0;
+    if (m_resFile) {
+        root = m_colladaFactory->createScene(*this);
+        for (int i = 0; i < getCollada()->m_scenes.m_count; ++i) {
+            if (getCollada()->m_scenes.m_items[i].m_type == SNode::SInstance::VISUAL_SCENE)
+                constructVisualScene(driver, getCollada()->m_scenes.m_items[i].m_url->m_url + 1, root);
+        }
+        root->onPostLoad();
+        root->resolveURLs();
     }
-    root->onPostLoad();
-    root->resolveURLs();
     return root;
 }
 
@@ -1037,14 +1045,14 @@ bool CColladaDatabase::getDefaultValue(const char *target, SChannel::Type type, 
         break;
     case SChannel::TYPE_86: {
         SMaterial *material;
-        if (!findByName(getCollada()->m_materials, target, material)) {
-            os::Printer::log((core::stringc("Material \"") + target + core::stringc("\" not found.")).c_str(), ELOGL_2);
-        } else {
+        if (findByName(getCollada()->m_materials, target, material)) {
             const int parameterCount = material->m_parameterCount;
             for (int i = 0; i < parameterCount; ++i) {
                 if (*static_cast<const char **>(parameter) == material->m_parameters[i].m_unk_4)
                     os::Printer::log("TODO - SetParam Default Values", ELOGL_1);
             }
+        } else {
+            os::Printer::log((core::stringc("Material \"") + target + core::stringc("\" not found.")).c_str(), ELOGL_2);
         }
         break;
     }

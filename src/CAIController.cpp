@@ -3,6 +3,8 @@
 #include "game/CAwarenessComponent.h"
 #include "game/CGameObject.h"
 #include "game/CZone.h"
+#include "game/EvGeneric.h"
+#include "game/GlobalEventManager.h"
 #include "functions.h"
 #include "globals.h"
 #include <cstdio>
@@ -74,6 +76,33 @@ void CAIController::RegisterEnemy(CGameObject *obj)
         CAIGroup *group = obj->GetGroup();
         if (group) {
             group->Activate(obj);
+        }
+    }
+}
+
+void CAIController::UnregisterEnemy(CGameObject *obj)
+{
+    if (!obj) {
+        printf("assert %s failed(%d) %s\n", "obj", 0x74, kAIControllerFile);
+    }
+    if (m_unk_48 == reinterpret_cast<int>(obj)) {
+        m_unk_48 = 0;
+    }
+    if (m_unk_4.find(obj) != m_unk_4.end()) {
+        m_unk_4.erase(obj);
+        const int scaled = static_cast<int>((static_cast<unsigned int>(static_cast<SAISettings *>(m_unk_50)->m_unk_4) * static_cast<unsigned int>(m_unk_4.size())) / 100U);
+        m_unk_4C = scaled > 0 ? scaled : 1;
+        if (m_unk_4.empty()) {
+            EvGeneric event(0x1e);
+            if (!GlobalEventManager::Singleton) {
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
+            }
+            GlobalEventManager::Singleton->raiseSync(event);
+        }
+        CAIGroup *group = obj->GetGroup();
+        if (group) {
+            group->Deactivate(obj);
         }
     }
 }

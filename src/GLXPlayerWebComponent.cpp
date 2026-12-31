@@ -248,8 +248,10 @@ int GLXPlayerWebComponent::LoadConfig()
     XP_API_MEMCPY(path, m_unk_1C + slash, XP_API_STRLEN(m_unk_1C) - slash);
     XP_API_PARSE_DATA(path, host, 0, '/');
 
-    int pathLength = XP_API_STRLEN(path);
-    int hostLength = XP_API_STRLEN(host);
+    int hostLength;
+    int pathLength;
+    pathLength = XP_API_STRLEN(path);
+    hostLength = XP_API_STRLEN(host);
 
     m_unk_10 = new char[hostLength + 1];
     XP_API_MEMSET(m_unk_10, 0, hostLength + 1);

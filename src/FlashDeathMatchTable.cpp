@@ -276,16 +276,16 @@ void FlashDeathMatchTable::SetMode(int mode)
 void FlashDeathMatchTable::DetectSelection(int x, int y, bool click)
 {
     int row = -1;
-    for (int i = 0; i != static_cast<int>(m_unk_58.size()); ++i) {
+    for (unsigned int i = 0; i < m_unk_58.size(); ++i) {
         if (m_unk_58[i].isPointInside(glitch::core::position2d<int>(x, y))) {
-            row = i;
+            row = static_cast<int>(i);
             FLASH_DBG(8, "SELECTED ROW %d", row);
             break;
         }
     }
 
     if (row >= 0) {
-        if (static_cast<size_t>(row) >= m_unk_64.size())
+        if (static_cast<unsigned int>(row) >= m_unk_64.size())
             return;
         if (click) {
             if (m_unk_70 != m_unk_34 && m_unk_54 != "") {
@@ -339,8 +339,8 @@ void FlashDeathMatchTable::ShowTDMScore()
 {
     if (m_mode != MODE_TEAM_DEATHMATCH)
         return;
-    std::string cops = IntToString(MpManager::GetInstance()->m_unk_2C);
-    std::string gangs = IntToString(MpManager::GetInstance()->m_unk_30);
+    std::string cops = IntToString(MpManager::GetInstance()->m_unk_2C[0]);
+    std::string gangs = IntToString(MpManager::GetInstance()->m_unk_2C[1]);
     FlashManager *flash = FlashManager::GetInstance();
     flash->SetText("txt_title_tdmscore_cops", cops.c_str(), false);
     flash->SetText("txt_title_tdmscore_gangs", gangs.c_str(), false);
@@ -350,8 +350,8 @@ void FlashDeathMatchTable::ShowTDMScore()
 
 void FlashDeathMatchTable::SetTableTitleFields()
 {
-    char text[1024];
     FlashManager *flash = FlashManager::GetInstance();
+    char text[1024];
     int language = Application::GetInstance()->m_unk_88;
 
     GXCharToChar(text, GetString(0x2f2), false);

@@ -13,8 +13,12 @@ namespace glitch { namespace ps {
 template<typename T0> struct PSNullColorBaker {
     enum { HAS_COLORS = false };
 
+    struct Colors { // no stream to write
+        void reset(const glitch::video::SVertexStream &, glitch::video::E_BUFFER_MAP_ACCESS) {}
+    };
+
     static void getPerParticleColor(const glitch::ps::IParticleContext<T0> *, __gnu_cxx::__normal_iterator<const T0 *, std::vector<T0, glitch::core::SAllocator<T0> > >) {}
-    static void convertVertexColor(unsigned int, const glitch::video::SVertexStream::SMapBuffer<glitch::video::SColor> &) {}
+    static void convertVertexColor(unsigned int, const Colors &) {}
 };
 
 template<typename T0> struct PSGenericNormalBaker {

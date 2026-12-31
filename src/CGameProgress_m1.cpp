@@ -9,7 +9,7 @@
 #include "glitch/io/IReadFile.h"
 #include "glitch/io/IFileSystem.h"
 
-extern glitch::IDevice **g_00514658;
+extern glitch::IDevice *g_device;
 extern MpProfile **g_005146ac;
 
 #pragma clang optimize off
@@ -48,7 +48,7 @@ void CGameProgress::UpdateNextLevelStartingWeapons()
 
 bool CGameProgress::Load()
 {
-    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile("progress.sav");
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("progress.sav");
     if (!file) {
         Reset();
         return false;
@@ -154,14 +154,13 @@ bool CGameProgress::Save()
     for (int index = 1; index != 0xC; ++index)
         m_weaponStates[index].Save(&stream);
 
-    bool saved = false;
-    glitch::io::CWriteFile *file =
-        (*g_00514658)->m_fileSystem->createAndWriteFile("progress.sav", false);
+    glitch::io::IWriteFile *file =
+        g_device->m_fileSystem->createAndWriteFile("progress.sav", false);
     if (file) {
         file->write(stream.m_unk_0, stream.m_unk_8);
         file->drop();
-        saved = true;
+        return true;
     }
 
-    return saved;
+    return false;
 }

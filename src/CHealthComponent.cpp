@@ -474,6 +474,7 @@ void CHealthComponent::OnAnimationFinished()
 
 CHealthComponent::CHealthComponent(CGameObject *gameObject)
     : IComponent(gameObject),
+      m_immortal(false),
       m_componentHealth(NULL),
       m_unk_14(0.0f),
       m_unk_18(0),
@@ -482,7 +483,6 @@ CHealthComponent::CHealthComponent(CGameObject *gameObject)
       m_unk_E0(-1),
       m_unk_E4(-1)
 {
-    m_immortal = false;
 }
 
 void CHealthComponent::ReInit()

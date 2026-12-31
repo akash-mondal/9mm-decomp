@@ -29,6 +29,18 @@ struct CPrimitiveStream {
         : m_unk_4(offset), m_unk_8(indexCount), m_unk_C(minVertex), m_unk_10(vertexCount), m_unk_14(indexType), m_unk_16(primitiveType) {}
     CPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &indexBuffer, int offset, unsigned long indexCount, int minVertex, unsigned long vertexCount, unsigned short indexType, unsigned short primitiveType)
         : m_buffer(indexBuffer), m_unk_4(offset), m_unk_8(indexCount), m_unk_C(minVertex), m_unk_10(vertexCount), m_unk_14(indexType), m_unk_16(primitiveType) {}
+    glitch::video::E_PRIMITIVE_TYPE getPrimitiveType() const { return static_cast<glitch::video::E_PRIMITIVE_TYPE>(m_unk_16); } // only inlined in the original
+    void setShortIndices(unsigned long indexCount, int minVertex, unsigned long vertexCount) // only inlined in the original
+    {
+        m_unk_14 = 1;
+        setRange(indexCount, minVertex, vertexCount);
+    }
+    void setRange(unsigned long indexCount, int minVertex, unsigned long vertexCount) // only inlined in the original
+    {
+        m_unk_8 = indexCount;
+        m_unk_C = minVertex;
+        m_unk_10 = vertexCount;
+    }
     unsigned long getPrimitiveCount() const; // 0x387e2c
 
     boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x0

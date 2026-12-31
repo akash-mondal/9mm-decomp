@@ -494,19 +494,20 @@ IMaterialParameters<T0, T1>::getParameterCvt(unsigned short id, M0 *values, int 
 {
     const SShaderParameterDef *def = self()->getParameterDef(id);
     if (def && isParameterConvertible(def->getValueType(), values)) {
-        if (SParameterArray<M0>::IsPlainData && (stride == 0 || stride == sizeof(M0))) {
+        const bool isZeroStride = (stride == 0);
+        if (SParameterArray<M0>::IsPlainData && (isZeroStride || stride == sizeof(M0))) {
             if (def->m_valueType == SParameterValueType<M0>::Value) {
                 memcpy(values, self()->getParameterBlock() + def->m_index, def->m_arraySize * sizeof(M0));
                 return true;
             }
         }
-        if (stride != 0) {
-            const char *data = self()->getParameterBlock() + def->m_index;
-            switch (def->getValueType()) {
-                PARAMETER_TYPES(READ_ARRAY_CASE)
-            default:
-                break;
-            }
+        if (isZeroStride)
+            return true;
+        const char *data = self()->getParameterBlock() + def->m_index;
+        switch (def->getValueType()) {
+            PARAMETER_TYPES(READ_ARRAY_CASE)
+        default:
+            break;
         }
         return true;
     }
@@ -520,19 +521,20 @@ IMaterialParameters<T0, T1>::setParameterCvt(unsigned short id, const M0 *values
     const SShaderParameterDef *def = self()->getParameterDef(id);
     if (def && isParameterConvertible(def->getValueType(), values)) {
         self()->setParametersDirty();
-        if (SParameterArray<M0>::IsPlainData && (stride == 0 || stride == sizeof(M0))) {
+        const bool isZeroStride = (stride == 0);
+        if (SParameterArray<M0>::IsPlainData && (isZeroStride || stride == sizeof(M0))) {
             if (def->m_valueType == SParameterValueType<M0>::Value) {
                 memcpy(self()->getParameterBlock() + def->m_index, values, def->m_arraySize * sizeof(M0));
                 return true;
             }
         }
-        if (stride != 0) {
-            char *data = self()->getParameterBlock() + def->m_index;
-            switch (def->getValueType()) {
-                PARAMETER_TYPES(WRITE_ARRAY_CASE)
-            default:
-                break;
-            }
+        if (isZeroStride)
+            return true;
+        char *data = self()->getParameterBlock() + def->m_index;
+        switch (def->getValueType()) {
+            PARAMETER_TYPES(WRITE_ARRAY_CASE)
+        default:
+            break;
         }
         return true;
     }
@@ -1115,7 +1117,7 @@ void IMaterialParameters<T0, T1>::initParametersToIdentity()
             reinterpret_cast<core::vector3d<int> *>(parameter)->set(0, 0, 0);
             break;
         case ESPVT_INT4:
-            *reinterpret_cast<core::vector4d<int> *>(parameter) = core::vector4d<int>(0, 0, 0, 0);
+            assignParameter(*reinterpret_cast<core::vector4d<int> *>(parameter), core::vector4d<int>(0, 0, 0, 0));
             break;
         case ESPVT_FLOAT:
             *reinterpret_cast<float *>(parameter) = 0.0f;
@@ -1127,7 +1129,7 @@ void IMaterialParameters<T0, T1>::initParametersToIdentity()
             reinterpret_cast<core::vector3d<float> *>(parameter)->set(0.0f, 0.0f, 0.0f);
             break;
         case ESPVT_FLOAT4:
-            *reinterpret_cast<core::vector4d<float> *>(parameter) = core::vector4d<float>(1.0f, 1.0f, 1.0f, 1.0f);
+            assignParameter(*reinterpret_cast<core::vector4d<float> *>(parameter), core::vector4d<float>(1.0f, 1.0f, 1.0f, 1.0f));
             break;
         case ESPVT_FLOAT4X4: // no matrix stands for the identity
             if (core::matrix4 *matrix = *reinterpret_cast<core::matrix4 **>(parameter))

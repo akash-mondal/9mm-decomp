@@ -5,11 +5,16 @@
 #include "game/FlashManager.h"
 #include "game/MpManager.h"
 #include "game/MpPlayer.h"
+#include "glitch/core/rect.h"
+
+extern bool Is1024x768Res();
 
 void GXCharToChar(char *, const char *, bool);
 char *GetWeaponNotificationIconById(int);
 
-extern const int g_004778c8[];
+namespace {
+const int notification_id[] = { 0x313, 0x312, 0x314, 0x315, 0x316, 0x522, 0x521 };
+}
 
 static void GetLocalizedString(char *out, int index)
 {
@@ -81,6 +86,64 @@ void MPNotifier::Update()
             m_unk_7C->SetVisible(false);
         }
     }
+}
+
+void MPNotifier::ShowKillNotification(const MPNotifier::KillNotification &notification)
+{
+    FlashManager *flash = FlashManager::GetInstance();
+    m_unk_80->SetVisible(true);
+    m_unk_84->SetText(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_0].m_name), false);
+    m_unk_88->SetText(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_4].m_name), false);
+
+    if (Application::GetInstance()->m_unk_88 == 5 || Application::GetInstance()->m_unk_88 == 6) {
+        static const int CorrectionsArray[] = { 15, 15, 15, 15, 15, 9, 8, 8, 15, 15 };
+        const char *killerFieldName = m_unk_84->GetName();
+        if (FlashManager::GetInstance()->NeedSpillOutCorrection(killerFieldName)) {
+            const int maxLen = CorrectionsArray[Application::GetInstance()->m_unk_88];
+            const std::string killerName(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_0].m_name));
+            const std::string ellipsis("...");
+            const char *nameArg = m_unk_84->GetName();
+            FlashManager::GetInstance()->CorrectTextFieldSpillOut(nameArg, killerName, ellipsis, maxLen);
+        } else {
+            const char *victimFieldName = m_unk_88->GetName();
+            if (FlashManager::GetInstance()->NeedSpillOutCorrection(victimFieldName)) {
+                const int maxLen = CorrectionsArray[Application::GetInstance()->m_unk_88];
+                const std::string victimName(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_4].m_name));
+                const std::string ellipsis("...");
+                const char *nameArg = m_unk_88->GetName();
+                FlashManager::GetInstance()->CorrectTextFieldSpillOut(nameArg, victimName, ellipsis, maxLen);
+            }
+        }
+    }
+
+    const char *icon = notification.m_unk_10 ? "mp_headshot" : GetWeaponNotificationIconById(notification.m_unk_8);
+    flash->SetVisible(icon, true, false);
+
+    glitch::core::recti bounds(0, 0, 0, 0);
+    int posX = 0;
+    int posY = 0;
+    const float scaleX = flash->m_unk_B4;
+
+    m_unk_84->GetBounds(bounds);
+    const int killerLeft = bounds.m_unk_0;
+    int textWidth = static_cast<int>(static_cast<float>(m_unk_84->GetTextWidth() * 2) / scaleX);
+    if (Is1024x768Res()) {
+        textWidth = static_cast<int>(static_cast<float>(textWidth) * 1.1f);
+    }
+
+    flash->GetBounds(bounds, icon);
+    const int iconLeft = bounds.m_unk_0;
+    const int iconRight = bounds.m_unk_8;
+
+    flash->GetPosition(icon, posX, posY);
+    flash->SetPosition(icon, (killerLeft - iconLeft) + textWidth + posX + 5, posY);
+
+    flash->GetBounds(bounds, icon);
+    const int newIconLeft = bounds.m_unk_0;
+    m_unk_88->GetBounds(bounds);
+    const int victimLeft = bounds.m_unk_0;
+    m_unk_88->GetPosition(posX, posY);
+    m_unk_88->SetPosition(newIconLeft + iconRight + 5 + posX - iconLeft - victimLeft, posY);
 }
 
 int MPNotifier::AddXPNotification(int xp, int flags)
@@ -200,12 +263,12 @@ void MPNotifier::AddNotification(int playerIndex, int notificationType)
     char *text = reinterpret_cast<char *>(&notification);
 
     if (notificationType == 0 || notificationType == 5) {
-        GetLocalizedString(text, g_004778c8[notificationType]);
+        GetLocalizedString(text, notification_id[notificationType]);
     } else {
         char prefix[32];
         char message[256];
         GetLocalizedString(prefix, 0x1218 / 4);
-        GetLocalizedString(message, g_004778c8[notificationType]);
+        GetLocalizedString(message, notification_id[notificationType]);
         MpManager *mp = GetMpManager();
         const char *playerName =
             reinterpret_cast<const char *>(mp->m_playerInfos[playerIndex].m_name);

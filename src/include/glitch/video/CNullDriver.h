@@ -33,7 +33,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     // size 0x40
     struct CTexture : glitch::video::ITexture {
         HEADER_INLINE virtual ~CTexture(); // slot +0x00 0x37fc82
-        virtual int bindImpl(bool); // slot +0x0C 0x37f312
+        virtual bool bindImpl(bool); // slot +0x0C 0x37f312
         virtual void unbindImpl(); // slot +0x10 0x37f322
         virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // slot +0x14 0x37f328
         virtual void unmapImpl() const; // slot +0x18 0x37f330

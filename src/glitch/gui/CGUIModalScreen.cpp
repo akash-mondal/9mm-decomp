@@ -1,8 +1,5 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
+#include "glitch/ps/PSConstants.h"
 #include "glitch/gui/CGUIModalScreen.h"
-
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
@@ -18,12 +15,125 @@
 #include "functions.h"
 #include "globals.h"
 
+
+
 glitch::gui::CGUIModalScreen::~CGUIModalScreen()
 {
 }
 
-namespace glitch { namespace gui {
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::updateAbsolutePosition()
+{
+	core::recti parentRect(0,0,0,0);
 
+	if (m_iguiElement)
+	{
+		parentRect = m_iguiElement->getAbsolutePosition();
+		m_unk_14.m_unk_0 = 0;
+		m_unk_14.m_unk_4 = 0;
+		m_unk_14.m_unk_8 = parentRect.getWidth();
+		m_unk_14.m_unk_C = parentRect.getHeight();
+	}
+
+	IGUIElement::updateAbsolutePosition();
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+CGUIModalScreen::CGUIModalScreen(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id)
+: IGUIElement(EGUIET_MODAL_SCREEN, environment, parent, id, parent->getAbsolutePosition()),
+	m_unk_BC(0)
+{
+	setAlignment(EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT);
+	
+	// this element is a tab group
+	setTabGroup(true);
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::draw()
+{
+	IGUISkin *skin = m_cguiEnvironment->getSkin();
+
+	if (!skin)
+		return;
+
+	unsigned int now = os::Timer::getTime();
+	if (now - m_unk_BC < 300 && (now / 70)%2)
+	{
+		std::list<IGUIElement*, glitch::core::SAllocator<IGUIElement*> >::iterator it = m_children.begin();
+		core::recti r;
+		video::SColor c = m_cguiEnvironment->getSkin()->getColor(gui::EGUIDC_3_DHIGHLIGHT);
+
+		for (; it != m_children.end(); ++it)
+		{
+			if ((*it)->isVisible())
+			{
+				r = (*it)->getAbsolutePosition();
+				r.m_unk_8 += 1;
+				r.m_unk_C += 1;
+				r.m_unk_0 -= 1;
+				r.m_unk_4 -= 1;
+
+				skin->draw2DRectangle(this, c, r, &m_unk_34);
+			}
+		}
+	}
+
+	IGUIElement::draw();
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::addChild(glitch::gui::IGUIElement *child)
+{
+	IGUIElement::addChild(child);
+	m_cguiEnvironment->setFocus(child);
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::removeChild(glitch::gui::IGUIElement *child)
+{
+	IGUIElement::removeChild(child);
+
+	if (m_children.empty())
+		remove();
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
+{
+	// these don't get deserialized. children create them if required
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+void CGUIModalScreen::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
+{
+	// these don't get serialized, their status is added to their children.
+}
+}
+}
+
+// place unknown
+namespace glitch {
+namespace gui {
 bool CGUIModalScreen::onEvent(const glitch::SEvent &event)
 {
     switch(event.m_unk_0)
@@ -67,87 +177,5 @@ bool CGUIModalScreen::onEvent(const glitch::SEvent &event)
 
 	return true; // absorb everything else
 }
-
-void CGUIModalScreen::updateAbsolutePosition()
-{
-	core::recti parentRect(0,0,0,0);
-
-	if (m_iguiElement)
-	{
-		parentRect = m_iguiElement->getAbsolutePosition();
-		m_unk_14.m_unk_0 = 0;
-		m_unk_14.m_unk_4 = 0;
-		m_unk_14.m_unk_8 = parentRect.getWidth();
-		m_unk_14.m_unk_C = parentRect.getHeight();
-	}
-
-	IGUIElement::updateAbsolutePosition();
 }
-
-CGUIModalScreen::CGUIModalScreen(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id)
-: IGUIElement(EGUIET_MODAL_SCREEN, environment, parent, id, parent->getAbsolutePosition()),
-	m_unk_BC(0)
-{
-	setAlignment(EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_LOWER_RIGHT);
-	
-	// this element is a tab group
-	setTabGroup(true);
 }
-
-void CGUIModalScreen::draw()
-{
-	IGUISkin *skin = m_cguiEnvironment->getSkin();
-
-	if (!skin)
-		return;
-
-	unsigned int now = os::Timer::getTime();
-	if (now - m_unk_BC < 300 && (now / 70)%2)
-	{
-		std::list<IGUIElement*, glitch::core::SAllocator<IGUIElement*> >::iterator it = m_children.begin();
-		core::recti r;
-		video::SColor c = m_cguiEnvironment->getSkin()->getColor(gui::EGUIDC_3_DHIGHLIGHT);
-
-		for (; it != m_children.end(); ++it)
-		{
-			if ((*it)->isVisible())
-			{
-				r = (*it)->getAbsolutePosition();
-				r.m_unk_8 += 1;
-				r.m_unk_C += 1;
-				r.m_unk_0 -= 1;
-				r.m_unk_4 -= 1;
-
-				skin->draw2DRectangle(this, c, r, &m_unk_34);
-			}
-		}
-	}
-
-	IGUIElement::draw();
-}
-
-void CGUIModalScreen::addChild(glitch::gui::IGUIElement *child)
-{
-	IGUIElement::addChild(child);
-	m_cguiEnvironment->setFocus(child);
-}
-
-void CGUIModalScreen::removeChild(glitch::gui::IGUIElement *child)
-{
-	IGUIElement::removeChild(child);
-
-	if (m_children.empty())
-		remove();
-}
-
-void CGUIModalScreen::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
-{
-	// these don't get deserialized. children create them if required
-}
-
-void CGUIModalScreen::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
-{
-	// these don't get serialized, their status is added to their children.
-}
-
-}}

@@ -311,6 +311,29 @@ enum E_UNIFORM_TYPE {
 const unsigned int NormalizedAttributes = 0xdffffffe;
 
 
+// the four channels of a colour as OpenGL wants them
+struct SChannels {
+    SChannels(const SColor &color)
+    {
+        m_red = color.Red * (1.0f / 255.0f);
+        m_green = color.Green * (1.0f / 255.0f);
+        m_blue = color.Blue * (1.0f / 255.0f);
+        m_alpha = color.Alpha * (1.0f / 255.0f);
+    }
+
+    const float *getValues() const { return &m_red; }
+
+    float m_red;
+    float m_green;
+    float m_blue;
+    float m_alpha;
+};
+
+inline void setGLBlendColor(const float *channels)
+{
+    glBlendColor(channels[0], channels[1], channels[2], channels[3]);
+}
+
 void setGLEnable(unsigned int capability, bool enable)
 {
     if (enable)
@@ -359,9 +382,15 @@ inline unsigned int getMinFilter(const ITexture *texture)
     return (texture->m_unk_24 >> 12) & 7;
 }
 
-inline void setMinFilter(ITexture *texture, unsigned int filter)
+// only textures with several levels can use the filters between levels
+inline int usesMipmaps(int filter)
 {
-    if (filter != getMinFilter(texture)) {
+    return filter > 1;
+}
+
+inline void setMinFilter(ITexture *texture, int filter)
+{
+    if (filter != static_cast<int>(getMinFilter(texture)) && (texture->m_unk_2A > 1 || !usesMipmaps(filter))) {
         texture->m_unk_24 = (texture->m_unk_24 & ~0x7000u) | (filter << 12);
         texture->m_unk_2C |= ETDF_MIN_FILTER;
     }
@@ -392,7 +421,7 @@ inline const char *getName(E_PIXEL_FORMAT format)
 
 inline const char *getName(E_TEXTURE_TYPE type)
 {
-    return static_cast<unsigned short>(type) == 0xff ? "unknown" : getStringsInternal(static_cast<E_TEXTURE_TYPE *>(0))[type];
+    return static_cast<unsigned short>(type) == ETT_UNKNOWN ? "unknown" : getStringsInternal(static_cast<E_TEXTURE_TYPE *>(0))[type];
 }
 
 // the orientation only counts for the screen itself
@@ -431,6 +460,11 @@ template<typename Driver> void applyDriverRenderState(const typename Driver::SRe
     driver->applyRenderStateNonGrouped(state);
 }
 
+inline bool hasFlag(unsigned int flags, unsigned int flag)
+{
+    return (flags & flag) != 0;
+}
+
 template<bool DisableUnused, typename State, typename Driver> void apply(const State &state, Driver *driver)
 {
     if (state.m_unk_4 & 0x10000) {
@@ -454,7 +488,7 @@ template<bool DisableUnused, typename State, typename Driver> void apply(const S
         driver->m_blendEnable.m_unk_2 = false;
     }
 
-    if ((state.m_unk_4 & 0x200000) != 0 || (state.m_unk_4 & 0x400000) != 0 || (state.m_unk_4 & 0x800000) != 0)
+    if (hasFlag(state.m_unk_4, 0x200000) || hasFlag(state.m_unk_4, 0x400000) || hasFlag(state.m_unk_4, 0x800000))
         driver->applyRenderStatePolygonOffset(state);
     else if (packed(driver->m_blendEnable.m_unk_8))
         driver->disableRenderStatePolygonOffset();
@@ -669,14 +703,23 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> boost::intrusive_ptr<IBuffer> CCommonGLDriver<Driver, Functions>::CBuffer::cloneImpl() const
 {
     boost::intrusive_ptr<IBuffer> clone;
-    if (m_vertex) {
-        clone = new CBuffer(m_commonGLDriverBase, static_cast<E_BUFFER_TYPE>(m_unk_10), static_cast<E_BUFFER_USAGE>(m_unk_11), m_unk_C,
-                            const_cast<Vertex *>(m_vertex), (m_unk_12 & EBF_OWNS_DATA) != 0);
-    } else {
+    Vertex *vertices = const_cast<Vertex *>(m_vertex);
+    if (!vertices) {
         detail::SMapBufferBase<E_BUFFER_READ_MAP_ACCESS, EBRMA_1> source(boost::intrusive_ptr<const IBuffer>(this), EBRMA_0);
         unsigned char *data = new unsigned char[m_unk_C];
         memcpy(data, reinterpret_cast<const void *>(source.m_vertex), m_unk_C);
-        clone = new CBuffer(m_commonGLDriverBase, static_cast<E_BUFFER_TYPE>(m_unk_10), static_cast<E_BUFFER_USAGE>(m_unk_11), m_unk_C, data, true);
+        CCommonGLDriverBase *driver = m_commonGLDriverBase;
+        const E_BUFFER_TYPE type = static_cast<E_BUFFER_TYPE>(m_unk_10);
+        const E_BUFFER_USAGE usage = static_cast<E_BUFFER_USAGE>(m_unk_11);
+        const unsigned int size = m_unk_C;
+        clone = new CBuffer(driver, type, usage, size, data, true);
+    } else {
+        CCommonGLDriverBase *driver = m_commonGLDriverBase;
+        const E_BUFFER_TYPE type = static_cast<E_BUFFER_TYPE>(m_unk_10);
+        const E_BUFFER_USAGE usage = static_cast<E_BUFFER_USAGE>(m_unk_11);
+        const unsigned int size = m_unk_C;
+        const bool ownsData = (m_unk_12 & EBF_OWNS_DATA) != 0;
+        clone = new CBuffer(driver, type, usage, size, vertices, ownsData);
     }
     return clone;
 }
@@ -753,15 +796,16 @@ template<typename Driver, typename Functions> boost::intrusive_ptr<IRenderBuffer
 {
     boost::intrusive_ptr<IRenderBuffer> buffer;
     if (m_unk_74 & EDF_RENDER_TO_TEXTURE) {
-        if (m_unk_484[format].m_renderTargetFormat != UnknownPixelFormat) {
-            if (format != m_unk_484[format].m_renderTargetFormat) {
+        const CCommonGLDriverBase::SPixelFormat &pixelFormat = m_unk_484[format];
+        if (pixelFormat.m_renderTargetFormat == UnknownPixelFormat) {
+            os::Printer::log("Render buffer format not supported", getName(format), static_cast<ELOG_LEVEL>(3));
+        } else {
+            if (format != pixelFormat.m_renderTargetFormat) {
                 char message[128];
-                snprintf(message, 127, "using %s instead of %s", getName(static_cast<E_PIXEL_FORMAT>(m_unk_484[format].m_renderTargetFormat)), getName(format));
+                snprintf(message, 127, "using %s instead of %s", getName(static_cast<E_PIXEL_FORMAT>(pixelFormat.m_renderTargetFormat)), getName(format));
                 os::Printer::log("Render buffer format not supported", message, static_cast<ELOG_LEVEL>(3));
             }
             buffer = new CRenderBuffer(this, static_cast<E_PIXEL_FORMAT>(m_unk_484[format].m_renderTargetFormat), size);
-        } else {
-            os::Printer::log("Render buffer format not supported", getName(format), static_cast<ELOG_LEVEL>(3));
         }
     }
     m_unk_12C.push_back(buffer.get());
@@ -796,9 +840,9 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::CRenderTarget::isBound(const CCommonGLDriverBase::CRenderTargetBase::SAttachment &attachment)
 {
-    return attachment.m_unk_0
-        ? static_cast<const CRenderBuffer *>(attachment.m_referenceCounted)->m_unk_18 != 0
-        : (static_cast<const CTexture *>(attachment.m_referenceCounted)->m_unk_2B & ETF_BOUND) != 0;
+    return attachment.m_unk_0 == 0
+        ? (static_cast<const CTexture *>(attachment.m_referenceCounted)->m_unk_2B & ETF_BOUND) != 0
+        : static_cast<const CRenderBuffer *>(attachment.m_referenceCounted)->m_unk_18 != 0;
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::CRenderTarget::bind()
@@ -807,8 +851,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
     if (this->m_videoDriver->m_unk_74 & EDF_RENDER_TO_TEXTURE) {
         bool attachmentLost = false;
-        const unsigned char colorCount = this->m_unk_61;
-        for (unsigned char i = 0; i != colorCount; ++i) {
+        for (unsigned char i = 0; i != this->m_unk_61; ++i) {
             if (!this->m_unk_30[i].m_referenceCounted || !isBound(this->m_unk_30[i]))
                 attachmentLost = true;
         }
@@ -883,18 +926,18 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     if (driver->m_unk_74 & EDF_RENDER_TO_TEXTURE)
         return;
 
-    const unsigned char colorCount = this->m_unk_61;
-    for (unsigned char i = 0; i != colorCount; ++i) {
-        if (this->m_unk_30[i].m_unk_0 != 0)
-            continue;
-        CTexture *texture = static_cast<CTexture *>(this->m_unk_30[i].m_referenceCounted);
-        if (texture) {
-            const unsigned int unit = driver->m_unk_24 - 1;
-            driver->setTexture(unit, texture, getType(texture));
-            static_cast<CCommonGLDriver *>(this->m_videoDriver)->setActiveTexture(unit);
-            glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, texture->m_unk_C.Width, texture->m_unk_C.Height);
+    CTexture *texture = 0;
+    for (unsigned char i = 0; i != this->m_unk_61; ++i) {
+        if (this->m_unk_30[i].m_unk_0 == 0) {
+            texture = static_cast<CTexture *>(this->m_unk_30[i].m_referenceCounted);
+            break;
         }
-        break;
+    }
+    if (texture) {
+        const unsigned int unit = driver->m_unk_24 - 1;
+        driver->setTexture(unit, texture, getType(texture));
+        static_cast<CCommonGLDriver *>(this->m_videoDriver)->setActiveTexture(unit);
+        glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, texture->m_unk_C.Width, texture->m_unk_C.Height);
     }
 }
 
@@ -996,14 +1039,15 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         dirtyStep = 1;
     }
 
-    CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
     unsigned int *dirtyBits = reinterpret_cast<unsigned int *>(this->m_unk_1C + this->m_unk_2A + 1);
     const E_PIXEL_FORMAT pixelFormat = getPixelFormat(this);
-    const CCommonGLDriverBase::SPixelFormat &format = driver->m_unk_484[pixelFormat];
+    const CCommonGLDriverBase::SPixelFormat &format = static_cast<CCommonGLDriver *>(this->m_videoDriver)->m_unk_484[pixelFormat];
 
     if (this->m_unk_18) {
         const int pitch = pixel_format::computePitch(pixelFormat, this->m_unk_C.Width);
-        const int alignment = (pitch & 1) ? 1 : 4 - (pitch & 3);
+        const int remainder = pitch & 3;
+        const int alignment = (pitch & 1) ? 1 : 4 - remainder;
+        CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
         if (alignment != driver->m_commonState.m_unk_244) {
             glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
             driver->m_commonState.m_unk_244 = alignment;
@@ -1015,11 +1059,11 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     if (isCompressed(getPixelFormat(this)) && !create && !(this->m_unk_2B & ETF_GENERATE_MIPMAPS))
         create = !isPowerOfTwo(this->m_unk_C.Width) || !isPowerOfTwo(this->m_unk_C.Height) || !isPowerOfTwo(this->m_unk_14);
 
-    int bit = 0;
+    unsigned int bit = 0;
     const unsigned char faceCount = getType(this) == ETT_CUBE_MAP ? 6 : 1;
     for (int face = 0; face < faceCount; ++face) {
         for (unsigned char level = 0; level != levelCount; ++level) {
-            if (*dirtyBits & (1 << bit)) {
+            if (*dirtyBits & (1 << static_cast<unsigned char>(bit))) {
                 const unsigned char *data = 0;
                 if (this->m_unk_18) {
                     const int offset = (this->m_unk_2B & ETF_GENERATE_MIPMAPS)
@@ -1027,34 +1071,31 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
                         : ((this->m_unk_1C[this->m_unk_2A] + 127) & ~127) * face + this->m_unk_1C[level];
                     data = static_cast<const unsigned char *>(this->m_unk_18) + offset;
                 }
-                const int height = std::max(this->m_unk_C.Height >> level, 1);
-                const int width = std::max(this->m_unk_C.Width >> level, 1);
+                const core::dimension2di size(std::max(this->m_unk_C.Width >> level, 1), std::max(this->m_unk_C.Height >> level, 1));
 
                 if (getType(this) == ETT_3_D) {
                     const unsigned int depth = std::max(this->m_unk_14 >> level, 1u);
                     if (isCompressed(getPixelFormat(this))) {
-                        const int size = this->m_unk_1C[level + 1] - this->m_unk_1C[level];
                         if (create)
-                            glCompressedTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, width, height, depth, 0, size, data);
+                            glCompressedTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, size.Width, size.Height, depth, 0, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
                         else
-                            glCompressedTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, width, height, depth, format.m_internalFormat, size, data);
+                            glCompressedTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, size.Width, size.Height, depth, format.m_internalFormat, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
                     } else if (create) {
-                        glTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, width, height, depth, 0, format.m_format, format.m_type, data);
+                        glTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, size.Width, size.Height, depth, 0, format.m_format, format.m_type, data);
                     } else {
-                        glTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, width, height, depth, format.m_format, format.m_type, data);
+                        glTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, size.Width, size.Height, depth, format.m_format, format.m_type, data);
                     }
                 } else {
                     const unsigned int target = getType(this) == ETT_CUBE_MAP ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + face : TextureTypeMap[getType(this)];
                     if (isCompressed(getPixelFormat(this))) {
-                        const int size = this->m_unk_1C[level + 1] - this->m_unk_1C[level];
                         if (create)
-                            glCompressedTexImage2D(target, level, format.m_internalFormat, width, height, 0, size, data);
+                            glCompressedTexImage2D(target, level, format.m_internalFormat, size.Width, size.Height, 0, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
                         else
-                            glCompressedTexSubImage2D(target, level, 0, 0, width, height, format.m_internalFormat, size, data);
+                            glCompressedTexSubImage2D(target, level, 0, 0, size.Width, size.Height, format.m_internalFormat, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
                     } else if (create) {
-                        glTexImage2D(target, level, format.m_internalFormat, width, height, 0, format.m_format, format.m_type, data);
+                        glTexImage2D(target, level, format.m_internalFormat, size.Width, size.Height, 0, format.m_format, format.m_type, data);
                     } else {
-                        glTexSubImage2D(target, level, 0, 0, width, height, format.m_format, format.m_type, data);
+                        glTexSubImage2D(target, level, 0, 0, size.Width, size.Height, format.m_format, format.m_type, data);
                     }
                 }
                 if (glGetError())
@@ -1079,7 +1120,7 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     return true;
 }
 
-template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functions>::CTexture::update(bool create) const
+template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::CTexture::update(bool create) const
 {
     if (this->m_unk_2C & ETDF_PARAMETERS)
         updateParameters();
@@ -1090,9 +1131,8 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::CTexture::unbindImpl()
 {
-    CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
-    ITexture **boundTextures = driver->m_unk_3F8[getType(this)];
-    const unsigned int unitCount = driver->m_unk_24;
+    ITexture **boundTextures = static_cast<CCommonGLDriver *>(this->m_videoDriver)->m_unk_3F8[getType(this)];
+    const unsigned int unitCount = static_cast<CCommonGLDriver *>(this->m_videoDriver)->m_unk_24;
     for (unsigned int unit = 0; unit != unitCount; ++unit) {
         if (boundTextures[unit] == this)
             static_cast<CCommonGLDriver *>(this->m_videoDriver)->setTexture(unit, 0, getType(this));
@@ -1100,7 +1140,8 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     glDeleteTextures(1, &this->m_unk_40);
     this->m_unk_40 = 0;
     this->m_unk_2B &= ~(ETF_BOUND | ETF_ERROR);
-    this->m_unk_2C = (this->m_unk_2C & ~ETDF_MIPMAPS) | ETDF_PARAMETERS;
+    this->m_unk_2C &= ~ETDF_MIPMAPS;
+    this->m_unk_2C |= ETDF_PARAMETERS;
     this->setDataDirty(true);
 }
 
@@ -1112,24 +1153,26 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     static_cast<CCommonGLDriver *>(this->m_videoDriver)->setActiveTexture(unit);
 
     const unsigned int target = TextureTypeMap[getType(this)];
-    const unsigned int minFilter = getMinFilter(this);
-    if (minFilter <= 1)
+    const bool usesMipmaps = static_cast<int>(getMinFilter(this)) > 1;
+    if (!usesMipmaps)
         glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
     const float maxLod = this->m_unk_3C;
-    if (maxLod != float(this->m_unk_2A - 1))
-        glTexParameterf(target, GL_TEXTURE_MAX_LOD, float(this->m_unk_2A - 1));
+    float lastLevel = this->m_unk_2A - 1;
+    if (maxLod != lastLevel)
+        glTexParameterf(target, GL_TEXTURE_MAX_LOD, lastLevel);
 
     glGenerateMipmapEXT(target);
 
-    if (minFilter <= 1)
+    if (!usesMipmaps)
         glTexParameteri(target, GL_TEXTURE_MIN_FILTER, TextureFilterMap[getMinFilter(this)]);
-    if (maxLod != float(this->m_unk_2A - 1))
+    lastLevel = this->m_unk_2A - 1;
+    if (maxLod != lastLevel)
         glTexParameterf(target, GL_TEXTURE_MAX_LOD, maxLod);
     if (!(this->m_unk_2B & ETF_GENERATE_MIPMAPS))
         this->m_unk_2C |= ETDF_MIPMAPS;
 }
 
-template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functions>::CTexture::bindImpl(bool freeData)
+template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::CTexture::bindImpl(bool freeData)
 {
     const E_TEXTURE_TYPE type = getType(this);
     ITexture **boundTextures = static_cast<CCommonGLDriver *>(this->m_videoDriver)->m_unk_3F8[type];
@@ -1150,9 +1193,7 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
     } else {
         this->m_unk_2B &= ~ETF_ERROR;
         glGenTextures(1, &this->m_unk_40);
-        if (!this->m_unk_40) {
-            this->m_unk_2B |= ETF_ERROR;
-        } else {
+        if (this->m_unk_40) {
             CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
             if (boundTextures[driver->m_commonState.m_unk_240] != this) {
                 const unsigned int unit = driver->m_unk_24 - 1;
@@ -1164,21 +1205,25 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
             const float maxLod = this->m_unk_3C;
             if (this->m_unk_2A > 1) {
                 // some drivers only create all levels if the filter uses them
-                const unsigned int minFilter = getMinFilter(this);
-                if (minFilter <= 1)
+                const int minFilter = getMinFilter(this);
+                if (!usesMipmaps(minFilter))
                     glitch::video::setMinFilter(this, 2);
-                if (maxLod != float(this->m_unk_2A - 1))
-                    setMaxLod(this, float(this->m_unk_2A - 1));
+                float lastLevel = this->m_unk_2A - 1;
+                if (maxLod != lastLevel)
+                    setMaxLod(this, lastLevel);
                 this->m_unk_2B |= ETF_BOUND;
                 updated = update(true);
-                if (minFilter != 2 && (this->m_unk_2A > 1 || minFilter <= 1))
+                if (minFilter != 2)
                     glitch::video::setMinFilter(this, minFilter);
-                if (maxLod != float(this->m_unk_2A - 1))
+                lastLevel = this->m_unk_2A - 1;
+                if (maxLod != lastLevel)
                     setMaxLod(this, maxLod);
             } else {
                 this->m_unk_2B |= ETF_BOUND;
                 updated = update(true);
             }
+        } else {
+            this->m_unk_2B |= ETF_ERROR;
         }
     }
 
@@ -1197,7 +1242,8 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
 {
     if (unit >= m_unk_24)
         return false;
-    ITexture *&current = m_unk_3F8[type][unit];
+    ITexture **boundTextures = m_unk_3F8[type];
+    ITexture *&current = boundTextures[unit];
     if (current == texture) {
         if (texture && (texture->m_unk_2C & (ETDF_PARAMETERS | ETDF_DATA))) {
             setActiveTexture(unit);
@@ -1222,10 +1268,10 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::disableTextures(unsigned int firstUnit)
 {
     bool result = true;
-    for (int type = 0; type != 4; ++type) {
+    for (E_TEXTURE_TYPE type = static_cast<E_TEXTURE_TYPE>(0); type < 4; type = static_cast<E_TEXTURE_TYPE>(type + 1)) {
         const unsigned int unitCount = m_unk_24;
         for (unsigned int unit = firstUnit; unit < unitCount; ++unit)
-            result &= setTexture(unit, 0, static_cast<E_TEXTURE_TYPE>(type));
+            result &= setTexture(unit, 0, type);
     }
     return result;
 }
@@ -1301,9 +1347,7 @@ template<typename Driver, typename Functions> template<typename State> void CCom
     const SColor color = state.m_unk_8;
     const SColor current = m_blendEnable.m_unk_40;
     if (color != current) {
-        const float inverse = 1.0f / 255.0f;
-        const float value[4] = { color.getRed() * inverse, color.getGreen() * inverse, color.getBlue() * inverse, color.getAlpha() * inverse };
-        glBlendColor(value[0], value[1], value[2], value[3]);
+        setGLBlendColor(SChannels(color).getValues());
         m_blendEnable.m_unk_40 = color;
     }
 }
@@ -1322,7 +1366,7 @@ template<typename Driver, typename Functions> template<typename State> void CCom
         glEnable(GL_CULL_FACE);
         m_blendEnable.m_unk_1 = true;
     }
-    const E_FACE_SIDE side = static_cast<E_FACE_SIDE>(static_cast<unsigned int>(state.m_unk_0) >> 30);
+    const E_FACE_SIDE side = static_cast<E_FACE_SIDE>((state.m_unk_0 & 0xc0000000) >> 30);
     if (side != m_blendEnable.m_unk_14) {
         m_blendEnable.m_unk_14 = side;
         glCullFace(FaceCullingMap[side]);
@@ -1357,8 +1401,8 @@ template<typename Driver, typename Functions> template<typename State> void CCom
         glEnable(GL_POLYGON_OFFSET_POINT);
         m_blendEnable.m_unk_A = true;
     }
-    const float factor = state.m_unk_14;
-    const float units = state.m_unk_18;
+    const float factor = state.m_unk_14.m_factor;
+    const float units = state.m_unk_14.m_units;
     if (factor != m_blendEnable.m_unk_5C || units != m_blendEnable.m_unk_60) {
         glPolygonOffset(factor, units);
         m_blendEnable.m_unk_5C = factor;
@@ -1372,7 +1416,7 @@ template<typename Driver, typename Functions> template<typename State> void CCom
         glEnable(GL_SAMPLE_COVERAGE);
     const float value = state.m_unk_1C;
     const bool invert = (state.m_unk_4 & 0x4000000) >> 26;
-    if (value != m_blendEnable.m_unk_64 || invert != m_blendEnable.m_unk_E) {
+    if (value != m_blendEnable.m_unk_64 || m_blendEnable.m_unk_E != invert) {
         m_blendEnable.m_unk_64 = value;
         m_blendEnable.m_unk_E = invert;
         glSampleCoverage(value, invert);
@@ -1390,19 +1434,21 @@ template<typename Driver, typename Functions> template<typename State> void CCom
         glEnable(GL_STENCIL_TEST);
         m_blendEnable.m_unk_10 = true;
     }
-    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
+    const unsigned int currentFunction = m_blendEnable.m_unk_2C.m_value;
+    SPackedBytes function(currentFunction);
     function.set(0, state.m_unk_4 & 7);
-    function.set(1, state.m_unk_0 >> 8);
-    function.set(2, state.m_unk_0 >> 16);
-    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
+    function.set(1, (state.m_unk_0 & 0xff00) >> 8);
+    function.set(2, (state.m_unk_0 & 0xff0000) >> 16);
+    if (function.m_value != currentFunction) {
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
         m_blendEnable.m_unk_2C.m_value = function.m_value;
     }
-    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
+    const unsigned int currentOperation = m_blendEnable.m_unk_30.m_value;
+    SPackedBytes operation(currentOperation);
     operation.set(0, (state.m_unk_4 & 0x38) >> 3);
     operation.set(1, (state.m_unk_4 & 0x1c0) >> 6);
     operation.set(2, (state.m_unk_4 & 0xe00) >> 9);
-    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
+    if (operation.m_value != currentOperation) {
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
         m_blendEnable.m_unk_2C.m_value = operation.m_value; // sic
     }
@@ -1411,18 +1457,18 @@ template<typename Driver, typename Functions> template<typename State> void CCom
 template<typename Driver, typename Functions> template<typename State> void CCommonGLDriver<Driver, Functions>::applyRenderStateScissor(const State &state)
 {
     const bool enable = (state.m_unk_0 & 0x200000) >> 21;
-    if (enable != m_blendEnable.m_unk_F) {
+    if (m_blendEnable.m_unk_F != enable) {
         setGLEnable(GL_SCISSOR_TEST, enable);
         m_blendEnable.m_unk_F = enable;
     }
     const E_ORIENTATION orientation = getTargetOrientation(this);
-    if (orientation == m_blendEnable.m_unk_78 && state.m_unk_14 == m_blendEnable.m_unk_68)
-        return;
-    int x, y, width, height;
-    fixUpScreenArea(state.m_unk_14, x, y, width, height, true, false);
-    glScissor(x, y, width, height);
-    m_blendEnable.m_unk_68 = state.m_unk_14;
-    m_blendEnable.m_unk_78 = orientation;
+    if (orientation != m_blendEnable.m_unk_78 || !(state.m_unk_14 == m_blendEnable.m_unk_68)) {
+        int x, y, width, height;
+        fixUpScreenArea(state.m_unk_14, x, y, width, height, true, false);
+        glScissor(x, y, width, height);
+        m_blendEnable.m_unk_68 = state.m_unk_14;
+        m_blendEnable.m_unk_78 = orientation;
+    }
 }
 
 template<> template<> void CCommonGLDriver<CProgrammableGLDriver<CGLSLShaderHandler>, detail::CProgrammableGLFunctionPointerSet>::applyRenderStateNonGrouped(const detail::driver::SRenderState &state)
@@ -1483,7 +1529,7 @@ template<> template<> void CCommonGLDriver<CProgrammableGLDriver<CGLSLShaderHand
         m_blendEnable.m_unk_18 = winding;
     }
     const bool depthMask = (state.m_unk_4 & 0x100000) >> 20;
-    if (depthMask != m_blendEnable.m_unk_3) {
+    if (m_blendEnable.m_unk_3 != depthMask) {
         m_blendEnable.m_unk_3 = depthMask;
         glDepthMask(depthMask);
     }
@@ -1508,7 +1554,7 @@ template<> template<> void CCommonGLDriver<CProgrammableGLDriver<CGLSLShaderHand
         glPolygonMode(GL_BACK, PolygonModeMap[back]);
     }
     const bool alphaToCoverage = (state.m_unk_4 & 0x1000000) >> 24;
-    if (alphaToCoverage != m_blendEnable.m_unk_C) {
+    if (m_blendEnable.m_unk_C != alphaToCoverage) {
         m_blendEnable.m_unk_C = alphaToCoverage;
         setGLEnable(GL_SAMPLE_ALPHA_TO_COVERAGE, alphaToCoverage);
     }
@@ -1582,9 +1628,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     const SColor current = m_blendEnable.m_unk_40;
     if (color != current) {
         flush();
-        const float inverse = 1.0f / 255.0f;
-        const float value[4] = { color.getRed() * inverse, color.getGreen() * inverse, color.getBlue() * inverse, color.getAlpha() * inverse };
-        glBlendColor(value[0], value[1], value[2], value[3]);
+        setGLBlendColor(SChannels(color).getValues());
         m_blendEnable.m_unk_40 = color;
     }
 }
@@ -1830,14 +1874,14 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setScissor(const core::recti &area)
 {
     const E_ORIENTATION orientation = getTargetOrientation(this);
-    if (orientation == m_blendEnable.m_unk_78 && area == m_blendEnable.m_unk_68)
-        return;
-    flush();
-    int x, y, width, height;
-    fixUpScreenArea(area, x, y, width, height, true, false);
-    glScissor(x, y, width, height);
-    m_blendEnable.m_unk_68 = area;
-    m_blendEnable.m_unk_78 = orientation;
+    if (orientation != m_blendEnable.m_unk_78 || !(area == m_blendEnable.m_unk_68)) {
+        flush();
+        int x, y, width, height;
+        fixUpScreenArea(area, x, y, width, height, true, false);
+        glScissor(x, y, width, height);
+        m_blendEnable.m_unk_68 = area;
+        m_blendEnable.m_unk_78 = orientation;
+    }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilTestEnable(bool enable)
@@ -1851,9 +1895,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFunc(E_COMPARE_FUNC compare)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
+    const unsigned int current = m_blendEnable.m_unk_2C.m_value;
+    SPackedBytes function(current);
     function.set(0, compare);
-    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
+    if (function.m_value != current) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
         m_blendEnable.m_unk_2C.m_value = function.m_value;
@@ -1862,9 +1907,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFuncRef(unsigned char reference)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
+    const unsigned int current = m_blendEnable.m_unk_2C.m_value;
+    SPackedBytes function(current);
     function.set(1, reference);
-    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
+    if (function.m_value != current) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
         m_blendEnable.m_unk_2C.m_value = function.m_value;
@@ -1873,9 +1919,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFuncMask(unsigned char mask)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
+    const unsigned int current = m_blendEnable.m_unk_2C.m_value;
+    SPackedBytes function(current);
     function.set(2, mask);
-    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
+    if (function.m_value != current) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
         m_blendEnable.m_unk_2C.m_value = function.m_value;
@@ -1884,9 +1931,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpFail(E_STENCIL_OP fail)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
+    const unsigned int current = m_blendEnable.m_unk_30.m_value;
+    SPackedBytes operation(current);
     operation.set(0, fail);
-    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
+    if (operation.m_value != current) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
         m_blendEnable.m_unk_30.m_value = operation.m_value;
@@ -1895,9 +1943,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpZFail(E_STENCIL_OP depthFail)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
+    const unsigned int current = m_blendEnable.m_unk_30.m_value;
+    SPackedBytes operation(current);
     operation.set(1, depthFail);
-    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
+    if (operation.m_value != current) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
         m_blendEnable.m_unk_30.m_value = operation.m_value;
@@ -1906,9 +1955,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpZPass(E_STENCIL_OP pass)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
+    const unsigned int current = m_blendEnable.m_unk_30.m_value;
+    SPackedBytes operation(current);
     operation.set(2, pass);
-    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
+    if (operation.m_value != current) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
         m_blendEnable.m_unk_30.m_value = operation.m_value;
@@ -2080,7 +2130,7 @@ template<typename Driver, typename Functions> boost::intrusive_ptr<CImage> CComm
 
     core::recti area(core::position2d<int>(0, 0), m_unk_A0.back()->m_unk_C);
     screen2Device(area);
-    glReadPixels(0, 0, area.getWidth(), area.getHeight(), GL_RGB, GL_UNSIGNED_BYTE, upper);
+    glReadPixels(area.m_unk_0, area.m_unk_4, area.getWidth(), area.getHeight(), GL_RGB, GL_UNSIGNED_BYTE, upper);
 
     // OpenGL starts with the lowest row
     const int pitch = image->m_unk_18;
@@ -2108,9 +2158,8 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
         core::rectf coordinates(source.m_unk_0 * inverseWidth, source.m_unk_4 * inverseHeight,
                                 source.m_unk_8 * inverseWidth, source.m_unk_C * inverseHeight);
         core::recti area(destination);
-        if (clipArea && !clip(area, coordinates, *clipArea, 0))
-            return;
-        drawQuads(area, coordinates, colors);
+        if (!clipArea || clip(area, coordinates, *clipArea, 0))
+            drawQuads(area, coordinates, colors);
     } else {
         core::recti area(destination);
         if (clipArea)
@@ -2131,7 +2180,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 {
     detail::applyRenderStates(m_unk_C4, m_unk_D0, pass, this);
     const CGLSLShader *shader = static_cast<const CGLSLShader *>(m_unk_C4->m_unk_4->getRenderPass(m_unk_D0, pass).m_shader.get());
-    if (shader != m_cglslShader) {
+    if (m_cglslShader != shader) {
         glUseProgram(shader->m_unk_38);
         m_cglslShader = shader;
     }
@@ -2162,10 +2211,10 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     m_unk_50 += primitives.getPrimitiveCount();
 
     const unsigned char *indices = reinterpret_cast<const unsigned char *>(setBuffer(primitives.m_buffer.get()));
-    const unsigned char passCount = m_unk_C4->m_unk_4->m_unk_18[m_unk_D0].m_unk_4;
+    unsigned char passCount = m_unk_C4->m_unk_4->m_unk_18[m_unk_D0].m_unk_4;
     bool result = true;
-    for (unsigned char pass = 0; pass != passCount; ++pass) {
-        const unsigned char *attributeMap = m_unk_C0 ? reinterpret_cast<const unsigned char *>(&m_unk_C0[pass]->m_unk_4) : makeDefaultAttributeMap(streams.get(), DefaultAttribMap);
+    for (unsigned char pass = 0; pass < passCount; ++pass) {
+        const unsigned char *attributeMap = !m_unk_C0 ? makeDefaultAttributeMap(streams.get(), DefaultAttribMap) : reinterpret_cast<const unsigned char *>(&m_unk_C0[pass]->m_unk_4);
         commitPassParameters(pass, streams.get(), attributeMap);
         static_cast<Driver *>(this)->setupArrays(m_cglslShader, streams.get(), attributeMap);
         result &= detail::drawPrimitives<Driver>(primitives, m_blendEnable.m_unk_20, indices);
@@ -2176,16 +2225,23 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
 
 // start
 
+inline void enableFeatures(int &features, unsigned int added)
+{
+    features = static_cast<int>(static_cast<unsigned int>(features) | added);
+}
+
 template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::genericDriverInit(const core::dimension2di &size, bool)
 {
-    const unsigned char *version = glGetString(GL_VERSION);
-    while (!isdigit(*version))
-        ++version;
-    unsigned int major = 0;
-    unsigned int minor = 0;
-    if (sscanf(reinterpret_cast<const char *>(version), "%u.%u", &major, &minor) > 0)
-        major *= 100;
-    m_unk_47C = major + minor;
+    {
+        const char *version = reinterpret_cast<const char *>(glGetString(GL_VERSION));
+        while (!isdigit(*version))
+            ++version;
+        unsigned int major = 0;
+        unsigned int minor = 0;
+        if (sscanf(version, "%u.%u", &major, &minor) > 0)
+            major *= 100;
+        m_unk_47C = major + minor;
+    }
     if (m_unk_47C >= 200)
         os::Printer::log("    OpenGL driver version is 2.0 or better.", static_cast<ELOG_LEVEL>(1));
     else
@@ -2205,27 +2261,27 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     }
     int textureUnits = 0;
     glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &textureUnits);
-    m_unk_24 = std::min(8, int(textureUnits));
+    m_unk_24 = core::min_(static_cast<unsigned int>(textureUnits), 8u);
 
-    m_unk_74 |= EDF_DRAW_BUFFERS | EDF_TEXTURE;
+    enableFeatures(m_unk_74, EDF_DRAW_BUFFERS | EDF_TEXTURE);
     if (m_unk_24 > 1)
-        m_unk_74 |= EDF_MULTI_TEXTURE;
+        enableFeatures(m_unk_74, EDF_MULTI_TEXTURE);
     if (hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) || hasExtension(EGE_GL_ARB_FRAMEBUFFER_OBJECT) || hasExtension(EGE_GL_OES_FRAMEBUFFER_OBJECT))
-        m_unk_74 |= EDF_RENDER_TO_TEXTURE | EDF_MIPMAP_GENERATION;
+        enableFeatures(m_unk_74, EDF_RENDER_TO_TEXTURE | EDF_MIPMAP_GENERATION);
     int stencilBits = 0;
     glGetIntegerv(GL_STENCIL_BITS, &stencilBits);
-    m_unk_74 |= 0x18;
+    enableFeatures(m_unk_74, 0x18);
     if (hasExtension(EGE_GL_ARB_TEXTURE_NON_POWER_OF_TWO) || hasExtension(EGE_GL_OES_TEXTURE_NPOT) || hasExtension(EGE_GL_APPLE_TEXTURE_2_D_LIMITED_NPOT))
-        m_unk_74 |= EDF_TEXTURE_NON_POWER_OF_TWO;
+        enableFeatures(m_unk_74, EDF_TEXTURE_NON_POWER_OF_TWO);
     if (hasExtension(EGE_GL_EXT_TEXTURE3_D) || hasExtension(EGE_GL_OES_TEXTURE_3_D))
-        m_unk_74 |= EDF_CUBE_MAP_THIRD_WRAP;
-    m_unk_74 |= 0x100;
+        enableFeatures(m_unk_74, EDF_CUBE_MAP_THIRD_WRAP);
+    enableFeatures(m_unk_74, 0x100);
     if (hasExtension(EGE_GL_ARB_TEXTURE_RECTANGLE) || hasExtension(EGE_GL_NV_TEXTURE_RECTANGLE))
-        m_unk_74 |= EDF_TEXTURE_RECTANGLE;
-    m_unk_74 |= 0x5000;
+        enableFeatures(m_unk_74, EDF_TEXTURE_RECTANGLE);
+    enableFeatures(m_unk_74, 0x5000);
     if (hasExtension(EGE_GL_EXT_TEXTURE_FILTER_ANISOTROPIC))
-        m_unk_74 |= EDF_TEXTURE_ANISOTROPY;
-    m_unk_74 |= EDF_BLEND_EQUATION | 0x1280000;
+        enableFeatures(m_unk_74, EDF_TEXTURE_ANISOTROPY);
+    enableFeatures(m_unk_74, EDF_BLEND_EQUATION | 0x1280000);
 
     if (m_unk_74 & EDF_RENDER_TO_TEXTURE) {
         int attachments;
@@ -2253,39 +2309,70 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     m_unk_484[EPF_A8_B8_G8_R8].set(EPF_A8_B8_G8_R8, EPF_R8_G8_B8_A8, GL_RGBA, GL_RGBA, GL_UNSIGNED_INT_8_8_8_8, 0);
     m_unk_484[EPF_A2_B10_G10_R10].set(EPF_A2_B10_G10_R10, EPF_R8_G8_B8_A8, GL_RGB10_A2, GL_RGBA, GL_UNSIGNED_INT_2_10_10_10_REV, 0);
 
-    const bool dxt1 = hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC);
-    m_unk_484[EPF_COMPRESSED_RGB_S3_TC_DXT1].set(dxt1 ? EPF_COMPRESSED_RGB_S3_TC_DXT1 : EPF_R5_G6_B5, EPF_R8_G8_B8_A8, dxt1 ? GL_COMPRESSED_RGB_S3TC_DXT1 : 0, 0, 0, 0);
-    const bool dxt1Alpha = hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC);
-    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT1].set(dxt1Alpha ? EPF_COMPRESSED_RGBA_S3_TC_DXT1 : EPF_R5_G5_B5_A1, EPF_R8_G8_B8_A8, dxt1Alpha ? GL_COMPRESSED_RGBA_S3TC_DXT1 : 0, 0, 0, 0);
-    const bool s3tc = hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC);
-    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT3].set(s3tc ? EPF_COMPRESSED_RGBA_S3_TC_DXT3 : EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, s3tc ? GL_COMPRESSED_RGBA_S3TC_DXT3 : 0, 0, 0, 0);
-    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT5].set(s3tc ? EPF_COMPRESSED_RGBA_S3_TC_DXT5 : EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, s3tc ? GL_COMPRESSED_RGBA_S3TC_DXT5 : 0, 0, 0, 0);
+    m_unk_484[EPF_COMPRESSED_RGB_S3_TC_DXT1].set((hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC)) ? EPF_COMPRESSED_RGB_S3_TC_DXT1 : EPF_R5_G6_B5,
+        EPF_R8_G8_B8_A8,
+        (hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC)) ? GL_COMPRESSED_RGB_S3TC_DXT1 : 0,
+        0,
+        0,
+        0);
+    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT1].set((hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC)) ? EPF_COMPRESSED_RGBA_S3_TC_DXT1 : EPF_R5_G5_B5_A1,
+        EPF_R8_G8_B8_A8,
+        (hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_DXT1) || hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC)) ? GL_COMPRESSED_RGBA_S3TC_DXT1 : 0,
+        0,
+        0,
+        0);
+    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT3].set(hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC) ? EPF_COMPRESSED_RGBA_S3_TC_DXT3 : EPF_R8_G8_B8_A8,
+        EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC) ? GL_COMPRESSED_RGBA_S3TC_DXT3 : 0,
+        0,
+        0,
+        0);
+    m_unk_484[EPF_COMPRESSED_RGBA_S3_TC_DXT5].set(hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC) ? EPF_COMPRESSED_RGBA_S3_TC_DXT5 : EPF_R8_G8_B8_A8,
+        EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_TEXTURE_COMPRESSION_S3TC) ? GL_COMPRESSED_RGBA_S3TC_DXT5 : 0,
+        0,
+        0,
+        0);
     m_unk_484[EPF_COMPRESSED_RGB_PVRTC_2_BPP].set(EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, 0, 0, 0, 0);
     m_unk_484[EPF_COMPRESSED_RGBA_PVRTC_2_BPP].set(EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, 0, 0, 0, 0);
     m_unk_484[EPF_COMPRESSED_RGB_PVRTC_4_BPP].set(EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, 0, 0, 0, 0);
     m_unk_484[EPF_COMPRESSED_RGBA_PVRTC_4_BPP].set(EPF_R8_G8_B8_A8, EPF_R8_G8_B8_A8, 0, 0, 0, 0);
 
-    const bool halfFloat = hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT));
-    const bool fullFloat = hasExtension(EGE_GL_ARB_TEXTURE_FLOAT);
-    m_unk_484[EPF_RGB16_F].set(halfFloat || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGB16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
-                               hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8, halfFloat ? GL_RGB16F : 0, halfFloat ? GL_RGB : 0, halfFloat ? GL_HALF_FLOAT : 0, 0);
-    m_unk_484[EPF_RGBA16_F].set(halfFloat || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
-                                hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8, halfFloat ? GL_RGBA16F : 0, halfFloat ? GL_RGBA : 0, halfFloat ? GL_HALF_FLOAT : 0, 0);
-    m_unk_484[EPF_RGB32_F].set(fullFloat || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
-                               hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8, fullFloat ? GL_RGB32F : 0,
-                               fullFloat || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_RGB : 0, fullFloat || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_FLOAT : 0, 0);
-    const bool anyFloat = fullFloat || hasExtension(EGE_GL_OES_TEXTURE_FLOAT);
-    m_unk_484[EPF_RGBA32_F].set(anyFloat ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
-                                hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8, anyFloat ? GL_RGBA32F : 0, anyFloat ? GL_RGBA : 0, anyFloat ? GL_FLOAT : 0, 0);
+    m_unk_484[EPF_RGB16_F].set((hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGB16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGB16F : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGB : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_HALF_FLOAT : 0,
+        0);
+    m_unk_484[EPF_RGBA16_F].set((hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGBA16F : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGBA : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_HALF_FLOAT : 0,
+        0);
+    m_unk_484[EPF_RGB32_F].set(hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? GL_RGB32F : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_RGB : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_FLOAT : 0,
+        0);
+    m_unk_484[EPF_RGBA32_F].set((hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT)) ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
+        hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT)) ? GL_RGBA32F : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT)) ? GL_RGBA : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT)) ? GL_FLOAT : 0,
+        0);
 
     m_unk_484[EPF_DEPTH16].set(EPF_DEPTH16, EPF_DEPTH16, GL_DEPTH_COMPONENT16, GL_DEPTH_COMPONENT, GL_UNSIGNED_SHORT, GL_DEPTH_COMPONENT16);
     m_unk_484[EPF_DEPTH24].set(EPF_DEPTH24, EPF_DEPTH24, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_DEPTH_COMPONENT24);
     m_unk_484[EPF_DEPTH32].set(EPF_DEPTH32, EPF_DEPTH32, GL_DEPTH_COMPONENT32, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_DEPTH_COMPONENT32);
-    const bool packedTexture = hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL);
-    const int packedBuffer = packedTexture || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : -1;
-    m_unk_484[EPF_DEPTH24_STENCIL8].set(packedTexture ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat, packedBuffer != -1 ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
-                                        packedTexture ? GL_DEPTH24_STENCIL8 : 0, packedTexture ? GL_DEPTH_STENCIL : 0, packedTexture ? GL_UNSIGNED_INT_24_8 : 0,
-                                        packedBuffer != -1 ? packedBuffer : 0);
+    const int packedBuffer = hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : -1;
+    m_unk_484[EPF_DEPTH24_STENCIL8].set((hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
+        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL)) ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
+        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_DEPTH24_STENCIL8 : 0,
+        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_DEPTH_STENCIL : 0,
+        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_UNSIGNED_INT_24_8 : 0,
+        packedBuffer != -1 ? packedBuffer : 0);
     m_unk_484[EPF_STENCIL1].set(UnknownPixelFormat, EPF_STENCIL1, 0, 0, 0, GL_STENCIL_INDEX1);
     m_unk_484[EPF_STENCIL4].set(UnknownPixelFormat, EPF_STENCIL4, 0, 0, 0, GL_STENCIL_INDEX4);
     m_unk_484[EPF_STENCIL8].set(UnknownPixelFormat, EPF_STENCIL8, 0, 0, 0, GL_STENCIL_INDEX8);
@@ -2402,7 +2489,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::restoreShadowSta
     if (this->m_cglslShader) {
         glUseProgram(this->m_cglslShader->m_unk_38);
         const unsigned short count = std::min(32, m_unk_794);
-        for (int index = 0; index != count; ++index) {
+        for (unsigned short index = 0; index < count; ++index) {
             if (this->m_commonState.m_unk_248 & (1 << index))
                 glEnableVertexAttribArray(index);
             else
@@ -2425,22 +2512,28 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::setupArrays(cons
     for (const SShaderVertexAttributeDef *attribute = shader->m_unk_10; attribute != end; ++attribute) {
         const unsigned short type = attribute->m_type;
         const unsigned short index = attribute->m_index;
+        const SVertexStream *stream = 0;
+        IBuffer *buffer = 0;
         if (attributeMap[type] != 0xff) {
-            const SVertexStream &stream = streams->getStreams()[attributeMap[type]];
-            IBuffer *buffer = stream.m_unk_0.get();
-            if (buffer && (buffer->m_unk_11 != SystemMemoryUsage || buffer->m_vertex)) {
-                if (buffer != currentBuffer)
-                    base = reinterpret_cast<const char *>(this->setBuffer(buffer));
-                bool normalized = false;
-                if (stream.m_unk_A != 6)
-                    normalized = ((1 << type) & NormalizedAttributes) != 0;
-                glVertexAttribPointer(index, stream.m_unk_C, VertexAttributeTypeMap[stream.m_unk_A], normalized, stream.m_unk_E, base + stream.m_unk_4);
-                enabled |= 1 << index;
-                currentBuffer = buffer;
-                continue;
-            }
+            stream = &streams->getStreams()[attributeMap[type]];
+            buffer = stream->m_unk_0.get();
         }
-        glVertexAttrib4f(index, DefaultAttributeValue[type][0], DefaultAttributeValue[type][1], DefaultAttributeValue[type][2], DefaultAttributeValue[type][3]);
+        if (buffer && (buffer->m_unk_11 != SystemMemoryUsage || buffer->m_vertex)) {
+            if (buffer != currentBuffer)
+                base = reinterpret_cast<const char *>(this->setBuffer(buffer));
+            const unsigned short componentType = stream->m_unk_A;
+            const int offset = stream->m_unk_4;
+            const unsigned short stride = stream->m_unk_E;
+            bool normalized = false;
+            if (componentType != 6)
+                normalized = ((1 << type) & NormalizedAttributes) != 0;
+            glVertexAttribPointer(index, stream->m_unk_C, VertexAttributeTypeMap[componentType], normalized, stride, base + offset);
+            enabled |= 1 << index;
+            currentBuffer = buffer;
+        } else {
+            const float *value = DefaultAttributeValue[type];
+            glVertexAttrib4f(index, value[0], value[1], value[2], value[3]);
+        }
     }
 
     unsigned int changed = enabled ^ this->m_commonState.m_unk_248;
@@ -2518,7 +2611,8 @@ template<typename Handler> template<typename Material> void CProgrammableGLDrive
     for (; binding != end; ++binding) {
         const SShaderParameterDef &uniform = shader->m_parameterLists[binding->m_unk_0 >> 15].m_parameters[binding->m_unk_0 & 0x7fff];
         const SShaderParameterDef *def = material->getParameterDef(binding->m_unk_2);
-        switch (def->m_valueType) {
+        const unsigned int valueType = def->m_valueType;
+        switch (valueType) {
         case ESPVT_INT:
             glUniform1iv(uniform.m_index, uniform.m_arraySize, reinterpret_cast<const int *>(values + def->m_index));
             break;
@@ -2545,15 +2639,19 @@ template<typename Handler> template<typename Material> void CProgrammableGLDrive
             break;
         case ESPVT_FLOAT4X4: {
             const int count = uniform.m_arraySize;
-            const core::matrix4 *const *matrices = reinterpret_cast<const core::matrix4 *const *>(values + def->m_index);
             if (count == 1) {
-                const core::matrix4 *matrix = *matrices ? *matrices : &core::IdentityMatrix;
+                const core::matrix4 *matrix = *reinterpret_cast<const core::matrix4 *const *>(values + def->m_index);
+                if (!matrix)
+                    matrix = &core::IdentityMatrix;
                 glUniformMatrix4fv(uniform.m_index, 1, false, matrix->M);
             } else {
                 core::SScopedProcessArray<float[16]> buffer(count);
-                for (int i = 0; i != count; ++i) {
-                    const core::matrix4 *matrix = matrices[i] ? matrices[i] : &core::IdentityMatrix;
-                    memcpy(buffer[i], matrix->M, sizeof(buffer[i]));
+                float (*out)[16] = buffer.get();
+                for (int i = 0; i != count; ++i, ++out) {
+                    const core::matrix4 *matrix = reinterpret_cast<const core::matrix4 *const *>(values + def->m_index)[i];
+                    if (!matrix)
+                        matrix = &core::IdentityMatrix;
+                    memcpy(*out, matrix->M, sizeof(*out));
                 }
                 glUniformMatrix4fv(uniform.m_index, count, false, buffer[0]);
             }
@@ -2601,104 +2699,114 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
     commitCurrentMaterialParametersAux(this->m_cglslShader, this->m_unk_C4, bindings, bindings + renderPass.m_unk_2C);
 }
 
+inline unsigned short getMaterialParameterCount(const CGLSLShader &shader, int list)
+{
+    return shader.m_parameterLists[list].m_count - shader.m_parameterLists[list].m_automaticCount;
+}
+
 template<typename Handler> bool CProgrammableGLDriver<Handler>::commitCurrentMaterialIndirectParameters(unsigned char pass, const CVertexStreams *streams, const unsigned char *attributeMap)
 {
     const SRenderPass &renderPass = this->m_unk_C4->m_unk_4->getRenderPass(this->m_unk_D0, pass);
-    const SShaderParameterBinding *bindings = renderPass.m_buffer + renderPass.m_unk_2C;
+    const SShaderParameterBinding *allBindings = renderPass.m_buffer;
+    const SShaderParameterBinding *bindings = allBindings + renderPass.m_unk_2C;
     const SShaderParameterBinding *globalBindings = bindings + renderPass.m_unk_2E;
     const CGLSLShader *shader = this->m_cglslShader;
     commitCurrentMaterialParametersAux(shader, this->m_unk_C4, bindings, globalBindings);
-    const int count = (shader->m_parameterLists[1].m_count - shader->m_parameterLists[1].m_automaticCount)
-        + (shader->m_parameterLists[0].m_count - shader->m_parameterLists[0].m_automaticCount);
-    commitCurrentMaterialParametersAux(shader, this->m_globalMaterialParameterManager, globalBindings, renderPass.m_buffer + count);
+    const unsigned short count = getMaterialParameterCount(*shader, 1) + getMaterialParameterCount(*shader, 0);
+    commitCurrentMaterialParametersAux(shader, this->m_globalMaterialParameterManager, globalBindings, allBindings + count);
     commitCurrentMaterialAutomaticParameters(shader, streams, attributeMap);
     return false;
 }
 
+enum E_SHADER_LIST {
+    ESL_VERTEX,
+    ESL_FRAGMENT,
+    ESL_COUNT
+};
+
+struct SPositionScaling {
+    core::vector3df m_scale;
+    core::vector3df m_offset;
+};
+
+inline const SPositionScaling *getPositionScaling(const CVertexStreams &streams)
+{
+    return reinterpret_cast<const SPositionScaling *>(streams.m_unk_10);
+}
+
 template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMaterialAutomaticParameters(const CGLSLShader *shader, const CVertexStreams *streams, const unsigned char *attributeMap)
 {
-    core::matrix4 &view = m_unk_798[ETS_VIEW];
-    core::matrix4 &world = m_unk_798[ETS_WORLD];
-    core::matrix4 &projection = m_unk_798[ETS_PROJECTION];
-
     // positions that are stored in a smaller format are scaled and moved by the world matrix
-    const unsigned short component = streams->getStreams()[attributeMap[EVA_POSITION]].m_unk_8;
+    const int component = streams->getStreams()[attributeMap[EVA_POSITION]].m_unk_8;
     const bool compressedPositions = component <= streams->m_unk_C && (streams->m_unk_E & (4 << component)) != 0;
     if (compressedPositions) {
-        const core::vector3df *transformation = reinterpret_cast<const core::vector3df *>(streams->m_unk_10) + component * 2;
-        const core::vector3df scale = transformation[0];
-        const core::vector3df offset = transformation[1];
         core::vector3df translation;
-        translation.X = offset.X * world.M[0] + offset.Y * world.M[4] + offset.Z * world.M[8] + world.M[12];
-        translation.Y = offset.X * world.M[1] + offset.Y * world.M[5] + offset.Z * world.M[9] + world.M[13];
-        translation.Z = offset.X * world.M[2] + offset.Y * world.M[6] + offset.Z * world.M[10] + world.M[14];
-        world.setTranslation(translation);
-        world.postScale(transformation[0]);
+        m_unk_798[ETS_WORLD].transformVect(translation, getPositionScaling(*streams)[component].m_offset);
+        m_unk_798[ETS_WORLD].setTranslation(translation);
+        m_unk_798[ETS_WORLD].postScale(getPositionScaling(*streams)[component].m_scale);
         m_unk_D2C |= WorldDependentMatrices;
     }
 
-    for (int stage = 0; stage != 2; ++stage) {
-        const unsigned short count = shader->m_parameterLists[stage].m_automaticCount;
-        for (unsigned short i = 0; i != count; ++i) {
+    for (E_SHADER_LIST stage = ESL_VERTEX; stage < ESL_COUNT; stage = static_cast<E_SHADER_LIST>(stage + 1)) {
+        unsigned short count = shader->m_parameterLists[stage].m_automaticCount;
+        for (unsigned short i = 0; i < count; ++i) {
             const SShaderParameterDef &uniform = shader->m_parameterLists[stage].m_parameters[i];
-            switch (uniform.m_type) {
-            case PointSize:
-                glUniform1f(uniform.m_index, this->m_blendEnable.m_unk_58);
-                break;
+            const unsigned int type = uniform.m_type;
+            switch (type) {
             case WorldMatrix:
-                glUniformMatrix4fv(uniform.m_index, 1, false, world.pointer());
+                glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_798[ETS_WORLD].pointer());
                 break;
             case ViewMatrix:
-                glUniformMatrix4fv(uniform.m_index, 1, false, view.pointer());
+                glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_798[ETS_VIEW].pointer());
                 break;
             case ProjectionMatrix:
-                glUniformMatrix4fv(uniform.m_index, 1, false, projection.pointer());
+                glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_798[ETS_PROJECTION].pointer());
                 break;
             case FirstDerivedMatrix + WorldView:
                 if (m_unk_D2C & (1 << WorldView)) {
-                    m_unk_864[WorldView] = view * world;
+                    m_unk_864[WorldView] = m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD];
                     m_unk_D2C &= ~(1 << WorldView);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldView].pointer());
                 break;
             case FirstDerivedMatrix + WorldViewProjection:
                 if (m_unk_D2C & (1 << WorldViewProjection)) {
-                    m_unk_864[WorldViewProjection] = projection * view * world;
+                    m_unk_864[WorldViewProjection] = m_unk_798[ETS_PROJECTION] * m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD];
                     m_unk_D2C &= ~(1 << WorldViewProjection);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldViewProjection].pointer());
                 break;
             case FirstDerivedMatrix + WorldInverse:
                 if (m_unk_D2C & (1 << WorldInverse)) {
-                    world.getInverse(m_unk_864[WorldInverse]);
+                    m_unk_798[ETS_WORLD].getInverse(m_unk_864[WorldInverse]);
                     m_unk_D2C &= ~(1 << WorldInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldInverse].pointer());
                 break;
             case FirstDerivedMatrix + ViewInverse:
                 if (m_unk_D2C & (1 << ViewInverse)) {
-                    view.getInverse(m_unk_864[ViewInverse]);
+                    m_unk_798[ETS_VIEW].getInverse(m_unk_864[ViewInverse]);
                     m_unk_D2C &= ~(1 << ViewInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[ViewInverse].pointer());
                 break;
             case FirstDerivedMatrix + ViewProjectionInverse:
                 if (m_unk_D2C & (1 << ViewProjectionInverse)) {
-                    (view * projection).getInverse(m_unk_864[ViewProjectionInverse]);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_PROJECTION]).getInverse(m_unk_864[ViewProjectionInverse]);
                     m_unk_D2C &= ~(1 << ViewProjectionInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[ViewProjectionInverse].pointer());
                 break;
             case FirstDerivedMatrix + WorldViewInverse:
                 if (m_unk_D2C & (1 << WorldViewInverse)) {
-                    (view * world).getInverse(m_unk_864[WorldViewInverse]);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getInverse(m_unk_864[WorldViewInverse]);
                     m_unk_D2C &= ~(1 << WorldViewInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldViewInverse].pointer());
                 break;
             case FirstDerivedMatrix + WorldViewProjectionInverse:
                 if (m_unk_D2C & (1 << WorldViewProjectionInverse)) {
-                    (view * view * world).getInverse(m_unk_864[WorldViewProjectionInverse]);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getInverse(m_unk_864[WorldViewProjectionInverse]);
                     m_unk_D2C &= ~(1 << WorldViewProjectionInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldViewProjectionInverse].pointer());
@@ -2706,7 +2814,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + WorldInverseTranspose:
                 if (m_unk_D2C & (1 << WorldInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    world.getInverse(inverse);
+                    m_unk_798[ETS_WORLD].getInverse(inverse);
                     inverse.getTransposed(m_unk_864[WorldInverseTranspose]);
                     m_unk_D2C &= ~(1 << WorldInverseTranspose);
                 }
@@ -2715,7 +2823,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + ViewInverseTranspose:
                 if (m_unk_D2C & (1 << ViewInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    view.getInverse(inverse);
+                    m_unk_798[ETS_VIEW].getInverse(inverse);
                     inverse.getTransposed(m_unk_864[ViewInverseTranspose]);
                     m_unk_D2C &= ~(1 << ViewInverseTranspose);
                 }
@@ -2724,7 +2832,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + ViewProjectionInverseTranspose:
                 if (m_unk_D2C & (1 << ViewProjectionInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    (view * projection).getInverse(inverse);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_PROJECTION]).getInverse(inverse);
                     inverse.getTransposed(m_unk_864[ViewProjectionInverseTranspose]);
                     m_unk_D2C &= ~(1 << ViewProjectionInverseTranspose);
                 }
@@ -2733,7 +2841,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + WorldViewInverseTranspose:
                 if (m_unk_D2C & (1 << WorldViewInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    (view * world).getInverse(inverse);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getInverse(inverse);
                     inverse.getTransposed(m_unk_864[WorldViewInverseTranspose]);
                     m_unk_D2C &= ~(1 << WorldViewInverseTranspose);
                 }
@@ -2742,7 +2850,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + WorldViewProjectionInverseTranspose:
                 if (m_unk_D2C & (1 << WorldViewProjectionInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    (projection * view * world).getInverse(inverse);
+                    (m_unk_798[ETS_PROJECTION] * m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getInverse(inverse);
                     inverse.getTransposed(m_unk_864[WorldViewProjectionInverseTranspose]);
                     m_unk_D2C &= ~(1 << WorldViewProjectionInverseTranspose);
                 }
@@ -2750,42 +2858,42 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
                 break;
             case FirstDerivedMatrix + WorldTranspose:
                 if (m_unk_D2C & (1 << WorldTranspose)) {
-                    world.getTransposed(m_unk_864[WorldTranspose]);
+                    m_unk_798[ETS_WORLD].getTransposed(m_unk_864[WorldTranspose]);
                     m_unk_D2C &= ~(1 << WorldTranspose);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldTranspose].pointer());
                 break;
             case FirstDerivedMatrix + ViewTranspose:
                 if (m_unk_D2C & (1 << ViewTranspose)) {
-                    view.getTransposed(m_unk_864[ViewTranspose]);
+                    m_unk_798[ETS_VIEW].getTransposed(m_unk_864[ViewTranspose]);
                     m_unk_D2C &= ~(1 << ViewTranspose);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[ViewTranspose].pointer());
                 break;
             case FirstDerivedMatrix + WorldViewTranspose:
                 if (m_unk_D2C & (1 << WorldViewTranspose)) {
-                    (view * world).getTransposed(m_unk_864[WorldViewTranspose]);
+                    (m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getTransposed(m_unk_864[WorldViewTranspose]);
                     m_unk_D2C &= ~(1 << WorldViewTranspose);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldViewTranspose].pointer());
                 break;
             case FirstDerivedMatrix + WorldViewProjectionTranspose:
                 if (m_unk_D2C & (1 << WorldViewProjectionTranspose)) {
-                    (projection * view * world).getTransposed(m_unk_864[WorldViewProjectionTranspose]);
+                    (m_unk_798[ETS_PROJECTION] * m_unk_798[ETS_VIEW] * m_unk_798[ETS_WORLD]).getTransposed(m_unk_864[WorldViewProjectionTranspose]);
                     m_unk_D2C &= ~(1 << WorldViewProjectionTranspose);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[WorldViewProjectionTranspose].pointer());
                 break;
             case FirstDerivedMatrix + ProjectionInverse:
                 if (m_unk_D2C & (1 << ProjectionInverse)) {
-                    projection.getInverse(m_unk_864[ProjectionInverse]);
+                    m_unk_798[ETS_PROJECTION].getInverse(m_unk_864[ProjectionInverse]);
                     m_unk_D2C &= ~(1 << ProjectionInverse);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[ProjectionInverse].pointer());
                 break;
             case FirstDerivedMatrix + ProjectionTranspose:
                 if (m_unk_D2C & (1 << ProjectionTranspose)) {
-                    projection.getTransposed(m_unk_864[ProjectionTranspose]);
+                    m_unk_798[ETS_PROJECTION].getTransposed(m_unk_864[ProjectionTranspose]);
                     m_unk_D2C &= ~(1 << ProjectionTranspose);
                 }
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_864[ProjectionTranspose].pointer());
@@ -2793,7 +2901,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case FirstDerivedMatrix + ProjectionInverseTranspose:
                 if (m_unk_D2C & (1 << ProjectionInverseTranspose)) {
                     core::matrix4 inverse(core::matrix4::EM4CONST_NOTHING);
-                    projection.getInverse(inverse);
+                    m_unk_798[ETS_PROJECTION].getInverse(inverse);
                     inverse.getTransposed(m_unk_864[ProjectionInverseTranspose]);
                     m_unk_D2C &= ~(1 << ProjectionInverseTranspose);
                 }
@@ -2817,7 +2925,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
             case EyePosition: {
                 core::matrix4 &viewInverse = m_unk_864[ViewInverse];
                 if (m_unk_D2C & (1 << ViewInverse)) {
-                    view.getInverse(viewInverse);
+                    m_unk_798[ETS_VIEW].getInverse(viewInverse);
                     m_unk_D2C &= ~(1 << ViewInverse);
                 }
                 if (uniform.m_valueType == ESPVT_FLOAT4) {
@@ -2867,12 +2975,15 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
                     glUniform1iv(uniform.m_index, 1, &time);
                 }
                 break;
+            case PointSize:
+                glUniform1f(uniform.m_index, this->m_blendEnable.m_unk_58);
+                break;
             }
         }
     }
 
     if (compressedPositions) {
-        world = this->m_unk_260[ETS_WORLD];
+        m_unk_798[ETS_WORLD] = this->m_unk_260[ETS_WORLD];
         m_unk_D2C |= WorldDependentMatrices;
     }
 }

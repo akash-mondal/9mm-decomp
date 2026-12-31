@@ -17,6 +17,33 @@ struct CLight {
     static boost::intrusive_ptr<glitch::video::CLight> allocate(glitch::video::STransformationSource **); // 0x36bfbc
     boost::intrusive_ptr<glitch::video::CLight> clone(glitch::video::STransformationSource **) const; // 0x36bffc
 
+    // only inlined in the original
+    void setAmbientColor(const glitch::video::SColorf &color)
+    {
+        m_ambientColor_10 = color.m_unk_C;
+        m_ambientColor_C = color.m_unk_8;
+        m_ambientColor_8 = color.m_unk_4;
+        m_ambientColor = color.m_unk_0;
+    }
+    void setDiffuseColor(const glitch::video::SColorf &color) { m_diffuseColor = color; }
+    void setSpecularColor(const glitch::video::SColorf &color)
+    {
+        m_specularColor_30 = color.m_unk_C;
+        m_specularColor_2C = color.m_unk_8;
+        m_specularColor_28 = color.m_unk_4;
+        m_specularColor = color.m_unk_0;
+    }
+    void setAttenuation(const glitch::core::vector3df &attenuation) { m_unk_34 = attenuation; }
+    void setRadius(float radius) { m_radius = radius; }
+    void setConeAngles(float inner, float outer)
+    {
+        m_innerConeAngle = inner;
+        m_outerConeAngle = outer;
+    }
+    void setFalloff(float falloff) { m_falloff = falloff; }
+    void setType(unsigned short type) { m_type = type; }
+    void setCastShadows(bool cast) { m_castShadows = cast; }
+
     unsigned int m_unk_0; // +0x0
     float m_ambientColor; // +0x4
     float m_ambientColor_8; // +0x8

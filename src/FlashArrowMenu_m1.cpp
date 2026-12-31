@@ -116,12 +116,43 @@ void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bo
     }
 }
 
+FlashArrowMenu::~FlashArrowMenu()
+{
+}
+
 FlashArrowMenu::FlashArrowMenu(const char *firstButtonText, int firstButtonFrame,
                                const char *secondButtonText, int secondButtonFrame,
                                std::vector<std::string> &items, int itemSpacing,
                                int initialIndex, bool unkFlag, int offset, bool isVertical)
-    : m_unk_10(),
+    : m_unk_10(items),
+      m_unk_1C(),
       m_unk_28(secondButtonText, secondButtonFrame, NULL, -1, false, false),
-      m_unk_A4(firstButtonText, firstButtonFrame, NULL, -1, false, false)
+      m_unk_A4(firstButtonText, firstButtonFrame, NULL, -1, false, false),
+      m_unk_120(),
+      m_unk_124(),
+      m_unk_130(itemSpacing),
+      m_unk_138(),
+      m_unk_148(),
+      m_unk_158(0),
+      m_unk_15C(0),
+      m_isSlideingNow(false),
+      m_unk_164(0),
+      m_unk_168(0),
+      m_unk_16C(0),
+      m_unk_17C(-1),
+      m_unk_180(-1),
+      m_unk_184(isVertical),
+      m_unk_188(0),
+      m_unk_18C(0),
+      m_direction(false)
 {
+    m_unk_C = 0xc;
+    m_unk_160 = unkFlag;
+    if (unkFlag) {
+        m_unk_178 = offset;
+        m_unk_8 = offset;
+    }
+    m_unk_12C = initialIndex;
+    m_currentMenuIndex = initialIndex;
+    InitMenu(false, true, false);
 }

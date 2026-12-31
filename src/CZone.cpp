@@ -3,7 +3,6 @@
 
 #include "glitch/ps/PSConstants.h"
 #include "functions.h"
-#include "globals.h"
 #include "game/CZone.h"
 #include "game/CCollisionManager.h"
 #include "game/CContainerZone.h"

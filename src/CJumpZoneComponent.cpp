@@ -6,6 +6,7 @@
 #include "game/CMemoryStream.h"
 #include "game/CTriggerShapeBox.h"
 #include "game/Capsule.h"
+#include <cstdio>
 
 CJumpZoneComponent::CJumpZoneComponent(CGameObject *gameObject)
     : IComponent(gameObject)
@@ -69,6 +70,21 @@ void CJumpZoneComponent::Init()
     IComponent *component = m_gameObject->GetComponent(0x40);
     CBoxNodeComponent *boxComponent = static_cast<CBoxNodeComponent *>(component);
     m_triggerShapeBox = new CTriggerShapeBox(m_gameObject, &boxComponent->m_componentBuiltinBox);
+}
+
+void CJumpZoneComponent::Load(CMemoryStream *stream)
+{
+    if (stream) {
+        m_componentJumpZone = new CComponentJumpZone();
+        m_componentJumpZone->Load(stream);
+    } else {
+        m_componentJumpZone = static_cast<CComponentJumpZone *>(m_unk_8);
+    }
+    m_unk_1C = m_componentJumpZone->m_unk_8;
+    if (!m_componentJumpZone) {
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x3d,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/JumpZoneComponent.cpp");
+    }
 }
 
 void CJumpZoneComponent::SaveSave(CMemoryStream *stream)

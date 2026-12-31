@@ -1,0 +1,217 @@
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+
+int GetMSTime();
+
+static FILE *g_files[8];
+static bool g_randInitialized;
+
+extern "C" {
+
+unsigned long XP_API_STRLEN(const char *s)
+{
+    if (!s)
+        return 0;
+    return strlen(s);
+}
+
+int XP_API_GET_TIME()
+{
+    return GetMSTime();
+}
+
+double XP_API_ATOF(const char *s)
+{
+    return atof(s);
+}
+
+int XP_API_ATOI(const char *s)
+{
+    return atoi(s);
+}
+
+char *XP_API_STRCHR(const char *s, char c, int fromStart)
+{
+    if (fromStart == 1)
+        return const_cast<char *>(strchr(s, c));
+    return const_cast<char *>(strrchr(s, c));
+}
+
+char *XP_API_STRCAT(char *dst, const char *src)
+{
+    return strcat(dst, src);
+}
+
+char *XP_API_STRNCPY(char *dst, const char *src, unsigned long n)
+{
+    return strncpy(dst, src, n);
+}
+
+char *XP_API_STRCPY(char *dst, const char *src)
+{
+    return strcpy(dst, src);
+}
+
+int XP_API_STRCMP(const char *a, const char *b)
+{
+    return strcmp(a, b);
+}
+
+void *XP_API_MEMCPY(void *dst, const void *src, unsigned long n)
+{
+    memcpy(dst, src, n);
+    return dst;
+}
+
+void *XP_API_MEMSET(void *dst, int c, unsigned long n)
+{
+    return memset(dst, c, n);
+}
+
+unsigned long XP_API_FILE_WRITE(const void *ptr, unsigned long size, unsigned long count, int handle)
+{
+    return fwrite(ptr, size, count, g_files[handle - 1]);
+}
+
+unsigned long XP_API_FILE_READ(void *ptr, unsigned long size, unsigned long count, int handle)
+{
+    return fread(ptr, size, count, g_files[handle - 1]);
+}
+
+void XP_API_FILE_CLOSE(int handle)
+{
+    if (g_files[handle - 1]) {
+        fclose(g_files[handle - 1]);
+        g_files[handle - 1] = NULL;
+    }
+}
+
+int XP_API_FILE_OPEN(const char *path, const char *mode)
+{
+    int i = 0;
+    while (g_files[i]) {
+        if (++i == 8)
+            return 0;
+    }
+    FILE *fp = fopen(path, mode);
+    if (!fp)
+        return 0;
+    g_files[i] = fp;
+    return i + 1;
+}
+
+int XP_API_FILE_GET_LENGTH(int handle)
+{
+    fseek(g_files[handle - 1], 0, SEEK_SET);
+    long start = ftell(g_files[handle - 1]);
+    fseek(g_files[handle - 1], 0, SEEK_END);
+    long end = ftell(g_files[handle - 1]);
+    fseek(g_files[handle - 1], 0, SEEK_SET);
+    return static_cast<int>(end - start);
+}
+
+int getValue(const char *data, char *out, int index, char sep)
+{
+    out[0] = '\0';
+    int outLen = 0;
+    for (int i = 0; data[i] != '\0'; ++i) {
+        if (data[i] == sep) {
+            --index;
+        } else if (index == 0) {
+            out[outLen++] = data[i];
+            out[outLen] = '\0';
+        } else if (index < 0) {
+            break;
+        }
+    }
+    return 0;
+}
+
+int XP_API_PARSE_DATA(const char *data, char *out, int index, char sep)
+{
+    out[0] = '\0';
+    int outLen = 0;
+    int start = -1;
+    for (int i = 0; data[i] != '\0'; ++i) {
+        if (data[i] == sep) {
+            --index;
+        } else if (index == 0) {
+            if (start < 0)
+                start = i;
+            out[outLen++] = data[i];
+            out[outLen] = '\0';
+        } else if (index < 0) {
+            break;
+        }
+    }
+    return start;
+}
+
+int XP_API_PARSE_DATA_NEW(const char *data, char **out, int index, char sep)
+{
+    int start = -1;
+    int i = 0;
+    for (; data[i] != '\0'; ++i) {
+        if (data[i] == sep) {
+            --index;
+        } else if (index == 0) {
+            if (start < 0)
+                start = i;
+        } else if (index < 0) {
+            break;
+        }
+    }
+    int len = i - start;
+    *out = new char[len + 1];
+    memset(*out, 0, len + 1);
+    memcpy(*out, data + start, len);
+    return start;
+}
+
+char *XP_API_STRNEW(const char *src)
+{
+    char *copy = 0;
+    if (src) {
+        unsigned long len = strlen(src);
+        copy = new char[len + 1];
+        memset(copy, 0, len + 1);
+        memcpy(copy, src, len);
+    }
+    return copy;
+}
+
+int XP_API_GET_RANDOM(const char *seed)
+{
+    if (!g_randInitialized) {
+        g_randInitialized = true;
+        srand(static_cast<unsigned int>(time(0)));
+    }
+    int sum = 0;
+    if (seed) {
+        int len = static_cast<int>(strlen(seed));
+        for (int i = 0; i < len; ++i)
+            sum += seed[i];
+    }
+    return rand() + sum;
+}
+
+char *XP_API_STRTRIM(char *s)
+{
+    int len = 0;
+    if (s)
+        len = static_cast<int>(strlen(s));
+    int leading = 1;
+    int out = 0;
+    for (int i = 0; i < len; ++i) {
+        if (s[i] != ' ' || !leading) {
+            s[out++] = s[i];
+            leading = 0;
+        }
+    }
+    s[out] = '\0';
+    return s;
+}
+
+}

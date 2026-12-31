@@ -318,7 +318,7 @@ void FlashEventManager::ProcessEventAsync(const IEvent *event, const EventManage
         const EvMouseMove *move = static_cast<const EvMouseMove *>(event);
         const float x = move->m_x / GetDeviceScaleFactor();
         const float y = move->m_y / GetDeviceScaleFactor();
-        for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin(); m_unk_4.end() != object; ++object) {
+        for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin(); std::list<FlashEventableObject *>::const_iterator(m_unk_4.end()) != std::list<FlashEventableObject *>::const_iterator(object); ++object) {
             if ((*object)->IsPointIn(static_cast<int>(x), static_cast<int>(y))) {
             if (IsUsable(*object)) {
                 info.m_unk_8 = false;

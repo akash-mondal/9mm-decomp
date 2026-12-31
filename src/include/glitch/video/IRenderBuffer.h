@@ -9,7 +9,7 @@
 namespace glitch { namespace video {
 // size about 0x14 (never allocated alone)
 struct IRenderBuffer : glitch::IReferenceCounted {
-    IRenderBuffer(glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size) : m_unk_8(format), m_unk_C(size) {}
+    IRenderBuffer(glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size) : glitch::IReferenceCounted(0), m_unk_8(format), m_unk_C(size) {}
     HEADER_IMPLICIT(virtual ~IRenderBuffer();) // slot +0x00 0x382188
     virtual void unbind() = 0; // slot +0x0C
 

@@ -84,9 +84,10 @@ const core::aabbox3df &CParticleSystemSceneNode::getBoundingBox() const
     static core::aabbox3df bbox;
     core::vector3df origin(0.0f, 0.0f, 0.0f);
     m_absoluteTransformation.transformVect(origin);
-    const core::aabbox3df world = *m_transformedBoundingBox;
-    bbox.MaxEdge = world.MaxEdge - origin;
-    bbox.MinEdge = world.MinEdge - origin;
+    const core::vector3df minEdge = m_transformedBoundingBox->MinEdge;
+    const core::vector3df maxEdge = m_transformedBoundingBox->MaxEdge;
+    bbox.MaxEdge = maxEdge - origin;
+    bbox.MinEdge = minEdge - origin;
     return bbox;
 }
 
@@ -173,9 +174,11 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
     if (isBillboard) {
         if (!BillboardMeshBuffer) {
             static unsigned short indices[INDICES_PER_BILLBOARD] = { 0, 1, 2, 0, 2, 3 };
-            boost::intrusive_ptr<video::IBuffer> indexBuffer = driver->createBuffer(INDEX_BUFFER, video::EBU_4, sizeof(indices), indices, false);
-            BillboardMeshBuffer = new scene::CMeshBuffer(BILLBOARD_INDICES,
-                video::CPrimitiveStream(indexBuffer, 0, INDICES_PER_BILLBOARD, 0, VERTICES_PER_BILLBOARD, 1, 6), false);
+            {
+                boost::intrusive_ptr<video::IBuffer> indexBuffer = driver->createBuffer(INDEX_BUFFER, video::EBU_4, sizeof(indices), indices, false);
+                BillboardMeshBuffer = new scene::CMeshBuffer(BILLBOARD_INDICES,
+                    video::CPrimitiveStream(indexBuffer, 0, INDICES_PER_BILLBOARD, 0, VERTICES_PER_BILLBOARD, 1, 6), false);
+            }
 
             video::CVertexStreams *streams = BillboardMeshBuffer->m_unk_8.get();
             boost::intrusive_ptr<video::IBuffer> vertexBuffer = driver->createBuffer(VERTEX_BUFFER, video::EBU_4, 0, 0, true);
@@ -199,20 +202,22 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
 
             boost::intrusive_ptr<video::IBuffer> target;
             video::CPrimitiveStream::SMapBuffer<const unsigned short> from(m_referenceCounted->m_primitiveStream, video::EBRMA_1);
-            const unsigned int size = sizeof(unsigned short) * m_referenceCounted->m_primitiveStream.m_unk_8 * BillboardMaxParticles;
+            const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
+            const unsigned int particleCount = BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
-            if (target->m_unk_C < size)
+            const unsigned int size = sizeof(unsigned short) * indexCount * particleCount;
+            if (size > target->m_unk_C)
                 target->reset(size, ps::PS_NEW(size), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
             for (int i = 0; i < BillboardMaxParticles; ++i, out += INDICES_PER_BILLBOARD) {
                 const int first = i * VERTICES_PER_BILLBOARD;
-                out[0] = from.m_unk_4[0] + first;
-                out[1] = from.m_unk_4[1] + first;
-                out[2] = from.m_unk_4[2] + first;
-                out[3] = from.m_unk_4[3] + first;
-                out[4] = from.m_unk_4[4] + first;
-                out[5] = from.m_unk_4[5] + first;
+                out[0] = first + from.m_unk_4[0];
+                out[1] = first + from.m_unk_4[1];
+                out[2] = first + from.m_unk_4[2];
+                out[3] = first + from.m_unk_4[3];
+                out[4] = first + from.m_unk_4[4];
+                out[5] = first + from.m_unk_4[5];
             }
         }
         m_unk_160->setParameter("OutIndexBuffer", OutBillboardIndexBuffer);
@@ -234,9 +239,11 @@ void CParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMesh
         {
             boost::intrusive_ptr<video::IBuffer> target;
             video::CPrimitiveStream::SMapBuffer<const unsigned short> from(m_referenceCounted->m_primitiveStream, video::EBRMA_1);
-            const unsigned int size = sizeof(unsigned short) * m_referenceCounted->m_primitiveStream.m_unk_8 * maxParticles;
+            const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
+            const unsigned int particleCount = maxParticles;
             target = indexBuffer;
-            if (target->m_unk_C < size)
+            const unsigned int size = sizeof(unsigned short) * indexCount * particleCount;
+            if (size > target->m_unk_C)
                 target->reset(size, ps::PS_NEW(size), true);
             CIndexWriter to(target.get());
 
@@ -245,7 +252,8 @@ void CParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMesh
             for (int i = 0; i < maxParticles; ++i) {
                 for (unsigned int k = 0; k < m_referenceCounted->m_primitiveStream.m_unk_8; ++k)
                     to.m_indices[firstIndex + k] = from.m_unk_4[k] + firstVertex;
-                firstVertex += boost::intrusive_ptr<video::CVertexStreams>(m_referenceCounted->m_unk_8)->m_data;
+                const unsigned int vertexCount = boost::intrusive_ptr<video::CVertexStreams>(m_referenceCounted->m_unk_8)->m_data;
+                firstVertex += vertexCount;
                 firstIndex += m_referenceCounted->m_primitiveStream.m_unk_8;
             }
             m_unk_160->setParameter("OutIndexBuffer", indexBuffer);

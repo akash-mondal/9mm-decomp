@@ -191,9 +191,9 @@ template<typename T0> void GNPSColorModel<T0>::initPColor(typename IParticleCont
             // one cell of the texture
             int cell;
             if (m_unk_40 > 0) {
-                cell = (int)(randomFloat(this->getPRand()) * (m_unk_3C * m_unk_38));
+                cell = (int)(randomFloat(this->getPRand()) * (m_unk_38 * m_unk_3C));
             } else {
-                cell = m_unk_44 % (m_unk_3C * m_unk_38);
+                cell = m_unk_44 % (m_unk_38 * m_unk_3C);
                 ++m_unk_44;
             }
             const int column = cell % m_unk_38;
@@ -302,10 +302,9 @@ template<typename T0> void GNPSMotionModel<T0>::initPMotion(typename IParticleCo
             const float x = randomSigned(random) * m_unk_10.X;
             const float y = randomSigned(random) * m_unk_10.Y;
             const float z = randomSigned(random) * m_unk_10.Z;
-            direction = m_unk_4;
-            direction.X += x;
-            direction.Y += y;
-            direction.Z += z;
+            direction.X = m_unk_4.X + x;
+            direction.Y = m_unk_4.Y + y;
+            direction.Z = m_unk_4.Z + z;
             world.rotateVect(direction);
             it->m_direction = direction.normalize();
             it->m_velocity = direction.normalize() * (speed + m_unk_34);
@@ -400,7 +399,7 @@ template<typename T0> void GNPSSpinModel<T0>::initPSpin(typename IParticleContex
             motion.Z = 0.0f;
             const float motionAngle = acosf(motion.normalize().dotProduct(up));
             const float turn = signedAngle(motion, motionAngle);
-            it->m_angle = toRadians(phase + m_unk_C) + turn;
+            it->m_angle = turn + toRadians(phase + m_unk_C);
             it->m_startAngle = toRadians(phase + m_unk_C);
         } else {
             if (m_unk_2C == PSPIN_RANDOM)

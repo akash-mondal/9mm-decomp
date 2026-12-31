@@ -2,238 +2,281 @@
 #include "game/CTriLooseOctTree.h"
 #include "game/CTriLooseOctTreeNode.h"
 #include "glitch/core/aabbox3d.h"
-#include "glitch/core/triangle3d.h"
 #include "glitch/core/line3d.h"
+#include "glitch/core/plane3d.h"
+#include "glitch/core/triangle3d.h"
+#include <cfloat>
+#include <cmath>
 
-namespace {
+const unsigned char CTriLooseOctTreeNode::FLAGS_X_POZE = 0x55;
+const unsigned char CTriLooseOctTreeNode::FLAGS_X_NEGE = 0xaa;
+const unsigned char CTriLooseOctTreeNode::FLAGS_Y_POZE = 0x33;
+const unsigned char CTriLooseOctTreeNode::FLAGS_Y_NEGE = 0xcc;
+const unsigned char CTriLooseOctTreeNode::FLAGS_Z_POZE = 0x0f;
+const unsigned char CTriLooseOctTreeNode::FLAGS_Z_NEGE = 0xf0;
 
-inline void addPoint(glitch::core::aabbox3df &box, const glitch::core::vector3df &point)
+static const int CHILD_COUNT = 8;
+
+CTriLooseOctTreeNode::CTriLooseOctTreeNode(const glitch::core::aabbox3df &box, int level)
+    : m_unk_0(level), m_unk_1C(0.0f, 0.0f, 0.0f)
 {
-    box.MaxEdge.X = std::max(box.MaxEdge.X, point.X);
-    box.MaxEdge.Y = std::max(box.MaxEdge.Y, point.Y);
-    box.MaxEdge.Z = std::max(box.MaxEdge.Z, point.Z);
-    box.MinEdge.X = std::min(box.MinEdge.X, point.X);
-    box.MinEdge.Y = std::min(box.MinEdge.Y, point.Y);
-    box.MinEdge.Z = std::min(box.MinEdge.Z, point.Z);
+    for (int i = CHILD_COUNT - 1; i >= 0; --i)
+        m_unk_28[i] = NULL;
+
+    const glitch::core::vector3df center = (box.MaxEdge + box.MinEdge) * 0.5f;
+    const glitch::core::vector3df quarter = box.getExtent() * 0.25f;
+    m_unk_4.MinEdge = center - quarter;
+    m_unk_4.MaxEdge = center + quarter;
+    m_unk_1C = quarter + box.getExtent() * 0.5f;
 }
 
+static inline unsigned char GetSides(float value, float lower, float upper, unsigned char positive, unsigned char negative)
+{
+    return (value > lower ? positive : 0) | (value < upper ? negative : 0);
 }
 
-void CTriLooseOctTree::SetTriangles(const std::vector<glitch::core::triangle3df> &triangles)
+inline unsigned char CTriLooseOctTreeNode::GetBoxFlags(const glitch::core::aabbox3df &box) const
 {
-    glitch::core::aabbox3df box;
-    box.MinEdge = glitch::core::vector3df(3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f);
-    box.MaxEdge = glitch::core::vector3df(-3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f);
-
-    for (std::vector<glitch::core::triangle3df>::const_iterator it = triangles.begin();
-         it != triangles.end(); ++it) {
-        addPoint(box, it->pointA);
-        addPoint(box, it->pointB);
-        addPoint(box, it->pointC);
-    }
-
-    const float spanX = box.MaxEdge.X - box.MinEdge.X;
-    const float spanY = box.MaxEdge.Y - box.MinEdge.Y;
-    const float spanZ = box.MaxEdge.Z - box.MinEdge.Z;
-    const float maxSpanYZ = spanY > spanZ ? spanY : spanZ;
-    const float maxSpan = spanX > maxSpanYZ ? spanX : maxSpanYZ;
-
-    box.MaxEdge.X = maxSpan + box.MinEdge.X;
-    box.MaxEdge.Y = maxSpan + box.MinEdge.Y;
-    box.MaxEdge.Z = maxSpan + box.MinEdge.Z;
-
-    const double logSize = log(maxSpan * 0.03125f);
-    const double logTwo = log(2.0);
-    const int level = static_cast<int>(logSize / logTwo);
-
-    if (m_triLooseOctTreeNode != 0) {
-        delete m_triLooseOctTreeNode;
-        m_triLooseOctTreeNode = 0;
-    }
-
-    m_triLooseOctTreeNode = new CTriLooseOctTreeNode(box, level);
-
-    for (int i = static_cast<int>(triangles.size()) - 1; i >= 0; --i) {
-        const glitch::core::triangle3df &triangle = triangles[i];
-        glitch::core::aabbox3df triangleBox;
-        triangleBox.MinEdge = triangle.pointA;
-        triangleBox.MaxEdge = triangle.pointA;
-        addPoint(triangleBox, triangle.pointB);
-        addPoint(triangleBox, triangle.pointC);
-        m_triLooseOctTreeNode->AddTriangle(triangle, triangleBox, i);
-    }
+    unsigned char flags = 0xff;
+    if (box.MinEdge.X > m_unk_4.MaxEdge.X)
+        flags &= FLAGS_X_POZE;
+    else if (m_unk_4.MinEdge.X > box.MaxEdge.X)
+        flags &= FLAGS_X_NEGE;
+    if (box.MinEdge.Y > m_unk_4.MaxEdge.Y)
+        flags &= FLAGS_Y_POZE;
+    else if (m_unk_4.MinEdge.Y > box.MaxEdge.Y)
+        flags &= FLAGS_Y_NEGE;
+    if (box.MinEdge.Z > m_unk_4.MaxEdge.Z)
+        flags &= FLAGS_Z_POZE;
+    else if (m_unk_4.MinEdge.Z > box.MaxEdge.Z)
+        flags &= FLAGS_Z_NEGE;
+    return flags;
 }
 
-void CTriLooseOctTree::GetIntersTriangles(const glitch::core::line3df &line,
-                                          std::vector<int> &triangles) const
+unsigned char CTriLooseOctTreeNode::GetLineIntersFlags(const glitch::core::line3df &line) const
 {
-    m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
+    unsigned char hits = 0;
+
+    if (line.end.X != line.start.X) {
+        const float inverse = 1.0f / (line.end.X - line.start.X);
+        float t = (m_unk_4.MinEdge.X - line.start.X) * inverse;
+        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
+        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        hits |= FLAGS_X_POZE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        t = (m_unk_4.MaxEdge.X - line.start.X) * inverse;
+        z = t * (line.end.Z - line.start.Z) + line.start.Z;
+        y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        hits |= FLAGS_X_NEGE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+    }
+
+    if (line.end.Y != line.start.Y) {
+        const float inverse = 1.0f / (line.end.Y - line.start.Y);
+        float t = (m_unk_4.MinEdge.Y - line.start.Y) * inverse;
+        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
+        float x = t * (line.end.X - line.start.X) + line.start.X;
+        hits |= FLAGS_Y_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        t = (m_unk_4.MaxEdge.Y - line.start.Y) * inverse;
+        z = t * (line.end.Z - line.start.Z) + line.start.Z;
+        x = t * (line.end.X - line.start.X) + line.start.X;
+        hits |= FLAGS_Y_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+    }
+
+    if (line.end.Z != line.start.Z) {
+        const float inverse = 1.0f / (line.end.Z - line.start.Z);
+        float t = (m_unk_4.MinEdge.Z - line.start.Z) * inverse;
+        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        float x = t * (line.end.X - line.start.X) + line.start.X;
+        hits |= FLAGS_Z_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
+        t = (m_unk_4.MaxEdge.Z - line.start.Z) * inverse;
+        y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        x = t * (line.end.X - line.start.X) + line.start.X;
+        hits |= FLAGS_Z_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
+    }
+
+    glitch::core::aabbox3df box(line.start);
+    box.addInternalPoint(line.end);
+    const unsigned char flags = GetBoxFlags(box);
+    return hits & flags;
 }
 
-void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::line3df &line,
-                                              std::vector<int> &triangles) const
+CTriLooseOctTree::CTriLooseOctTree()
 {
-    const unsigned char flags = GetLineIntersFlags(line);
-
-    if ((flags & 0x80) != 0 && m_triLooseOctTreeNode != 0)
-        m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
-
-    for (int i = 6; i >= 0; --i) {
-        if ((flags & (1 << i)) != 0 && m_unk_28[i] != 0)
-            m_unk_28[i]->GetIntersTriangles(line, triangles);
-    }
-
-    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin();
-         it != m_unk_48.end(); ++it) {
-        if ((it->second & flags) != 0)
-            triangles.push_back(it->first);
-    }
-}
-
-void CTriLooseOctTree::GetIntersTriangles(const glitch::core::aabbox3df &box,
-                                          std::vector<int> &triangles) const
-{
-    m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
-}
-
-void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box,
-                                              std::vector<int> &triangles) const
-{
-    unsigned char flags = 0x55;
-    if (box.MinEdge.X <= m_unk_10) {
-        if (m_unk_4 <= box.MaxEdge.X)
-            flags = 0xff;
-        else
-            flags = 0xaa;
-    }
-
-    if (box.MinEdge.Y > m_unk_14)
-        flags &= 0x33;
-    else if (m_unk_8 > box.MaxEdge.Y)
-        flags &= 0xcc;
-
-    if (box.MinEdge.Z > m_unk_18)
-        flags &= 0x0f;
-    else if (m_unk_C > box.MaxEdge.Z)
-        flags &= 0xf0;
-
-    if ((flags & 0x80) != 0 && m_triLooseOctTreeNode != 0)
-        m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
-
-    for (int i = 6; i >= 0; --i) {
-        if ((flags & (1 << i)) != 0 && m_unk_28[i] != 0)
-            m_unk_28[i]->GetIntersTriangles(box, triangles);
-    }
-
-    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin();
-         it != m_unk_48.end(); ++it) {
-        if ((it->second & flags) != 0)
-            triangles.push_back(it->first);
-    }
-}
-
-CTriLooseOctTree::~CTriLooseOctTree()
-{
-    if (m_triLooseOctTreeNode != 0) {
-        delete m_triLooseOctTreeNode;
-        m_triLooseOctTreeNode = 0;
-    }
+    m_triLooseOctTreeNode = NULL;
 }
 
 CTriLooseOctTreeNode::~CTriLooseOctTreeNode()
 {
-    if (m_triLooseOctTreeNode != 0) {
-        delete m_triLooseOctTreeNode;
-        m_triLooseOctTreeNode = 0;
-    }
-    for (int i = 6; i >= 0; --i) {
-        if (m_unk_28[i] != 0) {
+    for (int i = CHILD_COUNT - 1; i >= 0; --i) {
+        if (m_unk_28[i]) {
             delete m_unk_28[i];
-            m_unk_28[i] = 0;
+            m_unk_28[i] = NULL;
         }
     }
     m_unk_48.clear();
 }
 
-CTriLooseOctTree::CTriLooseOctTree()
+CTriLooseOctTree::~CTriLooseOctTree()
 {
-    m_triLooseOctTreeNode = 0;
+    if (m_triLooseOctTreeNode) {
+        delete m_triLooseOctTreeNode;
+        m_triLooseOctTreeNode = NULL;
+    }
 }
 
-unsigned char CTriLooseOctTreeNode::GetLineIntersFlags(const glitch::core::line3df &line) const
+void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::line3df &line, std::vector<int> &triangles) const
 {
-    const float start[] = {line.start.X, line.start.Y, line.start.Z};
-    const float end[] = {line.end.X, line.end.Y, line.end.Z};
-    const float lower[] = {m_unk_4, m_unk_8, m_unk_C};
-    const float upper[] = {m_unk_10, m_unk_14, m_unk_18};
-    const unsigned char lowerMasks[] = {0x55, 0x33, 0x0f};
-    const unsigned char upperMasks[] = {0xaa, 0xcc, 0xf0};
-    unsigned char intersections = 0;
-    for (int axis = 0; axis < 3; ++axis) {
-        if (end[axis] == start[axis])
-            continue;
-        float inverseDelta = 1.0f / (end[axis] - start[axis]);
-        for (int side = 0; side < 2; ++side) {
-            float boundary = side == 0 ? lower[axis] : upper[axis];
-            float fraction = (boundary - start[axis]) * inverseDelta;
-            unsigned char flags = side == 0 ? lowerMasks[axis] : upperMasks[axis];
-            for (int other = 0; other < 3; ++other) {
-                if (other == axis)
-                    continue;
-                float coordinate = fraction * (end[other] - start[other]) + start[other];
-                unsigned char sides = 0;
-                if (lower[other] < coordinate)
-                    sides |= lowerMasks[other];
-                if (coordinate < upper[other])
-                    sides |= upperMasks[other];
-                flags &= sides;
-            }
-            intersections |= flags;
+    const unsigned char flags = GetLineIntersFlags(line);
+
+    for (int i = CHILD_COUNT - 1; i >= 0; --i) {
+        if ((flags & (1 << i)) && m_unk_28[i])
+            m_unk_28[i]->GetIntersTriangles(line, triangles);
+    }
+
+    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin(); it != m_unk_48.end(); ++it) {
+        if (it->second & flags)
+            triangles.push_back(it->first);
+    }
+}
+
+void CTriLooseOctTree::GetIntersTriangles(const glitch::core::line3df &line, std::vector<int> &triangles) const
+{
+    m_triLooseOctTreeNode->GetIntersTriangles(line, triangles);
+}
+
+void CTriLooseOctTreeNode::GetIntersTriangles(const glitch::core::aabbox3df &box, std::vector<int> &triangles) const
+{
+    const unsigned char flags = GetBoxFlags(box);
+
+    for (int i = CHILD_COUNT - 1; i >= 0; --i) {
+        if ((flags & (1 << i)) && m_unk_28[i])
+            m_unk_28[i]->GetIntersTriangles(box, triangles);
+    }
+
+    for (std::vector<std::pair<int, unsigned char> >::const_iterator it = m_unk_48.begin(); it != m_unk_48.end(); ++it) {
+        if (it->second & flags)
+            triangles.push_back(it->first);
+    }
+}
+
+void CTriLooseOctTree::GetIntersTriangles(const glitch::core::aabbox3df &box, std::vector<int> &triangles) const
+{
+    m_triLooseOctTreeNode->GetIntersTriangles(box, triangles);
+}
+
+void CTriLooseOctTreeNode::AddTriangle(const glitch::core::triangle3df &triangle, const glitch::core::aabbox3df &box, int index)
+{
+    unsigned char flags = 0xff;
+    if (box.MinEdge.X > m_unk_4.MinEdge.X)
+        flags &= FLAGS_X_POZE;
+    else if (m_unk_4.MaxEdge.X > box.MaxEdge.X)
+        flags &= FLAGS_X_NEGE;
+    if (box.MinEdge.Y > m_unk_4.MinEdge.Y)
+        flags &= FLAGS_Y_POZE;
+    else if (m_unk_4.MaxEdge.Y > box.MaxEdge.Y)
+        flags &= FLAGS_Y_NEGE;
+    if (box.MinEdge.Z > m_unk_4.MinEdge.Z)
+        flags &= FLAGS_Z_POZE;
+    else if (m_unk_4.MaxEdge.Z > box.MaxEdge.Z)
+        flags &= FLAGS_Z_NEGE;
+
+    const glitch::core::plane3df plane(triangle.pointA, triangle.pointB, triangle.pointC);
+    for (int i = CHILD_COUNT - 1; i >= 0; --i) {
+        const int flag = 1 << i;
+        if (flag & flags) {
+            glitch::core::vector3df nearPoint(box.MaxEdge);
+            glitch::core::vector3df farPoint(box.MinEdge);
+            if (plane.Normal.X > 0.0f)
+                std::swap(nearPoint.X, farPoint.X);
+            if (plane.Normal.Y > 0.0f)
+                std::swap(nearPoint.Y, farPoint.Y);
+            if (plane.Normal.Z > 0.0f)
+                std::swap(nearPoint.Z, farPoint.Z);
+            if (plane.getDistanceTo(nearPoint) > 0.0f || plane.getDistanceTo(farPoint) < 0.0f)
+                flags &= ~flag;
         }
     }
-    unsigned char segmentMask = 0xff;
-    for (int axis = 0; axis < 3; ++axis) {
-        float minimum = end[axis] < start[axis] ? end[axis] : start[axis];
-        float maximum = start[axis] < end[axis] ? end[axis] : start[axis];
-        if (upper[axis] < minimum)
-            segmentMask &= lowerMasks[axis];
-        else if (maximum < lower[axis])
-            segmentMask &= upperMasks[axis];
+
+    switch (flags) {
+    case 0x01:
+        AddTriToChild(0, triangle, box, index);
+        break;
+    case 0x02:
+        AddTriToChild(1, triangle, box, index);
+        break;
+    case 0x04:
+        AddTriToChild(2, triangle, box, index);
+        break;
+    case 0x08:
+        AddTriToChild(3, triangle, box, index);
+        break;
+    case 0x10:
+        AddTriToChild(4, triangle, box, index);
+        break;
+    case 0x20:
+        AddTriToChild(5, triangle, box, index);
+        break;
+    case 0x40:
+        AddTriToChild(6, triangle, box, index);
+        break;
+    case 0x80:
+        AddTriToChild(7, triangle, box, index);
+        break;
+    default:
+        m_unk_48.push_back(std::pair<int, unsigned char>(index, flags));
+        break;
     }
-    return intersections & segmentMask;
 }
 
-CTriLooseOctTreeNode::CTriLooseOctTreeNode(const glitch::core::aabbox3df &box, int value)
-    : m_unk_0(value),
-      m_unk_4(-1.0f),
-      m_unk_8(-1.0f),
-      m_unk_C(-1.0f),
-      m_unk_10(1.0f),
-      m_unk_14(1.0f),
-      m_unk_18(1.0f),
-      m_unk_1C(0.0f),
-      m_unk_20(0.0f),
-      m_unk_24(0.0f)
+void CTriLooseOctTreeNode::AddTriToChild(unsigned char child, const glitch::core::triangle3df &triangle, const glitch::core::aabbox3df &box, int index)
 {
-    m_triLooseOctTreeNode = 0;
-    for (int i = 6; i >= 0; --i)
-        m_unk_28[i] = 0;
+    if (m_unk_0 > 0) {
+        if (!m_unk_28[child]) {
+            glitch::core::aabbox3df childBox(m_unk_4);
+            const unsigned char flag = 1 << child;
+            childBox.addInternalPoint(glitch::core::vector3df(
+                (flag & FLAGS_X_POZE) ? m_unk_4.MinEdge.X + m_unk_1C.X : m_unk_4.MaxEdge.X - m_unk_1C.X,
+                (flag & FLAGS_Y_POZE) ? m_unk_4.MinEdge.Y + m_unk_1C.Y : m_unk_4.MaxEdge.Y - m_unk_1C.Y,
+                (flag & FLAGS_Z_POZE) ? m_unk_4.MinEdge.Z + m_unk_1C.Z : m_unk_4.MaxEdge.Z - m_unk_1C.Z));
+            m_unk_28[child] = new CTriLooseOctTreeNode(childBox, m_unk_0 - 1);
+        }
+        m_unk_28[child]->AddTriangle(triangle, box, index);
+    } else {
+        m_unk_48.push_back(std::pair<int, unsigned char>(index, 1 << child));
+    }
+}
 
-    const float centerX = (box.MinEdge.X + box.MaxEdge.X) * 0.5f;
-    const float centerY = (box.MinEdge.Y + box.MaxEdge.Y) * 0.5f;
-    const float centerZ = (box.MinEdge.Z + box.MaxEdge.Z) * 0.5f;
-    const float quarterX = (box.MaxEdge.X - box.MinEdge.X) * 0.25f;
-    const float quarterY = (box.MaxEdge.Y - box.MinEdge.Y) * 0.25f;
-    const float quarterZ = (box.MaxEdge.Z - box.MinEdge.Z) * 0.25f;
+void CTriLooseOctTree::SetTriangles(const std::vector<glitch::core::triangle3df> &triangles)
+{
+    glitch::core::aabbox3df box;
+    box.MaxEdge.set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+    box.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
+    for (std::vector<glitch::core::triangle3df>::const_iterator it = triangles.begin(); it != triangles.end(); ++it) {
+        box.addInternalPoint(it->pointA);
+        box.addInternalPoint(it->pointB);
+        box.addInternalPoint(it->pointC);
+    }
 
-    m_unk_4 = centerX - quarterX;
-    m_unk_8 = centerY - quarterY;
-    m_unk_C = centerZ - quarterZ;
-    m_unk_10 = centerX + quarterX;
-    m_unk_14 = centerY + quarterY;
-    m_unk_18 = centerZ + quarterZ;
+    // the root is a cube, its smallest nodes have a size of about 32
+    const float sizeX = box.MaxEdge.X - box.MinEdge.X;
+    const float sizeY = box.MaxEdge.Y - box.MinEdge.Y;
+    const float sizeZ = box.MaxEdge.Z - box.MinEdge.Z;
+    const float sizeYZ = sizeY > sizeZ ? sizeY : sizeZ;
+    const float size = sizeX > sizeYZ ? sizeX : sizeYZ;
+    box.MaxEdge = box.MinEdge + glitch::core::vector3df(size, size, size);
+    const double logSize = log(size * 0.03125f);
+    const double logTwo = log(2.0);
 
-    m_unk_1C = quarterX + (box.MaxEdge.X - box.MinEdge.X) * 0.5f;
-    m_unk_20 = quarterY + (box.MaxEdge.Y - box.MinEdge.Y) * 0.5f;
-    m_unk_24 = quarterZ + (box.MaxEdge.Z - box.MinEdge.Z) * 0.5f;
+    if (m_triLooseOctTreeNode) {
+        delete m_triLooseOctTreeNode;
+        m_triLooseOctTreeNode = NULL;
+    }
+    m_triLooseOctTreeNode = new CTriLooseOctTreeNode(box, static_cast<int>(logSize / logTwo));
+
+    for (int i = triangles.size() - 1; i >= 0; --i) {
+        const glitch::core::triangle3df &triangle = triangles[i];
+        glitch::core::aabbox3df triangleBox(triangle.pointA);
+        triangleBox.addInternalPoint(triangle.pointB);
+        triangleBox.addInternalPoint(triangle.pointC);
+        m_triLooseOctTreeNode->AddTriangle(triangle, triangleBox, i);
+    }
 }

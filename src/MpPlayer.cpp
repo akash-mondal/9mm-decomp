@@ -11,6 +11,11 @@
 
 
 
+static inline int GetLocalPlayerId(const MpManager *manager)
+{
+    return manager->m_unk_4;
+}
+
 void MpPlayer::OnKill(MpPlayer *other, int score, int flags)
 {
     if (m_unk_C == other->m_unk_C)
@@ -32,7 +37,7 @@ void MpPlayer::OnKill(MpPlayer *other, int score, int flags)
     int playerId = m_unk_C;
     if (MpManager::Singleton == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e, "../../src/MultiplayerManager/MpManager.h");
-    if (playerId == MpManager::Singleton->m_unk_4)
+    if (playerId == GetLocalPlayerId(MpManager::Singleton))
     {
         if (CGameProgress::Singleton[0] == 0)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b, "../../src/GameProgress.h");
@@ -45,7 +50,7 @@ void MpPlayer::OnKill(MpPlayer *other, int score, int flags)
     {
         if (MpManager::Singleton == 0)
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e, "../../src/MultiplayerManager/MpManager.h");
-        (&MpManager::Singleton->m_unk_2C)[m_unk_18 - 1] += 1;
+        MpManager::Singleton->m_unk_2C[m_unk_18 - 1]++;
     }
 
     if ((flags & 4) != 0)

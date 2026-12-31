@@ -22,7 +22,6 @@ struct STextureDesc {
     bool m_unk_1C; // +0x1C
     bool m_unk_1D; // +0x1D
     bool m_unk_1E; // +0x1E
-    char pad_1F[1]; // +0x1F
 };
 }}
 SIZE_IS(glitch::video::STextureDesc, 0x20); // estimated

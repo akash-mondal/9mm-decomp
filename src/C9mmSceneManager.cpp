@@ -6,6 +6,25 @@
 #include "glitch/scene/ISceneNode.h"
 #include "glitch/IReferenceCounted.h"
 #include "glitch/scene/SViewFrustum.h"
+#include "glitch/video/CMaterial.h"
+
+namespace {
+
+bool boxOverlaps(const glitch::core::aabbox3df &a, const glitch::core::aabbox3df &b)
+{
+    return a.MinEdge.X <= b.MaxEdge.X && a.MinEdge.Y <= b.MaxEdge.Y && a.MinEdge.Z <= b.MaxEdge.Z &&
+           b.MinEdge.X <= a.MaxEdge.X && b.MinEdge.Y <= a.MaxEdge.Y && b.MinEdge.Z <= a.MaxEdge.Z;
+}
+
+bool planeRejectsBox(const glitch::core::plane3df &plane, const glitch::core::aabbox3df &box)
+{
+    const float x = plane.Normal.X >= 0.0f ? box.MinEdge.X : box.MaxEdge.X;
+    const float y = plane.Normal.Y >= 0.0f ? box.MinEdge.Y : box.MaxEdge.Y;
+    const float z = plane.Normal.Z >= 0.0f ? box.MinEdge.Z : box.MaxEdge.Z;
+    return x * plane.Normal.X + y * plane.Normal.Y + z * plane.Normal.Z + plane.D > 0.0f;
+}
+
+}
 
 void C9mmSceneManager::switchToCinematicCamera(glitch::collada::CCameraSceneNode *cameraSceneNode)
 {
@@ -28,8 +47,69 @@ C9mmSceneManager::~C9mmSceneManager()
 
 bool glitch::scene::SViewFrustum::intersects3(const glitch::core::aabbox3df &aabbox3df2) const
 {
-    if (m_unk_6C.MinEdge.X <= aabbox3df2.MaxEdge.X && m_unk_6C.MinEdge.Y <= aabbox3df2.MaxEdge.Y && m_unk_6C.MinEdge.Z <= aabbox3df2.MaxEdge.Z && aabbox3df2.MinEdge.X <= m_unk_6C.MaxEdge.X && aabbox3df2.MinEdge.Y <= m_unk_6C.MaxEdge.Y && aabbox3df2.MinEdge.Z <= m_unk_6C.MaxEdge.Z) {
+    if (boxOverlaps(m_unk_6C, aabbox3df2)) {
         return intersectsWithoutBoxTest3(aabbox3df2);
     }
-    return 0;
+    return false;
+}
+
+bool glitch::scene::SViewFrustum::intersects(const glitch::core::aabbox3df &other) const
+{
+    if (!boxOverlaps(m_unk_6C, other)) {
+        return false;
+    }
+    const glitch::scene::SViewFrustum::Planes &planes = getPlanes();
+    for (int i = 0; i < 6; ++i) {
+        if (planeRejectsBox(planes[i], other)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool glitch::scene::SViewFrustum::intersectsWithoutBoxTest3(const glitch::core::aabbox3df &other) const
+{
+    const glitch::scene::SViewFrustum::Planes &planes = getPlanes();
+    if (planeRejectsBox(planes[2], other)) {
+        return false;
+    }
+    if (planeRejectsBox(planes[3], other)) {
+        return false;
+    }
+    return !planeRejectsBox(planes[0], other);
+}
+
+glitch::scene::CSceneManager::SDefaultNodeEntry::SDefaultNodeEntry(
+    glitch::scene::ISceneNode *n,
+    boost::intrusive_ptr<glitch::video::CMaterial> m,
+    void *data,
+    int order)
+    : m_unk_0(n)
+    , m_unk_4(data)
+    , m_material(m)
+    , m_unk_C(order == 0x7fffffff ? n->getRenderingLayer() : order)
+{
+}
+
+bool glitch::scene::CSceneManager::SDefaultNodeEntry::operator<(
+    const glitch::scene::CSceneManager::SDefaultNodeEntry &other) const
+{
+    const boost::intrusive_ptr<const glitch::video::CMaterial> otherMaterial(other.m_material.get(), true);
+    if (m_unk_C > other.m_unk_C)
+        return true;
+    if (m_unk_C != other.m_unk_C)
+        return false;
+    const glitch::video::CMaterial *a = m_material.get();
+    const glitch::video::CMaterial *b = otherMaterial.get();
+    if (a == NULL || b == NULL) {
+        if (a == NULL && b == NULL)
+            return m_unk_0 < other.m_unk_0;
+        return a < b;
+    }
+    if (a->getHashCode() == b->getHashCode()) {
+        const int mine = static_cast<int>(m_unk_0->getRenderVertexCount(m_unk_4));
+        const int theirs = static_cast<int>(other.m_unk_0->getRenderVertexCount(other.m_unk_4));
+        return mine < theirs;
+    }
+    return *a < *b;
 }

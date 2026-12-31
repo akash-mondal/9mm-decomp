@@ -978,7 +978,9 @@ int Comms::HandleLowLevelMsg(unsigned char *data, int length, int device)
         return 2;
     }
 
-    if (type == COMMS_MESSAGE_BYE && IsDeviceKnown(device) && !IsDeviceConnected(device)) {
+    if (type != COMMS_MESSAGE_BYE)
+        return 1;
+    if (IsDeviceKnown(device) && !IsDeviceConnected(device)) {
         CommsLog(1, "Comms: Received BYE from %d\n", device);
         RemoveDevice(device);
         if (!m_unk_3C && GetDevicesNo() == 0) {

@@ -72,7 +72,7 @@ enum E_ALLOCATION {
     EA_ALREADY_THERE = 0x10
 };
 
-enum { NoParameter = 0xffff, NoTechnique = 0xff, FogCount = 4, BatchBufferCount = 2 };
+enum { NoParameter = 0xffff, NoTechnique = 0xff, FogCount = 4 };
 
 const E_BUFFER_TYPE IndexBuffer = static_cast<E_BUFFER_TYPE>(1);
 const unsigned short NoIndices = 0xff;
@@ -183,11 +183,9 @@ template<typename Allocator> boost::intrusive_ptr<IBuffer> allocateProcessBuffer
 
     stride = detail::getStrides(attributes, streams);
     boost::intrusive_ptr<IBuffer> buffer = allocator.allocate(stride * (last - first));
-    if (buffer) {
+    if (buffer)
         detail::assignBuffer(buffer, stride, -static_cast<int>(first * stride), attributes, streams);
-        return buffer;
-    }
-    return boost::intrusive_ptr<IBuffer>();
+    return buffer;
 }
 
 inline void releaseBuffer(const detail::SNewBufferAllocator<IVideoDriver> &, const boost::intrusive_ptr<IBuffer> &buffer)
@@ -222,22 +220,22 @@ template<typename Driver> E_DRIVER_ALLOCATION_RESULT CDriverBinding::getProcessB
 {
     bool same = first == m_unk_8 && last == m_unk_C && attributes == m_unk_10;
     E_ALLOCATION result = EA_DONE;
-    if (m_buffer && m_buffer->m_vertex && same) {
+    if (!m_buffer || !m_buffer->m_vertex || !same) {
+        if (create) {
+            m_buffer = allocateProcessBuffer(first, last, attributes, streams, detail::SNewBufferAllocator<Driver>(driver, m_buffer), m_unk_14);
+            result = m_buffer && m_buffer->m_vertex ? EA_DONE : EA_FAILED;
+            m_unk_8 = first;
+            m_unk_C = last;
+            m_unk_10 = attributes;
+            same = true;
+        }
+        if (!m_buffer || !m_buffer->m_vertex)
+            result = EA_ALREADY_THERE;
+        else if (!same)
+            result = EA_OTHER_RANGE;
+    } else {
         allocateProcessBuffer(first, last, attributes, streams, detail::SReuseBufferAllocator(m_buffer), m_unk_14);
-        return static_cast<E_DRIVER_ALLOCATION_RESULT>(result);
     }
-    if (create) {
-        m_buffer = allocateProcessBuffer(first, last, attributes, streams, detail::SNewBufferAllocator<Driver>(driver, m_buffer), m_unk_14);
-        result = m_buffer && m_buffer->m_vertex ? EA_DONE : EA_FAILED;
-        m_unk_8 = first;
-        m_unk_C = last;
-        m_unk_10 = attributes;
-        same = true;
-    }
-    if (!m_buffer || !m_buffer->m_vertex)
-        return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_ALREADY_THERE);
-    if (!same)
-        return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_OTHER_RANGE);
     return static_cast<E_DRIVER_ALLOCATION_RESULT>(result);
 }
 
@@ -264,31 +262,6 @@ inline void CMaterial::unsetParametersDirty(unsigned char technique)
         }
     }
 }
-
-} // namespace video
-
-namespace scene {
-
-inline void CAppendMeshBuffer::setup()
-{
-    const unsigned int vertexCount = m_unk_30 / m_unk_3C;
-    m_primitiveStream.m_unk_14 = video::ShortIndices;
-    m_primitiveStream.m_unk_8 = m_unk_38 / m_unk_40;
-    m_primitiveStream.m_unk_C = 0;
-    m_primitiveStream.m_unk_10 = vertexCount;
-    m_unk_8->m_data = vertexCount;
-}
-
-inline bool CAppendMeshBuffer::compareUsedStreams(const CAppendMeshBuffer *other) const
-{
-    if (m_unk_58.size() != other->m_unk_58.size())
-        return false;
-    return std::equal(m_unk_58.begin(), m_unk_58.end(), other->m_unk_58.begin());
-}
-
-} // namespace scene
-
-namespace video {
 
 unsigned char IVideoDriver::DefaultAttribMap[32];
 
@@ -328,10 +301,12 @@ void IVideoDriver::initImplementationDependentData()
     m_unk_84->setStream(&m_unk_84->getStreams()[1], SVertexStreamData(m_unk_88, 0, EVAVT_6, 2, 24), false);
     m_unk_84->setStream(&m_unk_84->getStreams()[2], SVertexStreamData(m_unk_88, 8, EVAVT_1, 4, 24), false);
 
-    for (int i = 0; i < BatchBufferCount; ++i) {
-        const SCreationParameters &creation = m_device->m_creationParameters;
-        m_unk_E8.push_back(new scene::CAppendMeshBuffer(creation.m_unk_48, creation.m_unk_4C, this, EBU_4, 0xffffffff));
-    }
+    unsigned int vertexBytes = m_device->m_creationParameters.m_unk_48;
+    unsigned int indexBytes = m_device->m_creationParameters.m_unk_4C;
+    m_unk_E8.push_back(new scene::CAppendMeshBuffer(vertexBytes, indexBytes, this, EBU_4, 0xffffffff));
+    vertexBytes = m_device->m_creationParameters.m_unk_48;
+    indexBytes = m_device->m_creationParameters.m_unk_4C;
+    m_unk_E8.push_back(new scene::CAppendMeshBuffer(vertexBytes, indexBytes, this, EBU_4, 0xffffffff));
     m_unk_F4 = 0;
     m_appendMeshBuffer = m_unk_E8[0].get();
 }
@@ -339,50 +314,50 @@ void IVideoDriver::initImplementationDependentData()
 E_DRIVER_ALLOCATION_RESULT IVideoDriver::getProcessBuffer(E_PROCESS_BUFFER_TYPE type, unsigned int first, unsigned int last, unsigned int attributes, const boost::intrusive_ptr<CVertexStreams> &streams, CDriverBinding **binding, bool create)
 {
     switch (type) {
-    case EPBT_0: {
-        if (binding && *binding && (((*binding)->m_buffer && (*binding)->m_buffer->m_vertex) || (*binding)->m_unk_18))
+    case EPBT_0:
+        if (binding && *binding && (((*binding)->m_buffer && (*binding)->m_buffer->m_vertex) || (*binding)->m_unk_18)) {
             return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_ALREADY_THERE);
-
-        unsigned short stride = 0;
-        if (m_unk_94.empty())
-            m_unk_94.push_back(createBuffer(EBT_0, EBU_4, 0, 0, true));
-        const boost::intrusive_ptr<IBuffer> buffer = allocateProcessBuffer(first, last, attributes, streams, detail::SProcessBufferHeapBufferAllocator(m_unk_94.back()), stride);
-        if (!buffer)
-            return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_FAILED);
-        m_unk_94.pop_back();
+        } else {
+            unsigned short stride = 0;
+            if (m_unk_94.empty())
+                m_unk_94.push_back(createBuffer(EBT_0, EBU_4, 0, 0, true));
+            const boost::intrusive_ptr<IBuffer> buffer = allocateProcessBuffer(first, last, attributes, streams, detail::SProcessBufferHeapBufferAllocator(m_unk_94.back()), stride);
+            if (!buffer)
+                return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_FAILED);
+            m_unk_94.pop_back();
+        }
         break;
-    }
     case EPBT_1: {
         if (!*binding)
             *binding = createBinding();
         CDriverBinding *driverBinding = *binding;
-        if (!driverBinding->m_unk_18)
+        if (driverBinding->m_unk_18) {
+            if (driverBinding->m_buffer)
+                driverBinding->m_buffer.reset();
+            driverBinding->m_unk_8 = 0;
+            driverBinding->m_unk_C = 0;
+            driverBinding->m_unk_10 = 0;
+            driverBinding->m_unk_14 = 0;
+
+            const boost::intrusive_ptr<scene::CMeshBuffer> source = driverBinding->m_unk_18->getSegmentBuffer(driverBinding->m_unk_1C);
+            const unsigned short sourceFirst = driverBinding->m_unk_18->getSegment(driverBinding->m_unk_1C).m_unk_24;
+            const boost::intrusive_ptr<CVertexStreams> sourceStreams = source->m_unk_8;
+            const int offset = (sourceFirst - first) * sourceStreams->getStreams()[0].m_unk_E;
+            switch (attributes) {
+            case 0x20001:
+                streams->setStream(&streams->getStreams()[streams->m_unk_C + 1], sourceStreams->getStreams()[static_cast<unsigned char>(sourceStreams->m_unk_C + 1)], offset, true);
+                // fall through
+            case 1:
+                streams->setStream(streams->getStreams(), sourceStreams->getStreams()[0], offset, true);
+                break;
+            default:
+                streams->setStreams(sourceStreams, attributes, offset, true);
+                break;
+            }
+            return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_SHARED);
+        } else {
             return driverBinding->getProcessBuffer(this, first, last, attributes, streams, create);
-
-        if (driverBinding->m_buffer)
-            driverBinding->m_buffer.reset();
-        driverBinding->m_unk_8 = 0;
-        driverBinding->m_unk_C = 0;
-        driverBinding->m_unk_10 = 0;
-        driverBinding->m_unk_14 = 0;
-
-        const scene::CBatchMesh *mesh = driverBinding->m_unk_18;
-        boost::intrusive_ptr<scene::CMeshBuffer> source = mesh->getSegmentBuffer(driverBinding->m_unk_1C);
-        const unsigned short sourceFirst = driverBinding->m_unk_18->getSegment(driverBinding->m_unk_1C).m_unk_24;
-        const boost::intrusive_ptr<CVertexStreams> sourceStreams = source->m_unk_8;
-        const int offset = (sourceFirst - first) * sourceStreams->getStreams()[0].m_unk_E;
-        switch (attributes) {
-        case 0x20001:
-            streams->setStream(&streams->getStreams()[streams->m_unk_C + 1], sourceStreams->getStreams()[static_cast<unsigned char>(sourceStreams->m_unk_C + 1)], offset, true);
-            // fall through
-        case 1:
-            streams->setStream(streams->getStreams(), sourceStreams->getStreams()[0], offset, true);
-            break;
-        default:
-            streams->setStreams(sourceStreams, attributes, offset, true);
-            break;
         }
-        return static_cast<E_DRIVER_ALLOCATION_RESULT>(EA_SHARED);
     }
     default:
         break;
@@ -537,7 +512,11 @@ void IVideoDriver::setMaterial(const boost::intrusive_ptr<CMaterial> &material, 
 {
     CMaterial *used = material.get();
     if (m_unk_60 & EDO_BATCHING) {
-        bool same = used && used == m_unk_108 && !isChanged(*used) && m_unk_D0 == technique;
+        bool same;
+        if (used && used == m_unk_108 && !isChanged(*used) && m_unk_D0 == technique)
+            same = true;
+        else
+            same = false;
         if (!m_referenceCounted) {
             resetBatchMaterial(material, technique);
         } else if (!same && !m_referenceCounted->isCompatible(material, technique)) {
@@ -569,12 +548,12 @@ void IVideoDriver::setMaterial(const boost::intrusive_ptr<CMaterial> &material, 
         m_referenceCounted = 0;
     }
 
-    if (used) {
-        setMaterialInternal(used, technique, attributeMap);
-    } else {
+    if (!used) {
         m_unk_C4 = 0;
         m_unk_D0 = NoTechnique;
         m_unk_C0 = attributeMap;
+    } else {
+        setMaterialInternal(used, technique, attributeMap);
     }
 }
 
@@ -591,11 +570,33 @@ void IVideoDriver::draw(const boost::intrusive_ptr<const CVertexStreams> &intrus
 
 bool IVideoDriver::appendBatch(const boost::intrusive_ptr<const CVertexStreams> &streams, const CPrimitiveStream &primitives, CDriverBinding **binding)
 {
-    if (primitives.m_unk_10 - primitives.m_unk_C > m_appendMeshBuffer->m_unk_2C / m_appendMeshBuffer->m_unk_3C
-        || primitives.getPrimitiveCount() * 3 > m_appendMeshBuffer->m_unk_34 / m_appendMeshBuffer->m_unk_40
-        || primitives.m_unk_10 - primitives.m_unk_C > static_cast<unsigned int>(m_unk_E4)
-        || primitives.m_unk_16 <= Lines
-        || (primitives.m_unk_14 != ShortIndices && primitives.m_buffer)) {
+    if (m_appendMeshBuffer->getMaxVertexCount() >= primitives.m_unk_10 - primitives.m_unk_C
+        && m_appendMeshBuffer->getMaxIndexCount() >= primitives.getPrimitiveCount() * 3
+        && primitives.m_unk_10 - primitives.m_unk_C <= static_cast<unsigned int>(m_unk_E4)
+        && primitives.getPrimitiveType() > EPT_LINES
+        && (primitives.m_unk_14 == ShortIndices || !primitives.m_buffer)) {
+        if (!m_appendMeshBuffer->hasEnoughSpace(primitives.m_unk_10 - primitives.m_unk_C, primitives.getPrimitiveCount() * 3)) {
+            drawPendingBatch();
+            if (m_unk_110 & EDS_BATCH_LAYOUT_CHANGED) {
+                m_unk_110 &= ~EDS_BATCH_LAYOUT_CHANGED;
+                m_referenceCounted->configureAppendBuffer(m_appendMeshBuffer);
+            }
+        }
+        m_appendMeshBuffer->beginAppend();
+
+        const CVertexStreams *vertexStreams = streams.get();
+        const unsigned char *attributeMap = !m_unk_C0 ? makeDefaultAttributeMap(vertexStreams, DefaultAttribMap) : (*m_unk_C0)->m_unk_4;
+        m_referenceCounted->bake(streams, primitives, m_unk_104, m_unk_10C, attributeMap, m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream,
+            m_unk_FC.get(), m_referenceCounted->getVertexAttributeMap()->m_unk_4, this, primitives.m_unk_C, primitives.m_unk_10, 0, primitives.getPrimitiveCount(),
+            m_appendMeshBuffer->getVertexCount(), m_appendMeshBuffer->getIndexCount() / 3, 0xffffffff);
+
+        const unsigned short usedVertices = m_appendMeshBuffer->getVertexCount();
+        const unsigned short newVertices = primitives.m_unk_10 - primitives.m_unk_C;
+        m_appendMeshBuffer->setVertexCount(newVertices + usedVertices);
+        const unsigned int newIndices = primitives.getPrimitiveCount() * 3;
+        const unsigned int usedIndices = m_appendMeshBuffer->getIndexCount() / 3 * 3;
+        m_appendMeshBuffer->setIndexCount(newIndices + usedIndices);
+    } else {
         if (!(m_unk_60 & EDO_BATCHING_INSIDE)) {
             drawPendingBatch();
             if (m_unk_110 & EDS_BATCH_LAYOUT_CHANGED) {
@@ -607,25 +608,7 @@ bool IVideoDriver::appendBatch(const boost::intrusive_ptr<const CVertexStreams> 
         drawImpl(streams, primitives, binding);
         if (m_unk_60 & EDO_BATCHING_INSIDE)
             setMaterialInternal(m_unk_FC.get(), 0, m_unk_C0);
-        return true;
     }
-
-    if (!m_appendMeshBuffer->hasEnoughSpace(primitives.m_unk_10 - primitives.m_unk_C, primitives.getPrimitiveCount() * 3)) {
-        drawPendingBatch();
-        if (m_unk_110 & EDS_BATCH_LAYOUT_CHANGED) {
-            m_unk_110 &= ~EDS_BATCH_LAYOUT_CHANGED;
-            m_referenceCounted->configureAppendBuffer(m_appendMeshBuffer);
-        }
-    }
-    m_appendMeshBuffer->beginAppend();
-
-    const unsigned char *attributeMap = m_unk_C0 ? (*m_unk_C0)->m_unk_4 : makeDefaultAttributeMap(streams.get(), DefaultAttribMap);
-    m_referenceCounted->bake(streams, primitives, m_unk_104, m_unk_10C, attributeMap, m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream,
-        m_unk_FC.get(), m_referenceCounted->getVertexAttributeMap()->m_unk_4, this, primitives.m_unk_C, primitives.m_unk_10, 0, primitives.getPrimitiveCount(),
-        m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C, m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / 3, 0xffffffff);
-
-    m_appendMeshBuffer->setVertexCount(static_cast<unsigned short>(primitives.m_unk_10 - primitives.m_unk_C) + static_cast<unsigned short>(m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C));
-    m_appendMeshBuffer->setTriangleCount(primitives.getPrimitiveCount() + m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / 3);
     return true;
 }
 
@@ -741,7 +724,7 @@ void IVideoDriver::onResize(const core::dimension2di &size)
         width = size.Width;
     }
 
-    if (framebuffer->m_unk_34 != core::dimension2di(0, 0)) {
+    if (framebuffer->m_unk_34.Width != 0 || framebuffer->m_unk_34.Height != 0) {
         core::recti area(framebuffer->m_unk_2C, framebuffer->m_unk_C);
         area.clipAgainst(core::recti(0, 0, width, height));
         framebuffer->m_unk_2C.X = area.m_unk_0;
@@ -764,7 +747,7 @@ void IVideoDriver::onResize(const core::dimension2di &size)
 boost::intrusive_ptr<ITexture> IVideoDriver::createTexture(const char *name, const STextureDesc &desc)
 {
     const E_TEXTURE_TYPE type = static_cast<E_TEXTURE_TYPE>(desc.m_unk_0);
-    if (!(m_unk_74 & (1 << ((type + 6) & 0x1f)))) {
+    if (!queryFeature(1 << ((type + 6) & 0x1f))) {
         os::Printer::logf(ELOGL_3, "adding texture %s: %s type not supported", name, getName(type));
         return boost::intrusive_ptr<ITexture>();
     }
@@ -772,11 +755,11 @@ boost::intrusive_ptr<ITexture> IVideoDriver::createTexture(const char *name, con
         os::Printer::logf(ELOGL_3, "adding texture %s: null dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
         return boost::intrusive_ptr<ITexture>();
     }
-    if (!(m_unk_74 & EDF_NON_SQUARE_TEXTURES) && (desc.m_unk_10 != desc.m_unk_14 || (type == ETT_3_D && desc.m_unk_18 != desc.m_unk_10))) {
+    if (!queryFeature(EDF_NON_SQUARE_TEXTURES) && (desc.m_unk_10 != desc.m_unk_14 || (type == ETT_3_D && desc.m_unk_18 != desc.m_unk_10))) {
         os::Printer::logf(ELOGL_3, "adding texture %s: non square dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
         return boost::intrusive_ptr<ITexture>();
     }
-    if (type != ETT_RECTANGLE && !(m_unk_74 & EDF_NON_POWER_OF_TWO_TEXTURES)
+    if (type != ETT_RECTANGLE && !queryFeature(EDF_NON_POWER_OF_TWO_TEXTURES)
         && (!isPowerOfTwo(desc.m_unk_10) || !isPowerOfTwo(desc.m_unk_14) || (type == ETT_3_D && !isPowerOfTwo(desc.m_unk_18)))) {
         os::Printer::logf(ELOGL_3, "adding texture %s: non power-of-two dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
         return boost::intrusive_ptr<ITexture>();
@@ -956,63 +939,65 @@ template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCo
 
 template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCoordType<T>, void>::type IVideoDriver::screen2Device(core::rect<T> &area) const
 {
-    if (m_unk_114 == EO_0 && static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width == 0 && static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height == 0)
-        return;
-
-    T x = area.m_unk_0;
-    T y = area.m_unk_4;
-    screen2DevicePos(x, y);
-    area.m_unk_0 = x;
-    area.m_unk_4 = y;
-    y = area.m_unk_8;
-    x = area.m_unk_C;
-    screen2DevicePos(y, x);
-    area.m_unk_8 = y;
-    area.m_unk_C = x;
-    switch (m_unk_114) {
-    case EO_1:
-        std::swap(area.m_unk_4, area.m_unk_C);
-        break;
-    case EO_2:
-        std::swap(area.m_unk_0, area.m_unk_8);
-        std::swap(area.m_unk_4, area.m_unk_C);
-        break;
-    case EO_3:
-        std::swap(area.m_unk_0, area.m_unk_8);
-        break;
-    default:
-        break;
+    if (m_unk_114 != EO_0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width != 0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height != 0) {
+        T x = area.m_unk_0;
+        T y = area.m_unk_4;
+        screen2DevicePos(x, y);
+        area.m_unk_0 = x;
+        area.m_unk_4 = y;
+        y = area.m_unk_8;
+        x = area.m_unk_C;
+        screen2DevicePos(y, x);
+        const T bottom = x;
+        const T right = y;
+        area.m_unk_8 = right;
+        area.m_unk_C = bottom;
+        switch (m_unk_114) {
+        case EO_1:
+            std::swap(area.m_unk_4, area.m_unk_C);
+            break;
+        case EO_2:
+            std::swap(area.m_unk_0, area.m_unk_8);
+            std::swap(area.m_unk_4, area.m_unk_C);
+            break;
+        case EO_3:
+            std::swap(area.m_unk_0, area.m_unk_8);
+            break;
+        default:
+            break;
+        }
     }
 }
 
 template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCoordType<T>, void>::type IVideoDriver::device2Screen(core::rect<T> &area) const
 {
-    if (m_unk_114 == EO_0 && static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width == 0 && static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height == 0)
-        return;
-
-    T x = area.m_unk_0;
-    T y = area.m_unk_4;
-    device2ScreenPos(x, y);
-    area.m_unk_0 = x;
-    area.m_unk_4 = y;
-    y = area.m_unk_8;
-    x = area.m_unk_C;
-    device2ScreenPos(y, x);
-    area.m_unk_8 = y;
-    area.m_unk_C = x;
-    switch (m_unk_114) {
-    case EO_1:
-        std::swap(area.m_unk_0, area.m_unk_8);
-        break;
-    case EO_2:
-        std::swap(area.m_unk_0, area.m_unk_8);
-        std::swap(area.m_unk_4, area.m_unk_C);
-        break;
-    case EO_3:
-        std::swap(area.m_unk_4, area.m_unk_C);
-        break;
-    default:
-        break;
+    if (m_unk_114 != EO_0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width != 0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height != 0) {
+        T x = area.m_unk_0;
+        T y = area.m_unk_4;
+        device2ScreenPos(x, y);
+        area.m_unk_0 = x;
+        area.m_unk_4 = y;
+        y = area.m_unk_8;
+        x = area.m_unk_C;
+        device2ScreenPos(y, x);
+        const T bottom = x;
+        const T right = y;
+        area.m_unk_8 = right;
+        area.m_unk_C = bottom;
+        switch (m_unk_114) {
+        case EO_1:
+            std::swap(area.m_unk_0, area.m_unk_8);
+            break;
+        case EO_2:
+            std::swap(area.m_unk_0, area.m_unk_8);
+            std::swap(area.m_unk_4, area.m_unk_C);
+            break;
+        case EO_3:
+            std::swap(area.m_unk_4, area.m_unk_C);
+            break;
+        default:
+            break;
+        }
     }
 }
 
@@ -1120,8 +1105,9 @@ IVideoDriver::IVideoDriver(IDevice *device, IShaderManager *shaderManager, CMate
             m_unk_10E = m_globalMaterialParameterManager->getId("SceneAmbientLight");
         }
     }
+    CMaterialRendererManager *const manager = m_unk_B4;
     m_unk_E0 = 0;
-    m_unk_DC = m_unk_B4;
+    m_unk_DC = manager;
 }
 
 bool IVideoDriver::endScene()
@@ -1236,29 +1222,28 @@ bool IVideoDriver::drawPendingBatch()
     if (!m_appendMeshBuffer)
         return true;
     m_appendMeshBuffer->endAppend();
-    if (m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C == 0 || m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 == 0)
-        return true;
+    if (m_appendMeshBuffer->getVertexCount() && m_appendMeshBuffer->getIndexCount()) {
+        m_appendMeshBuffer->setup();
+        const core::matrix4 world(*getTransform(ETS_WORLD));
+        bool restoreWorld = false;
+        if (!world.getDefinitelyIdentityMatrix()) {
+            setTransform(ETS_WORLD, core::matrix4());
+            restoreWorld = true;
+        }
+        const boost::intrusive_ptr<CVertexAttributeMap> *attributeMap = m_unk_C0;
+        m_unk_C0 = &m_referenceCounted->getVertexAttributeMap();
+        drawImpl(m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream, 0);
+        m_unk_C0 = attributeMap;
+        if (restoreWorld)
+            setTransform(ETS_WORLD, world);
 
-    m_appendMeshBuffer->setup();
-    const core::matrix4 world(*getTransform(ETS_WORLD));
-    bool restoreWorld = false;
-    if (!world.getDefinitelyIdentityMatrix()) {
-        setTransform(ETS_WORLD, core::matrix4());
-        restoreWorld = true;
+        m_appendMeshBuffer->clear();
+        m_unk_F4 = (m_unk_F4 + 1U) % m_unk_E8.size();
+        scene::CAppendMeshBuffer *next = m_unk_E8[m_unk_F4].get();
+        if (!m_appendMeshBuffer->compareUsedStreams(next))
+            m_unk_110 |= EDS_BATCH_LAYOUT_CHANGED;
+        m_appendMeshBuffer = next;
     }
-    const boost::intrusive_ptr<CVertexAttributeMap> *attributeMap = m_unk_C0;
-    m_unk_C0 = &m_referenceCounted->getVertexAttributeMap();
-    drawImpl(m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream, 0);
-    m_unk_C0 = attributeMap;
-    if (restoreWorld)
-        setTransform(ETS_WORLD, world);
-
-    m_appendMeshBuffer->clear();
-    m_unk_F4 = (m_unk_F4 + 1U) % m_unk_E8.size();
-    scene::CAppendMeshBuffer *next = m_unk_E8[m_unk_F4].get();
-    if (!m_appendMeshBuffer->compareUsedStreams(next))
-        m_unk_110 |= EDS_BATCH_LAYOUT_CHANGED;
-    m_appendMeshBuffer = next;
     return true;
 }
 
@@ -1273,32 +1258,15 @@ bool IVideoDriver::beginScene()
 
 void IVideoDriver::resetDefaultDynamicLight()
 {
-    CLight *light = m_unk_18.get();
-    light->m_ambientColor_10 = 0.0f;
-    light->m_ambientColor_C = 0.0f;
-    light->m_ambientColor_8 = 0.0f;
-    light->m_ambientColor = 0.0f;
-    light = m_unk_18.get();
-    light->m_diffuseColor.m_unk_C = 0.0f;
-    light->m_diffuseColor.m_unk_8 = 0.0f;
-    light->m_diffuseColor.m_unk_4 = 0.0f;
-    light->m_diffuseColor.m_unk_0 = 0.0f;
-    light = m_unk_18.get();
-    light->m_specularColor_30 = 0.0f;
-    light->m_specularColor_2C = 0.0f;
-    light->m_specularColor_28 = 0.0f;
-    light->m_specularColor = 0.0f;
-    light = m_unk_18.get();
-    light->m_unk_34.X = 1.0f;
-    light->m_unk_34.Y = 0.0f;
-    light->m_unk_34.Z = 0.0f;
-    m_unk_18.get()->m_radius = 0.0f;
-    light = m_unk_18.get();
-    light->m_innerConeAngle = 0.0f;
-    light->m_outerConeAngle = 0.0f;
-    m_unk_18.get()->m_falloff = 0.0f;
-    reinterpret_cast<unsigned short *>(m_unk_18.get())[0x2c] = 3;
-    reinterpret_cast<char *>(m_unk_18.get())[0x5a] = 0;
+    m_unk_18->setAmbientColor(SColorf(0.0f, 0.0f, 0.0f, 0.0f));
+    m_unk_18->setDiffuseColor(SColorf(0.0f, 0.0f, 0.0f, 0.0f));
+    m_unk_18->setSpecularColor(SColorf(0.0f, 0.0f, 0.0f, 0.0f));
+    m_unk_18->setAttenuation(core::vector3df(1.0f, 0.0f, 0.0f));
+    m_unk_18->setRadius(0.0f);
+    m_unk_18->setConeAngles(0.0f, 0.0f);
+    m_unk_18->setFalloff(0.0f);
+    m_unk_18->setType(3);
+    m_unk_18->setCastShadows(false);
 }
 
 inline void IVideoDriver::setMaterialInternal(CMaterial *material, unsigned char technique, const boost::intrusive_ptr<CVertexAttributeMap> *attributeMap)
@@ -1307,7 +1275,7 @@ inline void IVideoDriver::setMaterialInternal(CMaterial *material, unsigned char
     m_unk_C4 = material;
     m_unk_D0 = technique;
     m_unk_C0 = attributeMap;
-    if (material != committed || isChanged(*committed) || technique != m_unk_D1) {
+    if (committed != material || isChanged(*committed) || technique != m_unk_D1) {
         commitCurrentMaterial();
         m_unk_C8 = material;
         m_unk_D1 = technique;

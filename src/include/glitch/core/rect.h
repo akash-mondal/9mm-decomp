@@ -16,7 +16,7 @@ template<typename T0> struct rect {
     FORCE_INLINE rect(T0 x, T0 y, T0 x2, T0 y2) : m_unk_0(x), m_unk_4(y), m_unk_8(x2), m_unk_C(y2) {}
     FORCE_INLINE rect(const rect<T0> &other) : m_unk_0(other.m_unk_0), m_unk_4(other.m_unk_4), m_unk_8(other.m_unk_8), m_unk_C(other.m_unk_C) {}
     FORCE_INLINE rect(const position2d<T0> &upperLeft, const position2d<T0> &lowerRight) : m_unk_0(upperLeft.X), m_unk_4(upperLeft.Y), m_unk_8(lowerRight.X), m_unk_C(lowerRight.Y) {}
-    FORCE_INLINE rect(const position2d<T0> &pos, const dimension2d<T0> &size) : m_unk_0(pos.X), m_unk_4(pos.Y), m_unk_8(pos.X + size.Width), m_unk_C(pos.Y + size.Height) {}
+    FORCE_INLINE rect(const position2d<T0> &pos, const dimension2d<T0> &size) : m_unk_0(pos.X), m_unk_4(pos.Y) { const T0 bottom = pos.Y + size.Height; m_unk_8 = pos.X + size.Width; m_unk_C = bottom; } // LowerRightCorner(x, y): y is computed first
     FORCE_INLINE rect<T0> &operator=(const rect<T0> &other) { m_unk_0 = other.m_unk_0; m_unk_4 = other.m_unk_4; m_unk_8 = other.m_unk_8; m_unk_C = other.m_unk_C; return *this; }
     FORCE_INLINE rect<T0> operator+(const position2d<T0>& pos) const { rect<T0> ret(*this); return ret+=pos; }
     FORCE_INLINE rect<T0> &operator+=(const position2d<T0> &pos) { m_unk_0 += pos.X; m_unk_4 += pos.Y; m_unk_8 += pos.X; m_unk_C += pos.Y; return *this; }

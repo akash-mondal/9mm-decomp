@@ -73,19 +73,20 @@ template<typename T> struct SNormalRange;
 template<> struct SNormalRange<char> { static float getScale() { return 1.0f / 127.0f; } };
 template<> struct SNormalRange<short> { static float getScale() { return 1.0f / 32767.0f; } };
 
-template<typename T> static inline void expandComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformNormalComponent &)
+template<typename T> static inline vector3df *expandComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformNormalComponent &)
 {
     while (count-- != 0) {
         *target = vector3df(source->X * SNormalRange<T>::getScale(), source->Y * SNormalRange<T>::getScale(), source->Z * SNormalRange<T>::getScale());
         target = advance(target, targetStride);
         source = advance(source, sourceStride);
     }
+    return target;
 }
-template<typename T> static inline void expandComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformPositionComponent &component)
+template<typename T> static inline vector3df *expandComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformPositionComponent &component)
 {
     if (!component.m_scale && !component.m_offset) {
         while (count-- != 0) {
-            *target = vector3df(source->X, source->Y, source->Z);
+            *target = toFloats(*source);
             target = advance(target, targetStride);
             source = advance(source, sourceStride);
         }
@@ -98,8 +99,9 @@ template<typename T> static inline void expandComponents(vector3df *target, unsi
             source = advance(source, sourceStride);
         }
     }
+    return target;
 }
-template<typename T> static inline void expandComponents(vector2df *target, unsigned int targetStride, const vector2d<T> *source, unsigned int sourceStride, unsigned short count, const STransformTexCoordComponent &component)
+template<typename T> static inline vector2df *expandComponents(vector2df *target, unsigned int targetStride, const vector2d<T> *source, unsigned int sourceStride, unsigned short count, const STransformTexCoordComponent &component)
 {
     while (count-- != 0) {
         target->X = source->X * component.m_scale->X + component.m_offset->X;
@@ -107,31 +109,35 @@ template<typename T> static inline void expandComponents(vector2df *target, unsi
         target = advance(target, targetStride);
         source = advance(source, sourceStride);
     }
+    return target;
 }
 
-template<typename T> static inline void transformComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformPositionComponent &component)
+template<typename T> static inline vector3df *transformComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformPositionComponent &component)
 {
     while (count-- != 0) {
         transformComponent<T>(*target, toFloats(*source), component);
         target = advance(target, targetStride);
         source = advance(source, sourceStride);
     }
+    return target;
 }
-template<typename T> static inline void transformComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformNormalComponent &component)
+template<typename T> static inline vector3df *transformComponents(vector3df *target, unsigned int targetStride, const vector3d<T> *source, unsigned int sourceStride, unsigned short count, const STransformNormalComponent &component)
 {
     while (count-- != 0) {
         transformComponent<T>(*target, toFloats(*source), component);
         target = advance(target, targetStride);
         source = advance(source, sourceStride);
     }
+    return target;
 }
-template<typename T> static inline void transformComponents(vector2df *target, unsigned int targetStride, const vector2d<T> *source, unsigned int sourceStride, unsigned short count, const STransformTexCoordComponent &component)
+template<typename T> static inline vector2df *transformComponents(vector2df *target, unsigned int targetStride, const vector2d<T> *source, unsigned int sourceStride, unsigned short count, const STransformTexCoordComponent &component)
 {
     while (count-- != 0) {
         transformComponent<T>(*target, toFloats(*source), component);
         target = advance(target, targetStride);
         source = advance(source, sourceStride);
     }
+    return target;
 }
 
 template<typename T> static inline T *copyElements(T *target, unsigned int targetStride, const T *source, unsigned int sourceStride, unsigned int count)
@@ -143,7 +149,7 @@ template<typename T> static inline T *copyElements(T *target, unsigned int targe
     }
     return target;
 }
-template<typename T> static inline void fillElements(T *target, unsigned int targetStride, const T &value, unsigned int count)
+template<typename T> static inline void fillElements(T *target, unsigned int targetStride, T value, unsigned int count)
 {
     while (count-- != 0) {
         *target = value;
@@ -155,19 +161,15 @@ template<typename T> static inline void fillElements(T *target, unsigned int tar
 template<typename M0, typename M1, typename M2> HEADER_INLINE M0 *copyComponent(M0 *target, unsigned int targetStride, const M1 *source, unsigned int sourceStride, unsigned short count, const M2 &component)
 {
     if (!component.definitelyIdentityMatrix)
-        transformComponents(target, targetStride, source, sourceStride, count, component);
-    else
-        expandComponents(target, targetStride, source, sourceStride, count, component);
-    return advance(target, targetStride * count);
+        return transformComponents(target, targetStride, source, sourceStride, count, component);
+    return expandComponents(target, targetStride, source, sourceStride, count, component);
 }
 
 // 0x3ade98, 0x3ae2fc, 0x3ae5f0: from floats
 template<typename M0, typename M1> HEADER_INLINE M0 *copyComponent(M0 *target, unsigned int targetStride, const M0 *source, unsigned int sourceStride, unsigned short count, const M1 &component)
 {
-    if (!component.definitelyIdentityMatrix) {
-        transformComponents(target, targetStride, source, sourceStride, count, component);
-        return advance(target, targetStride * count);
-    }
+    if (!component.definitelyIdentityMatrix)
+        return transformComponents(target, targetStride, source, sourceStride, count, component);
     return copyElements(target, targetStride, source, sourceStride, count);
 }
 
@@ -224,8 +226,9 @@ enum { STREAMS_COMPRESSED_POSITION = 4, STREAMS_COMPRESSED_TEXCOORD0 = 8 };
 template<bool M0, bool M1, bool M2> HEADER_INLINE void overrideVertexStreams(const unsigned char *sourceMap, const boost::intrusive_ptr<const glitch::video::CVertexStreams> &source, unsigned short first, unsigned short last, const unsigned char *targetMap, const boost::intrusive_ptr<glitch::video::CVertexStreams> &target, const glitch::video::CMaterial *material, unsigned char technique, const glitch::video::IVideoDriver *driver, unsigned short targetFirst, unsigned int attributeMask)
 {
     const boost::intrusive_ptr<const video::IShader> shader = material->m_unk_4->m_unk_18[technique].m_renderPass->m_shader;
-    const unsigned int activeAttributes = target->m_unk_4 & shader->m_unk_24;
-    const unsigned int attributeCount = shader->m_unk_28;
+    const unsigned int shaderAttributes = shader->m_unk_24;
+    const unsigned int targetAttributes = target->m_unk_4;
+    const unsigned char attributeCount = shader->m_unk_28;
     video::SVertexStream::SMapBuffer<const void> sourceBuffers[30];
     video::SVertexStream::SMapBuffer<void> targetBuffers[30];
     const unsigned short count = last - first;
@@ -233,80 +236,16 @@ template<bool M0, bool M1, bool M2> HEADER_INLINE void overrideVertexStreams(con
     bool hasColor = false;
 
     for (unsigned int i = 0; i != attributeCount; ++i) {
-        const unsigned int attribute = shader->m_unk_10[i].m_type;
+        const video::E_VERTEX_ATTRIBUTE attribute = static_cast<video::E_VERTEX_ATTRIBUTE>(shader->m_unk_10[i].m_type);
         const unsigned int attributeBit = 1 << attribute;
-        if (!(attributeMask & (activeAttributes & attributeBit)))
+        if (!(attributeMask & (targetAttributes & shaderAttributes & attributeBit)))
             continue;
 
         const unsigned char sourceIndex = sourceMap[attribute];
         const unsigned char targetIndex = targetMap[attribute];
-        if (sourceIndex != NO_STREAM && source->getStreams()[sourceIndex].m_unk_0) {
-            const video::SVertexStream &sourceStream = source->getStreams()[sourceIndex];
-            video::SVertexStream &targetStream = target->getStreams()[targetIndex];
-            if (!targetBuffers[targetIndex].m_unk_4)
-                targetBuffers[targetIndex].reset(targetStream, video::EBMA_4);
-            if (!sourceBuffers[sourceIndex].m_unk_4)
-                sourceBuffers[sourceIndex].reset(sourceStream, video::EBRMA_1);
-            const unsigned char *from = sourceBuffers[sourceIndex].m_unk_4 + sourceStream.m_unk_E * first;
-            unsigned char *to = targetBuffers[targetIndex].m_unk_4 + targetFirst * targetStream.m_unk_E;
-
-            switch (attribute) {
-            case ATTRIBUTE_COLOR: {
-                unsigned short vertex = 0;
-                while (vertex++ < count) {
-                    *reinterpret_cast<video::SColor *>(to) = *reinterpret_cast<const video::SColor *>(from);
-                    from += sourceStream.m_unk_E;
-                    to += targetStream.m_unk_E;
-                }
-                break;
-            }
-            case ATTRIBUTE_POSITION: {
-                const vector3df *scale = 0;
-                const vector3df *offset = 0;
-                if (source->m_unk_E & STREAMS_COMPRESSED_POSITION) {
-                    offset = reinterpret_cast<const vector3df *>(source->m_unk_10);
-                    scale = offset;
-                }
-                STransformPositionComponent component(matrix4(*driver->getTransform(video::ETS_WORLD)), scale, offset);
-                copyComponentSF<vector3df, STransformPositionComponent>(reinterpret_cast<vector3df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
-                break;
-            }
-            case ATTRIBUTE_TEXCOORD0:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case ATTRIBUTE_TEXCOORD7: {
-                const unsigned char set = sourceStream.m_unk_8 - ATTRIBUTE_TEXCOORD0;
-                const matrix4 identity;
-                const vector3df *scale = 0;
-                const vector3df *offset = 0;
-                if (source->m_unk_E & (STREAMS_COMPRESSED_TEXCOORD0 << set)) {
-                    const vector3df (*compression)[2] = reinterpret_cast<const vector3df (*)[2]>(source->m_unk_10); // of the position, then of every set
-                    offset = &compression[set + 1][1];
-                    scale = &compression[set + 1][0];
-                }
-                STransformTexCoordComponent component(identity, scale, offset);
-                copyComponentSF<vector2df, STransformTexCoordComponent>(reinterpret_cast<vector2df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
-                break;
-            }
-            case ATTRIBUTE_NORMAL:
-            case ATTRIBUTE_TANGENT0:
-            case 21:
-            case 22:
-            case 23:
-            case 24:
-            case 25:
-            case 26:
-            case ATTRIBUTE_BINORMAL3: {
-                STransformNormalComponent component(matrix4(*driver->getTransform(video::ETS_WORLD)));
-                copyComponentBSF<vector3df, STransformNormalComponent>(reinterpret_cast<vector3df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
-                break;
-            }
-            }
-        } else if (targetIndex != NO_STREAM) {
+        if (sourceIndex == NO_STREAM || !source->getStreams()[sourceIndex].m_unk_0) {
+            if (targetIndex == NO_STREAM)
+                continue;
             video::SVertexStream &targetStream = target->getStreams()[targetIndex];
             if (!targetStream.m_unk_0)
                 continue;
@@ -316,6 +255,16 @@ template<bool M0, bool M1, bool M2> HEADER_INLINE void overrideVertexStreams(con
 
             // the source has no such attribute: write a default
             switch (attribute) {
+            case ATTRIBUTE_TEXCOORD0:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case ATTRIBUTE_TEXCOORD7:
+                fillElements(reinterpret_cast<vector2df *>(to), targetStream.m_unk_E, vector2df(0.0f, 0.0f), count);
+                break;
             case ATTRIBUTE_NORMAL:
             case ATTRIBUTE_TANGENT0:
             case 21:
@@ -336,17 +285,76 @@ template<bool M0, bool M1, bool M2> HEADER_INLINE void overrideVertexStreams(con
                 }
                 fillElements(reinterpret_cast<video::SColor *>(to), targetStream.m_unk_E, color, count);
                 break;
-            case ATTRIBUTE_TEXCOORD0:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case ATTRIBUTE_TEXCOORD7:
-                fillElements(reinterpret_cast<vector2df *>(to), targetStream.m_unk_E, vector2df(0.0f, 0.0f), count);
-                break;
             }
+            continue;
+        }
+
+        const video::SVertexStream &sourceStream = source->getStreams()[sourceIndex];
+        video::SVertexStream &targetStream = target->getStreams()[targetIndex];
+        if (!targetBuffers[targetIndex].m_unk_4)
+            targetBuffers[targetIndex].reset(targetStream, video::EBMA_4);
+        if (!sourceBuffers[sourceIndex].m_unk_4)
+            sourceBuffers[sourceIndex].reset(sourceStream, video::EBRMA_1);
+        const unsigned char *from = sourceBuffers[sourceIndex].m_unk_4 + sourceStream.m_unk_E * first;
+        unsigned char *to = targetBuffers[targetIndex].m_unk_4 + targetFirst * targetStream.m_unk_E;
+
+        switch (attribute) {
+        case ATTRIBUTE_POSITION: {
+            const vector3df *scale = 0;
+            const vector3df *offset = 0;
+            if (source->m_unk_E & STREAMS_COMPRESSED_POSITION) {
+                offset = reinterpret_cast<const vector3df *>(source->m_unk_10);
+                scale = offset;
+            }
+            STransformPositionComponent component(matrix4(*driver->getTransform(video::ETS_WORLD)), scale, offset);
+            copyComponentSF<vector3df, STransformPositionComponent>(reinterpret_cast<vector3df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
+            break;
+        }
+        case ATTRIBUTE_TEXCOORD0:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case ATTRIBUTE_TEXCOORD7: {
+            const unsigned char set = sourceStream.m_unk_8 - ATTRIBUTE_TEXCOORD0;
+            const matrix4 identity;
+            const vector3df *scale = 0;
+            const vector3df *offset = 0;
+            if (source->m_unk_E & (STREAMS_COMPRESSED_TEXCOORD0 << set)) {
+                const vector3df *compression = reinterpret_cast<const vector3df *>(source->m_unk_10); // scale and offset of the position, then of every set
+                offset = &compression[set * 2 + 3];
+                scale = &compression[(set + 1) * 2];
+            }
+            STransformTexCoordComponent component(identity, scale, offset);
+            copyComponentSF<vector2df, STransformTexCoordComponent>(reinterpret_cast<vector2df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
+            break;
+        }
+        case ATTRIBUTE_NORMAL:
+        case ATTRIBUTE_TANGENT0:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+        case ATTRIBUTE_BINORMAL3: {
+            STransformNormalComponent component(matrix4(*driver->getTransform(video::ETS_WORLD)));
+            copyComponentBSF<vector3df, STransformNormalComponent>(reinterpret_cast<vector3df *>(to), targetStream.m_unk_E, from, sourceStream.m_unk_E, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(sourceStream.m_unk_A), count, component);
+            break;
+        }
+        case ATTRIBUTE_COLOR: {
+            const unsigned char *sourceColor = from;
+            unsigned char *targetColor = to;
+            unsigned short vertex = 0;
+            while (vertex++ < count) {
+                *reinterpret_cast<video::SColor *>(targetColor) = *reinterpret_cast<const video::SColor *>(sourceColor);
+                sourceColor += sourceStream.m_unk_E;
+                targetColor += targetStream.m_unk_E;
+            }
+            break;
+        }
         }
     }
 }

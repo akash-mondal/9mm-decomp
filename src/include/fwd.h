@@ -262,7 +262,7 @@ enum E_COMPARE_FUNC { ECF_2 = 2, ECF_3 = 3, ECF_7 = 7 }; // values seen in the c
 enum E_POLYGON_MODE { EPM_0 = 0, EPM_1 = 1 }; // values seen in the code, names unknown
 enum E_STENCIL_OP { ESO_0 = 0 }; // values seen in the code, names unknown
 enum E_ORIENTATION { EO_0 = 0, EO_1 = 1, EO_2 = 2, EO_3 = 3, EO_255 = 255 }; // values seen in the code, names unknown
-enum E_TEXTURE_TYPE { ETT_2_D = 0, ETT_3_D = 1, ETT_CUBE_MAP = 2, ETT_RECTANGLE = 3 }; // names from the string table in the binary
+enum E_TEXTURE_TYPE { ETT_2_D = 0, ETT_3_D = 1, ETT_CUBE_MAP = 2, ETT_RECTANGLE = 3, ETT_UNKNOWN = 0xff }; // names from the string table in the binary
 enum E_TEXTURE_LAYOUT { ETL_LINEAR = 0, ETL_LINEAR_UNIFORM_PITCH = 1, ETL_TILED_32 = 2, ETL_SWIZZLED = 3 }; // names from the string table in the binary
 enum E_VERTEX_ATTRIBUTE { // names from the string table in the binary
     EVA_POSITION = 0, EVA_TEX_COORD0 = 1, EVA_TEX_COORD1 = 2, EVA_TEX_COORD2 = 3, EVA_TEX_COORD3 = 4, EVA_TEX_COORD4 = 5,

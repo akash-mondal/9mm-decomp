@@ -382,8 +382,13 @@ bool render_handler_glitch::is_visible(const gameswf::rect &bound)
     frame.m_unk_4 = m_unk_328;
     frame.m_unk_8 = 0.0f;
     frame.m_unk_C = m_unk_32C;
-    return !(bound.m_unk_0 > frame.m_unk_4 || bound.m_unk_4 < frame.m_unk_0
-        || bound.m_unk_C < frame.m_unk_8 || bound.m_unk_8 > frame.m_unk_C);
+    if (bound.m_unk_0 > frame.m_unk_4)
+        return false;
+    if (frame.m_unk_0 > bound.m_unk_4)
+        return false;
+    if (frame.m_unk_8 > bound.m_unk_C)
+        return false;
+    return bound.m_unk_8 <= frame.m_unk_C;
 }
 
 void bitmap_info_ogl::unlock()

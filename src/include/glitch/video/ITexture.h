@@ -10,7 +10,7 @@ namespace glitch { namespace video {
 // size about 0x40 (never allocated alone)
 struct ITexture : glitch::IReferenceCounted {
     virtual ~ITexture(); // slot +0x00 0x3c6f9e
-    virtual int bindImpl(bool) = 0; // slot +0x0C
+    virtual bool bindImpl(bool) = 0; // slot +0x0C
     virtual void unbindImpl() = 0; // slot +0x10
     virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char) = 0; // slot +0x14
     virtual void unmapImpl() const = 0; // slot +0x18

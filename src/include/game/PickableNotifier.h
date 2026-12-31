@@ -10,7 +10,7 @@ struct PickableNotifier {
     ~PickableNotifier(); // 0x76bc2
     void Enable(bool); // 0x76788
     int Update(); // 0x767fc
-    int PickNotify(int, int); // 0x769be
+    void PickNotify(int, int); // 0x769be
 
     std::deque<std::pair<int, std::string> > m_unk_0; // +0x0
     int m_unk_28[3]; // +0x28

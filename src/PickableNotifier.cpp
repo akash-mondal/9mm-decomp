@@ -34,13 +34,12 @@ PickableNotifier::PickableNotifier()
     FlashManager::GetInstance()->GotoFrame("ammo_anim3", 60, false);
 }
 
-int PickableNotifier::PickNotify(int item, int amount)
+void PickableNotifier::PickNotify(int item, int amount)
 {
     char text[16] = "";
     if (amount)
         itoa(amount, text);
     m_unk_0.push_back(std::make_pair(item, std::string(text)));
-    return 0;
 }
 
 void PickableNotifier::Enable(bool enable)
