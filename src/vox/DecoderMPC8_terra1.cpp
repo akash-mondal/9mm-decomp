@@ -2,9 +2,11 @@
 #include "vox/DecoderMPC8.h"
 #include "vox/DecoderMPC8Cursor.h"
 #include "vox/StreamCursorInterface.h"
+#include "vox/StreamInterface.h"
 #include "game/mpc_reader_t.h"
 #include "functions.h"
 #include <new>
+#include "globals.h"
 
 extern "C" {
 void *mpc_demux_init(mpc_reader_t *);
@@ -12,13 +14,58 @@ void mpc_demux_get_info(void *, void *);
 }
 
 struct mpc_reader_layout {
-    bool (*read)(mpc_reader_t *, void *, int);
+    int (*read)(mpc_reader_t *, void *, int);
     bool (*seek)(mpc_reader_t *, int);
-    bool (*tell)(mpc_reader_t *);
-    bool (*get_size)(mpc_reader_t *);
+    int (*tell)(mpc_reader_t *);
+    int (*get_size)(mpc_reader_t *);
     bool (*canseek)(mpc_reader_t *);
     void *data;
 };
+
+int mpc_read(mpc_reader_t *reader, void *ptr, int size)
+{
+    vox::StreamCursorInterface *stream = static_cast<vox::StreamCursorInterface *>(reinterpret_cast<mpc_reader_layout *>(reader)->data);
+    if (!stream)
+        return 0;
+    return stream->Read(static_cast<unsigned char *>(ptr), size);
+}
+
+bool mpc_seek(mpc_reader_t *reader, int offset)
+{
+    vox::StreamCursorInterface *stream = static_cast<vox::StreamCursorInterface *>(reinterpret_cast<mpc_reader_layout *>(reader)->data);
+    if (!stream)
+        return false;
+    return stream->Seek(offset, 0) == 0;
+}
+
+int mpc_tell(mpc_reader_t *reader)
+{
+    vox::StreamCursorInterface *stream = static_cast<vox::StreamCursorInterface *>(reinterpret_cast<mpc_reader_layout *>(reader)->data);
+    if (!stream)
+        return 0;
+    return stream->Tell();
+}
+
+int mpc_getsize(mpc_reader_t *reader)
+{
+    vox::StreamCursorInterface *stream = static_cast<vox::StreamCursorInterface *>(reinterpret_cast<mpc_reader_layout *>(reader)->data);
+    if (!stream)
+        return 0;
+    vox::StreamInterface *iface = stream->m_streamInterface;
+    if (!iface)
+        return 0;
+    return iface->Size();
+}
+
+namespace vox { struct _VoxMPC8NewTag {}; }
+inline void *operator new(size_t size, vox::VoxMemHint hint, vox::_VoxMPC8NewTag)
+{
+    return VoxAlloc(size, hint);
+}
+inline void operator delete(void *ptr, vox::VoxMemHint, vox::_VoxMPC8NewTag)
+{
+    VoxFree(ptr);
+}
 
 namespace vox {
 
@@ -32,14 +79,12 @@ void DecoderMPC8::DestroyCursor(DecoderCursorInterface *cursor)
 
 DecoderCursorInterface *DecoderMPC8::CreateNewCursor(StreamCursorInterface *stream)
 {
-    void *storage = VoxAlloc(sizeof(DecoderMPC8Cursor), static_cast<VoxMemHint>(0));
-    return new (storage) DecoderMPC8Cursor(this, stream);
+    return new (static_cast<VoxMemHint>(0), _VoxMPC8NewTag()) DecoderMPC8Cursor(this, stream);
 }
 
 DecoderInterface *DecoderMPC8Factory(void *params)
 {
-    void *storage = VoxAlloc(sizeof(DecoderMPC8), static_cast<VoxMemHint>(0));
-    DecoderMPC8 *dec = new (storage) DecoderMPC8();
+    DecoderMPC8 *dec = new (static_cast<VoxMemHint>(0), _VoxMPC8NewTag()) DecoderMPC8();
     int *p = reinterpret_cast<int *>(dec->pad_4);
     *p = params ? *static_cast<int *>(params) : -1;
     return dec;
@@ -91,4 +136,8 @@ DecoderMPC8Cursor::DecoderMPC8Cursor(DecoderInterface *decoder, StreamCursorInte
     m_trackParams.m_numSamples = 0;
 }
 
+}
+
+vox::DecoderMPC8::~DecoderMPC8()
+{
 }

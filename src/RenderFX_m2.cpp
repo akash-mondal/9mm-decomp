@@ -45,7 +45,5 @@ void RenderFX::Update(int dt, bool pause)
         }
     }
 
-    if (root) {
-        root->drop_ref();
-    }
+    root->drop_ref();
 }

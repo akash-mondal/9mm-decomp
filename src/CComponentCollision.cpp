@@ -21,3 +21,9 @@ void CComponentCollision::Load(CMemoryStream *stream)
 CComponentCollision::CComponentCollision()
 {
 }
+
+void CContainerCollisionLink::Load(CMemoryStream *stream)
+{
+    stream->ReadString(m_unk_0);
+    m_unk_4 = stream->ReadInt();
+}

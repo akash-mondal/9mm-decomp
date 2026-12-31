@@ -7,6 +7,7 @@
 namespace vox {
 // size about 0x14 (never allocated alone)
 struct FileSystemInterface {
+    FileSystemInterface() : m_unk_4(false), m_zipReader(0) {}
     virtual ~FileSystemInterface(); // slot +0x00 0x1cd64e
     virtual vox::FileInterface *OpenFile(char *, vox::VoxFileAccessMode); // slot +0x08 0x1cd446
     virtual int CloseFile(vox::FileInterface *); // slot +0x0C 0x1cd278

@@ -46,8 +46,9 @@ unsigned char CMaterial::getTechnique() const
             *reinterpret_cast<const char *const *>(mgr + 0x18)
             + rendererId * 8 + 4);
         const int base = entry[7]; // +0x1c
-        if (base != -1)
-            technique = remapTable[remapSet][base + technique];
+        if (base != -1) {
+            technique = *(remapTable[remapSet] + base + technique);
+        }
     }
     return technique;
 }

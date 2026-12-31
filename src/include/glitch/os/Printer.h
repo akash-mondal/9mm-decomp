@@ -13,6 +13,6 @@ struct Printer {
     static glitch::ELOG_LEVEL getLogLevel(); // 0x3331ec
     static void logf(glitch::ELOG_LEVEL, const char *, ...); // 0x333302
 
-    static int Logger; // 0x51cc18
+    static glitch::CLogger *Logger; // 0x51cc18
 };
 }}

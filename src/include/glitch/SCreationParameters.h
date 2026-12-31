@@ -25,7 +25,7 @@ struct SCreationParameters {
     bool m_unk_24; // +0x24
     bool m_unk_25; // +0x25
     bool m_unk_26; // +0x26
-    int m_unk_28; // +0x28
+    glitch::IEventReceiver *m_unk_28; // +0x28
     int m_unk_2C; // +0x2C
     bool m_unk_30; // +0x30
     int m_unk_34; // +0x34

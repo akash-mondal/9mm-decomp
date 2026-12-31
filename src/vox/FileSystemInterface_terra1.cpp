@@ -51,18 +51,16 @@ bool FileInterface::Write(const void *src, int size, int count)
 
 int FileLimited::Read(void *dst, int size, int count)
 {
-    if (!io_read()) return 0;
-    long long unit = size;
-    long long wanted = count;
     int result = 0;
-    if (static_cast<long long>(m_unk_18) + unit * wanted <= m_unk_14) {
+    if (m_unk_18 + count * size <= m_unk_14) {
         result = io_read()(dst, size, count, m_filePtr);
-        m_unk_18 += static_cast<int>(unit * result);
+        m_unk_18 += result * size;
     } else {
-        int fit = size == 0 ? 0 : (m_unk_14 - m_unk_18) / size;
-        if (fit <= 0) return 0;
-        result = io_read()(dst, size, fit, m_filePtr);
-        m_unk_18 += static_cast<int>(unit * result);
+        int fit = (m_unk_14 - m_unk_18) / size;
+        if (fit > 0) {
+            result = io_read()(dst, size, fit, m_filePtr);
+            m_unk_18 += result * size;
+        }
     }
     return result;
 }
@@ -116,9 +114,10 @@ FileSystemInterface::~FileSystemInterface()
 void FileSystemInterface::DestroyInstance() throw()
 {
     if (m_instance) {
-        delete m_instance;
-        m_instance = 0;
+        m_instance->~FileSystemStdio();
+        VoxFree(m_instance);
     }
+    m_instance = 0;
 }
 
 FileSystemStdio *FileSystemInterface::GetInstance()

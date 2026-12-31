@@ -10,6 +10,7 @@
 #include "gameswf/line_style.h"
 #include "gameswf/rect.h"
 #include "gameswf/render_cache.h"
+#include "gameswf/rgba.h"
 #include "gameswf/smart_ptr.h"
 #include "gameswf/text_glyph_record.h"
 #include "gameswf/tu_string.h"
@@ -20,8 +21,12 @@ struct edit_text_character : gameswf::character {
     struct text_attributes;
     // size about 0x10 (never allocated alone)
     struct text_attributes {
+        FORCE_INLINE text_attributes() : m_font(), m_unk_4(12), m_unk_C(false)
+        {
+            reinterpret_cast<rgba *>(&m_unk_8)->set(0, 0, 0, 1);
+        }
 
-        gameswf::font *m_font; // +0x0
+        gameswf::smart_ptr<gameswf::font> m_font; // +0x0
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8
         bool m_unk_C; // +0xC

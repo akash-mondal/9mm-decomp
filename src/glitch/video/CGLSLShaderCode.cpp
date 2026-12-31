@@ -1,12 +1,95 @@
+// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/video/CGLSLShaderCode.h"
-#include "glitch/io/IAttributes.h"
+#include "glitch/core/SScopedProcessArray.h"
+#include "glitch/os/Printer.h"
+#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
+#include <cstring>
 
-void glitch::video::CGLSLShaderCode::serializeAttributes(glitch::io::IAttributes *attributes) const
+extern "C" {
+int glCreateShader(unsigned int);
+void glDeleteShader(unsigned int);
+void glShaderSource(unsigned int, int, const char **, const int *);
+void glCompileShader(unsigned int);
+void glGetShaderiv(unsigned int, unsigned int, int *);
+void glGetShaderInfoLog(unsigned int, int, int *, char *);
+void glGetProgramInfoLog(unsigned int, int, int *, char *);
+}
+
+namespace glitch { namespace video {
+
+enum {
+    GL_FRAGMENT_SHADER = 0x8b30,
+    GL_VERTEX_SHADER = 0x8b31,
+    GL_SHADER_TYPE = 0x8b4f,
+    GL_COMPILE_STATUS = 0x8b81,
+    GL_INFO_LOG_LENGTH = 0x8b84
+};
+
+CGLSLShaderCode::CGLSLShaderCode(const char *name, const char **sources, E_SHADER_TYPE type, CProgrammableGLDriver<CGLSLShaderHandler> *driver, bool compile)
+    : IShaderCode(name), m_unk_C(driver), m_unk_10(0), m_unk_14(false)
+{
+    const char **end = sources;
+    while (*end)
+        ++end;
+    createShader(type == EST_4 ? GL_VERTEX_SHADER : GL_FRAGMENT_SHADER, sources, end - sources);
+    if (compile)
+        compileShader();
+}
+
+bool CGLSLShaderCode::compileShader() const
+{
+    if (m_unk_14)
+        return false;
+
+    glCompileShader(m_unk_10);
+
+    int compiled = 0;
+    glGetShaderiv(m_unk_10, GL_COMPILE_STATUS, &compiled);
+    int logSize = 0;
+    glGetShaderiv(m_unk_10, GL_INFO_LOG_LENGTH, &logSize);
+    if (!compiled) {
+        core::SScopedProcessArray<char> log(logSize);
+        int written;
+        glGetShaderInfoLog(m_unk_10, logSize, &written, log.get());
+        int type;
+        glGetShaderiv(m_unk_10, GL_SHADER_TYPE, &type);
+        os::Printer::logf(ELOGL_3, "GLSL %s shader failed to compile\n%s", type == GL_VERTEX_SHADER ? "vertex" : "fargment", log.get());
+        return false;
+    }
+
+    if (logSize > 1) {
+        core::SScopedProcessArray<char> log(logSize);
+        int written;
+        glGetProgramInfoLog(m_unk_10, logSize, &written, log.get());
+        int type;
+        glGetShaderiv(m_unk_10, GL_SHADER_TYPE, &type);
+        if (strstr(log.get(), "WARNING"))
+            os::Printer::logf(ELOGL_2, "GLSL %s shader program have warnings\n%s", type == GL_VERTEX_SHADER ? "vertex" : "fargment", log.get());
+    }
+    m_unk_14 = true;
+    return true;
+}
+
+CGLSLShaderCode::~CGLSLShaderCode()
+{
+    glDeleteShader(m_unk_10);
+}
+
+void CGLSLShaderCode::createShader(int type, const char **sources, int count)
+{
+    if (!m_unk_10)
+        m_unk_10 = glCreateShader(type);
+    glShaderSource(m_unk_10, count, sources, 0);
+}
+
+void CGLSLShaderCode::deserializeAttributes(io::IAttributes *attributes)
 {
 }
 
-void glitch::video::CGLSLShaderCode::deserializeAttributes(glitch::io::IAttributes *attributes)
+void CGLSLShaderCode::serializeAttributes(io::IAttributes *attributes) const
 {
 }
+
+}}

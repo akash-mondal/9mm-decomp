@@ -16,6 +16,10 @@ static VoxSoundManager *GetSoundManager()
     return VoxSoundManager::Singleton;
 }
 
+EnemySoundsManager::EnemySoundGroup::EnemySoundGroup()
+{
+}
+
 EnemySoundsManager::EnemySoundGroup::~EnemySoundGroup()
 {
 }

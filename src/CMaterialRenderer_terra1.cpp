@@ -64,9 +64,10 @@ unsigned char CMaterialRenderer::getTechniqueID(const char *name) const
 void CMaterialRenderer::setRenderState(unsigned char technique, unsigned char pass, const detail::renderpass::SRenderState &state)
 {
     STechnique *techniques = m_unk_18;
-    if (memcmp(&techniques[technique].m_renderPass[pass], &state, sizeof(state)) != 0) {
-        static_cast<detail::renderpass::SRenderState &>(techniques[technique].m_renderPass[pass]) = state;
-        techniques[technique].m_renderPass[pass].m_unk_30 = true;
+    SRenderPass &target = techniques[technique].m_renderPass[pass];
+    if (memcmp(&target, &state, sizeof(state)) != 0) {
+        static_cast<detail::renderpass::SRenderState &>(target) = state;
+        target.m_unk_30 = true;
     }
 }
 

@@ -23,14 +23,14 @@ struct CGlobalMaterialParameterManager : glitch::core::detail::SIDedCollection<g
         const glitch::video::SShaderParameterDef &def = get(id);
         return def.m_data ? &def : 0;
     }
-    char *getParameterBlock() const { return reinterpret_cast<char *>(m_unk_2C); }
+    char *getParameterBlock() const { return m_unk_2C; }
     enum { TracksParameterChanges = false };
     void setParametersDirty() {}
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
-    glitch::core::stringw *m_unk_2C; // +0x2C
-    int m_unk_30; // +0x30
-    int m_unk_34; // +0x34
+    char *m_unk_2C; // +0x2C, the values, their end and the end of the memory
+    char *m_unk_30; // +0x30
+    char *m_unk_34; // +0x34
     bool m_unk_38; // +0x38
     bool m_unk_39; // +0x39
     bool m_unk_3A; // +0x3A

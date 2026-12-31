@@ -1,6 +1,7 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/video/IShader.h"
 #include "glitch/io/IAttributes.h"
+#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
 
@@ -8,6 +9,7 @@ namespace glitch { namespace io {
 
 template<typename M0>
 typename boost::disable_if<boost::is_integral<M0>, void>::type
+
 IAttributes::addEnum(const char *attributeName, M0 enumValue, bool readOnly)
 {
     const char *const *names = video::getStringsInternal(static_cast<M0 *>(0));
@@ -23,6 +25,11 @@ M0 IAttributes::getEnum(const char *attributeName)
 }}
 
 namespace glitch { namespace video {
+
+IShader::IShader(unsigned short id, const char *name, IVideoDriver *driver)
+    : IReferenceCounted(0), m_videoDriver(driver), m_name(name), m_unk_10(0), m_unk_24(0), m_unk_28(0), m_unk_29(0xff), m_unk_2A(true), m_unk_2C(id)
+{
+}
 
 bool IShaderManager::removeBatchBaker(unsigned short id)
 {
@@ -134,11 +141,6 @@ void IShader::serializeAttributes(io::IAttributes *attributes) const
         attributes->pop();
         attributes->pop();
     }
-}
-
-IShader::IShader(unsigned short id, const char *name, IVideoDriver *driver)
-    : IReferenceCounted(0), m_videoDriver(driver), m_name(name), m_unk_10(0), m_unk_24(0), m_unk_28(0), m_unk_29(0xff), m_unk_2A(true), m_unk_2C(id)
-{
 }
 
 IShader::~IShader()

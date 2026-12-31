@@ -701,7 +701,7 @@ void CCommonGLDriverBase::CTextureBase::unmapImpl() const
 {
 }
 
-bool CCommonGLDriverBase::CTextureBase::getMappedPtr() const
+int CCommonGLDriverBase::CTextureBase::getMappedPtr() const
 {
     return 0;
 }

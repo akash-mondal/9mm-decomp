@@ -4,12 +4,14 @@
 #include "glitch/core/SSharedString.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/os/Printer.h"
+#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
 #include <cstring>
 #include <new>
 
 extern "C" {
+
 unsigned int glCreateProgram();
 void glDeleteProgram(unsigned int);
 void glAttachShader(unsigned int, unsigned int);
@@ -94,6 +96,19 @@ static inline E_SHADER_PARAMETER_VALUE_TYPE getParameterValueType(unsigned int g
     }
 }
 
+CGLSLShader::CGLSLShader(unsigned short id, const char *name, const boost::intrusive_ptr<CGLSLShaderCode> &vertexCode, const boost::intrusive_ptr<CGLSLShaderCode> &fragmentCode,
+                         CProgrammableGLDriver<CGLSLShaderHandler> *driver, bool link)
+    : IShader(id, name, driver), m_unk_30(vertexCode), m_unk_34(fragmentCode), m_unk_38(0), m_unk_3C(false)
+{
+    m_unk_38 = glCreateProgram();
+    glAttachShader(m_unk_38, m_unk_30->m_unk_10);
+    glAttachShader(m_unk_38, m_unk_34->m_unk_10);
+    if (link && !linkProgram()) {
+        glDeleteProgram(m_unk_38);
+        m_unk_38 = 0;
+    }
+}
+
 CGLSLShader::CGLSLShader(CProgrammableGLDriver<CGLSLShaderHandler> *driver)
     : IShader(0, "", driver), m_unk_38(0), m_unk_3C(false)
 {
@@ -121,19 +136,6 @@ CGLSLShader::~CGLSLShader()
         m_unk_38 = 0;
     }
     deleteInfo();
-}
-
-CGLSLShader::CGLSLShader(unsigned short id, const char *name, const boost::intrusive_ptr<CGLSLShaderCode> &vertexCode, const boost::intrusive_ptr<CGLSLShaderCode> &fragmentCode,
-                         CProgrammableGLDriver<CGLSLShaderHandler> *driver, bool link)
-    : IShader(id, name, driver), m_unk_30(vertexCode), m_unk_34(fragmentCode), m_unk_38(0), m_unk_3C(false)
-{
-    m_unk_38 = glCreateProgram();
-    glAttachShader(m_unk_38, m_unk_30->m_unk_10);
-    glAttachShader(m_unk_38, m_unk_34->m_unk_10);
-    if (link && !linkProgram()) {
-        glDeleteProgram(m_unk_38);
-        m_unk_38 = 0;
-    }
 }
 
 bool CGLSLShader::linkProgram()

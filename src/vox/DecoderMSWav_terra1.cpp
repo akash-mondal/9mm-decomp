@@ -8,6 +8,16 @@
 #include <cstring>
 #include <new>
 
+namespace vox { struct _VoxMSWavNewTag {}; }
+inline void *operator new(size_t size, vox::VoxMemHint hint, vox::_VoxMSWavNewTag)
+{
+    return VoxAlloc(size, hint);
+}
+inline void operator delete(void *ptr, vox::VoxMemHint, vox::_VoxMSWavNewTag)
+{
+    VoxFree(ptr);
+}
+
 namespace vox {
 
 void DecoderMSWav::DestroyCursor(DecoderCursorInterface *cursor)
@@ -20,15 +30,13 @@ void DecoderMSWav::DestroyCursor(DecoderCursorInterface *cursor)
 
 DecoderCursorInterface *DecoderMSWav::CreateNewCursor(StreamCursorInterface *stream)
 {
-    void *storage = VoxAlloc(sizeof(DecoderMSWavCursor), static_cast<VoxMemHint>(0));
-    return new (storage) DecoderMSWavCursor(this, stream);
+    return new (static_cast<VoxMemHint>(0), _VoxMSWavNewTag()) DecoderMSWavCursor(this, stream);
 }
 
 DecoderInterface *DecoderMSWavFactory(void *params)
 {
     (void)params;
-    void *storage = VoxAlloc(sizeof(DecoderMSWav), static_cast<VoxMemHint>(0));
-    DecoderMSWav *dec = new (storage) DecoderMSWav();
+    DecoderMSWav *dec = new (static_cast<VoxMemHint>(0), _VoxMSWavNewTag()) DecoderMSWav();
     dec->m_dataNode = 0;
     dec->m_unk_40 = true;
     return dec;

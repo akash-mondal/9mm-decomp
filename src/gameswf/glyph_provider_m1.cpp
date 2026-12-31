@@ -47,8 +47,8 @@ struct FT_GlyphSlotLite {
 };
 
 struct FT_FaceLite {
-    char pad_0[0x50];
-    FT_GlyphSlotLite *glyph; // +0x50
+    char pad_0[0x54];
+    FT_GlyphSlotLite *glyph; // +0x54
 };
 
 bitmap_font_entity *glyph_provider::get_face_entity(const tu_string &fontname, bool is_bold, bool is_italic)
@@ -64,21 +64,22 @@ bitmap_font_entity *glyph_provider::get_face_entity(const tu_string &fontname, b
         return reinterpret_cast<bitmap_font_entity *>(fe.get_ptr());
 
     tu_string filename;
-    const char *fontStr = (fontname.m_unk_0 != 0xff) ? fontname.m_unk_1 : fontname.m_unk_C;
+    const char *fontStr = fontname.c_str();
     if (!get_fontfile(fontStr, filename, is_bold, is_italic)) {
         log_error("can't find font file '%s'\n", fontStr);
+        m_unk_24.add(m_tu_string, smart_ptr<face_entity>());
         return 0;
     }
 
     typedef hash<tu_string, smart_ptr<face_entity>, string_hash_functor<tu_string> > FaceHash;
-    const char *fnStr = (filename.m_unk_0 != 0xff) ? filename.m_unk_1 : filename.m_unk_C;
+    const char *fnStr = filename.c_str();
     for (FaceHash::iterator it = m_unk_24.begin(); it != m_unk_24.end(); ++it) {
         face_entity *existing = it->second.get_ptr();
-        const char *exStr = (existing->m_tu_string.m_unk_0 != 0xff) ? existing->m_tu_string.m_unk_1 : existing->m_tu_string.m_unk_C;
+        const char *exStr = existing->m_tu_string.c_str();
         if (&existing->m_tu_string == &filename || std::strcmp(exStr, fnStr) == 0) {
-            smart_ptr<face_entity> ref(existing);
+            smart_ptr<face_entity> ref(it->second);
             m_unk_24.add(m_tu_string, ref);
-            return reinterpret_cast<bitmap_font_entity *>(existing);
+            return reinterpret_cast<bitmap_font_entity *>(ref.get_ptr());
         }
     }
 
@@ -126,47 +127,41 @@ bitmap_info *glyph_provider::get_char_image(unsigned short code, const tu_string
     int key = (fontsize << 16) | static_cast<unsigned int>(code);
     glyph_entity *ge = 0;
     int idx = fe->m_unk_28.find_index(key);
-    if (idx >= 0) {
-        ge = fe->m_unk_28.E(idx).second;
-    } else {
+    if (idx < 0) {
         FT_Set_Pixel_Sizes(fe->m_ft_FaceRec_, 0, static_cast<unsigned int>(static_cast<int>(static_cast<float>(fontsize) * m_unk_4)));
-        FT_FaceLite *face = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_);
 
         if (m_texture_cache) {
             if (FT_Load_Char(fe->m_ft_FaceRec_, code, 0))
                 return 0;
             ge = new (swf::MEM_HINT_0) glyph_entity();
-            int reqW = face->glyph->width / 64 + 2;
-            int reqH = face->glyph->height / 64 + 2;
+            int reqW = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width / 64 + 2;
+            int reqH = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height / 64 + 2;
             texture_cache::get_region_size_requirement(reqW, reqH);
-            ge->m_bounds.m_unk_4 = static_cast<float>((face->glyph->width + 128) / 64) / static_cast<float>(reqW);
-            ge->m_bounds.m_unk_C = static_cast<float>((face->glyph->height + 128) / 64) / static_cast<float>(reqH);
+            ge->m_bounds.m_unk_4 = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width + 128) / 64) / static_cast<float>(reqW);
+            ge->m_bounds.m_unk_C = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height + 128) / 64) / static_cast<float>(reqH);
         } else {
             if (FT_Load_Char(fe->m_ft_FaceRec_, code, 4))
                 return 0;
             ge = new (swf::MEM_HINT_0) glyph_entity();
-            image_alpha *img = draw_bitmap(*reinterpret_cast<const FT_Bitmap_ *>(&face->glyph->bitmapRows));
+            image_alpha *img = draw_bitmap(*reinterpret_cast<const FT_Bitmap_ *>(&reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->bitmapRows));
             bitmap_info *bi = render::create_bitmap_info_alpha(img->m_unk_C, img->m_unk_10, img->m_unk_8);
             ge->m_bitmap = bi;
             delete img;
-            ge->m_bounds.m_unk_4 = static_cast<float>(face->glyph->bitmapWidth) / static_cast<float>(ge->m_bitmap->get_width());
-            ge->m_bounds.m_unk_C = static_cast<float>(face->glyph->bitmapRows) / static_cast<float>(ge->m_bitmap->get_height());
+            ge->m_bounds.m_unk_4 = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->bitmapWidth) / static_cast<float>(ge->m_bitmap->get_width());
+            ge->m_bounds.m_unk_C = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->bitmapRows) / static_cast<float>(ge->m_bitmap->get_height());
         }
 
-        float offsetX = 0.0f;
-        if (face->glyph->width >= 1)
-            offsetX = static_cast<float>(face->glyph->horiBearingX - 64) / static_cast<float>(face->glyph->width + 128);
-        ge->m_bounds.m_unk_0 = offsetX;
-
-        float offsetY = 0.0f;
-        if (face->glyph->height >= 1)
-            offsetY = static_cast<float>(face->glyph->horiBearingY + 64) / static_cast<float>(face->glyph->height + 128);
-        ge->m_bounds.m_unk_8 = offsetY;
+        FT_GlyphSlotLite *g = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph;
+        ge->m_bounds.m_unk_0 = (g->width > 0) ? static_cast<float>(g->horiBearingX - 64) / static_cast<float>(g->width + 128) : 0.0f;
+        g = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph;
+        ge->m_bounds.m_unk_8 = (g->height > 0) ? static_cast<float>(g->horiBearingY + 64) / static_cast<float>(g->height + 128) : 0.0f;
 
         ge->m_bounds.m_unk_0 = -ge->m_bounds.m_unk_4 * ge->m_bounds.m_unk_0;
         ge->m_bounds.m_unk_8 = ge->m_bounds.m_unk_8 * ge->m_bounds.m_unk_C;
-        ge->m_advance = static_cast<float>(face->glyph->horiAdvance) * (16.0f / static_cast<float>(fontsize));
+        ge->m_advance = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->horiAdvance) * (16.0f / static_cast<float>(fontsize));
         fe->m_unk_28.add(key, ge);
+    } else {
+        ge = fe->m_unk_28.E(idx).second;
     }
 
     *bounds = ge->m_bounds;

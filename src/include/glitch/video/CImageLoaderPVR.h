@@ -11,6 +11,11 @@ struct CImageLoaderPVR : glitch::video::IImageLoader {
     struct CDataInfo;
     // size about 0x10 (never allocated alone)
     struct CDataInfo : glitch::video::IImageLoader::IDataInfo {
+        CDataInfo(const void *header, const glitch::video::STextureDesc &desc, int size) : m_fileDataSize(size)
+        {
+            m_unk_4 = header;
+            m_unk_8 = &desc;
+        }
         HEADER_INLINE virtual ~CDataInfo(); // slot +0x00 0x3a6f2e
         HEADER_INLINE virtual int getFileDataSize() const; // slot +0x08 0x3a6ee2
         HEADER_INLINE virtual int getFilePitch(unsigned char) const; // slot +0x0C 0x3a6eee
@@ -27,6 +32,7 @@ struct CImageLoaderPVR : glitch::video::IImageLoader {
     virtual bool loadTextureHeader(glitch::io::IReadFile *, glitch::video::STextureDesc &) const; // slot +0x1C 0x3a68e0
     virtual bool loadTextureData(glitch::io::IReadFile *, const boost::intrusive_ptr<glitch::video::ITexture> &, const glitch::video::STextureDesc &) const; // slot +0x20 0x3a6daa
 
+    explicit CImageLoaderPVR(glitch::video::IVideoDriver *driver);
     glitch::video::IVideoDriver *m_videoDriver; // +0x8
 };
 }}

@@ -560,13 +560,15 @@ int DriverCallbackSourceInterface::GetDirectionalGain()
         float innerAngle = m_unk_CC * 0.5f;
         if (angle > innerAngle) {
             float outerAngle = m_unk_D0 * 0.5f;
-            float outerGain = m_unk_D4;
             if (outerAngle > angle) {
-                if (outerAngle - innerAngle > 0.0f)
-                    return static_cast<int>(((outerAngle - angle) + (angle - innerAngle) * outerGain)
-                                            / (outerAngle - innerAngle) * 16384.0f);
+                float outerGain = m_unk_D4;
+                float range = outerAngle - innerAngle;
+                if (range > 0.0f) {
+                    float num = (outerAngle - angle) + outerGain * (angle - innerAngle);
+                    return static_cast<int>((num / range) * 16384.0f);
+                }
             } else {
-                return static_cast<int>(outerGain * 16384.0f);
+                return static_cast<int>(m_unk_D4 * 16384.0f);
             }
         }
     }
@@ -602,11 +604,12 @@ int DriverCallbackSourceInterface::GetDistanceGain()
         if (divisor > 0.0f)
             return static_cast<int>(m_unk_C4 / divisor * 16384.0f);
     } else if (s_distanceModel == LINEAR_DISTANCE) {
-        float range = m_unk_C0 - m_unk_C4;
+        float refDist = m_unk_C4;
         float rolloff = m_unk_C8;
+        float range = m_unk_C0 - refDist;
         if (range > 0.0f) {
-            float gain = 1.0f - (distance - m_unk_C4) * rolloff / range;
-            gain = 0.0f > gain ? 0.0f : gain;
+            float gain = 1.0f - (distance - refDist) * rolloff / range;
+            if (gain < 0.0f) gain = 0.0f;
             return static_cast<int>(gain * 16384.0f);
         }
     } else if (s_distanceModel == LINEAR_DISTANCE_CLAMPED) {
@@ -614,11 +617,11 @@ int DriverCallbackSourceInterface::GetDistanceGain()
             distance = m_unk_C4;
         else
             distance = m_unk_C0 < distance ? m_unk_C0 : distance;
-        float range = m_unk_C0 - m_unk_C4;
         float rolloff = m_unk_C8;
+        float range = m_unk_C0 - m_unk_C4;
         if (range > 0.0f) {
             float gain = 1.0f - (distance - m_unk_C4) * rolloff / range;
-            gain = 0.0f > gain ? 0.0f : gain;
+            if (gain < 0.0f) gain = 0.0f;
             return static_cast<int>(gain * 16384.0f);
         }
     } else if (s_distanceModel == EXPONENT_DISTANCE) {

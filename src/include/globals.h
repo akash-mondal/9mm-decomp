@@ -387,7 +387,6 @@ extern int BufferAccessMap[6]; // 0x4956c4 size 0x18
 extern int VertexAttributeTypeMap[9]; // 0x4956dc size 0x24
 extern unsigned char DefaultAttributeValue[512]; // 0x495700 size 0x200, type not known
 extern const char *const PlaceHolderBasename[8]; // 0x5505a0 size 0x20
-extern int NullLightPtr; // 0x55c6c8 size 0x4, type not known
 extern unsigned char PlaceHolderColor[11]; // 0x55c6fd size 0xb, type not known
 extern int registation; // 0x55c760 size 0x4
 }}}

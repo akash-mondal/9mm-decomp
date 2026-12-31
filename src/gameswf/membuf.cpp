@@ -25,3 +25,14 @@ gameswf::membuf::~membuf()
     }
     m_unk_8 = 0;
 }
+
+void gameswf::membuf::reserve(int new_capacity)
+{
+    if (!m_unk_8) {
+        m_unk_8 = const_cast<char *>(gameswf::malloc_internal(static_cast<unsigned long>(new_capacity), swf::MEM_HINT_0));
+    } else if (new_capacity > m_unk_4) {
+        m_unk_8 = const_cast<char *>(gameswf::realloc_internal(m_unk_8, static_cast<unsigned long>(new_capacity),
+                                                               static_cast<unsigned long>(m_unk_4), swf::MEM_HINT_0));
+    }
+    m_unk_4 = new_capacity;
+}

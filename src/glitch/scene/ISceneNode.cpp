@@ -578,7 +578,7 @@ void ISceneNode::setParent(ISceneNode *parent)
     drop();
 }
 
-bool ISceneNode::getUserPropertyStr() const
+const char *ISceneNode::getUserPropertyStr() const
 {
     return 0;
 }

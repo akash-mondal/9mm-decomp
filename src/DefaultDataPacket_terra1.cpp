@@ -125,10 +125,11 @@ DefaultDataPacket::~DefaultDataPacket()
 void DefaultDataPacket::addPacket(DataPacket *packet)
 {
     int length = packet->getMessageLen();
+    int offset = m_messageLen;
     unsigned char *body = packet_body(this);
-    body[m_messageLen] = static_cast<unsigned char>(length >> 8);
-    body[m_messageLen + 1] = static_cast<unsigned char>(length);
-    m_messageLen += 2;
+    body[offset] = static_cast<unsigned char>((length >> 8) & 0xff);
+    body[offset + 1] = static_cast<unsigned char>(length & 0xff);
+    m_messageLen = offset + 2;
     const void *src = packet->getMessageBody();
     XP_API_MEMCPY(body + m_messageLen, src, static_cast<unsigned int>(length));
     m_messageLen += length;

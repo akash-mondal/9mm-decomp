@@ -226,7 +226,7 @@ int CLevel::InitLoading(const char *fileName)
         new CZonesManager();
     m_zonesManager = CZonesManager::GetInstance();
 
-    glitch::io::IFileSystem *fileSystem = g_device->m_fileSystem;
+    glitch::io::IFileSystem *fileSystem = g_device->m_fileSystem.get();
     m_unk_6C = fileSystem->getFileBasename(fileName, false);
     m_unk_6C += ".lvc";
     return count;

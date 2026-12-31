@@ -13,7 +13,7 @@ struct CSceneNode : glitch::scene::CEmptySceneNode, glitch::collada::IObject {
     virtual char *getUID() const; // slot +0x54 0x2ea958
     virtual const char *getScopeID() const; // slot +0x58 0x2ea926
     virtual int getUserProperty() const; // slot +0xA8 0x2ea940
-    virtual bool getUserPropertyStr() const; // slot +0xAC 0x2eaa84
+    virtual const char *getUserPropertyStr() const; // slot +0xAC 0x2eaa84
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2ea91c
     virtual void resetTransform(bool); // slot +0xE0 0x2eaaa4
     virtual void computeBoundingBox(); // slot +0xF4 0x2eab86

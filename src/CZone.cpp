@@ -594,7 +594,7 @@ void CZone::Load()
     m_zoneSceneNode->addChild(m_batchSceneNode);
     glitch::scene::CBatchMesh *mesh = m_batchSceneNode->m_batchMesh.get();
     if (mesh) {
-        mesh->load(file, g_device->m_nullDriver, g_device->m_fileSystem, NULL, &g_customColladaFactory);
+        mesh->load(file, g_device->m_nullDriver, g_device->m_fileSystem.get(), NULL, &g_customColladaFactory);
         m_batchSceneNode->setup(false, g_device->m_nullDriver);
     }
     file->drop();

@@ -4,7 +4,9 @@
   nine show NAME|ADDR ...        everything known about functions: draft, machine code, callers, open-source ancestor
   nine class NAME                the class as declared in the shared headers, and its finished functions
   nine check FILE [FUNCTION]     test the functions of a file against the original (nothing is stored)
-  nine submit FILE --agent NAME  test and store
+  nine try FILE FUNCTION VARIANTS [--keep]   up to 40 versions of one function at once (VARIANTS: a file or - ; every version starts with "//// name", then the whole
+                                 function, or blocks <<<< old ==== new >>>>); equal results are put together, --keep writes the best one into FILE
+  nine submit FILE --agent NAME  test and store (do NOT run check before it: submit tests too, and prints what is not stored)
   nine skip NAME|ADDR --agent NAME --why TEXT     give a function back with the exact reason
   nine done --agent NAME         finish the unit
   nine name CLASS::FIELD NEWNAME --why TEXT       propose a good name for a field or placeholder method (applied everywhere later)
@@ -13,7 +15,8 @@
 import sys,os,re,json,time,sqlite3,subprocess,fcntl,argparse,random,bisect,collections
 from pathlib import Path
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import t9,m9,todo,typed
+import t9,m9,todo,typed,quick
+m9.MEM=quick
 R=Path(t9.R); SRC=R/'src'; RAM=Path('/dev/shm/9mm'); INC=['-I',str(SRC/'include'),'-I',str(SRC)]
 LEASE=1.2*3600; TIERS=('easy','medium','hard')
 def W():
@@ -208,27 +211,57 @@ def bytes_(path,A):
     with slot(): return m9.match(path,INC[1],A)
 def both(path,only=None):
     """bytes first; the slow behaviour test runs only for functions that are not identical -> [(addr,result,ret)], {addr: byte result}"""
+    d=W(); t=Path(path).read_text(); I=t9.info(); S={}; st=quick.stamp(SRC/'include',Path(path).resolve().parent) if Path(path).resolve().parent!=SRC else quick.stamp(SRC/'include')
+    fk='f|'+quick.h((str(Path(path).resolve()),t,st,sorted(only) if only is not None else 0,os.stat(m9.__file__).st_mtime_ns,os.stat(t9.__file__).st_mtime_ns)); v=quick.get(fk)
+    if v: return v # neither the file nor a header changed since the last check
     try:
-        d=W(); t=Path(path).read_text(); I=t9.info(); S={}; rows={x[0] for x in d.execute('select addr from fn')}
+        rows={x[0] for x in d.execute('select addr from fn')}
         keep=lambda a:(only is None or a in only) and a in rows and todo.cls(a) not in('official library','std') and (a not in I['W'] or re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'(?!\w)',t))
-        with slot(): M=m9.match(path,INC[1],None,keep=keep)
+        with slot(): M=m9.match(path,INC[1],None,keep=keep,guess=guess(d,path))
     except m9.GccError: M={}
     for a,m in M.items():
         if not m[0] or only is not None and a not in only or todo.cls(a) in('official library','std'): continue
         r=d.execute('select ret from fn where addr=?',(a,)).fetchone()
         if r is None or a in I['W'] and not re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'(?!\w)',t): continue
         S[a]=(a,{'verdict':'PASS'},r['ret'] or 0)
-    if not S: o=run(path,only)
+    if not M: o=run(path,only)
     else:
         w=lambda a:a in M and not M[a][0] and (only is None or a in only)
-        X={a for a in M if w(a)}; o=list(S.values())+(run(path,X) if X else [])
+        X={a for a in M if w(a)}; o=list(S.values()); K={}
+        for a in sorted(X): # behaviour: the same machine code behaves the same
+            K[a]='b|%x|'%a+quick.h((M[a],st,re.findall(r'[^\n;{}]*\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1])+r'\s*\(',t)[:6])); v=quick.get(K[a])
+            if v: o.append(v); X.discard(a)
+        for x in (run(path,X) if X else []):
+            o.append(x)
+            if x[0] in K and x[1]['verdict']!='ERROR': quick.put(K[x[0]],x)
     o.sort(key=lambda x:x[0]); N=[x[0] for x in o if x[0] not in M]
     if N: M.update(bytes_(path,N))
+    if not any(x[1]['verdict']=='ERROR' for x in o): quick.put(fk,(o,M))
     return o,M
+def guess(d,path):
+    """compiler options of the file = those of most functions stored from it"""
+    try: rel=str(Path(path).resolve().relative_to(SRC))
+    except ValueError: return None
+    c=collections.Counter((*m9.options(a),*m9.pic_options(a)) for a, in d.execute('select addr from fn where file=?',(rel,))); return c.most_common(1)[0][0] if c else None
+def nm(a):
+    I=t9.info(); return depth0(dem(a)).split('(')[0][-50:] if a in I['F'] else I['stubs'].get(a,'')
+def verdict(a,m,path,r=None):
+    """one line on where this function stands: kind of difference, attempts, advice"""
+    k,F=quick.kind(m,nm); n,best,since,same,last=quick.note(a,str(path),m[1],quick.h(m[2]),k); o=f"KIND: {k}"+''.join('; '+f for f in F)
+    o+=f"\n     attempt {n}, best {100*best:.1f} %"+(f", now WORSE than your best" if m[1]<best-.002 else '')+(f"; same code as attempt {same}: this change had no effect" if same and not last else '')
+    if since>=10: o+=f"\n     STOP: {since} attempts without a gain. Keep the best version, submit, one line in DONE.md, go on with the next function."
+    elif k in quick.ADVICE: o+='\n     '+quick.ADVICE[k].replace('0xADDR',hex(a))
+    return o,last
 def check(path,fn=None):
-    o,M=both(path,set(addrs(fn)) if fn else None)
+    o,M=both(path,set(addrs(fn)) if fn else None); same=[x[0] for x in o if M[x[0]][0]]; quiet=0
+    if same: print(f"BYTES IDENTICAL - finished ({len(same)}): "+(', '.join(f"{a:x} {nm(a).split('::')[-1]}" for a in same[:40]))+(' ...' if len(same)>40 else ''))
     for x in o:
-        m=M[x[0]]; print(f"{x[0]:x} {depth0(dem(x[0])).split('(')[0][-60:]}: BYTES IDENTICAL - finished" if m[0] else line(*x)+'\n     '+m9.text(m,16 if len(o)<4 else 10))
+        a=x[0]; m=M[a]
+        if m[0]: continue
+        v,last=verdict(a,m,path)
+        if last and not fn and len(o)-len(same)>1: quiet+=1; print(f"{a:x} {nm(a)}: {100*m[1]:.1f} %, unchanged since your last check, {v.split(chr(10))[0][:150]}"); continue
+        print(line(*x)+'\n     '+v+'\n     '+m9.text(m,24 if fn else 16 if len(o)-len(same)<4 else 10))
+    if quiet: print(f'({quiet} unchanged ones are shown in short: nine check {path} 0xADDR prints one in full)')
     print(f"-- {sum(M[x[0]][0] for x in o)} of {len(o)} functions are byte for byte the original")
     e=style(Path(path).read_text())
     if e: print('style, blocks a submit:\n  '+'\n  '.join(e))
@@ -245,11 +278,66 @@ def submit(path,ag):
         same,q,w9=M[a]; v='PASS' if same else r['verdict']; g=r.get('gen') or {}; w=d.execute('select * from fn where addr=?',(a,)).fetchone()
         if w is None: continue
         if w['agent'] not in(None,ag) and w['state'] in('claimed','pass','partial','untested') and w['file']!=rel and time.time()-(w['at'] or 0)<LEASE and v!='FAIL': print(f"{a:x} belongs to {w['agent']}: not stored"); continue
+        if not same: verdict(a,M[a],p)
         if v in('FAIL','ERROR'): bad+=1; print(line(a,r,rt)); d.execute('update fn set tries=tries+1 where addr=?',(a,)); continue
         st='pass' if same else state(v,g); same_n+=same
         d.execute('update fn set state=?,agent=?,file=?,ret=?,cov=?,bm=?,why=null,at=? where addr=?',(st,ag,rel,rt,json.dumps({k:g.get(k) for k in('inputs','blocks','covered','mutants','killed')}),1.0 if same else min(q,.999),time.time(),a)); ev(d,ag,'submit',a,st+(' bytes' if same else '')); n+=1
     with open(R/'tools/git.lock','w') as l: fcntl.flock(l,2); git('add','-A','--',rel,'include'); git('commit','-q','-m',f'{rel}: {n} functions')
     print(f'STORED {n} functions, {same_n} of them byte for byte'+(f', {bad} NOT stored (see above): repair or skip them' if bad else ''))
+def body(t,head):
+    """(start, end) of the function definition in t whose head (up to the closing bracket of the parameters) is the same but for spaces"""
+    i=head.index('('); k=0
+    for j in range(i,len(head)):
+        k+=(head[j]=='(')-(head[j]==')')
+        if not k: break
+    w=re.findall(r'\w+|[^\w\s]',head[:j+1]); q=re.search(r'(?m)^[ \t]*'+r'\s*'.join(map(re.escape,w))+r'(?=[^;{]*\{)',t)
+    if not q: raise SystemExit('ERROR no definition with this head in the file: '+' '.join(head[:j+1].split())[:160])
+    k=0; e=t.index('{',q.end())
+    for m in re.finditer(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|//[^\n]*|/\*.*?\*/|[{}]',t[e:],re.S):
+        k+=(m[0]=='{')-(m[0]=='}')
+        if not k and m[0]=='}': return q.start(),e+m.end()
+    raise SystemExit('ERROR braces do not close')
+def _try(j):
+    n,p,a,x,st=j
+    try: r=m9.match(p,INC[1],[a],x,starts=st)[a]
+    except Exception as e: r=(False,0.0,str(e)[:300])
+    return n,r
+def tryv(path,fn,vf,keep=False):
+    """many versions of one function at the same time"""
+    import multiprocessing,tempfile,shutil
+    p=Path(path).resolve(); t=p.read_text(); a=addrs(fn)[0]; T=(sys.stdin if vf=='-' else open(vf)).read(); B=re.split(r'(?m)^//// *(.*)$',T); V=[('as it is',t)]
+    if len(B)<3: raise SystemExit('ERROR no variants. Every variant starts with a line "//// name". Then either the whole function, or blocks\n<<<<\nold lines\n====\nnew lines\n>>>>')
+    for n,b in zip(B[1::2],B[2::2]):
+        R=re.findall(r'(?ms)^<<<<[^\n]*\n(.*?)^====[^\n]*\n(.*?)^>>>>[^\n]*$',b); u=t; n=n.strip()[:44] or f'variant {len(V)}'
+        try:
+            if R:
+                for x,y in R:
+                    if u.count(x)!=1: raise SystemExit(f'ERROR old lines found {u.count(x)} times instead of once')
+                    u=u.replace(x,y)
+            else: i,e=body(u,b.strip()); u=u[:i]+b.strip()+u[e:]
+            V.append((n,u))
+        except (SystemExit,ValueError) as e: print(f'{n}: {e}')
+    if len(V)>41: print(f'only the first 40 of {len(V)-1} variants'); V=V[:41]
+    d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); x=('-I'+str(p.parent),); J=[]
+    try:
+        for i,(n,u) in enumerate(V): os.mkdir(f'{d}/{i}'); open(f'{d}/{i}/{p.name}','w').write(u); J.append((i,f'{d}/{i}/{p.name}',a,x,(0,)))
+        m9.tree(INC[1])
+        with slot(),multiprocessing.get_context('fork').Pool(min(len(J),max(2,(os.cpu_count() or 4)//2))) as q:
+            O=dict(q.imap_unordered(_try,J)); G={}
+            for i in sorted(O): G.setdefault(quick.h(O[i][2]) if not O[i][0] else 'identical',[]).append(i)
+            top=sorted(G.values(),key=lambda L:-O[L[0]][1])[:4]; Z=[J[L[0]][:4]+(m9.STARTS,) for L in top if not O[L[0]][0] and O[L[0]][1]>.8]
+            for i,r in q.imap_unordered(_try,Z):
+                for k in next(L for L in top if L[0]==i): O[k]=r
+        for L in sorted(G.values(),key=lambda L:-O[L[0]][1]):
+            r=O[L[0]]; k,_=quick.kind(r,nm); print(f"{'IDENTICAL' if r[0] else '%6.2f %%'%(100*r[1])}  {' = '.join(V[i][0] for i in L)}   [{k}]"+(' '+r[2][:200] if isinstance(r[2],str) else ''))
+            if 0 not in L: quick.note(a,str(p),r[1],quick.h(r[2]),k)
+        b=max(O,key=lambda i:(O[i][0],O[i][1],-i)); 
+        if O[b][:2]>O[0][:2]:
+            if keep and p.read_text()==t: p.write_text(V[b][1]); print(f'-> "{V[b][0]}" is now in {p.name}; submit it')
+            else: print(f'-> best: "{V[b][0]}" (add --keep and it is written to the file)')
+        else: print('-> nothing better than the present text')
+        if not O[b][0]: print(verdict(a,O[b],p)[0]+'\n'+m9.text(O[b],16))
+    finally: shutil.rmtree(d,ignore_errors=True)
 def pend(d,ag):
     u=d.execute("select * from unit where state='claimed' and agent=?",(ag,)).fetchone()
     return u,(d.execute("select * from fn where unit=? and state in('open','claimed') order by addr",(u['unit'],)).fetchall() if u else [])
@@ -347,7 +435,7 @@ def build(reset=False):
                 d.execute('insert or ignore into unit(unit,cls,tier,prio,size,n,file) values(?,?,?,?,?,?,?)',(n,c,t,pr,sum(map(z,u)),len(u),f)); d.executemany('insert or ignore into fn(addr,unit,cls,size) values(?,?,?,?)',[(a,n,c,z(a)) for a in u])
     d.execute('commit'); status()
 def main():
-    p=argparse.ArgumentParser(add_help=False); p.add_argument('cmd',nargs='?'); p.add_argument('x',nargs='*'); p.add_argument('--agent'); p.add_argument('--tier',default='easy',choices=TIERS); p.add_argument('--why',default=''); p.add_argument('-v',action='store_true'); o=p.parse_args(); c=o.cmd; x=o.x
+    p=argparse.ArgumentParser(add_help=False); p.add_argument('cmd',nargs='?'); p.add_argument('x',nargs='*'); p.add_argument('--agent'); p.add_argument('--tier',default='easy',choices=TIERS); p.add_argument('--why',default=''); p.add_argument('-v',action='store_true'); p.add_argument('--keep',action='store_true'); o=p.parse_args(); c=o.cmd; x=o.x
     if c in('claim','submit','skip','done') and not o.agent: raise SystemExit('--agent NAME is missing')
     if c=='claim' and o.agent.startswith('ds'):
         raise SystemExit('Your work is complete. Another process takes the remaining units. End your turn now with one short line; do not claim again.')
@@ -360,6 +448,7 @@ def main():
         _T['typed']=typed.get(A[:24]) if A else {}; [show(y,o.v) for y in x]
     elif c=='class': [kls(y) for y in x]
     elif c=='check': check(x[0],x[1] if len(x)>1 else None)
+    elif c=='try': tryv(x[0],x[1],x[2] if len(x)>2 else '-',o.keep)
     elif c=='submit': [submit(y,o.agent) for y in x]
     elif c=='done': done(o.agent)
     elif c=='status': status()

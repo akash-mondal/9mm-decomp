@@ -3,6 +3,9 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/STechnique.h"
+#include "glitch/video/SRenderPass.h"
 
 namespace glitch { namespace video {
 // size about 0x8 (never allocated alone)
@@ -16,11 +19,17 @@ struct CMaterialVertexAttributeMap {
     static boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &); // 0x3a5c62
 
     int getIndex(unsigned char technique, unsigned char pass) const { return &m_materialRenderer->getRenderPass(technique, pass) - m_materialRenderer->m_unk_1C; }
-    const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> &get(unsigned char technique, unsigned char pass) const { return m_maps[getIndex(technique, pass)]; }
+    const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> &get(unsigned char technique, unsigned char pass) const { return getMaps()[getIndex(technique, pass)]; }
 
+    // behind the object, one for each render pass of the renderer
+    boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *getMaps() const { return reinterpret_cast<boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *>(const_cast<CMaterialVertexAttributeMap *>(this) + 1); }
+    static int getCount(const glitch::video::CMaterialRenderer &renderer)
+    {
+        const glitch::video::STechnique &last = renderer.m_unk_18[static_cast<unsigned char>(renderer.m_unk_10 - 1)];
+        return last.m_renderPass - renderer.m_unk_1C + last.m_unk_4;
+    }
     int m_unk_0; // +0x0
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_materialRenderer; // +0x4
-    boost::intrusive_ptr<glitch::video::CVertexAttributeMap> m_maps[1]; // +0x8, one for each render pass of the renderer
 };
 }}
 AT(glitch::video::CMaterialVertexAttributeMap, m_unk_0, 0x0);

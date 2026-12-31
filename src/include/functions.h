@@ -333,10 +333,10 @@ bool Is1024x768Res(); // 0x1c163f
 bool IsHighGraphicsDevice(); // 0x1c1785
 char *STRTRIM(char *); // 0x1c59b8
 double _GetTime(); // 0x1d8617
-bool mpc_read(mpc_reader_t *, void *, int); // 0x1e0370
+int mpc_read(mpc_reader_t *, void *, int); // 0x1e0370
 bool mpc_seek(mpc_reader_t *, int); // 0x1e038f
-bool mpc_tell(mpc_reader_t *); // 0x1e03c2
-bool mpc_getsize(mpc_reader_t *); // 0x1e03de
+int mpc_tell(mpc_reader_t *); // 0x1e03c2
+int mpc_getsize(mpc_reader_t *); // 0x1e03de
 bool mpc_canseek(mpc_reader_t *); // 0x1e0401
 int fgetc(vox::StreamCursorInterface *); // 0x1e401a
 int fread(void *, unsigned long, unsigned long, vox::StreamCursorInterface *); // 0x1e4049
@@ -364,8 +364,8 @@ void operator delete[](void *); // 0x2f36c3
 void operator delete(void *); // 0x2f36cc
 void *operator new[](unsigned long); // 0x2f36d5
 void *operator new(unsigned long); // 0x2f36f0
-int GetDictionaryLong(const __CFDictionary *, const void *); // 0x399e00
-bool GetDictionaryBoolean(const __CFDictionary *, const void *); // 0x399e41
+long GetDictionaryLong(const __CFDictionary *, const void *); // 0x399e00
+unsigned char GetDictionaryBoolean(const __CFDictionary *, const void *); // 0x399e41
 void PVRTCDecompress(const void *, int, int, int, unsigned char *); // 0x3c1303
 bool CanHandleMouseEvent(gameswf::character *); // 0x43099b
 bool sprite_can_handle_mouse_event_callback(gameswf::character *); // 0x4309fe
@@ -731,7 +731,7 @@ bool buffered_get_eof(void *); // 0x435b87
 unsigned int decode_next_unicode_character(const char **); // 0x435f65
 void encode_unicode_character(char *, int *, unsigned int); // 0x4362ff
 render_handler_glitch *create_render_handler_irrlicht(void *); // 0x439231
-int free_internal(void *, unsigned long); // 0x442d52
+void free_internal(void *, unsigned long); // 0x442d52
 const char *malloc_internal(unsigned long, swf::MemHint); // 0x442d5b
 const char *realloc_internal(void *, unsigned long, unsigned long, swf::MemHint); // 0x442d7b
 }
@@ -929,8 +929,8 @@ template<typename M0> boost::intrusive_ptr<glitch::video::IBuffer> allocateProce
 const char *const *getStringsInternal(glitch::video::E_MATERIAL_TYPE *); // 0x39b72e
 unsigned short sortParameters(glitch::video::SShaderParameterDef *, unsigned short); // 0x3a6144
 glitch::core::SSharedString getLightParameterName(const char *); // 0x3a627b
-int guessSubIdFromName(const char *, const char *); // 0x3a63cc
-bool guessSubIdFromName(const char *, glitch::video::E_SHADER_PARAMETER_TYPE); // 0x3a64d9
+unsigned char guessSubIdFromName(const char *, const char *); // 0x3a63cc
+unsigned char guessSubIdFromName(const char *, glitch::video::E_SHADER_PARAMETER_TYPE); // 0x3a64d9
 glitch::video::CImageLoaderPVR *createImageLoaderPVR(glitch::video::IVideoDriver *); // 0x3a6d83
 void copyVertex(unsigned short, const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, const unsigned char *, unsigned char *&, bool); // 0x3a9427
 void spatialGridClustering(std::map<unsigned long, std::vector<unsigned int> > &, const std::vector<std::pair<unsigned int, glitch::core::aabbox3df>, glitch::core::SAllocator<std::pair<unsigned int, glitch::core::aabbox3df> > > &, const glitch::core::vector3df &); // 0x3a951c
@@ -990,7 +990,7 @@ bool decompress(glitch::video::E_PIXEL_FORMAT, const void *, unsigned int, glitc
 }}}}
 namespace vox {
 void closeStdIO(void *); // 0x1cceff
-bool openStdIO(const char *, vox::VoxFileAccessMode); // 0x1ccf08
+void *openStdIO(const char *, vox::VoxFileAccessMode); // 0x1ccf08
 void tellStdIO(void *); // 0x1ccf94
 void seekStdIO(void *, int, vox::VoxFileSeekOrigin); // 0x1ccf9d
 void writeStdIO(const void *, int, int, void *); // 0x1ccfcc

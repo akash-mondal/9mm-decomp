@@ -23,21 +23,19 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addHillPlaneMesh(
 		return getMeshByFilename(name);
 
 	boost::intrusive_ptr<IMesh> mesh = createHillPlaneMesh(vertexAttributes, m_videoDriver, tileSize, tileCount, material, attributeMap, hillHeight, countHills, textureRepeatCount);
+	if (!mesh)
+		return 0;
+
+	SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+	if (!animatedMesh)
+		return 0;
+
 	if (mesh)
-	{
-		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
-		if (animatedMesh)
-		{
-			if (mesh)
-				animatedMesh->m_unk_20.push_back(mesh);
-			animatedMesh->recalculateBoundingBox();
+		animatedMesh->m_unk_20.push_back(mesh);
+	animatedMesh->recalculateBoundingBox();
 
-			addMesh(name, animatedMesh);
-			return animatedMesh;
-		}
-	}
-
-	return 0;
+	addMesh(name, animatedMesh);
+	return animatedMesh;
 }
 
 boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addTerrainMesh(const char *name, const boost::intrusive_ptr<glitch::video::CImage> &texture, const boost::intrusive_ptr<glitch::video::CImage> &heightmap, const glitch::core::dimension2df &stretchSize, float maxHeight, const glitch::core::dimension2di &defaultVertexBlockSize)
@@ -49,21 +47,19 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addTerrainMesh(co
 		return getMeshByFilename(name);
 
 	boost::intrusive_ptr<IMesh> mesh = createTerrainMesh(texture, heightmap, stretchSize, maxHeight, m_videoDriver, defaultVertexBlockSize, false);
+	if (!mesh)
+		return 0;
+
+	SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+	if (!animatedMesh)
+		return 0;
+
 	if (mesh)
-	{
-		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
-		if (animatedMesh)
-		{
-			if (mesh)
-				animatedMesh->m_unk_20.push_back(mesh);
-			animatedMesh->recalculateBoundingBox();
+		animatedMesh->m_unk_20.push_back(mesh);
+	animatedMesh->recalculateBoundingBox();
 
-			addMesh(name, animatedMesh);
-			return animatedMesh;
-		}
-	}
-
-	return 0;
+	addMesh(name, animatedMesh);
+	return animatedMesh;
 }
 
 boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addArrowMesh(unsigned int vertexAttributes, const char *name, glitch::video::SColor vtxColor0, glitch::video::SColor vtxColor1, unsigned int tesselationCylinder, unsigned int tesselationCone, float height, float cylinderHeight, float width0, float width1)
@@ -75,21 +71,19 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addArrowMesh(unsi
 		return getMeshByFilename(name);
 
 	boost::intrusive_ptr<IMesh> mesh = createArrowMesh(vertexAttributes, m_videoDriver, tesselationCylinder, tesselationCone, height, cylinderHeight, width0, width1, vtxColor0, vtxColor1);
+	if (!mesh)
+		return 0;
+
+	SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+	if (!animatedMesh)
+		return 0;
+
 	if (mesh)
-	{
-		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
-		if (animatedMesh)
-		{
-			if (mesh)
-				animatedMesh->m_unk_20.push_back(mesh);
-			animatedMesh->recalculateBoundingBox();
+		animatedMesh->m_unk_20.push_back(mesh);
+	animatedMesh->recalculateBoundingBox();
 
-			addMesh(name, animatedMesh);
-			return animatedMesh;
-		}
-	}
-
-	return 0;
+	addMesh(name, animatedMesh);
+	return animatedMesh;
 }
 
 boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addSphereMesh(unsigned int vertexAttributes, const char *name, float radius, unsigned int polyCountX, unsigned int polyCountY)
@@ -101,21 +95,19 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addSphereMesh(uns
 		return getMeshByFilename(name);
 
 	boost::intrusive_ptr<IMesh> mesh = createSphereMesh(vertexAttributes, m_videoDriver, radius, polyCountX, polyCountY);
+	if (!mesh)
+		return 0;
+
+	SAnimatedMesh* animatedMesh = new SAnimatedMesh();
+	if (!animatedMesh)
+		return 0;
+
 	if (mesh)
-	{
-		SAnimatedMesh* animatedMesh = new SAnimatedMesh();
-		if (animatedMesh)
-		{
-			if (mesh)
-				animatedMesh->m_unk_20.push_back(mesh);
-			animatedMesh->recalculateBoundingBox();
+		animatedMesh->m_unk_20.push_back(mesh);
+	animatedMesh->recalculateBoundingBox();
 
-			addMesh(name, animatedMesh);
-			return animatedMesh;
-		}
-	}
-
-	return 0;
+	addMesh(name, animatedMesh);
+	return animatedMesh;
 }
 
 void CMeshCache::removeMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh)

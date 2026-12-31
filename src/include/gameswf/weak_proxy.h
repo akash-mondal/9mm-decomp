@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 
 namespace gameswf {
-int free_internal(void *, unsigned long);
+void free_internal(void *, unsigned long);
 // size about 0x8 (never allocated alone)
 struct weak_proxy {
     FORCE_INLINE weak_proxy() : m_unk_0(0), m_unk_4(true) {}

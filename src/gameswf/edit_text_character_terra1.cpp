@@ -68,16 +68,10 @@ void edit_text_character::format_text(bool html)
         reader.release_buffer();
     } else {
         text_attributes attrs;
-        attrs.m_font = 0;
-        attrs.m_unk_4 = 12;
-        reinterpret_cast<rgba *>(&attrs.m_unk_8)->set(0, 0, 0, 1);
-        attrs.m_unk_C = false;
         std::memcpy(&attrs.m_unk_8, &m_unk_190, 4);
-        reinterpret_cast<smart_ptr<font> *>(&attrs.m_font)->set_ref(m_unk_198.get_ptr());
+        attrs.m_font = m_unk_198.get_ptr();
         attrs.m_unk_4 = static_cast<int>(m_unk_194);
         append_text(m_tu_string, attrs, false);
-        if (attrs.m_font)
-            attrs.m_font->drop_ref();
     }
 
     const float box_w = m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0;
@@ -118,10 +112,10 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
 {
     static int s_log_count = 0;
 
-    player *pl = reinterpret_cast<weak_ptr<player> *>(&static_cast<as_object *>(this)->m_smart_ptr_proxy)->get_ptr();
     const float height = static_cast<float>(attributes.m_unk_4);
+    player *pl = reinterpret_cast<weak_ptr<player> *>(&static_cast<as_object *>(this)->m_smart_ptr_proxy)->get_ptr();
     float scale = height / (pl->m_context->m_glyph_provider->m_unk_4 * 1024.0f);
-    if (*reinterpret_cast<const int *>(reinterpret_cast<const char *>(attributes.m_font) + 0x7C) != 0)
+    if (*reinterpret_cast<const int *>(reinterpret_cast<const char *>(attributes.m_font.get_ptr()) + 0x7C) != 0)
         scale /= 20.0f;
 
     const float units_per_em = attributes.m_font->get_units_per_em();
@@ -132,7 +126,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
     text_style style;
     array<glyph> glyphs;
 
-    font *fnt = attributes.m_font;
+    font *fnt = attributes.m_font.get_ptr();
     float baseline = height + m_unk_180 + (fnt->m_unk_5C - fnt->m_unk_58) * scale;
     if (m_unk_A4.size() <= 0) {
         style.m_unk_14 = baseline;
@@ -157,14 +151,14 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
             }
             style.m_unk_14 = baseline;
         }
-        fnt = attributes.m_font;
+        fnt = attributes.m_font.get_ptr();
     }
 
     float indent_x = m_unk_1A0 + m_unk_1A8;
-    if (indent_x <= 0.0f)
+    if (indent_x < 0.0f)
         indent_x = 0.0f;
 
-    style.m_unk_4 = attributes.m_font;
+    style.m_unk_4 = attributes.m_font.get_ptr();
     std::memcpy(&style.m_unk_8, &attributes.m_unk_8, 4);
     style.m_unk_C = attributes.m_unk_C;
     style.m_unk_18 = height;
@@ -199,7 +193,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
                     cur_x = 0.0f;
                 cur_y += line_height + line_advance;
                 glyphs.resize(0);
-                style.m_unk_4 = attributes.m_font;
+                style.m_unk_4 = attributes.m_font.get_ptr();
                 std::memcpy(&style.m_unk_8, &attributes.m_unk_8, 4);
                 style.m_unk_C = attributes.m_unk_C;
                 style.m_unk_10 = cur_x;
@@ -288,7 +282,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
             cur_y += line_height + line_advance;
             cur_x = m_unk_1A0;
             glyphs.resize(0);
-            style.m_unk_4 = attributes.m_font;
+            style.m_unk_4 = attributes.m_font.get_ptr();
             style.m_unk_C = attributes.m_unk_C;
             std::memcpy(&style.m_unk_8, &attributes.m_unk_8, 4);
             style.m_unk_10 = cur_x;

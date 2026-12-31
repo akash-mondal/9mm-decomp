@@ -10,6 +10,8 @@
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialVertexAttributeMap.h"
 #include "glitch/video/IVideoDriver.h"
+#include "functions.h"
+#include "globals.h"
 
 using namespace glitch;
 
@@ -143,3 +145,14 @@ DEFINED_IN_HEADER(boost::intrusive_ptr<scene::IMesh> scene::CMeshSceneNode::getM
 {
     return m_mesh;
 })
+
+boost::intrusive_ptr<glitch::scene::IMesh> glitch::scene::CMeshSceneNode::getMesh() const
+{
+    glitch::scene::IMesh *a_mesh = m_mesh.get();
+    return a_mesh;
+}
+
+glitch::scene::E_SCENE_NODE_TYPE glitch::scene::CMeshSceneNode::getType() const
+{
+    return static_cast<glitch::scene::E_SCENE_NODE_TYPE>(0x6873656d);
+}

@@ -70,6 +70,13 @@ struct SStats {
 
     SStats() { reset(0); }
     void reset(glitch::io::IAttributes *attributes);
+    bool count(bool taken)
+    {
+        ++calls;
+        if (!taken)
+            ++culled;
+        return taken;
+    }
 };
 
 void SStats::reset(glitch::io::IAttributes *attributes)
@@ -130,11 +137,6 @@ detail::renderpass::SRenderState::SRenderState()
     m_unk_4 = 0x180007;
 }
 
-bool CMaterial::getBlendEnable() const
-{
-    return static_cast<unsigned char>(m_unk_4->getRenderPass(getTechnique(), 0).m_unk_4 >> 16) & 1;
-}
-
 void CBatchDriver::releaseBuffer()
 {
     if (m_appendMeshBuffer) {
@@ -176,30 +178,28 @@ CSceneManager::STransparentNodeEntry::STransparentNodeEntry(ISceneNode *node, co
 }
 
 // Far nodes first; at the same distance the same materials together
-static inline bool isLess(const CSceneManager::STransparentNodeEntry &entry, const CSceneManager::STransparentNodeEntry &other, boost::intrusive_ptr<video::CMaterial> otherMaterial)
+bool CSceneManager::STransparentNodeEntry::operator<(const STransparentNodeEntry &other) const
 {
-    if (entry.m_unk_C > other.m_unk_C)
+    const boost::intrusive_ptr<video::CMaterial> otherMaterial = other.m_material;
+    if (m_unk_C > other.m_unk_C)
         return true;
-    if (entry.m_unk_C == other.m_unk_C) {
-        if (entry.m_sceneNode > other.m_sceneNode)
+    if (m_unk_C == other.m_unk_C) {
+        if (m_sceneNode > other.m_sceneNode)
             return true;
-        if (entry.m_sceneNode == other.m_sceneNode) {
-            if (entry.m_material && otherMaterial) {
-                if (*entry.m_material == *otherMaterial)
-                    return entry.m_unk_0->getRenderVertexCount(entry.m_unk_4) < other.m_unk_0->getRenderVertexCount(other.m_unk_4);
-                return *entry.m_material < *otherMaterial;
+        if (m_sceneNode == other.m_sceneNode) {
+            if (m_material) {
+                if (otherMaterial) {
+                    if (*m_material == *otherMaterial)
+                        return m_unk_0->getRenderVertexCount(m_unk_4) < other.m_unk_0->getRenderVertexCount(other.m_unk_4);
+                    return *m_material < *otherMaterial;
+                }
+            } else if (!otherMaterial) {
+                return m_unk_0 < other.m_unk_0;
             }
-            if (entry.m_material || otherMaterial)
-                return entry.m_material < otherMaterial;
-            return entry.m_unk_0 < other.m_unk_0;
+            return m_material < otherMaterial;
         }
     }
     return false;
-}
-
-bool CSceneManager::STransparentNodeEntry::operator<(const STransparentNodeEntry &other) const
-{
-    return isLess(*this, other, other.m_material);
 }
 
 CSceneManagerRootNode::CSceneManagerRootNode(CSceneManager *sceneManager)
@@ -494,11 +494,12 @@ ISceneNode *CSceneManager::getSceneNodeFromUID(const char *uid, ISceneNode *star
 void CSceneManager::update(float time, bool updateTimeOnly)
 {
     if (time == USE_SYSTEM_TIME)
-        m_unk_174 = os::Timer::getTime();
+        time = os::Timer::getTime();
     else
-        m_unk_174 += time;
+        time += m_unk_174;
+    m_unk_174 = time;
 
-    const float positiveTime = m_unk_174 > 0.0f ? m_unk_174 : 0.0f;
+    const float positiveTime = time > 0.0f ? time : 0.0f;
     const unsigned int now = static_cast<unsigned int>(positiveTime);
     if (updateTimeOnly)
         m_name->onUpdateTime(now);
@@ -768,10 +769,10 @@ void CSceneManager::drawShadowReceivers()
                 camera->updateAbsolutePosition(false);
                 camera->recalculateMatrices();
                 core::matrix4 projection(camera->getProjectionMatrix());
-                projection(0, 1) = -projection(0, 1);
-                projection(1, 1) = -projection(1, 1);
-                projection(2, 1) = -projection(2, 1);
-                projection(3, 1) = -projection(3, 1);
+                projection(0, 0) = -projection(0, 0);
+                projection(1, 0) = -projection(1, 0);
+                projection(2, 0) = -projection(2, 0);
+                projection(3, 0) = -projection(3, 0);
                 camera->setProjectionMatrix(projection);
                 camera->render(0);
 
@@ -913,13 +914,22 @@ bool CSceneManager::registerNodeForRendering(ISceneNode *node, const boost::intr
     case ESNRP_2: // sky boxes
         m_unk_6C.push_back(SUnsortedNodeEntry(node, data));
         break;
-    case ESNRP_3: // the material decides
-        if (material && material->getBlendEnable() && !m_unk_1AA)
-            m_unk_84.push_back(STransparentNodeEntry(node, m_unk_E8, material, data, position, layer));
-        else
-            m_unk_78.push_back(SDefaultNodeEntry(node, material, data, layer));
-        break;
     case ESNRP_4: // solid
+        m_unk_78.push_back(SDefaultNodeEntry(node, material, data, layer));
+        break;
+    case ESNRP_8: // transparent
+        if (m_unk_1AA)
+            m_unk_78.push_back(SDefaultNodeEntry(node, material, data, layer));
+        else
+            m_unk_84.push_back(STransparentNodeEntry(node, m_unk_E8, material, data, position, layer));
+        break;
+    case ESNRP_3: // the material decides
+        if (material) {
+            if (material->getBlendEnable() && !m_unk_1AA) {
+                m_unk_84.push_back(STransparentNodeEntry(node, m_unk_E8, material, data, position, layer));
+                break;
+            }
+        }
         m_unk_78.push_back(SDefaultNodeEntry(node, material, data, layer));
         break;
     case ESNRP_5: // shadow volumes
@@ -931,21 +941,16 @@ bool CSceneManager::registerNodeForRendering(ISceneNode *node, const boost::intr
     case ESNRP_7: // shadow receivers
         m_unk_30.push_back(SUnsortedNodeEntry(node, data));
         break;
-    case ESNRP_8: // transparent
-        if (m_unk_1AA)
-            m_unk_78.push_back(SDefaultNodeEntry(node, material, data, layer));
-        else
-            m_unk_84.push_back(STransparentNodeEntry(node, m_unk_E8, material, data, position, layer));
-        break;
     default:
         taken = false;
         break;
     }
 
-    if (!taken)
-        ++Stats.culled;
     ++Stats.calls;
-    return taken;
+    if (taken)
+        return true;
+    ++Stats.culled;
+    return false;
 }
 
 void CSceneManager::renderLists(video::IVideoDriver *driver)

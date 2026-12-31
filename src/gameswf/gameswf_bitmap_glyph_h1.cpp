@@ -11,9 +11,9 @@
 #include "functions.h"
 #include <cstring>
 
-namespace gameswf {
+extern bool get_fontfile(const char *, bool, bool, char *, int);
 
-extern bool get_fontfile(const char *, tu_string &, bool, bool);
+namespace gameswf {
 
 namespace {
 
@@ -63,48 +63,6 @@ inline int scaled_advance(unsigned int header_word32, unsigned short glyph_origi
 }
 
 } // namespace
-
-default_bitmap_font_entity::default_bitmap_font_entity(bitmap_glyph_provider *provider, const tu_string &name)
-    : m_bitmap_glyph_provider(provider)
-    , m_tu_string()
-    , m_unk_24(0)
-    , m_unk_28(1.0f)
-    , m_unk_2C()
-    , m_unk_3C()
-    , m_unk_4C()
-    , m_unk_5C(NULL)
-    , m_tu_file(NULL)
-{
-    m_tu_string = name;
-    const char *path = (name.m_unk_0 != 0xff) ? name.m_unk_1 : name.m_unk_C;
-    m_tu_file = new (static_cast<swf::MemHint>(0)) tu_file(path, "rb");
-    if (m_tu_file->m_unk_0) {
-        m_tu_file->m_unk_14(m_tu_file->m_unk_0);
-        int file_size = m_tu_file->m_unk_18(m_tu_file->m_unk_0);
-        m_tu_file->m_unk_10(0, m_tu_file->m_unk_0);
-
-        m_unk_4C.resize(40);
-        m_tu_file->read_fully(&m_unk_4C, -1);
-        const unsigned char *header = static_cast<const unsigned char *>(m_unk_4C.m_unk_8);
-        float em = static_cast<float>(be32(header + 28));
-        m_unk_28 = em * (1024.0f / (em * 20.0f));
-
-        m_unk_4C.resize(4 * (static_cast<int>(be32(header + 12)) + 11));
-        m_tu_file->m_unk_10(0, m_tu_file->m_unk_0);
-        m_tu_file->read_fully(&m_unk_4C, -1);
-
-        if (provider->m_unk_8) {
-            m_unk_5C = new (static_cast<swf::MemHint>(0)) membuf();
-            m_unk_5C->resize(file_size - m_unk_4C.m_unk_0);
-            m_tu_file->read_fully(m_unk_5C, -1);
-            gameswf::destruct(m_tu_file);
-            m_tu_file = NULL;
-        }
-    } else {
-        gameswf::destruct(m_tu_file);
-        m_tu_file = NULL;
-    }
-}
 
 bool default_bitmap_font_entity::get_char_image(bitmap_glyph_data *data, unsigned short code, int font_size, bitmap_glyph_metrics *metrics)
 {
@@ -156,6 +114,12 @@ bool default_bitmap_font_entity::get_char_image(bitmap_glyph_data *data, unsigne
     return true;
 }
 
+static inline tu_stringi make_stringi(const tu_string &s)
+{
+    tu_string copy(s);
+    return *reinterpret_cast<const tu_stringi *>(&copy);
+}
+
 bitmap_font_entity *bitmap_glyph_provider::get_font_entity(const tu_string &name, bool is_bold, bool is_italic)
 {
     tu_string key(name);
@@ -165,30 +129,27 @@ bitmap_font_entity *bitmap_glyph_provider::get_font_entity(const tu_string &name
         key += "I";
 
     smart_ptr<bitmap_font_entity> entity;
-    tu_stringi key_i(*reinterpret_cast<const tu_stringi *>(&key));
-    if (!m_unk_4.get(key_i, &entity)) {
-        tu_string fontfile;
-        const char *name_str = (name.m_unk_0 != 0xff) ? name.m_unk_1 : name.m_unk_C;
-        if (get_fontfile(name_str, fontfile, is_bold, is_italic)) {
-            const char *ff_str = (fontfile.m_unk_0 != 0xff) ? fontfile.m_unk_1 : fontfile.m_unk_C;
-            if (std::strstr(ff_str, ".fnt") || std::strstr(ff_str, ".FNT")) {
-                typedef hash<tu_stringi, smart_ptr<bitmap_font_entity>, stringi_hash_functor<tu_stringi> > FontHash;
-                for (FontHash::iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it) {
-                    bitmap_font_entity *loaded = it->second.get_ptr();
-                    if (loaded) {
-                        default_bitmap_font_entity *def_loaded = static_cast<default_bitmap_font_entity *>(loaded);
-                        const char *loaded_name = (def_loaded->m_tu_string.m_unk_0 != 0xff) ? def_loaded->m_tu_string.m_unk_1 : def_loaded->m_tu_string.m_unk_C;
-                        if (std::strcmp(loaded_name, ff_str) == 0) {
-                            smart_ptr<bitmap_font_entity> shared(loaded);
-                            m_unk_4.add(key_i, shared);
-                            return loaded;
-                        }
+    if (!m_unk_4.get(make_stringi(key), &entity)) {
+        char fontfile[256];
+        std::memset(fontfile, 0, sizeof(fontfile));
+        const char *name_str = name.c_str();
+        if (::get_fontfile(name_str, is_bold, is_italic, fontfile, sizeof(fontfile))
+            && (std::strstr(fontfile, ".fnt") || std::strstr(fontfile, ".FNT"))) {
+            typedef hash<tu_stringi, smart_ptr<bitmap_font_entity>, stringi_hash_functor<tu_stringi> > FontHash;
+            for (FontHash::iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it) {
+                bitmap_font_entity *loaded = it->second.get_ptr();
+                if (loaded) {
+                    default_bitmap_font_entity *def_loaded = static_cast<default_bitmap_font_entity *>(loaded);
+                    if (std::strcmp(def_loaded->m_tu_string.c_str(), fontfile) == 0) {
+                        smart_ptr<bitmap_font_entity> shared(loaded);
+                        m_unk_4.add(make_stringi(key), shared);
+                        return loaded;
                     }
                 }
-                entity = get_font_entity_impl(fontfile);
             }
+            entity = get_font_entity_impl(tu_string(fontfile));
         }
-        m_unk_4.set(key_i, entity);
+        m_unk_4.set(make_stringi(key), entity);
     }
     return entity.get_ptr();
 }

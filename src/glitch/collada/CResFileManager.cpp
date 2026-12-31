@@ -150,7 +150,7 @@ CResFile *CResFileManager::load(const char *fileName, bool isAsync, void (*callb
 CResFile *CResFileManager::get(const char *fileName, bool create)
 {
     SAutoUnloadLock lock;
-    const io::IFileSystem *fileSystem = m_device->m_fileSystem;
+    const io::IFileSystem *fileSystem = m_device->m_fileSystem.get();
     const core::stringc path = fileSystem->getAbsolutePath(fileName);
     CResFile *resFile;
     if (m_unk_8.find(path.c_str()) == m_unk_8.end()) {
@@ -199,7 +199,7 @@ CResFile *CResFileManager::load(io::IReadFile *readFile, bool isAsync, void (*ca
 CResFile *CResFileManager::get(io::IReadFile *readFile, bool create, bool useBuffer)
 {
     SAutoUnloadLock lock;
-    const io::IFileSystem *fileSystem = m_device->m_fileSystem;
+    const io::IFileSystem *fileSystem = m_device->m_fileSystem.get();
     const core::stringc path = fileSystem->getAbsolutePath(readFile->getFileName());
     CResFile *resFile = 0;
     if (m_unk_8.find(path) == m_unk_8.end()) {
@@ -360,7 +360,7 @@ void CResFileManager::updateExternalResources(CResFile *resFile, io::IReadFile *
 
 int CResFileManager::unload(const char *fileName, bool isForced)
 {
-    const io::IFileSystem *fileSystem = m_device->m_fileSystem;
+    const io::IFileSystem *fileSystem = m_device->m_fileSystem.get();
     return unload(m_unk_8.find(fileSystem->getAbsolutePath(fileName)), isForced);
 }
 

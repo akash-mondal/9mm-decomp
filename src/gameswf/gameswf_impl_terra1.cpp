@@ -26,12 +26,13 @@ namespace gameswf {
 
 void sound_stream_head_loader(stream *in, int, movie_definition_sub *m)
 {
+    unsigned short sample_count = 0;
     in->read_u8();
     const int format = in->read_uint(4);
     const int sample_rate = in->read_uint(2);
     in->read_uint(1);
     const bool stereo = in->read_uint(1) != 0;
-    const unsigned short sample_count = in->read_u16();
+    sample_count = in->read_u16();
     if (format == 2)
         in->read_s16();
 
@@ -100,86 +101,6 @@ void define_native_image_loader(stream *in, int, movie_definition_sub *m)
     player *pl = reinterpret_cast<weak_ptr<player> *>(&m->m_unk_18)->get_ptr();
     bitmap_character *ch = new (swf::MEM_HINT_0) bitmap_character(pl, bi, 0);
     m->add_bitmap_character(0, ch);
-}
-
-static inline float clamp_finite(float v)
-{
-    if (v < -FLT_MAX || v > FLT_MAX)
-        return 0.0f;
-    return v;
-}
-
-void character::do_mouse_drag()
-{
-    drag_state ds;
-    get_drag_state(&ds);
-    character *target = ds.m_character;
-    if (target != this)
-        return;
-
-    target->m_unk_9D = true;
-    int mouse_x = 0;
-    int mouse_y = 0;
-    int buttons = 0;
-    target->get_root_movie()->get_mouse_state(&mouse_x, &mouse_y, &buttons);
-
-    for (character *node_owner = target; node_owner != 0; node_owner = node_owner->m_smart_ptr_proxy.get_ptr()) {
-        if (node_owner->m_custom && node_owner->m_custom->m_scene_node) {
-            node_owner->m_custom->m_scene_node->get_world_mouse(mouse_x, mouse_y);
-            break;
-        }
-    }
-
-    const float pointer_x = static_cast<float>(mouse_x) * 20.0f;
-    const float pointer_y = static_cast<float>(mouse_y) * 20.0f;
-
-    matrix world = *target->get_world_matrix();
-    point unused_local(0.0f, 0.0f);
-    world.transform_by_inverse(&unused_local, point(pointer_x, pointer_y));
-
-    matrix result_matrix = *target->m_matrix;
-    float new_x;
-    float new_y;
-    if (ds.m_unk_5) {
-        matrix parent_world;
-        character *parent = target->m_smart_ptr_proxy.get_ptr();
-        if (parent)
-            parent_world = *parent->get_world_matrix();
-        point local;
-        parent_world.transform_by_inverse(&local, point(pointer_x, pointer_y));
-        new_x = clamp_finite(local.m_unk_0);
-        new_y = clamp_finite(local.m_unk_4);
-    } else {
-        if (!ds.m_unk_4) {
-            ds.m_unk_18 = pointer_x - target->m_matrix->m_unk_8;
-            ds.m_unk_1C = pointer_y - target->m_matrix->m_unk_14;
-            ds.m_unk_4 = true;
-            target->set_drag_state(ds);
-        }
-        new_x = clamp_finite(pointer_x - ds.m_unk_18);
-        new_y = clamp_finite(pointer_y - ds.m_unk_1C);
-    }
-
-    if (ds.m_unk_6) {
-        const float min_x = ds.m_unk_8 * 20.0f;
-        const float max_x = ds.m_unk_10 * 20.0f;
-        const float min_y = ds.m_unk_C * 20.0f;
-        const float max_y = ds.m_unk_14 * 20.0f;
-        if (new_x >= max_x)
-            new_x = max_x;
-        if (new_x <= min_x)
-            new_x = min_x;
-        new_x = clamp_finite(new_x);
-        if (new_y >= max_y)
-            new_y = max_y;
-        if (new_y <= min_y)
-            new_y = min_y;
-        new_y = clamp_finite(new_y);
-    }
-
-    result_matrix.m_unk_8 = new_x;
-    result_matrix.m_unk_14 = new_y;
-    target->set_matrix(result_matrix);
 }
 
 void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_sub *m)

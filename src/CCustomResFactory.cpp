@@ -87,7 +87,7 @@ void CCustomResFactory::GetHashName(const glitch::core::stringc &name, glitch::c
     }
 }
 
-bool CCustomResFactory::skipTopMipmaps(const char *)
+unsigned int CCustomResFactory::skipTopMipmaps(const char *)
 {
     return true;
 }

@@ -65,8 +65,9 @@ void MenuFX::SwitchMenu(const char *name)
 void MenuFX::PopAll()
 {
     while (m_unk_114.m_unk_4 > 0) {
-        m_unk_114.m_unk_0[m_unk_114.m_unk_4 - 1]->Hide();
         int last = m_unk_114.m_unk_4 - 1;
+        m_unk_114.m_unk_0[last]->Hide();
+        last = m_unk_114.m_unk_4 - 1;
         m_unk_114.m_unk_0[last]->m_unk_58 = 2;
         m_unk_114.resize(m_unk_114.m_unk_4 - 1);
     }
@@ -89,12 +90,9 @@ void MenuFX::RegisterState(MenuFX::State *state, const char *name)
 void MenuFX::Unload()
 {
     RenderFX::Unload();
-    m_controller.Reset();
-    int index = 1;
-    while (index != 4) {
-        (&m_controller)[index].Reset();
-        index++;
-    }
+    RenderFX::Controller *controllers = &m_controller;
+    for (int index = 0; index < 4; ++index)
+        controllers[index].Reset();
     m_unk_104.resize(0);
     m_unk_114.resize(0);
 }

@@ -3,11 +3,11 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
-#include "glitch/IReferenceCounted.h"
+#include "glitch/ILogger.h"
 
 namespace glitch {
 // size about 0x10 (never allocated alone)
-struct CLogger : glitch::IReferenceCounted {
+struct CLogger : glitch::ILogger {
     void setReceiver(glitch::IEventReceiver *); // 0x2b2d50
 
     int m_logLevel; // +0x8

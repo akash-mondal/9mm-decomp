@@ -45,11 +45,11 @@ struct IDevice : glitch::IReferenceCounted {
     glitch::IEventReceiver *m_userReceiver; // +0x28
     glitch::CLogger *m_logger; // +0x2C
     glitch::IOSOperator *m_osOperator; // +0x30
-    glitch::io::IFileSystem *m_fileSystem; // +0x34
-    glitch::IReferenceCounted *m_unk_38; // +0x38
+    boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0x34
+    glitch::scene::CSceneManager *m_unk_38; // +0x38
     glitch::video::CVideoModeList m_videoModeList; // +0x3C
     glitch::SCreationParameters m_creationParameters; // +0x5C
-    std::deque<glitch::SEvent, glitch::core::SAllocator<glitch::SEvent> > m_events; // +0xB4
+    std::queue<glitch::SEvent, std::deque<glitch::SEvent, glitch::core::SAllocator<glitch::SEvent> > > m_events; // +0xB4
 };
 }
 SIZE_IS(glitch::IDevice, 0xDC); // estimated

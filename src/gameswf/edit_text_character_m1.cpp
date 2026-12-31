@@ -61,7 +61,7 @@ void edit_text_character::set_text(const tu_string &new_text, bool html)
         return;
 
     m_tu_string = new_text;
-    if (m_character_def->m_unk_64 > 0 && m_tu_string.length() > m_character_def->m_unk_64)
+    if (m_character_def->m_unk_64 > 0 && m_tu_string.size() > m_character_def->m_unk_64)
         m_tu_string.resize(m_character_def->m_unk_64);
 
     format_text(html);

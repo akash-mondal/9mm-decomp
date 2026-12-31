@@ -157,17 +157,19 @@ void RenderFX::CollectCharacters(gameswf::character* character, const char* name
 }
 
 RenderFX::RenderFX()
-    : m_character(0), m_inputBehavior(0), m_unk_FC(0)
+    : m_character(0)
 {
-    for (int index = 0; index < 4; ++index) {
-        RenderFX::Controller& controller = (&m_controller)[index];
-        controller.m_unk_0 = 0;
-        controller.m_unk_4 = 0;
-        controller.m_unk_8 = 0;
-        controller.m_unk_C = 0;
-        controller.m_unk_24 = true;
-        controller.Reset();
+    RenderFX::Controller* c = &m_controller;
+    for (int i = 0; i < 4; ++i) {
+        c[i].m_unk_0 = 0;
+        c[i].m_unk_4 = 0;
+        c[i].m_unk_8 = 0;
+        c[i].m_unk_C = 0;
+        c[i].m_unk_24 = true;
+        c[i].Reset();
     }
+    m_inputBehavior = 0;
+    m_unk_FC = 0;
 }
 
 void RenderFX::DestroyContext(gameswf::player_context* context)

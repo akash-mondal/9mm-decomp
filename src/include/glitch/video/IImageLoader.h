@@ -18,8 +18,8 @@ struct IImageLoader : glitch::IReferenceCounted {
         virtual bool isLittleEndian() const = 0; // slot +0x10
         virtual bool needsFlip() const = 0; // slot +0x14
 
-        int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
+        const void *m_unk_4; // +0x4, the header of the file
+        const glitch::video::STextureDesc *m_unk_8; // +0x8
     };
     // size about 0x24 (never allocated alone)
     struct ITextureDataLoading {

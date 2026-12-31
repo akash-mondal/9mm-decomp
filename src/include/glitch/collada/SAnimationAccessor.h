@@ -11,6 +11,7 @@ namespace glitch { namespace collada {
 // where the last search in a track ended
 struct SAnimationCache {
     SAnimationCache() : m_block(-1), m_unk_D(false) {}
+    SAnimationCache(bool isShared) : m_block(-1), m_unk_D(isShared) {}
 
     float m_unk_0; // +0x0, position between two key frames
     int m_block; // +0x4

@@ -45,8 +45,8 @@ VoxNativeSubDecoderPCM::VoxNativeSubDecoderPCM(StreamCursorInterface *stream, Na
 
 int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *segment)
 {
-    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
+    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int loopEnd = segment->m_loopEnd;
     int dataOffset = m_dataOffset;
     int position = segmentOffset + segment->m_bytePosition + dataOffset;
@@ -160,8 +160,8 @@ int VoxNativeSubDecoderPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 
 int VoxNativeSubDecoderPCM::EmulateDecodeSegment(int size, SegmentState *segment)
 {
-    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int blockAlign = m_format.m_blockAlign;
+    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int loopEnd = segment->m_loopEnd;
     int dataOffset = m_dataOffset;
     int position = segmentOffset + segment->m_bytePosition + dataOffset;
@@ -299,9 +299,9 @@ void VoxNativeSubDecoderPCM::Reset()
 
 int VoxNativeSubDecoderPCM::Seek(int samplePosition, SegmentState *segment)
 {
-    short blockAlign = m_format.m_blockAlign;
     if (samplePosition < 0)
         samplePosition = segment->m_loopStart;
+    int blockAlign = m_format.m_blockAlign;
 
     AudioSegment &audio = m_audioSegments->m_segments[segment->m_segmentIndex];
     if (samplePosition > static_cast<int>(audio.m_sampleCount)) {

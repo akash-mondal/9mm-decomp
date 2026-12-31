@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/IDevice.h"
+#include "glitch/core/position2d.h"
 #include "glitch/gui/ICursorControl.h"
 #include "glitch/video/CVideoModeList.h"
 
@@ -25,6 +26,16 @@ struct CMacOSXDevice : glitch::IDevice {
         HEADER_INLINE virtual void setReferenceRect(glitch::core::recti *); // slot +0x2C 0x39a8fe
 
         HEADER_INLINE CCursorControl(const glitch::core::dimension2di &, glitch::CMacOSXDevice *); // 0x39a5a4
+
+        glitch::core::position2d<int> m_unk_8; // +0x8
+        glitch::core::dimension2di m_unk_10; // +0x10
+        float m_unk_18; // +0x18
+        float m_unk_1C; // +0x1C
+        glitch::core::recti m_unk_20; // +0x20
+        glitch::CMacOSXDevice *m_macOSXDevice; // +0x30
+        bool m_isVisible; // +0x34
+        bool m_unk_35; // +0x35
+        char pad_36[2]; // +0x36
     };
     virtual ~CMacOSXDevice(); // slot +0x00 0x39a4b8
     virtual void yield(); // slot +0x0C 0x399d58

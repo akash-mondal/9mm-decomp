@@ -8,6 +8,8 @@
 #include "gameswf/hash.h"
 #include "gameswf/movie_def_impl.h"
 #include "gameswf/movie_definition.h"
+#include "gameswf/as_property.h"
+#include "gameswf/as_value.h"
 #include "gameswf/player.h"
 #include "gameswf/player_context.h"
 #include "gameswf/root.h"
@@ -155,7 +157,7 @@ player::~player()
 {
     clear_unused_instances();
     set_root(0);
-    m_unk_34 = 0;
+    m_global = 0;
     array<player *> &players = m_context->m_unk_14;
     for (int i = 0; i < players.size(); ++i) {
         if (players[i] == this) {
@@ -167,6 +169,13 @@ player::~player()
     gameswf_engine_mutex();
     clear_library();
     gameswf_engine_mutex();
+}
+
+as_value::as_value(const as_value &getter, const as_value &setter)
+    : m_unk_0(0), m_unk_1(6), m_property_target(0)
+{
+    m_as_property = new (static_cast<swf::MemHint>(0)) as_property(getter, setter);
+    m_as_property->add_ref();
 }
 
 } // namespace gameswf

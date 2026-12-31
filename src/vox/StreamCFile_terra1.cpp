@@ -8,6 +8,17 @@
 #include <cstdio>
 #include <string>
 #include <unistd.h>
+#include <new>
+
+namespace vox { struct _VoxSCFNewTag {}; }
+inline void *operator new(size_t size, vox::VoxMemHint hint, vox::_VoxSCFNewTag)
+{
+    return VoxAlloc(size, hint);
+}
+inline void operator delete(void *ptr, vox::VoxMemHint, vox::_VoxSCFNewTag)
+{
+    VoxFree(ptr);
+}
 
 namespace vox {
 
@@ -47,7 +58,7 @@ void StreamCFile::Init()
         m_unk_4 = file->Tell();
         file_fs(this)->CloseFile(file);
     } else {
-        std::printf("[%d] %s: Could not open file %s\n", 1, __FUNCTION__, file_path(this).c_str());
+        std::printf("[VOX W%d] %s could not access %s\n", 1, __FUNCTION__, file_path(this).c_str());
     }
 }
 
@@ -92,7 +103,6 @@ void StreamCFileCursor::Shutdown()
         if (fs != 0) {
             fs->CloseFile(m_fileInterface);
         }
-        m_fileInterface = 0;
     }
 }
 
@@ -112,9 +122,21 @@ bool StreamCFileCursor::EndOfStream()
     if (m_fileInterface == 0) {
         return true;
     }
-    int pos = Tell();
-    int size = m_streamInterface != 0 ? m_streamInterface->Size() : -1;
-    return (size - 1) <= pos;
+    if (m_unk_C < 0) {
+        m_unk_C = Tell();
+    }
+    int size = m_streamInterface != 0 ? m_streamInterface->Size() : 0;
+    return (size - 1) <= m_unk_C;
+}
+
+StreamInterface *StreamCFileFactory(void *path)
+{
+    return new (static_cast<VoxMemHint>(0), _VoxSCFNewTag()) StreamCFile(static_cast<const char *>(path));
+}
+
+StreamCFile::~StreamCFile()
+{
+    file_path(this).~VoxString();
 }
 
 int StreamCFileCursor::Seek(int offset, int whence)

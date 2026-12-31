@@ -93,7 +93,7 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 
 	// add gravity
 
-	if (gravity != core::vector3df(0,0,0))
+	if (gravity.X != 0.0f || gravity.Y != 0.0f || gravity.Z != 0.0f)
 	{
 		colData.m_unk_18 = finalPos * colData.m_unk_0;
 		colData.m_unk_C = gravity;
@@ -115,7 +115,8 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 		triout.pointC *= colData.m_unk_0;
 	}
 
-	return finalPos * colData.m_unk_0;
+	finalPos *= colData.m_unk_0;
+	return finalPos;
 }
 
 glitch::core::vector3df CSceneCollisionManager::collideWithWorld(int recursionDepth, glitch::scene::CSceneCollisionManager::SCollisionData &colData, glitch::core::vector3df pos, glitch::core::vector3df vel)

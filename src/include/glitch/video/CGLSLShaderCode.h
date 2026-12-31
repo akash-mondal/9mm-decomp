@@ -18,7 +18,7 @@ struct CGLSLShaderCode : glitch::video::IShaderCode {
 
     glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *m_unk_C; // +0xC
     int m_unk_10; // +0x10
-    bool m_unk_14; // +0x14
+    mutable bool m_unk_14; // +0x14
 };
 }}
 SIZE_IS(glitch::video::CGLSLShaderCode, 0x18);

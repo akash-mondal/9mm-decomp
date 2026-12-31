@@ -556,11 +556,9 @@ void DecoderNativeCursor::SetLoop(bool)
 int DecoderNativeCursor::GetRewindLimit()
 {
     int limit = m_samplesSinceNewerSnapshot;
-    if (limit > m_samplesSinceStateChange)
-        return 0;
-    if (m_samplesSinceStateChange >= m_samplesSinceOlderSnapshot)
-        return m_samplesSinceOlderSnapshot;
-    return limit;
+    if (limit <= m_samplesSinceStateChange)
+        return m_samplesSinceStateChange >= m_samplesSinceOlderSnapshot ? m_samplesSinceOlderSnapshot : limit;
+    return 0;
 }
 
 bool DecoderNativeCursor::HasData()

@@ -53,6 +53,19 @@ static inline void SetTimeScale(CBulletTime *bulletTime, float scale)
     bulletTime->m_unk_4C = scale;
 }
 
+CMeleeCombatComponent::CMeleeCombatComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+    , m_unk_14(0)
+    , m_unk_24(0)
+{
+}
+
+CMeleeCombatComponent::~CMeleeCombatComponent()
+{
+    if (m_componentMeleeCombat && m_componentMeleeCombat != m_unk_8)
+        delete m_componentMeleeCombat;
+}
+
 void CMeleeCombatComponent::ResetComponent()
 {
     SetState(0);

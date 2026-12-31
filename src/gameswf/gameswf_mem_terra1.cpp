@@ -13,10 +13,9 @@ void *operator new[](unsigned long size, swf::MemHint)
 
 namespace gameswf {
 
-int free_internal(void *ptr, unsigned long)
+void free_internal(void *ptr, unsigned long)
 {
     SwfFree(ptr);
-    return 0;
 }
 
 const char *malloc_internal(unsigned long size, swf::MemHint)

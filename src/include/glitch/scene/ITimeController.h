@@ -8,6 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x10 (never allocated alone)
 struct ITimeController : virtual glitch::IReferenceCounted {
+    ITimeController() : m_unk_4(0) {}
     HEADER_INLINE virtual void update(int); // slot +0x00 0x2f0598
     HEADER_INLINE virtual ~ITimeController(); // slot +0x04 0x2f079a
 

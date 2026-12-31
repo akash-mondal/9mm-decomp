@@ -43,8 +43,8 @@ void CLobbyParameterAndQuery::AddQueryCondition(int index, compareOptT option, c
     m_unk_18[index] = length + 4;
     m_unk_14[index][0] = (char)index;
     m_unk_14[index][1] = (char)option;
-    m_unk_14[index][2] = (char)(length >> 8);
-    m_unk_14[index][3] = (char)length;
+    m_unk_14[index][2] = static_cast<char>((length >> 8) & 0xff);
+    m_unk_14[index][3] = static_cast<char>(length & 0xff);
     XP_API_MEMCPY(m_unk_14[index] + 4, value, length);
 }
 
@@ -71,8 +71,8 @@ void CLobbyParameterAndQuery::SetParameterValue(int index, char *value)
     m_unk_18[index] = length + 4;
     m_unk_14[index][0] = (char)index;
     m_unk_14[index][1] = (char)m_unk_8[index];
-    m_unk_14[index][2] = (char)(length >> 8);
-    m_unk_14[index][3] = (char)length;
+    m_unk_14[index][2] = static_cast<char>((length >> 8) & 0xff);
+    m_unk_14[index][3] = static_cast<char>(length & 0xff);
     XP_API_MEMCPY(m_unk_14[index] + 4, value, length);
 }
 

@@ -38,6 +38,12 @@ CRollingBarrelComponent::CRollingBarrelComponent(CGameObject *gameObject)
 {
 }
 
+CRollingBarrelComponent::~CRollingBarrelComponent()
+{
+    if (m_componentRollingBarrel && m_componentRollingBarrel != m_unk_8)
+        delete m_componentRollingBarrel;
+}
+
 void CRollingBarrelComponent::Load(CMemoryStream *stream)
 {
     if (stream) {

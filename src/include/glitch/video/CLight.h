@@ -18,21 +18,9 @@ struct CLight {
     boost::intrusive_ptr<glitch::video::CLight> clone(glitch::video::STransformationSource **) const; // 0x36bffc
 
     // only inlined in the original
-    void setAmbientColor(const glitch::video::SColorf &color)
-    {
-        m_ambientColor_10 = color.m_unk_C;
-        m_ambientColor_C = color.m_unk_8;
-        m_ambientColor_8 = color.m_unk_4;
-        m_ambientColor = color.m_unk_0;
-    }
+    void setAmbientColor(const glitch::video::SColorf &color) { m_ambientColor = color; }
     void setDiffuseColor(const glitch::video::SColorf &color) { m_diffuseColor = color; }
-    void setSpecularColor(const glitch::video::SColorf &color)
-    {
-        m_specularColor_30 = color.m_unk_C;
-        m_specularColor_2C = color.m_unk_8;
-        m_specularColor_28 = color.m_unk_4;
-        m_specularColor = color.m_unk_0;
-    }
+    void setSpecularColor(const glitch::video::SColorf &color) { m_specularColor = color; }
     void setAttenuation(const glitch::core::vector3df &attenuation) { m_unk_34 = attenuation; }
     void setRadius(float radius) { m_radius = radius; }
     void setConeAngles(float inner, float outer)
@@ -45,15 +33,9 @@ struct CLight {
     void setCastShadows(bool cast) { m_castShadows = cast; }
 
     unsigned int m_unk_0; // +0x0
-    float m_ambientColor; // +0x4
-    float m_ambientColor_8; // +0x8
-    float m_ambientColor_C; // +0xC
-    float m_ambientColor_10; // +0x10
+    glitch::video::SColorf m_ambientColor; // +0x4
     glitch::video::SColorf m_diffuseColor; // +0x14
-    float m_specularColor; // +0x24
-    float m_specularColor_28; // +0x28
-    float m_specularColor_2C; // +0x2C
-    float m_specularColor_30; // +0x30
+    glitch::video::SColorf m_specularColor; // +0x24
     glitch::core::vector3df m_unk_34; // +0x34
     float m_radius; // +0x40
     float m_innerConeAngle; // +0x44
@@ -71,5 +53,4 @@ FORCE_INLINE void intrusive_ptr_release(const CLight *light)
 }}
 SIZE_IS(glitch::video::CLight, 0x5C);
 AT(glitch::video::CLight, m_unk_0, 0x0);
-AT(glitch::video::CLight, m_specularColor_30, 0x30);
 AT(glitch::video::CLight, m_castShadows, 0x5A);

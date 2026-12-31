@@ -23,7 +23,7 @@ struct IBuffer : glitch::IReferenceCounted {
         if (m_unk_11 != 4 && m_vertex)
             m_unk_12 |= 2;
     }
-    HEADER_INLINE unsigned char bind(bool); // 0x1294ee
+    HEADER_INLINE void bind(bool); // 0x1294ee
     void reset(unsigned int, void *, bool); // 0x392ae4
     const Vertex *map(glitch::video::E_BUFFER_MAP_ACCESS); // 0x392c2c
     const Vertex *map(glitch::video::E_BUFFER_READ_MAP_ACCESS) const; // 0x392cb0
@@ -33,8 +33,8 @@ struct IBuffer : glitch::IReferenceCounted {
     unsigned int m_unk_C; // +0xC
     unsigned char m_unk_10; // +0x10
     unsigned char m_unk_11; // +0x11
-    unsigned char m_unk_12; // +0x12
-    unsigned char m_unk_13; // +0x13
+    mutable unsigned char m_unk_12; // +0x12
+    mutable unsigned char m_unk_13; // +0x13
 };
 }}
 SIZE_IS(glitch::video::IBuffer, 0x14); // estimated

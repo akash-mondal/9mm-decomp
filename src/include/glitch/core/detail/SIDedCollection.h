@@ -20,7 +20,6 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> struct SID
     // size about 0x8 (never allocated alone), from glitch::core::detail::SIDedCollection<glitch::video::SShaderParameterDef, unsigned short, false, glitch::video::detail::globalmaterialparametermanager
     struct SName {
         explicit SName(const char *name) : m_string(name), m_owned(false) {}
-        SName(const SName &other) : m_string(other.m_string), m_owned(other.m_owned) {}
         ~SName()
         {
             if (m_owned)

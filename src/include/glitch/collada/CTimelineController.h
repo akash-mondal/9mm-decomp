@@ -23,7 +23,7 @@ struct CTimelineController : glitch::scene::ITimelineController {
     HEADER_INLINE virtual int getCurrentClipEnd() const; // slot +0x30 0x2f0692
     HEADER_INLINE virtual int getCurrentClipLength() const; // slot +0x34 0x2f06ac
     HEADER_INLINE virtual int getCurrentClipIndex() const; // slot +0x38 0x2f06de
-    HEADER_INLINE virtual int getClipName(int) const; // slot +0x3C 0x2f06c6
+    HEADER_INLINE virtual const char *getClipName(int) const; // slot +0x3C 0x2f06c6
     HEADER_INLINE virtual void setLoop(bool); // slot +0x40 0x2f05dc
     HEADER_INLINE virtual bool getLoop() const; // slot +0x44 0x2f05ea
     HEADER_INLINE virtual void setScale(float); // slot +0x48 0x2f05ce

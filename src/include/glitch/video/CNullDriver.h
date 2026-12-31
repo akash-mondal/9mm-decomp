@@ -6,6 +6,7 @@
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/ITexture.h"
 #include "glitch/video/IVideoDriver.h"
+#include "glitch/core/CMatrix4.h"
 
 namespace glitch { namespace video {
 // size 0x204
@@ -15,6 +16,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     struct CTexture;
     // size 0x14
     struct CBuffer : glitch::video::IBuffer {
+        CBuffer(glitch::video::E_BUFFER_TYPE type, glitch::video::E_BUFFER_USAGE usage, unsigned int size, void *data, bool isOwned) : glitch::video::IBuffer(type, usage, size, data, isOwned) {}
         HEADER_INLINE virtual ~CBuffer(); // slot +0x00 0x37fc3c
         virtual void bindImpl(bool); // slot +0x0C 0x37f2f0
         virtual void unbindImpl(); // slot +0x10 0x37f2f6
@@ -25,6 +27,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     };
     // size 0x3C
     struct CFramebuffer : glitch::video::IVideoDriver::IFramebuffer {
+        CFramebuffer(glitch::video::IVideoDriver *driver, const glitch::core::dimension2di &size) : glitch::video::IVideoDriver::IFramebuffer(driver, size) {}
         HEADER_IMPLICIT(virtual ~CFramebuffer();) // slot +0x00 0x37fcc8
         virtual void bind(); // slot +0x10 0x37f344
         virtual void unbind(); // slot +0x14 0x37f34a
@@ -32,12 +35,13 @@ struct CNullDriver : glitch::video::IVideoDriver {
     };
     // size 0x40
     struct CTexture : glitch::video::ITexture {
+        CTexture(const char *name, glitch::video::IVideoDriver *driver, const glitch::video::STextureDesc &description) : glitch::video::ITexture(name, driver, description) {}
         HEADER_INLINE virtual ~CTexture(); // slot +0x00 0x37fc82
         virtual bool bindImpl(bool); // slot +0x0C 0x37f312
         virtual void unbindImpl(); // slot +0x10 0x37f322
         virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // slot +0x14 0x37f328
         virtual void unmapImpl() const; // slot +0x18 0x37f330
-        virtual bool getMappedPtr() const; // slot +0x1C 0x37f336
+        virtual int getMappedPtr() const; // slot +0x1C 0x37f336
         virtual void generateMipmapsImpl(); // slot +0x20 0x37f33e
     };
     virtual ~CNullDriver(); // slot +0x00 0x37f892
@@ -155,7 +159,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     CNullDriver(glitch::IDevice *); // 0x37fa14
     void initDriver(); // 0x37f7c2
 
-    char pad_138[204]; // +0x138
+    glitch::core::matrix4 m_transformations[3]; // +0x138
 };
 }}
 SIZE_IS(glitch::video::CNullDriver, 0x204);

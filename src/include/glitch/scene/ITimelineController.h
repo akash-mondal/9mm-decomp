@@ -8,6 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x20 (never allocated alone)
 struct ITimelineController : glitch::scene::ITimeController {
+    ITimelineController() : m_unk_8(0) {}
     HEADER_INLINE virtual ~ITimelineController(); // slot +0x04 0x2f0848
     HEADER_INLINE virtual void jumpTo(int); // slot +0x0C 0x2f059e
     virtual void setClip(int) = 0; // slot +0x10
@@ -21,7 +22,7 @@ struct ITimelineController : glitch::scene::ITimeController {
     virtual int getCurrentClipEnd() const = 0; // slot +0x30
     virtual int getCurrentClipLength() const = 0; // slot +0x34
     virtual int getCurrentClipIndex() const = 0; // slot +0x38
-    virtual int getClipName(int) const = 0; // slot +0x3C
+    virtual const char *getClipName(int) const = 0; // slot +0x3C
     virtual void setLoop(bool) = 0; // slot +0x40
     HEADER_INLINE virtual bool getLoop() const; // slot +0x44 0x2f05ac
     HEADER_INLINE virtual void setScale(float); // slot +0x48 0x2f05b4

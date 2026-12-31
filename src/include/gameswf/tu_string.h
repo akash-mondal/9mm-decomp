@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 
 namespace gameswf {
-int free_internal(void *, unsigned long);
+void free_internal(void *, unsigned long);
 // size 0x14
 struct tu_string {
     // inlined everywhere in the original (from gameswf). Up to 14 characters are kept inside the object, from the second byte on.

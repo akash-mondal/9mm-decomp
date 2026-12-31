@@ -57,7 +57,7 @@ struct ISceneNode : boost::intrusive::list_base_hook<boost::intrusive::tag<glitc
     virtual const glitch::core::vector3df &getPosition() const; // slot +0xA0 0x3639e0
     virtual void setPosition(const glitch::core::vector3df &); // slot +0xA4 0x363f2e
     virtual int getUserProperty() const; // slot +0xA8 0x363a46
-    virtual bool getUserPropertyStr() const; // slot +0xAC 0x363a4e
+    virtual const char *getUserPropertyStr() const; // slot +0xAC 0x363a4e
     virtual glitch::scene::ITriangleSelector *getTriangleSelector() const; // slot +0xB0 0x363ab6
     virtual void setTriangleSelector(glitch::scene::ITriangleSelector *); // slot +0xB4 0x363f86
     virtual void updateAbsolutePosition(bool); // slot +0xB8 0x363bea

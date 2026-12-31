@@ -22,7 +22,7 @@ gameswf::edit_text_character* RenderFX::Find(const char* name)
         character = static_cast<gameswf::character*>(
             m_root.m_traits_info->get_root_movie()->find_target(name));
         if (character)
-            character = character->is(1) ? character : 0;
+            character = !character->is(1) ? 0 : character;
     }
 
     return static_cast<gameswf::edit_text_character*>(character);
@@ -117,33 +117,29 @@ bool RenderFX::PlayAnim(gameswf::character* character, const char* animation, in
 
 void RenderFX::SetEnabled(gameswf::character* character, bool enabled)
 {
-    if (!character || !character->is(2)) {
-        return;
-    }
-
-    gameswf::sprite_instance* sprite = static_cast<gameswf::sprite_instance*>(character);
-    if (sprite->m_unk_EA != enabled) {
-        if (!(m_inputBehavior & 0x40)) {
-            if (enabled) {
-                if (!GotoFrame(character, "activated", true)) {
-                    GotoFrame(character, "focus_out", true);
+    if (character && character->is(2)) {
+        gameswf::sprite_instance* sprite = static_cast<gameswf::sprite_instance*>(character);
+        if (sprite->m_unk_EA != enabled) {
+            if (!(m_inputBehavior & 0x40)) {
+                if (enabled) {
+                    if (!GotoFrame(character, "activated", true)) {
+                        GotoFrame(character, "focus_out", true);
+                    }
+                } else {
+                    GotoFrame(character, "disabled", true);
                 }
-            } else {
-                GotoFrame(character, "disabled", true);
             }
+            sprite->m_unk_EA = enabled;
         }
-        sprite->m_unk_EA = enabled;
     }
 }
 
 void RenderFX::SetText(gameswf::character* character, const char* text, bool update)
 {
-    if (!character || !character->is(0x20)) {
-        return;
+    if (character && character->is(0x20)) {
+        gameswf::tu_string value(text);
+        static_cast<gameswf::edit_text_character*>(character)->set_text_value(value, update);
     }
-
-    gameswf::tu_string value(text);
-    static_cast<gameswf::edit_text_character*>(character)->set_text_value(value, update);
 }
 
 unsigned int RenderFX::GetTextHeight(const char *text)

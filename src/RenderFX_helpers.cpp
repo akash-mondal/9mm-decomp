@@ -1,10 +1,14 @@
+#include "game/RenderFX.h"
 #include "gameswf/character.h"
 #include "gameswf/matrix.h"
+#include "gameswf/player.h"
 #include "gameswf/point.h"
 #include "gameswf/tu_file.h"
 #include "gameswf/tu_string.h"
 #include <cstdio>
 #include <cstring>
+
+void *operator new(unsigned long, swf::MemHint);
 
 namespace gameswf {
 bool get_verbose_parse();
@@ -31,12 +35,6 @@ gameswf::point GetLocalPosition(gameswf::character *character, float x, float y)
 
     gameswf::matrix world = *character->get_world_matrix();
     gameswf::matrix inv;
-    inv.m_unk_4 = 0.0f;
-    inv.m_unk_8 = 0.0f;
-    inv.m_unk_C = 0.0f;
-    inv.m_unk_14 = 0.0f;
-    inv.m_unk_0 = 1.0f;
-    inv.m_unk_10 = 1.0f;
     inv.set_inverse(world);
 
     gameswf::point result;
@@ -64,5 +62,15 @@ static void log_callback(bool error, const char *msg)
 
 static gameswf::tu_file *file_opener(const char *path)
 {
-    return new gameswf::tu_file(path, "rb");
+    return new (swf::MEM_HINT_0) gameswf::tu_file(path, "rb");
+}
+
+static void fscommand_callback_handler(gameswf::character *character, const char *command, const char *arg)
+{
+    gameswf::player *pl = reinterpret_cast<gameswf::weak_ptr<gameswf::player> *>(
+        &static_cast<gameswf::as_object *>(character)->m_smart_ptr_proxy)->get_ptr();
+    RenderFX *rfx = pl->m_renderFX;
+    if (rfx->m_unk_FC) {
+        rfx->m_unk_FC->OnFSCommand(command, arg);
+    }
 }

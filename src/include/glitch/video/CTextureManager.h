@@ -58,7 +58,7 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     glitch::video::ITexture *m_unk_48[2][4]; // +0x48
     std::vector<glitch::video::ITexture *> m_unk_68; // +0x68
     unsigned int m_unk_74; // +0x74
-    bool (*m_unk_78)(const char *); // +0x78
+    unsigned int (*m_unk_78)(const char *); // +0x78
 };
 }}
 SIZE_IS(glitch::video::CTextureManager, 0x7C);

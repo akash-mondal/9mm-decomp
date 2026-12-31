@@ -4,6 +4,25 @@
 #include "functions.h"
 #include "globals.h"
 
+gameswf::bitmap_character::bitmap_character(gameswf::player *p, gameswf::bitmap_info *bi, gameswf::rect *r)
+    : gameswf::bitmap_character_def(p),
+      m_bitmap_info(bi)
+{
+    if (m_bitmap_info) {
+        m_bitmap_info->add_ref();
+    }
+    m_rect.m_unk_8 = 0.0f;
+    m_rect.m_unk_0 = 0.0f;
+    m_rect.m_unk_4 = static_cast<float>(m_bitmap_info->get_width()) * 20.0f;
+    m_rect.m_unk_C = static_cast<float>(m_bitmap_info->get_height()) * 20.0f;
+    if (r) {
+        m_rect.m_unk_0 = r->m_unk_0;
+        m_rect.m_unk_4 = r->m_unk_4;
+        m_rect.m_unk_8 = r->m_unk_8;
+        m_rect.m_unk_C = r->m_unk_C;
+    }
+}
+
 gameswf::bitmap_info *gameswf::bitmap_character::get_bitmap_info()
 {
     return m_bitmap_info;

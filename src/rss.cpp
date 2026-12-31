@@ -13,6 +13,7 @@ void channel::read(const slim::XmlNode *node)
 {
     if (!node)
         __assert_rtn("read", kRssFile, 33, "node != NULL");
+    std::_List_const_iterator<slim::XmlNode *> it(0);
     if (const slim::XmlNode *child = node->findChild("title"))
         m_unk_0 = child->m_unk_4.c_str();
     if (const slim::XmlNode *child = node->findChild("link"))
@@ -20,7 +21,6 @@ void channel::read(const slim::XmlNode *node)
     if (const slim::XmlNode *child = node->findChild("description"))
         m_unk_8 = child->m_unk_4.c_str();
 
-    std::_List_const_iterator<slim::XmlNode *> it(0);
     for (const slim::XmlNode *entry = node->findFirstChild("item", it);
          entry != 0;
          entry = node->findNextChild("item", it)) {

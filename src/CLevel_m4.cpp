@@ -61,7 +61,7 @@ static inline Menus::HudState *getHud()
 
 void CLevel::LoadPVS()
 {
-    glitch::io::IFileSystem *fs = g_device->m_fileSystem;
+    glitch::io::IFileSystem *fs = g_device->m_fileSystem.get();
     typedef void (*ReadFn)(void *, void *, unsigned int);
     typedef void (*DropFn)(void *);
 

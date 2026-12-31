@@ -13,12 +13,18 @@ struct SSharedStringHeapEntry {
         static void release(glitch::core::detail::SSharedStringHeapEntry::SData *); // 0x2f26e0
         static glitch::core::detail::SSharedStringHeapEntry::SData *get(const char *, bool); // 0x2f27e4
 
-        int m_unk_0; // +0x0
+        // the text follows the counter; a key for a search has no text of its own and points to it instead
+        explicit SData(int references) : m_unk_0(references), m_unk_4(0) {}
+        explicit SData(const char *text) : m_externalText(text), m_unk_4(0) {}
+        const char *getText() const { return m_unk_4 == 0 ? m_externalText : reinterpret_cast<const char *>(&m_unk_4); }
+
+        union { int m_unk_0; const char *m_externalText; }; // +0x0
         int m_unk_4; // +0x4
     };
+    SSharedStringHeapEntry(glitch::core::detail::SSharedStringHeapEntry::SData *data) : m_unk_0(data) {}
     void commit() const; // 0x2f2788
 
-    glitch::core::stringw *m_unk_0; // +0x0
+    mutable glitch::core::detail::SSharedStringHeapEntry::SData *m_unk_0; // +0x0
 };
 }}}
 namespace glitch { namespace core { namespace detail {

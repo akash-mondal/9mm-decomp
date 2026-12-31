@@ -66,3 +66,8 @@ gameswf::root *gameswf::movie_def_impl::create_instance()
     a_character->execute_frame_tags(0, 0);
     return a_root;
 }
+
+gameswf::bitmap_info *gameswf::movie_def_impl::get_bitmap_info(int value) const
+{
+    return reinterpret_cast<gameswf::bitmap_info **>(m_unk_9C.m_unk_0)[value];
+}

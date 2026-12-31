@@ -8,12 +8,12 @@
 
 namespace glitch { namespace collada {
 // size 0x60
-struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
+struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator, glitch::collada::IObject {
     struct SBinding;
     // size about 0x10 (never allocated alone)
     struct SBinding {
 
-        int m_unk_0; // +0x0
+        glitch::collada::SAnimation *m_unk_0; // +0x0
         void *m_unk_4; // +0x4
         glitch::collada::animation_track::CApplicatorInfo *m_unk_8; // +0x8
         int m_unk_C; // +0xC
@@ -41,8 +41,6 @@ struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
     CSceneNodeAnimator(const glitch::collada::CColladaDatabase &, glitch::collada::SLibraryAnimationClips &); // 0x2eb528
     int getAnimationData(int); // 0x2eb064
 
-    int m_unk_24; // +0x24
-    glitch::collada::CColladaDatabase m_colladaDatabase; // +0x28
     float m_blendOutWeight; // +0x30
     bool m_unk_34; // +0x34
     int m_unk_38; // +0x38
@@ -54,7 +52,6 @@ struct CSceneNodeAnimator : glitch::collada::ISceneNodeAnimator {
 };
 }}
 SIZE_IS(glitch::collada::CSceneNodeAnimator, 0x60);
-AT(glitch::collada::CSceneNodeAnimator, m_unk_24, 0x24);
 AT(glitch::collada::CSceneNodeAnimator, m_unk_3C, 0x3C);
 AT(glitch::collada::CSceneNodeAnimator, m_unk_54, 0x54);
 SIZE_IS(glitch::collada::CSceneNodeAnimator::SBinding, 0x10); // estimated

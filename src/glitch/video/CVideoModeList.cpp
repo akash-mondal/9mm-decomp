@@ -1,18 +1,68 @@
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine", altered.
+// For conditions of distribution and use, see copyright notice in irrlicht.h
 #include "glitch/video/CVideoModeList.h"
+#include "glitch/core/heapsort_templates.h"
+#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
 
-int glitch::video::CVideoModeList::getDesktopDepth() const
+namespace glitch { namespace video {
+
+//! constructor
+CVideoModeList::CVideoModeList()
 {
-    return m_desktopDepth;
+	m_desktopDepth = 0;
+	m_desktopResolution = core::dimension2di(0, 0);
 }
 
-const int *glitch::video::CVideoModeList::getDesktopResolution() const
+//! adds a new mode to the list
+void CVideoModeList::addMode(const core::dimension2di &size, int depth)
 {
-    return &m_desktopResolution;
+	SVideoMode m;
+	m.m_unk_8 = depth;
+	m.m_unk_0 = size;
+
+	for (unsigned int i = 0; i < m_unk_8.size(); ++i)
+	{
+		if (m_unk_8[i] == m)
+			return;
+	}
+
+	m_unk_8.push_back(m);
+	if (m_unk_8.size() > 1)
+		core::heapsort(&m_unk_8[0], m_unk_8.size());
 }
 
-int glitch::video::CVideoModeList::getVideoModeCount() const
+core::dimension2di CVideoModeList::getVideoModeResolution(int modeNumber) const
 {
-    return m_unk_8.size();
+	if (modeNumber < 0 || modeNumber > (int)m_unk_8.size())
+		return core::dimension2di(0, 0);
+
+	return m_unk_8[modeNumber].m_unk_0;
 }
+
+int CVideoModeList::getVideoModeDepth(int modeNumber) const
+{
+	if (modeNumber < 0 || modeNumber > (int)m_unk_8.size())
+		return 0;
+
+	return m_unk_8[modeNumber].m_unk_8;
+}
+
+int CVideoModeList::getVideoModeCount() const
+{
+	return m_unk_8.size();
+}
+
+int CVideoModeList::getDesktopDepth() const
+{
+	return m_desktopDepth;
+}
+
+const core::dimension2di &CVideoModeList::getDesktopResolution() const
+{
+	return m_desktopResolution;
+}
+
+}}

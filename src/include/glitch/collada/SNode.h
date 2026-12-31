@@ -38,6 +38,10 @@ struct SNode {
         };
     };
 
+    glitch::core::vector3df getPosition() const { return m_unk_C; }
+    glitch::core::quaternion getRotation() const { return m_unk_18; }
+    glitch::core::vector3df getScale() const { return m_unk_28; }
+
     const char *m_unk_0; // +0x0
     const char *m_unk_4; // +0x4
     int m_unk_8; // +0x8

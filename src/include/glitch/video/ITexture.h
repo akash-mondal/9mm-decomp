@@ -14,7 +14,7 @@ struct ITexture : glitch::IReferenceCounted {
     virtual void unbindImpl() = 0; // slot +0x10
     virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char) = 0; // slot +0x14
     virtual void unmapImpl() const = 0; // slot +0x18
-    virtual bool getMappedPtr() const = 0; // slot +0x1C
+    virtual int getMappedPtr() const = 0; // slot +0x1C
     virtual void generateMipmapsImpl() = 0; // slot +0x20
 
     ITexture(const char *, glitch::video::IVideoDriver *, const glitch::video::STextureDesc &); // 0x3c7002

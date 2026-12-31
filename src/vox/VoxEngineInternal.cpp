@@ -144,17 +144,17 @@ VoxEngineInternal::~VoxEngineInternal()
 
 void VoxEngineInternal::_ReleaseAllDatasource() throw()
 {
-    HandlableMap::iterator end = m_dataObjects.m_objects.end();
     HandlableMap::iterator it = m_dataObjects.m_objects.begin();
-    for (; it != end; it++) {
+    HandlableMap::iterator end = m_dataObjects.m_objects.end();
+    for (; end != it; it++) {
         ReleaseDatasource(static_cast<DataObj *>(it->second));
     }
     m_dataObjects.m_objects.clear();
 
-    end = m_newDataObjects.m_objects.end();
-    it = m_newDataObjects.m_objects.begin();
-    for (; it != end; it++) {
-        ReleaseDatasource(static_cast<DataObj *>(it->second));
+    HandlableMap::iterator it2 = m_newDataObjects.m_objects.begin();
+    HandlableMap::iterator end2 = m_newDataObjects.m_objects.end();
+    for (; end2 != it2; it2++) {
+        ReleaseDatasource(static_cast<DataObj *>(it2->second));
     }
     m_newDataObjects.m_objects.clear();
 }
@@ -178,7 +178,7 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
         }
         it = m_newEmitters.m_objects.begin();
         end = m_newEmitters.m_objects.end();
-        for (; end != it && count < maxHandles; it++) {
+        for (; it != end && count < maxHandles; it++) {
             EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
             if (emitter->m_dataObj == data) {
                 handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
@@ -927,8 +927,11 @@ void EmitterObj::Update(float elapsed)
                 m_requestedState = EMITTER_IDLE;
             } else if (m_playFader.IsFinished()) {
                 m_driverSource->Stop();
-                int state = m_driverSource->GetState();
-                m_state = state ? state : EMITTER_STOPPED;
+                int state = EMITTER_STOPPED;
+                int actual = m_driverSource->GetState();
+                if (actual != 0)
+                    state = actual;
+                m_state = state;
                 m_resetPending = true;
                 m_stopped = true;
             }
@@ -2494,10 +2497,11 @@ void EmitterObj::SetPlayCursor(float seconds)
 {
     m_mutex.Lock();
     if (m_driverSource && m_decoderCursor && m_decoderCursor->m_trackParams.m_numSamples > 0 && m_dataObj->GetDecoder()->GetType() != DECODER_NATIVE) {
-        if (seconds < 0.0f) { seconds = 0.0f; }
-        float position = m_decoderCursor->m_trackParams.m_samplingRate * seconds;
-position = position > 0.0f ? position : 0.0f;
-unsigned int sample = static_cast<unsigned int>(position);
+        if (seconds < 0.0f) {
+            seconds = 0.0f;
+        }
+        float position = seconds * m_decoderCursor->m_trackParams.m_samplingRate;
+        unsigned int sample = static_cast<unsigned int>(position);
         m_driverSource->Reset();
         m_driverSource->SetByteOffset((m_decoderCursor->m_trackParams.m_bitsPerSample >> 3) * m_decoderCursor->m_trackParams.m_numChannels * sample);
         m_decoderCursor->Seek(sample);

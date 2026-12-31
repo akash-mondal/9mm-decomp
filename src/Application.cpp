@@ -135,7 +135,7 @@ const float RADIANS_TO_DEGREES = 57.29578f;
 
 inline bool AddArchive(const char *name)
 {
-    return static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive(name, true, true);
+    return static_cast<CCustomFileSystem *>(g_device->m_fileSystem.get())->addCustomPakArchive(name, true, true);
 }
 
 inline bool IsLanguage(const char *language, const char *code)
@@ -173,7 +173,7 @@ inline void InitLanguage(Application *application)
 
 inline glitch::io::IFileSystem *GetFileSystem()
 {
-    return g_device->m_fileSystem;
+    return g_device->m_fileSystem.get();
 }
 
 inline void UpdateObject(IUpdatable *object, int time)
@@ -295,11 +295,11 @@ void Application::Init(glitch::IDevice *device)
     new MpProfile;
     new XPlayerManager;
 
-    if (static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("sprites.gla", true, true)
-        && static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("strings.gla", true, true)) {
-        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("effects.gla", true, true);
+    if (static_cast<CCustomFileSystem *>(g_device->m_fileSystem.get())->addCustomPakArchive("sprites.gla", true, true)
+        && static_cast<CCustomFileSystem *>(g_device->m_fileSystem.get())->addCustomPakArchive("strings.gla", true, true)) {
+        static_cast<CCustomFileSystem *>(g_device->m_fileSystem.get())->addCustomPakArchive("effects.gla", true, true);
         device->m_c2DDriver->init();
-        static_cast<CCustomFileSystem *>(g_device->m_fileSystem)->addCustomPakArchive("menu_hud.gla", true, true);
+        static_cast<CCustomFileSystem *>(g_device->m_fileSystem.get())->addCustomPakArchive("menu_hud.gla", true, true);
     
         m_gxStateStack.PushState(new GS_MainMenuLoading(false));
         new CGameSettings;

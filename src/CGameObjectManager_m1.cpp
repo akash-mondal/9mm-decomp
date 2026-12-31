@@ -28,6 +28,16 @@ IComponentBase *GenerateComponentTemplate(int type, CMemoryStream *stream);
 
 static const char *const kSourceFile = SOURCE_ROOT "../../src/Gameplay/Core/GameObjectManager.cpp";
 static const short GOL_SIGNATURE = 0x474f;
+
+void CComponentBuiltinCover::Load(CMemoryStream *stream)
+{
+    const int count = stream->ReadInt();
+    m_unk_4.clear();
+    for (int i = 0; i < count; ++i) {
+        m_unk_4.push_back(CContainerCoverPoint());
+        m_unk_4.back().Load(stream);
+    }
+}
 static const short GOL_VERSION = 3;
 
 static inline void Seek(CMemoryStream *stream, int pos)

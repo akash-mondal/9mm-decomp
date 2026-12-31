@@ -17,7 +17,8 @@ struct SCollada {
     const char *m_version; // +0x0
     glitch::core::stringc *m_sourceName; // +0x4
     glitch::collada::SInstanceMaterial *m_instanceMaterials; // +0x8, head of a linked list
-    char pad_C[4]; // +0xC
+    enum E_UP_AXIS { UP_AXIS_X, UP_AXIS_Y, UP_AXIS_Z };
+    E_UP_AXIS m_upAxis; // +0xC
     int m_isResolved; // +0x10, the references in the file are pointers already
     int m_isStreamed; // +0x14, the animations are loaded block by block
     glitch::collada::SAnimationClip m_animationRange; // +0x18

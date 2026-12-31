@@ -53,9 +53,18 @@ CZipReader::~CZipReader()
 
 void CZipReader::deletePathFromFilename(VoxString &name)
 {
-    std::size_t slash = name.find_last_of("/\\");
-    if (slash == VoxString::npos || slash == 0) return;
-    name.erase(0, slash + 1);
+    const char *begin = name.c_str();
+    const char *p = begin + name.size();
+    while (true) {
+        if (*p == '/' || *p == '\\') {
+            if (p != begin)
+                name.assign(p + 1);
+            return;
+        }
+        if (p == begin)
+            return;
+        --p;
+    }
 }
 
 void CZipReader::extractFilename(SZipFileEntry *entry)

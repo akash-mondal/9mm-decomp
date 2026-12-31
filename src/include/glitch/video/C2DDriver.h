@@ -14,9 +14,9 @@ struct C2DDriver : glitch::IReferenceCounted {
     static void draw2DRectangle(glitch::video::IVideoDriver *, const glitch::core::recti &, const glitch::core::recti &, const glitch::video::SColor *, const glitch::core::recti *); // 0x3659cc
     void freeTextures(); // 0x3659da
     void init(); // 0x365ab6
-    boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > get2DMaterial(const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365bf8
-    boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > set2DTexture(const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365c90
-    static boost::intrusive_ptr<glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > set2DTexture(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365ce4
+    boost::intrusive_ptr<glitch::video::CMaterial> get2DMaterial(const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365bf8
+    boost::intrusive_ptr<glitch::video::CMaterial> set2DTexture(const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365c90
+    static boost::intrusive_ptr<glitch::video::CMaterial> set2DTexture(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::video::ITexture> &, bool); // 0x365ce4
     void draw2DRectangle(const glitch::core::recti &, glitch::video::SColor, glitch::video::SColor, glitch::video::SColor, glitch::video::SColor, const glitch::core::recti *); // 0x365d22
     static void draw2DRectangle(glitch::video::IVideoDriver *, const glitch::core::recti &, glitch::video::SColor, glitch::video::SColor, glitch::video::SColor, glitch::video::SColor, const glitch::core::recti *); // 0x365dd2
     void draw2DRectangle(glitch::video::SColor, const glitch::core::recti &, const glitch::core::recti *); // 0x365dea

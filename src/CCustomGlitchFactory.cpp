@@ -3,7 +3,7 @@
 #include "game/C9mmSceneManager.h"
 #include "game/CCustomFileSystem.h"
 
-boost::intrusive_ptr<CCustomFileSystem> CCustomGlitchFactory::createFileSystem()
+boost::intrusive_ptr<glitch::io::IFileSystem> CCustomGlitchFactory::createFileSystem()
 {
     return new CCustomFileSystem();
 }

@@ -17,15 +17,7 @@ struct CSkinnedMeshSceneNode : glitch::collada::CMeshSceneNode {
 
     CSkinnedMeshSceneNode(const boost::intrusive_ptr<glitch::collada::IMesh> &, glitch::collada::SNode *, int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x2f0030
 
-    char pad_120[20]; // +0x120
-    float m_unk_134; // +0x134
-    char pad_138[16]; // +0x138
-    float m_unk_148; // +0x148
-    char pad_14C[16]; // +0x14C
-    float m_unk_15C; // +0x15C
-    bool m_unk_160; // +0x160
+    mutable glitch::core::matrix4 m_unk_120; // +0x120, transformation of the skinned mesh
 };
 }}
 SIZE_IS(glitch::collada::CSkinnedMeshSceneNode, 0x16C);
-AT(glitch::collada::CSkinnedMeshSceneNode, m_unk_134, 0x134);
-AT(glitch::collada::CSkinnedMeshSceneNode, m_unk_160, 0x160);

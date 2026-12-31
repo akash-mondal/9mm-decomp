@@ -8,6 +8,7 @@
 namespace glitch { namespace video {
 // size about 0x8 (never allocated alone)
 struct STransformationSource {
+    STransformationSource() : m_unk_0(NULL), m_unk_4(true) {}
     FORCE_INLINE ~STransformationSource()
     {
         if (!m_unk_4)

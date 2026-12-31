@@ -18,8 +18,7 @@ namespace gameswf {
 
 static inline bool is_portrait()
 {
-    return !s_render_handler
-        || s_render_handler->get_orientation() == 0
+    return s_render_handler->get_orientation() == 0
         || s_render_handler->get_orientation() == 2;
 }
 

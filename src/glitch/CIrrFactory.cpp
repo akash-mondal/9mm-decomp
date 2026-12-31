@@ -1,26 +1,48 @@
+// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/CIrrFactory.h"
+#include "glitch/gui/CGUIEnvironment.h"
+#include "glitch/io/CFileSystem.h"
+#include "glitch/scene/CSceneManager.h"
+#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
-#include "glitch/IOSOperator.h"
-#include "glitch/gui/CGUIEnvironment.h"
-#include "glitch/io/IFileSystem.h"
-#include "glitch/video/IVideoDriver.h"
-#include "glitch/gui/ICursorControl.h"
-#include "glitch/gui/IGUIEnvironment.h"
-#include "glitch/scene/CSceneManager.h"
 
-glitch::CIrrFactory::~CIrrFactory()
+namespace glitch {
+
+CIrrFactory *CIrrFactory::s_instance[2];
+
+CIrrFactory *CIrrFactory::getInstance()
+{
+    if (s_instance[0])
+        return s_instance[0];
+
+    static CIrrFactory inst;
+    return &inst;
+}
+
+CIrrFactory::~CIrrFactory()
 {
 }
 
-glitch::scene::CSceneManager *glitch::CIrrFactory::createSceneManager(glitch::video::IVideoDriver *videoDriver, const boost::intrusive_ptr<glitch::io::IFileSystem> &intrusive_ptr2, glitch::gui::ICursorControl *cursorControl, glitch::gui::IGUIEnvironment *guiEnvironment)
+boost::intrusive_ptr<io::IFileSystem> CIrrFactory::createFileSystem()
 {
-    glitch::scene::CSceneManager *sceneManager = new glitch::scene::CSceneManager(videoDriver, intrusive_ptr2, cursorControl, 0, guiEnvironment);
-    return sceneManager;
+    return new io::CFileSystem();
 }
 
-glitch::gui::CGUIEnvironment *glitch::CIrrFactory::createGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSystem> &intrusive_ptr2, glitch::video::IVideoDriver *videoDriver, glitch::IOSOperator *osOperator)
+scene::CSceneManager *CIrrFactory::createSceneManager(video::IVideoDriver *driver, const boost::intrusive_ptr<io::IFileSystem> &fileSystem, gui::ICursorControl *cursorControl,
+                                                      gui::IGUIEnvironment *guiEnvironment)
 {
-    glitch::gui::CGUIEnvironment *guiEnvironment = new glitch::gui::CGUIEnvironment(intrusive_ptr2, videoDriver, osOperator);
-    return guiEnvironment;
+    return new scene::CSceneManager(driver, fileSystem, cursorControl, 0, guiEnvironment);
+}
+
+gui::CGUIEnvironment *CIrrFactory::createGUIEnvironment(const boost::intrusive_ptr<io::IFileSystem> &fileSystem, video::IVideoDriver *driver, IOSOperator *osOperator)
+{
+    return new gui::CGUIEnvironment(fileSystem, driver, osOperator);
+}
+
+CIrrFactory::CIrrFactory()
+{
+    s_instance[0] = this;
+}
+
 }

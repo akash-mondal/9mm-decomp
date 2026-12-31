@@ -124,3 +124,20 @@ void CustomSceneNodeAnimatorBlender::setAdditiveAnimator(bool additive)
 {
     m_additiveAnimator = additive;
 }
+
+void glitch::collada::CSceneNodeAnimatorBlender::normalizeWeights()
+{
+    unsigned int count = m_unk_34.size();
+    float sum = 0.0f;
+    for (unsigned int i = 0; i != count; ++i)
+        sum += m_unk_34[i];
+    if (sum != 0.0f)
+    {
+        for (unsigned int i = 0; i < count; ++i)
+            m_unk_34[i] /= sum;
+    }
+    else if (count != 0)
+    {
+        m_unk_34[0] = 1.0f;
+    }
+}

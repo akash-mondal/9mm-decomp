@@ -2581,13 +2581,13 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitLightParam
         glUniform3fv(def.m_index, 1, &light->m_unk_34.X);
         return;
     case LightAmbientColor:
-        value = &light->m_ambientColor;
+        value = &light->m_ambientColor.m_unk_0;
         break;
     case LightDiffuseColor:
         value = &light->m_diffuseColor.m_unk_0;
         break;
     case LightSpecularColor:
-        value = &light->m_specularColor;
+        value = &light->m_specularColor.m_unk_0;
         break;
     case LightFalloff:
         glUniform1f(def.m_index, light->m_falloff);

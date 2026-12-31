@@ -144,11 +144,11 @@ void RenderFX::SetPosition(gameswf::character* ch, int x, int y)
     float b = cur->m_unk_4;
     float c = cur->m_unk_C;
     float d = cur->m_unk_10;
+    float sy = __builtin_sqrtf(d * d + c * c);
     float sx = __builtin_sqrtf(a * a + b * b);
-    if (d * a - b * c < 0.0f) {
+    if (a * d - b * c < 0.0f) {
         sx = -sx;
     }
-    float sy = __builtin_sqrtf(d * d + c * c);
     m.set_scale_rotation(sx, sy, rot);
     ch->set_matrix(m);
 }
@@ -178,9 +178,8 @@ void RenderFX::ForceTexturesToVRAM(bool force, gameswf::player_context* ctx)
         ctx->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache->m_unk_34.m_traits_info->layout();
     }
 
-    gameswf::player** players = reinterpret_cast<gameswf::player**>(ctx->m_unk_14.m_unk_0);
     for (int i = 0; i < ctx->m_unk_14.m_unk_4; ++i) {
-        gameswf::player* pl = players[i];
+        gameswf::player* pl = ctx->m_unk_14.m_unk_0[i];
         if (force) {
             pl->get_root()->begin_display();
         }
@@ -232,9 +231,9 @@ void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
         if (static_cast<gameswf::sprite_instance*>(prev)->m_unk_EA) {
             GotoFrame(prev, "focus_out", true);
             RenderFX::Event ev;
-            ev.m_character = prev;
-            ev.m_name = TuStringCStr(prev->m_tu_string);
             ev.m_unk_8 = 1;
+            ev.m_character = prev;
+            ev.m_name = prev->m_tu_string->c_str();
             ev.m_unk_C = 0;
             ev.m_unk_10 = 0;
             ev.m_unk_14 = 0;

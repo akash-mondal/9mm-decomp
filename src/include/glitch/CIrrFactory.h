@@ -8,7 +8,7 @@ namespace glitch {
 // size about 0x4 (never allocated alone)
 struct CIrrFactory {
     virtual ~CIrrFactory(); // slot +0x00 0x2b2c90
-    virtual boost::intrusive_ptr<CCustomFileSystem> createFileSystem(); // slot +0x08 0x2b2c32
+    virtual boost::intrusive_ptr<glitch::io::IFileSystem> createFileSystem(); // slot +0x08 0x2b2c32
     virtual glitch::scene::CSceneManager *createSceneManager(glitch::video::IVideoDriver *, const boost::intrusive_ptr<glitch::io::IFileSystem> &, glitch::gui::ICursorControl *, glitch::gui::IGUIEnvironment *); // slot +0x0C 0x2b2be8
     virtual glitch::gui::CGUIEnvironment *createGUIEnvironment(const boost::intrusive_ptr<glitch::io::IFileSystem> &, glitch::video::IVideoDriver *, glitch::IOSOperator *); // slot +0x10 0x2b2bae
 

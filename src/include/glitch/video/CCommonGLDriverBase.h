@@ -148,7 +148,7 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
         HEADER_IMPLICIT(virtual ~CTextureBase();) // slot +0x00 0x382226
         virtual void *mapImpl(unsigned char, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // slot +0x14 0x366680
         virtual void unmapImpl() const; // slot +0x18 0x36615c
-        virtual bool getMappedPtr() const; // slot +0x1C 0x366154
+        virtual int getMappedPtr() const; // slot +0x1C 0x366154
 
         CTextureBase(const char *, glitch::video::CCommonGLDriverBase *, const glitch::video::STextureDesc &); // 0x366790
 

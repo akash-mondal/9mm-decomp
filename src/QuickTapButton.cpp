@@ -19,6 +19,14 @@ QuickTapButton::QuickTapButton(int type, int x, int y)
     SetPos(x, y);
 }
 
+void QuickTapButton::SetVisible(bool visible)
+{
+    if (visible)
+        SetState(E_STATE_0);
+    else
+        SetState(E_STATE_4);
+}
+
 void QuickTapButton::SetPos(int x, int y)
 {
     int oldX = m_unk_60.m_unk_0;

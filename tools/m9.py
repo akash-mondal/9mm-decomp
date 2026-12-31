@@ -154,8 +154,20 @@ def compare(a,z,bl):
     def key(i,base):
         s=i.mnemonic
         if s[0]=='j' or s=='call': return s
-        return s+' '+re.sub(r'0x[0-9a-f]{6,}','ADDR',i.op_str)
+        t=i.op_str
+        if px and py and i.disp_size==4 and any(k.type==X86.X86_OP_MEM and k.mem.base not in(0,X86.X86_REG_EBP,X86.X86_REG_ESP) for k in i.operands): t=re.sub(r'([+-]) 0x[0-9a-f]+\]','+ ADDR]',t) # a short distance is an address too
+        return s+' '+re.sub(r'0x[0-9a-f]{6,}','ADDR',t)
     q=difflib.SequenceMatcher(None,[key(x,a) for x in X],[key(y,e) for y in Y],autojunk=False); eq=0; out=[]
+    def value(x,y):
+        """a constant with another value: show both"""
+        try:
+            k,l=[next((k for k in i.operands if k.type==X86.X86_OP_MEM),None) for i in(x,y)]
+            if not k or not l or not B<=y.disp&0xffffffff<B+len(m) or k.mem.index or l.mem.index or k.mem.base or l.mem.base: return ''
+            z=k.size; p=image(x.disp&0xffffffff,z); q=bytes(m[(y.disp&0xffffffff)-B:][:z])
+            if p==q or len(q)<z or not any(p) and not any(q): return ''
+            f=(lambda b:repr(struct.unpack('<d',b)[0])) if z==8 and x.mnemonic[-1]=='d' or z==8 and x.mnemonic[0]=='f' else (lambda b:f"{struct.unpack('<f',b)[0]:.9g}") if z==4 and (x.mnemonic.endswith('ss') or x.mnemonic[0]=='f' or 'ss2' in x.mnemonic) else (lambda b:b.hex())
+            return f' {{original {f(p)}, yours {f(q)}}}'
+        except Exception: return ''
     def fx(i,b):
         s=f'{i.mnemonic} {i.op_str}'
         if (i.mnemonic[0]=='j' or i.mnemonic=='call') and i.operands and i.operands[0].type==X86.X86_OP_IMM:
@@ -165,7 +177,7 @@ def compare(a,z,bl):
         if tag=='equal':
             for x,y in zip(X[i:j],Y[k:l]):
                 if same(x,y,False): eq+=1
-                else: out.append(('other target',[fx(x,a)],[fx(y,e)]))
+                else: out.append(('other target',[fx(x,a)],[fx(y,e)+value(x,y)]))
         else: out.append((tag,[fx(x,a) for x in X[i:j]],[fx(y,e) for y in Y[k:l]]))
     if not out: out.append(('position',[f'{len(X)} instructions, {n} bytes'],[f'{len(Y)} instructions; same instructions, but another encoding, jump target or placement']))
     return False,min(.999,2*eq/max(1,len(X)+len(Y))),out
@@ -210,6 +222,17 @@ def defined(path,inc,extra=()):
     d=compile_(path,inc,extra); I=t9.info()
     try: return sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
     finally: shutil.rmtree(d,ignore_errors=True)
+def names(d): I=t9.info(); return sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
+def compared(d,A):
+    I=t9.info(); o={}
+    for a in A:
+        w=''
+        for n in I['F'][a]:
+            try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+'/x.o',n,a)); break
+            except Exception as e: w=str(e)[:400]
+        else: o[a]=(False,0.0,w)
+    return o
+MEM=None # quick.py when nine.py runs (or M9CACHE=1): remembers the best start state of code that was seen before
 def match1(path,inc,A,extra=(),start=None,fix=None,mid=None):  # A None: every original function the file defines
     """{address: (identical, score, differences or text)} for the functions A of a file"""
     I=t9.info(); o={}
@@ -237,13 +260,8 @@ def match1(path,inc,A,extra=(),start=None,fix=None,mid=None):  # A None: every o
         if A is None: raise GccError('took too long')
         return {a:(False,0.0,'GCC 4.2 took too long') for a in A}
     try:
-        if A is None: A=sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
-        for a in A:
-            w=''
-            for n in I['F'][a]:
-                try: o[a]=compare(a,I['NEXT'][a]-a,t9.link(d+'/x.o',n,a)); break
-                except Exception as e: w=str(e)[:400]
-            else: o[a]=(False,0.0,w)
+        if A is None: A=names(d)
+        o=compared(d,A)
     finally: shutil.rmtree(d,ignore_errors=True)
     return o
 def text(r,mx=14):
@@ -263,20 +281,37 @@ def loose(v): # without addresses: only used to decide whether another start sta
 STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
 def _m2(x): return match1(*x[1:5],x[0],x[5])
 def _m1(x): return x[0],match1(*x[1:5],x[0],None,x[5])
-def match(path,inc,A,extra=(),starts=STARTS,keep=None):
+def match(path,inc,A,extra=(),starts=STARTS,keep=None,guess=None):
     """the best result over the possible states of the scratch register search at the start of the function"""
-    mid=None
-    if A is None:
+    mid=None; o=None
+    if A is None and guess is not None: # one compiler run for the names and the comparison, if the whole file was built with the options `guess`
+        d=compile_(path,inc,(*extra,*guess),starts[0])
+        try:
+            A=names(d)
+            if A: mid=A[len(A)//2]
+            if keep: A=[a for a in A if keep(a)]
+            if A and all((*options(a),*pic_options(a))==tuple(guess) for a in A+[mid]): o=compared(d,A)
+        finally: shutil.rmtree(d,ignore_errors=True)
+    elif A is None:
         A=defined(path,inc,extra)
         if keep and A: mid=A[len(A)//2]; A=[a for a in A if keep(a)] # the headers bring hundreds of functions along that nobody asked for
     if not A: return {}
-    o=match1(path,inc,A,extra,starts[0],None,mid); o={a:r+(starts[0],) for a,r in o.items()}
+    if o is None: o=match1(path,inc,A,extra,starts[0],None,mid)
+    o={a:r+(starts[0],) for a,r in o.items()}
     g=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x))
     # another start can only help where the same instruction uses another register
     pick=lambda:[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2]) or sorted(loose(g(v)) for d in r[2] for v in d[1])==sorted(loose(g(v)) for d in r[2] for v in d[2]))]
     def take(k,m):
         for a,r in m.items():
             if (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r+(k,)
+    mem=MEM; K={}
+    if os.environ.get('M9CACHE') and mem is None: import quick as mem
+    if mem and len(starts)>1:
+        full=pick
+        for a in full():
+            K[a]=f"s|{a:x}|{mem.h((extra,starts,o[a][:3]))}"; v=mem.get(K[a])
+            if v: o[a]=v; K[a]=None
+        pick=lambda:[a for a in full() if K.get(a,1) is not None]
     if multiprocessing.current_process().name=='MainProcess' and not os.environ.get('SERIAL'): # one file for a worker: all starts at the same time (batch tools have their own processes)
         L=pick()
         if L:
@@ -288,6 +323,8 @@ def match(path,inc,A,extra=(),starts=STARTS,keep=None):
             L=pick()
             if not L: break
             take(k,match1(path,inc,L,extra,k,None,mid))
+    for a,k in K.items():
+        if k: mem.put(k,o[a])
     return {a:r[:3] for a,r in o.items()}
 # compiler with the qsort of Mac OS X since 30 December 18:43 UTC (gcc42/b/gcc/applesort.so)
 # 31 Dec: both machines use the same tools again (t9.py: live_names, other_symbol, imported)

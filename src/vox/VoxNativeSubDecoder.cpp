@@ -35,12 +35,13 @@ int VoxNativeSubDecoder::Decode(void *out, int size)
     }
 
     int decoded;
-    if (m_activeSegmentCount > 1 || (m_activeSegmentCount == 1 && m_currentSegment.m_fadeSamplesLeft > 0))
+    if (m_activeSegmentCount > 1 || (m_activeSegmentCount == 1 && m_currentSegment.m_fadeSamplesLeft > 0)) {
         decoded = MixMultipleSegments(static_cast<short *>(out), bytes);
-    else if (m_activeSegmentCount == 1)
+    } else if (m_activeSegmentCount == 1) {
         decoded = DecodeSegment(out, bytes, &m_currentSegment);
-    else
+    } else {
         decoded = 0;
+    }
 
     if (m_dyingSegment.m_state <= SegmentState::STATE_STOPPING)
         StopSegment(&m_dyingSegment);
@@ -99,7 +100,7 @@ void VoxNativeSubDecoder::SetState(int state)
     m_currentState = state;
     if (m_previousState >= 0) {
         m_currentRule = (*m_transitions)[m_previousState][state].m_ruleIndex;
-        m_resetPlaylist = (*m_transitions)[m_previousState][state].m_resetPlaylist != 0;
+        m_resetPlaylist = (*m_transitions)[m_previousState][m_currentState].m_resetPlaylist != 0;
     }
     m_currentPlaylist = m_states->m_playlists[m_currentState];
     if (m_currentRule >= 0)
@@ -653,12 +654,12 @@ void VoxNativeSubDecoder::UpdateDyingSegmentState(TransitionRule *rule)
     else
         end = (*m_segmentCues)[m_oldSegment.m_segmentIndex][2];
     int samplesLeft = end - m_dyingSegment.m_samplePosition + 1;
-    if (samplesLeft >= fadeLength)
-        samplesLeft = fadeLength;
-    m_dyingSegment.m_fadeLength = samplesLeft;
-    m_dyingSegment.m_fadeSamplesLeft = samplesLeft;
-    if (samplesLeft > 0)
-        m_dyingSegment.m_gainStep = -m_dyingSegment.m_gain / samplesLeft;
+    if (samplesLeft < fadeLength)
+        fadeLength = samplesLeft;
+    m_dyingSegment.m_fadeLength = fadeLength;
+    m_dyingSegment.m_fadeSamplesLeft = fadeLength;
+    if (fadeLength > 0)
+        m_dyingSegment.m_gainStep = -m_dyingSegment.m_gain / fadeLength;
 }
 
 void VoxNativeSubDecoder::SwapOldAndCurrentSegments()

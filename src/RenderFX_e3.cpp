@@ -41,9 +41,26 @@ RenderFX::~RenderFX()
 
 void RenderFX::ClearFonts(gameswf::player_context* context)
 {
-    (void)context;
-    char providerStorage[0x2c] = { 0 };
-    reinterpret_cast<gameswf::glyph_provider*>(providerStorage)->clear();
+    gameswf::player_context* ctx = context ? context : s_default_context;
+
+    gameswf::tu_string empty;
+    for (int i = 0; i < ctx->m_unk_14.m_unk_4; ++i) {
+        RenderFX* owner = ctx->m_unk_14.m_unk_0[i]->m_renderFX;
+        gameswf::array<gameswf::character*>* found =
+            owner->FindCharacters(owner->m_root.m_traits_info->m_root_movie.m_traits_info, 0, 0);
+        for (int j = 0; j < found->m_unk_4; ++j) {
+            if (found->m_unk_0[j]->is(0x20)) {
+                static_cast<gameswf::edit_text_character*>(found->m_unk_0[j])->set_text_value(empty, false);
+            }
+        }
+    }
+
+    if (ctx->m_glyph_provider) {
+        ctx->m_glyph_provider->clear();
+    }
+    if (ctx->m_default_bitmap_glyph_provider) {
+        ctx->m_default_bitmap_glyph_provider->clear();
+    }
 }
 
 void RenderFX::SetTextWithCorrection(
@@ -66,12 +83,10 @@ void RenderFX::SetTextWithCorrection(
 
 int RenderFX::Load(const char* path, gameswf::player_context* context)
 {
-    if (!context) {
-        context = s_default_context;
-    }
+    context = context ? context : s_default_context;
 
     m_tu_string = path;
-    m_unk_38.set_ref(new gameswf::player(context));
+    m_unk_38.set_ref(new (swf::MEM_HINT_0) gameswf::player(context));
     m_unk_38.m_traits_info->m_renderFX = this;
 
     const char* end = path + strlen(path);
@@ -113,14 +128,6 @@ int RenderFX::InvokeASCallback(
             return 0;
         }
         if (!proxy.m_player->is(2)) {
-            return 0;
-        }
-        if (!proxy.m_player) {
-            return 0;
-        }
-        if (!proxy.m_unk_0->m_unk_4) {
-            reinterpret_cast<gameswf::smart_ptr_proxy*>(&proxy)->set_ref(0);
-            proxy.m_player = 0;
             return 0;
         }
         target = proxy.m_player;

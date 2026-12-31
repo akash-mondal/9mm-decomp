@@ -4,8 +4,28 @@
 
 namespace slim {
 
+struct XmlAttribute : XmlBase {};
+
 XmlBase::XmlBase() throw()
 {
+}
+
+XmlNode::XmlNode(NodeType type, XmlNode *parent) throw()
+    : m_unk_8(type), m_xmlNode(parent)
+{
+}
+
+std::string *XmlNode::addAttribute(const char *name, const char *value)
+{
+    XmlAttribute *attr = new XmlAttribute();
+    if (name != 0) {
+        attr->m_unk_0.assign(name);
+    }
+    if (value != 0) {
+        attr->m_unk_4.assign(value);
+    }
+    m_unk_C.push_back(attr);
+    return &attr->m_unk_0;
 }
 
 XmlNode *XmlNode::addChild(const char *name, NodeType type)

@@ -198,9 +198,10 @@ void VoxNativeSubDecoderMSADPCM::SetDecodingBufferToSegmentPosition(SegmentState
 {
     int buffer = segment->m_decodingBuffer;
     unsigned int samplePosition = segment->m_samplePosition;
-    unsigned int blockStart = samplePosition / m_formatInfos->m_samplesPerBlock * m_formatInfos->m_samplesPerBlock;
+    unsigned int samplesPerBlock = m_formatInfos->m_samplesPerBlock;
+    unsigned int blockStart = samplePosition / samplesPerBlock * samplesPerBlock;
     segment->m_samplePosition = blockStart;
-    segment->m_bytePosition = blockStart / m_formatInfos->m_samplesPerBlock * m_format.m_blockAlign;
+    segment->m_bytePosition = blockStart / samplesPerBlock * m_format.m_blockAlign;
     m_decodedSamples[buffer] = DecodeBlock(m_decodingBuffers[buffer], segment);
     m_decodedPosition[buffer] = samplePosition - segment->m_samplePosition;
     segment->m_samplePosition = samplePosition;
@@ -327,8 +328,8 @@ int VoxNativeSubDecoderMSADPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 
 int VoxNativeSubDecoderMSADPCM::EmulateDecodeSegment(int size, SegmentState *segment)
 {
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int channels = m_format.m_channels;
+    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = segment->m_decodingBuffer;
     while (samplesLeft > 0) {
@@ -404,8 +405,11 @@ VoxNativeSubDecoderMSADPCM::VoxNativeSubDecoderMSADPCM(StreamCursorInterface *st
         m_decodingBuffers[0] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
         m_decodingBuffers[1] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
         m_decodingBuffers[2] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
-    }
-    if (!m_decodingBuffers || !m_blockBuffer || !m_decodingBuffers[0] || !m_decodingBuffers[1] || !m_decodingBuffers[2]) {
+        if (!m_decodingBuffers[0] || !m_decodingBuffers[1] || !m_decodingBuffers[2]) {
+            m_format.Reset();
+            return;
+        }
+    } else {
         m_format.Reset();
         return;
     }
@@ -528,8 +532,11 @@ void VoxNativeSubDecoderMSADPCM::EmulateSetDecodingBufferToSegmentPosition(Segme
 int VoxNativeSubDecoderMSADPCM::EmulateDecodeBlock(SegmentState *segment)
 {
     unsigned int sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
+    unsigned int blockAlign = m_format.m_blockAlign;
     unsigned int bytesLeft = m_audioSegments->m_segments[segment->m_segmentIndex].m_size - segment->m_bytePosition;
-    unsigned int bytes = m_format.m_blockAlign > bytesLeft ? bytesLeft : m_format.m_blockAlign;
+    unsigned int bytes = blockAlign;
+    if (bytes > bytesLeft)
+        bytes = bytesLeft;
     segment->m_bytePosition += bytes;
 
     int dataSize = bytes - m_format.m_channels * 7;

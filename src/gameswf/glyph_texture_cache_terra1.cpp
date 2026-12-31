@@ -45,8 +45,9 @@ namespace gameswf {
 
 static float approx_sqrt_factor(float f)
 {
-    int idx = static_cast<int>(fmin(fmax(f * 255.0, 0.0), 255.0));
-    return static_cast<float>(sqrt_table[idx]) / 255.0f;
+    const float scaled = static_cast<float>(static_cast<double>(f) * 255.0);
+    const int idx = scaled >= 0.0f ? (scaled < 255.0f ? static_cast<int>(scaled) : 255) : 0;
+    return static_cast<float>(static_cast<double>(sqrt_table[idx]) / 255.0);
 }
 
 bool glyph_texture_cache::add_glyph_region(
