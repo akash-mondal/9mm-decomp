@@ -31,7 +31,7 @@ struct Comms {
     void ReadUDPHeader(unsigned char *, int, int &, unsigned int &, unsigned int &, unsigned int &); // 0x390a6
     void AddUDPHeader(unsigned char *, bool, int); // 0x390d8
     int insertSorted(std::vector<PacketInfo> &, PacketInfo); // 0x3912e
-    int CommsLog(int, const char *, ...); // 0x391f8
+    void CommsLog(int, const char *, ...); // 0x391f8
     void StartDiscoveryBT(bool); // 0x39252
     bool SendMessageFromQueue(std::vector<PacketData> &, int); // 0x39276
     int PutMessageInQueue(unsigned char *, unsigned int, unsigned char, bool, bool, bool); // 0x393b0

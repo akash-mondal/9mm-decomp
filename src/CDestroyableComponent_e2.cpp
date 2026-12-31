@@ -69,7 +69,7 @@ void CDestroyableComponent::ReceiveDamage(const CDamage &damage)
 
     if (m_componentDestroyable->m_unk_14 &&
         *m_unk_20 < m_unk_68 - health &&
-        m_unk_20 != &m_unk_14[0] + m_unk_14.size()) {
+        m_unk_20 != m_unk_14.end().base()) {
         PlayHitAnimation();
         PlayHitSound();
         PlayHitEffect();

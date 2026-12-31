@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleSphereEmitter.h"
 #include "glitch/os/Randomizer.h"
 #include "glitch/ps/SParticle.h"
@@ -13,9 +10,135 @@
 #include "glitch/irrString.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/IParticleSphereEmitter.h"
+#include "glitch/scene/IParticleEmitter.h"
+#include "glitch/io/IAttributes.h"
+#include "glitch/io/SAttributeReadWriteOptions.h"
 
-namespace glitch { namespace scene {
 
+
+glitch::scene::CParticleSphereEmitter::~CParticleSphereEmitter()
+{
+}
+
+glitch::scene::IParticleSphereEmitter::~IParticleSphereEmitter()
+{
+}
+
+glitch::scene::IParticleEmitter::~IParticleEmitter()
+{
+}
+
+void glitch::scene::CParticleSphereEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+void glitch::scene::CParticleSphereEmitter::setCenter(const glitch::core::vector3df &value)
+{
+    m_center.X = value.X;
+    m_center.Y = value.Y;
+    m_center.Z = value.Z;
+}
+
+int glitch::scene::CParticleSphereEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticleSphereEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}
+
+unsigned int glitch::scene::CParticleSphereEmitter::getMinLifeTime() const
+{
+    return m_minLifeTime;
+}
+
+float glitch::scene::CParticleSphereEmitter::getRadius() const
+{
+    return m_radius;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleSphereEmitter::getCenter() const
+{
+    return m_center;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleSphereEmitter::getMaxStartColor() const
+{
+    return m_maxStartColor;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleSphereEmitter::getMinStartColor() const
+{
+    return m_minStartColor;
+}
+
+unsigned int glitch::scene::CParticleSphereEmitter::getMaxParticlesPerSecond() const
+{
+    return m_maxParticlesPerSecond;
+}
+
+unsigned int glitch::scene::CParticleSphereEmitter::getMinParticlesPerSecond() const
+{
+    return m_minParticlesPerSecond;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleSphereEmitter::getDirection() const
+{
+    return m_direction;
+}
+
+void glitch::scene::CParticleSphereEmitter::setRadius(float value)
+{
+    m_radius = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleSphereEmitter::setMinParticlesPerSecond(unsigned int value)
+{
+    m_minParticlesPerSecond = value;
+}
+
+int glitch::scene::IParticleSphereEmitter::getType() const
+{
+    return 6;
+}
+
+int glitch::scene::IParticleEmitter::getType() const
+{
+    return 0;
+}
+
+int glitch::scene::IParticleEmitter::deserializeAttributes(int value, glitch::io::IAttributes *attributes, glitch::io::SAttributeReadWriteOptions *attributeReadWriteOptions)
+{
+    return 0;
+}
+
+void glitch::scene::IParticleEmitter::serializeAttributes(glitch::io::IAttributes *attributes, glitch::io::SAttributeReadWriteOptions *attributeReadWriteOptions) const
+{
+}
+
+namespace glitch {
+namespace scene {
 int CParticleSphereEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall, glitch::scene::SParticle *&outArray)
 {
 	m_unk_44 += timeSinceLastCall;
@@ -78,7 +201,11 @@ int CParticleSphereEmitter::emitt(unsigned int now, unsigned int timeSinceLastCa
 
 	return 0;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 CParticleSphereEmitter::CParticleSphereEmitter(
 	const glitch::core::vector3df &center,
 	float radius,
@@ -104,9 +231,5 @@ CParticleSphereEmitter::CParticleSphereEmitter(
 	m_maxAngleDegrees(maxAngleDegrees)
 {
 }
-
-}}
-
-glitch::scene::CParticleSphereEmitter::~CParticleSphereEmitter()
-{
+}
 }

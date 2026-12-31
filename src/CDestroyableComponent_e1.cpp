@@ -47,7 +47,7 @@ void CDestroyableComponent::DropAnyItems()
 
 void CDestroyableComponent::PlayHitSound()
 {
-    if (m_unk_48 == &m_unk_3C[0] + m_unk_3C.size())
+    if (m_unk_48 == m_unk_3C.end().base())
         return;
 
     glitch::core::vector3df position =
@@ -60,8 +60,8 @@ void CDestroyableComponent::PlayHitSound()
     VoxSoundManager::Singleton->Play(sound, position, 0, false);
 
     ++m_unk_48;
-    if (m_unk_48 == &m_unk_3C[0] + m_unk_3C.size())
-        m_unk_48 = &m_unk_3C[0];
+    if (m_unk_48 == m_unk_3C.end().base())
+        m_unk_48 = m_unk_3C.begin().base();
 }
 
 void CDestroyableComponent::PlayHitAnimation()
@@ -74,8 +74,8 @@ void CDestroyableComponent::PlayHitAnimation()
         animation->m_controllers[0].m_unk_34 = false;
 
     ++m_unk_38;
-    if (m_unk_38 == &m_unk_2C[0] + m_unk_2C.size())
-        m_unk_38 = &m_unk_2C[0];
+    if (m_unk_38 == m_unk_2C.end().base())
+        m_unk_38 = m_unk_2C.begin().base();
 }
 
 void CDestroyableComponent::PlayHitEffect()

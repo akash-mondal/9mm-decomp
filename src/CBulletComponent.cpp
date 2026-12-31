@@ -383,7 +383,8 @@ void CBulletComponent::Update(int milliseconds)
         if (!MpManager::GetInstance()->IsMultiplayerGame() || (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->IsServer())) {
             if (m_componentBullet->m_unk_2C > 0) {
                 const char *sounds[4] = {"sfx_grenade_explosion_1", "sfx_grenade_explosion_2", "sfx_grenade_explosion_3", "sfx_grenade_explosion_4"};
-                VoxSoundManager::GetInstance()->Play(sounds[random(0, 3)], m_gameObject->m_unk_58, 0, false);
+                const int number = random(0, 3);
+                VoxSoundManager::GetInstance()->Play(sounds[number], m_gameObject->m_unk_58, 0, false);
             }
             ApplySplashDamage();
         }

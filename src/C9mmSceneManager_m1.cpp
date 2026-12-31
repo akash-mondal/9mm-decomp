@@ -25,6 +25,47 @@ void heapsort(T *array, int size);
 
 extern SStats Stats;
 
+bool C9mmSceneManager::registerNodeForRendering(
+    glitch::scene::ISceneNode *node,
+    const boost::intrusive_ptr<glitch::video::CMaterial> &material,
+    void *userData,
+    glitch::scene::E_SCENE_NODE_RENDER_PASS pass,
+    const glitch::core::vector3df *pos,
+    int layer)
+{
+    if (node && node->getRenderingLayer() == 10000) {
+        switch (pass) {
+        case 4:
+            m_unk_1B4.push_back(
+                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            break;
+        case 8:
+            m_unk_1C0.push_back(
+                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            break;
+        case 3:
+            if (m_unk_1AA) {
+                m_unk_1B4.push_back(
+                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            } else {
+                m_unk_1C0.push_back(
+                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            }
+            break;
+        default:
+            return glitch::scene::CSceneManager::registerNodeForRendering(
+                node, material, userData, pass, pos, layer);
+        }
+
+        ++::Stats.m_unk_0;
+        ++::Stats.m_unk_4;
+        return true;
+    }
+
+    return glitch::scene::CSceneManager::registerNodeForRendering(
+        node, material, userData, pass, pos, layer);
+}
+
 void C9mmSceneManager::drawAll(glitch::scene::ISceneNode *root)
 {
     if (!CLevel::GetLevel()) {
@@ -92,6 +133,26 @@ void C9mmSceneManager::drawAllRefraction(bool enabled)
     m_unk_1C0.resize(0);
 }
 
+C9mmSceneManager::C9mmSceneManager(
+    glitch::video::IVideoDriver *driver,
+    boost::intrusive_ptr<glitch::io::IFileSystem> fileSystem,
+    glitch::gui::ICursorControl *cursorControl,
+    glitch::scene::IMeshCache *meshCache,
+    glitch::gui::IGUIEnvironment *guiEnvironment)
+    : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, guiEnvironment)
+{
+    m_globalRootSceneNode = new CGlobalRootSceneNode(0);
+    m_globalRootSceneNode->setName("GlobalRoot");
+    m_name->addChild(m_globalRootSceneNode);
+
+    glitch::scene::CCustomSceneNodeFactory *factory =
+        new glitch::scene::CCustomSceneNodeFactory(this, cursorControl, fileSystem);
+    registerSceneNodeFactory(reinterpret_cast<glitch::scene::ISceneNodeFactory *>(factory));
+    factory->drop();
+
+    m_unk_1AB = false;
+}
+
 void C9mmSceneManager::registerSceneNodes(glitch::scene::ISceneNode *root)
 {
     if (!root) {
@@ -126,95 +187,6 @@ void C9mmSceneManager::registerSceneNodes(glitch::scene::ISceneNode *root)
             end = parent->m_children.end();
         }
     } while (parent != stopParent);
-}
-
-bool C9mmSceneManager::hasRefractionObjects()
-{
-    return m_unk_1B4.size() != 0 || m_unk_1C0.size() != 0;
-}
-
-void C9mmSceneManager::setupCamera()
-{
-    m_unk_E8 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    if (!m_cameraSceneNode)
-        return;
-
-    m_cameraSceneNode->onRegisterSceneNode();
-    m_unk_E8 = m_cameraSceneNode->getAbsolutePosition();
-
-    if (CZonesManager::Singleton) {
-        const glitch::scene::SViewFrustum *frustum = &m_cameraSceneNode->getViewFrustum();
-        CZonesManager::GetInstance()->UpdateVisibility(frustum);
-    }
-}
-
-void C9mmSceneManager::clear()
-{
-    m_globalRootSceneNode->removeAll();
-    glitch::scene::CSceneManager::clear();
-    m_name->addChild(m_globalRootSceneNode);
-    m_unk_3C.clear();
-}
-
-bool C9mmSceneManager::registerNodeForRendering(
-    glitch::scene::ISceneNode *node,
-    const boost::intrusive_ptr<glitch::video::CMaterial> &material,
-    void *userData,
-    glitch::scene::E_SCENE_NODE_RENDER_PASS pass,
-    const glitch::core::vector3df *pos,
-    int layer)
-{
-    if (node && node->getRenderingLayer() == 10000) {
-        switch (pass) {
-        case 4:
-            m_unk_1B4.push_back(
-                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
-            break;
-        case 8:
-            m_unk_1C0.push_back(
-                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
-            break;
-        case 3:
-            if (m_unk_1AA) {
-                m_unk_1B4.push_back(
-                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
-            } else {
-                m_unk_1C0.push_back(
-                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
-            }
-            break;
-        default:
-            return glitch::scene::CSceneManager::registerNodeForRendering(
-                node, material, userData, pass, pos, layer);
-        }
-
-        ++::Stats.m_unk_0;
-        ++::Stats.m_unk_4;
-        return true;
-    }
-
-    return glitch::scene::CSceneManager::registerNodeForRendering(
-        node, material, userData, pass, pos, layer);
-}
-
-C9mmSceneManager::C9mmSceneManager(
-    glitch::video::IVideoDriver *driver,
-    boost::intrusive_ptr<glitch::io::IFileSystem> fileSystem,
-    glitch::gui::ICursorControl *cursorControl,
-    glitch::scene::IMeshCache *meshCache,
-    glitch::gui::IGUIEnvironment *guiEnvironment)
-    : glitch::scene::CSceneManager(driver, fileSystem, cursorControl, meshCache, guiEnvironment)
-{
-    m_globalRootSceneNode = new CGlobalRootSceneNode(0);
-    m_globalRootSceneNode->setName("GlobalRoot");
-    m_name->addChild(m_globalRootSceneNode);
-
-    glitch::scene::CCustomSceneNodeFactory *factory =
-        new glitch::scene::CCustomSceneNodeFactory(this, cursorControl, fileSystem);
-    registerSceneNodeFactory(reinterpret_cast<glitch::scene::ISceneNodeFactory *>(factory));
-    factory->drop();
-
-    m_unk_1AB = false;
 }
 
 bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
@@ -331,4 +303,32 @@ void C9mmSceneManager::renderLists(glitch::video::IVideoDriver *driver)
     }
 
     glitch::scene::CSceneManager::renderLists(driver);
+}
+
+void C9mmSceneManager::clear()
+{
+    m_globalRootSceneNode->removeAll();
+    glitch::scene::CSceneManager::clear();
+    m_name->addChild(m_globalRootSceneNode);
+    m_unk_3C.clear();
+}
+
+void C9mmSceneManager::setupCamera()
+{
+    m_unk_E8 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    if (!m_cameraSceneNode)
+        return;
+
+    m_cameraSceneNode->onRegisterSceneNode();
+    m_unk_E8 = m_cameraSceneNode->getAbsolutePosition();
+
+    if (CZonesManager::Singleton) {
+        const glitch::scene::SViewFrustum *frustum = &m_cameraSceneNode->getViewFrustum();
+        CZonesManager::GetInstance()->UpdateVisibility(frustum);
+    }
+}
+
+bool C9mmSceneManager::hasRefractionObjects()
+{
+    return m_unk_1B4.size() != 0 || m_unk_1C0.size() != 0;
 }

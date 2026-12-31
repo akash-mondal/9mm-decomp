@@ -17,14 +17,21 @@ typedef glitch::video::detail::SMapBufferBase<
     glitch::video::E_BUFFER_MAP_ACCESS,
     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4)>
     MapBufferWrite;
+
 static const glitch::video::E_BUFFER_MAP_ACCESS kMapWrite =
     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4);
+
 struct PlaneVertex {
     float x;
     float y;
     float z;
     unsigned int color;
 };
+
+const glitch::core::aabbox3df &CPlaneSceneNode::getBoundingBox() const
+{
+    return m_boundingBox;
+}
 
 void CPlaneSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
 {
@@ -34,11 +41,6 @@ void CPlaneSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
     m_boundingBox.MaxEdge.X = value.MaxEdge.X;
     m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
     m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
-}
-
-const glitch::core::aabbox3df &CPlaneSceneNode::getBoundingBox() const
-{
-    return m_boundingBox;
 }
 
 glitch::scene::E_SCENE_NODE_TYPE CPlaneSceneNode::getType() const

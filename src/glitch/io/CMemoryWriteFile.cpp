@@ -30,16 +30,12 @@ unsigned int CMemoryWriteFile::write(const void *data, unsigned int size)
 bool CMemoryWriteFile::seek(long offset, bool relative)
 {
     if (relative) {
-        int newPos = m_pos + static_cast<int>(offset);
-        if (newPos < 0) {
-            m_pos = 0;
-        } else {
-            m_pos = newPos;
-            if (static_cast<int>(m_data.size()) < newPos) {
-                if (static_cast<int>(m_data.capacity()) < newPos)
-                    m_data.reserve(static_cast<unsigned int>(newPos + 1) * 2);
-                m_data.resize(static_cast<unsigned int>(m_pos) + 1);
-            }
+        m_pos += static_cast<int>(offset);
+        m_pos = std::max(m_pos, 0);
+        if (static_cast<unsigned int>(m_pos) > m_data.size()) {
+            if (static_cast<unsigned int>(m_pos) > m_data.capacity())
+                m_data.reserve(static_cast<unsigned int>(m_pos) * 2 + 2);
+            m_data.resize(static_cast<unsigned int>(m_pos) + 1);
         }
     }
     return true;

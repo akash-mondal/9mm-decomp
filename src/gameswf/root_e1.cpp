@@ -15,10 +15,10 @@ void *gameswf::root::get_userdata()
     return m_userdata;
 }
 
-void gameswf::root::get_movie_version()
+int gameswf::root::get_movie_version()
 {
     gameswf::movie_def_impl *a_movie_def_impl = m_unk_C.m_traits_info;
-    a_movie_def_impl->get_version();
+    return a_movie_def_impl->get_version();
 }
 
 float gameswf::root::get_pixel_scale() const

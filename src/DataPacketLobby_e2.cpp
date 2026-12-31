@@ -115,10 +115,7 @@ bool DataPacketLobby::getBlob(char *&blob, short &length)
         return false;
     }
 
-    int remaining = static_cast<int>(
-        static_cast<unsigned int>(m_messageBody) -
-        static_cast<unsigned int>(length));
-    if (m_unk_C > remaining) {
+    if (m_unk_C > m_messageBody - length) {
         blob = 0;
         length = 0;
         return false;
@@ -127,9 +124,8 @@ bool DataPacketLobby::getBlob(char *&blob, short &length)
     blob = new char[static_cast<int>(length) + 1];
     blob[length] = 0;
     if (length > 0) {
-        unsigned char *message =
-            reinterpret_cast<unsigned char *>(m_messageBody_8);
-        XP_API_MEMCPY(blob, message + m_unk_C,
+        int offset = m_unk_C;
+        XP_API_MEMCPY(blob, reinterpret_cast<unsigned char *>(m_messageBody_8) + offset,
                       static_cast<unsigned int>(length));
         m_unk_C += length;
     }

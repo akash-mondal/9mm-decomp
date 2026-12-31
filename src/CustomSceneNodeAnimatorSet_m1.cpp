@@ -36,45 +36,121 @@ bool DatabaseHasSingleKey(glitch::collada::CColladaDatabase *db)
 
 }
 
-void CustomSceneNodeAnimatorSet::setAnimation(int animIndex, bool loop, float scale)
+void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
 {
-    m_unk_E0 = animIndex;
-    int clipIndex = animIndex;
+    glitch::collada::ISceneNodeAnimator::updateTime(timeMs);
 
-    for (int i = 0; i < m_animationSet->getAnimationCount(); ++i) {
-        const glitch::collada::SLibraryAnimationClips *lib =
-            m_animationSet->getDatabase(i)->getAnimationClipLibrary();
-        if (clipIndex < lib->m_unk_0) {
-            if (getCurrentAnimation() != i) {
-                setCurrentAnimation(i);
-            }
-            break;
+    glitch::scene::ITimelineController *timeline = getTimelineCtrl();
+    unsigned int animTime = timeline
+        ? static_cast<unsigned int>(timeline->m_unk_4)
+        : (timeMs % static_cast<unsigned int>(m_length));
+
+    bool useLoop = (glitch::collada::ISceneNodeAnimator::m_unk_C != 1);
+    glitch::collada::CColladaDatabase *db =
+        m_animationSet->getDatabase(m_currentAnimation);
+    bool singleKey = DatabaseHasSingleKey(db);
+    int animData = getAnimationData(static_cast<int>(animTime));
+
+    SAccessorState state;
+    state.m_unk_4 = -1;
+    state.m_unk_9 = singleKey;
+
+    int count = m_unk_4 ? CustomSceneNodeAnimatorFilter::m_unk_C : getTargetCount();
+    for (int i = 0; i < count; ++i) {
+        int trackIndex = m_unk_4 ? m_unk_8[i] : i;
+        void *target = m_unk_28[trackIndex];
+        if (!target)
+            continue;
+
+        glitch::collada::CAnimationSet::SBinding *binding =
+            m_animationSet->getBinding(trackIndex + m_unk_4C);
+
+        if (binding->m_unk_4) {
+            if (!m_deltaAnimator)
+                memcpy(target, reinterpret_cast<const void *>(binding->m_unk_4), static_cast<size_t>(getTargetSize(trackIndex)));
+            else
+                getAnimationTrackEx(trackIndex)->getIdentityValue(target);
         }
-        clipIndex -= lib->m_unk_0;
+
+        if (binding->m_unk_0 == 2) {
+            glitch::collada::SAnimationAccessor accessor;
+            accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
+            accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
+            accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
+
+            int &keyHint = singleKey ? m_unk_40[0] : m_unk_40[trackIndex];
+            if (m_deltaAnimator)
+                accessor.getValue(m_unk_DC, static_cast<int>(animTime), target, keyHint, useLoop);
+            else
+                accessor.getValue(static_cast<int>(animTime), target, keyHint, useLoop);
+        }
     }
 
-    m_timelineCtrl->setClip(clipIndex);
-    m_timelineCtrl->setLoop(loop);
-    m_timelineCtrl->setScale(scale);
+    updateMotionNode();
+    updateRotationNode();
+}
 
-    if (m_unk_68 >= 0) {
-        getAnimationValue(m_unk_68, m_timelineCtrl->getCurrentClipStart(), &m_unk_70);
-        getAnimationValue(m_unk_68, m_timelineCtrl->getCurrentClipEnd(), &m_unk_7C);
-        m_unk_88 = m_unk_70;
-        m_unk_8C = m_unk_74;
-        m_unk_90 = m_unk_78;
-    }
+void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
+{
+    glitch::collada::ISceneNodeAnimator::updateTime(timeMs);
 
-    if (m_unk_A0 >= 0) {
-        getAnimationValue(m_unk_A0, m_timelineCtrl->getCurrentClipStart(), &m_unk_A8);
-        getAnimationValue(m_unk_A0, m_timelineCtrl->getCurrentClipEnd(), &m_unk_B4);
-        m_unk_C0 = m_unk_A8;
-        m_unk_C4 = m_unk_AC;
-        m_unk_C8 = m_unk_B0;
-    }
+    glitch::scene::ITimelineController *timeline = getTimelineCtrl();
+    unsigned int animTime = timeline
+        ? static_cast<unsigned int>(timeline->m_unk_4)
+        : (timeMs % static_cast<unsigned int>(m_length));
 
-    if (m_deltaAnimator) {
-        m_unk_DC = m_timelineCtrl->getCurrentClipStart() + 1;
+    bool useLoop = (glitch::collada::ISceneNodeAnimator::m_unk_C != 1);
+    glitch::collada::CColladaDatabase *db =
+        m_animationSet->getDatabase(m_currentAnimation);
+    bool singleKey = DatabaseHasSingleKey(db);
+    int animData = getAnimationData(static_cast<int>(animTime));
+
+    SAccessorState state;
+    state.m_unk_4 = -1;
+    state.m_unk_9 = singleKey;
+
+    int count = m_unk_4 ? CustomSceneNodeAnimatorFilter::m_unk_C : getTargetCount();
+    for (int i = 0; i < count; ++i) {
+        int trackIndex = m_unk_4 ? m_unk_8[i] : i;
+        void *target = m_unk_28[trackIndex];
+        if (!target) {
+            continue;
+        }
+
+        glitch::collada::CAnimationSet::SBinding *binding =
+            m_animationSet->getBinding(trackIndex + m_unk_4C);
+
+        if (binding->m_unk_4) {
+            if (m_deltaAnimator) {
+                std::vector<char, glitch::core::SAllocator<char> > buffer;
+                buffer.resize(static_cast<size_t>(getTargetSize(trackIndex)), 0);
+                getAnimationTrackEx(trackIndex)->applyValue(
+                    reinterpret_cast<void *>(binding->m_unk_4),
+                    &buffer[0],
+                    m_unk_34[trackIndex]);
+            } else {
+                getAnimationTrackEx(trackIndex)->applyValue(
+                    reinterpret_cast<void *>(binding->m_unk_4),
+                    target,
+                    m_unk_34[trackIndex]);
+            }
+        }
+
+        if (binding->m_unk_0 == 2) {
+            glitch::collada::SAnimationAccessor accessor;
+            accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
+            accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
+            accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
+
+            int &keyHint = singleKey ? m_unk_40[0] : m_unk_40[trackIndex];
+            if (m_deltaAnimator) {
+                accessor.applyValue(m_unk_DC, static_cast<int>(animTime), target,
+                                    m_unk_34[trackIndex], keyHint, useLoop);
+            } else {
+                accessor.applyValue(static_cast<int>(animTime), target,
+                                    m_unk_34[trackIndex], keyHint, useLoop);
+            }
+        }
     }
 }
 
@@ -139,66 +215,44 @@ void CustomSceneNodeAnimatorSet::duplicate(CustomSceneNodeAnimatorSet *other)
     *reinterpret_cast<int *>(&dst->m_unk_4) = *reinterpret_cast<int *>(&src->m_unk_4);
 }
 
-void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
+void CustomSceneNodeAnimatorSet::setAnimation(int animIndex, bool loop, float scale)
 {
-    glitch::collada::ISceneNodeAnimator::updateTime(timeMs);
+    m_unk_E0 = animIndex;
+    int clipIndex = animIndex;
 
-    glitch::scene::ITimelineController *timeline = getTimelineCtrl();
-    unsigned int animTime = timeline
-        ? static_cast<unsigned int>(timeline->m_unk_4)
-        : (timeMs % static_cast<unsigned int>(m_length));
-
-    bool useLoop = (glitch::collada::ISceneNodeAnimator::m_unk_C != 1);
-    glitch::collada::CColladaDatabase *db =
-        m_animationSet->getDatabase(m_currentAnimation);
-    bool singleKey = DatabaseHasSingleKey(db);
-    int animData = getAnimationData(static_cast<int>(animTime));
-
-    SAccessorState state;
-    state.m_unk_4 = -1;
-    state.m_unk_9 = singleKey;
-
-    int count = m_unk_4 ? CustomSceneNodeAnimatorFilter::m_unk_C : getTargetCount();
-    for (int i = 0; i < count; ++i) {
-        int trackIndex = m_unk_4 ? m_unk_8[i] : i;
-        void *target = m_unk_28[trackIndex];
-        if (!target) {
-            continue;
-        }
-
-        glitch::collada::CAnimationSet::SBinding *binding =
-            m_animationSet->getBinding(trackIndex + m_unk_4C);
-
-        if (binding->m_unk_4) {
-            if (m_deltaAnimator) {
-                std::vector<char, glitch::core::SAllocator<char> > buffer;
-                buffer.resize(static_cast<size_t>(getTargetSize(trackIndex)), 0);
-                getAnimationTrackEx(trackIndex)->applyValue(
-                    reinterpret_cast<void *>(binding->m_unk_4),
-                    &buffer[0],
-                    m_unk_34[trackIndex]);
-            } else {
-                getAnimationTrackEx(trackIndex)->applyValue(
-                    reinterpret_cast<void *>(binding->m_unk_4),
-                    target,
-                    m_unk_34[trackIndex]);
+    for (int i = 0; i < m_animationSet->getAnimationCount(); ++i) {
+        const glitch::collada::SLibraryAnimationClips *lib =
+            m_animationSet->getDatabase(i)->getAnimationClipLibrary();
+        if (clipIndex < lib->m_unk_0) {
+            if (getCurrentAnimation() != i) {
+                setCurrentAnimation(i);
             }
+            break;
         }
+        clipIndex -= lib->m_unk_0;
+    }
 
-        if (binding->m_unk_0 == 2) {
-            glitch::collada::SAnimationAccessor accessor;
-            accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
-            accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
-            accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
+    m_timelineCtrl->setClip(clipIndex);
+    m_timelineCtrl->setLoop(loop);
+    m_timelineCtrl->setScale(scale);
 
-            int &keyHint = singleKey ? m_unk_40[0] : m_unk_40[trackIndex];
-            if (m_deltaAnimator) {
-                accessor.applyValue(m_unk_DC, static_cast<int>(animTime), target,
-                                    m_unk_34[trackIndex], keyHint, useLoop);
-            } else {
-                accessor.applyValue(static_cast<int>(animTime), target,
-                                    m_unk_34[trackIndex], keyHint, useLoop);
-            }
-        }
+    if (m_unk_68 >= 0) {
+        getAnimationValue(m_unk_68, m_timelineCtrl->getCurrentClipStart(), &m_unk_70);
+        getAnimationValue(m_unk_68, m_timelineCtrl->getCurrentClipEnd(), &m_unk_7C);
+        m_unk_88 = m_unk_70;
+        m_unk_8C = m_unk_74;
+        m_unk_90 = m_unk_78;
+    }
+
+    if (m_unk_A0 >= 0) {
+        getAnimationValue(m_unk_A0, m_timelineCtrl->getCurrentClipStart(), &m_unk_A8);
+        getAnimationValue(m_unk_A0, m_timelineCtrl->getCurrentClipEnd(), &m_unk_B4);
+        m_unk_C0 = m_unk_A8;
+        m_unk_C4 = m_unk_AC;
+        m_unk_C8 = m_unk_B0;
+    }
+
+    if (m_deltaAnimator) {
+        m_unk_DC = m_timelineCtrl->getCurrentClipStart() + 1;
     }
 }

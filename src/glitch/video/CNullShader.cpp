@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/CNullShader.h"
 #include "functions.h"
 #include "globals.h"
@@ -5,33 +6,11 @@
 #include "glitch/video/IShader.h"
 #include "glitch/video/CNullDriver.h"
 
-void glitch::video::CNullShader::bindShader() const
-{
-}
 
-void glitch::video::CNullShader::serializeAttributes(glitch::io::IAttributes *attributes) const
-{
-    glitch::video::IShader::serializeAttributes(attributes);
-}
-
-void glitch::video::CNullShader::releaseDriverSpecificResources()
-{
-}
-
-glitch::video::CNullShader::~CNullShader()
-{
-}
 
 glitch::video::CNullShader::CNullShader(glitch::video::CNullDriver *nullDriver)
     : glitch::video::IShader(0, "", nullDriver)
 {
-}
-
-void glitch::video::CNullShader::deserializeAttributes(glitch::io::IAttributes *attributes)
-{
-    glitch::video::IShader::deserializeAttributes(attributes);
-    m_unk_30 = static_cast<unsigned int>(m_unk_2C);
-    m_unk_34 = 0;
 }
 
 glitch::video::CNullShader::CNullShader(unsigned short value, const char *text, glitch::video::CNullDriver *nullDriver)
@@ -58,4 +37,28 @@ int glitch::video::CNullShader::getShaderSize() const
         m_unk_34 = false;
     }
     return m_unk_38;
+}
+
+void glitch::video::CNullShader::deserializeAttributes(glitch::io::IAttributes *attributes)
+{
+    glitch::video::IShader::deserializeAttributes(attributes);
+    m_unk_30 = static_cast<unsigned int>(m_unk_2C);
+    m_unk_34 = 0;
+}
+
+glitch::video::CNullShader::~CNullShader()
+{
+}
+
+void glitch::video::CNullShader::serializeAttributes(glitch::io::IAttributes *attributes) const
+{
+    glitch::video::IShader::serializeAttributes(attributes);
+}
+
+void glitch::video::CNullShader::bindShader() const
+{
+}
+
+void glitch::video::CNullShader::releaseDriverSpecificResources()
+{
 }

@@ -30,7 +30,8 @@ bool CBase64::encode(NSData *data, NSMutableData *output)
     }
 
     if (fullLength != length) {
-        char encoded[4] = {'=', '=', '=', '='};
+        char encoded[4];
+        *reinterpret_cast<unsigned int *>(encoded) = 0x3d3d3d3d;
         if (length - fullLength == 1) {
             encoded[0] = base64EncodeTable[bytes[fullLength] >> 2];
             encoded[1] = base64EncodeTable[(bytes[fullLength] & 3) << 4];

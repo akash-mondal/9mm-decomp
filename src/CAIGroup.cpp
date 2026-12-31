@@ -32,8 +32,8 @@ void CAIGroup::Deactivate(CGameObject *gameObject)
 
     if (m_unk_1C == 1 && clearedDeferred && m_gameObject != NULL) {
         CGameObject *target = m_gameObject;
-        TGroupMember *closest = NULL;
         float closestDistance = FLT_MAX;
+        TGroupMember *closest = NULL;
         for (std::vector<TGroupMember>::iterator it = m_unk_8.begin(); it != m_unk_8.end(); ++it) {
             if (it->Has(TGroupMember::Active) && !it->Has(TGroupMember::Deferred)) {
                 float distance = (target->m_unk_58 - it->m_gameObject->m_unk_58).getLengthSQ();

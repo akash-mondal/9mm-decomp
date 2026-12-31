@@ -405,7 +405,7 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
             }
 
             bool removed = false;
-            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); it != m__SPECTATOR_LIST.m_unk_0.end(); ++it) {
+            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; ++it) {
                 _PLAYER_INFO *player = *it;
                 if (XP_API_STRCMP(player->m_unk_0, name) == 0) {
                     delete player;
@@ -530,7 +530,7 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
         packet->getShortLenString(player->m_unk_C, length);
 
         if (player->m_unk_8 == PLAYER_STATUS_SPECTATOR) {
-            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); it != m__SPECTATOR_LIST.m_unk_0.end(); ++it) {
+            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; ++it) {
                 _PLAYER_INFO *spectator = *it;
                 if (XP_API_STRCMP(spectator->m_unk_0, player->m_unk_0) == 0) {
                     delete spectator;
@@ -783,7 +783,7 @@ void CLobbySkin::OnMPKickOutPlayerSuccess()
         return;
     }
 
-    for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); it != m__SPECTATOR_LIST.m_unk_0.end(); ++it) {
+    for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; ++it) {
         _PLAYER_INFO *player = *it;
         if (XP_API_STRCMP(player->m_unk_0, m__SPECTATOR_LIST.m_unk_8) == 0) {
             delete player;

@@ -51,3 +51,9 @@ extern "C" void Thread_Destructor(Thread *self)
     __builtin_memcpy(self, &vtable, sizeof(vtable));
 }
 
+void threadfun(void *arg)
+{
+    static_cast<Thread *>(arg)->Run();
+    pthread_exit(reinterpret_cast<void *>(1));
+}
+

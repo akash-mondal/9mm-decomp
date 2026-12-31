@@ -207,7 +207,7 @@ void GLXPlayerHttp::sendVideoByPost(char *url, char *query, char *videoData, int
     int multipartHeaderLen = sprintf(payload, "------GL_HTTP_POST_AVI\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\nContent-Type: video/avi\r\n\r\n", filename);
     XP_API_MEMCPY(payload + multipartHeaderLen, videoData, videoLength);
     XP_API_MEMCPY(payload + multipartHeaderLen + videoLength, "\r\n------GL_HTTP_POST_AVI--\r\n", 0x1c);
-    int payloadLength = XP_API_STRLEN("\r\n------GL_HTTP_POST_AVI--\r\n") + multipartHeaderLen + videoLength;
+    int payloadLength = videoLength + multipartHeaderLen + XP_API_STRLEN("\r\n------GL_HTTP_POST_AVI--\r\n");
     int requestHeaderLen = sprintf(m_unk_41C, "POST %s?%s HTTP/1.1\r\nHost: %s\r\nAccept: */*\r\nContent-Type: multipart/form-data; boundary=----GL_HTTP_POST_AVI\r\nContent-length: %d\r\nProxy-Connection: Keep-Alive\r\nPragma: no-cache\r\n\r\n", url, query, hostCopy, payloadLength);
     videoLength = requestHeaderLen;
     XP_API_MEMCPY(m_unk_41C + requestHeaderLen, payload, payloadLength);

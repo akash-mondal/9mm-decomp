@@ -25,16 +25,7 @@ void CBulletsManager::Reset()
     m_unk_0[1] = 0;
     m_unk_0[2] = 0;
     m_unk_0[3] = 0;
-    m_unk_0[5] = 0;
-    m_unk_0[6] = 0;
-    m_unk_0[7] = 0;
-    m_unk_0[8] = 0;
-    m_unk_0[9] = 0;
-    m_unk_0[10] = 0;
-    m_unk_0[11] = 0;
-    m_unk_0[12] = 0;
-    m_unk_0[13] = 0;
-    m_unk_0[14] = 0;
+    memset(&m_unk_0[5], 0, 0x28);
 }
 
 void CBulletsManager::Save(CMemoryStream& stream)

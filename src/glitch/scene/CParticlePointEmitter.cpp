@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticlePointEmitter.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/os/Randomizer.h"
@@ -16,30 +13,81 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch { namespace scene {
 
-CParticlePointEmitter::CParticlePointEmitter(
-	const glitch::core::vector3df &direction,
-	unsigned int minParticlesPerSecond,
-	unsigned int maxParticlesPerSecond,
-	glitch::video::SColor minStartColor,
-	glitch::video::SColor maxStartColor,
-	unsigned int lifeTimeMin,
-	unsigned int lifeTimeMax,
-	int maxAngleDegrees)
-	: m_direction(direction),
-	m_minParticlesPerSecond(minParticlesPerSecond),
-	m_maxParticlesPerSecond(maxParticlesPerSecond),
-	m_minStartColor(minStartColor),
-	m_maxStartColor(maxStartColor),
-	m_minLifeTime(lifeTimeMin),
-	m_maxLifeTime(lifeTimeMax),
-	m_maxAngleDegrees(maxAngleDegrees),
-	m_unk_70(0),
-	m_unk_74(0)
+
+glitch::scene::CParticlePointEmitter::~CParticlePointEmitter()
 {
 }
 
+void glitch::scene::CParticlePointEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+int glitch::scene::CParticlePointEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticlePointEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}
+
+unsigned int glitch::scene::CParticlePointEmitter::getMinLifeTime() const
+{
+    return m_minLifeTime;
+}
+
+const glitch::video::SColor &glitch::scene::CParticlePointEmitter::getMaxStartColor() const
+{
+    return m_maxStartColor;
+}
+
+const glitch::video::SColor &glitch::scene::CParticlePointEmitter::getMinStartColor() const
+{
+    return m_minStartColor;
+}
+
+unsigned int glitch::scene::CParticlePointEmitter::getMaxParticlesPerSecond() const
+{
+    return m_maxParticlesPerSecond;
+}
+
+unsigned int glitch::scene::CParticlePointEmitter::getMinParticlesPerSecond() const
+{
+    return m_minParticlesPerSecond;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticlePointEmitter::getDirection() const
+{
+    return m_direction;
+}
+
+void glitch::scene::CParticlePointEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticlePointEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
+}
+
+void glitch::scene::CParticlePointEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticlePointEmitter::setMinParticlesPerSecond(unsigned int value)
+{
+    m_minParticlesPerSecond = value;
+}
+
+namespace glitch {
+namespace scene {
 int CParticlePointEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall, glitch::scene::SParticle *&outArray)
 {
 	m_unk_70 += timeSinceLastCall;
@@ -80,7 +128,11 @@ int CParticlePointEmitter::emitt(unsigned int now, unsigned int timeSinceLastCal
 
 	return 0;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 int CParticlePointEmitter::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	m_direction = in->getVector3d("Direction");
@@ -107,7 +159,11 @@ int CParticlePointEmitter::deserializeAttributes(int startIndex, glitch::io::IAt
 
 	return in->findAttribute("MaxAngleDegrees");
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CParticlePointEmitter::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	out->addVector3d("Direction", m_direction);
@@ -119,14 +175,36 @@ void CParticlePointEmitter::serializeAttributes(glitch::io::IAttributes *out, gl
 	out->addInt("MaxLifeTime", m_maxLifeTime);
 	out->addInt("MaxAngleDegrees", m_maxAngleDegrees);
 }
-
-}}
-
-glitch::scene::CParticlePointEmitter::~CParticlePointEmitter()
-{
+}
 }
 
-// inline in the header of the interface
+// place unknown
+namespace glitch {
+namespace scene {
+CParticlePointEmitter::CParticlePointEmitter(
+	const glitch::core::vector3df &direction,
+	unsigned int minParticlesPerSecond,
+	unsigned int maxParticlesPerSecond,
+	glitch::video::SColor minStartColor,
+	glitch::video::SColor maxStartColor,
+	unsigned int lifeTimeMin,
+	unsigned int lifeTimeMax,
+	int maxAngleDegrees)
+	: m_direction(direction),
+	m_minParticlesPerSecond(minParticlesPerSecond),
+	m_maxParticlesPerSecond(maxParticlesPerSecond),
+	m_minStartColor(minStartColor),
+	m_maxStartColor(maxStartColor),
+	m_minLifeTime(lifeTimeMin),
+	m_maxLifeTime(lifeTimeMax),
+	m_maxAngleDegrees(maxAngleDegrees),
+	m_unk_70(0),
+	m_unk_74(0)
+{
+}
+}
+}
+
 glitch::scene::IParticleEmitter::~IParticleEmitter()
 {
 }

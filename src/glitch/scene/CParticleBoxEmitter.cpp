@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleBoxEmitter.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/os/Randomizer.h"
@@ -15,9 +12,107 @@
 #include "glitch/irrString.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/IParticleBoxEmitter.h"
 
-namespace glitch { namespace scene {
 
+
+glitch::scene::CParticleBoxEmitter::~CParticleBoxEmitter()
+{
+}
+
+glitch::scene::IParticleBoxEmitter::~IParticleBoxEmitter()
+{
+}
+
+void glitch::scene::CParticleBoxEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+int glitch::scene::CParticleBoxEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticleBoxEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}
+
+unsigned int glitch::scene::CParticleBoxEmitter::getMinLifeTime() const
+{
+    return m_minLifeTime;
+}
+
+const glitch::core::aabbox3df &glitch::scene::CParticleBoxEmitter::getBox() const
+{
+    return m_box;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleBoxEmitter::getMaxStartColor() const
+{
+    return m_maxStartColor;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleBoxEmitter::getMinStartColor() const
+{
+    return m_minStartColor;
+}
+
+unsigned int glitch::scene::CParticleBoxEmitter::getMaxParticlesPerSecond() const
+{
+    return m_maxParticlesPerSecond;
+}
+
+unsigned int glitch::scene::CParticleBoxEmitter::getMinParticlesPerSecond() const
+{
+    return m_minParticlesPerSecond;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleBoxEmitter::getDirection() const
+{
+    return m_direction;
+}
+
+void glitch::scene::CParticleBoxEmitter::setBox(const glitch::core::aabbox3df &value)
+{
+    m_box.MinEdge.X = value.MinEdge.X;
+    m_box.MinEdge.Y = value.MinEdge.Y;
+    m_box.MinEdge.Z = value.MinEdge.Z;
+    m_box.MaxEdge.X = value.MaxEdge.X;
+    m_box.MaxEdge.Y = value.MaxEdge.Y;
+    m_box.MaxEdge.Z = value.MaxEdge.Z;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleBoxEmitter::setMinParticlesPerSecond(unsigned int value)
+{
+    m_minParticlesPerSecond = value;
+}
+
+int glitch::scene::IParticleBoxEmitter::getType() const
+{
+    return 2;
+}
+
+namespace glitch {
+namespace scene {
 int CParticleBoxEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall, glitch::scene::SParticle *&outArray)
 {
 	m_unk_4C += timeSinceLastCall;
@@ -76,7 +171,11 @@ int CParticleBoxEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall,
 
 	return 0;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 CParticleBoxEmitter::CParticleBoxEmitter(
 	const glitch::core::aabbox3df &box,
 	const glitch::core::vector3df &direction,
@@ -100,7 +199,11 @@ CParticleBoxEmitter::CParticleBoxEmitter(
 	m_maxAngleDegrees(maxAngleDegrees)
 {
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 int CParticleBoxEmitter::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	// read data and correct input values here
@@ -145,7 +248,11 @@ int CParticleBoxEmitter::deserializeAttributes(int startIndex, glitch::io::IAttr
 
 	return in->findAttribute("MaxAngleDegrees");
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CParticleBoxEmitter::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	core::vector3df b = m_box.getExtent();
@@ -160,9 +267,5 @@ void CParticleBoxEmitter::serializeAttributes(glitch::io::IAttributes *out, glit
 	out->addInt("MaxLifeTime", m_maxLifeTime);
 	out->addInt("MaxAngleDegrees", m_maxAngleDegrees);
 }
-
-}}
-
-glitch::scene::CParticleBoxEmitter::~CParticleBoxEmitter()
-{
+}
 }

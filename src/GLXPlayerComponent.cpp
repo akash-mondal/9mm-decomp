@@ -43,3 +43,10 @@ GLXPlayerComponent::~GLXPlayerComponent()
         m_uid = 0;
     }
 }
+
+GLXPlayerComponent::GLXPlayerComponent()
+    : m_glxPlayerObserver(0)
+    , m_ggi(0)
+    , m_uid(0)
+{
+}

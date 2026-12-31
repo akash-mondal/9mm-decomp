@@ -96,9 +96,9 @@ struct CPlayerControl : IEventRecv {
     bool m_unk_F1; // +0xF1
     bool m_controlEnabled[15]; // +0xF2, by EPlayerControl
     bool m_unk_101; // +0x101
-    CGameObject *m_unk_104; // +0x104
+    int m_unk_104; // +0x104, where the touch began
     int m_unk_108; // +0x108
-    CGameObject *m_unk_10C; // +0x10C
+    int m_unk_10C; // +0x10C, where the touch ended
     int m_unk_110; // +0x110
     int m_unk_114; // +0x114
     int m_unk_118; // +0x118
@@ -112,7 +112,7 @@ struct CPlayerControl : IEventRecv {
     int m_unk_138; // +0x138
     float m_unk_13C; // +0x13C
     float m_unk_140; // +0x140
-    CComponentLevelPool *m_componentLevelPool; // +0x144
+    CComponentPlayerControl *m_componentLevelPool; // +0x144
     int m_unk_148; // +0x148
     int m_unk_14C; // +0x14C
     int m_unk_150; // +0x150

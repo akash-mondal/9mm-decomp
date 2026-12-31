@@ -574,6 +574,26 @@ def salvage(F,u):
         if not r: log.append(('','',e[:200])); break
         live-=r
     return None,log
+def owner_variant(u,t):
+    """A weak dependency can bring a different unit's full source into merged().
+    Preserve the local definitions and shared inline bodies. Try the original
+    file boundary only as a fallback, and require a clean full link."""
+    unit=u['name']
+    if unit=='SoundStateManager':
+        roots=re.findall(r'^#define SOURCE_ROOT [^\n]+',t,re.M)
+        if len(roots)==1: return roots[0]+'\n'+t.replace(roots[0],'')
+    if unit in ('glitch::scene::CBillboardSceneNode','glitch::collada::CSceneNodeAnimatorAdditive'):
+        return t.replace('#include <iostream>','')
+    if unit in ('glitch::gui::CGUISpriteBank','glitch::gui::CDefaultGUIElementFactory'):
+        owner='CGUIEnvironment'
+        t=re.sub(r'(?m)^const wchar_t\* GLITCH_XML_FORMAT_GUI_.*?;','',t)
+    elif unit in ('CFpsParticleAttractionAffector','CFpsParticleSpinAffector','CFpsParticleFadeOutAffector','CFpsParticleGravityAffector','CFpsParticleSizeAffector'):
+        owner='CFpsParticleRotationAffector'
+    else: return t
+    for d in defs(t):
+        if d[0]=='fn' and owner+'::' in d[2] and t.count(d[1])==1:
+            t=t.replace(d[1],'')
+    return t
 def one(u,F=None):
     F=F or fast.Fast(); A0=F.A
     def result(q,own,asc):
@@ -615,6 +635,12 @@ def one(u,F=None):
             for n in (1,2,3,5,8,13):
                 MORE[0]=n; r=result(best[3],h['own'],h['ascending']); MORE[0]=0
                 if r and not r[0]: r[2]['how']['more']=n; best=r; break
+        if best and best[0] and not best[2].get('repair') and best[3] and 'how' in best[2]:
+            q=owner_variant(u,best[3])
+            if q!=best[3]:
+                h=best[2]['how']
+                r=result(q,h['own'],h['ascending'])
+                if r and not r[0]: best=r
         return (u['id'],*best)
     except Exception as z:
         OWN[0]=False; MORE[0]=0; F.A=A0
@@ -694,13 +720,13 @@ def main():
         CF='/dev/shm/9mm/link_cache.pkl'; mem=pickle.load(open(CF,'rb')) if os.path.exists(CF) else {}; K={u['id']:cachekey(d,u) for u in L}; at=time.time() # a run that is stopped goes on where it was; what did not change is not compiled again
         def save(): pickle.dump(mem,open(f'{CF}.{os.getpid()}','wb')); os.replace(f'{CF}.{os.getpid()}',CF)
         for u in L:
-            if mem.get(u['id'],(0,))[0]==K[u['id']]: res[u['id']]=mem[u['id']][1]
+            if mem.get(u['id'],(0,))[0]==K[u['id']] or os.environ.get('LINKREUSE') and u['id'] in mem: res[u['id']]=mem[u['id']][1]
         new=[u for u in L if u['id'] not in res]; print(len(res),'files are as in the last run,',len(new),'to compile',flush=True)
         for i,bad,out,st,text in p.imap_unordered(one,new):
             res[i]=(bad,out,st,text); mem[i]=(K[i],res[i])
             if time.time()-at>60: save(); at=time.time()
         save()
-    ok=[i for i in res if not res[i][0]]; c=collections.Counter()
+    ok=[i for i in res if not res[i][0] and 'text' in res[i][2]]; c=collections.Counter() # without 'text' nothing was compiled at all
     for i in res:
         for x in {re.sub(r'\b[0-9a-f]+\b|_{1,2}Z\w+|\S*:(?= )','X',x)[:70] for x in res[i][0]}: c[x]+=1
     print(len(L),'files tried,',len(ok),'linked;',sum(res[i][2]['text'] for i in ok),'bytes of code,',sum(res[i][2]['data'] for i in ok),f'bytes of data; {time.time()-t0:.0f} s'); [print(v,k) for k,v in c.most_common(25)]

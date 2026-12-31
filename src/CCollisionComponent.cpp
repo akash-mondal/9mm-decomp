@@ -150,14 +150,8 @@ void CCollisionComponent::RenderDebug()
     driver->setMaterial(material,
         static_cast<const boost::intrusive_ptr<glitch::video::CVertexAttributeMap> *>(0));
 
-    glitch::video::SColor white;
-    white.Red = 0xff;
-    white.Green = 0xff;
-    white.Blue = 0xff;
-    white.Alpha = 0xff;
-
     for (unsigned int i = 0; i < m_unk_38.size(); ++i)
-        driver->draw3DTriangle(m_unk_38[i], white);
+        driver->draw3DTriangle(m_unk_38[i], glitch::video::SColor(0xff, 0xff, 0xff, 0xff));
 }
 
 CCollisionComponent::~CCollisionComponent()

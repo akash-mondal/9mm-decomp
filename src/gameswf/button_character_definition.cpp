@@ -5,6 +5,21 @@
 #include "functions.h"
 #include "globals.h"
 
+gameswf::button_character_definition::button_character_definition(gameswf::player *p)
+    : character_def(p)
+    , m_as_object(0)
+{
+}
+
+namespace gameswf {
+template<typename T> void destruct(const T *);
+}
+
+gameswf::button_character_definition::~button_character_definition()
+{
+    gameswf::destruct(m_as_object);
+}
+
 gameswf::character *gameswf::button_character_definition::create_character_instance(gameswf::character *a_character, int value)
 {
     if (m_unk_18.m_player && !m_unk_18.m_weak_proxy->m_unk_4) {

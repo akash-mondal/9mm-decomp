@@ -266,7 +266,13 @@ const unsigned short SPackedConverterBase::FourBitsCvtTable[16] = {
 template<typename Derived, typename Base> struct SRGBPackedConverter : Base {
     SRGBPackedConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) : Base(srcFormat, dstFormat) {}
 
-    template<int I> unsigned int getComponent(unsigned int pixel) const
+    unsigned int getRGB(unsigned int pixel) const
+    {
+        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->template getComponent<2>(pixel);
+    }
+
+    template<int I> unsigned int getComponent(unsigned int pixel) const { return this->template convertComponent<I>(pixel); }
+    template<int I> unsigned int convertComponent(unsigned int pixel) const
     {
         return ((pixel >> this->SrcShifts[I]) << this->DstShifts[I]) & this->DstMasks[I];
     }
@@ -290,7 +296,13 @@ template<typename Derived, typename Base> struct SRGBUpscalePackedConverter : Ba
         }
     }
 
-    template<int I> unsigned int getComponent(unsigned int pixel) const
+    unsigned int getRGB(unsigned int pixel) const
+    {
+        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->template getComponent<2>(pixel);
+    }
+
+    template<int I> unsigned int getComponent(unsigned int pixel) const { return this->template convertComponent<I>(pixel); }
+    template<int I> unsigned int convertComponent(unsigned int pixel) const
     {
         return ((((pixel & SrcMasks[I]) >> this->SrcShifts[I]) << this->DstShifts[I])
             | (((pixel & RepeatMasks[I]) >> RepeatSrcShifts[I]) << RepeatDstShifts[I])) & this->DstMasks[I];
@@ -316,7 +328,13 @@ template<typename Derived, typename Base> struct SRGBIndexedPackedConverter : Ba
         }
     }
 
-    template<int I> unsigned int getComponent(unsigned int pixel) const
+    unsigned int getRGB(unsigned int pixel) const
+    {
+        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->template getComponent<2>(pixel);
+    }
+
+    template<int I> unsigned int getComponent(unsigned int pixel) const { return this->template convertComponent<I>(pixel); }
+    template<int I> unsigned int convertComponent(unsigned int pixel) const
     {
         return ((CvtTables[I][(pixel & SrcMasks[I]) >> this->SrcShifts[I]] >> CvtShifts[I]) << this->DstShifts[I]) & this->DstMasks[I];
     }
@@ -331,8 +349,7 @@ template<typename Derived, typename RGBConverter> struct SAlphaPackedConverter :
 
     unsigned int operator()(unsigned int pixel) const
     {
-        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->template getComponent<2>(pixel)
-            | (((pixel >> this->SrcShifts[3]) << this->DstShifts[3]) & this->DstMasks[3]) | this->AlphaFill;
+        return this->getRGB(pixel) | this->AlphaFill | (((pixel >> this->SrcShifts[3]) << this->DstShifts[3]) & this->DstMasks[3]);
     }
 };
 
@@ -350,8 +367,7 @@ template<typename Derived, typename RGBConverter> struct SAlphaUpscalePackedConv
 
     unsigned int operator()(unsigned int pixel) const
     {
-        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->AlphaFill | this->template getComponent<2>(pixel)
-            | (((((pixel & AlphaSrcMask) >> this->SrcShifts[3]) << this->DstShifts[3])
+        return this->getRGB(pixel) | this->AlphaFill | (((((pixel & AlphaSrcMask) >> this->SrcShifts[3]) << this->DstShifts[3])
                 | (((pixel & AlphaRepeatMask) >> AlphaRepeatSrcShift) << AlphaRepeatDstShift)) & this->DstMasks[3]);
     }
 
@@ -373,8 +389,7 @@ template<typename Derived, typename RGBConverter> struct SAlphaIndexedPackedConv
 
     unsigned int operator()(unsigned int pixel) const
     {
-        return this->template getComponent<0>(pixel) | this->template getComponent<1>(pixel) | this->AlphaFill | this->template getComponent<2>(pixel)
-            | (((AlphaCvtTable[(pixel & AlphaSrcMask) >> this->SrcShifts[3]] >> AlphaCvtShift) << this->DstShifts[3]) & this->DstMasks[3]);
+        return this->getRGB(pixel) | this->AlphaFill | (((AlphaCvtTable[(pixel & AlphaSrcMask) >> this->SrcShifts[3]] >> AlphaCvtShift) << this->DstShifts[3]) & this->DstMasks[3]);
     }
 
     unsigned char AlphaCvtShift;
@@ -650,6 +665,42 @@ struct SPixelReader24 {
     }
 };
 
+template<typename Reader, typename Converter, typename Dst>
+inline void flipInPlace(const Converter &convert, unsigned int srcPitch, Dst *dst, unsigned int dstPitch, unsigned int width, unsigned int height, unsigned int pixelSize)
+{
+    const int step = -static_cast<int>(dstPitch);
+    Dst *lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
+    for (Dst *upper = dst; lower >= upper; upper = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upper) + srcPitch), lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(lower) + step)) {
+        Dst *upperPixel = upper;
+        Dst *lowerPixel = lower;
+        for (unsigned int i = width; i != 0; --i) {
+            Dst converted[4];
+            converted[0] = convert(Reader::read(lowerPixel));
+            *lowerPixel++ = convert(Reader::read(upperPixel));
+            memcpy(upperPixel, converted, pixelSize);
+            upperPixel = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upperPixel) + pixelSize);
+        }
+    }
+}
+
+template<typename Reader, typename Converter, typename Dst>
+inline void convertInPlace(const Converter &convert, const typename Reader::Type *src, unsigned int srcPitch, Dst *dst, unsigned int dstPitch, unsigned int width, unsigned int height, unsigned int pixelSize)
+{
+    typedef typename Reader::Type Src;
+    for (; height != 0; --height) {
+        const Src *srcPixel = src;
+        Dst *dstPixel = dst;
+        for (unsigned int i = width; i != 0; --i) {
+            Src pixel[4];
+            memcpy(pixel, srcPixel, pixelSize);
+            *dstPixel++ = convert(Reader::read(pixel));
+            srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
+        }
+        src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
+        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + dstPitch);
+    }
+}
+
 template<typename Converter, typename Reader, typename Dst>
 bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, Dst *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
@@ -660,32 +711,9 @@ bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, u
 
     if (sizeof(Src) == sizeof(Dst) && static_cast<const void *>(src) == static_cast<const void *>(dst)) {
         if (flip) {
-            const int step = -static_cast<int>(dstPitch);
-            Dst *lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
-            for (Dst *upper = dst; lower >= upper; upper = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upper) + srcPitch), lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(lower) + step)) {
-                unsigned char *upperPixel = reinterpret_cast<unsigned char *>(upper);
-                Dst *lowerPixel = lower;
-                for (unsigned int i = width; i != 0; --i) {
-                    Dst converted[4];
-                    converted[0] = convert(Reader::read(lowerPixel));
-                    *lowerPixel++ = convert(Reader::read(upperPixel));
-                    memcpy(upperPixel, converted, pixelSize);
-                    upperPixel += pixelSize;
-                }
-            }
+            flipInPlace<Reader>(convert, srcPitch, dst, dstPitch, width, height, pixelSize);
         } else {
-            for (; height != 0; --height) {
-                const unsigned char *srcPixel = reinterpret_cast<const unsigned char *>(src);
-                Dst *dstPixel = dst;
-                for (unsigned int i = width; i != 0; --i) {
-                    Src pixel[4];
-                    memcpy(pixel, srcPixel, pixelSize);
-                    *dstPixel++ = convert(Reader::read(pixel));
-                    srcPixel += pixelSize;
-                }
-                src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
-                dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + dstPitch);
-            }
+            convertInPlace<Reader>(convert, src, srcPitch, dst, dstPitch, width, height, pixelSize);
         }
         return true;
     }
@@ -696,11 +724,11 @@ bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, u
         dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
     }
     for (; height != 0; --height) {
-        const unsigned char *srcPixel = reinterpret_cast<const unsigned char *>(src);
+        const Src *srcPixel = src;
         Dst *dstPixel = dst;
         for (unsigned int i = width; i != 0; --i) {
             *dstPixel++ = convert(Reader::read(srcPixel));
-            srcPixel += pixelSize;
+            srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
         }
         src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
         dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + step);
@@ -708,42 +736,65 @@ bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, u
     return true;
 }
 
+// Sizes of one component in both formats.
+struct SComponentBits {
+    unsigned char Src;
+    unsigned char Dst;
+};
+
 template<typename Src, typename Dst>
 bool convertPackedImpl(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, Dst *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
-    unsigned char srcGreenBits = getDescription(srcFormat).Bits[1];
-    const unsigned char dstGreenBits = getDescription(dstFormat).Bits[1];
+    // A component that is missing in the source needs no widening.
+    SComponentBits green;
+    unsigned char srcGreenBits;
+    bool widenGreen;
+    SComponentBits alpha;
+    unsigned char srcAlphaBits;
+    bool widenAlpha;
+
+    green.Src = getDescription(srcFormat).Bits[1];
+    green.Dst = getDescription(dstFormat).Bits[1];
+    srcGreenBits = green.Src;
     if (srcGreenBits == 0)
-        srcGreenBits = dstGreenBits;
-    const unsigned char &srcGreen = srcGreenBits;
-    const unsigned char &dstGreen = dstGreenBits;
-    if (dstGreen == 0 || srcGreen >= dstGreen) {
-        unsigned char srcAlphaBits = getDescription(srcFormat).Bits[3];
-        const unsigned char dstAlphaBits = getDescription(dstFormat).Bits[3];
+        srcGreenBits = green.Dst;
+    if (green.Dst == 0)
+        widenGreen = false;
+    else
+        widenGreen = srcGreenBits < green.Dst;
+    if (!widenGreen) {
+        alpha.Src = getDescription(srcFormat).Bits[3];
+        alpha.Dst = getDescription(dstFormat).Bits[3];
+        srcAlphaBits = alpha.Src;
         if (srcAlphaBits == 0)
-            srcAlphaBits = dstAlphaBits;
-    const unsigned char &srcAlpha = srcAlphaBits;
-    const unsigned char &dstAlpha = dstAlphaBits;
-        if (dstAlpha == 0 || srcAlpha >= dstAlpha)
+            srcAlphaBits = alpha.Dst;
+        if (alpha.Dst == 0)
+            widenAlpha = false;
+        else
+            widenAlpha = srcAlphaBits < alpha.Dst;
+        if (!widenAlpha)
             return convertPixels<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
         // The factor belongs to the other side, as below: the last converter is never used.
-        if (srcAlphaBits < 2 * dstAlphaBits)
+        if (srcAlphaBits < 2 * alpha.Dst)
             return convertPixels<SPackedConverter<EPCT_0, EPCT_2>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
         return convertPixels<SPackedConverter<EPCT_0, EPCT_1>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
     }
-    if (2 * srcGreenBits < dstGreenBits)
+    if (2 * srcGreenBits < green.Dst)
         return convertPixels<SPackedConverter<EPCT_2, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
 
-    unsigned char srcAlphaBits = getDescription(srcFormat).Bits[3];
-    const unsigned char dstAlphaBits = getDescription(dstFormat).Bits[3];
+    alpha.Src = getDescription(srcFormat).Bits[3];
+    alpha.Dst = getDescription(dstFormat).Bits[3];
+    srcAlphaBits = alpha.Src;
     if (srcAlphaBits == 0)
-        srcAlphaBits = dstAlphaBits;
-    const unsigned char &srcAlpha = srcAlphaBits;
-    const unsigned char &dstAlpha = dstAlphaBits;
-    if (dstAlpha == 0 || srcAlpha >= dstAlpha)
+        srcAlphaBits = alpha.Dst;
+    if (alpha.Dst == 0)
+        widenAlpha = false;
+    else
+        widenAlpha = srcAlphaBits < alpha.Dst;
+    if (!widenAlpha)
         return convertPixels<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
-    if (2 * srcAlphaBits < dstAlphaBits)
+    if (2 * srcAlphaBits < alpha.Dst)
         return convertPixels<SPackedConverter<EPCT_1, EPCT_2>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
     return convertPixels<SPackedConverter<EPCT_1, EPCT_1>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
 }

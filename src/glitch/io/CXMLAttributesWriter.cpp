@@ -38,7 +38,7 @@ CXMLAttributesWriter::~CXMLAttributesWriter()
 
 void CXMLAttributesWriter::writeGroup(IAttributes *attributes)
 {
-    if (!attributes->getGroupName().empty()) {
+    if (attributes->getGroupName() != "") {
         core::stringw groupName = core::stringc2stringw(attributes->getGroupName());
         m_ixmlWriter->writeElement(L"group", false, L"n", groupName.c_str(), 0, 0, 0, 0, 0, 0, 0, 0);
         m_ixmlWriter->writeLineBreak();
@@ -74,7 +74,7 @@ void CXMLAttributesWriter::writeGroup(IAttributes *attributes)
         attributes->pop();
     }
 
-    if (!attributes->getGroupName().empty()) {
+    if (attributes->getGroupName() != "") {
         m_ixmlWriter->writeClosingTag(L"group");
         m_ixmlWriter->writeLineBreak();
     }

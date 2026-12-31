@@ -340,11 +340,11 @@ boost::intrusive_ptr<CMaterial> CMaterial::allocate(
 {
     boost::intrusive_ptr<CMaterial> result;
     const size_t size = renderer->m_unk_14 + sizeof(CMaterial) + renderer->m_unk_10 * sizeof(unsigned int);
-    char *raw = new char[size];
+    void *raw = new char[size];
     if (raw) {
         if (!values)
             values = renderer->m_unk_24;
-        result = boost::intrusive_ptr<CMaterial>(new (raw) CMaterial(renderer, name, state, values, renderState), true);
+        result = new (raw) CMaterial(renderer, name, state, values, renderState);
     }
     return result;
 }

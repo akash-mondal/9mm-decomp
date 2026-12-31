@@ -8,6 +8,21 @@ extern "C" unsigned long wcslen(const wchar_t *);
 
 namespace glitch { namespace io {
 
+namespace {
+struct XMLSpecialCharacters {
+    wchar_t Character;
+    const wchar_t *Symbol;
+};
+
+static const XMLSpecialCharacters XMLWSChar[] = {
+    { L'&', L"&amp;" },
+    { L'<', L"&lt;" },
+    { L'>', L"&gt;" },
+    { L'"', L"&quot;" },
+    { 0, 0 }
+};
+}
+
 CXMLWriter::CXMLWriter(IWriteFile *file)
     : IXMLWriter(), m_memoryWriteFile(static_cast<CMemoryWriteFile *>(file)), m_unk_C(0), m_unk_10(false)
 {
@@ -85,7 +100,7 @@ void CXMLWriter::writeElement(const wchar_t *name, bool empty,
     m_memoryWriteFile->write(L"<", sizeof(wchar_t));
     m_memoryWriteFile->write(name, wcslen(name) * sizeof(wchar_t));
 
-    for (unsigned int i = 0; i < names.size(); ++i)
+    for (unsigned int i = 0; i < names.size() && i < values.size(); ++i)
         writeAttribute(names[i].c_str(), values[i].c_str());
 
     if (empty) {
@@ -144,27 +159,14 @@ void CXMLWriter::writeText(const wchar_t *text)
     if (!m_memoryWriteFile || !text)
         return;
 
-    struct XMLSpecialCharacters {
-        wchar_t Character;
-        const wchar_t *Symbol;
-    };
-
-    const XMLSpecialCharacters XMLWSChars[] = {
-        { L'&', L"&amp;" },
-        { L'<', L"&lt;" },
-        { L'>', L"&gt;" },
-        { L'"', L"&quot;" },
-        { 0, 0 }
-    };
-
     core::stringw s;
     const wchar_t *p = text;
 
     while (*p) {
         bool found = false;
-        for (int i = 0; XMLWSChars[i].Character != 0; ++i) {
-            if (*p == XMLWSChars[i].Character) {
-                s.append(XMLWSChars[i].Symbol);
+        for (int i = 0; XMLWSChar[i].Character != 0; ++i) {
+            if (*p == XMLWSChar[i].Character) {
+                s.append(XMLWSChar[i].Symbol);
                 found = true;
                 break;
             }

@@ -38,11 +38,12 @@ void CFpsParticleRotationAffector::affect(unsigned int lastTime, unsigned int no
             particle.m_rotationOffset = glitch::core::vector3df();
             particle.m_rotation = m_minSpeed;
             for (int axis = 0; axis < 3; ++axis) {
-                if ((&range.X)[axis] != 0.0f) {
-                    if ((&range.X)[axis] > 0.0f)
-                        (&particle.m_rotation.X)[axis] += glitch::os::Randomizer::rand() % static_cast<int>((&range.X)[axis]);
+                float r = (&range.X)[axis];
+                if (r != 0.0f) {
+                    if (r > 0.0f)
+                        (&particle.m_rotation.X)[axis] += glitch::os::Randomizer::rand() % static_cast<int>(r);
                     else
-                        (&particle.m_rotation.X)[axis] -= glitch::os::Randomizer::rand() % static_cast<int>((&range.X)[axis]);
+                        (&particle.m_rotation.X)[axis] -= glitch::os::Randomizer::rand() % static_cast<int>(r);
                 }
             }
             rotation = particle.m_rotation;

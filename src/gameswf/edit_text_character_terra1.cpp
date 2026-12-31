@@ -63,18 +63,18 @@ void edit_text_character::format_text(bool html)
         return;
 
     if (html) {
-        html_reader reader;
-        std::memset(&reader, 0, sizeof(reader));
-        reader.parse(this);
-        reinterpret_cast<array<text_attributes> *>(&reader)->release_buffer();
+        array<text_attributes> reader;
+        reinterpret_cast<html_reader *>(&reader)->parse(this);
+        reader.release_buffer();
     } else {
         text_attributes attrs;
-        attrs.m_font = m_unk_198.get_ptr();
-        attrs.m_unk_4 = static_cast<int>(m_unk_194);
-        std::memcpy(&attrs.m_unk_8, &m_unk_190, 4);
+        attrs.m_font = 0;
+        attrs.m_unk_4 = 12;
+        reinterpret_cast<rgba *>(&attrs.m_unk_8)->set(0, 0, 0, 1);
         attrs.m_unk_C = false;
-        if (attrs.m_font)
-            attrs.m_font->add_ref();
+        std::memcpy(&attrs.m_unk_8, &m_unk_190, 4);
+        reinterpret_cast<smart_ptr<font> *>(&attrs.m_font)->set_ref(m_unk_198.get_ptr());
+        attrs.m_unk_4 = static_cast<int>(m_unk_194);
         append_text(m_tu_string, attrs, false);
         if (attrs.m_font)
             attrs.m_font->drop_ref();

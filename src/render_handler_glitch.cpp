@@ -303,7 +303,7 @@ void render_handler_glitch::open()
 {
 }
 
-bool render_handler_glitch::get_orientation()
+int render_handler_glitch::get_orientation()
 {
     return 0;
 }

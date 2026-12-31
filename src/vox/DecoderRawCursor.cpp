@@ -22,6 +22,31 @@ int vox::DecoderRawCursor::Seek(unsigned int value)
     return 0;
 }
 
+int vox::DecoderRawCursor::Decode(void *out, int size)
+{
+    int decoded = 0;
+    int remaining = size;
+    while (decoded < size) {
+        int readBytes = m_streamCursor->Read(static_cast<unsigned char *>(out) + decoded, remaining);
+        if (readBytes <= 0)
+            return decoded;
+        decoded += readBytes;
+        if (m_loop && m_streamCursor->EndOfStream()) {
+            if (m_streamCursor->Seek(0, 0) != 0)
+                return decoded;
+        }
+        remaining -= readBytes;
+    }
+    return decoded;
+}
+
+bool vox::DecoderRawCursor::HasData()
+{
+    if (m_loop && m_streamCursor->EndOfStream())
+        Seek(0);
+    return !m_streamCursor->EndOfStream();
+}
+
 int vox::DecoderRawCursor::DecodeRef(void *&data, int value)
 {
     vox::StreamCursorInterface *streamCursorInterface = m_streamCursor;
@@ -37,4 +62,8 @@ int vox::DecoderRawCursor::DecodeRef(void *&data, int value)
     }
     void *data2 = data;
     return Decode(data2, value);
+}
+
+vox::DecoderRawCursor::~DecoderRawCursor()
+{
 }

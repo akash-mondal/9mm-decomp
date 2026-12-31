@@ -38,7 +38,7 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
         }
 
         std::map<std::string, std::string>::iterator it = values.find("u");
-        if (it == values.end()) {
+        if (values.end() == it) {
             m_glxPlayerObserver->OnRequestFailure(0xf, 0x28);
             return true;
         }
@@ -50,7 +50,7 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
         m_uid = XP_API_STRNEW(it->second.c_str());
 
         it = values.find("t");
-        if (it == values.end()) {
+        if (values.end() == it) {
             m_glxPlayerObserver->OnRequestFailure(0xf, 0x28);
             return true;
         }
@@ -58,22 +58,22 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
         m_unk_3C = XP_API_ATOI(it->second.c_str());
 
         it = values.find("un");
-        if (it != values.end())
+        if (values.end() != it)
             m_unk_78 = XP_API_STRNEW(it->second.c_str());
         it = values.find("n");
-        if (it != values.end())
+        if (values.end() != it)
             m_unk_74 = XP_API_STRNEW(it->second.c_str());
         it = values.find("gct");
-        if (it != values.end())
+        if (values.end() != it)
             m_unk_80 = XP_API_STRNEW(it->second.c_str());
         it = values.find("tk");
-        if (it != values.end())
+        if (values.end() != it)
             m_unk_88 = XP_API_STRNEW(it->second.c_str());
         it = values.find("tke");
-        if (it != values.end())
+        if (values.end() != it)
             m_unk_8C = XP_API_ATOI(it->second.c_str()) * 60;
         it = values.find("sid");
-        if (it != values.end())
+        if (values.end() != it)
             XP_API_STRCPY(m_unk_90, it->second.c_str());
 
         m_unk_40 = true;

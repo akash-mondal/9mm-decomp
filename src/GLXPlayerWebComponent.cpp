@@ -43,13 +43,14 @@ bool GLXPlayerWebComponent::OnUpdateParse()
         XP_API_MEMSET(token, 0, sizeof(token));
         GetNextResponseToken(token);
         updateCode = XP_API_ATOI(token);
-    } else if (XP_API_STRCMP(token, "g") == 0) {
+    } else {
+        if (XP_API_STRCMP(token, "g") != 0) {
+            m_glxPlayerObserver->OnNetworkError();
+            return true;
+        }
         XP_API_MEMSET(token, 0, sizeof(token));
         GetNextResponseToken(token);
         updateCode = XP_API_ATOI(token) + 500;
-    } else {
-        m_glxPlayerObserver->OnNetworkError();
-        return true;
     }
 
     if (!IsNextResponseStringToken("r")) {
@@ -248,8 +249,8 @@ int GLXPlayerWebComponent::LoadConfig()
     XP_API_MEMCPY(path, m_unk_1C + slash, XP_API_STRLEN(m_unk_1C) - slash);
     XP_API_PARSE_DATA(path, host, 0, '/');
 
-    int hostLength;
     int pathLength;
+    int hostLength;
     pathLength = XP_API_STRLEN(path);
     hostLength = XP_API_STRLEN(host);
 

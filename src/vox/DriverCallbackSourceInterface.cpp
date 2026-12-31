@@ -359,8 +359,8 @@ void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCoun
     int available = ((byteCount / 2) << FIXED_SHIFT) / m_unk_6C;
     short *samples = static_cast<short *>(work->m_data);
 
-    int fadeOutStart;
     int mixCount;
+    int fadeOutStart;
     int fadeOutLength;
     if (sampleCount <= available) {
         fadeOutStart = sampleCount + 1;
@@ -726,8 +726,8 @@ void DriverCallbackSourceInterface::FillBufferStereo16(int *output, int sampleCo
     int available = ((byteCount / 4) << FIXED_SHIFT) / m_unk_6C;
     short *samples = static_cast<short *>(work->m_data);
 
-    int fadeOutStart;
     int mixCount;
+    int fadeOutStart;
     int fadeOutLength;
     if (sampleCount <= available) {
         fadeOutStart = sampleCount + 1;

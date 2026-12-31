@@ -47,9 +47,11 @@ CZipWriter::~CZipWriter()
 void CZipWriter::close()
 {
     m_unk_C = true;
-    for (unsigned int i = 0; i < m_unk_18.size(); ++i) {
-        m_writeFile->write(&m_unk_18[i], sizeof(SZIPCDFileHeader));
-        m_writeFile->write(m_unk_24[i].c_str(), m_unk_24[i].size());
+    std::vector<core::stringc, core::SAllocator<core::stringc> >::iterator nameIt = m_unk_24.begin();
+    std::vector<SZIPCDFileHeader, core::SAllocator<SZIPCDFileHeader> >::iterator headerIt = m_unk_18.begin();
+    for (; headerIt != m_unk_18.end(); ++headerIt, ++nameIt) {
+        m_writeFile->write(&*headerIt, sizeof(SZIPCDFileHeader));
+        m_writeFile->write(nameIt->c_str(), nameIt->size());
     }
     SZIPDirectoryEnd end;
     end.Sig = 0x06054b50;
@@ -72,23 +74,31 @@ void CZipWriter::addNewFile(const core::stringc &name, const void *data, unsigne
     const unsigned short nameLength = static_cast<unsigned short>(name.size());
 
     SZIPFileHeaderLocal header;
-    memset(&header, 0, sizeof(header));
     header.Sig = 0x04034b50;
     header.VersionToExtract = 10;
+    header.GeneralBitFlag = 0;
+    header.CompressionMethod = 0;
     header.CRC32 = crc;
     header.CompressedSize = size;
     header.UncompressedSize = size;
     header.FilenameLength = nameLength;
+    header.ExtraFieldLength = 0;
 
     SZIPCDFileHeader record;
-    memset(&record, 0, sizeof(record));
     record.Sig = 0x02014b50;
     record.VersionMadeBy = 10;
     record.VersionToExtract = 10;
+    record.GeneralBitFlag = 0;
+    record.CompressionMethod = 0;
     record.CRC32 = crc;
     record.CompressedSize = size;
     record.UncompressedSize = size;
     record.FilenameLength = nameLength;
+    record.ExtraFieldLength = 0;
+    record.FileCommentLength = 0;
+    record.DiskNumberStart = 0;
+    record.InternalFileAttributes = 0;
+    record.ExternalFileAttributes = 0;
     record.RelativeOffsetOfLocalHeader = m_unk_10;
     m_unk_18.push_back(record);
     m_unk_24.push_back(name);

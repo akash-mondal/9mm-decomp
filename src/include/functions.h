@@ -491,7 +491,7 @@ gameswf::as_object *geom_init(gameswf::player *); // 0x3d921d
 void as_global_get_active_controller(const gameswf::fn_call &); // 0x3d9410
 void as_global_clearinterval(const gameswf::fn_call &); // 0x3d943d
 int as_global_trace(const gameswf::fn_call &); // 0x3d948f
-int as_global_setinterval(const gameswf::fn_call &); // 0x3d9520
+void as_global_setinterval(const gameswf::fn_call &); // 0x3d9520
 int as_global_get_version(const gameswf::fn_call &); // 0x3d9725
 void as_global_assetpropflags(const gameswf::fn_call &); // 0x3d9795
 void key_is_toggled(const gameswf::fn_call &); // 0x3d9b09
@@ -555,7 +555,7 @@ void sound_load(const gameswf::fn_call &); // 0x3dea99
 void sound_volume(const gameswf::fn_call &); // 0x3debee
 void get_position(const gameswf::fn_call &); // 0x3dec89
 void sound_start(const gameswf::fn_call &); // 0x3decf4
-int sound_attach(const gameswf::fn_call &); // 0x3ded89
+void sound_attach(const gameswf::fn_call &); // 0x3ded89
 void as_global_sound_ctor(const gameswf::fn_call &); // 0x3deee2
 void string_to_string(const gameswf::fn_call &); // 0x3df3c5
 bool string_to_number(int *, const char *); // 0x3df3ee
@@ -622,7 +622,7 @@ void sprite_remove_movieclip(const gameswf::fn_call &); // 0x3eec8d
 void sprite_swap_depths(const gameswf::fn_call &); // 0x3eecfd
 void sprite_attach_movie(const gameswf::fn_call &); // 0x3eefa1
 void sprite_goto_and_stop(const gameswf::fn_call &); // 0x3ef113
-int sprite_get_bounds(const gameswf::fn_call &); // 0x3ef219
+void sprite_get_bounds(const gameswf::fn_call &); // 0x3ef219
 int read_vu30(int &, const unsigned char *); // 0x3f438b
 gameswf::tu_string get_full_url(const gameswf::tu_string &, const char *); // 0x3f5c43
 int get_file_type(const char *); // 0x3f5f18

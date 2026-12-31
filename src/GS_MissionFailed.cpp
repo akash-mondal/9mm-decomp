@@ -1,42 +1,79 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "game/GS_MissionFailed.h"
+
 #include "functions.h"
+
 #include "globals.h"
+
 #include "Menus/ConfrimForActionMenuState.h"
+
 #include "Menus/HudState.h"
+
 #include "game/Application.h"
+
 #include "game/CArmorManager.h"
+
 #include "game/CGameProgress.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CLevel.h"
+
 #include "game/COnline.h"
+
 #include "game/CStrings.h"
+
 #include "game/EvJoystick.h"
+
 #include "game/EvKeyboard.h"
+
 #include "game/EvMouseMove.h"
+
 #include "game/EvTouchScreenPress.h"
+
 #include "game/FlashButton.h"
+
 #include "game/FlashCharacter.h"
+
 #include "game/FlashEventManager.h"
+
 #include "game/FlashManager.h"
+
 #include "game/GlobalEventManager.h"
+
 #include "game/MpManager.h"
+
 #include "game/MpProfile.h"
+
 #include "game/MyMenuFX.h"
+
 #include "game/TrackingLog.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "game/XPlayerLeaderBoard.h"
+
 #include "game/XPlayerManager.h"
+
 #include "glitch/IDevice.h"
+
 #include "glitch/core/rect.h"
+
 #include "glitch/video/CNullDriver.h"
+
 #include <cmath>
+
 #include <string.h>
 
 extern "C" unsigned int CGMainDisplayID();
+
 extern "C" int CGDisplayHideCursor(unsigned int display);
+
 extern "C" int CGDisplayShowCursor(unsigned int display);
+
 bool g_bFailedMinigame = false;
+
 namespace {
 enum
 {
@@ -74,6 +111,7 @@ enum
     KEY_DOWN = 0x28
 };
 }
+
 namespace {
 enum
 {
@@ -83,94 +121,52 @@ enum
     E_STATE_SELECTED = 8
 };
 }
+
 namespace {
 const float ZOOM_TIME = 4000.0f;
 }
+
 static inline const char *GetString(int id)
 {
     CStrings *strings = Application::GetInstance()->m_unk_44;
     return strings->m_unk_0 + strings->m_unk_4[id];
 }
 
-bool GS_MissionFailed::isKindOf(int kind)
+void GS_MissionFailed::Resume()
 {
-    return kind == 0x23;
 }
 
-int GS_MissionFailed::Create()
+void GS_MissionFailed::Render()
 {
-    CGDisplayShowCursor(CGMainDisplayID());
-    CLevel::GetLevel()->StopPostEffect(false, -1);
-    FlashManager::GetInstance()->GetEvManager()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
-    m_unk_2C = false;
+    if (GetParent(0))
+        GetParent(0)->Render();
 
-    if (CLevel::GetLevel()->m_unk_6C != "us_level_004.lvc")
-        VoxSoundManager::GetInstance()->Play("m_mission_failed", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-
-    m_unk_28 = ZOOM_TIME;
-    m_unk_30 = ACTION_NONE;
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideAll();
-    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideTextHint();
-
-    m_unk_14 = new FlashButton("btn_mainmenu_HUD", BUTTON_MAIN_MENU, "txt_mainmenu_HUD", STR_MAIN_MENU, false, false);
-    m_unk_18 = new FlashButton("btn_retry_HUD", BUTTON_RETRY, "txt_retry_HUD", STR_RETRY, false, false);
-    m_unk_18->FillCache();
-    m_unk_14->SetVisible(true);
-    m_unk_18->SetVisible(true);
-
-    FlashManager::GetInstance()->SetVisible("mission_failed", true, false);
-    FlashManager::GetInstance()->GotoFrame("mission_failed", 1, true);
-
-    char text[128];
-    memset(text, 0, sizeof(text));
-    GXCharToChar(text, GetString(STR_MISSION_FAILED), false);
-    m_flashCharacter->SetText(text, false);
-    m_flashCharacter->SetVisible(true);
-
-    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_PRESS, this);
-    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_MOVE, this);
-    GlobalEventManager::GetInstance()->attach(EVENT_MOUSE_MOVE, this);
-    GlobalEventManager::GetInstance()->attach(EVENT_KEYBOARD, this);
-    GlobalEventManager::GetInstance()->attach(EVENT_JOYSTICK, this);
-
-    m_unk_38 = BUTTON_RETRY;
-    m_unk_18->SetState(E_STATE_SELECTED);
-    FlashManager::GetInstance()->SetButtonVisible(2, false);
-    FlashManager::GetInstance()->SetVisible("txt_mainmenu_HUD", true, false);
-    FlashManager::GetInstance()->SetVisible("txt_retry_HUD", true, false);
-    m_unk_34 = false;
-    m_unk_35 = false;
-
-    if (FlashManager::GetInstance()->GetHud()) {
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_AE0.SetVisible(false);
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_B08.SetVisible(false);
-        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_B30.SetVisible(false);
-    }
-
-    Application::GetInstance()->m_unk_AE = true;
-    Application::GetInstance()->m_unk_99 = false;
-    return 1;
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
+    driver->beginScene2D();
+    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
+    Application::GetInstance()->DrawRectangle(m_unk_1C.getInterpolated(m_unk_20, m_unk_28 / ZOOM_TIME), screen);
+    driver->endScene2D();
 }
 
-void GS_MissionFailed::Release()
+GS_MissionFailed::~GS_MissionFailed()
 {
-    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_MOVE, this);
-    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_PRESS, this);
-    GlobalEventManager::GetInstance()->detach(EVENT_MOUSE_MOVE, this);
-    GlobalEventManager::GetInstance()->detach(EVENT_KEYBOARD, this);
-    GlobalEventManager::GetInstance()->detach(EVENT_JOYSTICK, this);
-
-    Application::GetInstance()->m_unk_AE = false;
-    Application::GetInstance()->m_unk_99 = true;
-
-    if (m_unk_14) {
-        delete m_unk_14;
-        m_unk_14 = NULL;
+    CGDisplayHideCursor(CGMainDisplayID());
+    if (m_flashCharacter) {
+        delete m_flashCharacter;
+        m_flashCharacter = NULL;
     }
-    if (m_unk_18) {
-        delete m_unk_18;
-        m_unk_18 = NULL;
-    }
+}
+
+GS_MissionFailed::GS_MissionFailed()
+    : m_unk_28(ZOOM_TIME)
+    , m_unk_30(ACTION_NONE)
+    , m_unk_34(false)
+    , m_unk_35(false)
+    , m_unk_38(0)
+{
+    m_flashCharacter = new FlashCharacter("txt_fail", false);
+    m_unk_20 = glitch::video::SColor(0xC0, 0, 0, 0);
+    m_unk_1C = glitch::video::SColor(0, 0, 0, 0);
 }
 
 void GS_MissionFailed::Update()
@@ -250,44 +246,6 @@ void GS_MissionFailed::Update()
     }
 }
 
-GS_MissionFailed::GS_MissionFailed()
-    : m_unk_28(ZOOM_TIME)
-    , m_unk_30(ACTION_NONE)
-    , m_unk_34(false)
-    , m_unk_35(false)
-    , m_unk_38(0)
-{
-    m_flashCharacter = new FlashCharacter("txt_fail", false);
-    m_unk_20 = glitch::video::SColor(0xC0, 0, 0, 0);
-    m_unk_1C = glitch::video::SColor(0, 0, 0, 0);
-}
-
-GS_MissionFailed::~GS_MissionFailed()
-{
-    CGDisplayHideCursor(CGMainDisplayID());
-    if (m_flashCharacter) {
-        delete m_flashCharacter;
-        m_flashCharacter = NULL;
-    }
-}
-
-void GS_MissionFailed::Render()
-{
-    if (GetParent(0))
-        GetParent(0)->Render();
-
-    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
-    driver->beginScene2D();
-    glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
-    Application::GetInstance()->DrawRectangle(m_unk_1C.getInterpolated(m_unk_20, m_unk_28 / ZOOM_TIME), screen);
-    driver->endScene2D();
-}
-
-void GS_MissionFailed::Resume()
-{
-}
-
-// place unknown
 void GS_MissionFailed::onEvent(const IEvent *event, const EventManager *)
 {
     MenuFX::State *state = FlashManager::GetInstance()->m_myMenuFX->GetCurrentState();
@@ -407,4 +365,87 @@ void GS_MissionFailed::onEvent(const IEvent *event, const EventManager *)
         GlobalEventManager::GetInstance()->raiseSync(pressed);
         GlobalEventManager::GetInstance()->raiseSync(released);
     }
+}
+
+void GS_MissionFailed::Release()
+{
+    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_MOVE, this);
+    GlobalEventManager::GetInstance()->detach(EVENT_TOUCH_PRESS, this);
+    GlobalEventManager::GetInstance()->detach(EVENT_MOUSE_MOVE, this);
+    GlobalEventManager::GetInstance()->detach(EVENT_KEYBOARD, this);
+    GlobalEventManager::GetInstance()->detach(EVENT_JOYSTICK, this);
+
+    Application::GetInstance()->m_unk_AE = false;
+    Application::GetInstance()->m_unk_99 = true;
+
+    if (m_unk_14) {
+        delete m_unk_14;
+        m_unk_14 = NULL;
+    }
+    if (m_unk_18) {
+        delete m_unk_18;
+        m_unk_18 = NULL;
+    }
+}
+
+int GS_MissionFailed::Create()
+{
+    CGDisplayShowCursor(CGMainDisplayID());
+    CLevel::GetLevel()->StopPostEffect(false, -1);
+    FlashManager::GetInstance()->GetEvManager()->SetMenuBehavior(FlashEventManager::MENU_BEHAVIOR_1);
+    m_unk_2C = false;
+
+    if (CLevel::GetLevel()->m_unk_6C != "us_level_004.lvc")
+        VoxSoundManager::GetInstance()->Play("m_mission_failed", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+
+    m_unk_28 = ZOOM_TIME;
+    m_unk_30 = ACTION_NONE;
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideAll();
+    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->HideTextHint();
+
+    m_unk_14 = new FlashButton("btn_mainmenu_HUD", BUTTON_MAIN_MENU, "txt_mainmenu_HUD", STR_MAIN_MENU, false, false);
+    m_unk_18 = new FlashButton("btn_retry_HUD", BUTTON_RETRY, "txt_retry_HUD", STR_RETRY, false, false);
+    m_unk_18->FillCache();
+    m_unk_14->SetVisible(true);
+    m_unk_18->SetVisible(true);
+
+    FlashManager::GetInstance()->SetVisible("mission_failed", true, false);
+    FlashManager::GetInstance()->GotoFrame("mission_failed", 1, true);
+
+    char text[128];
+    memset(text, 0, sizeof(text));
+    GXCharToChar(text, GetString(STR_MISSION_FAILED), false);
+    m_flashCharacter->SetText(text, false);
+    m_flashCharacter->SetVisible(true);
+
+    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_PRESS, this);
+    GlobalEventManager::GetInstance()->attach(EVENT_TOUCH_MOVE, this);
+    GlobalEventManager::GetInstance()->attach(EVENT_MOUSE_MOVE, this);
+    GlobalEventManager::GetInstance()->attach(EVENT_KEYBOARD, this);
+    GlobalEventManager::GetInstance()->attach(EVENT_JOYSTICK, this);
+
+    m_unk_38 = BUTTON_RETRY;
+    m_unk_18->SetState(E_STATE_SELECTED);
+    FlashManager::GetInstance()->SetButtonVisible(2, false);
+    FlashManager::GetInstance()->SetVisible("txt_mainmenu_HUD", true, false);
+    FlashManager::GetInstance()->SetVisible("txt_retry_HUD", true, false);
+    m_unk_34 = false;
+    m_unk_35 = false;
+
+    if (FlashManager::GetInstance()->GetHud()) {
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_AE0.SetVisible(false);
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_B08.SetVisible(false);
+        static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_B30.SetVisible(false);
+    }
+
+    Application::GetInstance()->m_unk_AE = true;
+    Application::GetInstance()->m_unk_99 = false;
+    return 1;
+}
+
+// place unknown
+
+bool GS_MissionFailed::isKindOf(int kind)
+{
+    return kind == 0x23;
 }

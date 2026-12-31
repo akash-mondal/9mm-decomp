@@ -623,6 +623,14 @@ bool Comms::HandleConnectServerMessages()
     return true;
 }
 
+static inline void RemoveAcknowledged(Comms *comms, int device, unsigned int last, unsigned int bits)
+{
+    for (int i = 0; i < 32; ++i) {
+        if (bits >> i & 1)
+            comms->remove(comms->m_unk_43D24[device], last - i);
+    }
+}
+
 int Comms::OnDataRecv(unsigned char *data, unsigned int size, int device, const sockaddr *address)
 {
     int reliable;
@@ -631,8 +639,7 @@ int Comms::OnDataRecv(unsigned char *data, unsigned int size, int device, const 
     unsigned int acknowledgedBits;
     ReadUDPHeader(data, 0, reliable, sequence, acknowledged, acknowledgedBits);
 
-    bool known = device >= 0;
-    if (reliable && known) {
+    if (reliable && device >= 0) {
         if (m_unk_43C30[device] < sequence)
             m_unk_43C30[device] = sequence;
         PacketInfo info;
@@ -644,13 +651,8 @@ int Comms::OnDataRecv(unsigned char *data, unsigned int size, int device, const 
             m_unk_43E8C[device].erase(m_unk_43E8C[device].begin());
     }
 
-    if (known) {
-        unsigned int bits = acknowledgedBits;
-        unsigned int last = acknowledged;
-        for (int i = 0; i < 32; ++i) {
-            if (bits >> i & 1)
-                remove(m_unk_43D24[device], last - i);
-        }
+    if (device >= 0) {
+        RemoveAcknowledged(this, device, acknowledged, acknowledgedBits);
         m_unk_240[device] = S_GetTime();
     }
 
@@ -1094,17 +1096,18 @@ bool Comms::ConnectToLobbyServer()
     return true;
 }
 
+static inline bool IsReconnectError(int error)
+{
+    if (error == COMMS_ERROR_NO_FREE_SOCKET)
+        return true;
+    return error == COMMS_ERROR_SEND;
+}
+
 void Comms::CleanUp(bool force)
 {
     CommsLog(1, "Comms: Cleanup(), number of erors: %d \n", m_unk_18);
-    bool reconnect;
-    if (m_unk_4 != COMMS_STATE_IN_GAME)
-        reconnect = false;
-    else if (m_unk_14 == COMMS_ERROR_NO_FREE_SOCKET)
-        reconnect = true;
-    else
-        reconnect = m_unk_14 == COMMS_ERROR_SEND;
-    if (reconnect && !force) {
+    const bool reconnect = m_unk_4 == COMMS_STATE_IN_GAME && IsReconnectError(m_unk_14) && !force;
+    if (reconnect) {
         CommsLog(1, "Comms: Cleanup() skiped because we attempt reconnect\n");
         m_unk_50 = true;
         if (m_unk_54 == 0)
@@ -1431,7 +1434,7 @@ void Comms::StartDiscoveryBT(bool)
     CommsLog(1, "Comms: StartDiscoveryBT...\n");
 }
 
-int Comms::CommsLog(int level, const char *format, ...)
+void Comms::CommsLog(int level, const char *format, ...)
 {
     char text[1024];
     if (level >= m_unk_1C) {

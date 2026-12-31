@@ -109,18 +109,17 @@ int VoxMSWavSubDecoderPCM::Seek(unsigned int position)
     m_unk_C = 0;
     m_unk_24 = 0;
     GoToNextDataChunk();
-    unsigned int samples = position;
-    while (samples != 0 && m_unk_C) {
+    while (position != 0 && m_unk_C) {
         unsigned int chunkSamples = static_cast<unsigned int>(m_waveChunk->m_unk_28) / m_waveChunk->m_unk_20;
-        if (samples < chunkSamples) {
-            m_unk_24 += samples;
-            m_streamCursorInterface->Seek(m_waveChunk->m_unk_20 * samples, 1);
-            m_unk_20 = samples * m_waveChunk->m_unk_20;
+        if (position < chunkSamples) {
+            m_unk_24 += position;
+            m_streamCursorInterface->Seek(m_waveChunk->m_unk_20 * position, 1);
+            m_unk_20 = m_waveChunk->m_unk_20 * position;
             break;
         }
         m_unk_24 += chunkSamples;
         GoToNextDataChunk();
-        samples -= static_cast<unsigned int>(m_waveChunk->m_unk_28) / m_waveChunk->m_unk_20;
+        position -= static_cast<unsigned int>(m_waveChunk->m_unk_28) / m_waveChunk->m_unk_20;
     }
     return 0;
 }

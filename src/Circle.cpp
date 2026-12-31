@@ -7,11 +7,9 @@
 #include <cmath>
 
 extern glitch::IDevice *g_device;
-
 static const float SEGMENT_ANGLE = 3.1415927f / 20.0f;
 static const double FULL_CIRCLE = 6.283185307179586;
 
-// Draws the arc around the centre; an arc that is not closed also gets its two radii.
 void Circle::Draw(const glitch::core::vector3df &direction, float angle)
 {
     glitch::video::IVideoDriver *driver = reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver);

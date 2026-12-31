@@ -34,7 +34,7 @@ struct root : gameswf::ref_counted {
     virtual void *get_userdata(); // slot +0x40 0x415cdc
     virtual void set_userdata(void *); // slot +0x44 0x415ce8
     virtual void attach_display_callback(const char *, void (*)(void *), void *); // slot +0x48 0x415d10
-    virtual void get_movie_version(); // slot +0x4C 0x415cf6
+    virtual int get_movie_version(); // slot +0x4C 0x415cf6
     virtual int get_movie_width(); // slot +0x50 0x415eea
     virtual int get_movie_height(); // slot +0x54 0x415ecc
     virtual void get_movie_fps(); // slot +0x58 0x415eb8

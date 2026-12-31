@@ -57,7 +57,8 @@ bool CJumpZoneComponent::CheckTarget(CGameObject *target, glitch::core::vector3d
 
 CJumpZoneComponent::~CJumpZoneComponent()
 {
-    delete m_triggerShapeBox;
+    if (m_triggerShapeBox != 0)
+        delete m_triggerShapeBox;
     if (m_componentJumpZone != 0 && m_componentJumpZone != m_unk_8)
         delete m_componentJumpZone;
 }

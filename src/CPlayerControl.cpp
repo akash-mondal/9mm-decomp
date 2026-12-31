@@ -5,7 +5,7 @@
 #include "globals.h"
 #include "game/Application.h"
 #include "game/CBulletTime.h"
-#include "game/CComponentLevelPool.h"
+#include "game/CComponentPlayerControl.h"
 #include "game/CComponentWeapon.h"
 #include "game/CGameCamera.h"
 #include "game/CGameObject.h"
@@ -16,9 +16,15 @@
 #include "game/CMinigameControls.h"
 #include "game/CWeaponComponent.h"
 #include "game/CWeaponManager.h"
+#include "game/EvAcceleration.h"
 #include "game/EvJoystick.h"
 #include "game/EvKeyboard.h"
+#include "game/EvMouseButton.h"
+#include "game/EvMouseMove.h"
+#include "game/EvMouseWheel.h"
+#include "game/EvSlowMotion.h"
 #include "game/EvStickMove.h"
+#include "game/EvTouchScreenPress.h"
 #include "game/EventManager.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
@@ -42,6 +48,40 @@ enum { AXIS_LEFT_X = 20, AXIS_LEFT_Y = 21, AXIS_RIGHT_X = 22, AXIS_RIGHT_Y = 23 
 
 enum { GAME_STATE_LEVEL = 1, GAME_STATE_INGAME_MENU = 2, GAME_STATE_LOADING = 7, GAME_STATE_INTRO = 35 };
 
+// events that only this class receives
+enum {
+    EVENT_TILT_MOVE = 7,
+    EVENT_TILT_LOOK = 8,
+    EVENT_LOOK_STICK = 9,
+    EVENT_LOOK_STICK_RELEASED = 10,
+    EVENT_LOOK_DRAG = 12,
+    EVENT_CROUCH_BUTTON = 15,
+    EVENT_RESET_CONTROLS = 17,
+    EVENT_FIRE_PRESSED = 23,
+    EVENT_FIRE_RELEASED = 24,
+    EVENT_FIRE_AT_TARGET = 25,
+    EVENT_FIRE_AT_TARGET_ENDED = 26
+};
+
+enum { MOUSE_BUTTON_LEFT = 0, MOUSE_BUTTON_RIGHT = 2 };
+
+struct EvFireAtTarget : IEvent {
+    virtual int GetSize() const;
+
+    CGameObject *m_target;
+    CGameObject *m_targetPart;
+};
+
+// the keys in the order of EPlayerControl, as the settings store them
+struct KeyBindings {
+    int m_keys[CONTROL_COUNT];
+};
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define SIGN(x) ((x) < 0 ? -1 : 1)
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+#define CLAMP(x, low, high) ((x) < (low) ? (low) : (high) < (x) ? (high) : (x))
+
 static const int COMPONENT_PLAYER = 33;
 static const int WEAPON_TYPE_MELEE = 5;
 static const int MINIGAME_CRANE = 2;
@@ -52,6 +92,11 @@ static const int PLAYER_ROLL = 4;
 static const int PLAYER_DEAD = 10;
 static const float MOVE_SPEED = 50.0f;
 static const float GAMEPAD_LOOK_SPEED = 800.0f;
+
+// does nothing in the release build
+inline void FLASH_DBG(int, char *, ...)
+{
+}
 
 static FlashEventManager *GetFlashEventManager()
 {
@@ -76,6 +121,16 @@ static inline int GetGamepadButton(const CGameSettings *settings, int control)
     return settings->m_unk_130[settings->m_unk_78][control];
 }
 
+static inline bool IsKey(const EvKeyboard *event, int key)
+{
+    return event->m_keycode == key;
+}
+
+static inline bool IsMelee(const CWeaponComponent *weapon)
+{
+    return weapon->m_componentWeapon->m_unk_4 == WEAPON_TYPE_MELEE;
+}
+
 void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
 {
     if (FlashManager::GetInstance()->GetCurrentMenuName() == "InGameMenuState")
@@ -89,7 +144,7 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
     if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) &&
         (!CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic() ||
          (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic() && CMinigameControls::GetInstance()->started()))) {
-        if (event->m_keycode == CGameSettings::GetInstance()->m_unk_520 || event->m_keycode == KEY_LEFT) {
+        if (event->m_keycode == CGameSettings::GetInstance()->m_unk_520 || IsKey(event, KEY_LEFT)) {
             if (commonAnim)
                 return;
 
@@ -114,7 +169,7 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
                 if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
                     CMinigameControls::GetInstance()->stopCrane();
             }
-        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_524 || event->m_keycode == KEY_RIGHT) {
+        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_524 || IsKey(event, KEY_RIGHT)) {
             if (commonAnim)
                 return;
 
@@ -145,7 +200,7 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
                 if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
                     CMinigameControls::GetInstance()->stopCrane();
             }
-        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_518 || event->m_keycode == KEY_UP) {
+        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_518 || IsKey(event, KEY_UP)) {
             if (commonAnim)
                 return;
 
@@ -171,7 +226,7 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
                 if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
                     CMinigameControls::GetInstance()->stopCrane();
             }
-        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_51C || event->m_keycode == KEY_DOWN) {
+        } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_51C || IsKey(event, KEY_DOWN)) {
             if (commonAnim)
                 return;
 
@@ -226,12 +281,12 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
             } else if (event->m_keycode == CGameSettings::GetInstance()->m_unk_4FC && m_controlEnabled[CONTROL_ROLL] && player->m_unk_180 != PLAYER_MINIGAME) {
                 if (pressed) {
                     if ((m_unk_14 != 0.0f || m_unk_18 != 0.0f) && !(player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) &&
-                        static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                        !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         if (!CBulletTime::GetInstance()->IsActive() || player->m_unk_180 == PLAYER_ROLL)
                             m_unk_2C = true;
                         m_unk_2D = true;
                         m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
-                    } else if (static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         if (player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) {
                             m_unk_14 = 0.0f;
                             m_unk_18 = 0.0f;
@@ -241,11 +296,11 @@ void CPlayerControl::HandleKeyboardInput(const EvKeyboard *event)
                 } else if (CGameSettings::GetInstance()->m_unk_6D) {
                     if (m_unk_14 != 0.0f || m_unk_18 != 0.0f) {
                         if (!CBulletTime::GetInstance()->IsActive() ||
-                            (player->m_unk_180 == PLAYER_ROLL && static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE))
+                            (player->m_unk_180 == PLAYER_ROLL && !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))))
                             m_unk_2C = true;
                         m_unk_2D = true;
                         m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
-                    } else if (static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         m_unk_2C = true;
                     }
                 }
@@ -435,12 +490,12 @@ void CPlayerControl::HandleGamepadEvent(const EvJoystick *event)
             } else if (event->m_control == GetGamepadButton(CGameSettings::GetInstance(), CGameSettings::GetInstance()->m_unk_538) && m_controlEnabled[CONTROL_ROLL]) {
                 if (pressed) {
                     if ((m_unk_14 != 0.0f || m_unk_18 != 0.0f) && !(player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) &&
-                        static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                        !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         if (!CBulletTime::GetInstance()->IsActive() || player->m_unk_180 == PLAYER_ROLL)
                             m_unk_2C = true;
                         m_unk_2D = true;
                         m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
-                    } else if (static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         if (player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) {
                             m_unk_14 = 0.0f;
                             m_unk_18 = 0.0f;
@@ -450,11 +505,11 @@ void CPlayerControl::HandleGamepadEvent(const EvJoystick *event)
                 } else if (CGameSettings::GetInstance()->m_unk_6D) {
                     if (m_unk_14 != 0.0f || m_unk_18 != 0.0f) {
                         if (!CBulletTime::GetInstance()->IsActive() ||
-                            (player->m_unk_180 == PLAYER_ROLL && static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE))
+                            (player->m_unk_180 == PLAYER_ROLL && !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))))
                             m_unk_2C = true;
                         m_unk_2D = true;
                         m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
-                    } else if (static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 != WEAPON_TYPE_MELEE) {
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
                         m_unk_2C = true;
                     }
                 }
@@ -656,7 +711,7 @@ CPlayerControl::CPlayerControl(CGameObject *gameObject)
           m_unk_158(0.0f), m_unk_15C(false), m_unk_15D(false), m_unk_15E(false)
 {
     m_unk_4 = gameObject;
-    m_componentLevelPool = CLevel::GetLevel()->m_gameObjectManager->GetComponentTemplateFromObject(13580, 35);
+    m_componentLevelPool = reinterpret_cast<CComponentPlayerControl *>(CLevel::GetLevel()->m_gameObjectManager->GetComponentTemplateFromObject(13580, 35));
     m_unk_20 = Is1024x768Res() ? 3.0f : 1.5f;
     m_unk_24 = Is1024x768Res() ? 2.0f : 1.0f;
     for (int i = 0; i < CONTROL_COUNT; ++i)
@@ -817,4 +872,677 @@ bool CPlayerControl::ControlMovementActive()
 bool CPlayerControl::ControlActive()
 {
     return m_unk_14 != 0.0f || m_unk_18 != 0.0f;
+}
+
+void CPlayerControl::onEvent(const IEvent *event, const EventManager *)
+{
+    PlayerComponent *player = static_cast<PlayerComponent *>(m_unk_4->GetComponent(COMPONENT_PLAYER));
+
+    if (Application::GetInstance()->CanUseGamepad()) {
+        if (event->m_unk_4 == EVENT_JOYSTICK) {
+            HandleGamepadEvent(static_cast<const EvJoystick *>(event));
+            return;
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_KEYBOARD) {
+        HandleKeyboardInput(static_cast<const EvKeyboard *>(event));
+        return;
+    }
+
+    if (event->m_unk_4 == EVENT_TOUCH_PRESS) {
+        const EvTouchScreenPress *touch = static_cast<const EvTouchScreenPress *>(event);
+        if (touch->m_isPressed) {
+            m_unk_F0 = true;
+            m_unk_101 = false;
+            m_unk_104 = touch->m_x;
+            m_unk_108 = touch->m_y;
+        } else {
+            m_unk_F0 = false;
+            m_unk_101 = true;
+            m_unk_10C = touch->m_x;
+            m_unk_110 = touch->m_y;
+            m_unk_138 = Application::GetInstance()->m_unk_70;
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_LOOK_STICK) {
+        const EvStickMove *stick = static_cast<const EvStickMove *>(event);
+        m_unk_118 = 0;
+        m_unk_11C = 0;
+        m_unk_114 = 0;
+        m_unk_C = m_componentLevelPool->m_unk_8 * stick->m_x;
+        m_unk_48 = m_unk_4C = m_unk_C * GetSensitivityX();
+        if (m_componentLevelPool->m_unk_5D) {
+            if (m_componentLevelPool->m_unk_5C) {
+                const float y = stick->m_y;
+                const float distance = ABS(y);
+                if (distance < m_componentLevelPool->m_unk_60)
+                    m_unk_10 = SIGN(y) * m_componentLevelPool->m_unk_68;
+                else if (distance < m_componentLevelPool->m_unk_64)
+                    m_unk_10 = SIGN(y) * m_componentLevelPool->m_unk_6C;
+                else
+                    m_unk_10 = SIGN(y) * m_componentLevelPool->m_unk_70;
+            } else {
+                m_unk_10 = m_componentLevelPool->m_unk_8 * stick->m_y;
+            }
+            m_unk_10 *= GetSensitivityY();
+            m_unk_68 = -m_unk_10;
+        } else {
+            m_unk_10 = m_componentLevelPool->m_unk_4 * stick->m_y * GetSensitivityY();
+            m_unk_60 = -m_unk_10;
+            m_unk_64 = m_unk_60 - player->GetAimPitch();
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_LOOK_STICK_RELEASED) {
+        m_unk_C = 0.0f;
+        m_unk_10 = 0.0f;
+        m_unk_4C = 0.0f;
+        m_unk_48 = 0.0f;
+        m_unk_60 = -m_unk_10;
+        m_unk_64 = m_unk_60 - player->GetAimPitch();
+        if (m_componentLevelPool->m_unk_5D) {
+            m_unk_68 = 0.0f;
+            m_unk_60 = player->GetAimPitch();
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_PAD_STICK_MOVE ||
+        (event->m_unk_4 == EVENT_MOUSE_MOVE && Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && Application::GetInstance()->m_unk_98)) {
+        if (event->m_unk_4 == EVENT_PAD_STICK_MOVE) {
+            const EvStickMove *stick = static_cast<const EvStickMove *>(event);
+            m_unk_C = stick->m_x * m_componentLevelPool->m_unk_B4 * GetSensitivityX();
+            m_unk_10 = stick->m_y * m_componentLevelPool->m_unk_B0 * GetSensitivityY();
+        } else {
+            const short x = static_cast<const EvMouseMove *>(event)->m_x;
+            const short y = static_cast<const EvMouseMove *>(event)->m_y;
+            m_unk_C = x * 0.25f * 2.0f * m_componentLevelPool->m_unk_B4 * GetSensitivityY() * CGameSettings::GetInstance()->m_unk_54 * GetSensitivityY();
+            m_unk_10 = y * 0.25f * 2.0f * m_componentLevelPool->m_unk_B0 * GetSensitivityY() * CGameSettings::GetInstance()->m_unk_54 * GetSensitivityY();
+            if (m_unk_C > 8.0f)
+                m_unk_C = 8.0f;
+            else if (m_unk_C < -8.0f)
+                m_unk_C = -8.0f;
+            if (m_unk_10 > 8.0f)
+                m_unk_10 = 8.0f;
+            else if (m_unk_10 < -8.0f)
+                m_unk_10 = -8.0f;
+        }
+
+        if (CGameSettings::GetInstance()->m_unk_51)
+            m_unk_10 = -m_unk_10;
+        m_unk_80.smooth(m_unk_C, S_GetTime(), 0.2f, 600);
+        m_unk_AC.smooth(m_unk_10, S_GetTime(), 0.2f, 600);
+        m_unk_C = m_unk_80.m_value;
+        m_unk_10 = m_unk_AC.m_value;
+        if (__builtin_abs(static_cast<int>(m_unk_C)) + __builtin_abs(static_cast<int>(m_unk_10)) > 1.5f)
+            CLevel::GetLevel()->m_weaponManager->m_unk_215 = true;
+        if (__builtin_fabsf(m_unk_C) > 0.01f || __builtin_fabsf(m_unk_10) > 0.01f) {
+            m_unk_118 = 0;
+            m_unk_11C = 0;
+            m_unk_114 = 0;
+        }
+
+        if (m_unk_5C != 0.0f) {
+            m_unk_54 -= m_unk_C;
+            m_unk_60 -= m_unk_10;
+        } else {
+            m_unk_54 = m_unk_4->m_unk_64.Z - m_unk_C;
+            m_unk_60 = player->GetAimPitch() - m_unk_10;
+        }
+        m_unk_5C = 1.0f;
+        if (m_unk_60 > 180.0f)
+            m_unk_60 -= 360.0f;
+        if (m_unk_60 > m_componentLevelPool->m_unk_4)
+            m_unk_60 = m_componentLevelPool->m_unk_4;
+        if (m_unk_60 < -m_componentLevelPool->m_unk_4)
+            m_unk_60 = -m_componentLevelPool->m_unk_4;
+        m_unk_64 = m_unk_60 - player->GetAimPitch();
+    }
+
+    if (event->m_unk_4 == EVENT_LOOK_DRAG) {
+        const EvStickMove *drag = static_cast<const EvStickMove *>(event);
+        if (m_unk_5C != 0.0f)
+            m_unk_54 -= drag->m_x;
+        else
+            m_unk_54 = m_unk_4->m_unk_64.Z - drag->m_x;
+        m_unk_60 = m_componentLevelPool->m_unk_4 * drag->m_y;
+        m_unk_64 = m_unk_60 - player->GetAimPitch();
+        m_unk_5C = 1.0f;
+    }
+
+    if (event->m_unk_4 == EVENT_STICK_MOVE) {
+        const EvStickMove *stick = static_cast<const EvStickMove *>(event);
+        const bool isMovingCrane = CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE;
+        if (!isMovingCrane) {
+            if (m_componentLevelPool->m_unk_30) {
+                const float x = stick->m_x;
+                const float distanceX = ABS(x);
+                if (distanceX < m_componentLevelPool->m_unk_34)
+                    m_unk_14 = SIGN(x) * m_componentLevelPool->m_unk_3C;
+                else if (distanceX < m_componentLevelPool->m_unk_38)
+                    m_unk_14 = SIGN(x) * m_componentLevelPool->m_unk_40;
+                else
+                    m_unk_14 = SIGN(x) * m_componentLevelPool->m_unk_44;
+
+                const float y = stick->m_y;
+                const float distanceY = ABS(y);
+                if (distanceY < m_componentLevelPool->m_unk_48)
+                    m_unk_18 = SIGN(y) * m_componentLevelPool->m_unk_50;
+                else if (distanceY < m_componentLevelPool->m_unk_4C)
+                    m_unk_18 = -m_componentLevelPool->m_unk_54 * SIGN(y);
+                else
+                    m_unk_18 = -m_componentLevelPool->m_unk_58 * SIGN(y);
+            } else {
+                m_unk_14 = m_componentLevelPool->m_unk_C * stick->m_x;
+                m_unk_18 = -stick->m_y * m_componentLevelPool->m_unk_10;
+            }
+        }
+        if (m_unk_14 == 0.0f && m_unk_18 == 0.0f) {
+            m_unk_14 = 0.0f;
+            m_unk_18 = 0.1f;
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_STICK_RELEASED) {
+        // the crane stops by itself
+        if (CMinigameControls::GetInstance()->started())
+            CMinigameControls::GetInstance();
+        m_unk_14 = 0.0f;
+        m_unk_18 = 0.0f;
+    }
+
+    if (event->m_unk_4 == EVENT_TILT_MOVE) {
+        const EvAcceleration *tilt = static_cast<const EvAcceleration *>(event);
+        const float height = CLAMP(tilt->m_unk_8.Z, 0.0f, 1.0f);
+        const float angle = asin(height) * glitch::core::RADTODEG64;
+        m_unk_14 = m_componentLevelPool->m_unk_20 * tilt->m_unk_8.Y;
+        m_unk_18 = (angle - 45.0f) / 45.0f * m_componentLevelPool->m_unk_24;
+    }
+
+    if (event->m_unk_4 == EVENT_TILT_LOOK) {
+        const EvAcceleration *tilt = static_cast<const EvAcceleration *>(event);
+        m_unk_118 = 0;
+        m_unk_11C = 0;
+        m_unk_114 = 0;
+        float x = tilt->m_unk_14.X * glitch::core::RADTODEG;
+        float y = tilt->m_unk_14.Y * glitch::core::RADTODEG;
+        float z = tilt->m_unk_14.Z * glitch::core::RADTODEG;
+        m_unk_D8.push_back(x);
+        m_unk_E0.push_back(y);
+        m_unk_E8.push_back(z);
+
+        float sumX = 0.0f;
+        for (std::list<float>::iterator it = m_unk_D8.begin(); it != m_unk_D8.end(); ++it)
+            sumX += *it;
+        x = sumX / m_unk_D8.size();
+
+        float sumY = 0.0f;
+        for (std::list<float>::iterator it = m_unk_E0.begin(); it != m_unk_E0.end(); ++it)
+            sumY += *it;
+        y = sumY / m_unk_E0.size();
+
+        float sumZ = 0.0f;
+        for (std::list<float>::iterator it = m_unk_E8.begin(); it != m_unk_E8.end(); ++it)
+            sumZ += *it;
+        z = sumZ / m_unk_E8.size();
+
+        const float oldYaw = m_unk_C;
+        const float yaw = 90.0f - y;
+        m_unk_C = yaw / 90.0f * MIN(ABS(yaw) * 10.0f, 70.0f);
+        m_unk_4C = m_unk_C;
+        if (SIGN(oldYaw) != SIGN(m_unk_C))
+            m_unk_48 = 0.0f;
+        m_unk_50 = m_unk_4C - m_unk_48;
+
+        const float pitch = (30.0f - z) * 3.0f;
+        m_unk_10 = pitch / 90.0f * MIN(ABS(pitch) * 10.0f, 85.0f);
+        if (m_unk_10 < -85.0f)
+            m_unk_10 = -85.0f;
+        else if (m_unk_10 > 85.0f)
+            m_unk_10 = 85.0f;
+        m_unk_60 = -m_unk_10;
+
+        // the nearer the view is to the target, the smaller are the steps
+        int steps = ABS(m_unk_60 - player->GetAimPitch()) > 2.0f ? 9 : 10;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 4.0f)
+            steps = 8;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 5.0f)
+            steps = 7;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 6.0f)
+            steps = 6;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 7.0f)
+            steps = 5;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 8.0f)
+            steps = 4;
+        if (ABS(m_unk_60 - player->GetAimPitch()) > 10.0f)
+            steps = 3;
+        m_unk_64 = (m_unk_60 - player->GetAimPitch()) / steps;
+    }
+
+    if (event->m_unk_4 == EVENT_RESET_CONTROLS) {
+        ResetControls();
+        m_unk_7C = true;
+    }
+
+    if (event->m_unk_4 == EVENT_ACCELERATION) {
+        const EvAcceleration *tilt = static_cast<const EvAcceleration *>(event);
+        m_unk_118 = 0;
+        m_unk_11C = 0;
+        m_unk_114 = 0;
+        float yaw = glitch::core::RADTODEG * tilt->m_unk_14.X;
+        const float pitch = glitch::core::RADTODEG * tilt->m_unk_14.Y;
+        if (yaw > 350.0f)
+            yaw = 360.0f - yaw;
+        if (yaw < -350.0f)
+            yaw = -360.0f - yaw;
+        m_unk_C = m_unk_7C ? 0.0f : yaw * -2.0f * GetSensitivityX();
+        m_unk_10 = m_unk_7C ? 0.0f : pitch * 2.0f * GetSensitivityY();
+        if (CGameSettings::GetInstance()->m_unk_51 != (CGameSettings::GetInstance()->m_unk_0 == 1))
+            m_unk_10 = -m_unk_10;
+        m_unk_7C = false;
+        m_unk_80.smooth(m_unk_C, S_GetTime(), 0.2f, 600);
+        m_unk_AC.smooth(m_unk_10, S_GetTime(), 0.2f, 600);
+        m_unk_C = m_unk_80.m_value;
+        m_unk_10 = m_unk_AC.m_value;
+        if (m_unk_5C != 0.0f) {
+            m_unk_54 -= m_unk_C;
+            m_unk_60 -= m_unk_10;
+        } else {
+            m_unk_54 = m_unk_4->m_unk_64.Z - m_unk_C;
+            m_unk_60 = player->GetAimPitch() - m_unk_10;
+        }
+        m_unk_5C = 1.0f;
+        if (m_unk_60 > 45.0f)
+            m_unk_60 = 45.0f;
+        else if (m_unk_60 < -45.0f)
+            m_unk_60 = -45.0f;
+        m_unk_64 = m_unk_60 - player->GetAimPitch();
+    }
+
+    if (event->m_unk_4 == EVENT_FIRE_PRESSED) {
+        m_unk_114 = 0;
+        m_unk_29 = true;
+        m_unk_2A = true;
+        m_unk_28 = true;
+    }
+
+    if (event->m_unk_4 == EVENT_FIRE_RELEASED) {
+        m_unk_29 = false;
+        m_unk_2B = true;
+    }
+
+    if (event->m_unk_4 == EVENT_FIRE_AT_TARGET) {
+        m_unk_29 = true;
+        m_unk_2A = true;
+        m_unk_38 = true;
+        m_unk_3C = static_cast<const EvFireAtTarget *>(event)->m_target;
+        m_unk_40 = static_cast<const EvFireAtTarget *>(event)->m_targetPart;
+    }
+
+    if (event->m_unk_4 == EVENT_FIRE_AT_TARGET_ENDED) {
+        m_unk_29 = false;
+        m_unk_2B = true;
+    }
+
+    if (event->m_unk_4 == EVENT_SLOW_MOTION) {
+        const EvSlowMotion *slowMotion = static_cast<const EvSlowMotion *>(event);
+        if (slowMotion->m_isActive) {
+            m_unk_2C = true;
+        } else {
+            m_unk_2D = true;
+            m_unk_30 = glitch::core::vector2d<int>(slowMotion->m_unk_C, slowMotion->m_unk_10);
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_CROUCH_BUTTON)
+        m_unk_44 = true;
+
+    if (event->m_unk_4 == EVENT_MOUSE_BUTTON && !CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic()) {
+        const EvMouseButton *button = static_cast<const EvMouseButton *>(event);
+        if (button->m_isPressed) {
+            switch (button->m_button) {
+            case MOUSE_BUTTON_LEFT:
+                if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && m_controlEnabled[CONTROL_FIRE]) {
+                    m_unk_114 = 0;
+                    m_unk_29 = true;
+                    m_unk_2A = true;
+                    m_unk_28 = true;
+                }
+                break;
+            case MOUSE_BUTTON_RIGHT:
+                if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && m_controlEnabled[CONTROL_ROLL] && player->m_unk_180 != PLAYER_MINIGAME) {
+                    if ((m_unk_14 != 0.0f || m_unk_18 != 0.0f) && !(player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) &&
+                        !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                        if (!CBulletTime::GetInstance()->IsActive() || player->m_unk_180 == PLAYER_ROLL)
+                            m_unk_2C = true;
+                        m_unk_2D = true;
+                        m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                        if (player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) {
+                            m_unk_14 = 0.0f;
+                            m_unk_18 = 0.0f;
+                        }
+                        m_unk_2C = true;
+                    }
+                }
+                break;
+            }
+        }
+        if (!button->m_isPressed) {
+            switch (button->m_button) {
+            case MOUSE_BUTTON_LEFT:
+                if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && m_controlEnabled[CONTROL_FIRE]) {
+                    m_unk_29 = false;
+                    m_unk_2A = true;
+                }
+                break;
+            case MOUSE_BUTTON_RIGHT:
+                if (CGameSettings::GetInstance()->m_unk_6D) {
+                    if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && m_controlEnabled[CONTROL_ROLL]) {
+                        if ((m_unk_14 != 0.0f || m_unk_18 != 0.0f) && !(player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) &&
+                            !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                            if (!CBulletTime::GetInstance()->IsActive() || player->m_unk_180 == PLAYER_ROLL)
+                                m_unk_2C = true;
+                            m_unk_2D = true;
+                            m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
+                        } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                            if (player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) {
+                                m_unk_14 = 0.0f;
+                                m_unk_18 = 0.0f;
+                            }
+                            m_unk_2C = true;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_MOUSE_BUTTON && CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic()) {
+        if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic() && !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_INGAME_MENU) && CLevel::GetLevel()->m_unk_18C) {
+            // a click skips the scene when the button is released
+            if (static_cast<const EvMouseButton *>(event)->m_isPressed) {
+                if (!m_unk_15D)
+                    m_unk_15D = true;
+            } else if (m_unk_15D && !m_unk_15E) {
+                m_unk_15E = true;
+            }
+            if (m_unk_15D && m_unk_15E) {
+                CLevel::GetLevel()->SkipCinematic();
+                VoxSoundManager::GetInstance()->Play("sfx_tap_continue", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+                m_unk_15E = false;
+                m_unk_15D = false;
+            }
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_MOUSE_WHEEL) {
+        if (!CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic()) {
+            const bool canSwitch = Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && CLevel::GetLevel()->GetPlayerComponent()->m_unk_180 != PLAYER_DEAD;
+            if (!canSwitch)
+                return;
+
+            const int delta = static_cast<const EvMouseWheel *>(event)->m_delta;
+            if (delta > 0) {
+                if (m_controlEnabled[CONTROL_PREVIOUS_WEAPON])
+                    static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->SwitchToPreviousWeapon();
+            } else if (delta < 0) {
+                if (m_controlEnabled[CONTROL_NEXT_WEAPON])
+                    static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->SwitchToNextWeapon();
+            }
+        }
+    }
+
+    if (event->m_unk_4 == EVENT_KEYBOARD) {
+        const EvKeyboard *key = static_cast<const EvKeyboard *>(event);
+        const bool canMove = Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud";
+        const int *bindings = reinterpret_cast<const KeyBindings *>(&CGameSettings::GetInstance()->m_unk_4F0)->m_keys;
+        int keys[CONTROL_COUNT];
+        keys[0] = bindings[0];
+        keys[1] = bindings[1];
+        keys[2] = bindings[2];
+        keys[3] = bindings[3];
+        keys[4] = bindings[4];
+        keys[5] = bindings[5];
+        keys[6] = bindings[6];
+        keys[7] = bindings[7];
+        keys[8] = bindings[8];
+        keys[9] = bindings[9];
+        keys[10] = bindings[10];
+        keys[11] = bindings[11];
+        keys[12] = bindings[12];
+        keys[13] = bindings[13];
+        keys[14] = bindings[14];
+
+        int control;
+        if (key->m_keycode == KEY_UP) {
+            control = CONTROL_FORWARD;
+        } else if (key->m_keycode == KEY_DOWN) {
+            control = CONTROL_BACKWARD;
+        } else if (key->m_keycode == KEY_LEFT) {
+            control = CONTROL_LEFT;
+        } else if (key->m_keycode == KEY_RIGHT) {
+            control = CONTROL_RIGHT;
+        } else if (key->m_keycode == KEY_ESCAPE) {
+            control = CONTROL_MENU;
+        } else {
+            int i;
+            for (i = 0; i < CONTROL_COUNT; ++i) {
+                if (key->m_keycode == keys[i]) {
+                    control = i;
+                    break;
+                }
+            }
+            if (i == CONTROL_COUNT)
+                return;
+        }
+
+        if (key->m_pressed) {
+            if (!CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic() ||
+                (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic() && CMinigameControls::GetInstance()->started())) {
+                switch (control) {
+                case CONTROL_FORWARD:
+                    if (canMove)
+                        m_unk_18 = MOVE_SPEED;
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                        CMinigameControls::GetInstance()->moveCrane(m_unk_14, -m_unk_18);
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "line" &&
+                        std::string(CMinigameControls::GetInstance()->m_unk_18) == "up") {
+                        --CMinigameControls::GetInstance()->m_unk_20;
+                        GetGesture()->Reset();
+                        static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA))->HideAll();
+                    }
+                    break;
+                case CONTROL_BACKWARD:
+                    if (canMove)
+                        m_unk_18 = -MOVE_SPEED;
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                        CMinigameControls::GetInstance()->moveCrane(m_unk_14, -m_unk_18);
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "line" &&
+                        std::string(CMinigameControls::GetInstance()->m_unk_18) == "down") {
+                        --CMinigameControls::GetInstance()->m_unk_20;
+                        GetGesture()->Reset();
+                        static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA))->HideAll();
+                    }
+                    break;
+                case CONTROL_LEFT:
+                    if (canMove)
+                        m_unk_14 = -MOVE_SPEED;
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                        CMinigameControls::GetInstance()->moveCrane(m_unk_14, m_unk_18);
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "line" &&
+                        std::string(CMinigameControls::GetInstance()->m_unk_18) == "left") {
+                        --CMinigameControls::GetInstance()->m_unk_20;
+                        GetGesture()->Reset();
+                        static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA))->HideAll();
+                    }
+                    if (IsActive(QuickTapMinigame::GetInstance()))
+                        QuickTapMinigame::GetInstance()->IncreaseButtonCountdown(1);
+                    break;
+                case CONTROL_RIGHT:
+                    if (canMove)
+                        m_unk_14 = MOVE_SPEED;
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                        CMinigameControls::GetInstance()->moveCrane(m_unk_14, m_unk_18);
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "line" &&
+                        std::string(CMinigameControls::GetInstance()->m_unk_18) == "right") {
+                        --CMinigameControls::GetInstance()->m_unk_20;
+                        GetGesture()->Reset();
+                        static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA))->HideAll();
+                    }
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "circle") {
+                        --CMinigameControls::GetInstance()->m_unk_20;
+                        GetGesture()->Reset();
+                        if (CMinigameControls::GetInstance()->completed())
+                            static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA))->HideAll();
+                    }
+                    if (IsActive(QuickTapMinigame::GetInstance()))
+                        QuickTapMinigame::GetInstance()->IncreaseButtonCountdown(2);
+                    break;
+                case CONTROL_INTERACT:
+                    CLevel::GetLevel()->m_pickupManager.PickUpLastClosestWeapon();
+                    m_unk_F1 = true;
+                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                        CMinigameControls::GetInstance()->LowerCrane();
+                    break;
+                case CONTROL_MELEE:
+                    CLevel::GetLevel()->GetPlayerComponent()->MeleeAttack();
+                    break;
+                case CONTROL_AIM:
+                    if (CLevel::GetLevel()->m_weaponManager->CurrentWeaponIsSniper()) {
+                        if (CLevel::GetLevel()->m_unk_71)
+                            static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->SniperZoomOut();
+                        else
+                            static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->SniperZoomIn();
+                    } else if (CLevel::GetLevel()->GetPlayerComponent()->IsAimingRequested()) {
+                        CLevel::GetLevel()->GetPlayerComponent()->ResetAiming();
+                    } else {
+                        CLevel::GetLevel()->GetPlayerComponent()->RequestAiming(3000);
+                    }
+                    break;
+                case CONTROL_ROLL:
+                    if (m_unk_14 != 0.0f || m_unk_18 != 0.0f) {
+                        if (!CBulletTime::GetInstance()->IsActive() ||
+                            (player->m_unk_180 == PLAYER_ROLL && !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))))
+                            m_unk_2C = true;
+                        m_unk_2D = true;
+                        m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                        m_unk_2C = true;
+                    }
+                    break;
+                case CONTROL_CROUCH:
+                    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ToggleCrouching();
+                    break;
+                case CONTROL_MENU:
+                    if (FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenu" &&
+                        FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFirstTime" &&
+                        !(FlashManager::GetInstance()->GetCurrentMenuName() == "MainMenuFlashScreen" ||
+                          Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LOADING) ||
+                          Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_INTRO))) {
+                        if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud") {
+                            if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                                CMinigameControls::GetInstance()->moveCrane(0.0f, 0.0f);
+                            CLevel::GetLevel()->OpenIngameMenu();
+                        }
+                    }
+                    break;
+                case CONTROL_RELOAD:
+                    CLevel::GetLevel()->m_weaponManager->RequestReloadWeapon();
+                    break;
+                case CONTROL_SPRINT:
+                    player->SetSprinting(true, false);
+                    break;
+                case CONTROL_FIRE:
+                    m_unk_114 = 0;
+                    if (!m_unk_29) {
+                        m_unk_29 = true;
+                        m_unk_2A = true;
+                    }
+                    break;
+                }
+            } else {
+                switch (key->m_keycode) {
+                case KEY_ENTER:
+                case KEY_RETURN:
+                    if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic())
+                        CLevel::GetLevel()->SkipCinematic();
+                    break;
+                case KEY_ESCAPE:
+                    if (FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenu" &&
+                        FlashManager::GetInstance()->GetCurrentMenuName() != "MainMenuFirstTime" &&
+                        !(FlashManager::GetInstance()->GetCurrentMenuName() == "MainMenuFlashScreen" ||
+                          Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LOADING) ||
+                          Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_INTRO))) {
+                        if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud") {
+                            if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                                CMinigameControls::GetInstance()->moveCrane(0.0f, 0.0f);
+                            CLevel::GetLevel()->OpenIngameMenu();
+                        } else if (FlashManager::GetInstance()->GetCurrentMenuName() != "InGameMenuState" && FlashManager::GetInstance()->GetCurrentMenuName() != "MpInGameMenu") {
+                            FLASH_DBG(8, const_cast<char *>(FlashManager::GetInstance()->GetCurrentMenuName().c_str()));
+                            FlashManager::GetInstance()->PopMenu(false);
+                            VoxSoundManager::GetInstance()->Play("sfx_dealer_int_wrong_answer", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+                        } else {
+                            CGameSettings::GetInstance()->m_unk_D = true;
+                            CGameSettings::GetInstance()->Save();
+                            Application::GetInstance()->m_gxStateStack.PopState();
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (!key->m_pressed) {
+            switch (control) {
+            case CONTROL_FORWARD:
+                m_unk_18 = 0.0f;
+                break;
+            case CONTROL_BACKWARD:
+                m_unk_18 = 0.0f;
+                break;
+            case CONTROL_LEFT:
+                m_unk_14 = 0.0f;
+                break;
+            case CONTROL_RIGHT:
+                m_unk_14 = 0.0f;
+                break;
+            case CONTROL_SPRINT:
+                player->SetSprinting(false, false);
+                break;
+            case CONTROL_INTERACT:
+                m_unk_F1 = false;
+                break;
+            case CONTROL_FIRE:
+                m_unk_29 = false;
+                m_unk_2B = true;
+                break;
+            case CONTROL_PREVIOUS_WEAPON:
+                static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->SwitchToPreviousWeapon();
+                break;
+            case CONTROL_NEXT_WEAPON:
+                static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->SwitchToNextWeapon();
+                break;
+            case CONTROL_CROUCH:
+                if (CGameSettings::GetInstance()->m_unk_6C)
+                    static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ToggleCrouching();
+                break;
+            case CONTROL_ROLL:
+                if (CGameSettings::GetInstance()->m_unk_6D) {
+                    if (m_unk_14 != 0.0f || m_unk_18 != 0.0f) {
+                        if (!CBulletTime::GetInstance()->IsActive() ||
+                            (player->m_unk_180 == PLAYER_ROLL && !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))))
+                            m_unk_2C = true;
+                        m_unk_2D = true;
+                        m_unk_30 = glitch::core::vector2d<int>(static_cast<int>(m_unk_14), static_cast<int>(-m_unk_18));
+                    } else if (!IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
+                        m_unk_2C = true;
+                    }
+                }
+                break;
+            }
+        }
+    }
 }

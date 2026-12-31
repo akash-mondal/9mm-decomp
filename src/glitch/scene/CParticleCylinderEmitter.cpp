@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleCylinderEmitter.h"
 #include "glitch/os/Randomizer.h"
 #include "glitch/ps/SParticle.h"
@@ -13,9 +10,146 @@
 #include "glitch/irrString.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/scene/IParticleCylinderEmitter.h"
 
-namespace glitch { namespace scene {
 
+
+glitch::scene::CParticleCylinderEmitter::~CParticleCylinderEmitter()
+{
+}
+
+glitch::scene::IParticleCylinderEmitter::~IParticleCylinderEmitter()
+{
+}
+
+void glitch::scene::CParticleCylinderEmitter::setCenter(const glitch::core::vector3df &value)
+{
+    m_center.X = value.X;
+    m_center.Y = value.Y;
+    m_center.Z = value.Z;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setNormal(const glitch::core::vector3df &value)
+{
+    m_normal.X = value.X;
+    m_normal.Y = value.Y;
+    m_normal.Z = value.Z;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setDirection(const glitch::core::vector3df &value)
+{
+    m_direction.X = value.X;
+    m_direction.Y = value.Y;
+    m_direction.Z = value.Z;
+}
+
+int glitch::scene::CParticleCylinderEmitter::getMaxAngleDegrees() const
+{
+    return m_maxAngleDegrees;
+}
+
+unsigned int glitch::scene::CParticleCylinderEmitter::getMaxLifeTime() const
+{
+    return m_maxLifeTime;
+}
+
+unsigned int glitch::scene::CParticleCylinderEmitter::getMinLifeTime() const
+{
+    return m_minLifeTime;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleCylinderEmitter::getMaxStartColor() const
+{
+    return m_maxStartColor;
+}
+
+const glitch::video::SColor &glitch::scene::CParticleCylinderEmitter::getMinStartColor() const
+{
+    return m_minStartColor;
+}
+
+unsigned int glitch::scene::CParticleCylinderEmitter::getMaxParticlesPerSecond() const
+{
+    return m_maxParticlesPerSecond;
+}
+
+unsigned int glitch::scene::CParticleCylinderEmitter::getMinParticlesPerSecond() const
+{
+    return m_minParticlesPerSecond;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleCylinderEmitter::getDirection() const
+{
+    return *&m_direction;
+}
+
+bool glitch::scene::CParticleCylinderEmitter::getOutlineOnly() const
+{
+    return m_outlineOnly;
+}
+
+float glitch::scene::CParticleCylinderEmitter::getLength() const
+{
+    return m_length;
+}
+
+float glitch::scene::CParticleCylinderEmitter::getRadius() const
+{
+    return m_radius;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleCylinderEmitter::getNormal() const
+{
+    return *&m_normal;
+}
+
+const glitch::core::vector3df &glitch::scene::CParticleCylinderEmitter::getCenter() const
+{
+    return m_center;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMaxStartColor(const glitch::video::SColor &value)
+{
+    m_maxStartColor = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMinStartColor(const glitch::video::SColor &value)
+{
+    m_minStartColor = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMaxParticlesPerSecond(unsigned int value)
+{
+    m_maxParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setMinParticlesPerSecond(unsigned int value)
+{
+    m_minParticlesPerSecond = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setOutlineOnly(bool value)
+{
+    m_outlineOnly = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setLength(float value)
+{
+    m_length = value;
+}
+
+void glitch::scene::CParticleCylinderEmitter::setRadius(float value)
+{
+    m_radius = value;
+}
+
+int glitch::scene::IParticleCylinderEmitter::getType() const
+{
+    return 3;
+}
+
+namespace glitch {
+namespace scene {
 int CParticleCylinderEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall, glitch::scene::SParticle *&outArray)
 {
 	m_unk_58 += timeSinceLastCall;
@@ -86,7 +220,11 @@ int CParticleCylinderEmitter::emitt(unsigned int now, unsigned int timeSinceLast
 
 	return 0;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 CParticleCylinderEmitter::CParticleCylinderEmitter(
 	const glitch::core::vector3df &center,
 	float radius,
@@ -118,9 +256,5 @@ CParticleCylinderEmitter::CParticleCylinderEmitter(
 	m_maxAngleDegrees(maxAngleDegrees)
 {
 }
-
-}}
-
-glitch::scene::CParticleCylinderEmitter::~CParticleCylinderEmitter()
-{
+}
 }

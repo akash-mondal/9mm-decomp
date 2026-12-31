@@ -37,7 +37,7 @@ TrackingLog::TrackingLog()
 void TrackingLog::SaveLog()
 {
     glitch::core::stringc logName(TRACKING_LOG_FILE[0]);
-    glitch::io::CWriteFile *file = g_device->m_fileSystem->createAndWriteFile(logName.c_str(), false);
+    glitch::io::IWriteFile *file = g_device->m_fileSystem->createAndWriteFile(logName.c_str(), false);
     if (!file)
         return;
 

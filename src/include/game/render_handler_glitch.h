@@ -88,7 +88,7 @@ struct render_handler_glitch : gameswf::render_handler {
     HEADER_INLINE virtual bool is_visible(const gameswf::rect &); // slot +0x98 0x4394b4
     HEADER_INLINE virtual void open(); // slot +0x9C 0x439344
     HEADER_INLINE virtual void reset(); // slot +0xA0 0x43c79c
-    HEADER_INLINE virtual bool get_orientation(); // slot +0xA8 0x43934a
+    HEADER_INLINE virtual int get_orientation(); // slot +0xA8 0x43934a
     HEADER_INLINE virtual void begin_display_callback(); // slot +0xAC 0x43af44
     HEADER_INLINE virtual void end_display_callback(); // slot +0xB0 0x439392
 

@@ -58,22 +58,10 @@ void PickupManager::Update(int)
     for (std::list<CGameObject *>::iterator it = m_unk_0.begin(); it != m_unk_0.end(); ++it) {
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
         CGameObject *pickable = *it;
-        float distance = __builtin_sqrtf(
-            (pickable->m_unk_58.X - player->m_unk_58.X) *
-                (pickable->m_unk_58.X - player->m_unk_58.X) +
-            (pickable->m_unk_58.Y - player->m_unk_58.Y) *
-                (pickable->m_unk_58.Y - player->m_unk_58.Y) +
-            (pickable->m_unk_58.Z - player->m_unk_58.Z) *
-                (pickable->m_unk_58.Z - player->m_unk_58.Z));
+        float distance = (pickable->m_unk_58 - player->m_unk_58).getLength();
         if (distance < closestDistance) {
             player = CLevel::GetLevel()->GetPlayer();
-            closestDistance = __builtin_sqrtf(
-                (pickable->m_unk_58.X - player->m_unk_58.X) *
-                    (pickable->m_unk_58.X - player->m_unk_58.X) +
-                (pickable->m_unk_58.Y - player->m_unk_58.Y) *
-                    (pickable->m_unk_58.Y - player->m_unk_58.Y) +
-                (pickable->m_unk_58.Z - player->m_unk_58.Z) *
-                    (pickable->m_unk_58.Z - player->m_unk_58.Z));
+            closestDistance = (pickable->m_unk_58 - player->m_unk_58).getLength();
             m_gameObject = pickable;
         }
     }

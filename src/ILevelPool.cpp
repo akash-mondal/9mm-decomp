@@ -1,6 +1,9 @@
 #include "game/ILevelPool.h"
+#include "game/CComponentLevelPool.h"
 #include "game/CGameObject.h"
+#include "game/CGameObjectManager.h"
 #include "game/CPool.h"
+#include "game/CTemplateLevelPool.h"
 #include <cstdio>
 
 ILevelPool::ILevelPool()
@@ -75,6 +78,34 @@ int ILevelPool::GetPoolIndexForEffect(const char *name)
 ILevelPool::~ILevelPool()
 {
     m_gameObjectManager = 0;
+}
+
+template<typename M0>
+void ILevelPool::LoadInternal(M0 *levelPool)
+{
+    for (unsigned int i = 0; i < levelPool->m_unk_4.size(); ++i) {
+        CContainerPool &container = levelPool->m_unk_4[i];
+        bool found = false;
+        for (int j = 0; j < static_cast<int>(m_unk_C.size()); ++j) {
+            CPool *pool = m_unk_C[j];
+            if (pool->m_unk_C == container.m_unk_0) {
+                pool->m_unk_0 = container.m_unk_4;
+                pool->m_unk_4 = container.m_unk_8;
+                found = true;
+                break;
+            }
+        }
+        if (found)
+            continue;
+
+        CPool *pool = new CPool(m_gameObjectManager, &container);
+        m_unk_C.push_back(pool);
+        CComponentLevelPool *effect = m_gameObjectManager->GetComponentTemplateFromObject(container.m_unk_0, 0x47);
+        if (effect) {
+            const glitch::core::stringc &name = *reinterpret_cast<const glitch::core::stringc *>(&effect->m_unk_4);
+            m_unk_18[name] = static_cast<int>(m_unk_C.size()) - 1;
+        }
+    }
 }
 
 void ILevelPool::Load(CTemplateLevelPool *pool)

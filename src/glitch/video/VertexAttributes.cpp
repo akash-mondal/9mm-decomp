@@ -27,49 +27,6 @@ static inline void copyLowerCase(const char *text, int length, char *destination
 
 namespace glitch {
 namespace video {
-const char *const *getStringsInternal(E_VERTEX_ATTRIBUTE *)
-{
-    static const char *names[] = {
-        "Position",
-        "TexCoord0",
-        "TexCoord1",
-        "TexCoord2",
-        "TexCoord3",
-        "TexCoord4",
-        "TexCoord5",
-        "TexCoord6",
-        "TexCoord7",
-        "TexCoord8",
-        "TexCoord9",
-        "TexCoord10",
-        "TexCoord11",
-        "TexCoord12",
-        "TexCoord13",
-        "TexCoord14",
-        "TexCoord15",
-        "Normal",
-        "Color0",
-        "Color1",
-        "Tangent0",
-        "Tangent1",
-        "Tangent2",
-        "Tangent3",
-        "Binormal0",
-        "Binormal1",
-        "Binormal2",
-        "Binormal3",
-        "SkinWeights",
-        "SkinIndices",
-        0
-    };
-    return names;
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace video {
 int guessShaderVertexAttribute(const char *name)
 {
     using boost::assign::map_list_of;
@@ -133,6 +90,48 @@ int guessShaderVertexAttribute(const char *name)
 
     VertexAttributeMap::const_iterator found = VertexAttributeDictionary.find(key.get());
     return found == VertexAttributeDictionary.end() ? 0xff : found->second;
+}
+}
+}
+
+namespace glitch {
+namespace video {
+const char *const *getStringsInternal(E_VERTEX_ATTRIBUTE *)
+{
+    static const char *names[] = {
+        "Position",
+        "TexCoord0",
+        "TexCoord1",
+        "TexCoord2",
+        "TexCoord3",
+        "TexCoord4",
+        "TexCoord5",
+        "TexCoord6",
+        "TexCoord7",
+        "TexCoord8",
+        "TexCoord9",
+        "TexCoord10",
+        "TexCoord11",
+        "TexCoord12",
+        "TexCoord13",
+        "TexCoord14",
+        "TexCoord15",
+        "Normal",
+        "Color0",
+        "Color1",
+        "Tangent0",
+        "Tangent1",
+        "Tangent2",
+        "Tangent3",
+        "Binormal0",
+        "Binormal1",
+        "Binormal2",
+        "Binormal3",
+        "SkinWeights",
+        "SkinIndices",
+        0
+    };
+    return names;
 }
 }
 }

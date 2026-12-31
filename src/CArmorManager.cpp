@@ -21,9 +21,7 @@ CArmorManager::CArmorManager()
     : m_isArmorDestroyed(false), m_armorAmount(0.0f)
 {
     m_unk_8[3] = 4;
-    m_unk_8[0] = 0;
-    m_unk_8[1] = 0;
-    m_unk_8[2] = 0;
+    memset(m_unk_8, 0, 12);
 }
 
 bool CArmorManager::ActivateArmor(bool notify)
@@ -80,9 +78,7 @@ void CArmorManager::Reset()
     m_isArmorDestroyed = false;
     m_armorAmount = 0.0f;
     m_unk_8[3] = 4;
-    m_unk_8[0] = 0;
-    m_unk_8[1] = 0;
-    m_unk_8[2] = 0;
+    memset(m_unk_8, 0, 12);
 }
 
 void CArmorManager::Save(CMemoryStream &memoryStream)

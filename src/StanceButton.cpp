@@ -3,39 +3,7 @@
 #include "glitch/core/position2d.h"
 #include "game/StanceButton.h"
 
-HEADER_INLINE void FlashEventableObject::SetState(int state)
-{
-    switch (m_unk_8)
-    {
-    case 1:
-    case 2:
-    case 11:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-        m_unk_4 = E_STATE_4;
-        return;
-    }
 
-    eState previousState = m_unk_4;
-    if (state != previousState)
-    {
-        m_unk_4 = static_cast<eState>(state);
-        OnStateChange(previousState);
-    }
-}
-
-StanceButton::StanceButton(const char *name, const char *pressedName, int buttonId)
-    : m_unk_60(false)
-{
-    m_unk_10[0] = name;
-    m_unk_10[1] = pressedName;
-    m_unk_8 = buttonId;
-    SetState(E_STATE_0);
-    m_unk_C = 0;
-    m_unk_10[1].GetBounds(m_bounds);
-}
 
 glitch::core::position2d<int> StanceButton::GetPos() const
 {
@@ -129,4 +97,39 @@ void StanceButton::Update()
 
 void StanceButton::Move(int, int)
 {
+}
+
+// place unknown
+HEADER_INLINE void FlashEventableObject::SetState(int state)
+{
+    switch (m_unk_8)
+    {
+    case 1:
+    case 2:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        m_unk_4 = E_STATE_4;
+        return;
+    }
+
+    eState previousState = m_unk_4;
+    if (state != previousState)
+    {
+        m_unk_4 = static_cast<eState>(state);
+        OnStateChange(previousState);
+    }
+}
+
+StanceButton::StanceButton(const char *name, const char *pressedName, int buttonId)
+    : m_unk_60(false)
+{
+    m_unk_10[0] = name;
+    m_unk_10[1] = pressedName;
+    m_unk_8 = buttonId;
+    SetState(E_STATE_0);
+    m_unk_C = 0;
+    m_unk_10[1].GetBounds(m_bounds);
 }
