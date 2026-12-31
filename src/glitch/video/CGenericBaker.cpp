@@ -116,6 +116,10 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
     buffer->adjustStride(offset);
 }
 
+CGenericBaker::~CGenericBaker()
+{
+}
+
 CGenericBaker::CGenericBaker(const IShader *shader)
     : IBatchBaker(1), m_shader(shader), m_vertexAttributeMap(new CVertexAttributeMap(0)), m_unk_10(0xffff)
 {

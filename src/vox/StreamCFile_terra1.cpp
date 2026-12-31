@@ -196,6 +196,16 @@ void AccessController::GetWriteAccess()
     m_mutex.Unlock();
 }
 
+void Mutex::Unlock()
+{
+    pthread_mutex_unlock(reinterpret_cast<pthread_mutex_t *>(pad_0));
+}
+
+void Mutex::Lock()
+{
+    pthread_mutex_lock(reinterpret_cast<pthread_mutex_t *>(pad_0));
+}
+
 void AccessController::ReleaseWriteAccess()
 {
     m_mutex.Lock();

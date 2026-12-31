@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CSceneNodeAnimatorCameraMaya.h"
 #include "functions.h"
 #include "globals.h"
@@ -11,8 +8,8 @@
 #include "glitch/scene/ISceneNodeAnimator.h"
 #include "glitch/scene/SViewFrustum.h"
 
-namespace glitch { namespace scene {
-
+namespace glitch {
+namespace scene {
 enum EMouseInput
 {
 	LMOUSE_PRESSED_DOWN,
@@ -25,64 +22,52 @@ enum EMouseInput
 	MOUSE_WHEEL,
 	MOUSE_COUNT
 };
-
+}
+}
+namespace glitch {
+namespace scene {
 const int EVENT_MOUSE = 1;
-
-CSceneNodeAnimatorCameraMaya::CSceneNodeAnimatorCameraMaya(gui::ICursorControl *cursor, float rotate, float zoom, float translate)
-	: m_cursorControl(cursor), m_unk_20(false), m_unk_21(false), m_unk_22(false),
-	m_unk_23(false), m_zoomSpeed(zoom), m_rotateSpeed(rotate), m_moveSpeed(translate),
-	m_unk_48(70.0f), m_unk_4C(0.0f), m_unk_50(0.0f), m_sceneNode(0), m_unk_70(0.5f, 0.5f)
-{
-	if (m_cursorControl)
-	{
-		m_cursorControl->grab();
-		m_unk_70 = m_cursorControl->getRelativePosition();
-	}
-
-	allKeysUp();
+}
 }
 
+namespace glitch {
+namespace scene {
+ISceneNodeAnimatorCameraMaya::~ISceneNodeAnimatorCameraMaya()
+{
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+E_SCENE_NODE_ANIMATOR_TYPE CSceneNodeAnimatorCameraMaya::getType() const
+{
+	return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(8);
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+bool CSceneNodeAnimatorCameraMaya::isEventReceiverEnabled() const
+{
+	return true;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 CSceneNodeAnimatorCameraMaya::~CSceneNodeAnimatorCameraMaya()
 {
 	if (m_cursorControl)
 		m_cursorControl->drop();
 }
-
-bool CSceneNodeAnimatorCameraMaya::onEvent(const SEvent &event)
-{
-	if (event.m_unk_0 != EVENT_MOUSE)
-		return false;
-
-	switch (event.m_mouseEvent)
-	{
-	case LMOUSE_PRESSED_DOWN:
-		m_unk_C[0] = true;
-		break;
-	case RMOUSE_PRESSED_DOWN:
-		m_unk_C[2] = true;
-		break;
-	case MMOUSE_PRESSED_DOWN:
-		m_unk_C[1] = true;
-		break;
-	case LMOUSE_LEFT_UP:
-		m_unk_C[0] = false;
-		break;
-	case RMOUSE_LEFT_UP:
-		m_unk_C[2] = false;
-		break;
-	case MMOUSE_LEFT_UP:
-		m_unk_C[1] = false;
-		break;
-	case MOUSE_MOVED:
-		m_unk_70 = m_cursorControl->getRelativePosition();
-		break;
-	case MOUSE_WHEEL:
-	case MOUSE_COUNT:
-		return false;
-	}
-	return true;
+}
 }
 
+namespace glitch {
+namespace scene {
 void CSceneNodeAnimatorCameraMaya::animateNode(ISceneNode *node, unsigned int timeMs)
 {
 	// Left button: rotate around the camera pivot
@@ -227,71 +212,147 @@ void CSceneNodeAnimatorCameraMaya::animateNode(ISceneNode *node, unsigned int ti
 	camera->setTarget(m_unk_54);
 	camera->setUpVector(upVector);
 }
-
-bool CSceneNodeAnimatorCameraMaya::isMouseKeyDown(int key)
-{
-	return m_unk_C[key];
+}
 }
 
-void CSceneNodeAnimatorCameraMaya::allKeysUp()
-{
-	for (int i = 0; i < 3; ++i)
-		m_unk_C[i] = false;
-}
-
-void CSceneNodeAnimatorCameraMaya::setRotateSpeed(float speed)
-{
-	m_rotateSpeed = speed;
-}
-
-void CSceneNodeAnimatorCameraMaya::setMoveSpeed(float speed)
-{
-	m_moveSpeed = speed;
-}
-
-void CSceneNodeAnimatorCameraMaya::setZoomSpeed(float speed)
-{
-	m_zoomSpeed = speed;
-}
-
-float CSceneNodeAnimatorCameraMaya::getRotateSpeed() const
-{
-	return m_rotateSpeed;
-}
-
-float CSceneNodeAnimatorCameraMaya::getMoveSpeed() const
-{
-	return m_moveSpeed;
-}
-
-float CSceneNodeAnimatorCameraMaya::getZoomSpeed() const
-{
-	return m_zoomSpeed;
-}
-
+namespace glitch {
+namespace scene {
 ISceneNodeAnimator *CSceneNodeAnimatorCameraMaya::createClone()
 {
 	CSceneNodeAnimatorCameraMaya *newAnimator =
 		new CSceneNodeAnimatorCameraMaya(m_cursorControl, m_rotateSpeed, m_zoomSpeed, m_moveSpeed);
 	return newAnimator;
 }
+}
+}
 
-bool CSceneNodeAnimatorCameraMaya::isEventReceiverEnabled() const
+namespace glitch {
+namespace scene {
+float CSceneNodeAnimatorCameraMaya::getZoomSpeed() const
 {
+	return m_zoomSpeed;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+float CSceneNodeAnimatorCameraMaya::getMoveSpeed() const
+{
+	return m_moveSpeed;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+float CSceneNodeAnimatorCameraMaya::getRotateSpeed() const
+{
+	return m_rotateSpeed;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+void CSceneNodeAnimatorCameraMaya::setZoomSpeed(float speed)
+{
+	m_zoomSpeed = speed;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+void CSceneNodeAnimatorCameraMaya::setMoveSpeed(float speed)
+{
+	m_moveSpeed = speed;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+void CSceneNodeAnimatorCameraMaya::setRotateSpeed(float speed)
+{
+	m_rotateSpeed = speed;
+}
+}
+}
+
+// place unknown
+namespace glitch {
+namespace scene {
+CSceneNodeAnimatorCameraMaya::CSceneNodeAnimatorCameraMaya(gui::ICursorControl *cursor, float rotate, float zoom, float translate)
+	: m_cursorControl(cursor), m_unk_20(false), m_unk_21(false), m_unk_22(false),
+	m_unk_23(false), m_zoomSpeed(zoom), m_rotateSpeed(rotate), m_moveSpeed(translate),
+	m_unk_48(70.0f), m_unk_4C(0.0f), m_unk_50(0.0f), m_sceneNode(0), m_unk_70(0.5f, 0.5f)
+{
+	if (m_cursorControl)
+	{
+		m_cursorControl->grab();
+		m_unk_70 = m_cursorControl->getRelativePosition();
+	}
+
+	allKeysUp();
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+bool CSceneNodeAnimatorCameraMaya::onEvent(const SEvent &event)
+{
+	if (event.m_unk_0 != EVENT_MOUSE)
+		return false;
+
+	switch (event.m_mouseEvent)
+	{
+	case LMOUSE_PRESSED_DOWN:
+		m_unk_C[0] = true;
+		break;
+	case RMOUSE_PRESSED_DOWN:
+		m_unk_C[2] = true;
+		break;
+	case MMOUSE_PRESSED_DOWN:
+		m_unk_C[1] = true;
+		break;
+	case LMOUSE_LEFT_UP:
+		m_unk_C[0] = false;
+		break;
+	case RMOUSE_LEFT_UP:
+		m_unk_C[2] = false;
+		break;
+	case MMOUSE_LEFT_UP:
+		m_unk_C[1] = false;
+		break;
+	case MOUSE_MOVED:
+		m_unk_70 = m_cursorControl->getRelativePosition();
+		break;
+	case MOUSE_WHEEL:
+	case MOUSE_COUNT:
+		return false;
+	}
 	return true;
 }
-
-E_SCENE_NODE_ANIMATOR_TYPE CSceneNodeAnimatorCameraMaya::getType() const
-{
-	return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(8);
+}
 }
 
-}}
-
-namespace glitch { namespace scene {
-
-ISceneNodeAnimatorCameraMaya::~ISceneNodeAnimatorCameraMaya()
+namespace glitch {
+namespace scene {
+bool CSceneNodeAnimatorCameraMaya::isMouseKeyDown(int key)
 {
+	return m_unk_C[key];
+}
+}
 }
 
-}}
+namespace glitch {
+namespace scene {
+void CSceneNodeAnimatorCameraMaya::allKeysUp()
+{
+	for (int i = 0; i < 3; ++i)
+		m_unk_C[i] = false;
+}
+}
+}

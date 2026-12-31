@@ -430,7 +430,7 @@ void ISceneNode::removeAll()
 
 ISceneNode *ISceneNode::getSceneNodeFromUID(const char *uid)
 {
-    if (strcmp(getUID(), uid) == 0)
+    if (strcasecmp(getUID(), uid) == 0)
         return this;
     for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it) {
         ISceneNode *node = it->getSceneNodeFromUID(uid);
@@ -442,7 +442,7 @@ ISceneNode *ISceneNode::getSceneNodeFromUID(const char *uid)
 
 ISceneNode *ISceneNode::getSceneNodeFromName(const char *name)
 {
-    if (strcmp(getName(), name) == 0)
+    if (strcasecmp(getName(), name) == 0)
         return this;
     for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it) {
         ISceneNode *node = it->getSceneNodeFromName(name);
@@ -454,7 +454,7 @@ ISceneNode *ISceneNode::getSceneNodeFromName(const char *name)
 
 ISceneNode *ISceneNode::getSceneNodeFromScopeID(const char *scopeID)
 {
-    if (strcmp(getScopeID(), scopeID) == 0)
+    if (strcasecmp(getScopeID(), scopeID) == 0)
         return this;
     for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it) {
         ISceneNode *node = it->getSceneNodeFromScopeID(scopeID);

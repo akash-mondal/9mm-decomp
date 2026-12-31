@@ -20,17 +20,13 @@ namespace gameswf {
 
 void removeHTML(tu_string &str)
 {
-    const unsigned char tag = static_cast<unsigned char>(str.m_unk_0);
-    const char *base = (tag != 0xff) ? str.m_unk_1 : str.m_unk_C;
+    const char *base = str.c_str();
     const char *close_tag = std::strstr(base, "</");
-    int len = (tag != 0xff) ? static_cast<signed char>(str.m_unk_0) : str.m_unk_4;
-
-    if (len <= 0 || close_tag == NULL) {
+    if (str.length() < 0)
         return;
-    }
 
-    const char *p = close_tag;
-    while (p > base) {
+    const char *begin = base - 1;
+    for (const char *p = close_tag; p > begin; --p) {
         if (*p == '>') {
             const char *start = p + 1;
             int out_len = static_cast<int>(close_tag - start);
@@ -44,7 +40,6 @@ void removeHTML(tu_string &str)
             }
             return;
         }
-        --p;
     }
 }
 

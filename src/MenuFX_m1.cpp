@@ -38,7 +38,7 @@ static inline gameswf::character *GetCharacter(gameswf::weak_ptr<gameswf::charac
 static inline bool HasControllerCharacter(RenderFX *fx)
 {
     for (int i = 0; i < 4; ++i) {
-        if ((&fx->m_controller)[i].m_unk_1C.m_traits_info)
+        if (fx->m_controller[i].m_unk_1C.m_traits_info)
             return true;
     }
     return false;
@@ -167,7 +167,7 @@ void MenuFX::SetMenu(const char *name, bool push)
                 previous->m_unk_58 = 2;
         }
 
-        previous->m_unk_50 = m_controller.m_unk_10.m_traits_info;
+        previous->m_unk_50 = m_controller[0].m_unk_10.m_traits_info;
 
         if (m_inputBehavior & 8) {
             if (GetCharacter(state->m_unk_48)->is(2)) {

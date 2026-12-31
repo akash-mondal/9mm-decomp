@@ -732,15 +732,16 @@ void IVideoDriver::onResize(const core::dimension2di &size)
         framebuffer->m_unk_34.Height = height - area.getHeight();
         framebuffer->m_unk_34.Width = width - area.getWidth();
     }
-    const core::dimension2di available(width - framebuffer->m_unk_34.Width, height - framebuffer->m_unk_34.Height);
+    width -= framebuffer->m_unk_34.Width;
+    height -= framebuffer->m_unk_34.Height;
 
     const core::recti viewport(framebuffer->m_unk_1C);
     if (viewport.getWidth() == framebuffer->m_unk_C.Width && viewport.getHeight() == framebuffer->m_unk_C.Height) {
-        framebuffer->m_unk_C = available;
+        framebuffer->m_unk_C = core::dimension2di(width, height);
         framebuffer->setViewport(core::recti(0, 0, framebuffer->m_unk_C.Width, framebuffer->m_unk_C.Height));
     } else {
-        framebuffer->m_unk_C = available;
-        framebuffer->setViewport(core::recti(viewport));
+        framebuffer->m_unk_C = core::dimension2di(width, height);
+        framebuffer->setViewport(viewport);
     }
 }
 
@@ -751,22 +752,25 @@ boost::intrusive_ptr<ITexture> IVideoDriver::createTexture(const char *name, con
         os::Printer::logf(ELOGL_3, "adding texture %s: %s type not supported", name, getName(type));
         return boost::intrusive_ptr<ITexture>();
     }
-    if (desc.m_unk_10 == 0 || desc.m_unk_14 == 0 || desc.m_unk_18 == 0) {
-        os::Printer::logf(ELOGL_3, "adding texture %s: null dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
+    const unsigned int width = desc.m_unk_10;
+    const unsigned int height = desc.m_unk_14;
+    const unsigned int depth = desc.m_unk_18;
+    if (width == 0 || height == 0 || depth == 0) {
+        os::Printer::logf(ELOGL_3, "adding texture %s: null dimension not supported (provided: %dx%dx%u)", name, width, height, depth);
         return boost::intrusive_ptr<ITexture>();
     }
-    if (!queryFeature(EDF_NON_SQUARE_TEXTURES) && (desc.m_unk_10 != desc.m_unk_14 || (type == ETT_3_D && desc.m_unk_18 != desc.m_unk_10))) {
-        os::Printer::logf(ELOGL_3, "adding texture %s: non square dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
+    if (!queryFeature(EDF_NON_SQUARE_TEXTURES) && (width != height || (type == ETT_3_D && depth != width))) {
+        os::Printer::logf(ELOGL_3, "adding texture %s: non square dimension not supported (provided: %dx%dx%u)", name, width, height, depth);
         return boost::intrusive_ptr<ITexture>();
     }
     if (type != ETT_RECTANGLE && !queryFeature(EDF_NON_POWER_OF_TWO_TEXTURES)
-        && (!isPowerOfTwo(desc.m_unk_10) || !isPowerOfTwo(desc.m_unk_14) || (type == ETT_3_D && !isPowerOfTwo(desc.m_unk_18)))) {
-        os::Printer::logf(ELOGL_3, "adding texture %s: non power-of-two dimension not supported (provided: %dx%dx%u)", name, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18);
+        && (!isPowerOfTwo(width) || !isPowerOfTwo(height) || (type == ETT_3_D && !isPowerOfTwo(depth)))) {
+        os::Printer::logf(ELOGL_3, "adding texture %s: non power-of-two dimension not supported (provided: %dx%dx%u)", name, width, height, depth);
         return boost::intrusive_ptr<ITexture>();
     }
 
     const E_PIXEL_FORMAT format = desc.m_unk_4;
-    if (desc.m_unk_10 % getBlockWidth(format) || desc.m_unk_14 % getBlockHeight(format) || desc.m_unk_18 % getBlockDepth(format)) {
+    if (width % getBlockWidth(format) || height % getBlockHeight(format) || depth % getBlockDepth(format)) {
         os::Printer::logf(ELOGL_3, "adding texture %s: texture size is not a multiple of its pixel format's (%s) block size (%ux%ux%u)", name, getName(format), getBlockWidth(format), getBlockHeight(format), getBlockDepth(format));
         return boost::intrusive_ptr<ITexture>();
     }

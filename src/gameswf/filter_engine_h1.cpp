@@ -161,26 +161,32 @@ void filter_engine::apply_blur_h(params &p)
 
 void filter_engine::apply(params &p)
 {
-    filter *f = reinterpret_cast<filter *>(p.m_unk_0);
-    if (f->m_unk_0 == 1) {
-        if (f->m_unk_20 > 0.0f) {
+    switch (reinterpret_cast<filter *>(p.m_unk_0)->m_unk_0) {
+    case 1:
+        if (reinterpret_cast<filter *>(p.m_unk_0)->m_unk_20 > 0.0f) {
             apply_blur_h(p);
             std::swap(p.m_unk_4, p.m_unk_20);
         }
-        if (f->m_unk_24 > 0.0f) {
+        if (reinterpret_cast<filter *>(p.m_unk_0)->m_unk_24 > 0.0f) {
             apply_blur_v(p);
             std::swap(p.m_unk_4, p.m_unk_20);
         }
         std::swap(p.m_unk_4, p.m_unk_20);
-    } else if (f->m_unk_0 == 2) {
+        break;
+    case 2: {
         std::swap(p.m_unk_4, p.m_unk_20);
         unsigned char *dst = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0);
         for (int y = 0; y < p.m_unk_20.m_unk_10; ++y) {
             memset(dst, 0, p.m_unk_20.m_unk_14);
             dst += p.m_unk_20.m_unk_14;
         }
-    } else if (f->m_unk_0 == 0) {
+        break;
+    }
+    case 0:
         copy(p.m_unk_4, p.m_unk_20);
+        break;
+    default:
+        break;
     }
 }
 

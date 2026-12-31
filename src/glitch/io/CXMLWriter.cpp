@@ -8,7 +8,6 @@ extern "C" unsigned long wcslen(const wchar_t *);
 
 namespace glitch { namespace io {
 
-namespace {
 struct XMLSpecialCharacters {
     wchar_t Character;
     const wchar_t *Symbol;
@@ -21,8 +20,6 @@ static const XMLSpecialCharacters XMLWSChar[] = {
     { L'"', L"&quot;" },
     { 0, 0 }
 };
-}
-
 CXMLWriter::CXMLWriter(IWriteFile *file)
     : IXMLWriter(), m_memoryWriteFile(static_cast<CMemoryWriteFile *>(file)), m_unk_C(0), m_unk_10(false)
 {

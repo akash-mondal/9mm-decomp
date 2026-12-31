@@ -22,8 +22,13 @@ FORCE_INLINE const char *get_buffer() const { return const_cast<tu_string *>(thi
     FORCE_INLINE bool operator!=(const char *other) const { return strcmp(c_str(), other) != 0; }
     FORCE_INLINE bool operator==(const tu_string &other) const { if (this == &other) return true; return strcmp(c_str(), other.c_str()) == 0; }
     FORCE_INLINE bool operator!=(const tu_string &other) const { return !(*this == other); }
+    FORCE_INLINE bool operator<(const char *other) const { return strcmp(c_str(), other) < 0; }
+    FORCE_INLINE bool operator<(const tu_string &other) const { return *this < other.c_str(); }
+    FORCE_INLINE bool operator>(const char *other) const { return strcmp(c_str(), other) > 0; }
+    FORCE_INLINE bool operator>(const tu_string &other) const { return *this > other.c_str(); }
     FORCE_INLINE char &operator[](int index) { if (using_heap() == false) return m_unk_1[index]; else return m_unk_C[index]; }
     FORCE_INLINE const char &operator[](int index) const { return (*const_cast<tu_string *>(this))[index]; }
+    FORCE_INLINE const gameswf::tu_stringi &to_tu_stringi() const { return *reinterpret_cast<const gameswf::tu_stringi *>(this); }
     FORCE_INLINE void clear() { resize(0); }
 
     // real functions of the program

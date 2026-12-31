@@ -10,6 +10,10 @@
 namespace glitch { namespace video {
 
 //! constructor
+CVideoModeList::~CVideoModeList()
+{
+}
+
 CVideoModeList::CVideoModeList()
 {
 	m_desktopDepth = 0;

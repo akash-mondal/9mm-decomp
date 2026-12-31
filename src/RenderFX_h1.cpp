@@ -53,7 +53,7 @@ int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
         return 0;
     }
 
-    RenderFX::Controller &controller = (&m_controller)[index];
+    RenderFX::Controller &controller = m_controller[index];
     const float lastY = reinterpret_cast<const float &>(controller.m_unk_4);
     const float lastX = reinterpret_cast<const float &>(controller.m_unk_0);
     const int lastButtons = controller.m_unk_C;
@@ -209,17 +209,14 @@ int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
                 event.m_unk_C = localX;
                 event.m_unk_10 = localY;
                 if (m_unk_FC->CanHandleEvent(event)) {
-                    bool clicked;
-                    if (m_inputBehavior & 0x40) {
-                        SendEvent(event);
-                        clicked = false;
-                    } else {
+                    bool clicked = false;
+                    if (!(m_inputBehavior & 0x40)) {
                         clicked = GotoFrame(focus.m_traits_info, "released", true);
-                        SendEvent(event);
                         if (!clicked) {
                             clicked = GotoFrame(focus.m_traits_info, "clicked", true);
                         }
                     }
+                    SendEvent(event);
                     if (clicked) {
                         controller.m_unk_1C.set_ref(focus.m_traits_info);
                     } else {

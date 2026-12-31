@@ -227,8 +227,10 @@ CSceneNodeAnimator *CColladaDatabase::constructAnimator() const
             ++animatedImageCount;
     }
 
-    CSceneNodeAnimator *animator = 0;
-    if (collada->m_animations.m_count || animatedImageCount || collada->m_eventsTrack) {
+    if (!collada->m_animations.m_count && !animatedImageCount && !collada->m_eventsTrack)
+        return 0;
+    CSceneNodeAnimator *animator;
+    {
         animator = m_colladaFactory->createAnimator(*this, &collada->m_animationClips);
         for (int i = 0; i < getCollada()->m_animations.m_count; ++i) {
             SAnimation *animation = &getCollada()->m_animations.m_items[i];

@@ -18,8 +18,8 @@ template<typename T0> struct array {
     FORCE_INLINE int size() const { return m_unk_4; }
     FORCE_INLINE T0 &front() { return m_unk_0[0]; }
     FORCE_INLINE const T0 &front() const { return m_unk_0[0]; }
-    FORCE_INLINE T0 &back() { return m_unk_0[m_unk_4 - 1]; }
-    FORCE_INLINE const T0 &back() const { return m_unk_0[m_unk_4 - 1]; }
+    FORCE_INLINE T0 &back() { return (*this)[m_unk_4 - 1]; }
+    FORCE_INLINE const T0 &back() const { return (*this)[m_unk_4 - 1]; }
     FORCE_INLINE iterator begin() { return m_unk_0; }
     FORCE_INLINE iterator end() { return m_unk_0 + m_unk_4; }
     FORCE_INLINE const_iterator begin() const { return m_unk_0; }

@@ -41,7 +41,7 @@ struct TrackingLog {
         return Singleton[0];
     }
 
-    glitch::core::stringc m_unk_0; // +0x0
+    std::string m_unk_0; // +0x0
     union {
         TrackingLogEntry m_entries[1000];
         struct {

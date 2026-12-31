@@ -12,6 +12,8 @@ struct membuf {
     static int capacity(int); // 0x430402
     void reserve(int); // 0x43045e
     HEADER_INLINE void resize(int); // 0x435bfe
+    FORCE_INLINE unsigned char &operator[](int index) { return static_cast<unsigned char *>(m_unk_8)[index]; }
+    FORCE_INLINE const unsigned char &operator[](int index) const { return static_cast<const unsigned char *>(m_unk_8)[index]; }
     FORCE_INLINE void append(unsigned char value)
     {
         const int old_size = m_unk_0;

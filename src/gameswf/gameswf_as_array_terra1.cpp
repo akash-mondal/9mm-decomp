@@ -52,7 +52,7 @@ void as_array_splice(const fn_call &fn)
     int first = iclamp(start, 0, size);
     int last = iclamp(start + count, 0, size);
 
-    player *p = reinterpret_cast<weak_ptr<player> *>(&fn.m_as_environment->m_smart_ptr_proxy)->get_ptr();
+    player *p = fn.m_as_environment->get_player();
     smart_ptr<as_array> removed(new (static_cast<swf::MemHint>(0)) as_array(p));
     array<as_value> rest;
     for (int i = 0; i < size; i++) {

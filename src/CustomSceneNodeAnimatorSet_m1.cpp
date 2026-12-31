@@ -120,17 +120,17 @@ void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
             m_animationSet->getBinding(trackIndex + m_unk_4C);
 
         if (binding->m_unk_4) {
-            if (m_deltaAnimator) {
+            if (!m_deltaAnimator) {
+                getAnimationTrackEx(trackIndex)->applyValue(
+                    reinterpret_cast<void *>(binding->m_unk_4),
+                    target,
+                    m_unk_34[trackIndex]);
+            } else {
                 std::vector<char, glitch::core::SAllocator<char> > buffer;
                 buffer.resize(static_cast<size_t>(getTargetSize(trackIndex)), 0);
                 getAnimationTrackEx(trackIndex)->applyValue(
                     reinterpret_cast<void *>(binding->m_unk_4),
                     &buffer[0],
-                    m_unk_34[trackIndex]);
-            } else {
-                getAnimationTrackEx(trackIndex)->applyValue(
-                    reinterpret_cast<void *>(binding->m_unk_4),
-                    target,
                     m_unk_34[trackIndex]);
             }
         }
@@ -141,13 +141,14 @@ void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
             accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
             accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
 
-            int &keyHint = singleKey ? m_unk_40[0] : m_unk_40[trackIndex];
-            if (m_deltaAnimator) {
-                accessor.applyValue(m_unk_DC, static_cast<int>(animTime), target,
-                                    m_unk_34[trackIndex], keyHint, useLoop);
-            } else {
+            if (!m_deltaAnimator) {
                 accessor.applyValue(static_cast<int>(animTime), target,
-                                    m_unk_34[trackIndex], keyHint, useLoop);
+                                    m_unk_34[trackIndex],
+                                    singleKey ? m_unk_40[0] : m_unk_40[trackIndex], useLoop);
+            } else {
+                accessor.applyValue(m_unk_DC, static_cast<int>(animTime), target,
+                                    m_unk_34[trackIndex],
+                                    singleKey ? m_unk_40[0] : m_unk_40[trackIndex], useLoop);
             }
         }
     }

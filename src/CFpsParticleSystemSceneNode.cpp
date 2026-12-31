@@ -199,7 +199,7 @@ void CFpsParticleSystemSceneNode::render(void *renderData)
     }
 
     glitch::core::vector3df view(0.0f, 0.0f, 0.0f);
-    glitch::core::matrix4 m(reinterpret_cast<const glitch::core::matrix4 &>(camera->getViewFrustum().m_unk_84));
+    glitch::core::matrix4 m(camera->getViewFrustum().m_matrices[glitch::scene::SViewFrustum::MATRIX_VIEW]);
     view = glitch::core::vector3df(-m[2], -m[6], -m[10]);
     view *= -1.0f;
 

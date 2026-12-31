@@ -58,18 +58,6 @@ int glitch::scene::IParticleFadeOutAffector::getType() const
 
 namespace glitch {
 namespace scene {
-CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
-: IParticleFadeOutAffector(), m_targetColor(targetColor)
-{
-
-
-	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
-}
-}
-}
-
-namespace glitch {
-namespace scene {
 int CParticleFadeOutAffector::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	const char* name = in->getAttributeName(startIndex);
@@ -119,6 +107,19 @@ void CParticleFadeOutAffector::affect(unsigned int now, glitch::scene::SParticle
 				m_targetColor, d);
 		}
 	}
+}
+}
+}
+
+// place unknown
+namespace glitch {
+namespace scene {
+CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
+: IParticleFadeOutAffector(), m_targetColor(targetColor)
+{
+
+
+	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
 }
 }
 }

@@ -103,7 +103,7 @@ struct movie_def_impl : gameswf::movie_definition_sub {
     gameswf::tu_file *m_unk_DC; // +0xDC
     gameswf::tu_file *m_unk_E0; // +0xE0
     int m_unk_E4; // +0xE4
-    gameswf::root *m_root; // +0xE8
+    gameswf::smart_ptr<gameswf::root> m_root; // +0xE8
     bool m_has_init_actions; // +0xEC
     int m_unk_F0; // +0xF0
     int m_unk_F4; // +0xF4

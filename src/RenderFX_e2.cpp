@@ -90,19 +90,13 @@ void RenderFX::SetPosition(const char* name, int x, int y)
 
 bool RenderFX::GotoFrame(gameswf::character* character, const char* frameName, bool stop)
 {
-    if (!character || !character->is(2)) {
-        return false;
-    }
-
-    {
-        gameswf::tu_stringi label(frameName);
-        if (!character->goto_labeled_frame(label)) {
-            return false;
+    if (character && character->is(2)) {
+        if (character->goto_labeled_frame(gameswf::tu_stringi(frameName))) {
+            character->set_play_state(static_cast<gameswf::character::play_state>(!stop));
+            return true;
         }
     }
-
-    character->set_play_state(static_cast<gameswf::character::play_state>(!stop));
-    return true;
+    return false;
 }
 
 void RenderFX::GotoFrame(const char* name, const char* frameName, bool stop)

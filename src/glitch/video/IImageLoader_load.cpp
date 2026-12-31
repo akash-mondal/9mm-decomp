@@ -25,13 +25,15 @@ inline void SMapTextureWrite::reset(const boost::intrusive_ptr<ITexture> &textur
         m_unk_4 = texture->map(access, face, level);
 }
 
-inline int IImageLoader::ITextureDataLoading::getSourceStep(unsigned char level) const
+int IImageLoader::ITextureDataLoading::getSourceStep(unsigned char level) const
 {
     if (m_unk_22)
         return pixel_format::computeMipmapSizeInBytes(m_unk_C->m_unk_4, m_unk_C->m_unk_10, m_unk_C->m_unk_14, m_unk_C->m_unk_18, level, m_unk_C->m_unk_8 == 1);
 
     const ITexture *texture = m_unk_10->m_texture.get();
-    return std::max(texture->m_unk_C.Height >> level, 1) * m_unk_1C * std::max(texture->m_unk_14 >> level, 1u);
+    const int height = std::max(texture->m_unk_C.Height >> level, 1);
+    const unsigned int depth = std::max(texture->m_unk_14 >> level, 1u);
+    return height * m_unk_1C * depth;
 }
 
 inline int IImageLoader::ITextureDataLoading::getFilePitch(unsigned char level) const

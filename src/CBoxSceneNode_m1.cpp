@@ -66,7 +66,7 @@ void CBoxSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
     box.MaxEdge.Z = value.MaxEdge.Z;
 }
 
-CBoxSceneNode::~CBoxSceneNode() throw()
+CBoxSceneNode::~CBoxSceneNode()
 {
     m_unk_16C = NULL;
     m_unk_170 = NULL;

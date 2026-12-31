@@ -98,9 +98,9 @@ bool default_bitmap_font_entity::get_char_image(bitmap_glyph_data *data, unsigne
             m_unk_2C.resize(count);
         if (count > 0)
             decode_pixels(glyph, count, &m_unk_2C[0]);
+        data->m_unk_8 = 4 * width;
         data->m_unk_0 = width;
         data->m_unk_4 = height;
-        data->m_unk_8 = 4 * width;
         data->m_unk_C = m_unk_2C.size() > 0 ? reinterpret_cast<const char *>(&m_unk_2C[0]) : NULL;
     }
 

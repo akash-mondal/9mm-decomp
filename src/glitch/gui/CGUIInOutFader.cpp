@@ -42,6 +42,21 @@ HEADER_INLINE IGUIInOutFader::IGUIInOutFader(IGUIEnvironment *environment, IGUIE
 
 namespace glitch {
 namespace gui {
+CGUIInOutFader::CGUIInOutFader(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
+: IGUIInOutFader(environment, parent, id, rectangle)
+{
+
+	m_unk_C4 = EFA_NOTHING;
+	m_unk_BC = 0;
+	m_unk_C0 = 0;
+
+	setColor(video::SColor(0,0,0,0));
+}
+}
+}
+
+namespace glitch {
+namespace gui {
 void CGUIInOutFader::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	IGUIInOutFader::deserializeAttributes(in,options);
@@ -195,22 +210,6 @@ namespace gui {
 glitch::video::SColor CGUIInOutFader::getColor() const
 {
 	return m_unk_C8[1];
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace gui {
-CGUIInOutFader::CGUIInOutFader(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
-: IGUIInOutFader(environment, parent, id, rectangle)
-{
-
-	m_unk_C4 = EFA_NOTHING;
-	m_unk_BC = 0;
-	m_unk_C0 = 0;
-
-	setColor(video::SColor(0,0,0,0));
 }
 }
 }

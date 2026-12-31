@@ -94,10 +94,11 @@ int RenderFX::Load(const char* path, gameswf::player_context* context)
         --end;
     }
 
-    int workdirLength = static_cast<int>(end - path) + 1;
+    const int workdirLength = static_cast<int>(end - path) + 1;
     if (workdirLength > 0) {
         gameswf::tu_string workdir(path, workdirLength);
-        m_unk_38.m_traits_info->set_workdir(workdir.c_str());
+        const char* p = workdir.m_unk_0 == 0xff ? workdir.m_unk_C : reinterpret_cast<const char*>(&workdir.m_unk_1);
+        m_unk_38.m_traits_info->set_workdir(p);
     }
 
     m_root.set_ref(m_unk_38.m_traits_info->load_file(path).m_traits_info);
@@ -142,5 +143,5 @@ int RenderFX::InvokeASCallback(
 void RenderFX::ResetFocus(int controllerIndex)
 {
     SetFocus(0, controllerIndex);
-    (&m_controller)[controllerIndex].m_unk_20.set_ref(0);
+    m_controller[controllerIndex].m_unk_20.set_ref(0);
 }

@@ -261,5 +261,13 @@ int CMorphingMesh::getType() const
     return 1;
 }
 
+CMorphingMesh::SBuffer &CMorphingMesh::SBuffer::operator=(const SBuffer &other)
+{
+    m_referenceCounted = other.m_referenceCounted;
+    m_unk_4 = other.m_unk_4;
+    m_unk_8 = other.m_unk_8;
+    return *this;
+}
+
 }
 }

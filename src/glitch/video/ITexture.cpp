@@ -29,13 +29,10 @@ ITexture::ITexture(const char *name, IVideoDriver *driver, const STextureDesc &d
     m_unk_24 = (m_unk_24 & ~0xcu) | ((desc.m_unk_8 & 3) << 2);
     m_unk_24 = (m_unk_24 & ~0xc00u) | ((desc.m_unk_C & 3) << 10);
     m_unk_24 = (m_unk_24 & ~0x3f0u) | ((desc.m_unk_4 & 0x3f) << 4);
-    m_unk_24 = (m_unk_24 & ~0x7000u) | (desc.m_unk_1C ? 0x3000 : 0x1000);
-    m_unk_24 = (m_unk_24 & ~0x38000u) | 0x8000;
-    m_unk_24 &= ~0x1c0000u;
-    m_unk_24 &= ~0xe00000u;
-    m_unk_24 &= ~0x7000000u;
-    if ((m_unk_24 >> 28) & 7)
-        m_unk_24 &= ~0x70000000u;
+    m_unk_24 = (m_unk_24 & ~0x3f000u) | ((desc.m_unk_1C ? 3 : 1) << 12) | 0x8000;
+    m_unk_24 &= ~0x0ffc0000u;
+    if (m_unk_24 & 0x70000000u)
+        m_unk_24 &= 0x8003ffffu;
     m_unk_3C = m_unk_2A - 1;
 
     // the offsets of all mipmaps, the size of one face and one dirty bit for every mipmap of every face

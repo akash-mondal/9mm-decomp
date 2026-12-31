@@ -378,7 +378,7 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
     desc.m_unk_10 = image->m_unk_10.Width;
     desc.m_unk_14 = image->m_unk_10.Height;
 
-    const bool useMipmaps = image->m_unk_28 ? ((m_unk_74 & 0x40) ? true : false) : false;
+    const bool useMipmaps = image->m_unk_28 && (m_unk_74 & 0x40);
     desc.m_unk_1C = (m_videoDriver->m_unk_60 & 0x10) ? true : useMipmaps;
     if (m_unk_74 & 0x20)
         desc.m_unk_C = 3;
@@ -395,7 +395,8 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
     }
 
     boost::intrusive_ptr<ITexture> texture = m_videoDriver->createTexture(name, desc);
-    if (texture) {
+    if (!texture)
+        return 0;
         const int levelCount = std::max(log2(desc.m_unk_10), log2(desc.m_unk_14));
         bool onlyFirstLevel = true;
         if (levelCount == image->m_unk_24)
@@ -419,7 +420,9 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
 
                 void *const *mipmaps = reinterpret_cast<void *const *>(image->m_unk_C);
                 core::dimension2di size = texture->getSize();
-                const unsigned char count = onlyFirstLevel ? 1 : texture->m_unk_2A;
+                unsigned char count = 1;
+                if (!onlyFirstLevel)
+                    count = texture->m_unk_2A;
                 for (unsigned char level = 0; level != count; ++level) {
                     SMapTextureWrite map(texture, level, ETCMF_0, EBMA_4);
                     const void *source = imageData;
@@ -438,8 +441,6 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
         if (m_unk_74 & 2)
             texture->bind(~m_unk_74 & 1);
         return texture;
-    }
-    return 0;
 }
 
 void CTextureManager::makeColorKeyTexture(const boost::intrusive_ptr<ITexture> &texture, core::position2d<int> position) const

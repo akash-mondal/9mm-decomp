@@ -23,6 +23,11 @@ int CPlayerObjectiveComponent::GetType() const
     return 8;
 }
 
+CPlayerObjectiveComponent::CPlayerObjectiveComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(false), m_unk_15(false)
+{
+}
+
 void CPlayerObjectiveComponent::Load(CMemoryStream *stream)
 {
     if (stream != 0) {
@@ -136,10 +141,4 @@ void CPlayerObjectiveComponent::ResetComponent()
 void CPlayerObjectiveComponent::ReInit()
 {
     Init();
-}
-
-// place unknown
-CPlayerObjectiveComponent::CPlayerObjectiveComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_14(false), m_unk_15(false)
-{
 }

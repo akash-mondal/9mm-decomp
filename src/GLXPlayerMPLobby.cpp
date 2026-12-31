@@ -293,10 +293,8 @@ bool GLXPlayerMPLobby::mpProcessIncomingMessages()
         if (m_thread)
             return true;
         {
-            char parsedName[50];
-            char name[50];
-            std::memset(parsedName, 0, sizeof(parsedName));
-            std::memset(name, 0, sizeof(name));
+            char parsedName[50] = {0};
+            char name[50] = {0};
             XP_API_PARSE_DATA(m_unk_7C, parsedName, 2, 0x2f);
             XP_API_PARSE_DATA(parsedName, name, 0, 0x3a);
             m_thread = new GLXPlayerPing(name, 0);

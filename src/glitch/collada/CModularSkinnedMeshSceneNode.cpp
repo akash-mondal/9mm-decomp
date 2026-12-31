@@ -31,7 +31,9 @@ CSkinnedMeshSceneNode::~CSkinnedMeshSceneNode()
 const core::matrix4 &CSkinnedMeshSceneNode::getAbsoluteTransformation() const
 {
     const ISkinnedMesh *mesh = static_cast<const ISkinnedMesh *>(m_mesh.get());
-    if (mesh->m_isSkinningEnabled || (mesh->m_unk_14 & 1))
+    if (mesh->m_isSkinningEnabled)
+        return core::IdentityMatrix;
+    if (mesh->m_unk_14 & 1)
         return core::IdentityMatrix;
     return m_unk_120 = mesh->getTransform(m_absoluteTransformation);
 }

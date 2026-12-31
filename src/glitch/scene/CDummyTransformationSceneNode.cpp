@@ -38,10 +38,10 @@ glitch::scene::ISceneNode *glitch::scene::CDummyTransformationSceneNode::clone()
 
 namespace glitch { namespace scene {
 
-DEFINED_IN_HEADER(IDummyTransformationSceneNode::IDummyTransformationSceneNode(int id)
+IDummyTransformationSceneNode::IDummyTransformationSceneNode(int id)
     : ISceneNode(id, core::vector3df(0.0f, 0.0f, 0.0f), core::quaternion(), core::vector3df(1.0f, 1.0f, 1.0f))
 {
-})
+}
 
 CDummyTransformationSceneNode::CDummyTransformationSceneNode(int id)
     : IDummyTransformationSceneNode(id), m_relativeTransformationMatrix(core::matrix4::EM4CONST_IDENTITY), m_boundingBox(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f)

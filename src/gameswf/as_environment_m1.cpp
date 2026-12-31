@@ -12,15 +12,6 @@ extern "C" int fn_00410447(const gameswf::tu_stringi &);
 
 namespace gameswf {
 
-static inline player *getEnvPlayer(const smart_ptr_proxy &proxy)
-{
-    if (proxy.m_player && !proxy.m_weak_proxy->m_unk_4) {
-        const_cast<smart_ptr_proxy &>(proxy).set_ref(0);
-        const_cast<smart_ptr_proxy &>(proxy).m_player = 0;
-    }
-    return reinterpret_cast<player *>(proxy.m_player);
-}
-
 static inline void clearValueRef(as_value &val, hash<as_object *, bool, fixed_size_hash<as_object *> > *visited, as_object *this_ptr)
 {
     if (val.m_unk_1 == 5 && val.m_tu_string) {
@@ -81,7 +72,7 @@ as_value as_environment::get_variable_raw(const tu_string &varname, const array<
     as_value val;
 
     for (int i = with_stack.m_unk_4 - 1; i >= 0; --i) {
-        as_object *obj = reinterpret_cast<as_object *>(with_stack.m_unk_0[i].m_ref_counted);
+        as_object *obj = with_stack.m_unk_0[i].m_ref_counted.get_ptr();
         if (obj && obj->get_member(*reinterpret_cast<const tu_stringi *>(&varname), &val)) {
             if (hint)
                 *hint = i;
@@ -105,20 +96,20 @@ as_value as_environment::get_variable_raw(const tu_string &varname, const array<
         return val;
     }
     case 0x22:
-        val.set_as_object(getEnvPlayer(m_smart_ptr_proxy)->get_global());
+        val.set_as_object(get_player()->get_global());
         return val;
     case 0x23:
     case 0x24:
         val.set_as_object(reinterpret_cast<as_object *>(get_root()->get_root_movie()));
         return val;
     case 0x3b:
-        val.set_as_object(getEnvPlayer(m_smart_ptr_proxy)->get_stage());
+        val.set_as_object(get_player()->get_stage());
         return val;
     default:
         break;
     }
 
-    if (getEnvPlayer(m_smart_ptr_proxy)->get_global()->get_member(*reinterpret_cast<const tu_stringi *>(&varname), &val))
+    if (get_player()->get_global()->get_member(*reinterpret_cast<const tu_stringi *>(&varname), &val))
         return val;
 
     (void)hint;
@@ -142,7 +133,7 @@ as_value as_environment::get_variable(const tu_string &varname, const array<with
             found->get_member(*reinterpret_cast<const tu_stringi *>(&varCopy), &val);
             return val;
         }
-        found = getEnvPlayer(m_smart_ptr_proxy)->get_global()->find_target(pathStr);
+        found = get_player()->get_global()->find_target(pathStr);
         if (found) {
             as_value val;
             tu_string varCopy(var);

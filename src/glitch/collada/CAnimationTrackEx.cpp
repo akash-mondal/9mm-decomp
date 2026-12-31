@@ -1,4 +1,4 @@
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/collada/CAnimationTrackEx.h"
 #include "glitch/collada/SAnimationAccessor.h"
 #include "glitch/collada/animation_track/CApplicatorInfo.h"
@@ -6,28 +6,19 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch { namespace collada {
 
-void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, bool isInterpolated) const
+
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::retrieveValue(void *data, void *value) const
 {
-    int key = 0;
-    float position;
-    if (accessor.findKeyFrameNo(0, time, key, position) & isInterpolated)
-        getKeyBasedValue(accessor, key, key + 1, position, value);
-    else
-        getKeyBasedValue(accessor, key, value);
+    memcpy(value, data, getValueSize());
+}
+}
 }
 
-void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, float weight, bool isInterpolated) const
-{
-    int key = 0;
-    float position;
-    if (accessor.findKeyFrameNo(0, time, key, position) & isInterpolated)
-        getKeyBasedValue(accessor, key, key + 1, position, value, weight);
-    else
-        getKeyBasedValue(accessor, key, value, weight);
-}
-
+namespace glitch {
+namespace collada {
 void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time, void *target, animation_track::CApplicatorInfo *applicatorInfo, bool isInterpolated) const
 {
     int key = 0;
@@ -37,7 +28,11 @@ void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time,
     else
         applyKeyBasedValue(accessor, key, target, applicatorInfo);
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time, void *target, animation_track::CApplicatorInfo *applicatorInfo, float weight, bool isInterpolated) const
 {
     int key = 0;
@@ -47,21 +42,11 @@ void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time,
     else
         applyKeyBasedValue(accessor, key, target, applicatorInfo, weight);
 }
-
-void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int trackTime, int time, void *value, int &lastKey, bool isInterpolated) const
-{
-    int key = 0;
-    float position;
-    const bool isBetweenKeys = accessor.findKeyFrameNo(0, time, key, position, lastKey);
-    int trackKey = 0;
-    accessor.findKeyFrameNo(0, trackTime, trackKey);
-    if (isBetweenKeys & isInterpolated)
-        getKeyBasedValue(accessor, trackKey, key, key + 1, position, value);
-    else
-        getKeyBasedValue(accessor, trackKey, key, value);
-    lastKey = key;
+}
 }
 
+namespace glitch {
+namespace collada {
 void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int trackTime, int time, void *target, animation_track::CApplicatorInfo *applicatorInfo, int &lastKey, bool isInterpolated) const
 {
     int key = 0;
@@ -75,29 +60,11 @@ void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int track
         applyKeyBasedValue(accessor, trackKey, key, target);
     lastKey = key;
 }
-
-void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, int &lastKey, bool isInterpolated) const
-{
-    int key = 0;
-    float position;
-    if (accessor.findKeyFrameNo(0, time, key, position, lastKey) & isInterpolated)
-        getKeyBasedValue(accessor, key, key + 1, position, value);
-    else
-        getKeyBasedValue(accessor, key, value);
-    lastKey = key;
+}
 }
 
-void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, int &lastKey, float weight, bool isInterpolated) const
-{
-    int key = 0;
-    float position;
-    if (accessor.findKeyFrameNo(0, time, key, position, lastKey) & isInterpolated)
-        getKeyBasedValue(accessor, key, key + 1, position, value, weight);
-    else
-        getKeyBasedValue(accessor, key, value, weight);
-    lastKey = key;
-}
-
+namespace glitch {
+namespace collada {
 void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time, void *target, animation_track::CApplicatorInfo *applicatorInfo, int &lastKey, bool isInterpolated) const
 {
     int key = 0;
@@ -108,7 +75,11 @@ void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time,
         applyKeyBasedValue(accessor, key, target, applicatorInfo);
     lastKey = key;
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time, void *target, animation_track::CApplicatorInfo *applicatorInfo, int &lastKey, float weight, bool isInterpolated) const
 {
     int key = 0;
@@ -119,10 +90,82 @@ void CAnimationTrackEx::applyValue(const SAnimationAccessor &accessor, int time,
         applyKeyBasedValue(accessor, key, target, applicatorInfo, weight);
     lastKey = key;
 }
-
-void CAnimationTrackEx::retrieveValue(void *data, void *value) const
-{
-    memcpy(value, data, getValueSize());
+}
 }
 
-}}
+// place unknown
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, bool isInterpolated) const
+{
+    int key = 0;
+    float position;
+    if (accessor.findKeyFrameNo(0, time, key, position) & isInterpolated)
+        getKeyBasedValue(accessor, key, key + 1, position, value);
+    else
+        getKeyBasedValue(accessor, key, value);
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, float weight, bool isInterpolated) const
+{
+    int key = 0;
+    float position;
+    if (accessor.findKeyFrameNo(0, time, key, position) & isInterpolated)
+        getKeyBasedValue(accessor, key, key + 1, position, value, weight);
+    else
+        getKeyBasedValue(accessor, key, value, weight);
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int trackTime, int time, void *value, int &lastKey, bool isInterpolated) const
+{
+    int key = 0;
+    float position;
+    const bool isBetweenKeys = accessor.findKeyFrameNo(0, time, key, position, lastKey);
+    int trackKey = 0;
+    accessor.findKeyFrameNo(0, trackTime, trackKey);
+    if (isBetweenKeys & isInterpolated)
+        getKeyBasedValue(accessor, trackKey, key, key + 1, position, value);
+    else
+        getKeyBasedValue(accessor, trackKey, key, value);
+    lastKey = key;
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, int &lastKey, bool isInterpolated) const
+{
+    int key = 0;
+    float position;
+    if (accessor.findKeyFrameNo(0, time, key, position, lastKey) & isInterpolated)
+        getKeyBasedValue(accessor, key, key + 1, position, value);
+    else
+        getKeyBasedValue(accessor, key, value);
+    lastKey = key;
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+void CAnimationTrackEx::getValue(const SAnimationAccessor &accessor, int time, void *value, int &lastKey, float weight, bool isInterpolated) const
+{
+    int key = 0;
+    float position;
+    if (accessor.findKeyFrameNo(0, time, key, position, lastKey) & isInterpolated)
+        getKeyBasedValue(accessor, key, key + 1, position, value, weight);
+    else
+        getKeyBasedValue(accessor, key, value, weight);
+    lastKey = key;
+}
+}
+}

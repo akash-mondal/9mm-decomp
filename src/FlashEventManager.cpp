@@ -14,11 +14,33 @@
 #include "game/gxGameState.h"
 
 float GetDeviceScaleFactor();
-
 struct FlashEventStorage {
     char m_unk_0[0x40];
     const EventManager *m_unk_40;
 };
+enum
+{
+    STATE_PLAYING = 1,
+
+    OBJECT_TYPE_2 = 2,
+    OBJECT_TYPE_3 = 3,
+    OBJECT_TYPE_10 = 10,
+    OBJECT_TYPE_17 = 17,
+
+    OBJECT_257 = 0x101,
+    OBJECT_274 = 0x112,
+    OBJECT_479 = 0x1df,
+    OBJECT_485 = 0x1e5,
+    OBJECT_495 = 0x1ef
+};
+static inline bool IsUsable(const FlashEventableObject *object)
+{
+    return object->m_unk_4 != FlashEventableObject::E_STATE_4 && object->m_unk_4 != FlashEventableObject::E_STATE_1;
+}
+static inline bool IsType(const FlashEventableObject *object, int type)
+{
+    return object->m_unk_C == type;
+}
 
 void FlashEventManager::Update()
 {
@@ -59,119 +81,6 @@ void FlashEventManager::Update()
         (*object)->Update();
         ++object;
     }
-}
-
-FlashEventManager::~FlashEventManager()
-{
-}
-
-void FlashEventManager::RemoveAllObjects()
-{
-    m_unk_4.clear();
-}
-
-void FlashEventManager::OnInterrupt(bool)
-{
-    ClearAllEvents();
-
-    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
-         object != std::list<FlashEventableObject *>::const_iterator(m_unk_4.end()); ++object) {
-        FlashEventableObject *eventObject = *object;
-        if (eventObject->m_unk_4 != FlashEventableObject::E_STATE_1 &&
-            eventObject->m_unk_4 != FlashEventableObject::E_STATE_4) {
-            eventObject->SetState(FlashEventableObject::E_STATE_0);
-        }
-
-        if (eventObject->m_unk_C == 12) {
-            FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(eventObject);
-            arrowMenu->ResetInitialContentPos();
-            arrowMenu->EndSlide(false);
-        }
-    }
-}
-
-void FlashEventManager::Remove(FlashEventableObject *eventObject)
-{
-    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
-         object != m_unk_4.end(); ++object) {
-        if (*object == eventObject) {
-            m_unk_4.erase(object);
-            break;
-        }
-    }
-}
-
-FlashEventableObject *FlashEventManager::GetObject(int objectId)
-{
-    const int id = objectId;
-    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
-         object != m_unk_4.end(); ++object) {
-        FlashEventableObject *eventObject = *object;
-        if (eventObject->m_unk_8 == id) {
-            return eventObject;
-        }
-    }
-    return NULL;
-}
-
-void FlashEventManager::Add(FlashEventableObject *button)
-{
-    if (button == NULL) {
-        printf("assert %s failed(%d) %s\n", "button != NULL", 0x75,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Menu/FlashEventManager.cpp");
-    }
-    m_unk_4.push_back(button);
-}
-
-void FlashEventManager::ClearAllEvents()
-{
-    m_unk_14.clear();
-    m_unk_C.clear();
-}
-
-void FlashEventManager::SetMenuBehavior(FlashEventManager::MenuBehavior behavior)
-{
-    m_menuBehavior = behavior;
-}
-
-void FlashEventManager::SetHandler(MenuState *menuState)
-{
-    m_menuState = menuState;
-    if (menuState) {
-        menuState->SetupMenuForInput();
-    }
-}
-
-FlashEventManager::FlashEventManager()
-    : m_menuState(0)
-    , m_menuBehavior(MENU_BEHAVIOR_0)
-{
-}
-
-enum
-{
-    STATE_PLAYING = 1,
-
-    OBJECT_TYPE_2 = 2,
-    OBJECT_TYPE_3 = 3,
-    OBJECT_TYPE_10 = 10,
-    OBJECT_TYPE_17 = 17,
-
-    OBJECT_257 = 0x101,
-    OBJECT_274 = 0x112,
-    OBJECT_479 = 0x1df,
-    OBJECT_485 = 0x1e5,
-    OBJECT_495 = 0x1ef
-};
-
-static inline bool IsUsable(const FlashEventableObject *object)
-{
-    return object->m_unk_4 != FlashEventableObject::E_STATE_4 && object->m_unk_4 != FlashEventableObject::E_STATE_1;
-}
-
-static inline bool IsType(const FlashEventableObject *object, int type)
-{
-    return object->m_unk_C == type;
 }
 
 void FlashEventManager::ProcessEventAsync(const IEvent *event, const EventManager *)
@@ -341,6 +250,59 @@ void FlashEventManager::ProcessEventAsync(const IEvent *event, const EventManage
     }
 }
 
+FlashEventManager::~FlashEventManager()
+{
+}
+
+void FlashEventManager::RemoveAllObjects()
+{
+    m_unk_4.clear();
+}
+
+void FlashEventManager::OnInterrupt(bool)
+{
+    ClearAllEvents();
+
+    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
+         object != std::list<FlashEventableObject *>::const_iterator(m_unk_4.end()); ++object) {
+        FlashEventableObject *eventObject = *object;
+        if (eventObject->m_unk_4 != FlashEventableObject::E_STATE_1 &&
+            eventObject->m_unk_4 != FlashEventableObject::E_STATE_4) {
+            eventObject->SetState(FlashEventableObject::E_STATE_0);
+        }
+
+        if (eventObject->m_unk_C == 12) {
+            FlashArrowMenu *arrowMenu = static_cast<FlashArrowMenu *>(eventObject);
+            arrowMenu->ResetInitialContentPos();
+            arrowMenu->EndSlide(false);
+        }
+    }
+}
+
+void FlashEventManager::Remove(FlashEventableObject *eventObject)
+{
+    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
+         object != m_unk_4.end(); ++object) {
+        if (*object == eventObject) {
+            m_unk_4.erase(object);
+            break;
+        }
+    }
+}
+
+FlashEventableObject *FlashEventManager::GetObject(int objectId)
+{
+    const int id = objectId;
+    for (std::list<FlashEventableObject *>::iterator object = m_unk_4.begin();
+         object != m_unk_4.end(); ++object) {
+        FlashEventableObject *eventObject = *object;
+        if (eventObject->m_unk_8 == id) {
+            return eventObject;
+        }
+    }
+    return NULL;
+}
+
 void FlashEventManager::ProcessEventSync(const IEvent *event, const EventManager *)
 {
     const unsigned int evSize = event->GetSize();
@@ -350,4 +312,38 @@ void FlashEventManager::ProcessEventSync(const IEvent *event, const EventManager
     EventHolder holder;
     memcpy(&holder, event, evSize);
     m_unk_14.push_back(holder);
+}
+
+void FlashEventManager::Add(FlashEventableObject *button)
+{
+    if (button == NULL) {
+        printf("assert %s failed(%d) %s\n", "button != NULL", 0x75,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Menu/FlashEventManager.cpp");
+    }
+    m_unk_4.push_back(button);
+}
+
+void FlashEventManager::ClearAllEvents()
+{
+    m_unk_14.clear();
+    m_unk_C.clear();
+}
+
+void FlashEventManager::SetMenuBehavior(FlashEventManager::MenuBehavior behavior)
+{
+    m_menuBehavior = behavior;
+}
+
+void FlashEventManager::SetHandler(MenuState *menuState)
+{
+    m_menuState = menuState;
+    if (menuState) {
+        menuState->SetupMenuForInput();
+    }
+}
+
+FlashEventManager::FlashEventManager()
+    : m_menuState(0)
+    , m_menuBehavior(MENU_BEHAVIOR_0)
+{
 }

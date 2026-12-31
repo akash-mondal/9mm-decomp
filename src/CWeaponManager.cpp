@@ -79,7 +79,7 @@ static const float SNIPER_RANGE = 20000.0f;
 static const float LOCK_RADIUS = 40.0f;
 static const float LOCK_RADIUS_BULLET_TIME = 60.0f;
 static const float AIM_ASSIST_SPEED = 0.016f;
-static const double RADIANS_TO_DEGREES = 57.29577951308232;
+static const double RADIANS_TO_DEGREES = glitch::core::RADTODEG;
 #define SOUND_SWITCH_WEAPON "sfx_switch_weapon"
 #define HUD static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())
 
@@ -1025,8 +1025,7 @@ void CWeaponManager::GetAimRay(glitch::core::line3df &ray, CZone *&zone)
     const float radius = player->GetRadius();
     const glitch::core::vector2df offset = glitch::core::vector2df(ray.start.X, ray.start.Y) - playerPosition;
     const float distance = std::max(0.0f, offset.getLength() - radius + 5.0f);
-    const float scale = 1.0f / horizontal.getLength();
-    ray.start -= direction * distance * scale;
+    ray.start -= direction * distance / horizontal.getLength();
 
     player = CLevel::GetLevel()->GetPlayer();
     zone = player->m_unk_CC->CheckChangedZone(player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, 10.0f), ray.start, NULL);

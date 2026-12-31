@@ -370,7 +370,7 @@ void CMaterialRendererManager::removeAllBatchBaker()
     for (Names::const_iterator it = m_names.begin(); it != m_names.end(); ++it) {
         boost::intrusive_ptr<CMaterialRenderer> renderer = getMaterialRenderer(it->second.m_id);
         for (unsigned char i = 0; i < renderer->m_unk_10; ++i) {
-            const STechnique technique = renderer->m_unk_18[i];
+            const STechnique &technique = renderer->m_unk_18[i];
             for (unsigned char j = 0; j != technique.m_unk_4; ++j)
                 technique.m_renderPass[j].m_shader->removeBatchBaker();
         }
@@ -439,7 +439,8 @@ void CMaterialRendererManager::clearUnusedInstance(unsigned short id)
 
 void CMaterialRendererManager::clearUnusedInstances()
 {
-    for (Names::iterator it = m_names.begin(); it != m_names.end(); ++it)
+    const Names &names = m_names;
+    for (Names::const_iterator it = names.begin(); it != names.end(); ++it)
         clearUnusedInstance(it->second.m_id);
 }
 
@@ -588,8 +589,7 @@ CMaterialRendererManager::STemporaryID CMaterialRendererManager::endTechnique(bo
             if (!shader)
                 continue;
             for (int stage = 0; stage < 2; ++stage) {
-                const unsigned short parameterCount = shader->m_parameterLists[stage].m_count;
-                for (unsigned short j = 0; j != parameterCount; ++j) {
+                for (unsigned short j = 0, parameterCount = shader->m_parameterLists[stage].m_count; j != parameterCount; ++j) {
                     if (isBindableParameter(shader->m_parameterLists[stage].m_parameters[j].m_type))
                         light = autoAddAndBindParameter(pass, j, static_cast<E_SHADER_STAGE>(stage), light, lightCount);
                 }
@@ -814,7 +814,7 @@ SRenderState::SRenderState()
 namespace detail { namespace renderpass {
 
 // packs the state of the driver for a pass
-inline SRenderState::SRenderState(const video::SRenderState &state)
+SRenderState::SRenderState(const video::SRenderState &state)
     : m_unk_8(state.m_unk_14), m_unk_C(state.m_unk_28), m_unk_10(state.m_unk_2C), m_unk_1C(state.m_unk_38)
 {
     m_unk_0 = 0;

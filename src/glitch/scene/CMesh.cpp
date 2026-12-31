@@ -1,21 +1,14 @@
-// Mesh made of mesh buffers, each with a material.
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CMesh.h"
 #include "glitch/scene/CMeshBuffer.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialVertexAttributeMap.h"
 #include "glitch/video/CVertexStreams.h"
 
-namespace glitch { namespace scene {
 
-CMesh::CMesh()
-{
-}
 
-CMesh::~CMesh()
-{
-}
-
+namespace glitch {
+namespace scene {
 boost::intrusive_ptr<IMesh> CMesh::clone() const
 {
     CMesh *mesh = new CMesh();
@@ -26,14 +19,22 @@ boost::intrusive_ptr<IMesh> CMesh::clone() const
     mesh->drop();
     return result;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CMesh::addMeshBuffer(const boost::intrusive_ptr<CMeshBuffer> &meshBuffer, const boost::intrusive_ptr<video::CMaterial> &material,
                           const boost::intrusive_ptr<video::CMaterialVertexAttributeMap> &attributeMap)
 {
     if (meshBuffer)
         m_unk_8.push_back(SBuffer(meshBuffer, material, attributeMap));
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CMesh::setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial> &material,
                         const boost::intrusive_ptr<video::CMaterialVertexAttributeMap> &attributeMap)
 {
@@ -43,12 +44,20 @@ void CMesh::setMaterial(unsigned int index, const boost::intrusive_ptr<video::CM
         buffer.m_unk_8 = attributeMap;
     }
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CMesh::setBoundingBox(const core::aabbox3df &box)
 {
     m_boundingBox = box;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CMesh::recalculateBoundingBox()
 {
     if (m_unk_8.size()) {
@@ -70,36 +79,73 @@ void CMesh::recalculateBoundingBox()
         m_boundingBox.reset(0.0f, 0.0f, 0.0f);
     }
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CMesh::getMaterialVertexAttributeMap(unsigned int index) const
 {
     if (index >= m_unk_8.size())
         return 0;
     return m_unk_8[index].m_unk_8;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 unsigned int CMesh::getMeshBufferCount() const
 {
     return m_unk_8.size();
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 boost::intrusive_ptr<CMeshBuffer> CMesh::getMeshBuffer(unsigned int index) const
 {
     if (index >= m_unk_8.size())
         return 0;
     return m_unk_8[index].m_referenceCounted;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
+CMesh::~CMesh()
+{
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 boost::intrusive_ptr<video::CMaterial> CMesh::getMaterial(unsigned int index) const
 {
     if (index >= m_unk_8.size())
         return 0;
     return m_unk_8[index].m_unk_4;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 const core::aabbox3df &CMesh::getBoundingBox() const
 {
     return m_boundingBox;
 }
+}
+}
 
-}}
+// place unknown
+namespace glitch {
+namespace scene {
+CMesh::CMesh()
+{
+}
+}
+}

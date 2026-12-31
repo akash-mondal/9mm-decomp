@@ -29,6 +29,7 @@ struct RenderFX {
     };
     // size about 0x28 (never allocated alone)
     struct Controller {
+        Controller() : m_unk_0(0), m_unk_4(0), m_unk_8(0), m_unk_C(0), m_unk_24(true) { Reset(); }
         HEADER_INLINE ~Controller(); // 0x4353c8
         HEADER_INLINE void Reset(); // 0x434d98
 
@@ -157,8 +158,7 @@ struct RenderFX {
     gameswf::smart_ptr<gameswf::root> m_root; // +0x3C
     gameswf::character *m_character; // +0x40
     gameswf::tu_string m_tu_string; // +0x44
-    RenderFX::Controller m_controller; // +0x58
-    RenderFX::Controller m_unk_80, m_unk_A8, m_unk_D0; // +0x80
+    RenderFX::Controller m_controller[4]; // +0x58
     int m_inputBehavior; // +0xF8
     RenderFX::EventListener *m_unk_FC; // +0xFC
 };

@@ -773,7 +773,7 @@ unsigned int next_random(); // 0x435cf5
 }}
 namespace gameswf { namespace tu_timer {
 int get_milli(unsigned long long); // 0x435dcf
-int get_ticks(); // 0x435dd6
+unsigned long long get_ticks(); // 0x435dd6
 int get_time(unsigned long long); // 0x435e25
 int get_year(unsigned long long); // 0x435e66
 int get_seconds(unsigned long long); // 0x435e82

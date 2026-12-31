@@ -12,11 +12,11 @@ struct CTextureTransformEx : glitch::collada::CAnimationTrackEx {
     // size about 0x14 (never allocated alone)
     struct SData {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        float m_unk_0; // +0x0
+        float m_unk_4; // +0x4
         float m_unk_8; // +0x8
-        int m_unk_C; // +0xC
-        int m_unk_10; // +0x10
+        float m_unk_C; // +0xC
+        float m_unk_10; // +0x10
     };
     HEADER_INLINE virtual ~CTextureTransformEx(); // slot +0x00 0x2b4162
     HEADER_INLINE virtual int getValueSize() const; // slot +0x08 0x2b396c

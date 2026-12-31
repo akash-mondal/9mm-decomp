@@ -24,9 +24,9 @@ void CComponentListenerArray::RemoveComponent(IComponentEventListener *component
 }
 
 CComponentListenerArray::CComponentListenerArray() throw()
-    : m_unk_20(kEmptyComponentTypes)
-    , m_unk_30(0)
+    : m_unk_30(0)
 {
+    m_unk_20.reset();
 }
 
 void CComponentListenerArray::AddComponent(IComponentEventListener *component)

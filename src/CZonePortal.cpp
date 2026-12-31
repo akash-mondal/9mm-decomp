@@ -168,13 +168,13 @@ static inline void RecalculateBoundingBox(glitch::scene::SViewFrustum &frustum)
     glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
     glitch::core::aabbox3df &box = reinterpret_cast<FrustumView &>(frustum).boundingBox;
     box.reset(frustum.m_unk_0);
-    if (frustum.m_unk_C.getIntersectionWithPlanes(frustum.m_unk_5C, frustum.m_unk_2C, point))
+    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_TOP], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_LEFT], point))
         box.addInternalPoint(point);
-    if (frustum.m_unk_C.getIntersectionWithPlanes(frustum.m_unk_5C, frustum.m_unk_3C, point))
+    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_TOP], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_RIGHT], point))
         box.addInternalPoint(point);
-    if (frustum.m_unk_C.getIntersectionWithPlanes(frustum.m_unk_4C, frustum.m_unk_2C, point))
+    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_BOTTOM], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_LEFT], point))
         box.addInternalPoint(point);
-    if (frustum.m_unk_C.getIntersectionWithPlanes(frustum.m_unk_4C, frustum.m_unk_3C, point))
+    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_BOTTOM], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_RIGHT], point))
         box.addInternalPoint(point);
 }
 

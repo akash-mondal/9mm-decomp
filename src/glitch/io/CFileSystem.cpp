@@ -107,15 +107,15 @@ bool CFileSystem::addObfuscationFileMap(const char *filename, unsigned char key,
     // each key depends on the last three decoded characters
     const int step = key;
     int currentKey = key;
-    char history[3] = { 0, 0, 0 };
+    unsigned char history[3] = { 0, 0, 0 };
     for (unsigned int i = 0; i != size; ++i) {
-        const int difference = data[i] - currentKey;
-        const int value = difference + (difference < 0 ? 256 : 0);
+        const int difference = static_cast<unsigned char>(data[i]) - currentKey;
+        const int value = difference < 0 ? difference + 256 : difference;
 
-        const int phase = i % 3;
+        const unsigned int phase = i % 3;
         history[phase] = value;
 
-        const int nextKey = ((phase - 1) * ((value / 2) * (value % 2) % step) + (history[0] + history[1] + history[2]) / 3 + currentKey) % 256;
+        const int nextKey = ((static_cast<int>(phase) - 1) * ((value / 2) * (value % 2) % step) + (history[0] + history[1] + history[2]) / 3 + currentKey) % 256;
         currentKey = nextKey + (nextKey < 0 ? 256 : 0);
 
         data[i] = value;

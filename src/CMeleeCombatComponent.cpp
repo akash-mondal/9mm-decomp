@@ -152,7 +152,7 @@ void CMeleeCombatComponent::AdjustPositions()
     direction /= direction.getLength();
     owner->SetPosition(direction * 97.37848663330078f + player->GetPosition());
 
-    const float angleOffset = static_cast<float>(atan2(23.899999618530273, 94.4000015258789) * glitch::core::RADTODEG64);
+    const float angleOffset = static_cast<float>(atan2(23.899999618530273, 94.4000015258789) * glitch::core::RADTODEG);
     const float targetYaw = static_cast<float>(-90.0 - glitch::core::vector2df(direction.X, direction.Y).getAngle());
     player->RotateYaw(targetYaw - player->m_unk_64.Z + angleOffset);
     owner->RotateYaw(targetYaw - owner->m_unk_64.Z + angleOffset + 180.0f);

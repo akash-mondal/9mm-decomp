@@ -20,9 +20,7 @@ namespace gameswf {
 
 static inline player *fn_player(const fn_call &fn)
 {
-    weak_ptr<player> *wp = reinterpret_cast<weak_ptr<player> *>(&fn.m_as_environment->m_smart_ptr_proxy);
-    wp->check_proxy();
-    return wp->m_player;
+    return fn.m_as_environment->get_player();
 }
 
 static inline const as_value &fn_arg(const fn_call &fn, int n)

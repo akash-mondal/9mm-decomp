@@ -44,13 +44,16 @@ struct player : gameswf::ref_counted {
     void action_init(); // 0x40ef0e
     void notify_unused_instance(gameswf::character *); // 0x40fff4
 
+    // marks an object as reached by the garbage collection of this round
+    FORCE_INLINE void set_alive(gameswf::as_object *object) { object->m_unk_34 = m_unk_30; }
+
     gameswf::array<gameswf::smart_ptr<gameswf::as_object> > m_unk_C; // +0xC
     gameswf::array<gameswf::smart_ptr<gameswf::character> > m_unk_1C; // +0x1C
     gameswf::permanent_string_cache m_permanent_string_cache; // +0x2C
     int m_unk_30; // +0x30
     gameswf::smart_ptr<gameswf::as_object> m_global; // +0x34
     gameswf::smart_ptr<gameswf::as_object> m_stage; // +0x38
-    gameswf::smart_ptr_proxy m_unk_3C; // +0x3C
+    unsigned long long m_unk_3C; // +0x3C start time in milliseconds
     gameswf::smart_ptr_proxy m_unk_44; // +0x44
     gameswf::tu_string m_unk_4C; // +0x4C
     gameswf::hash<gameswf::tu_stringi, gameswf::smart_ptr<gameswf::character_def>, gameswf::stringi_hash_functor<gameswf::tu_stringi> > m_unk_60; // +0x60

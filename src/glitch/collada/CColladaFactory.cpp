@@ -882,7 +882,8 @@ CParticleSystemSceneNode *CColladaFactory::createParticleSystem(const CColladaDa
             {
                 video::SVertexStream &positionStream = streams->getStreams()[0];
                 video::SVertexStream &texCoordStream = streams->getStreams()[1];
-                video::SVertexStream::SMapBuffer<core::vector2df> texCoords(texCoordStream, video::EBMA_4);
+                // mapped with the others, but nobody writes texture coordinates
+                video::SVertexStream::SMappedStream texCoords(&texCoordStream, texCoordStream.map(video::EBMA_4));
                 video::SVertexStream::SMapBuffer<core::vector3df> positions(positionStream, video::EBMA_4);
                 positions[0].set(-0.5f, -0.5f, 0.0f);
                 positions[1].set(-0.5f, 0.5f, 0.0f);

@@ -32,6 +32,17 @@ ISceneNodeAnimator *CDefaultSceneNodeAnimatorFactory::createSceneNodeAnimator(co
 }
 }
 
+namespace glitch {
+namespace scene {
+CDefaultSceneNodeAnimatorFactory::CDefaultSceneNodeAnimatorFactory(CSceneManager *sceneManager, gui::ICursorControl *cursorControl)
+	: m_sceneManager(sceneManager), m_cursorControl(cursorControl)
+{
+	if (m_cursorControl)
+		m_cursorControl->grab();
+}
+}
+}
+
 glitch::scene::ISceneNodeAnimator *glitch::scene::CDefaultSceneNodeAnimatorFactory::createSceneNodeAnimator(glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE type, glitch::scene::ISceneNode *target)
 {
     ISceneNodeAnimator *animator = 0;
@@ -125,17 +136,6 @@ unsigned int glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreatableSceneN
 }
 
 // place unknown
-namespace glitch {
-namespace scene {
-CDefaultSceneNodeAnimatorFactory::CDefaultSceneNodeAnimatorFactory(CSceneManager *sceneManager, gui::ICursorControl *cursorControl)
-	: m_sceneManager(sceneManager), m_cursorControl(cursorControl)
-{
-	if (m_cursorControl)
-		m_cursorControl->grab();
-}
-}
-}
-
 namespace glitch {
 namespace scene {
 E_SCENE_NODE_ANIMATOR_TYPE CDefaultSceneNodeAnimatorFactory::getTypeFromName(const char *name) const

@@ -25,6 +25,15 @@ struct as_value {
     FORCE_INLINE explicit as_value(double v) : m_unk_0(0), m_unk_1(2) { __builtin_memcpy(&m_number, &v, sizeof(v)); }
     FORCE_INLINE explicit as_value(const char *s) : m_unk_0(0), m_unk_1(0) { set_string(s); }
     FORCE_INLINE explicit as_value(const tu_string *s) : m_unk_0(0), m_unk_1(4), m_tu_string(const_cast<tu_string *>(s)) {}
+    FORCE_INLINE explicit as_value(gameswf::as_s_function *function) : m_unk_0(0), m_unk_1(0) { set_as_object(reinterpret_cast<gameswf::as_object *>(function)); }
+    FORCE_INLINE bool is_undefined() const { return m_unk_1 == 0; }
+    FORCE_INLINE bool is_number() const { if (m_unk_1 != 2) return false; const double number = get_number(); return number == number; }
+    FORCE_INLINE bool is_property() const { return m_unk_1 == 6; }
+    FORCE_INLINE void set_undefined() { drop_refs(); m_unk_1 = 0; }
+    FORCE_INLINE int to_int() const { return static_cast<int>(to_number()); }
+    FORCE_INLINE float to_float() const { return static_cast<float>(to_number()); }
+    FORCE_INLINE void set_int(int value) { set_double(value); }
+    FORCE_INLINE bool operator<(double value) const { return to_number() < value; }
     HEADER_INLINE void operator/=(double); // 0x3ec93c
     HEADER_INLINE void operator*=(double); // 0x3ec978
     HEADER_INLINE void operator-=(double); // 0x3ec9b4
@@ -43,7 +52,7 @@ struct as_value {
     gameswf::as_property *to_property() const; // 0x42eda0
     bool is_instance_of(const gameswf::as_function *) const; // 0x42ee3e
     bool is_function() const; // 0x42eefe
-    gameswf::tu_string *to_function() const; // 0x42ef3e
+    gameswf::as_function *to_function() const; // 0x42ef3e
     void drop_refs() throw(); // 0x42f02c
     void set_string(gameswf::as_string *); // 0x42f0ac
     void set_tu_string(const gameswf::tu_string &); // 0x42f0e4

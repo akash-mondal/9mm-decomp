@@ -61,7 +61,7 @@ void as_environment::set_variable_raw(const tu_string& varname, const as_value& 
 {
     for (int i = with_stack.size() - 1; i >= 0; --i)
     {
-        as_object* obj = static_cast<as_object*>(with_stack[i].m_ref_counted);
+        as_object* obj = with_stack[i].m_ref_counted.get_ptr();
         as_value unused;
         if (obj != 0 && obj->get_member(reinterpret_cast<const tu_stringi&>(varname), &unused))
         {

@@ -67,7 +67,7 @@ bool Sphere::TestFrustumIntersection(const glitch::scene::SViewFrustum &frustum,
     const float radius = m_unk_C;
     const glitch::core::vector3df &center =
         *reinterpret_cast<const glitch::core::vector3df *>(this);
-    const glitch::core::plane3df *planes = &frustum.m_unk_C;
+    const glitch::core::plane3df *planes = frustum.m_planes;
 
     for (int i = 5; i >= 0; --i) {
         const glitch::core::plane3df &plane = planes[i];
@@ -126,7 +126,7 @@ bool Capsule::TestFrustumIntersection(const glitch::scene::SViewFrustum &frustum
     const float radius = m_unk_18;
     const glitch::core::vector3df &start = *reinterpret_cast<const glitch::core::vector3df *>(this);
     const glitch::core::vector3df &end = m_unk_C;
-    const glitch::core::plane3df *planes = &frustum.m_unk_C;
+    const glitch::core::plane3df *planes = frustum.m_planes;
 
     for (int i = 5; i >= 0; --i) {
         const glitch::core::plane3df &plane = planes[i];

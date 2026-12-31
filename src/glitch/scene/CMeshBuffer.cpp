@@ -175,8 +175,9 @@ HEADER_INLINE void video::IBuffer::setUsage(E_BUFFER_USAGE usage)
     if (m_unk_11 != usage) {
         if (m_unk_12 & 8)
             unbindImpl();
+        if (usage != 4 && m_vertex)
+            m_unk_12 |= 2;
         m_unk_11 = usage;
-        markChanged();
     }
 }
 

@@ -131,7 +131,7 @@ const int MEMORY_STREAM_SIZE = 0x4000;
 const int MULTIPLAYER_LEVEL_COUNT = 4;
 const unsigned int GL_RENDERER_NAME = 0x1F01;
 const int BATTERY_WARNING_FINAL = 3;
-const float RADIANS_TO_DEGREES = 57.29578f;
+const float RADIANS_TO_DEGREES = glitch::core::RADTODEG;
 
 inline bool AddArchive(const char *name)
 {

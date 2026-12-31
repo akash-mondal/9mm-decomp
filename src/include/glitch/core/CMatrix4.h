@@ -23,7 +23,6 @@ template<typename T0> struct CMatrix4 {
     FORCE_INLINE const T0& operator()(const int row, const int col) const { return M[row * 4 + col]; }
     FORCE_INLINE T0& operator[](unsigned int index) { definitelyIdentityMatrix=false; return M[index]; }
     FORCE_INLINE const T0& operator[](unsigned int index) const { return M[index]; }
-    FORCE_INLINE CMatrix4<T0> &operator=(const CMatrix4<T0> &other) { memcpy(this, &other, sizeof(M) + sizeof(bool)); return *this; }
     FORCE_INLINE CMatrix4<T0>& operator=(const T0& scalar)
     {
         for (int i = 0; i < 16; ++i)
@@ -290,7 +289,7 @@ template<typename T0> struct CMatrix4 {
     FORCE_INLINE const detail::CMatrix4Base<T0> &base() const { return *reinterpret_cast<const detail::CMatrix4Base<T0> *>(this); }
 
     // real functions of the program
-    HEADER_INLINE CMatrix4(const glitch::core::CMatrix4<T0> &, typename glitch::core::CMatrix4<T0>::eConstructor constructor = EM4CONST_COPY); // 0x2396a
+    HEADER_INLINE __attribute__((nothrow)) CMatrix4(const glitch::core::CMatrix4<T0> &, typename glitch::core::CMatrix4<T0>::eConstructor constructor = EM4CONST_COPY); // 0x2396a
     CMatrix4() : definitelyIdentityMatrix(false)
     {
         __builtin_memset(M, 0, 16 * sizeof(T0));
@@ -317,7 +316,6 @@ template<typename T0> struct CMatrix4 {
 
     T0 M[16]; // +0x0
     mutable bool definitelyIdentityMatrix; // +0x40
-    char pad_41[3]; // +0x41
 };
 template<typename T0> FORCE_INLINE CMatrix4<T0> operator*(const T0 scalar, const CMatrix4<T0> &mat) { return mat * scalar; }
 

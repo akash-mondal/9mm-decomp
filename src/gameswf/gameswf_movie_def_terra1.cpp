@@ -5,6 +5,7 @@
 #include "gameswf/movie_definition.h"
 #include "gameswf/player.h"
 #include "gameswf/rect.h"
+#include "gameswf/root.h"
 #include "gameswf/stream.h"
 #include "gameswf/stringi_hash_functor.h"
 #include "gameswf/stringi_pointer.h"
@@ -18,6 +19,16 @@
 void *operator new(unsigned long, swf::MemHint);
 
 namespace gameswf {
+
+void free_internal(void *memory, unsigned long size);
+
+template<typename T> __attribute__((noinline)) void destruct(const T *object)
+{
+    if (object) {
+        object->~T();
+        free_internal(const_cast<T *>(object), 0);
+    }
+}
 
 typedef void (*loader_function)(stream *, int, movie_definition_sub *);
 static hash<int, loader_function, fixed_size_hash<int> > s_tag_loaders;
@@ -54,12 +65,12 @@ movie_def_impl::~movie_def_impl()
     }
     for (int i = 0, n = m_unk_54.size(); i < n; i++) {
         for (int j = 0, m = m_unk_54[i].size(); j < m; j++) {
-            delete m_unk_54[i][j];
+            destruct(m_unk_54[i][j]);
         }
     }
     for (int i = 0, n = m_unk_64.size(); i < n; i++) {
         for (int j = 0, m = m_unk_64[i].size(); j < m; j++) {
-            delete m_unk_64[i][j];
+            destruct(m_unk_64[i][j]);
         }
     }
 }

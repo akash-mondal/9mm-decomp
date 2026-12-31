@@ -207,16 +207,20 @@ int CAnimationSet::addAnimation(const SAnimation *animation)
         if (strcmp(existing->m_unk_4, channel->m_unk_4)) {
             continue;
         }
-        if (channel->m_unk_8 == CHANNEL_MORPH_WEIGHT) {
-            if (existing->m_index != channel->m_index) {
-                continue;
+        switch (channel->m_unk_8) {
+        case CHANNEL_MORPH_WEIGHT:
+            if (existing->m_index == channel->m_index) {
+                return i;
             }
-        } else if (channel->m_unk_8 == CHANNEL_MATERIAL_PARAMETER) {
-            if (strcmp(existing->m_parameterName, channel->m_parameterName)) {
-                continue;
+            break;
+        case CHANNEL_MATERIAL_PARAMETER:
+            if (!strcmp(existing->m_parameterName, channel->m_parameterName)) {
+                return i;
             }
+            break;
+        default:
+            return i;
         }
-        return i;
     }
     const CAnimationTrackEx *track = CColladaDatabase::getAnimationTrackEx(animation);
     if (!track) {

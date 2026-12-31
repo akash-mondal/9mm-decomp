@@ -144,10 +144,16 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
         style.m_unk_1E = prev.m_unk_1E;
         if (baseline > style.m_unk_14) {
             const float old_y = style.m_unk_14;
-            for (int i = m_unk_A4.size() - 1; i >= 0; --i) {
-                if (m_unk_A4[i].m_unk_14 != old_y)
-                    break;
-                m_unk_A4[i].m_unk_14 = baseline;
+            int i = m_unk_A4.size() - 1;
+            if (i >= 0 && m_unk_A4[i].m_unk_14 == old_y) {
+                for (;;) {
+                    m_unk_A4[i].m_unk_14 = baseline;
+                    if (i == 0)
+                        break;
+                    if (m_unk_A4[i - 1].m_unk_14 != old_y)
+                        break;
+                    --i;
+                }
             }
             style.m_unk_14 = baseline;
         }
@@ -155,7 +161,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
     }
 
     float indent_x = m_unk_1A0 + m_unk_1A8;
-    if (indent_x < 0.0f)
+    if (indent_x <= 0.0f)
         indent_x = 0.0f;
 
     style.m_unk_4 = attributes.m_font.get_ptr();

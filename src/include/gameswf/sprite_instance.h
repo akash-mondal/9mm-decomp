@@ -77,7 +77,7 @@ struct sprite_instance : gameswf::character {
     virtual void get_bound(gameswf::rect *); // slot +0x12C 0x41c032
     HEADER_INLINE virtual gameswf::character_def *get_character_def(); // slot +0x130 0x41fc2c
     HEADER_INLINE virtual gameswf::character *get_root_movie(); // slot +0x134 0x41f872
-    HEADER_INLINE virtual unsigned short get_current_frame() const; // slot +0x138 0x41f770
+    HEADER_INLINE virtual int get_current_frame() const; // slot +0x138 0x41f770
     HEADER_INLINE virtual int get_frame_count() const; // slot +0x13C 0x41fc06
     HEADER_INLINE virtual int get_loading_frame() const; // slot +0x140 0x41f7c2
     virtual void construct(); // slot +0x148 0x41bf5c

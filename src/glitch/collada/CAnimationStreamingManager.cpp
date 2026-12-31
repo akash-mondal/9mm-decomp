@@ -71,7 +71,7 @@ inline const char *getFileName(const CColladaDatabase &database)
 
 }
 
-inline res::onDemandPointer<SAnimationData> SAnimationSegment::getData(res::onDemandReader &reader)
+res::onDemandPointer<SAnimationData> SAnimationSegment::getData(res::onDemandReader &reader)
 {
     if (m_unk_8.m_unk_0 == 0) {
         res::onDemandPointer<SAnimationData> data = m_unk_8.get(reader);
@@ -204,8 +204,7 @@ void CAnimationStreamingManager::cache(CAnimationBlock *block)
     const int size = segment->m_unk_8.m_unk_8;
     m_unk_1C += size;
     checkMemoryUsage();
-    const res::onDemandPointer<SAnimationData> data(&segment->m_unk_8);
-    m_unk_C.push_back(SegmentCacheEntry(size, data, getFileName(block->m_colladaDatabase)));
+    m_unk_C.push_back(SegmentCacheEntry(size, res::onDemandPointer<SAnimationData>(&segment->m_unk_8), getFileName(block->m_colladaDatabase)));
 }
 
 void CAnimationStreamingManager::checkMemoryUsage()

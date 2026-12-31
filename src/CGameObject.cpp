@@ -248,20 +248,12 @@ void CGameObject::InitMaterials(glitch::scene::ISceneNode *node)
                 entry.m_unk_4 = reinterpret_cast<int>(node);
                 entry.m_unk_C = -1;
                 m_unk_12C.push_back(entry);
-            } else if (m_unk_98 & 0x10) {
-                if (material->m_unk_4->getParameterID("inPLightPos", 0) != INVALID_PARAMETER) {
-                    TMaterial entry;
-                    entry.m_unk_0 = material;
-                    entry.m_unk_4 = reinterpret_cast<int>(node);
-                    entry.m_unk_C = -1;
-                    m_unk_12C.push_back(entry);
-                } else if (material->m_unk_4->getParameterID("inPLightColor", 0) != INVALID_PARAMETER) {
-                    TMaterial entry;
-                    entry.m_unk_0 = material;
-                    entry.m_unk_4 = reinterpret_cast<int>(node);
-                    entry.m_unk_C = -1;
-                    m_unk_12C.push_back(entry);
-                }
+            } else if ((m_unk_98 & 0x10) && (material->m_unk_4->getParameterID("inPLightPos", 0) != INVALID_PARAMETER || material->m_unk_4->getParameterID("inPLightColor", 0) != INVALID_PARAMETER)) {
+                TMaterial entry;
+                entry.m_unk_0 = material;
+                entry.m_unk_4 = reinterpret_cast<int>(node);
+                entry.m_unk_C = -1;
+                m_unk_12C.push_back(entry);
             }
         }
     }

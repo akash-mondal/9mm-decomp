@@ -316,11 +316,9 @@ NativePlaylist::NativePlaylist(NativePlaylist &other)
 RandomGroup::RandomGroup(RandomGroup &other)
     : SegmentGroup(other)
 {
-    std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator end = other.m_unk_24.end();
-    for (std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = other.m_unk_24.begin(); it != end;) {
-        RandomGroupElement *source = *it++;
+    for (std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = other.m_unk_24.begin(), end = other.m_unk_24.end(); it != end; ++it) {
         RandomGroupElement *element = new ((VoxMemHint)0, _VoxNewTag()) RandomGroupElement();
-        *element = *source;
+        *element = **it;
         m_unk_24.push_back(element);
         ++m_unk_38;
     }
@@ -365,7 +363,7 @@ void NativePlaylist::AddPlaylistElement(PlaylistElementInfos *infos)
     m_unk_30.push_back(element);
 
     if (m_unk_24[infos->m_unk_8]->m_unk_8 == 0) {
-        static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8])->m_unk_24.push_back(static_cast<int>(infos->m_unk_4));
+        static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8])->m_unk_24.push_back(infos->m_unk_4);
     } else {
         RandomGroupElement randomElement;
         randomElement.m_unk_0 = infos->m_unk_4;

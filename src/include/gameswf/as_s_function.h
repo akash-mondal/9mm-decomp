@@ -29,7 +29,7 @@ struct as_s_function : gameswf::as_function {
     int m_unk_5C; // +0x5C
     gameswf::array<gameswf::as_s_function::arg_spec> m_unk_60; // +0x60
     bool m_unk_70; // +0x70
-    bool m_unk_71; // +0x71
+    unsigned char m_unk_71; // +0x71 number of local registers
     unsigned short m_unk_72; // +0x72
     gameswf::weak_ptr<gameswf::as_object> m_unk_74; // +0x74
 };

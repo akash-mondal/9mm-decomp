@@ -372,14 +372,14 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 				if (attributes & (TEX_COORD0_BIT | TEX_COORD1_BIT))
 				{
 					texCoords[index] = core::vector2df(1.f-fx2, fz2);
-					if (texCoords2.m_unk_4)
+					if (texCoords2.isMapped())
 						texCoords2[index] = core::vector2df(1.f-fx2, fz2);
 				}
 
-				if (normals.m_unk_4)
+				if (normals.isMapped())
 					normals[index] = core::vector3df(0.0f, 1.0f, 0.0f);
 
-				if (colors.m_unk_4)
+				if (colors.isMapped())
 					colors[index] = vertexColor;
 
 				++fz;
@@ -654,7 +654,7 @@ void CTerrainSceneNode::applyTransformation()
 	const SVertexReader<core::vector3df> positions(m_mesh->getMeshBuffer(0)->m_unk_8->getStreams()[0]);
 
 	const core::vector3df offset = m_terrainData.m_unk_4 - m_terrainData.m_unk_20;
-	const unsigned int vtxCount = boost::intrusive_ptr<video::CVertexStreams>(m_mesh->getMeshBuffer(0)->m_unk_8)->m_data;
+	const unsigned int vtxCount = m_mesh->getMeshBuffer(0)->m_unk_8->m_data;
 
 	for (unsigned int i = 0; i != vtxCount; ++i)
 	{
@@ -693,7 +693,7 @@ void CTerrainSceneNode::scaleTexture(float resolution, float resolution2)
 		{
 			texCoords[index] = core::vector2df(1.f-xval, zval);
 
-			if (texCoords2.m_unk_4)
+			if (texCoords2.isMapped())
 			{
 				if ( resolution2 == 0 )
 				{

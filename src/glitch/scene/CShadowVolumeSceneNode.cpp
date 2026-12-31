@@ -38,7 +38,13 @@ FORCE_INLINE std::pair<unsigned short, unsigned short> getOrientedEdge(const uns
 		if (edge[0] == triangle[i])
 		{
 			const int next = i == 2 ? 0 : i + 1;
-			result = edge[1] == triangle[next] ? std::make_pair(edge[0], edge[1]) : std::make_pair(edge[1], edge[0]);
+			result.second = edge[0];
+			result.first = edge[1];
+			if (edge[1] == triangle[next])
+			{
+				result.second = edge[1];
+				result.first = edge[0];
+			}
 		}
 	}
 	return result;
@@ -90,7 +96,7 @@ void CShadowVolumeSceneNode::updateShadowVolumes()
 
 	const bool useDriverLights = m_unk_128.empty();
 	const unsigned int bufferCount = m_mesh->getMeshBufferCount();
-	const unsigned int lightCount = useDriverLights ? m_sceneManager->m_unk_14->m_unk_12 : m_unk_128.size();
+	const unsigned int lightCount = !useDriverLights ? m_unk_128.size() : m_sceneManager->m_unk_14->m_unk_12;
 
 	core::matrix4 inverse(m_parent->getAbsoluteTransformation(), core::matrix4::EM4CONST_COPY);
 	const core::vector3df parentPosition = m_parent->getAbsolutePosition();
@@ -98,8 +104,8 @@ void CShadowVolumeSceneNode::updateShadowVolumes()
 
 	for (unsigned int i = 0; i < lightCount; ++i)
 	{
-		const boost::intrusive_ptr<video::CLight> light = useDriverLights ? m_sceneManager->m_unk_14->getDynamicLight(i) : m_unk_128[i];
-		const unsigned short type = light->m_type;
+		const boost::intrusive_ptr<video::CLight> light = !useDriverLights ? m_unk_128[i] : m_sceneManager->m_unk_14->getDynamicLight(i);
+		const unsigned int type = light->m_type;
 		if (type == video::ELT_AMBIENT)
 			continue;
 
@@ -215,7 +221,7 @@ void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<c
 	if (!volume->m_meshConnectivity)
 	{
 		volume->m_meshConnectivity = new SSilhouette(meshBuffer);
-		volume->m_meshConnectivity->creatEdgeList(m_unk_16C);
+		volume->m_meshConnectivity->m_connectivity.creatEdgeList(m_unk_16C);
 	}
 	if (volume->m_unk_4 != light || m_unk_16D || !m_unk_16C)
 	{
@@ -231,8 +237,8 @@ void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<c
 	if (withCaps)
 	{
 		const SSilhouette *silhouette = volume->m_meshConnectivity;
-		const unsigned int triangleCount = silhouette->m_unk_14;
-		const unsigned short *triangle = silhouette->m_unk_10->m_unk_0;
+		const unsigned int triangleCount = silhouette->m_connectivity.m_unk_14;
+		const unsigned short *triangle = silhouette->m_connectivity.m_unk_10->m_unk_0;
 		for (unsigned int i = 0; i != triangleCount; ++i, triangle += 3)
 		{
 			if (!silhouette->m_unk_24[i])
@@ -304,8 +310,8 @@ void CShadowVolumeSceneNode::setShadowMesh(const boost::intrusive_ptr<const IMes
 void CShadowVolumeSceneNode::SSilhouette::createSilhouette(core::vector3df light, video::E_LIGHT_TYPE type, const boost::intrusive_ptr<const CMeshBuffer> &meshBuffer)
 {
 	const video::SVertexStream::SMapBuffer<const core::vector3df> positions(meshBuffer->getVertexStreams()->getStreams()[0], video::EBRMA_1);
-	const unsigned short *const triangles = m_unk_10->m_unk_0;
-	const unsigned int triangleCount = m_unk_14;
+	const unsigned short *const triangles = m_connectivity.m_unk_10->m_unk_0;
+	const unsigned int triangleCount = m_connectivity.m_unk_14;
 
 	delete[] m_unk_24;
 	m_unk_24 = new bool[triangleCount];
@@ -320,9 +326,9 @@ void CShadowVolumeSceneNode::SSilhouette::createSilhouette(core::vector3df light
 		m_unk_24[i] = toLight.dotProduct(face.getNormal()) <= 0.0f;
 	}
 
-	for (std::vector<SEdge, core::SAllocator<SEdge> >::const_iterator it = m_unk_4.begin(); it != m_unk_4.end();)
+	for (std::vector<CMeshConnectivity::SEdge, core::SAllocator<CMeshConnectivity::SEdge> >::const_iterator it = m_connectivity.m_unk_4.begin(); it != m_connectivity.m_unk_4.end(); ++it)
 	{
-		const SEdge &edge = *it++;
+		const CMeshConnectivity::SEdge &edge = *it;
 		if (edge.m_unk_C == 1)
 		{
 			if (m_unk_24[edge.m_unk_4[0]])
@@ -332,11 +338,14 @@ void CShadowVolumeSceneNode::SSilhouette::createSilhouette(core::vector3df light
 		{
 			if (m_unk_24[edge.m_unk_4[0]] != m_unk_24[edge.m_unk_4[1]])
 			{
+				std::pair<unsigned short, unsigned short> oriented(edge.m_vertices[0], edge.m_vertices[1]);
 				if (m_unk_24[edge.m_unk_4[0]])
-					m_unk_18.push_back(getOrientedEdge(&triangles[edge.m_unk_4[0] * 3], edge.m_vertices));
+					oriented = getOrientedEdge(&triangles[edge.m_unk_4[0] * 3], edge.m_vertices);
 				else
-					m_unk_18.push_back(getOrientedEdge(&triangles[edge.m_unk_4[1] * 3], edge.m_vertices));
+					oriented = getOrientedEdge(&triangles[edge.m_unk_4[1] * 3], edge.m_vertices);
+				m_unk_18.push_back(oriented);
 			}
+
 		}
 	}
 }

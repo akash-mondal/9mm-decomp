@@ -30,6 +30,5 @@ template<typename T0> struct CMatrix4Base {
     T0 m_unk_38; // +0x38
     T0 m_unk_3C; // +0x3C
     bool m_unk_40; // +0x40
-    char pad_41[3]; // +0x41
 };
 }}}

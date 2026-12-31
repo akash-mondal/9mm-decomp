@@ -245,7 +245,7 @@ void CGlitchNewParticleSystemSceneNode::render(void *)
         return;
 
     if (scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode)
-        *m_unk_130 = reinterpret_cast<const core::matrix4 &>(camera->getViewFrustum().m_unk_84);
+        *m_unk_130 = camera->getViewFrustum().m_matrices[glitch::scene::SViewFrustum::MATRIX_VIEW];
     else
         *m_unk_130 = core::matrix4();
 
@@ -295,11 +295,11 @@ void CGlitchNewParticleSystemSceneNode::init()
         boost::intrusive_ptr<CAnimationBlock> block;
         CAnimationStreamingManager::Instance[0]->getAnimationBlock(key, block);
         if (block)
-            m_unk_160->setParameter("AnimationDatabase", block->m_unk_14.m_unk_0->m_unk_C);
+            m_unk_160->setParameter("AnimationDatabase", reinterpret_cast<const SAnimationData *>(block->m_unk_14.m_unk_0->m_unk_C));
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)
-            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), getText(color->m_data.get()));
+            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), color->m_data.c_str());
         if (!colorTrack)
             colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x19), static_cast<unsigned char>(0xff));
         if (!colorTrack)
@@ -346,7 +346,7 @@ void CGlitchNewParticleSystemSceneNode::onAnimate(unsigned int time)
     scene::ISceneNode::onAnimate(time);
     m_unk_12C = time;
     if (scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode)
-        *m_unk_168 = reinterpret_cast<const core::matrix4 &>(camera->getViewFrustum().m_unk_84);
+        *m_unk_168 = camera->getViewFrustum().m_matrices[glitch::scene::SViewFrustum::MATRIX_VIEW];
     else
         *m_unk_168 = core::matrix4();
     m_unk_160->update(m_unk_12C / 1000.0f);

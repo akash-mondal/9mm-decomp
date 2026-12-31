@@ -17,12 +17,13 @@ bool boxOverlaps(const glitch::core::aabbox3df &a, const glitch::core::aabbox3df
            b.MinEdge.X <= a.MaxEdge.X && b.MinEdge.Y <= a.MaxEdge.Y && b.MinEdge.Z <= a.MaxEdge.Z;
 }
 
-bool planeRejectsBox(const glitch::core::plane3df &plane, const glitch::core::aabbox3df &box)
+// The corner that is farthest behind the plane decides
+bool planeRejectsBox(const glitch::scene::SViewFrustum &frustum, int i, const glitch::core::aabbox3df &box)
 {
-    const float x = plane.Normal.X >= 0.0f ? box.MinEdge.X : box.MaxEdge.X;
-    const float y = plane.Normal.Y >= 0.0f ? box.MinEdge.Y : box.MaxEdge.Y;
-    const float z = plane.Normal.Z >= 0.0f ? box.MinEdge.Z : box.MaxEdge.Z;
-    return x * plane.Normal.X + y * plane.Normal.Y + z * plane.Normal.Z + plane.D > 0.0f;
+    const glitch::core::vector3df corner(frustum.m_planes[i].Normal.X >= 0.0f ? box.MinEdge.X : box.MaxEdge.X,
+                                         frustum.m_planes[i].Normal.Y >= 0.0f ? box.MinEdge.Y : box.MaxEdge.Y,
+                                         frustum.m_planes[i].Normal.Z >= 0.0f ? box.MinEdge.Z : box.MaxEdge.Z);
+    return frustum.m_planes[i].Normal.dotProduct(corner) + frustum.m_planes[i].D > 0.0f;
 }
 
 }
@@ -101,29 +102,21 @@ bool glitch::video::CMaterial::equals(unsigned char technique, const glitch::vid
         return false;
     }
 
-    const glitch::video::STechnique &a = m_unk_4->m_unk_18[technique];
-    const glitch::video::STechnique &b = other.m_unk_4->m_unk_18[otherTechnique];
-    const unsigned char passCount = a.m_unk_4;
-    if (b.m_unk_4 != passCount) {
+    const glitch::video::CMaterialRenderer *ra = m_unk_4.get();
+    const unsigned char passCount = ra->m_unk_18[technique].m_unk_4;
+    const glitch::video::CMaterialRenderer *rb = other.m_unk_4.get();
+    if (passCount != rb->m_unk_18[otherTechnique].m_unk_4) {
         return false;
     }
-    if (passCount == 0) {
-        return areParametersEqual(technique, passCount, other, otherTechnique);
-    }
-    if (a.m_renderPass[0].m_shader.get() != b.m_renderPass[0].m_shader.get()) {
-        return false;
-    }
-    for (unsigned int i = 0;; ++i) {
-        if (std::memcmp(&a.m_renderPass[i].getRenderState(), &b.m_renderPass[i].getRenderState(), 0x20) != 0) {
-            return false;
-        }
-        if (i + 1 == passCount) {
-            return areParametersEqual(technique, passCount, other, otherTechnique);
-        }
-        if (a.m_renderPass[i + 1].m_shader.get() != b.m_renderPass[i + 1].m_shader.get()) {
+    for (unsigned char i = 0; i < passCount; ++i) {
+        const glitch::video::SRenderPass &pa = ra->m_unk_18[technique].m_renderPass[i];
+        const glitch::video::SRenderPass &pb = rb->m_unk_18[otherTechnique].m_renderPass[i];
+        if (pa.m_shader.get() != pb.m_shader.get() ||
+            std::memcmp(&pa, &pb, 0x20) != 0) {
             return false;
         }
     }
+    return areParametersEqual(technique, passCount, other, otherTechnique);
 }
 
 bool glitch::scene::SViewFrustum::intersects3(const glitch::core::aabbox3df &aabbox3df2) const
@@ -134,30 +127,33 @@ bool glitch::scene::SViewFrustum::intersects3(const glitch::core::aabbox3df &aab
     return false;
 }
 
-bool glitch::scene::SViewFrustum::intersects(const glitch::core::aabbox3df &other) const
+static inline bool isInFrontOfPlanes(const glitch::scene::SViewFrustum &frustum, const glitch::core::aabbox3df &box)
 {
-    if (!boxOverlaps(m_unk_6C, other)) {
-        return false;
-    }
-    const glitch::scene::SViewFrustum::Planes &planes = getPlanes();
-    for (int i = 0; i < 6; ++i) {
-        if (planeRejectsBox(planes[i], other)) {
+    for (int i = 0; i != glitch::scene::SViewFrustum::PLANE_COUNT; ++i) {
+        if (planeRejectsBox(frustum, i, box)) {
             return false;
         }
     }
     return true;
 }
 
+bool glitch::scene::SViewFrustum::intersects(const glitch::core::aabbox3df &other) const
+{
+    if (boxOverlaps(m_unk_6C, other)) {
+        return isInFrontOfPlanes(*this, other);
+    }
+    return false;
+}
+
 bool glitch::scene::SViewFrustum::intersectsWithoutBoxTest3(const glitch::core::aabbox3df &other) const
 {
-    const glitch::scene::SViewFrustum::Planes &planes = getPlanes();
-    if (planeRejectsBox(planes[2], other)) {
+    if (planeRejectsBox(*this, PLANE_LEFT, other)) {
         return false;
     }
-    if (planeRejectsBox(planes[3], other)) {
+    if (planeRejectsBox(*this, PLANE_RIGHT, other)) {
         return false;
     }
-    return !planeRejectsBox(planes[0], other);
+    return !planeRejectsBox(*this, PLANE_FAR, other);
 }
 
 C9mmSceneManager::~C9mmSceneManager()

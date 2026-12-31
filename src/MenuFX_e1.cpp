@@ -90,7 +90,7 @@ void MenuFX::RegisterState(MenuFX::State *state, const char *name)
 void MenuFX::Unload()
 {
     RenderFX::Unload();
-    RenderFX::Controller *controllers = &m_controller;
+    RenderFX::Controller *controllers = m_controller;
     for (int index = 0; index < 4; ++index)
         controllers[index].Reset();
     m_unk_104.resize(0);

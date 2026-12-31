@@ -36,11 +36,12 @@ struct CShadowVolumeSceneNode : glitch::scene::IShadowVolumeSceneNode {
         unsigned short m_unk_48; // +0x48
     };
     // size about 0x28 (never allocated alone)
-    struct SSilhouette : glitch::scene::CMeshConnectivity {
-        SSilhouette(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &meshBuffer) : glitch::scene::CMeshConnectivity(meshBuffer), m_unk_24(0) {} // only inlined in the original
+    struct SSilhouette {
+        SSilhouette(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &meshBuffer) : m_connectivity(meshBuffer), m_unk_24(0) {} // only inlined in the original
         ~SSilhouette(); // 0x35b606
         void createSilhouette(glitch::core::vector3df, glitch::video::E_LIGHT_TYPE, const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &); // 0x35c2d4
 
+        glitch::scene::CMeshConnectivity m_connectivity; // +0x0
         std::vector<std::pair<unsigned short, unsigned short>, glitch::core::SAllocator<std::pair<unsigned short, unsigned short> > > m_unk_18; // +0x18, the edges of the silhouette
         bool *m_unk_24; // +0x24, for each triangle: turned away from the light
     };

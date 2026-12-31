@@ -157,9 +157,9 @@ void SlomoButton::Drag(int x, int y)
     int positionX = m_unk_20;
     int positionY = m_unk_24;
     const int length = static_cast<int>(sqrt(static_cast<double>(x) * x + y * y));
-    int distance = length > MAX_DRAG ? MAX_DRAG : length;
+    int distance = length <= MAX_DRAG ? length : MAX_DRAG;
 
-    if (y == 0 || static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y)) == glitch::core::ROUNDING_ERROR_32) {
+    if (y == 0 || static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y)) == 2147483648.0f) {
         positionX += x > 0 ? distance : -distance;
     } else {
         const float slope = static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y));

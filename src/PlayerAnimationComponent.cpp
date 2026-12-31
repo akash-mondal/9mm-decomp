@@ -788,9 +788,9 @@ void PlayerAnimationComponent::Update(int dt)
         glitch::core::vector3df direction = target - m_unk_178->getAbsolutePosition();
         direction.Z = 0.0f;
         direction.normalize();
-        float angle = acos(front.dotProduct(direction)) * glitch::core::RADTODEG64;
+        float angle = acos(front.dotProduct(direction)) * glitch::core::RADTODEG;
         if (angle < 120.0f && angle > -120.0f) {
-            float side = acos(right.dotProduct(direction)) * glitch::core::RADTODEG64;
+            float side = acos(right.dotProduct(direction)) * glitch::core::RADTODEG;
             if (side <= 90.0f)
                 angle = -angle;
             m_unk_180 = angle;

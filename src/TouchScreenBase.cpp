@@ -56,13 +56,19 @@ void TouchScreenBase::touchEnded(const glitch::core::position2d<short> &touch, l
 
 void TouchScreenBase::touchBegan(const glitch::core::position2d<short> &touch, long touchId)
 {
-    if (m_rect > touch.X || m_unk_A > touch.Y || touch.X > m_unk_C || touch.Y > m_unk_E)
+    const short x = touch.X;
+    const short y = touch.Y;
+    const short left = m_rect;
+    const short top = m_unk_A;
+    const short right = m_unk_C;
+    const short bottom = m_unk_E;
+    if (left > x || top > y || x > right || y > bottom)
         return;
 
     EvTouchScreenPress event;
     event.m_unk_4 = EVENT_TOUCH_PRESS;
-    event.m_x = touch.X;
-    event.m_y = touch.Y;
+    event.m_x = x;
+    event.m_y = y;
     event.m_touchId = touchId;
     event.m_isPressed = true;
     GlobalEventManager::GetInstance()->raiseSync(event);

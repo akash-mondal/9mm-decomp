@@ -162,12 +162,12 @@ void SViewFrustum::setTransformState(video::E_TRANSFORMATION_STATE state)
 	switch (state)
 	{
 	case VIEW:
-		m_unk_150.setbyproduct_nocheck(m_unk_10C, m_unk_84);
-		m_unk_194 = m_unk_84;
-		m_unk_194.makeInverse();
+		m_matrices[MATRIX_VIEW_PROJECTION].setbyproduct_nocheck(m_matrices[MATRIX_PROJECTION], m_matrices[MATRIX_VIEW]);
+		m_matrices[MATRIX_VIEW_INVERSE] = m_matrices[MATRIX_VIEW];
+		m_matrices[MATRIX_VIEW_INVERSE].makeInverse();
 		break;
 	case WORLD:
-		m_unk_1D8.setbyproduct(m_unk_150, m_unk_C8);
+		m_matrices[MATRIX_WORLD_VIEW_PROJECTION].setbyproduct(m_matrices[MATRIX_VIEW_PROJECTION], m_matrices[MATRIX_WORLD]);
 		break;
 	default:
 		break;
@@ -186,48 +186,46 @@ void SViewFrustum::recalculateBoundingBox()
 
 void SViewFrustum::setFrom(const core::matrix4& mat)
 {
-	const int PLANE_COUNT = 6;
-
 	// left clipping plane
-	m_unk_2C.Normal.X = mat[3] + mat[0];
-	m_unk_2C.Normal.Y = mat[7] + mat[4];
-	m_unk_2C.Normal.Z = mat[11] + mat[8];
-	m_unk_2C.D = mat[15] + mat[12];
+	m_planes[PLANE_LEFT].Normal.X = mat[3] + mat[0];
+	m_planes[PLANE_LEFT].Normal.Y = mat[7] + mat[4];
+	m_planes[PLANE_LEFT].Normal.Z = mat[11] + mat[8];
+	m_planes[PLANE_LEFT].D = mat[15] + mat[12];
 
 	// right clipping plane
-	m_unk_3C.Normal.X = mat[3] - mat[0];
-	m_unk_3C.Normal.Y = mat[7] - mat[4];
-	m_unk_3C.Normal.Z = mat[11] - mat[8];
-	m_unk_3C.D = mat[15] - mat[12];
+	m_planes[PLANE_RIGHT].Normal.X = mat[3] - mat[0];
+	m_planes[PLANE_RIGHT].Normal.Y = mat[7] - mat[4];
+	m_planes[PLANE_RIGHT].Normal.Z = mat[11] - mat[8];
+	m_planes[PLANE_RIGHT].D = mat[15] - mat[12];
 
 	// top clipping plane
-	m_unk_5C.Normal.X = mat[3] - mat[1];
-	m_unk_5C.Normal.Y = mat[7] - mat[5];
-	m_unk_5C.Normal.Z = mat[11] - mat[9];
-	m_unk_5C.D = mat[15] - mat[13];
+	m_planes[PLANE_TOP].Normal.X = mat[3] - mat[1];
+	m_planes[PLANE_TOP].Normal.Y = mat[7] - mat[5];
+	m_planes[PLANE_TOP].Normal.Z = mat[11] - mat[9];
+	m_planes[PLANE_TOP].D = mat[15] - mat[13];
 
 	// bottom clipping plane
-	m_unk_4C.Normal.X = mat[3] + mat[1];
-	m_unk_4C.Normal.Y = mat[7] + mat[5];
-	m_unk_4C.Normal.Z = mat[11] + mat[9];
-	m_unk_4C.D = mat[15] + mat[13];
+	m_planes[PLANE_BOTTOM].Normal.X = mat[3] + mat[1];
+	m_planes[PLANE_BOTTOM].Normal.Y = mat[7] + mat[5];
+	m_planes[PLANE_BOTTOM].Normal.Z = mat[11] + mat[9];
+	m_planes[PLANE_BOTTOM].D = mat[15] + mat[13];
 
 	// far clipping plane
-	m_unk_C.Normal.X = mat[3] - mat[2];
-	m_unk_C.Normal.Y = mat[7] - mat[6];
-	m_unk_C.Normal.Z = mat[11] - mat[10];
-	m_unk_C.D = mat[15] - mat[14];
+	m_planes[PLANE_FAR].Normal.X = mat[3] - mat[2];
+	m_planes[PLANE_FAR].Normal.Y = mat[7] - mat[6];
+	m_planes[PLANE_FAR].Normal.Z = mat[11] - mat[10];
+	m_planes[PLANE_FAR].D = mat[15] - mat[14];
 
 	// near clipping plane
-	m_unk_1C.Normal.X = mat[2];
-	m_unk_1C.Normal.Y = mat[6];
-	m_unk_1C.Normal.Z = mat[10];
-	m_unk_1C.D = mat[14];
+	m_planes[PLANE_NEAR].Normal.X = mat[2];
+	m_planes[PLANE_NEAR].Normal.Y = mat[6];
+	m_planes[PLANE_NEAR].Normal.Z = mat[10];
+	m_planes[PLANE_NEAR].D = mat[14];
 
 	// normalize normals
 	for (int i = 0; i != PLANE_COUNT; ++i)
 	{
-		core::plane3df& plane = (&m_unk_C)[i];
+		core::plane3df& plane = m_planes[i];
 		const float len = -core::reciprocal_squareroot(plane.Normal.getLengthSQ());
 		plane.Normal *= len;
 		plane.D *= len;
@@ -259,12 +257,12 @@ bool CCameraSceneNode::isInputReceiverEnabled() const
 
 const core::matrix4 &CCameraSceneNode::getProjectionMatrix() const
 {
-    return m_viewFrustum.m_unk_10C;
+    return m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION];
 }
 
 const core::matrix4 &CCameraSceneNode::getViewMatrix() const
 {
-    return m_viewFrustum.m_unk_84;
+    return m_viewFrustum.m_matrices[SViewFrustum::MATRIX_VIEW];
 }
 
 const core::vector3df &CCameraSceneNode::getTarget() const
@@ -370,7 +368,7 @@ void CCameraSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeR
 void CCameraSceneNode::setProjectionMatrix(const core::matrix4 &matrix42, bool enabled)
 {
     m_isOrthogonal = enabled;
-    m_viewFrustum.m_unk_10C = matrix42;
+    m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION] = matrix42;
     m_viewFrustum.setTransformState(static_cast<video::E_TRANSFORMATION_STATE>(2));
 }
 
@@ -379,12 +377,12 @@ void CCameraSceneNode::recalculateProjectionMatrix()
 	if (isOrthogonal())
 	{
 		const float height = m_unk_138 * 2.0f;
-		m_viewFrustum.m_unk_10C = core::buildProjectionMatrixOrtho(height * m_aspectRatio, height, m_nearValue, m_farValue);
+		m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION] = core::buildProjectionMatrixOrtho(height * m_aspectRatio, height, m_nearValue, m_farValue);
 	}
 	else if (m_farToInifinity)
-		m_viewFrustum.m_unk_10C = core::buildProjectionMatrixPerspectiveFovInfinity(m_fov, m_aspectRatio, m_nearValue);
+		m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION] = core::buildProjectionMatrixPerspectiveFovInfinity(m_fov, m_aspectRatio, m_nearValue);
 	else
-		m_viewFrustum.m_unk_10C = core::buildProjectionMatrixPerspectiveFov(m_fov, m_aspectRatio, m_nearValue, m_farValue);
+		m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION] = core::buildProjectionMatrixPerspectiveFov(m_fov, m_aspectRatio, m_nearValue, m_farValue);
 	m_viewFrustum.setTransformState(PROJECTION);
 }
 
@@ -409,8 +407,8 @@ void CCameraSceneNode::render(void *data)
 {
     video::IVideoDriver *videoDriver = m_sceneManager->m_unk_14;
     if (videoDriver) {
-        videoDriver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(2), m_viewFrustum.m_unk_10C);
-        videoDriver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(0), m_viewFrustum.m_unk_84);
+        videoDriver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(2), m_viewFrustum.m_matrices[SViewFrustum::MATRIX_PROJECTION]);
+        videoDriver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(0), m_viewFrustum.m_matrices[SViewFrustum::MATRIX_VIEW]);
     }
 }
 
@@ -443,7 +441,7 @@ bool CCameraSceneNode::onEvent(const glitch::SEvent &event)
 void CCameraSceneNode::recalculateViewArea()
 {
 	m_viewFrustum.m_unk_0 = getAbsolutePosition();
-	m_viewFrustum.setFrom(m_viewFrustum.m_unk_150);
+	m_viewFrustum.setFrom(m_viewFrustum.m_matrices[SViewFrustum::MATRIX_VIEW_PROJECTION]);
 }
 
 void CCameraSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
@@ -479,7 +477,7 @@ void CCameraSceneNode::recalculateMatrices()
 	if (core::equals(dp, 1.0f))
 		up.X += 0.5f;
 
-	m_viewFrustum.m_unk_84 = core::buildCameraLookAtMatrix(pos, m_target, up);
+	m_viewFrustum.m_matrices[SViewFrustum::MATRIX_VIEW] = core::buildCameraLookAtMatrix(pos, m_target, up);
 	m_viewFrustum.setTransformState(VIEW);
 	recalculateViewArea();
 }

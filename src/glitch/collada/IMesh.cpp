@@ -19,3 +19,8 @@ void glitch::collada::IMesh::releaseProcessBuffer(glitch::video::IVideoDriver *v
 void glitch::collada::IMesh::onAnimate(unsigned int value)
 {
 }
+
+void glitch::collada::IMesh::setTransform(glitch::video::IVideoDriver *driver, const glitch::core::matrix4 &matrix)
+{
+    driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), matrix);
+}

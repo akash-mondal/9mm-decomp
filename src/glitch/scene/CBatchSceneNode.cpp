@@ -231,20 +231,21 @@ void CBatchSceneNode::render(void *data)
     if (!driver)
         return;
 
+    unsigned int what = reinterpret_cast<unsigned int>(data);
     driver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(1), m_absoluteTransformation);
     const bool hasOption = driver->getOption(OPTION_CACHED_STATE);
     if (hasOption)
         driver->setOption(OPTION_CACHED_STATE, false);
 
-    const unsigned int what = reinterpret_cast<unsigned int>(data);
-    if (what) {
-        if (what > 0xffff)
+    if (what != 0) {
+        if (what >= 0x10000u)
             renderTransparentSegment(driver, m_batchMesh->getSegment(static_cast<unsigned short>(what), (what >> 16) - 1));
         else
             renderSolidBatch(driver, what - 1);
-    } else {
-        for (unsigned int i = 0; i < m_unk_12C; ++i)
-            renderSolidBatch(driver, i);
+    } else if (m_unk_12C != 0) {
+        do {
+            renderSolidBatch(driver, what++);
+        } while (what < m_unk_12C);
     }
 
     if (hasOption)
@@ -508,16 +509,17 @@ void CBatchSceneNode::invalidateVisibleIndexCache(unsigned int batch)
     const unsigned int batchCount = m_unk_12C;
     if (batchCount) {
         unsigned int indexCount = 0;
-        for (unsigned int i = 0; i != batchCount; ++i)
+        for (unsigned int i = 0; i < batchCount; ++i)
             indexCount += m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
 
         const unsigned int firstIndex = batchCount * sizeof(SVisibleIndices) / sizeof(unsigned short);
         delete[] m_unk_13C;
         m_unk_13C = new unsigned short[indexCount + firstIndex];
         unsigned int offset = firstIndex;
-        for (unsigned int i = 0; i != batchCount; ++i) {
-            new (reinterpret_cast<SVisibleIndices *>(m_unk_13C) + i) SVisibleIndices(m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8, offset);
-            offset += m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
+        for (unsigned int i = 0; i < batchCount; ++i) {
+            const unsigned int count = m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
+            new (reinterpret_cast<SVisibleIndices *>(m_unk_13C) + i) SVisibleIndices(count, offset);
+            offset += count;
             getVisibleBatch(i).m_isDirty |= 1;
         }
     }

@@ -15,11 +15,11 @@
 #include "game/XPlayerManager.h"
 #include <cmath>
 
-extern int ITEM_COST[] __asm("__ZN12_GLOBAL__N_1L9ITEM_COSTE");
-extern int LEVEL_UP_ITEMS_ONLINE[] __asm("__ZN12_GLOBAL__N_1L21LEVEL_UP_ITEMS_ONLINEE");
-extern int LEVEL_UP_AMOUNTS_ONLINE[] __asm("__ZN12_GLOBAL__N_1L23LEVEL_UP_AMOUNTS_ONLINEE");
-extern SLevelUpAwards LEVEL_UP_AWARDS_ONLINE[] __asm("__ZN12_GLOBAL__N_122LEVEL_UP_AWARDS_ONLINEE");
-extern int MONEY_PACK_PRICES[5][2] __asm("__ZN12_GLOBAL__N_1L17MONEY_PACK_PRICESE");
+extern int ITEM_COST[] __asm("__ZN12_GLOBAL__N_1L9ITEM_COSTE") __attribute__((visibility("hidden")));
+extern int LEVEL_UP_ITEMS_ONLINE[] __asm("__ZN12_GLOBAL__N_1L21LEVEL_UP_ITEMS_ONLINEE") __attribute__((visibility("hidden")));
+extern int LEVEL_UP_AMOUNTS_ONLINE[] __asm("__ZN12_GLOBAL__N_1L23LEVEL_UP_AMOUNTS_ONLINEE") __attribute__((visibility("hidden")));
+extern SLevelUpAwards LEVEL_UP_AWARDS_ONLINE[] __asm("__ZN12_GLOBAL__N_122LEVEL_UP_AWARDS_ONLINEE") __attribute__((visibility("hidden")));
+extern int MONEY_PACK_PRICES[5][2] __asm("__ZN12_GLOBAL__N_1L17MONEY_PACK_PRICESE") __attribute__((visibility("hidden")));
 
 static const char* const kUpgradesManagerFile =
     "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/UpgradesManager.cpp";
@@ -109,7 +109,7 @@ bool CUpgradesManager::BuyItem(int itemID)
     }
 
     const int cost = ITEM_COST[itemID];
-    if (!(IsItemAvailableForPurchase(itemID) && ITEM_COST[itemID] <= m_unk_0)) {
+    if (!(IsItemAvailableForPurchase(itemID) && m_unk_0 >= ITEM_COST[itemID])) {
         return false;
     }
 
@@ -176,15 +176,7 @@ bool CUpgradesManager::IsItemLockedForPurchase(int itemID) const
         printf("assert %s failed(%d) %s\n", kItemRangeAssert, 0x644, kUpgradesManagerFile);
     }
 
-    if (unlockedItem > 0x17) {
-        if (m_unk_10[unlockedItem - 0x18] != 0) {
-            return false;
-        }
-    }
-    if (IsItemUnlocked(unlockedItem, level)) {
-        return false;
-    }
-    return true;
+    return !(unlockedItem > 0x17 && m_unk_10[unlockedItem - 0x18] != 0) && !IsItemUnlocked(unlockedItem, level);
 }
 
 bool CUpgradesManager::IsItemUnlocked(int itemID, int level) const
@@ -229,18 +221,8 @@ bool CUpgradesManager::IsItemAvailableForPurchase(int itemID) const
         printf("assert %s failed(%d) %s\n", kItemRangeAssert, 0x644, kUpgradesManagerFile);
     }
 
-    if (itemID > 0x17 && m_unk_10[itemID - 0x18] != 0) {
-        return false;
-    }
-
-    int level = profileLevel;
-    if (profileLevel > onlineLevel) {
-        level = onlineLevel;
-    }
-    if (IsUnlockAvailable(itemID, level, true)) {
-        return false;
-    }
-    return true;
+    return !(itemID > 0x17 && m_unk_10[itemID - 0x18] != 0)
+        && !IsUnlockAvailable(itemID, profileLevel > onlineLevel ? onlineLevel : profileLevel, true);
 }
 
 void CUpgradesManager::GiveAwardsAndUnlocks(const SLevelUpAwards& awards)

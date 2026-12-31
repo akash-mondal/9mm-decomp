@@ -686,11 +686,10 @@ bool CGUITabControl::selectTab(glitch::core::position2d<int> p)
 
 		pos += len;
 
-		if (frameRect.isPointInside(p))
-		{
-			setActiveTab(i);
-			return true;
-		}
+		if (!frameRect.isPointInside(p))
+			continue;
+		setActiveTab(i);
+		return true;
 	}
 	return false;
 }

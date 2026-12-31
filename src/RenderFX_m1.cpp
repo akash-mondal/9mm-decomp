@@ -10,6 +10,9 @@
 #include "gameswf/movie_def_impl.h"
 #include "gameswf/player.h"
 #include "gameswf/player_context.h"
+#include "gameswf/rect.h"
+#include "gameswf/render_handler.h"
+#include "gameswf/rgba.h"
 #include "gameswf/root.h"
 #include "gameswf/sprite_instance.h"
 #include "gameswf/texture_cache.h"
@@ -17,7 +20,9 @@
 #include <float.h>
 #include <string.h>
 
-extern void* g_00514270;
+namespace gameswf {
+extern render_handler* s_render_handler;
+}
 
 static inline const char* TuStringCStr(const gameswf::tu_string* s)
 {
@@ -136,8 +141,8 @@ void RenderFX::SetPosition(gameswf::character* ch, int x, int y)
 
     float fx = static_cast<float>(x) * 20.0f;
     float fy = static_cast<float>(y) * 20.0f;
-    m.m_unk_8 = ClampFinite(fy * m.m_unk_4 + fx + m.m_unk_8);
-    m.m_unk_14 = ClampFinite(fx * m.m_unk_C + fy * m.m_unk_10 + m.m_unk_14);
+    m.m_unk_8 = ClampFinite(fx + fy * m.m_unk_4 + m.m_unk_8);
+    m.m_unk_14 = ClampFinite(fy + fx * m.m_unk_C + m.m_unk_14);
 
     float rot = cur->get_rotation();
     float a = cur->m_unk_0;
@@ -156,15 +161,14 @@ void RenderFX::SetPosition(gameswf::character* ch, int x, int y)
 void RenderFX::ForceTexturesToVRAM(bool force, gameswf::player_context* ctx)
 {
     gameswf::matrix identityMatrix;
-    identityMatrix.m_unk_0 = 1.0f;
-    identityMatrix.m_unk_4 = 0.0f;
-    identityMatrix.m_unk_8 = 0.0f;
-    identityMatrix.m_unk_C = 0.0f;
-    identityMatrix.m_unk_10 = 1.0f;
-    identityMatrix.m_unk_14 = 0.0f;
-
-    float boundsRect[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    float uvRect[4] = { 0.0f, 1.0f, 0.0f, 1.0f };
+    gameswf::rect screen;
+    screen.m_unk_0 = 0.0f;
+    screen.m_unk_4 = 1.0f;
+    screen.m_unk_8 = 0.0f;
+    screen.m_unk_C = 1.0f;
+    gameswf::rect coordinates;
+    coordinates.m_unk_0 = coordinates.m_unk_4 = coordinates.m_unk_8 = coordinates.m_unk_C = 0.0f;
+    gameswf::rgba white(255, 255, 255, 255);
 
     if (!ctx) {
         ctx = s_default_context;
@@ -189,8 +193,7 @@ void RenderFX::ForceTexturesToVRAM(bool force, gameswf::player_context* ctx)
         for (int j = 0; j < count; ++j) {
             items[j]->layout();
             if (force) {
-                typedef void (*DrawFn)(void*, const void*, void*, const void*, const void*, int);
-                (*reinterpret_cast<DrawFn**>(g_00514270))[0x7C / 4](g_00514270, &identityMatrix, items[j], boundsRect, uvRect, -1);
+                gameswf::s_render_handler->draw_bitmap(identityMatrix, items[j], coordinates, screen, white);
             }
         }
         if (force) {
@@ -221,7 +224,7 @@ void RenderFX::SendEvent(RenderFX::Event& ev)
 
 void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
 {
-    RenderFX::Controller* controllers = &m_controller;
+    RenderFX::Controller* controllers = m_controller;
     gameswf::character* prev = controllers[controllerIndex].m_unk_10.m_traits_info;
     if (prev == ch) {
         return;

@@ -31,8 +31,9 @@ int CDestroyableComponent::GetType() const
 void CDestroyableComponent::Load(CMemoryStream *stream)
 {
     if (stream != NULL) {
-        m_componentDestroyable = new CComponentDestroyable();
-        m_componentDestroyable->Load(stream);
+        CComponentDestroyable *component = new CComponentDestroyable();
+        m_componentDestroyable = component;
+        component->Load(stream);
     } else {
         m_componentDestroyable =
             static_cast<CComponentDestroyable *>(m_unk_8);

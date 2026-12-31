@@ -117,9 +117,9 @@ int CSoundPortalComponent::PlayerHasPassedThrough() const
                                  + m_unk_10.Normal.Z * previousPosition.Z
                                  + m_unk_10.D;
 
-            if (distance < -0.0001f)
+            if (distance < -0.000001f)
                 return 1;
-            if (distance > 0.0001f)
+            if (distance > 0.000001f)
                 return 0;
         }
     }

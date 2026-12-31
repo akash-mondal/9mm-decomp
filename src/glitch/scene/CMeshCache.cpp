@@ -13,6 +13,13 @@
 
 namespace glitch { namespace scene {
 
+CMeshCache::MeshEntry &CMeshCache::MeshEntry::operator=(const MeshEntry &other)
+{
+	m_unk_0 = other.m_unk_0;
+	m_referenceCounted = other.m_referenceCounted;
+	return *this;
+}
+
 
 boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::addHillPlaneMesh(unsigned int vertexAttributes, const char *name, const glitch::core::dimension2df &tileSize, const glitch::core::dimension2d<unsigned int> &tileCount, const boost::intrusive_ptr<glitch::video::CMaterial> &material, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &attributeMap, float hillHeight, const glitch::core::dimension2df &countHills, const glitch::core::dimension2df &textureRepeatCount)
 {
@@ -166,7 +173,10 @@ void CMeshCache::addMesh(const char *filename, const boost::intrusive_ptr<glitch
 	MeshEntry e;
 	e.m_referenceCounted = mesh;
 	e.m_unk_0 = filename;
-	core::makeLower<core::stringc>(e.m_unk_0);
+	for (unsigned int i = 0; i < e.m_unk_0.size(); ++i) {
+		unsigned char c = static_cast<unsigned char>(e.m_unk_0[i]);
+		e.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+	}
 
 	m_unk_8.push_back(e);
 }
@@ -215,7 +225,10 @@ boost::intrusive_ptr<glitch::scene::IAnimatedMesh> CMeshCache::getMeshByFilename
 {
 	MeshEntry e;
 	e.m_unk_0 = filename;
-	core::makeLower<core::stringc>(e.m_unk_0);
+	for (unsigned int i = 0; i < e.m_unk_0.size(); ++i) {
+		unsigned char c = static_cast<unsigned char>(e.m_unk_0[i]);
+		e.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+	}
 	int id = core::binary_search(m_unk_8, e);
 	return (id != -1) ? m_unk_8[id].m_referenceCounted : 0;
 }

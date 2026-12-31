@@ -18,18 +18,6 @@ void OnAchievementEarned(int);
 }
 extern "C" void fn_0017ffe3(const std::vector<int> &);
 
-static inline int GetCurrentPlayerLevel()
-{
-    int xp;
-    if (MpManager::GetInstance()->IsOnline()) {
-        XPlayerLeaderBoard *leaderboard = reinterpret_cast<XPlayerLeaderBoard **>(XPlayerManager::GetInstance()->m_online)[1];
-        xp = leaderboard->getCurrentPlayerLeaderboardXP();
-    } else {
-        xp = MpProfile::GetInstance()->m_unk_20;
-    }
-    return MpManager::GetInstance()->MP_GetPlayerLevel(xp);
-}
-
 void CTrophyManager::OnSpLevelSuccess()
 {
     if (!m_unk_0[2] && m_levelStatistics >= 1 && m_levelStatistics <= m_unk_78) {
@@ -63,7 +51,14 @@ void CTrophyManager::OnSpLevelSuccess()
     }
 
     int stat80 = m_unk_80;
-    int level = GetCurrentPlayerLevel();
+    int xp;
+    if (MpManager::GetInstance()->IsOnline()) {
+        XPlayerLeaderBoard *leaderboard = reinterpret_cast<XPlayerLeaderBoard **>(XPlayerManager::GetInstance()->m_online)[1];
+        xp = leaderboard->getCurrentPlayerLeaderboardXP();
+    } else {
+        xp = MpProfile::GetInstance()->m_unk_20;
+    }
+    int level = MpManager::GetInstance()->MP_GetPlayerLevel(xp);
     int stat64 = m_levelStatistics;
     int difficulty = CGameProgress::GetInstance()->m_unk_0;
     TrackingLog::GetInstance()->AddEntry(0x79d, difficulty, -1, -1, stat64, level, -1, -1, -1, -1, -1, stat80, -1);
@@ -97,7 +92,14 @@ void CTrophyManager::OnSpKill(bool headshot, bool melee, int weaponID)
     if (headshot)
         ++m_unk_78;
 
-    int level = GetCurrentPlayerLevel();
+    int xp;
+    if (MpManager::GetInstance()->IsOnline()) {
+        XPlayerLeaderBoard *leaderboard = reinterpret_cast<XPlayerLeaderBoard **>(XPlayerManager::GetInstance()->m_online)[1];
+        xp = leaderboard->getCurrentPlayerLeaderboardXP();
+    } else {
+        xp = MpProfile::GetInstance()->m_unk_20;
+    }
+    int level = MpManager::GetInstance()->MP_GetPlayerLevel(xp);
     int difficulty = CGameProgress::GetInstance()->m_unk_0;
     TrackingLog::GetInstance()->AddEntry(0x79f, difficulty, -1, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }

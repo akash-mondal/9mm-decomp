@@ -127,7 +127,7 @@ void CHighwayComponent::Update(int dtMs)
     glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
     if (camera != 0)
     {
-        const glitch::core::vector3df &direction = camera->getViewFrustum().m_unk_C.Normal;
+        const glitch::core::vector3df &direction = camera->getViewFrustum().m_planes[glitch::scene::SViewFrustum::PLANE_FAR].Normal;
         float dot = m_gameObject->m_unk_A8.X * direction.X +
                     m_gameObject->m_unk_A8.Y * direction.Y +
                     m_gameObject->m_unk_A8.Z * direction.Z;

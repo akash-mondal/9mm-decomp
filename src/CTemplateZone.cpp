@@ -3,15 +3,6 @@
 
 CTemplateZone::CTemplateZone()
 {
-    m_unk_8.X = 0.0f;
-    m_unk_8.Y = 0.0f;
-    m_unk_8.Z = 0.0f;
-    m_unk_14.X = 0.0f;
-    m_unk_14.Y = 0.0f;
-    m_unk_14.Z = 0.0f;
-    m_unk_20.X = 0.0f;
-    m_unk_20.Y = 0.0f;
-    m_unk_20.Z = 0.0f;
 }
 
 void CTemplateZone::Load(CMemoryStream *stream)

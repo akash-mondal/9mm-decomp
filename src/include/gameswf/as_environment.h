@@ -8,6 +8,7 @@
 #include "gameswf/as_value.h"
 #include "gameswf/smart_ptr.h"
 #include "gameswf/smart_ptr_proxy.h"
+#include "gameswf/weak_ptr.h"
 #include "gameswf/tu_string.h"
 
 namespace gameswf {
@@ -46,6 +47,13 @@ struct as_environment {
     void load_file(const char *, const gameswf::as_value &); // 0x3f67f6
     gameswf::as_value get_variable(const gameswf::tu_string &, const gameswf::array<gameswf::with_stack_entry> &, int *) const; // 0x3f6c3a
     FORCE_INLINE void push(const gameswf::as_value &value) throw() { m_as_value.push_back(value); }
+    template<typename T0> FORCE_INLINE void push(T0 value) throw() { m_as_value.push_back(value); }
+    FORCE_INLINE void drop(int count) { m_as_value.resize(m_as_value.size() - count); }
+    FORCE_INLINE gameswf::as_value &top(int dist) { return m_as_value[m_as_value.size() - 1 - dist]; }
+    FORCE_INLINE gameswf::as_value &bottom(int index) { return m_as_value[index]; }
+    FORCE_INLINE int get_top_index() const { return m_as_value.size() - 1; }
+    FORCE_INLINE gameswf::as_value &local_register(int reg) { return m_unk_40[m_unk_40.size() - reg - 1]; }
+    FORCE_INLINE gameswf::player *get_player() const { return m_smart_ptr_proxy.get_ptr(); }
     HEADER_INLINE void add_frame_barrier(); // 0x3fda06
     HEADER_INLINE gameswf::root *get_root() const; // 0x3fdb62
 
@@ -54,7 +62,7 @@ struct as_environment {
     gameswf::array<gameswf::as_value> m_unk_40; // +0x40
     gameswf::smart_ptr<gameswf::as_object> m_unk_50; // +0x50
     gameswf::array<gameswf::as_environment::frame_slot> m_unk_54; // +0x54
-    gameswf::smart_ptr_proxy m_smart_ptr_proxy; // +0x64
+    gameswf::weak_ptr<gameswf::player> m_smart_ptr_proxy; // +0x64 the player
 };
 }
 SIZE_IS(gameswf::as_environment, 0x6C);

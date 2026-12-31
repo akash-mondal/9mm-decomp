@@ -136,16 +136,20 @@ bool CImageLoaderPVR::loadTextureData(io::IReadFile *file, const boost::intrusiv
         return false;
 
     // skip the levels that are larger than the texture
-    while (desc.m_unk_10 < header.width) {
+    while (header.width > desc.m_unk_10) {
         int width = header.width;
         int height = header.height;
-        const unsigned char format = header.flags;
+        const unsigned int format = header.flags & PVR_PIXEL_FORMAT;
         if (format == 24) {
-            width = std::max(width, 16);
-            height = std::max(width, 8);
+            const int minWidth = 16;
+            const int minHeight = 8;
+            width = std::max(width, minWidth);
+            height = std::max(width, minHeight);
         } else if (format == 25) {
-            width = std::max(width, 8);
-            height = std::max(width, 8);
+            const int minWidth = 8;
+            const int minHeight = 8;
+            width = std::max(width, minWidth);
+            height = std::max(width, minHeight);
         }
         file->seek((height * width * header.bitsPerPixel + 7) >> 3, true);
         header.width >>= 1;
@@ -328,17 +332,18 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
         return false;
     }
 
-    if (!(header.flags & PVR_TWIDDLED) || (pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8)) {
-        // the texture manager may ask for a smaller texture
-        unsigned int skippedLevels = std::min(header.mipmapCount, getSkippedLevelCount(driver->m_textureManager, file->getFileName()));
-        while (skippedLevels--) {
-            desc.m_unk_10 = static_cast<int>(desc.m_unk_10) / 2;
-            desc.m_unk_14 = static_cast<int>(desc.m_unk_14) / 2;
-        }
-        return true;
+    if ((header.flags & PVR_TWIDDLED) && !(pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8)) {
+        os::Printer::logf(ELOGL_3, "loading %s: twiddled format not supported", file->getFileName());
+        return false;
     }
-    os::Printer::logf(ELOGL_3, "loading %s: twiddled format not supported", file->getFileName());
-    return false;
+
+    // the texture manager may ask for a smaller texture
+    unsigned int skippedLevels = std::min(header.mipmapCount, getSkippedLevelCount(driver->m_textureManager, file->getFileName()));
+    while (skippedLevels--) {
+        desc.m_unk_10 = static_cast<int>(desc.m_unk_10) / 2;
+        desc.m_unk_14 = static_cast<int>(desc.m_unk_14) / 2;
+    }
+    return true;
 }
 
 bool CImageLoaderPVR::isALoadableFileFormat(io::IReadFile *file) const

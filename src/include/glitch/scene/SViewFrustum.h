@@ -12,7 +12,10 @@
 namespace glitch { namespace scene {
 // size 0x21C
 struct SViewFrustum {
-    HEADER_INLINE SViewFrustum(const glitch::scene::SViewFrustum &); // 0x2c92a
+    enum { PLANE_FAR, PLANE_NEAR, PLANE_LEFT, PLANE_RIGHT, PLANE_BOTTOM, PLANE_TOP, PLANE_COUNT };
+    enum { MATRIX_VIEW, MATRIX_WORLD, MATRIX_PROJECTION, MATRIX_VIEW_PROJECTION, MATRIX_VIEW_INVERSE, MATRIX_WORLD_VIEW_PROJECTION, MATRIX_COUNT };
+
+    HEADER_IMPLICIT(HEADER_INLINE SViewFrustum(const glitch::scene::SViewFrustum &);) // 0x2c92a
     HEADER_INLINE SViewFrustum(); // 0x2ca5e
     HEADER_INLINE bool intersectsWithoutBoxTest3(const glitch::core::aabbox3df &) const; // 0x1c8484
     HEADER_INLINE bool intersects(const glitch::core::aabbox3df &) const; // 0x1c863c
@@ -21,31 +24,20 @@ struct SViewFrustum {
     HEADER_INLINE void recalculateBoundingBox(); // 0x33cd36
     HEADER_INLINE void setFrom(const glitch::core::matrix4 &); // 0x33d1a8
 
-    FORCE_INLINE glitch::core::vector3df getFarLeftUp() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_5C, m_unk_2C, p); return p; }
-    FORCE_INLINE glitch::core::vector3df getFarLeftDown() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_4C, m_unk_2C, p); return p; }
-    FORCE_INLINE glitch::core::vector3df getFarRightUp() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_5C, m_unk_3C, p); return p; }
-    FORCE_INLINE glitch::core::vector3df getFarRightDown() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_4C, m_unk_3C, p); return p; }
+    FORCE_INLINE glitch::core::vector3df getFarLeftUp() const { glitch::core::vector3df p; m_planes[PLANE_FAR].getIntersectionWithPlanes(m_planes[PLANE_TOP], m_planes[PLANE_LEFT], p); return p; }
+    FORCE_INLINE glitch::core::vector3df getFarLeftDown() const { glitch::core::vector3df p; m_planes[PLANE_FAR].getIntersectionWithPlanes(m_planes[PLANE_BOTTOM], m_planes[PLANE_LEFT], p); return p; }
+    FORCE_INLINE glitch::core::vector3df getFarRightUp() const { glitch::core::vector3df p; m_planes[PLANE_FAR].getIntersectionWithPlanes(m_planes[PLANE_TOP], m_planes[PLANE_RIGHT], p); return p; }
+    FORCE_INLINE glitch::core::vector3df getFarRightDown() const { glitch::core::vector3df p; m_planes[PLANE_FAR].getIntersectionWithPlanes(m_planes[PLANE_BOTTOM], m_planes[PLANE_RIGHT], p); return p; }
 
     typedef glitch::core::plane3df Planes[6];
-    FORCE_INLINE const Planes &getPlanes() const { return reinterpret_cast<const Planes &>(m_unk_C); }
+    FORCE_INLINE const Planes &getPlanes() const { return m_planes; }
 
     glitch::core::vector3df m_unk_0; // +0x0
-    glitch::core::plane3df m_unk_C; // +0xC
-    glitch::core::plane3df m_unk_1C; // +0x1C
-    glitch::core::plane3df m_unk_2C; // +0x2C
-    glitch::core::plane3df m_unk_3C; // +0x3C
-    glitch::core::plane3df m_unk_4C; // +0x4C
-    glitch::core::plane3df m_unk_5C; // +0x5C
+    glitch::core::plane3df m_planes[PLANE_COUNT]; // +0xC
     glitch::core::aabbox3df m_unk_6C; // +0x6C
-    glitch::core::matrix4 m_unk_84; // +0x84
-    glitch::core::matrix4 m_unk_C8; // +0xC8
-    glitch::core::matrix4 m_unk_10C; // +0x10C
-    glitch::core::matrix4 m_unk_150; // +0x150
-    glitch::core::matrix4 m_unk_194; // +0x194
-    glitch::core::matrix4 m_unk_1D8; // +0x1D8
+    glitch::core::matrix4 m_matrices[MATRIX_COUNT]; // +0x84
 };
 }}
 SIZE_IS(glitch::scene::SViewFrustum, 0x21C);
 AT(glitch::scene::SViewFrustum, m_unk_0, 0x0);
 AT(glitch::scene::SViewFrustum, m_unk_6C, 0x6C);
-AT(glitch::scene::SViewFrustum, m_unk_1D8, 0x1D8);

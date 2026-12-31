@@ -77,6 +77,17 @@ void glitch::scene::CParticleMeshEmitter::setMinStartColor(const glitch::video::
     m_minStartColor = value;
 }
 
+void glitch::scene::CParticleMeshEmitter::setMesh(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh)
+{
+    m_mesh = mesh;
+    m_unk_8 = 0;
+    m_unk_C = m_mesh->getMeshBufferCount();
+    for (unsigned int i = 0; i < m_unk_C; ++i) {
+        m_unk_14.push_back(m_mesh->getMeshBuffer(i)->getVertexCount());
+        m_unk_8 += m_mesh->getMeshBuffer(i)->getVertexCount();
+    }
+}
+
 glitch::scene::CParticleMeshEmitter::CParticleMeshEmitter(const boost::intrusive_ptr<const glitch::scene::IMesh> &mesh, bool useNormalDirection, const glitch::core::vector3df &direction, float normalDirectionModifier,
     int meshBufferNumber, bool everyMeshVertex, unsigned int minParticlesPerSecond, unsigned int maxParticlesPerSecond, const glitch::video::SColor &minStartColor, const glitch::video::SColor &maxStartColor,
     unsigned int minLifeTime, unsigned int maxLifeTime, int maxAngleDegrees)

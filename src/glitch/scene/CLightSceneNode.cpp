@@ -8,6 +8,7 @@
 #include "glitch/scene/ISceneNode.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/IVideoDriver.h"
+#include <cfloat>
 
 namespace glitch { namespace core {
 extern matrix4 IdentityMatrix;
@@ -80,7 +81,7 @@ void scene::CLightSceneNode::doLightRecalc()
     switch (m_unk_11C->m_type) {
     case LIGHT_POINT:
     case LIGHT_SPOT:
-        if (m_unk_11C->m_radius != 0.0f) {
+        if (m_unk_11C->m_radius != FLT_MAX) {
             const float r = m_unk_11C->m_radius * m_unk_11C->m_radius * 0.5f;
             m_boundingBox.MaxEdge.set(r, r, r);
             m_boundingBox.MinEdge.set(-r, -r, -r);

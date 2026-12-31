@@ -270,7 +270,7 @@ void CParticleSystemSceneNode::render(void *)
         return;
 
     if (scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode)
-        *m_unk_130 = reinterpret_cast<const core::matrix4 &>(camera->getViewFrustum().m_unk_84);
+        *m_unk_130 = camera->getViewFrustum().m_matrices[glitch::scene::SViewFrustum::MATRIX_VIEW];
     else
         *m_unk_130 = core::matrix4();
 
@@ -324,7 +324,7 @@ void CParticleSystemSceneNode::init()
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)
-            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), getText(color->m_data.get()));
+            colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x56), color->m_data.c_str());
         if (!colorTrack)
             colorTrack = m_colladaDatabase.getAnimation(name, static_cast<SChannel::Type>(0x19), static_cast<unsigned char>(0xff));
         if (!colorTrack)

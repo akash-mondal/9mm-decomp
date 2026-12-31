@@ -15,7 +15,7 @@ boost::intrusive_ptr<IShader> CNullShaderManager::createShader(const char *name)
     if (id != 0xffff) {
         return get(id);
     }
-    const unsigned short newId = m_firstFree;
+    const int newId = m_firstFree;
     boost::intrusive_ptr<IShader> shader(new CNullShader(newId, name, static_cast<CNullDriver *>(m_videoDriver)));
     addShader(shader);
     return shader;

@@ -397,6 +397,11 @@ static inline float Interpolate(float value, float from, float to, float first, 
     return (value - from) / (to - from) * (last - first) + first;
 }
 
+static inline bool IsLeaning(const PlayerComponent *player)
+{
+    return player->m_unk_180 == 9 && (player->m_unk_460 == 1 || player->m_unk_460 == 2);
+}
+
 void CGameCamera::Update(int elapsed)
 {
     CGameObject::Update(elapsed);
@@ -427,6 +432,7 @@ void CGameCamera::Update(int elapsed)
         const float height = m_unk_214;
         float pitch = player->GetAimPitch();
         float yaw = player->GetAimYaw();
+        float roll = 0.0f;
         if (CLevel::s_bThirdPersonCamera) {
             glitch::core::vector3df standingOffset(17.3614502f, 6.02227783f, 150.065613f);
             glitch::core::vector3df aimingOffset(15.3614502f, 10.0222778f, 153.065613f);
@@ -495,7 +501,6 @@ void CGameCamera::Update(int elapsed)
             wasCrouching = player->IsCrouching();
             wasAiming = player->IsAiming();
 
-            float roll = 0.0f;
             roll += Interpolate(m_unk_2EC.m_value, -360.0f, 360.0f, 10.0f, -10.0f);
 
             const float forwardSpeed = player->GetAimVectorFront().dotProduct(m_unk_2B8.m_value);
@@ -509,11 +514,11 @@ void CGameCamera::Update(int elapsed)
             if (player->m_unk_180 == WEAPON_CLASS_MELEE)
                 zoom = 0.33f;
             else if (player->IsAiming())
-                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * -0.15f + 0.75f;
-            else if (player->m_unk_180 == 9 && (player->m_unk_460 == 1 || player->m_unk_460 == 2))
+                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * (0.6f - 0.75f) + 0.75f;
+            else if (IsLeaning(player))
                 zoom = 0.4f;
             else
-                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * -0.3f + 0.9f;
+                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * (0.6f - 0.9f) + 0.9f;
             distance *= zoom;
 
             m_unk_378 = m_unk_210->m_unk_58 + m_unk_318.m_value;
@@ -541,7 +546,7 @@ void CGameCamera::Update(int elapsed)
 
             if (m_unk_210->IsVisible()) {
                 if (isMoving && player->m_unk_1D4 && m_unk_39C && m_unk_2B8.m_value.getLength() > 5.0f)
-                    roll += sin(playTime * 6.283185f * 0.001f / m_unk_390) * m_unk_394;
+                    roll += sin(playTime * (2.0f * glitch::core::PI) * 0.001f / m_unk_390) * m_unk_394;
 
                 if (static_cast<int>(m_unk_294.size()) != 0) {
                     float shakeX = 0.0f;
@@ -613,7 +618,7 @@ void CGameCamera::Update(int elapsed)
 
     case 2: {
         if (m_unk_3A8 >= BLEND_TIME)
-            m_unk_3B0 += elapsed * 0.06f;
+            m_unk_3B0 += elapsed * (60.0f * 0.001f);
         m_unk_3A8 += Application::GetInstance()->m_unk_74;
         const float blend = std::min(m_unk_3A8 / BLEND_TIME, 1.0f);
 

@@ -81,8 +81,7 @@ bool DataPacketLobby::addQueryString(const char *string, short length)
 
     int byteLength = static_cast<int>(length);
     if (byteLength + m_unk_C <= m_messageBody || AllocateMoreMomery()) {
-        unsigned char *message = reinterpret_cast<unsigned char *>(m_messageBody_8);
-        XP_API_MEMCPY(message + m_unk_C, string,
+        XP_API_MEMCPY(reinterpret_cast<unsigned char *>(m_messageBody_8) + m_unk_C, string,
                       static_cast<unsigned int>(byteLength));
         m_unk_C += byteLength;
         return true;

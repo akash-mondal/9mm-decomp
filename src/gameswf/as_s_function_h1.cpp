@@ -14,15 +14,6 @@
 
 namespace gameswf {
 
-static inline player *getEnvPlayer(const smart_ptr_proxy &proxy)
-{
-    if (proxy.m_player && !proxy.m_weak_proxy->m_unk_4) {
-        const_cast<smart_ptr_proxy &>(proxy).set_ref(0);
-        const_cast<smart_ptr_proxy &>(proxy).m_player = 0;
-    }
-    return reinterpret_cast<player *>(proxy.m_player);
-}
-
 void as_s_function::operator()(const fn_call &fn)
 {
     smart_ptr<as_object> keepTargetAlive = m_unk_74;
@@ -84,7 +75,7 @@ void as_s_function::operator()(const fn_call &fn)
 
         smart_ptr<as_array> argArray;
         if ((m_unk_72 & 0x0c) != 8) {
-            argArray.set_ref(new as_array(getEnvPlayer(env->m_smart_ptr_proxy)));
+            argArray.set_ref(new as_array(env->get_player()));
             for (int i = 0; i < fn.m_unk_10; i++) {
                 argArray->set_member(i, fn.arg(i));
             }

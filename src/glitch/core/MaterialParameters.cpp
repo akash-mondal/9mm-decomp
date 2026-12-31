@@ -367,14 +367,14 @@ int overridePrimitiveStream(const video::CPrimitiveStream &source, unsigned int 
                 indices += begin;
                 for (unsigned short i = begin; i < end; ++i, ++indices) {
                     if (i & 1) {
-                        *out++ = indices[1] + vertexOffset;
-                        *out++ = indices[0] + vertexOffset;
-                        *out++ = indices[2] + vertexOffset;
+                        out[0] = indices[1] + vertexOffset;
+                        out[1] = indices[0] + vertexOffset;
                     } else {
-                        *out++ = indices[0] + vertexOffset;
-                        *out++ = indices[1] + vertexOffset;
-                        *out++ = indices[2] + vertexOffset;
+                        out[0] = indices[0] + vertexOffset;
+                        out[1] = indices[1] + vertexOffset;
                     }
+                    out[2] = indices[2] + vertexOffset;
+                    out += 3;
                 }
                 break;
             case video::EPT_TRIANGLE_FAN: {
@@ -391,9 +391,11 @@ int overridePrimitiveStream(const video::CPrimitiveStream &source, unsigned int 
             case video::EPT_TRIANGLES:
                 indices += begin * VerticesPerTriangle;
                 for (unsigned int i = 0; i != count; ++i) {
-                    *out++ = *indices++ + vertexOffset;
-                    *out++ = *indices++ + vertexOffset;
-                    *out++ = *indices++ + vertexOffset;
+                    out[0] = indices[0] + vertexOffset;
+                    out[1] = indices[1] + vertexOffset;
+                    out[2] = indices[2] + vertexOffset;
+                    out += 3;
+                    indices += 3;
                 }
                 break;
             }

@@ -20,6 +20,7 @@ struct CPrimitiveStream {
             if (m_unk_4)
                 m_primitiveStream->m_buffer->unmap();
         }
+        T0 &operator[](unsigned int index) const { return m_unk_4[index]; }
 
         const CPrimitiveStream *m_primitiveStream; // +0x0
         T0 *m_unk_4; // +0x4, the first index

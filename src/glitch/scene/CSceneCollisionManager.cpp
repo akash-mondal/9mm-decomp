@@ -69,9 +69,6 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 	if (!selector || radius.X == 0.0f || radius.Y == 0.0f || radius.Z == 0.0f)
 		return position;
 
-	// This code is based on the paper "Improved Collision detection and Response"
-	// by Kasper Fauerby, but some parts are modified.
-
 	SCollisionData colData;
 	colData.m_unk_18 = position;
 	colData.m_unk_C = velocity;
@@ -81,17 +78,12 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 	colData.m_unk_84 = slidingSpeed;
 	colData.m_unk_80 = 0;
 
-	core::vector3df eSpacePosition = colData.m_unk_18 / colData.m_unk_0;
-	core::vector3df eSpaceVelocity = colData.m_unk_C / colData.m_unk_0;
+	core::vector3df eSpacePosition = position / radius;
+	core::vector3df eSpaceVelocity = velocity / radius;
 
-	// iterate until we have our final position
-
-	core::vector3df finalPos = collideWithWorld(
-		0, colData, eSpacePosition, eSpaceVelocity);
+	core::vector3df finalPos = collideWithWorld(0, colData, eSpacePosition, eSpaceVelocity);
 
 	outFalling = false;
-
-	// add gravity
 
 	if (gravity.X != 0.0f || gravity.Y != 0.0f || gravity.Z != 0.0f)
 	{
@@ -99,10 +91,9 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 		colData.m_unk_C = gravity;
 		colData.m_unk_80 = 0;
 
-		eSpaceVelocity = gravity/colData.m_unk_0;
+		eSpaceVelocity = gravity / colData.m_unk_0;
 
-		finalPos = collideWithWorld(0, colData,
-			finalPos, eSpaceVelocity);
+		finalPos = collideWithWorld(0, colData, finalPos, eSpaceVelocity);
 
 		outFalling = (colData.m_unk_80 == 0);
 	}
@@ -115,8 +106,7 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 		triout.pointC *= colData.m_unk_0;
 	}
 
-	finalPos *= colData.m_unk_0;
-	return finalPos;
+	return finalPos * colData.m_unk_0;
 }
 
 glitch::core::vector3df CSceneCollisionManager::collideWithWorld(int recursionDepth, glitch::scene::CSceneCollisionManager::SCollisionData &colData, glitch::core::vector3df pos, glitch::core::vector3df vel)
@@ -211,7 +201,7 @@ CSceneCollisionManager::CSceneCollisionManager(glitch::scene::CSceneManager *sma
 		m_videoDriver->grab();
 }
 
-glitch::core::position2d<int> CSceneCollisionManager::getScreenCoordinatesFrom3DPosition(glitch::core::vector3df pos3d, glitch::scene::ICameraSceneNode *camera)
+glitch::core::position2d<int> CSceneCollisionManager::getScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &pos3d, glitch::scene::ICameraSceneNode *camera)
 {
 	if (!m_sceneManager || !m_videoDriver)
 		return core::position2d<int>(-1000,-1000);

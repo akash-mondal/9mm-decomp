@@ -103,7 +103,7 @@ template<typename State> void CCommonGLDriverBase::SShadowRenderState::getRender
     state.m_unk_14 = m_unk_68;
 }
 
-inline void CCommonGLDriverBase::CRenderTargetBase::copyAttachment(SAttachment &destination, const SAttachment &source)
+void CCommonGLDriverBase::CRenderTargetBase::copyAttachment(SAttachment &destination, const SAttachment &source)
 {
     if (destination.m_referenceCounted)
         destination.~SAttachment();

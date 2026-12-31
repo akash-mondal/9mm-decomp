@@ -599,6 +599,15 @@ void CBatchMesh::initStaticSegmentBoundingBoxes()
     }
 }
 
+typedef std::vector<unsigned char, glitch::core::SAllocator<unsigned char> > SegmentData;
+
+static void appendSegment(SegmentData &data, const unsigned char *segment, const int &stride)
+{
+    const unsigned int offset = data.size();
+    data.resize(offset + stride);
+    memcpy(&data[offset], segment, stride);
+}
+
 int CBatchMesh::addSegment(unsigned short vertexCount, unsigned int indexCount, short priority)
 {
     const int batchIndex = m_unk_20.size() - 1;
@@ -619,11 +628,10 @@ int CBatchMesh::addSegment(unsigned short vertexCount, unsigned int indexCount, 
     info.m_unk_0 = batchIndex;
     info.m_unk_4 = batchSegmentCount;
     const unsigned int index = m_unk_8.size() / static_cast<unsigned int>(m_unk_70);
-    m_unk_14.push_back(info);
-    const SSegment segment(&m_unk_14, index, vertexStart, vertexStart + vertexCount, indexStart, indexStart + indexCount, priority);
-    const unsigned int offset = m_unk_8.size();
-    m_unk_8.resize(offset + m_unk_70);
-    memcpy(&m_unk_8[offset], &segment, m_unk_70);
+    std::vector<SSegmentInfo, core::SAllocator<SSegmentInfo> > *const infos = &m_unk_14;
+    infos->push_back(info);
+    const SSegment segment(infos, index, vertexStart, vertexStart + vertexCount, indexStart, indexStart + indexCount, priority);
+    appendSegment(m_unk_8, reinterpret_cast<const unsigned char *>(&segment), m_unk_70);
     return index;
 }
 

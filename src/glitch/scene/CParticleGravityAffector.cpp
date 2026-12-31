@@ -63,15 +63,6 @@ int glitch::scene::IParticleGravityAffector::getType() const
 
 namespace glitch {
 namespace scene {
-CParticleGravityAffector::CParticleGravityAffector(const glitch::core::vector3df &gravity, unsigned int timeForceLost)
-: IParticleGravityAffector(), m_timeForceLost(static_cast<float>(timeForceLost)), m_gravity(gravity)
-{
-}
-}
-}
-
-namespace glitch {
-namespace scene {
 int CParticleGravityAffector::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	const char* name = in->getAttributeName(startIndex);
@@ -119,6 +110,16 @@ void CParticleGravityAffector::serializeAttributes(glitch::io::IAttributes *out,
 {
 	out->addVector3d("Gravity", m_gravity);
 	out->addFloat("TimeForceLost", m_timeForceLost);
+}
+}
+}
+
+// place unknown
+namespace glitch {
+namespace scene {
+CParticleGravityAffector::CParticleGravityAffector(const glitch::core::vector3df &gravity, unsigned int timeForceLost)
+: IParticleGravityAffector(), m_timeForceLost(static_cast<float>(timeForceLost)), m_gravity(gravity)
+{
 }
 }
 }

@@ -23,7 +23,6 @@
 #include "functions.h"
 #include "globals.h"
 
-
 namespace glitch {
 namespace scene {
 inline IBillboardSceneNode::IBillboardSceneNode(int id, const core::vector3df &position)
@@ -67,6 +66,35 @@ ISceneNode *CBillboardSceneNode::clone()
 	node->cloneMembers(this);
 	node->m_material = m_material;
 	return node;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+CBillboardSceneNode::CBillboardSceneNode(video::IVideoDriver *driver, int id, const core::vector3df &position, const core::dimension2df &size, video::SColor colorTop, video::SColor colorBottom)
+	: IBillboardSceneNode(id, position)
+{
+	const unsigned int VERTEX_COUNT = 4;
+
+	setSize(size);
+
+	m_unk_1D0 = video::CVertexStreams::allocate(static_cast<unsigned char>(1), 0x60000);
+	boost::intrusive_ptr<video::IBuffer> buffer = driver->createBuffer(video::EBT_0, video::EBU_4, sizeof(m_vertices), m_vertices, false);
+	m_unk_1D0->setupStreams(buffer, 0xffffffff);
+	m_unk_1D0->m_data = VERTEX_COUNT;
+
+	m_vertices[0].TCoords.set(1.0f, 1.0f);
+	m_vertices[0].Color = colorBottom;
+
+	m_vertices[1].TCoords.set(1.0f, 0.0f);
+	m_vertices[1].Color = colorTop;
+
+	m_vertices[3].TCoords.set(0.0f, 0.0f);
+	m_vertices[3].Color = colorTop;
+
+	m_vertices[2].TCoords.set(0.0f, 1.0f);
+	m_vertices[2].Color = colorBottom;
 }
 }
 }
@@ -259,36 +287,6 @@ bool CBillboardSceneNode::onRegisterSceneNode()
 {
 	m_sceneManager->registerNodeForRendering(this, m_material, reinterpret_cast<void *>(1), static_cast<E_SCENE_NODE_RENDER_PASS>(3), 0, 0x7fffffff);
 	return true;
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace scene {
-CBillboardSceneNode::CBillboardSceneNode(video::IVideoDriver *driver, int id, const core::vector3df &position, const core::dimension2df &size, video::SColor colorTop, video::SColor colorBottom)
-	: IBillboardSceneNode(id, position)
-{
-	const unsigned int VERTEX_COUNT = 4;
-
-	setSize(size);
-
-	m_unk_1D0 = video::CVertexStreams::allocate(static_cast<unsigned char>(1), 0x60000);
-	boost::intrusive_ptr<video::IBuffer> buffer = driver->createBuffer(video::EBT_0, video::EBU_4, sizeof(m_vertices), m_vertices, false);
-	m_unk_1D0->setupStreams(buffer, 0xffffffff);
-	m_unk_1D0->m_data = VERTEX_COUNT;
-
-	m_vertices[0].TCoords.set(1.0f, 1.0f);
-	m_vertices[0].Color = colorBottom;
-
-	m_vertices[1].TCoords.set(1.0f, 0.0f);
-	m_vertices[1].Color = colorTop;
-
-	m_vertices[3].TCoords.set(0.0f, 0.0f);
-	m_vertices[3].Color = colorTop;
-
-	m_vertices[2].TCoords.set(0.0f, 1.0f);
-	m_vertices[2].Color = colorBottom;
 }
 }
 }

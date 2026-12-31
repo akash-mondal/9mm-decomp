@@ -3,12 +3,16 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "gameswf/as_object.h"
+#include "gameswf/smart_ptr.h"
 
 namespace gameswf {
 // size about 0x8 (never allocated alone)
 struct with_stack_entry {
+    FORCE_INLINE with_stack_entry() : m_unk_4(0) {}
+    FORCE_INLINE with_stack_entry(gameswf::as_object *object, int block_end_pc) : m_ref_counted(object), m_unk_4(block_end_pc) {}
 
-    gameswf::ref_counted *m_ref_counted; // +0x0
+    gameswf::smart_ptr<gameswf::as_object> m_ref_counted; // +0x0
     int m_unk_4; // +0x4
 };
 }

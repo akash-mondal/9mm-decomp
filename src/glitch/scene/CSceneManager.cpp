@@ -331,7 +331,7 @@ boost::intrusive_ptr<IAnimatedMesh> CSceneManager::getMesh(const char *fileName)
 
     core::stringc name = fileName;
     for (unsigned int i = 0; i < name.size(); ++i) {
-        name[i] = toLower(name[i]);
+        name.at(i) = toLower(name.at(i));
     }
 
     for (int i = static_cast<int>(m_unk_B4.size()) - 1; i >= 0; --i) {
@@ -768,11 +768,11 @@ void CSceneManager::drawShadowReceivers()
                 target->setupPass(pass);
                 camera->updateAbsolutePosition(false);
                 camera->recalculateMatrices();
-                core::matrix4 projection(camera->getProjectionMatrix());
-                projection(0, 0) = -projection(0, 0);
-                projection(1, 0) = -projection(1, 0);
-                projection(2, 0) = -projection(2, 0);
-                projection(3, 0) = -projection(3, 0);
+                core::matrix4 projection = camera->getProjectionMatrix();
+                projection.M[0] = -projection.M[0];
+                projection.M[4] = -projection.M[4];
+                projection.M[8] = -projection.M[8];
+                projection.M[12] = -projection.M[12];
                 camera->setProjectionMatrix(projection);
                 camera->render(0);
 

@@ -1,3 +1,4 @@
+#include <string.h>
 #include "glitch/video/IBuffer.h"
 #include "functions.h"
 #include "globals.h"
@@ -7,7 +8,7 @@ glitch::video::IBuffer::~IBuffer()
     reset(0, 0, 1);
 }
 
-void glitch::video::IBuffer::unmap() const
+__attribute__((noinline)) void glitch::video::IBuffer::unmap() const
 {
     unsigned char count = m_unk_13 & 0x1f;
     if (count > 1) {
@@ -29,3 +30,82 @@ void glitch::video::IBuffer::bind(bool flag)
     if (m_unk_11 != 4)
         bindImpl(flag);
 }
+
+namespace glitch { namespace video {
+
+void IBuffer::reset(unsigned int size, void *data, bool owned)
+{
+    if (size == 0) {
+        if ((m_unk_12 & 1) && m_vertex) {
+            delete[] reinterpret_cast<char *>(const_cast<Vertex *>(m_vertex));
+            markChanged();
+        }
+        m_unk_C = 0;
+        m_vertex = 0;
+    } else {
+        if (m_vertex != data) {
+            if (m_vertex && (m_unk_12 & 1))
+                delete[] reinterpret_cast<char *>(const_cast<Vertex *>(m_vertex));
+            m_vertex = static_cast<const Vertex *>(data);
+            const unsigned char changed = (size != m_unk_C) << 1;
+            if (m_unk_11 != 4) {
+                if (!m_vertex)
+                    m_unk_12 |= changed;
+                else
+                    m_unk_12 |= 2;
+            }
+        }
+        m_unk_C = size;
+        if (data) {
+            if (owned)
+                m_unk_12 |= 1;
+            else
+                m_unk_12 &= ~1;
+            return;
+        }
+    }
+    m_unk_12 = (m_unk_12 | 1) & ~4;
+}
+
+const Vertex *IBuffer::map(E_BUFFER_MAP_ACCESS access)
+{
+    if (m_unk_13) {
+        m_unk_13 = ((m_unk_13 & 0x1f) + 1) | (m_unk_13 & 0xe0);
+        if (m_unk_12 & 0x20)
+            return reinterpret_cast<const Vertex *>(getMappedPtr());
+        return m_vertex;
+    }
+    if ((m_unk_12 & 8) && (access <= 3 || !m_vertex))
+        return mapImpl((access & 1) | 2);
+    if (m_vertex) {
+        m_unk_13 = (access << 5) | 1;
+        markChanged();
+    }
+    return m_vertex;
+}
+
+const Vertex *IBuffer::map(E_BUFFER_READ_MAP_ACCESS access) const
+{
+    if (m_unk_13) {
+        m_unk_13 = ((m_unk_13 & 0x1f) + 1) | (m_unk_13 & 0xe0);
+        if (m_unk_12 & 0x20)
+            return reinterpret_cast<const Vertex *>(getMappedPtr());
+        return m_vertex;
+    }
+    if (access == 1 && m_vertex) {
+        if (m_unk_12 & 4) {
+            memcpy(const_cast<Vertex *>(m_vertex), mapImpl(0), m_unk_C);
+            m_unk_12 &= ~4;
+            unmap();
+        }
+        m_unk_13 = 0x21;
+        return m_vertex;
+    }
+    if (!(m_unk_12 & 2) && (m_unk_12 & 8))
+        return mapImpl(0);
+    if (m_vertex)
+        m_unk_13 = (access << 5) | 1;
+    return m_vertex;
+}
+
+}}

@@ -98,8 +98,9 @@ bool ISceneNodeAnimator::hasCompatibleTarget(const SChannel &channel)
         int weightIndex = channel.m_unk_C;
         int count = getTargetCount();
         for (int i = 0; i < count; ++i) {
-            if (!strcmp(getBindURI(i), uri) && getAnimationTrack(i)->m_unk_C == weightIndex) {
-                return true;
+            if (!strcmp(getBindURI(i), uri)) {
+                if (getAnimationTrack(i)->m_unk_C == weightIndex)
+                    return true;
             }
         }
     } else {
@@ -143,9 +144,11 @@ bool ISceneNodeAnimator::setCompatibleTarget(const SChannel &channel, void *targ
         int weightIndex = channel.m_unk_C;
         int count = getTargetCount();
         for (int i = 0; i < count; ++i) {
-            if (!strcmp(getBindURI(i), uri) && getAnimationTrack(i)->m_unk_C == weightIndex) {
-                setTarget(i, target, 0);
-                return true;
+            if (!strcmp(getBindURI(i), uri)) {
+                if (getAnimationTrack(i)->m_unk_C == weightIndex) {
+                    setTarget(i, target, 0);
+                    return true;
+                }
             }
         }
     } else {

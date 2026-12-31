@@ -3,6 +3,7 @@
 #include "glitch/video/COpenGLNoFixedPipelineDriver.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/SScopedProcessArray.h"
+#include "glitch/core/vector4d.h"
 #include "glitch/os/Printer.h"
 #include "glitch/os/Timer.h"
 #include "glitch/video/CGLSLShader.h"
@@ -157,6 +158,18 @@ void glViewport(int, int, int, int);
 
 namespace glitch { namespace core {
 extern matrix4 IdentityMatrix;
+
+template<typename T> inline CMatrix4<T>::CMatrix4(typename CMatrix4<T>::eConstructor constructor) : definitelyIdentityMatrix(false)
+{
+    switch (constructor) {
+    case EM4CONST_NOTHING:
+    case EM4CONST_COPY:
+        break;
+    default:
+        makeIdentity();
+        break;
+    }
+}
 }}
 
 namespace glitch { namespace video {
@@ -1039,14 +1052,15 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         dirtyStep = 1;
     }
 
-    unsigned int *dirtyBits = reinterpret_cast<unsigned int *>(this->m_unk_1C + this->m_unk_2A + 1);
+    const int *const levelOffsets = this->m_unk_1C;
+    const unsigned int mipmapCount = this->m_unk_2A;
     const E_PIXEL_FORMAT pixelFormat = getPixelFormat(this);
     const CCommonGLDriverBase::SPixelFormat &format = static_cast<CCommonGLDriver *>(this->m_videoDriver)->m_unk_484[pixelFormat];
 
     if (this->m_unk_18) {
         const int pitch = pixel_format::computePitch(pixelFormat, this->m_unk_C.Width);
         const int remainder = pitch & 3;
-        const int alignment = (pitch & 1) ? 1 : 4 - remainder;
+        const int alignment = (remainder & 1) ? 1 : 4 - remainder;
         CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
         if (alignment != driver->m_commonState.m_unk_244) {
             glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
@@ -1060,8 +1074,9 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         create = !isPowerOfTwo(this->m_unk_C.Width) || !isPowerOfTwo(this->m_unk_C.Height) || !isPowerOfTwo(this->m_unk_14);
 
     unsigned int bit = 0;
-    const unsigned char faceCount = getType(this) == ETT_CUBE_MAP ? 6 : 1;
-    for (int face = 0; face < faceCount; ++face) {
+    const unsigned char faceCount = this->getFaceCount();
+    unsigned int *dirtyBits = reinterpret_cast<unsigned int *>(const_cast<int *>(levelOffsets + mipmapCount + 1));
+    for (E_TEXTURE_CUBE_MAP_FACE face = static_cast<E_TEXTURE_CUBE_MAP_FACE>(0); face < faceCount; face = static_cast<E_TEXTURE_CUBE_MAP_FACE>(face + 1)) {
         for (unsigned char level = 0; level != levelCount; ++level) {
             if (*dirtyBits & (1 << static_cast<unsigned char>(bit))) {
                 const unsigned char *data = 0;
@@ -1071,31 +1086,33 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
                         : ((this->m_unk_1C[this->m_unk_2A] + 127) & ~127) * face + this->m_unk_1C[level];
                     data = static_cast<const unsigned char *>(this->m_unk_18) + offset;
                 }
-                const core::dimension2di size(std::max(this->m_unk_C.Width >> level, 1), std::max(this->m_unk_C.Height >> level, 1));
+                const unsigned int nextLevel = level + 1;
+                const int width = std::max(this->m_unk_C.Width >> level, 1);
+                const int height = std::max(this->m_unk_C.Height >> level, 1);
 
                 if (getType(this) == ETT_3_D) {
                     const unsigned int depth = std::max(this->m_unk_14 >> level, 1u);
                     if (isCompressed(getPixelFormat(this))) {
                         if (create)
-                            glCompressedTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, size.Width, size.Height, depth, 0, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
+                            glCompressedTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, width, height, depth, 0, this->m_unk_1C[nextLevel] - this->m_unk_1C[level], data);
                         else
-                            glCompressedTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, size.Width, size.Height, depth, format.m_internalFormat, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
+                            glCompressedTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, width, height, depth, format.m_internalFormat, this->m_unk_1C[nextLevel] - this->m_unk_1C[level], data);
                     } else if (create) {
-                        glTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, size.Width, size.Height, depth, 0, format.m_format, format.m_type, data);
+                        glTexImage3D(GL_TEXTURE_3D, level, format.m_internalFormat, width, height, depth, 0, format.m_format, format.m_type, data);
                     } else {
-                        glTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, size.Width, size.Height, depth, format.m_format, format.m_type, data);
+                        glTexSubImage3D(GL_TEXTURE_3D, level, 0, 0, 0, width, height, depth, format.m_format, format.m_type, data);
                     }
                 } else {
                     const unsigned int target = getType(this) == ETT_CUBE_MAP ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + face : TextureTypeMap[getType(this)];
                     if (isCompressed(getPixelFormat(this))) {
-                        if (create)
-                            glCompressedTexImage2D(target, level, format.m_internalFormat, size.Width, size.Height, 0, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
+                        if (!create)
+                            glCompressedTexSubImage2D(target, level, 0, 0, width, height, format.m_internalFormat, this->m_unk_1C[nextLevel] - this->m_unk_1C[level], data);
                         else
-                            glCompressedTexSubImage2D(target, level, 0, 0, size.Width, size.Height, format.m_internalFormat, this->m_unk_1C[level + 1] - this->m_unk_1C[level], data);
+                            glCompressedTexImage2D(target, level, format.m_internalFormat, width, height, 0, this->m_unk_1C[nextLevel] - this->m_unk_1C[level], data);
                     } else if (create) {
-                        glTexImage2D(target, level, format.m_internalFormat, size.Width, size.Height, 0, format.m_format, format.m_type, data);
+                        glTexImage2D(target, level, format.m_internalFormat, width, height, 0, format.m_format, format.m_type, data);
                     } else {
-                        glTexSubImage2D(target, level, 0, 0, size.Width, size.Height, format.m_format, format.m_type, data);
+                        glTexSubImage2D(target, level, 0, 0, width, height, format.m_format, format.m_type, data);
                     }
                 }
                 if (glGetError())
@@ -2740,18 +2757,21 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
     const int component = streams->getStreams()[attributeMap[EVA_POSITION]].m_unk_8;
     const bool compressedPositions = component <= streams->m_unk_C && (streams->m_unk_E & (4 << component)) != 0;
     if (compressedPositions) {
-        core::vector3df translation;
-        m_unk_798[ETS_WORLD].transformVect(translation, getPositionScaling(*streams)[component].m_offset);
+        const core::vector3df *scaling = reinterpret_cast<const core::vector3df *>(streams->m_unk_10);
+        const core::vector3df &offset = scaling[component * 2 + 1];
+        const core::vector3df translation(offset.X * m_unk_798[ETS_WORLD].M[0] + offset.Y * m_unk_798[ETS_WORLD].M[4] + offset.Z * m_unk_798[ETS_WORLD].M[8] + m_unk_798[ETS_WORLD].M[12],
+            offset.X * m_unk_798[ETS_WORLD].M[1] + offset.Y * m_unk_798[ETS_WORLD].M[5] + offset.Z * m_unk_798[ETS_WORLD].M[9] + m_unk_798[ETS_WORLD].M[13],
+            offset.X * m_unk_798[ETS_WORLD].M[2] + offset.Y * m_unk_798[ETS_WORLD].M[6] + offset.Z * m_unk_798[ETS_WORLD].M[10] + m_unk_798[ETS_WORLD].M[14]);
         m_unk_798[ETS_WORLD].setTranslation(translation);
         m_unk_798[ETS_WORLD].postScale(getPositionScaling(*streams)[component].m_scale);
         m_unk_D2C |= WorldDependentMatrices;
     }
 
-    for (E_SHADER_LIST stage = ESL_VERTEX; stage < ESL_COUNT; stage = static_cast<E_SHADER_LIST>(stage + 1)) {
+    for (int stage = ESL_VERTEX; stage < ESL_COUNT; ++stage) {
         unsigned short count = shader->m_parameterLists[stage].m_automaticCount;
         for (unsigned short i = 0; i < count; ++i) {
             const SShaderParameterDef &uniform = shader->m_parameterLists[stage].m_parameters[i];
-            const unsigned int type = uniform.m_type;
+            const E_SHADER_PARAMETER_TYPE type = static_cast<E_SHADER_PARAMETER_TYPE>(uniform.m_type);
             switch (type) {
             case WorldMatrix:
                 glUniformMatrix4fv(uniform.m_index, 1, false, m_unk_798[ETS_WORLD].pointer());
@@ -2929,44 +2949,61 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
                     m_unk_D2C &= ~(1 << ViewInverse);
                 }
                 if (uniform.m_valueType == ESPVT_FLOAT4) {
-                    const float position[4] = { viewInverse.M[12], viewInverse.M[13], viewInverse.M[14], viewInverse.M[15] };
-                    glUniform4fv(uniform.m_index, 1, position);
+                    const float *eye = &viewInverse.M[12];
+                    const core::vector4d<float> &position = core::vector4d<float>(eye[0], eye[1], eye[2], eye[3]);
+                    glUniform4fv(uniform.m_index, 1, &position.X);
                 } else {
-                    const float position[3] = { viewInverse.M[12], viewInverse.M[13], viewInverse.M[14] };
-                    glUniform3fv(uniform.m_index, 1, position);
+                    const float *eye = &viewInverse.M[12];
+                    const core::vector3df &position = core::vector3df(eye[0], eye[1], eye[2]);
+                    glUniform3fv(uniform.m_index, 1, &position.X);
                 }
                 break;
             }
             case Viewport: {
                 const core::recti &area = this->m_unk_A0.back()->m_unk_1C;
+                const int left = area.m_unk_0;
+                const int top = area.m_unk_4;
+                const int right = area.m_unk_8;
+                const int bottom = area.m_unk_C;
                 if (uniform.m_valueType == ESPVT_FLOAT4) {
-                    const float values[4] = { float(area.m_unk_0), float(area.m_unk_4), float(area.getWidth()), float(area.getHeight()) };
+                    const float values[4] = { float(left), float(top), float(right - left), float(bottom - top) };
                     glUniform4fv(uniform.m_index, 1, values);
                 } else if (uniform.m_valueType == ESPVT_INT4) {
-                    const int values[4] = { area.m_unk_0, area.m_unk_4, area.getWidth(), area.getHeight() };
+                    const int values[4] = { left, top, right - left, bottom - top };
                     glUniform4iv(uniform.m_index, 1, values);
                 }
                 break;
             }
             case ViewportSize: {
                 const core::recti &area = this->m_unk_A0.back()->m_unk_1C;
+                const int left = area.m_unk_0;
+                const int top = area.m_unk_4;
+                const int right = area.m_unk_8;
+                const int bottom = area.m_unk_C;
                 if (uniform.m_valueType == ESPVT_FLOAT2) {
-                    const float values[2] = { float(area.getWidth()), float(area.getHeight()) };
+                    const float values[2] = { float(right - left), float(bottom - top) };
                     glUniform2fv(uniform.m_index, 1, values);
                 } else if (uniform.m_valueType == ESPVT_INT2) {
-                    const int values[2] = { area.getWidth(), area.getHeight() };
+                    const int values[2] = { right - left, bottom - top };
                     glUniform2iv(uniform.m_index, 1, values);
                 }
                 break;
             }
             case InverseViewportSize: {
                 const core::recti &area = this->m_unk_A0.back()->m_unk_1C;
+                const int left = area.m_unk_0;
+                const int top = area.m_unk_4;
+                const int right = area.m_unk_8;
+                const int bottom = area.m_unk_C;
                 if (uniform.m_valueType == ESPVT_FLOAT2) {
-                    const float values[2] = { 1.0f / area.getWidth(), 1.0f / area.getHeight() };
+                    const float values[2] = { 1.0f / (right - left), 1.0f / (bottom - top) };
                     glUniform2fv(uniform.m_index, 1, values);
                 }
                 break;
             }
+            case PointSize:
+                glUniform1f(uniform.m_index, this->m_blendEnable.m_unk_58);
+                break;
             case Time:
                 if (uniform.m_valueType == ESPVT_FLOAT) {
                     glUniform1f(uniform.m_index, os::Timer::getTime() / 1000.0f);
@@ -2974,9 +3011,6 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
                     const int time = os::Timer::getTime();
                     glUniform1iv(uniform.m_index, 1, &time);
                 }
-                break;
-            case PointSize:
-                glUniform1f(uniform.m_index, this->m_blendEnable.m_unk_58);
                 break;
             }
         }

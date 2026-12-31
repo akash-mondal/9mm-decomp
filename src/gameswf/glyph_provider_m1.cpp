@@ -72,18 +72,17 @@ bitmap_font_entity *glyph_provider::get_face_entity(const tu_string &fontname, b
     }
 
     typedef hash<tu_string, smart_ptr<face_entity>, string_hash_functor<tu_string> > FaceHash;
-    const char *fnStr = filename.c_str();
     for (FaceHash::iterator it = m_unk_24.begin(); it != m_unk_24.end(); ++it) {
         face_entity *existing = it->second.get_ptr();
-        const char *exStr = existing->m_tu_string.c_str();
-        if (&existing->m_tu_string == &filename || std::strcmp(exStr, fnStr) == 0) {
-            smart_ptr<face_entity> ref(it->second);
+        if (existing && std::strcmp(existing->m_tu_string.c_str(), filename.c_str()) == 0) {
+            smart_ptr<face_entity> ref(existing);
             m_unk_24.add(m_tu_string, ref);
             return reinterpret_cast<bitmap_font_entity *>(ref.get_ptr());
         }
     }
 
     void *face = 0;
+    const char *fnStr = filename.c_str();
     if (m_unk_8) {
         tu_file file(fnStr, "rb");
         if (file.m_unk_0) {
@@ -107,15 +106,10 @@ bitmap_font_entity *glyph_provider::get_face_entity(const tu_string &fontname, b
     }
 
     FT_New_Face(m_unk_0, fnStr, 0, &face);
-    if (face) {
-        face_entity *newFe = new (swf::MEM_HINT_0) face_entity(reinterpret_cast<FT_FaceRec_ *>(face), filename);
-        fe = newFe;
-        m_unk_24.add(m_tu_string, fe);
-        return reinterpret_cast<bitmap_font_entity *>(fe.get_ptr());
-    }
-
-    log_error("some error opening font '%s'\n", fnStr);
-    return 0;
+    face_entity *newFe = new (swf::MEM_HINT_0) face_entity(reinterpret_cast<FT_FaceRec_ *>(face), filename);
+    fe = newFe;
+    m_unk_24.add(m_tu_string, fe);
+    return reinterpret_cast<bitmap_font_entity *>(fe.get_ptr());
 }
 
 bitmap_info *glyph_provider::get_char_image(unsigned short code, const tu_string &fontname, bool is_bold, bool is_italic, int fontsize, rect *bounds, float *advance)
@@ -127,19 +121,12 @@ bitmap_info *glyph_provider::get_char_image(unsigned short code, const tu_string
     int key = (fontsize << 16) | static_cast<unsigned int>(code);
     glyph_entity *ge = 0;
     int idx = fe->m_unk_28.find_index(key);
-    if (idx < 0) {
+    if (idx >= 0) {
+        ge = fe->m_unk_28.E(idx).second;
+    } else {
         FT_Set_Pixel_Sizes(fe->m_ft_FaceRec_, 0, static_cast<unsigned int>(static_cast<int>(static_cast<float>(fontsize) * m_unk_4)));
 
-        if (m_texture_cache) {
-            if (FT_Load_Char(fe->m_ft_FaceRec_, code, 0))
-                return 0;
-            ge = new (swf::MEM_HINT_0) glyph_entity();
-            int reqW = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width / 64 + 2;
-            int reqH = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height / 64 + 2;
-            texture_cache::get_region_size_requirement(reqW, reqH);
-            ge->m_bounds.m_unk_4 = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width + 128) / 64) / static_cast<float>(reqW);
-            ge->m_bounds.m_unk_C = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height + 128) / 64) / static_cast<float>(reqH);
-        } else {
+        if (!m_texture_cache) {
             if (FT_Load_Char(fe->m_ft_FaceRec_, code, 4))
                 return 0;
             ge = new (swf::MEM_HINT_0) glyph_entity();
@@ -149,6 +136,15 @@ bitmap_info *glyph_provider::get_char_image(unsigned short code, const tu_string
             delete img;
             ge->m_bounds.m_unk_4 = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->bitmapWidth) / static_cast<float>(ge->m_bitmap->get_width());
             ge->m_bounds.m_unk_C = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->bitmapRows) / static_cast<float>(ge->m_bitmap->get_height());
+        } else {
+            if (FT_Load_Char(fe->m_ft_FaceRec_, code, 0))
+                return 0;
+            ge = new (swf::MEM_HINT_0) glyph_entity();
+            int reqW = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width / 64 + 2;
+            int reqH = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height / 64 + 2;
+            texture_cache::get_region_size_requirement(reqW, reqH);
+            ge->m_bounds.m_unk_4 = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->width + 128) / 64) / static_cast<float>(reqW);
+            ge->m_bounds.m_unk_C = static_cast<float>((reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->height + 128) / 64) / static_cast<float>(reqH);
         }
 
         FT_GlyphSlotLite *g = reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph;
@@ -160,8 +156,6 @@ bitmap_info *glyph_provider::get_char_image(unsigned short code, const tu_string
         ge->m_bounds.m_unk_8 = ge->m_bounds.m_unk_8 * ge->m_bounds.m_unk_C;
         ge->m_advance = static_cast<float>(reinterpret_cast<FT_FaceLite *>(fe->m_ft_FaceRec_)->glyph->horiAdvance) * (16.0f / static_cast<float>(fontsize));
         fe->m_unk_28.add(key, ge);
-    } else {
-        ge = fe->m_unk_28.E(idx).second;
     }
 
     *bounds = ge->m_bounds;
