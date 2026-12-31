@@ -178,7 +178,7 @@ void ISceneNode::removeAnimators()
 void ISceneNode::addBindedAnimator(ISceneNodeAnimator *animator)
 {
     if (animator) {
-        for (AnimatorList::iterator it = m_unk_F0.begin(); it != m_unk_F0.end(); ++it) {
+        for (AnimatorList::iterator it = m_unk_F0.begin(); it != m_unk_F0.end(); it++) {
             if (*it == animator)
                 return;
         }

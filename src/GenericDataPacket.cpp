@@ -4,6 +4,8 @@
 #include "game/UDPPacket.h"
 #include "game/GenericDataPacket.h"
 
+enum { MAX_PACKET_SIZE = 2036 };
+
 namespace {
 
 union FloatBits {
@@ -161,7 +163,7 @@ bool GenericDataPacket::addBytes(unsigned char *bytes, unsigned char count)
 bool GenericDataPacket::getBytes(unsigned char *bytes, unsigned char count)
 {
     int byteCount = count;
-    if (m_messageLen - byteCount < m_unk_8)
+    if (m_unk_8 > m_messageLen - byteCount)
         m_isPacketError = true;
 
     memcpy(bytes, m_messageBody + m_unk_8, byteCount);
@@ -233,4 +235,15 @@ void GenericDataPacket::addByte(unsigned char value)
 
     m_messageBody[offset] = value;
     m_unk_8 = offset + 1;
+}
+
+GamePacket::GamePacket(unsigned char *messageBody, int messageLen)
+{
+    m_messageBody = messageBody;
+    m_messageLen = messageLen;
+    m_unk_8 = 0;
+    m_unk_10 = false;
+    m_isPacketError = false;
+    if (messageLen >= MAX_PACKET_SIZE)
+        m_isPacketError = true;
 }

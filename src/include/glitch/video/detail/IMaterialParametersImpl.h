@@ -61,7 +61,13 @@ template<typename T> FORCE_INLINE bool isParameterDifferent(const core::vector4d
 FORCE_INLINE bool isParameterDifferent(const SColorf &a, const SColorf &b) { return !a.equals(b, 0.000001f); }
 
 template<typename T> FORCE_INLINE void assignParameter(T &dst, const T &src) { dst = src; }
-template<typename T> FORCE_INLINE void assignParameter(core::vector4d<T> &dst, const core::vector4d<T> &src) { dst.X = src.X; dst.Y = src.Y; dst.Z = src.Z; dst.W = src.W; }
+template<typename T> FORCE_INLINE void assignParameter(core::vector4d<T> &dst, const core::vector4d<T> &src)
+{
+    T (&target)[4] = reinterpret_cast<T (&)[4]>(dst);
+    const T (&source)[4] = reinterpret_cast<const T (&)[4]>(src);
+    for (int i = 0; i < 4; ++i)
+        target[i] = source[i];
+}
 
 FORCE_INLINE bool isParameterOfType(const SShaderParameterDef *def, int valueType)
 {
@@ -452,6 +458,12 @@ template<> struct SArrayConversion<SColorf, SColor> : SColorArrayConversion {};
         } \
         break;
 
+// The values of the caller lie in memory as those of the parameter do.
+template<typename M0> inline bool isCopyable(const SShaderParameterDef *def, int stride)
+{
+    return (stride == 0 || stride == sizeof(M0)) && def->m_valueType == SParameterValueType<M0>::Value;
+}
+
 template<typename T0, typename T1> template<typename M0>
 typename boost::enable_if<SIsValidColorSourceCvt<M0>, void>::type
 IMaterialParameters<T0, T1>::setParameterAt(M0 *parameter, const SColor &color)
@@ -499,13 +511,11 @@ IMaterialParameters<T0, T1>::getParameterCvt(unsigned short id, M0 *values, int 
         if (!SParameterArray<M0>::IsPlainData) {
             if (isZeroStride)
                 return true;
-        } else if (isZeroStride || stride == sizeof(M0)) {
-            if (def->m_valueType == SParameterValueType<M0>::Value) {
-                memcpy(values, self()->getParameterBlock() + def->m_index, def->m_arraySize * sizeof(M0));
-                return true;
-            }
-            if (isZeroStride)
-                return true;
+        } else if (isCopyable<M0>(def, stride)) {
+            memcpy(values, self()->getParameterBlock() + def->m_index, def->m_arraySize * sizeof(M0));
+            return true;
+        } else if (isZeroStride) {
+            return true;
         }
         const char *data = self()->getParameterBlock() + def->m_index;
         switch (def->getValueType()) {
@@ -529,13 +539,11 @@ IMaterialParameters<T0, T1>::setParameterCvt(unsigned short id, const M0 *values
         if (!SParameterArray<M0>::IsPlainData) {
             if (isZeroStride)
                 return true;
-        } else if (isZeroStride || stride == sizeof(M0)) {
-            if (def->m_valueType == SParameterValueType<M0>::Value) {
-                memcpy(self()->getParameterBlock() + def->m_index, values, def->m_arraySize * sizeof(M0));
-                return true;
-            }
-            if (isZeroStride)
-                return true;
+        } else if (isCopyable<M0>(def, stride)) {
+            memcpy(self()->getParameterBlock() + def->m_index, values, def->m_arraySize * sizeof(M0));
+            return true;
+        } else if (isZeroStride) {
+            return true;
         }
         char *data = self()->getParameterBlock() + def->m_index;
         switch (def->getValueType()) {

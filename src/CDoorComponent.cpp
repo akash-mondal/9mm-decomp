@@ -16,6 +16,12 @@
 #include "game/VoxSoundManager.h"
 #include "glitch/scene/ISceneNode.h"
 
+enum { EVENT_OBJECT_REMOVED = 0x25 };
+
+struct EvObjectRemoved : IEvent {
+    CGameObject *m_gameObject; // +0x8
+};
+
 static inline CCollisionComponent *InitDoorLinkedObject(CDoorComponent *door, CGameObject *object)
 {
     if (object) {
@@ -341,4 +347,27 @@ void CDoorComponent::ResetComponent()
     m_isEnabled = 1;
     m_isOpened = 0;
     m_isLocked = 0;
+}
+
+void CDoorComponent::SetEnabled(bool enabled)
+{
+    m_isEnabled = enabled;
+    m_gameObject->m_interactiveComponent->Enable(enabled);
+}
+
+// forgets a collision component whose object goes away
+static inline bool BelongsTo(const CCollisionComponent *component, const CGameObject *object)
+{
+    return component && object == component->m_gameObject;
+}
+
+void CDoorComponent::onEvent(const IEvent *event, const EventManager *)
+{
+    if (event->m_unk_4 == EVENT_OBJECT_REMOVED) {
+        const CGameObject *object = static_cast<const EvObjectRemoved *>(event)->m_gameObject;
+        if (BelongsTo(m_unk_38, object))
+            m_unk_38 = 0;
+        else if (BelongsTo(m_unk_34, object))
+            m_unk_34 = 0;
+    }
 }

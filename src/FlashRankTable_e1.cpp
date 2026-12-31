@@ -23,8 +23,8 @@ FlashRankTable::FlashRankTable(const char *name, int unk8, int rowCount, bool in
 void FlashRankTable::SetVisible(bool visible)
 {
     FlashManager *manager = FlashManager::GetInstance();
-    for (unsigned int row = 0; m_unk_14.size() > row; ++row) {
-        for (unsigned int col = 0; m_unk_14[row].size() > col; ++col) {
+    for (int row = 0; m_unk_14.size() > row; ++row) {
+        for (int col = 0; m_unk_14[row].size() > col; ++col) {
             manager->SetVisible(m_unk_14[row][col].c_str(), visible, false);
         }
     }

@@ -60,4 +60,20 @@ void sprite_begin_fill(const fn_call &fn)
     canva->begin_fill(color);
 }
 
+void sprite_goto_and_play(const fn_call &fn)
+{
+    sprite_instance *sprite = static_cast<sprite_instance *>(sprite_getptr(fn));
+    if (fn.m_unk_10 < 1) {
+        log_error("error: sprite_goto_and_play needs one arg\n");
+        return;
+    }
+    const as_value &arg = fn_arg(fn, 0);
+    if (arg.is_string() || (arg.m_unk_1 == 2 && arg.get_number() == arg.get_number())) {
+        tu_string str;
+        if (sprite->goto_frame(arg.to_string(str))) {
+            sprite->set_play_state(static_cast<character::play_state>(0));
+        }
+    }
+}
+
 } // namespace gameswf

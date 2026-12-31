@@ -88,11 +88,11 @@ namespace Menus {
 static inline int GetNearestLevel(const LevelsState *menu)
 {
     int count = menu->m_unk_5C.size();
-    int nearest = -1;
     int smallestDistance = 9999;
+    int nearest = -1;
     for (int i = 0; i != count - (OTHER_BUTTON_COUNT - 1); ++i) {
         int distance = abs(i * menu->m_unk_C4 - menu->m_unk_C8);
-        if (distance < smallestDistance) {
+        if (smallestDistance > distance) {
             smallestDistance = distance;
             nearest = i;
         }

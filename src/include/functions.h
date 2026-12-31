@@ -996,7 +996,7 @@ void seekStdIO(void *, int, vox::VoxFileSeekOrigin); // 0x1ccf9d
 void writeStdIO(const void *, int, int, void *); // 0x1ccfcc
 void readStdIO(void *, int, int, void *); // 0x1ccfd5
 vox::FileSystemStdio *VoxNewFileSystem(); // 0x1ccfde
-bool funcUpdate(void *); // 0x1dcf41
+void *funcUpdate(void *); // 0x1dcf41
 vox::StreamInterface *StreamCFileFactory(void *); // 0x1dd307
 vox::StreamInterface *StreamMemoryBufferFactory(void *); // 0x1dd6c1
 vox::DecoderInterface *DecoderMPC8Factory(void *); // 0x1e067f

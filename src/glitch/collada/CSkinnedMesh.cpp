@@ -221,7 +221,7 @@ bool CSkinnedMesh::needOutputBuffer() const
 void CSkinnedMesh::reverifySkinTechnique(const SSkinBuffer &buffer) const
 {
     const unsigned char technique = buffer.m_unk_4->getTechnique();
-    if (technique != buffer.m_unk_10) {
+    if (buffer.m_unk_10 != technique) {
         buffer.m_unk_10 = technique;
         const video::CMaterialRenderer *renderer = buffer.m_unk_4->m_unk_4.get();
         for (const boost::scoped_ptr<detail::IColladaSkinTechnique> *it = m_unk_3C, *end = m_unk_3C + TECHNIQUE_COUNT; it != end; ++it) {

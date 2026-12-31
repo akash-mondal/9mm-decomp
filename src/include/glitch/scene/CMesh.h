@@ -5,6 +5,9 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/scene/IMesh.h"
+#include "glitch/scene/CMeshBuffer.h"
+#include "glitch/video/CMaterial.h"
+#include "glitch/video/CMaterialVertexAttributeMap.h"
 
 namespace glitch { namespace scene {
 // size 0x2C
@@ -13,9 +16,11 @@ struct CMesh : glitch::scene::IMesh {
     // size about 0xC (never allocated alone)
     struct SBuffer {
         HEADER_IMPLICIT(HEADER_INLINE ~SBuffer();) // 0x3400e4
-        HEADER_INLINE glitch::scene::CMesh::SBuffer &operator=(const glitch::scene::CMesh::SBuffer &); // 0x3401d8
+        SBuffer(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &meshBuffer, const boost::intrusive_ptr<glitch::video::CMaterial> &material, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &attributeMap)
+            : m_referenceCounted(meshBuffer), m_unk_4(material), m_unk_8(attributeMap) {} // only inlined in the original
+        // the assignment (0x3401d8) is the one the compiler makes
 
-        glitch::IReferenceCounted *m_referenceCounted; // +0x0
+        boost::intrusive_ptr<glitch::scene::CMeshBuffer> m_referenceCounted; // +0x0
         boost::intrusive_ptr<glitch::video::CMaterial> m_unk_4; // +0x4
         boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> m_unk_8; // +0x8
     };

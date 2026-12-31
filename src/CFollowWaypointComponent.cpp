@@ -9,6 +9,17 @@
 
 
 
+void CComponentFollowWaypoint::Load(CMemoryStream* stream)
+{
+    m_unk_4 = stream->ReadInt();
+    m_unk_8 = stream->ReadInt();
+}
+
+CFollowWaypointComponent::CFollowWaypointComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(NULL), m_unk_18(NULL)
+{
+}
+
 void CFollowWaypointComponent::Load(CMemoryStream *stream)
 {
     if (stream) {
@@ -17,17 +28,6 @@ void CFollowWaypointComponent::Load(CMemoryStream *stream)
     } else {
         m_componentFollowWaypoint = static_cast<CComponentFollowWaypoint *>(m_unk_8);
     }
-}
-
-CFollowWaypointComponent::CFollowWaypointComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_14(NULL), m_unk_18(NULL)
-{
-}
-
-void CComponentFollowWaypoint::Load(CMemoryStream* stream)
-{
-    m_unk_4 = stream->ReadInt();
-    m_unk_8 = stream->ReadInt();
 }
 
 CFollowWaypointComponent::~CFollowWaypointComponent()

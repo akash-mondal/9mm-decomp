@@ -166,3 +166,7 @@ CCustomSkyBoxSceneNode::CCustomSkyBoxSceneNode(const char *fileName, int id)
     }
     m_unk_13C.resize(0);
 }
+
+DEFINED_IN_HEADER(glitch::io::IAttributeExchangingObject::~IAttributeExchangingObject()
+{
+})

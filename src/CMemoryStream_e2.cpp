@@ -146,8 +146,9 @@ bool CMemoryStream::AssureAddSize(int size)
     if (!m_unk_4)
         return false;
 
+    const int capacity = static_cast<int>(m_unk_4);
     int requiredSize = m_unk_C + size;
-    if (requiredSize > static_cast<int>(m_unk_4))
+    if (requiredSize > capacity)
     {
         char *oldData = m_unk_0;
         int newCapacity = requiredSize * 2;

@@ -23,6 +23,7 @@ struct IShader : glitch::IReferenceCounted {
     glitch::core::stringc m_name; // +0xC
     // the parameters of one stage (vertex shader, fragment shader): first the automatic ones, then the ones bound to a material
     struct SParameterList {
+        SParameterList() : m_parameters(0), m_automaticCount(0), m_count(0) {}
         glitch::video::SShaderParameterDef *m_parameters; // +0x0
         unsigned short m_automaticCount; // +0x4
         unsigned short m_count; // +0x6

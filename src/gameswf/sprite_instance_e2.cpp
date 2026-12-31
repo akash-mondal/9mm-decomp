@@ -31,8 +31,8 @@ void gameswf::sprite_instance::construct()
 
 void gameswf::sprite_instance::remove_display_object(const gameswf::tu_string &a_tu_string)
 {
-    int number = m_display_list.get_character_by_name(a_tu_string);
-    if (number) {
-        remove_display_object(static_cast<unsigned int>(*reinterpret_cast<unsigned short *>(number + 0x94)), *reinterpret_cast<int *>(number + 0x38));
+    gameswf::character *ch = m_display_list.get_character_by_name(a_tu_string);
+    if (ch) {
+        remove_display_object(static_cast<unsigned int>(ch->m_unk_94), ch->m_unk_38);
     }
 }

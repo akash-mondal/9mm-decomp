@@ -14,9 +14,9 @@ void gameswf::sprite_definition::add_bitmap_info(gameswf::bitmap_info *a_bitmap_
 {
 }
 
-char gameswf::sprite_definition::get_bitmap_info(int value) const
+gameswf::bitmap_info *gameswf::sprite_definition::get_bitmap_info(int) const
 {
-    return '\0';
+    return 0;
 }
 
 void gameswf::sprite_definition::set_jpeg_loader(gameswf::jpeg::input *value)

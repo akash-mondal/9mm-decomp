@@ -38,7 +38,7 @@ struct movie_def_impl : gameswf::movie_definition_sub {
     virtual gameswf::root *create_instance(); // slot +0x40 0x3ff124
     virtual void visit_imported_movies(gameswf::movie_definition::import_visitor *); // slot +0x44 0x407ee8
     virtual int get_bitmap_info_count() const; // slot +0x48 0x406a82
-    virtual char get_bitmap_info(int) const; // slot +0x4C 0x406a90
+    virtual gameswf::bitmap_info *get_bitmap_info(int) const; // slot +0x4C 0x406a90
     virtual gameswf::array<gameswf::execute_tag *> *get_playlist(int); // slot +0x50 0x406c54
     virtual gameswf::array<gameswf::execute_tag *> *get_init_actions(int); // slot +0x54 0x406c42
     virtual gameswf::font *get_exported_resource(const gameswf::tu_string &); // slot +0x58 0x407bb4

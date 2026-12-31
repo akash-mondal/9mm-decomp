@@ -1,8 +1,12 @@
-// This file was compiled with an absolute path.
 #define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
 #include "glitch/ps/PSConstants.h"
+
 #include "game/SoundStateManager.h"
+
 #include "game/VoxSoundManager.h"
+
+
+
 
 enum MusicColumn { MUSIC_NAME, MUSIC_ACTION_STATE, MUSIC_CURRENT_STATE, MUSIC_COLUMN_COUNT };
 
@@ -23,22 +27,27 @@ std::string SOUNDS[][MUSIC_COLUMN_COUNT] = {
 std::string SOUNDS_TO_TURN_OFF[] = { "m_urban_parking" };
 
 static const int SOUND_COUNT = sizeof(SOUNDS) / sizeof(SOUNDS[0]);
+
 static const int TURN_OFF_FADE_MS = 2500;
 
 typedef std::vector<std::pair<std::string, std::string> > MusicStates;
 
 SoundStateManager *SoundStateManager::m_instance = NULL;
 
+std::string SoundStateManager::GetInteractiveMusicState(const std::string &sound) const
+{
+    for (MusicStates::const_iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it) {
+        if (it->first == sound)
+            return it->second;
+    }
+    return "";
+}
+
 SoundStateManager *SoundStateManager::GetInstance()
 {
     if (!m_instance)
         m_instance = new SoundStateManager();
     return m_instance;
-}
-
-void SoundStateManager::Reset()
-{
-    m_unk_4.clear();
 }
 
 void SoundStateManager::EnableActionState(bool enable)
@@ -60,6 +69,11 @@ void SoundStateManager::EnableActionState(bool enable)
     }
 }
 
+void SoundStateManager::Reset()
+{
+    m_unk_4.clear();
+}
+
 void SoundStateManager::OnInteractiveMusicStateChange(const std::string &sound, const std::string &state)
 {
     for (int i = 0; i < SOUND_COUNT; i++) {
@@ -74,13 +88,4 @@ void SoundStateManager::OnInteractiveMusicStateChange(const std::string &sound, 
         }
     }
     m_unk_4.push_back(std::make_pair(sound, state));
-}
-
-std::string SoundStateManager::GetInteractiveMusicState(const std::string &sound) const
-{
-    for (MusicStates::const_iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it) {
-        if (it->first == sound)
-            return it->second;
-    }
-    return "";
 }

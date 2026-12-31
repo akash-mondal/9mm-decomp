@@ -1,6 +1,5 @@
 #include "game/gxGameState.h"
-#include "functions.h"
-#include "globals.h"
+#include "game/TouchScreenBase.h"
 
 void gxGameState::SwitchOrientation()
 {
@@ -42,4 +41,20 @@ gxGameState *gxGameState::GetParent(int value)
         }
     }
     return a_gxGameState;
+}
+
+gxGameState::gxGameState() : m_unk_C(0)
+{
+}
+
+gxGameState::~gxGameState()
+{
+    m_unk_C = 0;
+}
+
+void gxGameState::ResetControls()
+{
+    const std::list<TouchScreenBase *>::iterator end = m_unk_4.end();
+    for (std::list<TouchScreenBase *>::iterator it = m_unk_4.begin(); it != end; ++it)
+        (*it)->ResetTouch();
 }

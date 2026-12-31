@@ -182,7 +182,7 @@ int GS_FlashMainMenu::Create()
                                             MpManager::GetInstance()->m_unk_24, MpManager::GetInstance()->m_unk_28);
 
                                         int xp = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardXP();
-                                        char playerInfo[20] = {0};
+                                        char playerInfo[20];
                                         XP_API_MEMSET(playerInfo, 0, sizeof(playerInfo));
                                         sprintf(playerInfo, "%d|%d|%d", 0, 0, xp);
                                     

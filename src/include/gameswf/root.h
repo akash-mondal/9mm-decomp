@@ -48,7 +48,7 @@ struct root : gameswf::ref_counted {
     void set_background_color(const gameswf::rgba &); // 0x415c70
     float get_background_alpha() const; // 0x415c80
     void end_display(); // 0x415ca4
-    int get_movie_definition(); // 0x415e5e
+    gameswf::movie_definition *get_movie_definition(); // 0x415e5e
     void set_frame_rate(float); // 0x415e76
     void set_root_movie(gameswf::character *); // 0x415f1a
     void start_drag(gameswf::character *, bool, bool, gameswf::rect &); // 0x415f2c

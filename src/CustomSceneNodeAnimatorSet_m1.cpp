@@ -51,6 +51,7 @@ void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
     bool singleKey = DatabaseHasSingleKey(db);
     int animData = getAnimationData(static_cast<int>(animTime));
 
+    glitch::collada::SAnimationAccessor accessor;
     SAccessorState state;
     state.m_unk_4 = -1;
     state.m_unk_9 = singleKey;
@@ -73,16 +74,14 @@ void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
         }
 
         if (binding->m_unk_0 == 2) {
-            glitch::collada::SAnimationAccessor accessor;
             accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
             accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
             accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
 
-            int &keyHint = singleKey ? m_unk_40[0] : m_unk_40[trackIndex];
             if (m_deltaAnimator)
-                accessor.getValue(m_unk_DC, static_cast<int>(animTime), target, keyHint, useLoop);
+                accessor.getValue(m_unk_DC, static_cast<int>(animTime), target, singleKey ? m_unk_40[0] : m_unk_40[trackIndex], useLoop);
             else
-                accessor.getValue(static_cast<int>(animTime), target, keyHint, useLoop);
+                accessor.getValue(static_cast<int>(animTime), target, singleKey ? m_unk_40[0] : m_unk_40[trackIndex], useLoop);
         }
     }
 

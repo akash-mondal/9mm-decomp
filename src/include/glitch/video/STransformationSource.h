@@ -14,6 +14,13 @@ struct STransformationSource {
             memory::Matrix4Pool.free(m_unk_0);
         m_unk_0 = NULL;
     }
+    FORCE_INLINE void attach(glitch::core::matrix4 *matrix) // only inlined in the original
+    {
+        if (!m_unk_4)
+            memory::Matrix4Pool.free(m_unk_0);
+        m_unk_4 = true;
+        m_unk_0 = matrix;
+    }
     HEADER_INLINE void detach(); // 0x33fc18
 
     glitch::core::matrix4 *m_unk_0; // +0x0

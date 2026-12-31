@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is based on the "Irrlicht Engine" and was changed for Glitch.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CDefaultSceneNodeAnimatorFactory.h"
 #include "functions.h"
 #include "glitch/core/quaternion.h"
@@ -24,66 +21,15 @@
 #include "glitch/irrNames.h"
 #include <cstring>
 
-namespace glitch { namespace scene {
 
-CDefaultSceneNodeAnimatorFactory::CDefaultSceneNodeAnimatorFactory(CSceneManager *sceneManager, gui::ICursorControl *cursorControl)
-	: m_sceneManager(sceneManager), m_cursorControl(cursorControl)
-{
-	if (m_cursorControl)
-		m_cursorControl->grab();
-}
 
+namespace glitch {
+namespace scene {
 ISceneNodeAnimator *CDefaultSceneNodeAnimatorFactory::createSceneNodeAnimator(const char *typeName, ISceneNode *target)
 {
 	return createSceneNodeAnimator(getTypeFromName(typeName), target);
 }
-
-const char *CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorTypeName(unsigned int index) const
-{
-	if (index < 9)
-		return SceneNodeAnimatorTypeNames[index];
-	else
-		return 0;
 }
-
-const char *CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorTypeName(E_SCENE_NODE_ANIMATOR_TYPE type) const
-{
-	// the enumeration is in the order of the names
-	if (static_cast<int>(type) < 9)
-		return SceneNodeAnimatorTypeNames[type];
-	else
-		return 0;
-}
-
-E_SCENE_NODE_ANIMATOR_TYPE CDefaultSceneNodeAnimatorFactory::getTypeFromName(const char *name) const
-{
-	for (unsigned int i = 0; SceneNodeAnimatorTypeNames[i]; ++i)
-		if (!strcmp(name, SceneNodeAnimatorTypeNames[i]))
-			return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(i);
-
-	return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(10);
-}
-
-}}
-
-glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorType(unsigned int value) const
-{
-    if (value <= 8) {
-        return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(value);
-    }
-    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(10);
-}
-
-unsigned int glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreatableSceneNodeAnimatorTypeCount() const
-{
-    return 9;
-}
-
-glitch::scene::CDefaultSceneNodeAnimatorFactory::~CDefaultSceneNodeAnimatorFactory()
-{
-    if (m_cursorControl) {
-        m_cursorControl->drop();
-    }
 }
 
 glitch::scene::ISceneNodeAnimator *glitch::scene::CDefaultSceneNodeAnimatorFactory::createSceneNodeAnimator(glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE type, glitch::scene::ISceneNode *target)
@@ -131,4 +77,74 @@ glitch::scene::ISceneNodeAnimator *glitch::scene::CDefaultSceneNodeAnimatorFacto
         target->addAnimator(animator);
     }
     return animator;
+}
+
+glitch::scene::CDefaultSceneNodeAnimatorFactory::~CDefaultSceneNodeAnimatorFactory()
+{
+    if (m_cursorControl) {
+        m_cursorControl->drop();
+    }
+}
+
+namespace glitch {
+namespace scene {
+const char *CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorTypeName(unsigned int index) const
+{
+	if (index < 9)
+		return SceneNodeAnimatorTypeNames[index];
+	else
+		return 0;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+const char *CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorTypeName(E_SCENE_NODE_ANIMATOR_TYPE type) const
+{
+	// the enumeration is in the order of the names
+	if (static_cast<int>(type) < 9)
+		return SceneNodeAnimatorTypeNames[type];
+	else
+		return 0;
+}
+}
+}
+
+glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreateableSceneNodeAnimatorType(unsigned int value) const
+{
+    if (value <= 8) {
+        return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(value);
+    }
+    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(10);
+}
+
+unsigned int glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreatableSceneNodeAnimatorTypeCount() const
+{
+    return 9;
+}
+
+// place unknown
+namespace glitch {
+namespace scene {
+CDefaultSceneNodeAnimatorFactory::CDefaultSceneNodeAnimatorFactory(CSceneManager *sceneManager, gui::ICursorControl *cursorControl)
+	: m_sceneManager(sceneManager), m_cursorControl(cursorControl)
+{
+	if (m_cursorControl)
+		m_cursorControl->grab();
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+E_SCENE_NODE_ANIMATOR_TYPE CDefaultSceneNodeAnimatorFactory::getTypeFromName(const char *name) const
+{
+	for (unsigned int i = 0; SceneNodeAnimatorTypeNames[i]; ++i)
+		if (!strcmp(name, SceneNodeAnimatorTypeNames[i]))
+			return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(i);
+
+	return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(10);
+}
+}
 }

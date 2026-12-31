@@ -43,30 +43,30 @@ bool vox::DecoderMSWavCursor::ParseFile()
             std::memcpy(&m_waveChunk->m_unk_0, header, 4);
             seen_riff = true;
             m_waveChunk->m_unk_4 = static_cast<int>(size);
-            m_streamCursor->Read(&m_waveChunk->m_unk_8, 4);
+            m_streamCursor->Read(reinterpret_cast<unsigned char *>(&m_waveChunk->m_unk_8), 4);
             continue;
         }
 
         if (std::memcmp(header, "fmt ", 4) == 0) {
-            std::memcpy(reinterpret_cast<char *>(m_waveChunk) + 0x0c, header, 4);
+            std::memcpy(m_waveChunk->m_fmtTag, header, 4);
             m_waveChunk->m_unk_10 = static_cast<int>(size);
             unsigned char fmt[16];
             m_streamCursor->Read(fmt, 16);
             m_waveChunk->m_unk_14 = read_le16(fmt + 0);
             m_waveChunk->m_unk_16 = read_le16(fmt + 2);
             m_waveChunk->m_unk_18 = static_cast<int>(read_le32(fmt + 4));
-            *reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(m_waveChunk) + 0x1c) = read_le32(fmt + 8);
+            m_waveChunk->m_avgBytesPerSec = read_le32(fmt + 8);
             m_waveChunk->m_unk_20 = read_le16(fmt + 12);
             m_waveChunk->m_unk_22 = read_le16(fmt + 14);
             if (static_cast<unsigned int>(m_waveChunk->m_unk_10 + 8) > 0x18u) {
                 m_streamCursor->Seek(m_waveChunk->m_unk_10 - 16, 1);
             }
         } else if (std::memcmp(header, "fact", 4) == 0) {
-            std::memcpy(reinterpret_cast<char *>(m_waveChunk) + 0x24, header, 4);
+            std::memcpy(m_waveChunk->m_factTag, header, 4);
             m_waveChunk->m_unk_28 = static_cast<int>(size);
             unsigned char val[4];
             m_streamCursor->Read(val, 4);
-            *reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(m_waveChunk) + 0x2c) = read_le32(val);
+            m_waveChunk->m_factValue = read_le32(val);
         } else if (std::memcmp(header, "data", 4) == 0) {
             std::memcpy(&m_waveChunk->m_unk_30, header, 4);
             m_waveChunk->m_unk_34 = static_cast<int>(size);
@@ -74,9 +74,9 @@ bool vox::DecoderMSWavCursor::ParseFile()
             if (!m_waveChunk->m_unk_38) {
                 void *raw = VoxAlloc(sizeof(DataNode), static_cast<VoxMemHint>(0));
                 DataNode *node = static_cast<DataNode *>(raw);
-                node->m_unk_0 = node_offset;
-                node->m_unk_4 = m_waveChunk->m_unk_34;
-                node->m_next = 0;
+                node->m_offset = node_offset;
+                node->m_size = m_waveChunk->m_unk_34;
+                node->m_unk_8 = 0;
                 m_waveChunk->m_unk_38 = node;
             } else {
                 m_waveChunk->m_unk_38->AddNode(node_offset, m_waveChunk->m_unk_34);

@@ -22,5 +22,10 @@ glitch::scene::CCustomSceneNodeFactory::CCustomSceneNodeFactory(glitch::scene::C
 
 glitch::scene::CCameraSceneNode *glitch::scene::CCustomSceneNodeFactory::addSceneNode(glitch::scene::E_SCENE_NODE_TYPE e_SCENE_NODE_TYPE, glitch::scene::ISceneNode *sceneNode)
 {
-    return glitch::scene::CDefaultSceneNodeFactory::addSceneNode(static_cast<glitch::scene::E_SCENE_NODE_TYPE>(e_SCENE_NODE_TYPE), sceneNode);
+    return static_cast<glitch::scene::CCameraSceneNode *>(
+        glitch::scene::CDefaultSceneNodeFactory::addSceneNode(e_SCENE_NODE_TYPE, sceneNode));
 }
+
+DEFINED_IN_HEADER(glitch::scene::CDefaultSceneNodeFactory::~CDefaultSceneNodeFactory()
+{
+})

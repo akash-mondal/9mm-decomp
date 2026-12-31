@@ -172,7 +172,7 @@ bool LensFlareSceneNode::onRegisterSceneNode()
             static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(8), NULL, 0x400);
     }
     m_unk_13C[0]->setVisible(visible);
-    for (unsigned int i = 1; i < m_unk_13C.size(); ++i) {
+    for (int i = 1; i < m_unk_13C.size(); ++i) {
         m_unk_13C[i]->setVisible(m_unk_12C > 0);
     }
     return true;
@@ -181,7 +181,7 @@ bool LensFlareSceneNode::onRegisterSceneNode()
 void LensFlareSceneNode::SetAlpha(unsigned char alpha)
 {
     m_unk_12C = alpha;
-    for (unsigned int i = 1; i < m_unk_13C.size(); ++i) {
+    for (int i = 1; i < m_unk_13C.size(); ++i) {
         m_unk_13C[i]->setColor(glitch::video::SColor(alpha, 255, 255, 255));
     }
 }

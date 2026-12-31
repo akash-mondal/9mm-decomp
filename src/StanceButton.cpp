@@ -5,6 +5,17 @@
 
 
 
+StanceButton::StanceButton(const char *name, const char *pressedName, int buttonId)
+    : m_unk_60(false)
+{
+    m_unk_10[0] = name;
+    m_unk_10[1] = pressedName;
+    m_unk_8 = buttonId;
+    SetState(E_STATE_0);
+    m_unk_C = 0;
+    m_unk_10[1].GetBounds(m_bounds);
+}
+
 glitch::core::position2d<int> StanceButton::GetPos() const
 {
     glitch::core::position2d<int> pos;
@@ -121,15 +132,4 @@ HEADER_INLINE void FlashEventableObject::SetState(int state)
         m_unk_4 = static_cast<eState>(state);
         OnStateChange(previousState);
     }
-}
-
-StanceButton::StanceButton(const char *name, const char *pressedName, int buttonId)
-    : m_unk_60(false)
-{
-    m_unk_10[0] = name;
-    m_unk_10[1] = pressedName;
-    m_unk_8 = buttonId;
-    SetState(E_STATE_0);
-    m_unk_C = 0;
-    m_unk_10[1].GetBounds(m_bounds);
 }

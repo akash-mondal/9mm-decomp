@@ -285,7 +285,7 @@ bool CFileSystem::removeFileArchive(const char *filename)
         }
     }
 
-    for (FolderReaders::iterator it = m_unk_20.begin(), end = m_unk_20.end(); end != it; ++it) {
+    for (FolderReaders::iterator it = m_unk_20.begin(), end = m_unk_20.end(); end != it; it++) {
         if (strcmp(filename, (*it)->m_unk_30.c_str()) == 0) {
             (*it)->drop();
             m_unk_20.erase(it);

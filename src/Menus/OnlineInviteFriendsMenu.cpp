@@ -396,7 +396,7 @@ void OnlineInviteFriendsMenu::FocusLeftControl()
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
 
-    if (next != m_unk_A4)
+    if (m_unk_A4 != next)
         FocusButton(next);
 }
 
@@ -415,7 +415,7 @@ void OnlineInviteFriendsMenu::FocusRightControl()
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
 
-    if (next != m_unk_A4)
+    if (m_unk_A4 != next)
         FocusButton(next);
 }
 

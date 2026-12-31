@@ -79,7 +79,7 @@ void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
         break;
     case E_STATE_3:
         ++m_unk_74;
-        if (m_unk_70 <= m_unk_74) {
+        if (m_unk_74 >= m_unk_70) {
             glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
             if (!VoxSoundManager::Singleton) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/Io/Audio/VoxSoundManager.h");

@@ -1,8 +1,4 @@
 #include "glitch/ps/PSConstants.h"
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
 #include "glitch/scene/CBillboardSceneNode.h"
 #include "glitch/collada/CBillboardSceneNode.h"
 #include "glitch/video/CMaterial.h"
@@ -26,40 +22,44 @@
 #include "glitch/video/ITexture.h"
 #include "functions.h"
 #include "globals.h"
-#include <iostream>
 
-namespace glitch { namespace scene {
 
+namespace glitch {
+namespace scene {
 inline IBillboardSceneNode::IBillboardSceneNode(int id, const core::vector3df &position)
 	: ISceneNode(id, position, core::quaternion(), core::vector3df(1.0f, 1.0f, 1.0f))
 {
 }
-
-CBillboardSceneNode::CBillboardSceneNode(video::IVideoDriver *driver, int id, const core::vector3df &position, const core::dimension2df &size, video::SColor colorTop, video::SColor colorBottom)
-	: IBillboardSceneNode(id, position)
-{
-	const unsigned int VERTEX_COUNT = 4;
-
-	setSize(size);
-
-	m_unk_1D0 = video::CVertexStreams::allocate(static_cast<unsigned char>(1), 0x60000);
-	boost::intrusive_ptr<video::IBuffer> buffer = driver->createBuffer(video::EBT_0, video::EBU_4, sizeof(m_vertices), m_vertices, false);
-	m_unk_1D0->setupStreams(buffer, 0xffffffff);
-	m_unk_1D0->m_data = VERTEX_COUNT;
-
-	m_vertices[0].TCoords.set(1.0f, 1.0f);
-	m_vertices[0].Color = colorBottom;
-
-	m_vertices[1].TCoords.set(1.0f, 0.0f);
-	m_vertices[1].Color = colorTop;
-
-	m_vertices[3].TCoords.set(0.0f, 0.0f);
-	m_vertices[3].Color = colorTop;
-
-	m_vertices[2].TCoords.set(0.0f, 1.0f);
-	m_vertices[2].Color = colorBottom;
+}
 }
 
+namespace glitch {
+namespace scene {
+CBillboardSceneNode::~CBillboardSceneNode()
+{
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+IBillboardSceneNode::~IBillboardSceneNode()
+{
+}
+}
+}
+
+namespace glitch {
+namespace scene {
+E_SCENE_NODE_TYPE CBillboardSceneNode::getType() const
+{
+	return static_cast<E_SCENE_NODE_TYPE>(0x6c6c6962);
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 ISceneNode *CBillboardSceneNode::clone()
 {
 	video::IVideoDriver *driver = m_sceneManager->m_unk_14;
@@ -68,7 +68,11 @@ ISceneNode *CBillboardSceneNode::clone()
 	node->m_material = m_material;
 	return node;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::render(void *data)
 {
 	const unsigned short NO_INDICES = 0xff;
@@ -120,12 +124,20 @@ void CBillboardSceneNode::render(void *data)
 		driver->draw(m_unk_1D0, video::CPrimitiveStream(0, 4, 0, 4, NO_INDICES, video::EPT_TRIANGLE_STRIP), 0);
 	}
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::setMaterial(const boost::intrusive_ptr<video::CMaterial> &material)
 {
 	m_material = material;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	IBillboardSceneNode::deserializeAttributes(in, options);
@@ -137,7 +149,11 @@ void CBillboardSceneNode::deserializeAttributes(glitch::io::IAttributes *in, gli
 
 	setSize(m_size);
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	IBillboardSceneNode::serializeAttributes(out, options);
@@ -147,13 +163,31 @@ void CBillboardSceneNode::serializeAttributes(glitch::io::IAttributes *out, glit
 	out->addColor ("Shade_Top", m_vertices[1].Color );
 	out->addColor ("Shade_Down", m_vertices[0].Color );
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::getColor(glitch::video::SColor &topColor, glitch::video::SColor &bottomColor) const
 {
 	bottomColor = m_vertices[0].Color;
 	topColor = m_vertices[1].Color;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
+void CBillboardSceneNode::setColor(const glitch::video::SColor &overallColor)
+{
+	for(unsigned int vertex = 0; vertex < 4; ++vertex)
+		m_vertices[vertex].Color = overallColor;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::setColor(const glitch::video::SColor &topColor, const glitch::video::SColor &bottomColor)
 {
 	m_vertices[0].Color = bottomColor;
@@ -161,28 +195,38 @@ void CBillboardSceneNode::setColor(const glitch::video::SColor &topColor, const 
 	m_vertices[2].Color = topColor;
 	m_vertices[3].Color = bottomColor;
 }
-
-void CBillboardSceneNode::setColor(const glitch::video::SColor &overallColor)
-{
-	for(unsigned int vertex = 0; vertex < 4; ++vertex)
-		m_vertices[vertex].Color = overallColor;
+}
 }
 
+namespace glitch {
+namespace scene {
 const glitch::core::dimension2df &CBillboardSceneNode::getSize() const
 {
 	return m_size;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 unsigned int CBillboardSceneNode::getMaterialCount() const
 {
 	return 1;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 boost::intrusive_ptr<video::CMaterial> *CBillboardSceneNode::getMaterial(unsigned int value)
 {
 	return &m_material;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CBillboardSceneNode::setSize(const glitch::core::dimension2df &size)
 {
 	m_size = size;
@@ -197,29 +241,54 @@ void CBillboardSceneNode::setSize(const glitch::core::dimension2df &size)
 	m_boundingBox.MinEdge.set(-avg,-avg,-avg);
 	m_boundingBox.MaxEdge.set(avg,avg,avg);
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 const glitch::core::aabbox3df &CBillboardSceneNode::getBoundingBox() const
 {
 	return m_boundingBox;
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 bool CBillboardSceneNode::onRegisterSceneNode()
 {
 	m_sceneManager->registerNodeForRendering(this, m_material, reinterpret_cast<void *>(1), static_cast<E_SCENE_NODE_RENDER_PASS>(3), 0, 0x7fffffff);
 	return true;
 }
-
-E_SCENE_NODE_TYPE CBillboardSceneNode::getType() const
-{
-	return static_cast<E_SCENE_NODE_TYPE>(0x6c6c6962);
+}
 }
 
-CBillboardSceneNode::~CBillboardSceneNode()
+// place unknown
+namespace glitch {
+namespace scene {
+CBillboardSceneNode::CBillboardSceneNode(video::IVideoDriver *driver, int id, const core::vector3df &position, const core::dimension2df &size, video::SColor colorTop, video::SColor colorBottom)
+	: IBillboardSceneNode(id, position)
 {
-}
+	const unsigned int VERTEX_COUNT = 4;
 
-IBillboardSceneNode::~IBillboardSceneNode()
-{
-}
+	setSize(size);
 
-}}
+	m_unk_1D0 = video::CVertexStreams::allocate(static_cast<unsigned char>(1), 0x60000);
+	boost::intrusive_ptr<video::IBuffer> buffer = driver->createBuffer(video::EBT_0, video::EBU_4, sizeof(m_vertices), m_vertices, false);
+	m_unk_1D0->setupStreams(buffer, 0xffffffff);
+	m_unk_1D0->m_data = VERTEX_COUNT;
+
+	m_vertices[0].TCoords.set(1.0f, 1.0f);
+	m_vertices[0].Color = colorBottom;
+
+	m_vertices[1].TCoords.set(1.0f, 0.0f);
+	m_vertices[1].Color = colorTop;
+
+	m_vertices[3].TCoords.set(0.0f, 0.0f);
+	m_vertices[3].Color = colorTop;
+
+	m_vertices[2].TCoords.set(0.0f, 1.0f);
+	m_vertices[2].Color = colorBottom;
+}
+}
+}

@@ -4,6 +4,8 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/scene/ISceneNode.h"
+#include "glitch/video/CLight.h"
+#include "glitch/video/SColorf.h"
 
 namespace glitch { namespace scene {
 // size 0x144
@@ -25,15 +27,9 @@ struct CLightSceneNode : glitch::scene::ISceneNode {
     glitch::video::STransformationSource *m_transformationSource; // +0x118
     boost::intrusive_ptr<glitch::video::CLight> m_unk_11C; // +0x11C
     int m_unk_120; // +0x120
-    float m_unk_124; // +0x124
-    float m_unk_128; // +0x128
-    float m_unk_12C; // +0x12C
-    float m_unk_130; // +0x130
-    float m_unk_134; // +0x134
-    float m_unk_138; // +0x138
+    mutable glitch::core::aabbox3df m_boundingBox; // +0x124
 };
 }}
 SIZE_IS(glitch::scene::CLightSceneNode, 0x144);
 AT(glitch::scene::CLightSceneNode, m_transformationSource, 0x118);
-AT(glitch::scene::CLightSceneNode, m_unk_128, 0x128);
-AT(glitch::scene::CLightSceneNode, m_unk_138, 0x138);
+AT(glitch::scene::CLightSceneNode, m_boundingBox, 0x124);

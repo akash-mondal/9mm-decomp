@@ -49,9 +49,9 @@ bool CLevel::isCurrentCellValid()
         return false;
     }
 
-    unsigned int count = (m_unk_300.size() <= 31)
-        ? static_cast<unsigned int>(m_unk_2E8.size())
-        : static_cast<unsigned int>(m_unk_2DC.size());
+    int count = (m_unk_300.size() <= 31)
+        ? static_cast<int>(m_unk_2E8.size())
+        : static_cast<int>(m_unk_2DC.size());
     return m_unk_318 < count;
 }
 

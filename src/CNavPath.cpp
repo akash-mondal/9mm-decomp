@@ -34,9 +34,9 @@ bool CNavPath::Set(
         CZonePortal *portal = *it;
         if (prevPortal != portal) {
             glitch::core::vector3df mid(
-                (portal->m_unk_28.X + portal->m_unk_34.X) * 0.5f,
-                (portal->m_unk_28.Y + portal->m_unk_34.Y) * 0.5f,
-                (portal->m_unk_28.Z + portal->m_unk_34.Z) * 0.5f);
+                (portal->m_vertices[2].X + portal->m_vertices[3].X) * 0.5f,
+                (portal->m_vertices[2].Y + portal->m_vertices[3].Y) * 0.5f,
+                (portal->m_vertices[2].Z + portal->m_vertices[3].Z) * 0.5f);
 
             if (!curZone->GetNavMesh() ||
                 !curZone->GetNavMesh()->GetMovePath(curPos, mid, m_unk_4, true)) {
@@ -64,9 +64,9 @@ float CNavPath::GetZonesPath(
     const glitch::core::vector3df &srcPos,
     CZone *dstZone,
     const glitch::core::vector3df &dstPos,
-    std::vector<CZonePortal *> &visited)
+    std::vector<CZonePortal *> &path)
 {
-    std::vector<CZonePortal *> path;
+    std::vector<CZonePortal *> visited;
     return GetZonesPath(srcZone, srcPos, dstZone, dstPos, visited, path);
 }
 
@@ -109,11 +109,11 @@ float CNavPath::GetZonesPath(
         visited.push_back(portal);
         CZone *nextZone = (srcZone == portal->m_unk_4C) ? portal->m_unk_50 : portal->m_unk_4C;
         const glitch::core::vector3df &portalCenter =
-            *reinterpret_cast<const glitch::core::vector3df *>(&portal->m_unk_40);
+            portal->m_center;
         float subDist = GetZonesPath(nextZone, portalCenter, dstZone, dstPos, visited, subPath);
-        float diffX = srcPos.X - portal->m_unk_40;
-        float diffY = srcPos.Y - portal->m_unk_44;
-        float diffZ = srcPos.Z - portal->m_unk_48;
+        float diffX = srcPos.X - portal->m_center.X;
+        float diffY = srcPos.Y - portal->m_center.Y;
+        float diffZ = srcPos.Z - portal->m_center.Z;
         float totalDist = diffX * diffX + diffY * diffY + diffZ * diffZ + subDist;
         if (totalDist < bestDist) {
             outPortals = visited;

@@ -80,9 +80,9 @@ void LeaderBoardMenu::Update()
         }
 
         int end = XPlayerManager::GetInstance()->m_online->m_unk_4->getLeaderboardSize();
+        int current = 0;
         int first = 0;
         if (end > ROW_COUNT) {
-            int current = 0;
             for (int i = 0; i < end; ++i) {
                 if (XPlayerManager::GetInstance()->m_online->m_unk_4->getLeaderboardEntryPlayerPosition(i)
                     == XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardPosition())

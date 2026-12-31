@@ -388,7 +388,9 @@ bool render_handler_glitch::is_visible(const gameswf::rect &bound)
         return false;
     if (frame.m_unk_8 > bound.m_unk_C)
         return false;
-    return frame.m_unk_C >= bound.m_unk_8;
+    if (bound.m_unk_8 > frame.m_unk_C)
+        return false;
+    return true;
 }
 
 void bitmap_info_ogl::unlock()
@@ -698,13 +700,25 @@ gameswf::tu_string bitmap_info_ogl::get_name() const
 void render_handler_glitch::setOrtho(float left, float right, float bottom, float top,
     float zNear, float zFar, glitch::core::matrix4 &result)
 {
-    float elements[16] = {
-        2.0f / (right - left), 0.0f, 0.0f, 0.0f,
-        0.0f, 2.0f / (top - bottom), 0.0f, 0.0f,
-        0.0f, 0.0f, -2.0f / (zFar - zNear), 0.0f,
-        -(right + left) / (right - left), -(top + bottom) / (top - bottom), -(zFar + zNear) / (zFar - zNear), 1.0f
-    };
-    result.setM(elements);
+    float elements[16];
+    elements[0] = 2.0f / (right - left);
+    elements[1] = 0.0f;
+    elements[2] = 0.0f;
+    elements[3] = 0.0f;
+    elements[4] = 0.0f;
+    elements[5] = 2.0f / (top - bottom);
+    elements[6] = 0.0f;
+    elements[7] = 0.0f;
+    elements[8] = 0.0f;
+    elements[9] = 0.0f;
+    elements[10] = -2.0f / (zFar - zNear);
+    elements[11] = 0.0f;
+    elements[12] = -(right + left) / (right - left);
+    elements[13] = -(top + bottom) / (top - bottom);
+    elements[14] = -(zFar + zNear) / (zFar - zNear);
+    elements[15] = 1.0f;
+    memcpy(result.M, elements, sizeof(elements));
+    result.definitelyIdentityMatrix = false;
 }
 
 void render_handler_glitch::begin_display(gameswf::rgba, int x, int y,
@@ -719,11 +733,11 @@ void render_handler_glitch::begin_display(gameswf::rgba, int x, int y,
     m_unk_34.m_unk_88 = *m_videoDriver->getTransform(
         static_cast<glitch::video::E_TRANSFORMATION_STATE>(1));
 
-    const glitch::core::recti &srcRect = reinterpret_cast<const glitch::core::recti &>(m_videoDriver->m_unk_A0.back()->m_unk_14);
-    m_unk_34.m_unk_CC.m_unk_0 = srcRect.m_unk_0;
-    m_unk_34.m_unk_CC.m_unk_4 = srcRect.m_unk_4;
-    m_unk_34.m_unk_CC.m_unk_8 = srcRect.m_unk_8;
-    m_unk_34.m_unk_CC.m_unk_C = srcRect.m_unk_C;
+    glitch::video::IRenderTarget *renderTarget = m_videoDriver->m_unk_A0.back().get();
+    m_unk_34.m_unk_CC.m_unk_0 = renderTarget->m_unk_14.X;
+    m_unk_34.m_unk_CC.m_unk_4 = renderTarget->m_unk_14.Y;
+    m_unk_34.m_unk_CC.m_unk_8 = renderTarget->m_unk_1C.m_unk_0;
+    m_unk_34.m_unk_CC.m_unk_C = renderTarget->m_unk_1C.m_unk_4;
     m_unk_325 = ((m_videoDriver->m_unk_60 >> 8) & 1) != 0;
     m_videoDriver->getRenderState(m_renderState);
 
@@ -841,7 +855,7 @@ void BufferedRenderer::queueIndexedTriangles(const Vertex *vertices, int vertexC
     const int firstVertex = batch.m_unk_1C;
     unsigned short *indexBuffer = &m_unk_4C[batch.m_unk_18] + batch.m_unk_20;
     for (int i = 0; i < indexCount; ++i)
-        *indexBuffer++ = indices[i] + firstVertex;
+        indexBuffer[i] = indices[i] + firstVertex;
     memcpy(&vertexBuffer[batch.m_unk_1C], vertices, vertexCount * sizeof(Vertex));
     batch.m_unk_1C += vertexCount;
     batch.m_unk_20 += indexCount;
@@ -1085,6 +1099,7 @@ static inline void snapToGrid(float &value)
 void render_handler_glitch::draw_bitmap(const gameswf::matrix &matrix, gameswf::bitmap_info *bitmapInfo,
     const gameswf::rect &coords, const gameswf::rect &textureCoords, gameswf::rgba color)
 {
+    bitmap_info_ogl *bitmap = static_cast<bitmap_info_ogl *>(bitmapInfo);
     gameswf::point a, b, c, d;
     matrix.transform(&a, gameswf::point(coords.m_unk_0, coords.m_unk_8));
     matrix.transform(&b, gameswf::point(coords.m_unk_4, coords.m_unk_8));
@@ -1092,7 +1107,6 @@ void render_handler_glitch::draw_bitmap(const gameswf::matrix &matrix, gameswf::
     d.m_unk_0 = b.m_unk_0 + c.m_unk_0 - a.m_unk_0;
     d.m_unk_4 = b.m_unk_4 + c.m_unk_4 - a.m_unk_4;
 
-    bitmap_info_ogl *bitmap = static_cast<bitmap_info_ogl *>(bitmapInfo);
     bitmap->layout();
     if (bitmap->m_unk_10)
         bitmap->m_unk_10->setWrap(glitch::video::ETC_1);
@@ -1385,7 +1399,7 @@ render_handler_glitch::render_handler_glitch(glitch::video::IVideoDriver *driver
     ensureBufferCapacity(0x100);
 
     glitch::collada::CColladaDatabase database("gameswf_effects.bdae", &glitch::collada::CColladaDatabase::DefaultFactory);
-    const boost::intrusive_ptr<glitch::video::CMaterialRenderer> effect =
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> effect =
         database.constructEffect(m_videoDriver, "_1_-_Default-fx", NULL);
     m_bufferedRenderer.createBlendModeMaterial(effect, 0, "default");
     m_bufferedRenderer.createBlendModeMaterial(effect, 1, "default");

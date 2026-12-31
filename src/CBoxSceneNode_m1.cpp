@@ -280,13 +280,7 @@ boost::intrusive_ptr<glitch::video::CMaterial> CBoxSceneNode::getMaterial(unsign
 void CBoxSceneNode::UpdateVertexBuffer()
 {
     glitch::core::aabbox3df box;
-    const float h = m_unk_118.Y;
-    const float w = m_unk_118.X;
-    box.MinEdge.Y = h * -0.5f;
-    box.MinEdge.X = w * -0.5f;
-    box.MinEdge.Z = 0.0f;
-    box.MaxEdge.X = w * 0.5f;
-    box.MaxEdge.Y = h * 0.5f;
-    box.MaxEdge.Z = m_unk_118.Z;
+    box.MinEdge.set(-m_unk_118.X * 0.5f, -m_unk_118.Y * 0.5f, 0.0f);
+    box.MaxEdge.set(m_unk_118.X * 0.5f, m_unk_118.Y * 0.5f, m_unk_118.Z);
     setBoundingBox(box);
 }

@@ -2,12 +2,10 @@
 #include "vox/VoxThread.h"
 #include "functions.h"
 #include "globals.h"
+#include <cstdio>
 #include <cstring>
 #include <pthread.h>
-#include <sched.h>
 #include <unistd.h>
-
-extern "C" double GetTime();
 
 namespace vox {
 
@@ -21,6 +19,9 @@ VoxThread::VoxThread(void (*callback)(void *, void *), void *first, void *second
     : m_unk_0(callback), m_unk_4(first), m_unk_8(second), m_mutex(), m_unk_38(true), m_unk_39(true), m_unk_3C(0.0)
 {
     if (!m_unk_0) {
+        std::printf("[VOX W%d] Assertion failed (%s:%d): No callback defined, no thread created\n\n", 1, "VoxThread", 0x3e);
+    }
+    if (!m_unk_0) {
         m_unk_39 = false;
         return;
     }
@@ -31,22 +32,7 @@ VoxThread::VoxThread(void (*callback)(void *, void *), void *first, void *second
     } else {
         std::strcpy(dst, "VoxThread");
     }
-    pthread_t handle;
-    if (pthread_create(&handle, 0, funcUpdate, this) == 0) {
-        m_unk_84 = reinterpret_cast<int>(handle);
-        int policy = 0;
-        sched_param param;
-        pthread_getschedparam(handle, &policy, &param);
-        int pmin = sched_get_priority_min(policy);
-        int pmax = sched_get_priority_max(policy);
-        if (pmax > 30) {
-            pmax = (pmin < 31) ? 31 : pmin;
-        }
-        sched_param setp;
-        setp.sched_priority = pmax;
-        pthread_setschedparam(handle, policy, &setp);
-        pthread_getschedparam(handle, &policy, &param);
-    }
+    pthread_create(reinterpret_cast<pthread_t *>(&m_unk_84), 0, funcUpdate, this);
 }
 
 VoxThread::~VoxThread()
@@ -60,6 +46,7 @@ void VoxThread::Stop()
     m_unk_38 = false;
     m_unk_39 = false;
     m_mutex.Unlock();
+    pthread_join(reinterpret_cast<pthread_t>(m_unk_84), 0);
 }
 
 void VoxThread::_Update()
@@ -72,11 +59,11 @@ void VoxThread::_Update()
         return;
     }
     do {
-        double start = GetTime();
+        double start = _GetTime();
         if (running && m_unk_0) {
             m_unk_0(m_unk_4, m_unk_8);
         }
-        double now = GetTime();
+        double now = _GetTime();
         int work_ms = static_cast<int>((now - start) * 1000.0);
         int since_last_ms = static_cast<int>((start - m_unk_3C) * 1000.0);
         int delay_ms = 66 - since_last_ms - work_ms;

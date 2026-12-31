@@ -364,24 +364,16 @@ void FlashDeathMatchTable::SetTableTitleFields()
     flash->SetText("txt_title_dmlevel", text, false, true);
     flash->SetVisible("txt_title_dmlevel", true, false);
     GXCharToChar(text, GetString(0x2f7), false);
-    if (language == LANGUAGE_9) {
-        flash->SetTextWithCorrection("txt_title_dmkills", text, false, -50.0f, 0.7f);
-        flash->SetVisible("txt_title_dmkills", true, false);
-        GXCharToChar(text, GetString(0x2f8), false);
-        flash->SetTextWithCorrection("txt_title_dmdeaths", text, false, -50.0f, 0.65f);
-        flash->SetVisible("txt_title_dmdeaths", true, false);
-    } else {
-        flash->SetTextWithCorrection("txt_title_dmkills", text, false, -50.0f, 1.0f);
-        flash->SetVisible("txt_title_dmkills", true, false);
-        GXCharToChar(text, GetString(0x2f8), false);
-        flash->SetTextWithCorrection("txt_title_dmdeaths", text, false, -50.0f, 1.0f);
-        flash->SetVisible("txt_title_dmdeaths", true, false);
-    }
+    flash->SetTextWithCorrection("txt_title_dmkills", text, false, -50.0f, language == LANGUAGE_9 ? 0.7f : 1.0f);
+    flash->SetVisible("txt_title_dmkills", true, false);
+    GXCharToChar(text, GetString(0x2f8), false);
+    flash->SetTextWithCorrection("txt_title_dmdeaths", text, false, -50.0f, language == LANGUAGE_9 ? 0.65f : 1.0f);
+    flash->SetVisible("txt_title_dmdeaths", true, false);
     GXCharToChar(text, GetString(0x2f9), false);
     flash->SetText("txt_title_dmxp", text, false, true);
     flash->SetVisible("txt_title_dmxp", true, false);
 
-    int scoreText;
+    int scoreText = 0x123;
     switch (MpManager::GetInstance()->m_unk_14) {
     case 10:
         scoreText = 0x125;
@@ -394,9 +386,6 @@ void FlashDeathMatchTable::SetTableTitleFields()
         break;
     case 50:
         scoreText = 0x12d;
-        break;
-    default:
-        scoreText = 0x123;
         break;
     }
 

@@ -38,6 +38,14 @@ struct ITexture : glitch::IReferenceCounted {
     HEADER_INLINE int getSizeInBytes() const; // 0x389d72
     HEADER_INLINE int getPitch(unsigned char) const; // 0x389e66
     void bind(bool); // 0x3c6e36
+    // one bit for every mipmap of every face, stored behind the offsets
+    FORCE_INLINE int *getDirtyBits() const { return &m_unk_1C[m_unk_2A + 1]; }
+    FORCE_INLINE int getDataOffset(int face, unsigned char level) const
+    {
+        if (m_unk_2B & 2)
+            return face * (m_unk_1C[1] - m_unk_1C[0]);
+        return face * ((m_unk_1C[m_unk_2A] + 127) & ~127) + m_unk_1C[level];
+    }
     FORCE_INLINE void unbind()
     {
         if (m_unk_2B & 8)
@@ -61,8 +69,8 @@ struct ITexture : glitch::IReferenceCounted {
     unsigned char m_unk_2A; // +0x2A
     mutable unsigned char m_unk_2B; // +0x2B
     mutable unsigned short m_unk_2C; // +0x2C
-    unsigned char m_unk_2E; // +0x2E
-    unsigned char m_unk_2F; // +0x2F
+    mutable unsigned char m_unk_2E; // +0x2E
+    mutable unsigned char m_unk_2F; // +0x2F
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38

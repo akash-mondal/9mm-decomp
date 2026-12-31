@@ -26,7 +26,7 @@ struct sprite_definition : gameswf::movie_definition_sub {
     HEADER_INLINE virtual gameswf::root *create_instance(); // slot +0x40 0x4205d6
     HEADER_INLINE virtual void visit_imported_movies(gameswf::movie_definition::import_visitor *); // slot +0x44 0x4205b0
     HEADER_INLINE virtual int get_bitmap_info_count() const; // slot +0x48 0x420580
-    HEADER_INLINE virtual char get_bitmap_info(int) const; // slot +0x4C 0x420588
+    HEADER_INLINE virtual gameswf::bitmap_info *get_bitmap_info(int) const; // slot +0x4C 0x420588
     HEADER_INLINE virtual gameswf::array<gameswf::execute_tag *> *get_playlist(int); // slot +0x50 0x4205ee
     HEADER_INLINE virtual gameswf::array<gameswf::execute_tag *> *get_init_actions(int); // slot +0x54 0x4205e6
     HEADER_INLINE virtual gameswf::font *get_exported_resource(const gameswf::tu_string &); // slot +0x58 0x420596

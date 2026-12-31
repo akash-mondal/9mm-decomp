@@ -404,7 +404,7 @@ const char *CModularSkinnedMesh::getModuleName(int category, int module) const
 void CModularSkinnedMesh::setIsSkinningEnabled(bool isEnabled)
 {
     if (m_unk_14 & OUTPUT_BUFFER_IN_USE) {
-        for (std::vector<SModule, core::SAllocator<SModule> >::iterator it = m_unk_24.begin(), end = m_unk_24.end(); it != end; ++it) {
+        for (std::vector<SModule, core::SAllocator<SModule> >::const_iterator it = m_unk_24.begin(), end = m_unk_24.end(); it != end; ++it) {
             if (it->m_referenceCounted) {
                 it->m_referenceCounted->setIsSkinningEnabled(isEnabled);
             }

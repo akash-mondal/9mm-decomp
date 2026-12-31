@@ -11,19 +11,19 @@ struct tu_string {
     // inlined everywhere in the original (from gameswf). Up to 14 characters are kept inside the object, from the second byte on.
     FORCE_INLINE tu_string() : m_unk_0(1) { m_unk_1[0] = 0; m_hash = 0xffffff; m_flag = 0; }
     FORCE_INLINE ~tu_string() { if (using_heap()) free_internal(m_unk_C, m_unk_8); }
-    FORCE_INLINE bool using_heap() const { return m_unk_0 == -1; }
-    FORCE_INLINE int size() const { return (using_heap() ? m_unk_4 : m_unk_0) - 1; }
+FORCE_INLINE bool using_heap() const { return reinterpret_cast<const unsigned char &>(m_unk_0) == 0xff; }
+FORCE_INLINE int size() const { return (using_heap() == false ? m_unk_0 : m_unk_4) - 1; }
     FORCE_INLINE int length() const { return size(); }
-    FORCE_INLINE char *get_buffer() { return using_heap() ? m_unk_C : m_unk_1; }
-    FORCE_INLINE const char *get_buffer() const { return using_heap() ? m_unk_C : m_unk_1; }
+FORCE_INLINE char *get_buffer() { if (using_heap() == false) return m_unk_1; else return m_unk_C; }
+FORCE_INLINE const char *get_buffer() const { return const_cast<tu_string *>(this)->get_buffer(); }
     FORCE_INLINE const char *c_str() const { return get_buffer(); }
     FORCE_INLINE operator const char *() const { return get_buffer(); }
     FORCE_INLINE bool operator==(const char *other) const { return strcmp(c_str(), other) == 0; }
     FORCE_INLINE bool operator!=(const char *other) const { return strcmp(c_str(), other) != 0; }
     FORCE_INLINE bool operator==(const tu_string &other) const { if (this == &other) return true; return strcmp(c_str(), other.c_str()) == 0; }
     FORCE_INLINE bool operator!=(const tu_string &other) const { return !(*this == other); }
-    FORCE_INLINE char &operator[](int index) { return get_buffer()[index]; }
-    FORCE_INLINE const char &operator[](int index) const { return get_buffer()[index]; }
+    FORCE_INLINE char &operator[](int index) { if (using_heap() == false) return m_unk_1[index]; else return m_unk_C[index]; }
+    FORCE_INLINE const char &operator[](int index) const { return (*const_cast<tu_string *>(this))[index]; }
     FORCE_INLINE void clear() { resize(0); }
 
     // real functions of the program

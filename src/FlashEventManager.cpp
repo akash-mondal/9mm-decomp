@@ -340,3 +340,14 @@ void FlashEventManager::ProcessEventAsync(const IEvent *event, const EventManage
             m_menuState->HandleKeyboardEvent(static_cast<EvKeyboard *>(const_cast<IEvent *>(event)));
     }
 }
+
+void FlashEventManager::ProcessEventSync(const IEvent *event, const EventManager *)
+{
+    const unsigned int evSize = event->GetSize();
+    if (evSize > sizeof(EventHolder))
+        printf("assert %s failed(%d) %s\n", "evSize <= sizeof(EventHolder)", 141, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Menu/FlashEventManager.cpp");
+
+    EventHolder holder;
+    memcpy(&holder, event, evSize);
+    m_unk_14.push_back(holder);
+}

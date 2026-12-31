@@ -74,7 +74,7 @@ void FlashArrowMenu::GoForward(int a1)
     if (m_unk_10.empty())
         return;
 
-    if (a1 >= 0)
+    if (a1 > -1)
     {
         if ((unsigned int)a1 >= m_unk_10.size())
         {
@@ -117,7 +117,7 @@ void FlashArrowMenu::GoBackward(int a1)
     if (m_unk_10.empty())
         return;
 
-    if (a1 >= 0)
+    if (a1 > -1)
     {
         if ((unsigned int)a1 >= m_unk_10.size())
         {
@@ -271,20 +271,12 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 
 glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 {
-    glitch::core::position2d<int> pos;
-
-    if (m_unk_10.size() == 0)
-    {
-        pos.X = -1;
-        pos.Y = -1;
-        return pos;
-    }
+    if (m_unk_10.begin() == m_unk_10.end())
+        return glitch::core::position2d<int>(-1, -1);
 
     glitch::core::recti bounds;
     FlashManager::GetInstance()->GetBounds(bounds, m_unk_10[m_currentMenuIndex].c_str());
-    pos.X = (bounds.m_unk_0 + bounds.m_unk_8) / 2;
-    pos.Y = (bounds.m_unk_4 + bounds.m_unk_C) / 2;
-    return pos;
+    return glitch::core::position2d<int>((bounds.m_unk_0 + bounds.m_unk_8) / 2, (bounds.m_unk_4 + bounds.m_unk_C) / 2);
 }
 
 void FlashArrowMenu::AddMenuBtnsForEvents()
@@ -301,7 +293,7 @@ void FlashArrowMenu::AddMenuBtnsForEvents()
 
 void FlashArrowMenu::UpdateMenu(bool a1)
 {
-    if (m_unk_10.empty())
+    if (m_unk_10.begin() == m_unk_10.end())
         return;
 
     if (a1)
@@ -309,7 +301,7 @@ void FlashArrowMenu::UpdateMenu(bool a1)
         m_unk_A4.m_unk_14.SetVisible(true);
         m_unk_28.m_unk_14.SetVisible(true);
 
-        for (int i = 0; i < (int)m_unk_10.size(); ++i)
+        for (unsigned int i = 0; i < m_unk_10.size(); ++i)
         {
             FlashManager::GetInstance()->SetVisible(m_unk_10[i].c_str(), true, false);
         }
@@ -318,7 +310,7 @@ void FlashArrowMenu::UpdateMenu(bool a1)
     {
         RefreshMenuButtons();
         int newIndex = m_unk_12C;
-        if (newIndex >= 0 && m_unk_10.size() > static_cast<unsigned int>(newIndex))
+        if (newIndex >= 0 && static_cast<unsigned int>(newIndex) < m_unk_10.size())
         {
             m_currentMenuIndex = newIndex;
         }
@@ -336,7 +328,7 @@ void FlashArrowMenu::RefreshMenuButtons()
         prevButton = &m_unk_A4;
     }
 
-    if (m_currentMenuIndex >= (int)m_unk_10.size() - 1 - m_unk_18C)
+    if (m_currentMenuIndex >= (int)m_unk_10.size() - m_unk_18C - 1)
     {
         nextButton->SetEnable(false);
         nextButton->SetVisible(false);

@@ -17,7 +17,7 @@ struct display_list {
     gameswf::as_object *get_character_by_name_i(const gameswf::tu_stringi &); // 0x3f4706
     void clear_refs(gameswf::hash<gameswf::as_object *, bool, gameswf::fixed_size_hash<gameswf::as_object *> > *, gameswf::as_object *); // 0x3f4740
     int get_highest_depth(); // 0x3f4780
-    int get_character_by_name(const gameswf::tu_string &); // 0x3f47b2
+    gameswf::character *get_character_by_name(const gameswf::tu_string &); // 0x3f47b2
     void move_display_object(int, const gameswf::cxform *, const gameswf::matrix *, const gameswf::effect *, float, unsigned short); // 0x3f4814
     void dump(gameswf::tu_string &); // 0x3f4914
     void swap_characters(gameswf::character *, gameswf::character *); // 0x3f49e8

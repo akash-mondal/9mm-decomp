@@ -4,6 +4,11 @@
 #include "glitch/video/CNullDriver.h"
 #include "game/CGameObject.h"
 #include "game/CZonesManager.h"
+#include "game/C9mmSceneManager.h"
+#include "game/CBulletTime.h"
+#include "game/CWeaponManager.h"
+#include "game/FlashManager.h"
+#include "Menus/HudState.h"
 
 void CLevel::RenderActiveCollisions()
 {
@@ -44,4 +49,16 @@ void CLevel::RenderDebug()
         }
         (*zonesManager)->Draw();
     }
+}
+
+void CLevel::UpdateSceneManager()
+{
+    const float deltaTime = CBulletTime::GetInstance()->GetTimeDelta();
+    g_sceneManager->update(deltaTime, false);
+}
+
+void CLevel::Render2DInterface(int deltaTime)
+{
+    if (FlashManager::GetInstance()->GetHud() && !static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_B91)
+        GetLevel()->m_weaponManager->DrawCrosshair(deltaTime);
 }

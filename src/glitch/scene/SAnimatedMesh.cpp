@@ -56,7 +56,7 @@ boost::intrusive_ptr<glitch::scene::CMeshBuffer> glitch::scene::SAnimatedMesh::g
 
 boost::intrusive_ptr<glitch::scene::IMesh> glitch::scene::SAnimatedMesh::getMesh(int frame, int, int, int)
 {
-    if (m_unk_20.empty())
+    if (m_unk_20.end() == m_unk_20.begin())
         return 0;
     return m_unk_20[frame];
 }

@@ -1,6 +1,8 @@
 #include "glitch/ps/PSConstants.h"
 #include "game/CSpriteManager.h"
 
+CSpriteManager *CSpriteManager::Singleton;
+
 CSpriteManager::CSpriteManager()
 {
     if (Singleton != NULL)

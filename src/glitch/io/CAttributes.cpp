@@ -525,6 +525,35 @@ CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector3df &va
     m_unk_1C.push_back(value.Z);
 }
 
+CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector4d<float> &value, bool userDefined)
+    : IAttribute(userDefined), m_unk_28(4), m_isFloat(true)
+{
+    m_unk_8 = name;
+    m_unk_1C.push_back(value.X);
+    m_unk_1C.push_back(value.Y);
+    m_unk_1C.push_back(value.Z);
+    m_unk_1C.push_back(value.W);
+}
+
+CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector4d<int> &value, bool userDefined)
+    : IAttribute(userDefined), m_unk_28(4), m_isFloat(false)
+{
+    m_unk_8 = name;
+    m_unk_10.push_back(value.X);
+    m_unk_10.push_back(value.Y);
+    m_unk_10.push_back(value.Z);
+    m_unk_10.push_back(value.W);
+}
+
+CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector3di &value, bool userDefined)
+    : IAttribute(userDefined), m_unk_28(3), m_isFloat(false)
+{
+    m_unk_8 = name;
+    m_unk_10.push_back(value.X);
+    m_unk_10.push_back(value.Y);
+    m_unk_10.push_back(value.Z);
+}
+
 CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector2di &value, bool userDefined)
     : IAttribute(userDefined), m_unk_28(2), m_isFloat(false)
 {
@@ -2558,7 +2587,7 @@ void CAttributes::addColor(const char *name, video::SColor value, bool userDefin
 
 void CAttributes::addStringAsColor(const char *name, const wchar_t *value, bool userDefined)
 {
-    m_unk_34->push_back(new CColorAttribute(name, video::SColor(0, 0, 0, 0), userDefined));
+    m_unk_34->push_back(new CColorAttribute(name, video::SColor(), userDefined));
     m_unk_34->back()->setString(value);
 }
 
@@ -3780,6 +3809,22 @@ void CAttributes::pop()
 {
     m_referenceCounted = m_referenceCounted->m_unk_24;
     m_unk_34 = &m_referenceCounted->m_unk_C;
+}
+
+core::stringw CLightAttribute::getStringW()
+{
+    return core::stringc2stringw(m_light.get() ? "light" : "");
+}
+
+core::matrix4 CVector4DAttribute::getMatrix()
+{
+    core::matrix4 m;
+    m.M[12] = m_unk_1C[0];
+    m.M[13] = m_unk_1C[1];
+    m.M[14] = m_unk_1C[2];
+    m.definitelyIdentityMatrix = false;
+    m.M[15] = m_unk_1C[3];
+    return m;
 }
 
 }}

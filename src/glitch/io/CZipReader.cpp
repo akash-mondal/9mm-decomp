@@ -328,7 +328,7 @@ int CZipReader::releaseUnusedPoolHandles()
         const std::vector<IReadFile *, core::SAllocator<IReadFile *> >::iterator first = m_unk_1C.begin() + (m_unk_28 - 1), end = m_unk_1C.end();
         count = end - first;
         if (count) {
-            for (std::vector<IReadFile *, core::SAllocator<IReadFile *> >::iterator it = first; end != it; ++it)
+            for (std::vector<IReadFile *, core::SAllocator<IReadFile *> >::iterator it = first; end != it; it++)
                 (*it)->drop();
             m_unk_1C.erase(first, end);
         }

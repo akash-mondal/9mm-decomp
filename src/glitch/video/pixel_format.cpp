@@ -145,6 +145,10 @@ struct SPackedRGBtoLuminanceConverter {
     float Scales[3];
     unsigned int Masks[3];
     unsigned char Shifts[3];
+    unsigned char AlphaShift;
+    unsigned int AlphaMask;
+    float AlphaScale;
+    unsigned int AlphaFill;
 };
 
 struct SPackedRGBtoLuminanceAlphaConverter : SPackedRGBtoLuminanceConverter {
@@ -160,11 +164,6 @@ struct SPackedRGBtoLuminanceAlphaConverter : SPackedRGBtoLuminanceConverter {
     {
         return (((pixel & AlphaMask) >> AlphaShift) | AlphaFill) * AlphaScale;
     }
-
-    unsigned char AlphaShift;
-    unsigned int AlphaMask;
-    float AlphaScale;
-    unsigned int AlphaFill;
 };
 
 template<typename T> inline T swapBytes(const T &value)
@@ -397,22 +396,24 @@ template<typename Derived, typename RGBConverter> struct SAlphaIndexedPackedConv
     unsigned int AlphaSrcMask;
 };
 
-template<E_PACKED_CONVERTER_TYPE RGBType, E_PACKED_CONVERTER_TYPE AlphaType> struct SPackedConverter;
+template<E_PACKED_CONVERTER_TYPE Type, typename Derived, typename Base> struct SRGBConverterSelector;
+template<typename Derived, typename Base> struct SRGBConverterSelector<EPCT_0, Derived, Base> { typedef SRGBPackedConverter<Derived, Base> Type; };
+template<typename Derived, typename Base> struct SRGBConverterSelector<EPCT_1, Derived, Base> { typedef SRGBUpscalePackedConverter<Derived, Base> Type; };
+template<typename Derived, typename Base> struct SRGBConverterSelector<EPCT_2, Derived, Base> { typedef SRGBIndexedPackedConverter<Derived, Base> Type; };
 
-#define PACKED_CONVERTER(RGBType, AlphaType, RGBConverter, AlphaConverter) \
-    template<> struct SPackedConverter<RGBType, AlphaType> \
-        : AlphaConverter<SPackedConverter<RGBType, AlphaType>, RGBConverter<SPackedConverter<RGBType, AlphaType>, SPackedConverterBase> > { \
-        SPackedConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) \
-            : AlphaConverter<SPackedConverter<RGBType, AlphaType>, RGBConverter<SPackedConverter<RGBType, AlphaType>, SPackedConverterBase> >(srcFormat, dstFormat) {} \
-    }
+template<E_PACKED_CONVERTER_TYPE Type, typename Derived, typename RGBConverter> struct SAlphaConverterSelector;
+template<typename Derived, typename RGBConverter> struct SAlphaConverterSelector<EPCT_0, Derived, RGBConverter> { typedef SAlphaPackedConverter<Derived, RGBConverter> Type; };
+template<typename Derived, typename RGBConverter> struct SAlphaConverterSelector<EPCT_1, Derived, RGBConverter> { typedef SAlphaUpscalePackedConverter<Derived, RGBConverter> Type; };
+template<typename Derived, typename RGBConverter> struct SAlphaConverterSelector<EPCT_2, Derived, RGBConverter> { typedef SAlphaIndexedPackedConverter<Derived, RGBConverter> Type; };
 
-PACKED_CONVERTER(EPCT_0, EPCT_0, SRGBPackedConverter, SAlphaPackedConverter);
-PACKED_CONVERTER(EPCT_0, EPCT_1, SRGBPackedConverter, SAlphaUpscalePackedConverter);
-PACKED_CONVERTER(EPCT_0, EPCT_2, SRGBPackedConverter, SAlphaIndexedPackedConverter);
-PACKED_CONVERTER(EPCT_1, EPCT_0, SRGBUpscalePackedConverter, SAlphaPackedConverter);
-PACKED_CONVERTER(EPCT_1, EPCT_1, SRGBUpscalePackedConverter, SAlphaUpscalePackedConverter);
-PACKED_CONVERTER(EPCT_1, EPCT_2, SRGBUpscalePackedConverter, SAlphaIndexedPackedConverter);
-PACKED_CONVERTER(EPCT_2, EPCT_0, SRGBIndexedPackedConverter, SAlphaPackedConverter);
+template<E_PACKED_CONVERTER_TYPE RGBType, E_PACKED_CONVERTER_TYPE AlphaType> struct SPackedConverter
+    : SAlphaConverterSelector<AlphaType, SPackedConverter<RGBType, AlphaType>,
+          typename SRGBConverterSelector<RGBType, SPackedConverter<RGBType, AlphaType>, SPackedConverterBase>::Type>::Type {
+    typedef typename SAlphaConverterSelector<AlphaType, SPackedConverter<RGBType, AlphaType>,
+        typename SRGBConverterSelector<RGBType, SPackedConverter<RGBType, AlphaType>, SPackedConverterBase>::Type>::Type Base;
+
+    SPackedConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) : Base(srcFormat, dstFormat) {}
+};
 
 }
 
@@ -492,72 +493,181 @@ inline int getPackedType(E_PIXEL_FORMAT format)
     const unsigned char count = description.ComponentCount;
     if ((getDescription(format).Flags & detail::EFF_PACKED) || count == 1)
         return type;
-        if (type == detail::ECT_UNSIGNED_BYTE)
-            type = count < 3 ? detail::ECT_UNSIGNED_SHORT : detail::ECT_UNSIGNED_INT;
-        else
-            type = type == detail::ECT_UNSIGNED_SHORT ? (count == 2 ? detail::ECT_UNSIGNED_INT : detail::ECT_UNKNOWN) : detail::ECT_UNKNOWN;
+    if (type == detail::ECT_UNSIGNED_BYTE)
+        type = count < 3 ? detail::ECT_UNSIGNED_SHORT : detail::ECT_UNSIGNED_INT;
+    else
+        type = type == detail::ECT_UNSIGNED_SHORT ? (count == 2 ? detail::ECT_UNSIGNED_INT : detail::ECT_UNKNOWN) : detail::ECT_UNKNOWN;
     return type;
 }
 
 template<typename T> inline float getMaxValue() { return static_cast<T>(~static_cast<T>(0)); }
 
-template<typename Src, typename Dst>
-bool convertPixelsToLuminance(E_PIXEL_FORMAT srcFormat, const unsigned char *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, Dst *dst, unsigned int dstPitch,
+// How a pixel is taken from memory: Type is the unit in which the source is addressed.
+template<typename T> struct SPixelReader {
+    typedef T Type;
+    static unsigned int read(const void *pixel) { return *static_cast<const T *>(pixel); }
+};
+
+struct SPixelReader24 {
+    typedef unsigned char Type;
+    static unsigned int read(const void *pixel)
+    {
+        union {
+            unsigned char Bytes[4];
+            unsigned int Value;
+        } loaded;
+        loaded.Bytes[0] = static_cast<const unsigned char *>(pixel)[0];
+        loaded.Bytes[1] = static_cast<const unsigned char *>(pixel)[1];
+        loaded.Bytes[2] = static_cast<const unsigned char *>(pixel)[2];
+        return loaded.Value;
+    }
+};
+// Copies the components of one pixel in the order of the destination.
+template<typename T, int ComponentCount> struct SSwizzler;
+
+template<typename T> struct SSwizzler<T, 2> {
+    static void swizzle(T *dst, const T *src, const unsigned char *table)
+    {
+        dst[0] = src[table[0]];
+        dst[1] = src[table[1]];
+    }
+};
+
+template<typename T> struct SSwizzler<T, 3> {
+    static void swizzle(T *dst, const T *src, const unsigned char *table)
+    {
+        dst[0] = src[table[0]];
+        dst[1] = src[table[1]];
+        dst[2] = src[table[2]];
+    }
+};
+
+template<typename T> struct SSwizzler<T, 4> {
+    static void swizzle(T *dst, const T *src, const unsigned char *table)
+    {
+        dst[0] = src[table[0]];
+        dst[1] = src[table[1]];
+        dst[2] = src[table[2]];
+        dst[3] = src[table[3]];
+    }
+};
+
+template<typename Converter>
+void convertPixels(const Converter &convert, E_PIXEL_FORMAT srcFormat, const typename Converter::Src *src, unsigned int srcPitch, typename Converter::Dst *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
-    if (getDescription(dstFormat).Flags & detail::EFF_ALPHA) {
-        SPackedRGBtoLuminanceAlphaConverter converter(srcFormat);
-        const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
-        int step = dstPitch;
+    typedef typename Converter::Src Src;
+    typedef typename Converter::Dst Dst;
+    const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
+
+    if (sizeof(Src) == sizeof(Dst) && static_cast<const void *>(src) == static_cast<const void *>(dst)) {
         if (flip) {
-            step = -step;
-            dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
-        }
-        for (; height != 0; --height) {
-            const unsigned char *srcPixel = src;
-            Dst *dstPixel = dst;
-            for (unsigned int i = width; i != 0; --i) {
-                *dstPixel++ = static_cast<Dst>(converter.getLuminance(*reinterpret_cast<const Src *>(srcPixel)) * getMaxValue<Dst>());
-                *dstPixel++ = static_cast<Dst>(converter.getAlpha(*reinterpret_cast<const Src *>(srcPixel)));
-                srcPixel += pixelSize;
+            const int step = -static_cast<int>(dstPitch);
+            Dst *lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
+            for (Dst *upper = dst; lower >= upper; upper = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upper) + srcPitch), lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(lower) + step)) {
+                Dst *upperPixel = upper;
+                Dst *lowerPixel = lower;
+                for (unsigned int i = width; i != 0; --i) {
+                    Dst converted[4];
+                    convert(reinterpret_cast<const Src *>(lowerPixel), converted);
+                    lowerPixel = convert(reinterpret_cast<const Src *>(upperPixel), lowerPixel);
+                    memcpy(upperPixel, converted, pixelSize);
+                    upperPixel = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upperPixel) + pixelSize);
+                }
             }
-            src += srcPitch;
-            dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + step);
+        } else {
+            for (; height != 0; --height) {
+                const Src *srcPixel = src;
+                Dst *dstPixel = dst;
+                for (unsigned int i = width; i != 0; --i) {
+                    Src pixel[4];
+                    memcpy(pixel, srcPixel, pixelSize);
+                    dstPixel = convert(pixel, dstPixel);
+                    srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
+                }
+                src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
+                dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + dstPitch);
+            }
         }
     } else {
-        SPackedRGBtoLuminanceConverter converter(srcFormat);
-        const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
         int step = dstPitch;
         if (flip) {
             step = -step;
             dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
         }
         for (; height != 0; --height) {
-            const unsigned char *srcPixel = src;
+            const Src *srcPixel = src;
             Dst *dstPixel = dst;
             for (unsigned int i = width; i != 0; --i) {
-                *dstPixel++ = static_cast<Dst>(converter.getLuminance(*reinterpret_cast<const Src *>(srcPixel)) * getMaxValue<Dst>());
-                srcPixel += pixelSize;
+                dstPixel = convert(srcPixel, dstPixel);
+                srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
             }
-            src += srcPitch;
+            src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
             dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + step);
         }
     }
-    return true;
 }
 
-#define LUMINANCE_CASE(SrcType, DstType, Src, Dst) \
-    case SrcType * 4 | DstType: \
-        return convertPixelsToLuminance<Src, Dst>(srcFormat, static_cast<const unsigned char *>(src), srcPitch, dstFormat, static_cast<Dst *>(dst), dstPitch, width, height, flip)
+template<typename SrcType, typename DstType> struct SLuminanceConverter : SPackedRGBtoLuminanceConverter {
+    typedef SrcType Src;
+    typedef DstType Dst;
+
+    SLuminanceConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT) : SPackedRGBtoLuminanceConverter(srcFormat) {}
+    Dst *operator()(const Src *src, Dst *dst) const
+    {
+        *dst = static_cast<Dst>(getLuminance(*src) * getMaxValue<Dst>());
+        return dst + 1;
+    }
+};
+
+template<typename SrcType, typename DstType> struct SLuminanceAlphaConverter : SPackedRGBtoLuminanceAlphaConverter {
+    typedef SrcType Src;
+    typedef DstType Dst;
+
+    SLuminanceAlphaConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT) : SPackedRGBtoLuminanceAlphaConverter(srcFormat) {}
+    Dst *operator()(const Src *src, Dst *dst) const
+    {
+        dst[0] = static_cast<Dst>(getLuminance(*src) * getMaxValue<Dst>());
+        dst[1] = static_cast<Dst>(getAlpha(*src));
+        return dst + 2;
+    }
+};
+
+// Only the formats with 8 bits have an alpha component beside the luminance.
+template<typename Src>
+bool convertToLuminance8(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, unsigned char *dst, unsigned int dstPitch,
+    unsigned int width, unsigned int height, bool flip)
+{
+    if (getDescription(dstFormat).Flags & detail::EFF_ALPHA) {
+        const SLuminanceAlphaConverter<Src, unsigned char> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+    {
+        const SLuminanceConverter<Src, unsigned char> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+}
 
 bool convertRGBtoLuminance(E_PIXEL_FORMAT srcFormat, const void *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, void *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
     switch (getPackedType(srcFormat) * 4 | getDescription(dstFormat).ComponentType) {
-    LUMINANCE_CASE(detail::ECT_UNSIGNED_SHORT, detail::ECT_UNSIGNED_BYTE, unsigned short, unsigned char);
-    LUMINANCE_CASE(detail::ECT_UNSIGNED_INT, detail::ECT_UNSIGNED_BYTE, unsigned int, unsigned char);
-    LUMINANCE_CASE(detail::ECT_UNSIGNED_SHORT, detail::ECT_UNSIGNED_SHORT, unsigned short, unsigned short);
-    LUMINANCE_CASE(detail::ECT_UNSIGNED_INT, detail::ECT_UNSIGNED_SHORT, unsigned int, unsigned short);
+    case detail::ECT_UNSIGNED_SHORT * 4 | detail::ECT_UNSIGNED_BYTE:
+        return convertToLuminance8(srcFormat, static_cast<const unsigned short *>(src), srcPitch, dstFormat, static_cast<unsigned char *>(dst), dstPitch, width, height, flip);
+    case detail::ECT_UNSIGNED_INT * 4 | detail::ECT_UNSIGNED_BYTE:
+        return convertToLuminance8(srcFormat, static_cast<const unsigned int *>(src), srcPitch, dstFormat, static_cast<unsigned char *>(dst), dstPitch, width, height, flip);
+    case detail::ECT_UNSIGNED_SHORT * 4 | detail::ECT_UNSIGNED_SHORT: {
+        const SLuminanceConverter<unsigned short, unsigned short> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, static_cast<const unsigned short *>(src), srcPitch, static_cast<unsigned short *>(dst), dstPitch, width, height, flip);
+        return true;
+    }
+    case detail::ECT_UNSIGNED_INT * 4 | detail::ECT_UNSIGNED_SHORT: {
+        const SLuminanceConverter<unsigned int, unsigned short> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, static_cast<const unsigned int *>(src), srcPitch, static_cast<unsigned short *>(dst), dstPitch, width, height, flip);
+        return true;
+    }
     default:
         os::Printer::log("conversion to luminance from float format not implemented yet", ELOGL_3);
         return false;
@@ -644,99 +754,21 @@ bool copy(E_PIXEL_FORMAT format, const void *src, unsigned int srcPitch, void *d
 
 namespace {
 
-// How a pixel is taken from memory: Type is the unit in which the source is addressed.
-template<typename T> struct SPixelReader {
-    typedef T Type;
-    static unsigned int read(const void *pixel) { return *static_cast<const T *>(pixel); }
-};
-
-struct SPixelReader24 {
-    typedef unsigned char Type;
-    static unsigned int read(const void *pixel)
-    {
-        union {
-            unsigned char Bytes[4];
-            unsigned int Value;
-        } loaded;
-        loaded.Bytes[0] = static_cast<const unsigned char *>(pixel)[0];
-        loaded.Bytes[1] = static_cast<const unsigned char *>(pixel)[1];
-        loaded.Bytes[2] = static_cast<const unsigned char *>(pixel)[2];
-        return loaded.Value;
-    }
-};
-
-template<typename Reader, typename Converter, typename Dst>
-inline void flipInPlace(const Converter &convert, unsigned int srcPitch, Dst *dst, unsigned int dstPitch, unsigned int width, unsigned int height, unsigned int pixelSize)
-{
-    const int step = -static_cast<int>(dstPitch);
-    Dst *lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
-    for (Dst *upper = dst; lower >= upper; upper = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upper) + srcPitch), lower = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(lower) + step)) {
-        Dst *upperPixel = upper;
-        Dst *lowerPixel = lower;
-        for (unsigned int i = width; i != 0; --i) {
-            Dst converted[4];
-            converted[0] = convert(Reader::read(lowerPixel));
-            *lowerPixel++ = convert(Reader::read(upperPixel));
-            memcpy(upperPixel, converted, pixelSize);
-            upperPixel = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(upperPixel) + pixelSize);
-        }
-    }
-}
-
-template<typename Reader, typename Converter, typename Dst>
-inline void convertInPlace(const Converter &convert, const typename Reader::Type *src, unsigned int srcPitch, Dst *dst, unsigned int dstPitch, unsigned int width, unsigned int height, unsigned int pixelSize)
-{
-    typedef typename Reader::Type Src;
-    for (; height != 0; --height) {
-        const Src *srcPixel = src;
-        Dst *dstPixel = dst;
-        for (unsigned int i = width; i != 0; --i) {
-            Src pixel[4];
-            memcpy(pixel, srcPixel, pixelSize);
-            *dstPixel++ = convert(Reader::read(pixel));
-            srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
-        }
-        src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
-        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + dstPitch);
-    }
-}
-
-template<typename Converter, typename Reader, typename Dst>
-bool convertPixels(E_PIXEL_FORMAT srcFormat, const typename Reader::Type *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, Dst *dst, unsigned int dstPitch,
-    unsigned int width, unsigned int height, bool flip)
-{
-    typedef typename Reader::Type Src;
-    Converter convert(srcFormat, dstFormat);
-    const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
-
-    if (sizeof(Src) == sizeof(Dst) && static_cast<const void *>(src) == static_cast<const void *>(dst)) {
-        if (flip) {
-            flipInPlace<Reader>(convert, srcPitch, dst, dstPitch, width, height, pixelSize);
-        } else {
-            convertInPlace<Reader>(convert, src, srcPitch, dst, dstPitch, width, height, pixelSize);
-        }
-        return true;
-    }
-
-    int step = dstPitch;
-    if (flip) {
-        step = -step;
-        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
-    }
-    for (; height != 0; --height) {
-        const Src *srcPixel = src;
-        Dst *dstPixel = dst;
-        for (unsigned int i = width; i != 0; --i) {
-            *dstPixel++ = convert(Reader::read(srcPixel));
-            srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
-        }
-        src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
-        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + step);
-    }
-    return true;
-}
 
 // Sizes of one component in both formats.
+// Reads a pixel, converts it as a whole and writes it.
+template<typename PackedConverter, typename Reader, typename DstType> struct SPackedPixelConverter : PackedConverter {
+    typedef typename Reader::Type Src;
+    typedef DstType Dst;
+
+    SPackedPixelConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) : PackedConverter(srcFormat, dstFormat) {}
+    Dst *operator()(const Src *src, Dst *dst) const
+    {
+        *dst = PackedConverter::operator()(Reader::read(src));
+        return dst + 1;
+    }
+};
+
 struct SComponentBits {
     unsigned char Src;
     unsigned char Dst;
@@ -773,15 +805,28 @@ bool convertPackedImpl(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int sr
             widenAlpha = false;
         else
             widenAlpha = srcAlphaBits < alpha.Dst;
-        if (!widenAlpha)
-            return convertPixels<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
+        if (!widenAlpha) {
+            const SPackedPixelConverter<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+            convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+            return true;
+        }
         // The factor belongs to the other side, as below: the last converter is never used.
-        if (srcAlphaBits < 2 * alpha.Dst)
-            return convertPixels<SPackedConverter<EPCT_0, EPCT_2>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
-        return convertPixels<SPackedConverter<EPCT_0, EPCT_1>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
+        if (srcAlphaBits < 2 * alpha.Dst) {
+            const SPackedPixelConverter<SPackedConverter<EPCT_0, EPCT_2>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+            convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+            return true;
+        }
+        {
+            const SPackedPixelConverter<SPackedConverter<EPCT_0, EPCT_1>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+            convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+            return true;
+        }
     }
-    if (2 * srcGreenBits < green.Dst)
-        return convertPixels<SPackedConverter<EPCT_2, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
+    if (2 * srcGreenBits < green.Dst) {
+        const SPackedPixelConverter<SPackedConverter<EPCT_2, EPCT_0>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
 
     alpha.Src = getDescription(srcFormat).Bits[3];
     alpha.Dst = getDescription(dstFormat).Bits[3];
@@ -792,11 +837,21 @@ bool convertPackedImpl(E_PIXEL_FORMAT srcFormat, const Src *src, unsigned int sr
         widenAlpha = false;
     else
         widenAlpha = srcAlphaBits < alpha.Dst;
-    if (!widenAlpha)
-        return convertPixels<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
-    if (2 * srcAlphaBits < alpha.Dst)
-        return convertPixels<SPackedConverter<EPCT_1, EPCT_2>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
-    return convertPixels<SPackedConverter<EPCT_1, EPCT_1>, SPixelReader<Src> >(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip);
+    if (!widenAlpha) {
+        const SPackedPixelConverter<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+    if (2 * srcAlphaBits < alpha.Dst) {
+        const SPackedPixelConverter<SPackedConverter<EPCT_1, EPCT_2>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+    {
+        const SPackedPixelConverter<SPackedConverter<EPCT_1, EPCT_1>, SPixelReader<Src>, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
 }
 
 #define PACKED_CASE(SrcType, DstType, Src, Dst) \
@@ -824,106 +879,41 @@ bool convertPacked(E_PIXEL_FORMAT srcFormat, const void *src, unsigned int srcPi
 }
 namespace {
 
-// Copies the components of one pixel in the order of the destination.
-template<typename T, int ComponentCount> struct SSwizzler;
+// Components of the same type only change their places: Table[i] is the place of component i of the destination in the source.
+template<typename T, int Count> struct SSwizzleConverter {
+    typedef T Src;
+    typedef T Dst;
 
-template<typename T> struct SSwizzler<T, 2> {
-    static void swizzle(T *dst, const T *src, const unsigned char *table)
+    SSwizzleConverter(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) { computeRelativeSwizzleTable(srcFormat, dstFormat, Table); }
+    T *operator()(const T *src, T *dst) const
     {
-        dst[0] = src[table[0]];
-        dst[1] = src[table[1]];
+        SSwizzler<T, Count>::swizzle(dst, src, Table);
+        return dst + Count;
     }
+
+    unsigned char Table[4];
 };
-
-template<typename T> struct SSwizzler<T, 3> {
-    static void swizzle(T *dst, const T *src, const unsigned char *table)
-    {
-        dst[0] = src[table[0]];
-        dst[1] = src[table[1]];
-        dst[2] = src[table[2]];
-    }
-};
-
-template<typename T> struct SSwizzler<T, 4> {
-    static void swizzle(T *dst, const T *src, const unsigned char *table)
-    {
-        dst[0] = src[table[0]];
-        dst[1] = src[table[1]];
-        dst[2] = src[table[2]];
-        dst[3] = src[table[3]];
-    }
-};
-
-// Components of the same type only change their places: table[i] is the place of component i of the destination in the source.
-template<typename T, int ComponentCount>
-void swizzlePixels(E_PIXEL_FORMAT srcFormat, const T *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, T *dst, unsigned int dstPitch,
-    unsigned int width, unsigned int height, bool flip)
-{
-    unsigned char table[4];
-    computeRelativeSwizzleTable(srcFormat, dstFormat, table);
-    const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
-
-    if (src == dst) {
-        if (flip) {
-            unsigned char *upper = reinterpret_cast<unsigned char *>(dst);
-            unsigned char *lower = upper + (height - 1) * dstPitch;
-            const int step = -static_cast<int>(dstPitch);
-            for (; lower >= upper; upper += srcPitch, lower += step) {
-                unsigned char *upperPixel = upper;
-                T *lowerPixel = reinterpret_cast<T *>(lower);
-                for (unsigned int i = width; i != 0; --i) {
-                    T swizzled[4];
-                    SSwizzler<T, ComponentCount>::swizzle(swizzled, lowerPixel, table);
-                    SSwizzler<T, ComponentCount>::swizzle(lowerPixel, reinterpret_cast<const T *>(upperPixel), table);
-                    lowerPixel += ComponentCount;
-                    memcpy(upperPixel, swizzled, pixelSize);
-                    upperPixel += pixelSize;
-                }
-            }
-        } else {
-            for (; height != 0; --height) {
-                const unsigned char *srcPixel = reinterpret_cast<const unsigned char *>(src);
-                T *dstPixel = dst;
-                for (unsigned int i = width; i != 0; --i) {
-                    T pixel[4];
-                    memcpy(pixel, srcPixel, pixelSize);
-                    SSwizzler<T, ComponentCount>::swizzle(dstPixel, pixel, table);
-                    dstPixel += ComponentCount;
-                    srcPixel += pixelSize;
-                }
-                src = reinterpret_cast<const T *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
-                dst = reinterpret_cast<T *>(reinterpret_cast<unsigned char *>(dst) + dstPitch);
-            }
-        }
-        return;
-    }
-
-    int step = dstPitch;
-    if (flip) {
-        step = -step;
-        dst = reinterpret_cast<T *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
-    }
-    for (; height != 0; --height) {
-        const unsigned char *srcPixel = reinterpret_cast<const unsigned char *>(src);
-        T *dstPixel = dst;
-        for (unsigned int i = width; i != 0; --i) {
-            SSwizzler<T, ComponentCount>::swizzle(dstPixel, reinterpret_cast<const T *>(srcPixel), table);
-            dstPixel += ComponentCount;
-            srcPixel += pixelSize;
-        }
-        src = reinterpret_cast<const T *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
-        dst = reinterpret_cast<T *>(reinterpret_cast<unsigned char *>(dst) + step);
-    }
-}
 
 template<typename T>
 bool swizzle(E_PIXEL_FORMAT srcFormat, const T *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, T *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
     switch (getDescription(dstFormat).ComponentCount) {
-    case 2: swizzlePixels<T, 2>(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip); return true;
-    case 3: swizzlePixels<T, 3>(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip); return true;
-    case 4: swizzlePixels<T, 4>(srcFormat, src, srcPitch, dstFormat, dst, dstPitch, width, height, flip); return true;
+    case 2: {
+        const SSwizzleConverter<T, 2> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+    case 3: {
+        const SSwizzleConverter<T, 3> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
+    case 4: {
+        const SSwizzleConverter<T, 4> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, src, srcPitch, dst, dstPitch, width, height, flip);
+        return true;
+    }
     default: return false;
     }
 }
@@ -932,11 +922,16 @@ template<typename Dst>
 bool convertPacked24(E_PIXEL_FORMAT srcFormat, const void *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, void *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
-    if (getDescription(dstFormat).Bits[1] > 8)
-        return convertPixels<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader24>(srcFormat, static_cast<const unsigned char *>(src), srcPitch, dstFormat,
-            static_cast<Dst *>(dst), dstPitch, width, height, flip);
-    return convertPixels<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader24>(srcFormat, static_cast<const unsigned char *>(src), srcPitch, dstFormat,
-        static_cast<Dst *>(dst), dstPitch, width, height, flip);
+    if (getDescription(dstFormat).Bits[1] > 8) {
+        const SPackedPixelConverter<SPackedConverter<EPCT_1, EPCT_0>, SPixelReader24, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, static_cast<const unsigned char *>(src), srcPitch, static_cast<Dst *>(dst), dstPitch, width, height, flip);
+        return true;
+    }
+    {
+        const SPackedPixelConverter<SPackedConverter<EPCT_0, EPCT_0>, SPixelReader24, Dst> converter(srcFormat, dstFormat);
+        convertPixels(converter, srcFormat, static_cast<const unsigned char *>(src), srcPitch, static_cast<Dst *>(dst), dstPitch, width, height, flip);
+        return true;
+    }
 }
 
 bool decompress(E_PIXEL_FORMAT srcFormat, const void *src, unsigned int srcPitch, E_PIXEL_FORMAT dstFormat, void *dst, unsigned int dstPitch,

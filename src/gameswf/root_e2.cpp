@@ -21,10 +21,9 @@ void gameswf::root::set_variable(const char *text, const wchar_t *text2)
     a_character->set_variable(text, text2);
 }
 
-int gameswf::root::get_movie_definition()
+gameswf::movie_definition *gameswf::root::get_movie_definition()
 {
-    gameswf::character *a_character = m_root_movie.m_traits_info;
-    return reinterpret_cast<int>(a_character->get_movie_definition());
+    return m_root_movie.m_traits_info->get_movie_definition();
 }
 
 void gameswf::root::set_variable(const char *text, const char *text2)

@@ -126,18 +126,13 @@ void GoToPrevFlashMenuInStack(const char *menu, const char *root)
         return;
 
     const char *name = state->pad_8;
-    if (strstr(name, menu) != NULL || strstr(name, root) != NULL)
-        return;
-
-    while (strstr(name, root) == NULL)
+    while (strstr(name, menu) == NULL && strstr(name, root) == NULL)
     {
         flash->PopMenu(false);
         state = flash->m_myMenuFX->GetCurrentState();
         if (state == NULL)
             break;
         name = state->pad_8;
-        if (strstr(name, menu) != NULL)
-            break;
     }
 }
 

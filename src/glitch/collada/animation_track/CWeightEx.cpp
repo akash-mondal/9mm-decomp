@@ -102,6 +102,22 @@ void CWeightEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, in
 }
 }
 
+void glitch::collada::animation_track::CWeightEx::applyKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, void *data, glitch::collada::animation_track::CApplicatorInfo *applicatorInfo) const
+{
+    getKeyBasedValueEx(animationAccessor, value, value2, data);
+}
+
+namespace glitch {
+namespace collada {
+namespace animation_track {
+void CWeightEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, void *value)
+{
+    memcpy(value, getKeys(accessor) + key, sizeof(float));
+}
+}
+}
+}
+
 namespace glitch {
 namespace collada {
 namespace animation_track {
@@ -120,22 +136,6 @@ void CWeightEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseK
 {
     const float *keys = getKeys(accessor);
     *static_cast<float *>(value) = keys[key] - keys[baseKey];
-}
-}
-}
-}
-
-void glitch::collada::animation_track::CWeightEx::applyKeyBasedValue(const glitch::collada::SAnimationAccessor &animationAccessor, int value, int value2, void *data, glitch::collada::animation_track::CApplicatorInfo *applicatorInfo) const
-{
-    getKeyBasedValueEx(animationAccessor, value, value2, data);
-}
-
-namespace glitch {
-namespace collada {
-namespace animation_track {
-void CWeightEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, void *value)
-{
-    memcpy(value, getKeys(accessor) + key, sizeof(float));
 }
 }
 }

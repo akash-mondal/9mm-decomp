@@ -11,8 +11,8 @@ struct movie_definition : gameswf::character_def {
     struct import_visitor;
     // size about 0x4 (never allocated alone)
     struct import_visitor {
-
-        int m_unk_0; // +0x0
+        virtual ~import_visitor() {} // slot +0x00
+        virtual void visit(const char *) = 0; // slot +0x08
     };
     HEADER_INLINE virtual ~movie_definition(); // slot +0x00 0x409a1a
     virtual void output_cached_data(gameswf::tu_file *, const gameswf::cache_options &) = 0; // slot +0x1C
@@ -25,9 +25,8 @@ struct movie_definition : gameswf::character_def {
     virtual gameswf::root *create_instance() = 0; // slot +0x40
     virtual void visit_imported_movies(gameswf::movie_definition::import_visitor *) = 0; // slot +0x44
     virtual int get_bitmap_info_count() const = 0; // slot +0x48
-    virtual char get_bitmap_info(int) const = 0; // slot +0x4C
+    virtual gameswf::bitmap_info *get_bitmap_info(int) const = 0; // slot +0x4C
 };
 }
 SIZE_IS(gameswf::movie_definition, 0x20); // estimated
 SIZE_IS(gameswf::movie_definition::import_visitor, 0x4); // estimated
-AT(gameswf::movie_definition::import_visitor, m_unk_0, 0x0);

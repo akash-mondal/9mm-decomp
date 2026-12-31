@@ -159,7 +159,7 @@ void CMemoryStream::WriteChar(char a_character)
 void CMemoryStream::Write(const std::vector<int> &values)
 {
     WriteInt(static_cast<int>(values.size()));
-    for (unsigned int index = 0; values.size() > index; ++index)
+    for (int index = 0; values.size() > index; ++index)
         Write(values[index]);
 }
 
