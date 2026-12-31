@@ -9,8 +9,8 @@ namespace glitch { namespace video {
 // size 0x24
 struct S3DVertex {
     glitch::core::vector3df Pos; // +0x0
-    glitch::core::vector3df Normal; // +0xC
-    glitch::core::vector2d<float> TCoords; // +0x18
+    glitch::core::vector2d<float> TCoords; // +0xC
+    glitch::core::vector3df Normal; // +0x14
     glitch::video::SColor Color; // +0x20
 };
 }}

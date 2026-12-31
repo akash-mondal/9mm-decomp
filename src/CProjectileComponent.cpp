@@ -133,15 +133,15 @@ void CProjectileComponent::OnEvent(int event, const void *)
 
     CAnimationComponent *animation = IComponent::m_gameObject->m_animationComponent;
     if (animation->m_unk_14) {
-        float oldSpeed = animation->m_unk_30;
-        animation->m_unk_30 = 1.0f;
+        float oldSpeed = animation->m_controllers[0].m_unk_30;
+        animation->m_controllers[0].m_unk_30 = 1.0f;
         if (oldSpeed < 0.0f)
-            animation->m_unk_3C = animation->m_unk_24 - 1 - animation->m_unk_3C;
+            animation->m_controllers[0].m_unk_3C = animation->m_controllers[0].m_unk_24 - 1 - animation->m_controllers[0].m_unk_3C;
     }
 
     animation = IComponent::m_gameObject->m_animationComponent;
     if (animation->m_unk_14)
-        animation->m_unk_34 = true;
+        animation->m_controllers[0].m_unk_34 = true;
 }
 
 void CProjectileComponent::Die()

@@ -8,7 +8,7 @@
 namespace glitch { namespace gui {
 // size 0xF0
 struct CGUIMenu : glitch::gui::CGUIContextMenu {
-    HEADER_INLINE virtual ~CGUIMenu(); // slot +0x00 0x30b14e
+    HEADER_INLINE virtual ~CGUIMenu() HEADER_EMPTY_BODY // slot +0x00 0x30b14e
     virtual bool onEvent(const glitch::SEvent &); // slot +0x08 0x30ae4e
     virtual void updateAbsolutePosition(); // slot +0x0C 0x30ae2e
     virtual void draw(); // slot +0x20 0x30abde

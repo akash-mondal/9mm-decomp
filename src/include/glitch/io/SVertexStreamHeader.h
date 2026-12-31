@@ -8,9 +8,11 @@ namespace glitch { namespace io {
 // size 0xC
 struct SVertexStreamHeader {
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    unsigned int m_unk_0; // +0x0, the offset in the vertex
+    unsigned short m_unk_4; // +0x4, the attribute
+    unsigned short m_unk_6; // +0x6, the type of the values
+    unsigned short m_unk_8; // +0x8, the number of values
+    unsigned short m_unk_A; // +0xA, the stride
 };
 }}
 SIZE_IS(glitch::io::SVertexStreamHeader, 0xC);

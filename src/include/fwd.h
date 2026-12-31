@@ -94,6 +94,10 @@ enum E_SCENE_NODE_TYPE { // four letters each; values from the getType functions
     ESNT_ANIMATED_MESH = 0x68736d61, // 'amsh'
     ESNT_BILLBOARD = 0x6c6c6962, // 'bill'
     ESNT_CAMERA = 0x5f6d6163, // 'cam_'
+    ESNT_CAMERA_MAYA = 0x4d6d6163, // 'camM'
+    ESNT_CAMERA_FPS = 0x466d6163, // 'camF'
+    ESNT_CUBE = 0x65627563, // 'cube'
+    ESNT_SPHERE = 0x72687073, // 'sphr'
     ESNT_DUMMY_TRANSFORMATION = 0x796d6d64, // 'dmmy'
     ESNT_LIGHT = 0x7468676c, // 'lght'
     ESNT_MESH = 0x6873656d, // 'mesh'
@@ -1937,7 +1941,7 @@ inline void intrusive_ptr_add_ref(const CFile* p) { ++*(int*)p; }
 inline void intrusive_ptr_release(const CFile* p) { CFile_drop(p); }
 }
 namespace collada {
-inline void intrusive_ptr_add_ref(CAnimationBlock* p) { ++*(int*)p; }
+void intrusive_ptr_add_ref(CAnimationBlock*);
 void intrusive_ptr_release(CAnimationBlock*); // a real function of the program
 inline void intrusive_ptr_add_ref(const CImage* p) { ++((int*)p)[1]; } // derives from IReferenceCounted
 inline void intrusive_ptr_release(const CImage* p) { IReferenceCounted_drop((const IReferenceCounted*)p); }

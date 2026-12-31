@@ -114,8 +114,8 @@ void CDoorComponent::Update(int)
         CAnimationComponent *animation = m_gameObject->m_animationComponent;
         portalOpen = false;
         if (animation->m_unk_14 != 0) {
-            if (animation->m_unk_40 != 0)
-                portalOpen = animation->m_unk_34 != 0;
+            if (animation->m_controllers[0].m_unk_40 != 0)
+                portalOpen = animation->m_controllers[0].m_unk_34 != 0;
             else
                 portalOpen = true;
         }
@@ -188,11 +188,11 @@ void CDoorComponent::SetOpened(bool opened, bool front, bool instant, bool playS
         const char *animName = front ? m_unk_1C.c_str() : m_unk_24.c_str();
         m_gameObject->m_animationComponent->PlayAnimation(animName, 0);
         if (m_gameObject->m_animationComponent->m_unk_14)
-            m_gameObject->m_animationComponent->m_unk_34 = false;
+            m_gameObject->m_animationComponent->m_controllers[0].m_unk_34 = false;
 
         if (instant) {
             CAnimationComponent *animation = m_gameObject->m_animationComponent;
-            animation->m_unk_3C = animation->m_unk_2C;
+            animation->m_controllers[0].m_unk_3C = animation->m_controllers[0].m_unk_2C;
         } else {
             m_gameObject->m_interactiveComponent->Activate();
             glitch::scene::ISceneNode *sceneNode = m_gameObject->GetSceneNode();
@@ -234,11 +234,11 @@ void CDoorComponent::SetOpened(bool opened, bool front, bool instant, bool playS
         const char *animName = m_unk_30 ? m_unk_20.c_str() : m_unk_28.c_str();
         m_gameObject->m_animationComponent->PlayAnimation(animName, 0);
         if (m_gameObject->m_animationComponent->m_unk_14)
-            m_gameObject->m_animationComponent->m_unk_34 = false;
+            m_gameObject->m_animationComponent->m_controllers[0].m_unk_34 = false;
 
         if (instant) {
             CAnimationComponent *animation = m_gameObject->m_animationComponent;
-            animation->m_unk_3C = animation->m_unk_2C;
+            animation->m_controllers[0].m_unk_3C = animation->m_controllers[0].m_unk_2C;
         } else {
             m_gameObject->m_interactiveComponent->Deactivate();
         }

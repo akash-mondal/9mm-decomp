@@ -9,6 +9,10 @@ namespace glitch { namespace video { namespace detail {
 struct SVertexAttributeTypeInspection {
 
     static unsigned char ValueTypeSize[32]; // 0x495b00
-    static unsigned char Defaults[1112]; // 0x495b20
+    struct SDefault {
+        unsigned short m_type; // +0x0, E_VERTEX_ATTRIBUTE_VALUE_TYPE
+        unsigned char m_count; // +0x2
+    };
+    static SDefault Defaults[278]; // 0x495b20
 };
 }}}

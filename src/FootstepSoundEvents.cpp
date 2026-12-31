@@ -1,6 +1,8 @@
 #include "glitch/ps/PSConstants.h"
 #include "game/MaterialEvents.h"
 
+
+
 const std::string &GetFootstepSoundEvent(int material, bool running)
 {
     for (int i = 0; i != 19; ++i) {

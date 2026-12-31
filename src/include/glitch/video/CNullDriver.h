@@ -65,7 +65,7 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void setBlendEnable(bool); // slot +0x94 0x37f512
     virtual glitch::video::SColor getBlendColor() const; // slot +0x98 0x37f8b2
     virtual void setBlendColor(glitch::video::SColor); // slot +0x9C 0x37f518
-    virtual bool getBlendEquation() const; // slot +0xA0 0x37f38e
+    virtual glitch::video::E_BLEND_EQUATION getBlendEquation() const; // slot +0xA0 0x37f38e
     virtual void setBlendEquation(glitch::video::E_BLEND_EQUATION); // slot +0xA4 0x37f51e
     virtual void getBlendFunc(glitch::video::E_BLEND_FACTOR &, glitch::video::E_BLEND_FACTOR &) const; // slot +0xA8 0x37f396
     virtual void setBlendFunc(glitch::video::E_BLEND_FACTOR, glitch::video::E_BLEND_FACTOR); // slot +0xAC 0x37f524
@@ -75,9 +75,9 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void setClearColor(glitch::video::SColor); // slot +0xBC 0x37f530
     virtual bool getCullFaceEnable() const; // slot +0xC0 0x37f3dc
     virtual void setCullFaceEnable(bool); // slot +0xC4 0x37f536
-    virtual bool getCullFace() const; // slot +0xC8 0x37f3e4
+    virtual glitch::video::E_FACE_SIDE getCullFace() const; // slot +0xC8 0x37f3e4
     virtual void setCullFace(glitch::video::E_FACE_SIDE); // slot +0xCC 0x37f53c
-    virtual bool getFrontFace() const; // slot +0xD0 0x37f3ec
+    virtual glitch::video::E_FACE_WINDING getFrontFace() const; // slot +0xD0 0x37f3ec
     virtual void setFrontFace(glitch::video::E_FACE_WINDING); // slot +0xD4 0x37f542
     virtual bool getDepthTestEnable() const; // slot +0xD8 0x37f3f4
     virtual void setDepthTestEnable(bool); // slot +0xDC 0x37f548
@@ -95,9 +95,9 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void setLineWidth(float); // slot +0x10C 0x37f56c
     virtual float getPointSize() const; // slot +0x110 0x37f440
     virtual void setPointSize(float); // slot +0x114 0x37f572
-    virtual bool getPolygonModeFront() const; // slot +0x118 0x37f448
+    virtual glitch::video::E_POLYGON_MODE getPolygonModeFront() const; // slot +0x118 0x37f448
     virtual void setPolygonModeFront(glitch::video::E_POLYGON_MODE); // slot +0x11C 0x37f578
-    virtual bool getPolygonModeBack() const; // slot +0x120 0x37f450
+    virtual glitch::video::E_POLYGON_MODE getPolygonModeBack() const; // slot +0x120 0x37f450
     virtual void setPolygonModeBack(glitch::video::E_POLYGON_MODE); // slot +0x124 0x37f57e
     virtual bool getPolygonOffsetFillEnable() const; // slot +0x128 0x37f458
     virtual void setPolygonOffsetFillEnable(bool); // slot +0x12C 0x37f584
@@ -121,17 +121,17 @@ struct CNullDriver : glitch::video::IVideoDriver {
     virtual void setScissor(const glitch::core::recti &); // slot +0x174 0x37f5ba
     virtual bool getStencilTestEnable() const; // slot +0x178 0x37f4c4
     virtual void setStencilTestEnable(bool); // slot +0x17C 0x37f5c0
-    virtual int getStencilFunc() const; // slot +0x180 0x37f4cc
+    virtual glitch::video::E_COMPARE_FUNC getStencilFunc() const; // slot +0x180 0x37f4cc
     virtual void setStencilFunc(glitch::video::E_COMPARE_FUNC); // slot +0x184 0x37f5c6
-    virtual bool getStencilFuncRef(bool *) const; // slot +0x188 0x37f4d6
+    virtual unsigned char getStencilFuncRef(bool *) const; // slot +0x188 0x37f4d6
     virtual void setStencilFuncRef(unsigned char); // slot +0x18C 0x37f5cc
-    virtual int getStencilFuncMask(bool *) const; // slot +0x190 0x37f4de
+    virtual unsigned char getStencilFuncMask(bool *) const; // slot +0x190 0x37f4de
     virtual void setStencilFuncMask(unsigned char); // slot +0x194 0x37f5d2
-    virtual bool getStencilOpFail() const; // slot +0x198 0x37f4e8
+    virtual glitch::video::E_STENCIL_OP getStencilOpFail() const; // slot +0x198 0x37f4e8
     virtual void setStencilOpFail(glitch::video::E_STENCIL_OP); // slot +0x19C 0x37f5d8
-    virtual bool getStencilOpZFail() const; // slot +0x1A0 0x37f4f0
+    virtual glitch::video::E_STENCIL_OP getStencilOpZFail() const; // slot +0x1A0 0x37f4f0
     virtual void setStencilOpZFail(glitch::video::E_STENCIL_OP); // slot +0x1A4 0x37f5de
-    virtual bool getStencilOpZPass() const; // slot +0x1A8 0x37f4f8
+    virtual glitch::video::E_STENCIL_OP getStencilOpZPass() const; // slot +0x1A8 0x37f4f8
     virtual void setStencilOpZPass(glitch::video::E_STENCIL_OP); // slot +0x1AC 0x37f5e4
     virtual unsigned char getStencilMask(bool *) const; // slot +0x1B0 0x37f500
     virtual void setStencilMask(unsigned char); // slot +0x1B4 0x37f5ea

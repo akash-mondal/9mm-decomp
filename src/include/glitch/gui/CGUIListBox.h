@@ -23,6 +23,8 @@ struct CGUIListBox : glitch::gui::IGUIListBox {
             glitch::video::SColor Color;
         };
 
+        ListItem() : m_unk_4(-1) {}
+
         glitch::core::stringw m_unk_0; // +0x0
         int m_unk_4; // +0x4
         glitch::gui::CGUIListBox::ListItem::ListItemOverrideColor m_unk_8[4]; // +0x8

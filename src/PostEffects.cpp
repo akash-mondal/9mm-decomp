@@ -399,8 +399,8 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
     m_unk_60 = glitch::video::CVertexStreams::allocate(1, 0);
     {
         boost::intrusive_ptr<glitch::video::IBuffer> buffer = driver->createBuffer(static_cast<glitch::video::E_BUFFER_TYPE>(0), static_cast<glitch::video::E_BUFFER_USAGE>(0), 0, NULL, true);
-        m_unk_60->setStream(&m_unk_60->m_unk_14, glitch::video::SVertexStreamData(buffer, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SQuadVertex)), false);
-        m_unk_60->setStream(&m_unk_60->m_unk_24, glitch::video::SVertexStreamData(buffer, sizeof(glitch::core::vector3df), static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SQuadVertex)), false);
+        m_unk_60->setStream(&m_unk_60->getStreams()[0], glitch::video::SVertexStreamData(buffer, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SQuadVertex)), false);
+        m_unk_60->setStream(&m_unk_60->getStreams()[1], glitch::video::SVertexStreamData(buffer, sizeof(glitch::core::vector3df), static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SQuadVertex)), false);
         m_unk_60->m_data = 4;
         buffer->reset(4 * sizeof(SQuadVertex), new char[4 * sizeof(SQuadVertex)], true);
         SMapBuffer vertexMap(buffer, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
@@ -432,8 +432,8 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
     m_unk_64 = glitch::video::CVertexStreams::allocate(1, 0);
     {
         boost::intrusive_ptr<glitch::video::IBuffer> buffer = driver->createBuffer(static_cast<glitch::video::E_BUFFER_TYPE>(0), static_cast<glitch::video::E_BUFFER_USAGE>(0), 0, NULL, true);
-        m_unk_64->setStream(&m_unk_64->m_unk_14, glitch::video::SVertexStreamData(buffer, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SQuadVertex)), false);
-        m_unk_64->setStream(&m_unk_64->m_unk_24, glitch::video::SVertexStreamData(buffer, sizeof(glitch::core::vector3df), static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SQuadVertex)), false);
+        m_unk_64->setStream(&m_unk_64->getStreams()[0], glitch::video::SVertexStreamData(buffer, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SQuadVertex)), false);
+        m_unk_64->setStream(&m_unk_64->getStreams()[1], glitch::video::SVertexStreamData(buffer, sizeof(glitch::core::vector3df), static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SQuadVertex)), false);
         m_unk_64->m_data = 4;
         buffer->reset(4 * sizeof(SQuadVertex), new char[4 * sizeof(SQuadVertex)], true);
         SMapBuffer vertexMap(buffer, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
@@ -579,7 +579,7 @@ void PostEffects::OnResize(const glitch::core::dimension2di &size, const glitch:
 {
     m_unk_90 = size;
 
-    boost::intrusive_ptr<glitch::video::IBuffer> buffer = m_unk_60->m_unk_14.m_unk_0;
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer = m_unk_60->getStreams()[0].m_unk_0;
     SMapBuffer vertexMap(buffer, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
     SQuadVertex *vertices = reinterpret_cast<SQuadVertex *>(vertexMap.m_vertex);
     const float height = static_cast<float>(m_unk_90.Height);

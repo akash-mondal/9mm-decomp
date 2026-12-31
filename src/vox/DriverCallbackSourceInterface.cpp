@@ -302,7 +302,7 @@ void DriverCallbackInterface::SetDefaultParameter()
 
 void DriverCallbackSourceInterface::UploadData(void *data, int size)
 {
-    ScopedLock lock(m_mutex);
+    m_mutex.Lock();
     if (m_unk_7C != STATE_ERROR && size > 0) {
         if (!m_unk_8C[m_unk_74].m_unk_14) {
             printf("[VOX W%d] Trying to upload to source %d, but no buffer free\n", 3, m_unk_80);
@@ -316,6 +316,7 @@ void DriverCallbackSourceInterface::UploadData(void *data, int size)
             m_unk_74 = (m_unk_74 + 1) % m_bufferCount;
         }
     }
+    m_mutex.Unlock();
 }
 
 int DriverCallbackSourceInterface::GetState()
@@ -562,7 +563,7 @@ int DriverCallbackSourceInterface::GetDirectionalGain()
             float outerGain = m_unk_D4;
             if (outerAngle > angle) {
                 if (outerAngle - innerAngle > 0.0f)
-                    return static_cast<int>((outerAngle - angle + outerGain * (angle - innerAngle))
+                    return static_cast<int>(((outerAngle - angle) + (angle - innerAngle) * outerGain)
                                             / (outerAngle - innerAngle) * 16384.0f);
             } else {
                 return static_cast<int>(outerGain * 16384.0f);

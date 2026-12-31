@@ -594,9 +594,9 @@ void CGUIFont::setTracking(int value)
 {
 }
 
-bool CGUIFont::getTracking() const
+int CGUIFont::getTracking() const
 {
-    return false;
+    return 0;
 }
 
 EGUI_FONT_TYPE CGUIFont::getType() const

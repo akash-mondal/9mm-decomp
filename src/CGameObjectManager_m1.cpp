@@ -1,9 +1,12 @@
+// Gameplay/Core/GameObjectManager.cpp
+#define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
 #include "glitch/ps/PSConstants.h"
 #include "game/CGameObjectManager.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CComponentBase.h"
 #include "game/CComponentBuiltinCover.h"
 #include "game/CComponentFactory.h"
+#include "game/CComponentLevelPool.h"
 #include "game/CComponentMesh.h"
 #include "game/CGameCamera.h"
 #include "game/CGameObject.h"
@@ -11,52 +14,137 @@
 #include "game/CContainerCoverPoint.h"
 #include "game/CZone.h"
 #include "game/IComponent.h"
+#include "game/CMemoryStream.h"
+#include "glitch/IDevice.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/io/IReadFile.h"
+#include <cstdio>
 
 extern C9mmSceneManager *g_sceneManager;
 
-CGameObject *CGameObjectManager::CreateObjectFromLibrary(int objectType, CZone *zone, const char *meshName)
+extern glitch::IDevice *g_device;
+
+IComponentBase *GenerateComponentTemplate(int type, CMemoryStream *stream);
+
+static const char *const kSourceFile = SOURCE_ROOT "../../src/Gameplay/Core/GameObjectManager.cpp";
+static const short GOL_SIGNATURE = 0x474f;
+static const short GOL_VERSION = 3;
+
+static inline void Seek(CMemoryStream *stream, int pos)
 {
-    CGameObject *gameObject = 0;
-    if (objectType >= 0) {
-        gameObject = new CGameObject(static_cast<short>(objectType));
+    if (pos > stream->m_unk_8) {
+        printf("assert %s failed(%d) %s\n", "pos <= m_length", 25, "../../src/IO/Memory/MemoryStream.h");
+    }
+    stream->m_unk_C = pos;
+}
 
-        if (m_unk_4.find(objectType) == m_unk_4.end())
-            printf("assert %s failed(%d) %s\n", "m_objects.find(objectType) != m_objects.end()", 0x149,
-                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObjectManager.cpp");
+CComponentLevelPool *CGameObjectManager::GetComponentTemplateFromObject(int objectType, int componentType)
+{
+    if (m_unk_4.find(objectType) == m_unk_4.end()) {
+        printf("assert %s failed(%d) %s\n", "m_objects.find(objectType) != m_objects.end()", 0x211, kSourceFile);
+    }
 
-        std::map<int, CGameObjectManager::TObjectData> &objectData = m_unk_4[objectType];
-        for (std::map<int, CGameObjectManager::TObjectData>::iterator it = objectData.begin(); it != objectData.end(); ++it) {
-            CGameObjectManager::TObjectData &data = it->second;
-            switch (it->first) {
-            case 0:
-                gameObject->InitComponentBase(static_cast<CComponentBase *>(data.m_unk_4), false);
-                break;
-            case 1: {
-                CComponentMesh *mesh = static_cast<CComponentMesh *>(data.m_unk_4);
-                if (meshName != 0) {
-                    CComponentMesh component(*mesh);
-                    component.m_unk_4 = meshName;
-                    gameObject->InitComponentMesh(&component);
-                } else {
-                    gameObject->InitComponentMesh(mesh);
-                }
-                break;
-            }
-            default: {
-                IComponent *component = CComponentFactory::CreateComponent(it->first, gameObject, data.m_unk_4);
-                if (component != 0) {
-                    component->Load(0);
-                    gameObject->AddComponent(component);
-                }
-                break;
-            }
-            }
+    std::map<int, TObjectData> &components = m_unk_4[objectType];
+    if (components.find(componentType) == components.end()) {
+        return 0;
+    }
+    return static_cast<CComponentLevelPool *>(components[componentType].m_unk_4);
+}
+
+void CGameObjectManager::Unload()
+{
+    for (std::map<int, std::map<int, TObjectData> >::iterator object = m_unk_4.begin(); object != m_unk_4.end(); ++object) {
+        for (std::map<int, TObjectData>::iterator component = object->second.begin(); component != std::map<int, TObjectData>::const_iterator(object->second.end()); ++component) {
+            delete component->second.m_unk_4;
+            component->second.m_unk_4 = 0;
+        }
+        object->second.clear();
+    }
+    m_unk_4.clear();
+    m_unk_34.clear();
+    m_unk_1C.clear();
+}
+
+CGameObjectManager::~CGameObjectManager()
+{
+    Unload();
+}
+
+void CGameObjectManager::Load()
+{
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile("gol.bin");
+    if (!file) {
+        printf("assert %s failed(%d) %s\n", "false && \"Game objects library failed\"", 0x4f, kSourceFile);
+        return;
+    }
+
+    int size = file->getSize();
+    char *buffer = new char[size];
+    file->read(buffer, size);
+    file->drop();
+
+    CMemoryStream *stream = new CMemoryStream(buffer, size, true);
+    if (static_cast<short>(stream->ReadShort()) != GOL_SIGNATURE) {
+        return;
+    }
+
+    short version = stream->ReadShort();
+    if (version != GOL_VERSION) {
+        if (version < GOL_VERSION) {
+            printf("assert %s failed(%d) %s\n", "false && \"Rebuild Resources\"", 0x72, kSourceFile);
+        } else {
+            printf("assert %s failed(%d) %s\n", "false && \"Update Game Exe\"", 0x76, kSourceFile);
+        }
+        return;
+    }
+
+    int objectCount = stream->ReadInt();
+    std::vector<int> offsets;
+    for (int i = 0; i < objectCount; ++i) {
+        offsets.push_back(stream->ReadInt());
+    }
+
+    m_unk_34.clear();
+    for (int i = 0; i < objectCount; ++i) {
+        Seek(stream, offsets[i]);
+
+        int objectId = stream->ReadInt();
+        m_unk_1C[objectId] = std::vector<int>();
+        int valueCount = stream->ReadInt();
+        for (int j = 0; j < valueCount; ++j) {
+            int value = stream->ReadInt();
+            m_unk_1C[objectId].push_back(value);
         }
 
-        if (zone != 0)
-            gameObject->SetZone(zone);
+        short componentCount = stream->ReadShort();
+        glitch::core::stringc name;
+        stream->ReadString(name);
+        m_unk_34[name] = objectId;
+
+        if (m_unk_4.find(objectId) != m_unk_4.end()) {
+            printf("assert %s failed(%d) %s\n", "m_objects.find(objectID) == m_objects.end() && \"GOL duplicate id %d\"", 0x97, kSourceFile);
+        }
+        m_unk_4[objectId] = std::map<int, TObjectData>();
+        std::map<int, TObjectData> &components = m_unk_4[objectId];
+
+        std::vector<int> componentTypes;
+        componentTypes.clear();
+        for (int j = 0; j < componentCount; ++j) {
+            componentTypes.push_back(static_cast<short>(stream->ReadShort()));
+            TObjectData &data = components[componentTypes[j]];
+            data.m_unk_0 = static_cast<short>(stream->ReadShort()) != 0;
+        }
+        for (int j = 0; j < componentCount; ++j) {
+            IComponentBase *componentTemplate = GenerateComponentTemplate(componentTypes[j], stream);
+            components[componentTypes[j]].m_unk_4 = componentTemplate;
+        }
     }
-    return gameObject;
+    delete stream;
+}
+
+CGameObjectManager::CGameObjectManager()
+{
+    Load();
 }
 
 CGameCamera *CGameObjectManager::CreateObject(int objectType, CMemoryStream *stream, CZone *zone)
@@ -125,4 +213,49 @@ CGameCamera *CGameObjectManager::CreateObject(int objectType, CMemoryStream *str
     }
 
     return static_cast<CGameCamera *>(gameObject);
+}
+
+CGameObject *CGameObjectManager::CreateObjectFromLibrary(int objectType, CZone *zone, const char *meshName)
+{
+    CGameObject *gameObject = 0;
+    if (objectType >= 0) {
+        gameObject = new CGameObject(static_cast<short>(objectType));
+
+        if (m_unk_4.find(objectType) == m_unk_4.end())
+            printf("assert %s failed(%d) %s\n", "m_objects.find(objectType) != m_objects.end()", 0x149,
+                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObjectManager.cpp");
+
+        std::map<int, CGameObjectManager::TObjectData> &objectData = m_unk_4[objectType];
+        for (std::map<int, CGameObjectManager::TObjectData>::iterator it = objectData.begin(); it != objectData.end(); ++it) {
+            CGameObjectManager::TObjectData &data = it->second;
+            switch (it->first) {
+            case 0:
+                gameObject->InitComponentBase(static_cast<CComponentBase *>(data.m_unk_4), false);
+                break;
+            case 1: {
+                CComponentMesh *mesh = static_cast<CComponentMesh *>(data.m_unk_4);
+                if (meshName != 0) {
+                    CComponentMesh component(*mesh);
+                    component.m_unk_4 = meshName;
+                    gameObject->InitComponentMesh(&component);
+                } else {
+                    gameObject->InitComponentMesh(mesh);
+                }
+                break;
+            }
+            default: {
+                IComponent *component = CComponentFactory::CreateComponent(it->first, gameObject, data.m_unk_4);
+                if (component != 0) {
+                    component->Load(0);
+                    gameObject->AddComponent(component);
+                }
+                break;
+            }
+            }
+        }
+
+        if (zone != 0)
+            gameObject->SetZone(zone);
+    }
+    return gameObject;
 }

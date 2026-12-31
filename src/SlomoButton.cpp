@@ -4,6 +4,8 @@
 #include "game/MpManager.h"
 #include "glitch/core/irrMath.h"
 
+static const int MAX_DRAG = 25;
+
 static CBulletTime *GetBulletTime()
 {
     if (CBulletTime::Singleton == 0) {
@@ -22,12 +24,35 @@ static MpManager *GetMpManager()
     return MpManager::Singleton;
 }
 
+// inline in the header of the original
+HEADER_INLINE void FlashEventableObject::SetState(int state)
+{
+    switch (m_unk_8)
+    {
+    case 1:
+    case 2:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        m_unk_4 = E_STATE_4;
+        return;
+    }
+
+    eState previousState = m_unk_4;
+    if (state != previousState)
+    {
+        m_unk_4 = static_cast<eState>(state);
+        OnStateChange(previousState);
+    }
+}
+
 SlomoButton::SlomoButton(int id)
     : m_bounds(), m_unk_190(1.0f)
 {
-    m_unk_4 = E_STATE_N1;
     m_unk_28 = "btn_jump";
-    m_unk_50 = GetMpManager()->IsMultiplayerGame() ? "btn_jumpicon" : "slomo_icon";
+    m_unk_50 = !GetMpManager()->IsMultiplayerGame() ? "slomo_icon" : "btn_jumpicon";
     m_unk_78 = "slomo_anim_fill";
     m_unk_C8 = "slomo_filled";
     m_unk_F0 = "arrowsslomo";
@@ -40,21 +65,7 @@ SlomoButton::SlomoButton(int id)
 
     m_unk_8 = id;
     m_unk_4 = E_STATE_1;
-    switch (id) {
-    case 1:
-    case 2:
-    case 11:
-    case 13:
-    case 15:
-    case 16:
-    case 17:
-        m_unk_4 = E_STATE_4;
-        break;
-    default:
-        m_unk_4 = E_STATE_0;
-        OnStateChange(E_STATE_1);
-        break;
-    }
+    SetState(E_STATE_0);
     m_unk_C = 0;
 }
 
@@ -143,32 +154,20 @@ void SlomoButton::Hide()
 
 void SlomoButton::Drag(int x, int y)
 {
-    int startY;
-    int startX;
-    startX = m_unk_20;
-    startY = m_unk_24;
-    int distance = (int)__builtin_sqrt((double)x * (double)x + (double)(y * y));
-    const int maxStep = 25;
-    int step = maxStep;
-    if (distance <= maxStep)
-        step = distance;
+    int positionX = m_unk_20;
+    int positionY = m_unk_24;
+    const int length = static_cast<int>(sqrt(static_cast<double>(x) * x + y * y));
+    int distance = length > MAX_DRAG ? MAX_DRAG : length;
 
-    float slope;
-    int moveX;
-    if (y != 0)
-        slope = (float)glitch::core::abs_(x) / (float)glitch::core::abs_(y);
-    if (y == 0 || slope == glitch::core::ROUNDING_ERROR_32) {
-        moveX = x > 0 ? step : -step;
+    if (y == 0 || static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y)) == glitch::core::ROUNDING_ERROR_32) {
+        positionX += x > 0 ? distance : -distance;
     } else {
-        float radius = __builtin_sqrtf((float)(step * step) / (slope * slope + 1.0f));
-        float adjustedY = radius;
-        if (y <= 0)
-            adjustedY = -radius;
-        moveX = x >= 1 ? (int)(slope * radius) : -(int)(slope * radius);
-        startY += (int)adjustedY;
+        const float slope = static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y));
+        const float offsetY = sqrtf(distance * distance / (slope * slope + 1.0f));
+        positionY += y > 0 ? static_cast<int>(offsetY) : static_cast<int>(-offsetY);
+        positionX += x > 0 ? static_cast<int>(slope * offsetY) : -static_cast<int>(slope * offsetY);
     }
-
-    m_unk_50.SetPosition(moveX + startX, startY);
+    m_unk_50.SetPosition(positionX, positionY);
 }
 
 void SlomoButton::SetPos(int x, int y)
@@ -199,10 +198,7 @@ void SlomoButton::SetPos(int x, int y, bool updateBounds)
 
 bool SlomoButton::IsPointIn(int x, int y) const
 {
-    const int px = x;
-    const int py = y;
-    return px >= m_bounds.m_unk_0 && py >= m_bounds.m_unk_4 &&
-           px <= m_bounds.m_unk_8 && py <= m_bounds.m_unk_C;
+    return m_bounds.isPointInside(glitch::core::position2d<int>(x, y));
 }
 
 void SlomoButton::SetBounds(glitch::core::recti *bounds, int x, int y)

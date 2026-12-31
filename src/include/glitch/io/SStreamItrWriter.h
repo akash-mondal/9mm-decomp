@@ -9,16 +9,14 @@ namespace glitch { namespace io {
 struct SStreamItrWriter {
     HEADER_INLINE void writeAndAdvance(glitch::io::IWriteFile *, bool); // 0x3b199e
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
-    unsigned int m_unk_14; // +0x14
-    unsigned short m_unk_18; // +0x18
+    long long m_unk_0[2]; // +0x0, one value in the byte order of the file
+    const unsigned char *m_unk_10; // +0x10, the next element
+    unsigned short m_unk_14; // +0x14, the number of values
+    unsigned short m_unk_16; // +0x16, the size of a value
+    unsigned short m_unk_18; // +0x18, the stride
 };
 }}
 SIZE_IS(glitch::io::SStreamItrWriter, 0x1C);
 AT(glitch::io::SStreamItrWriter, m_unk_0, 0x0);
-AT(glitch::io::SStreamItrWriter, m_unk_C, 0xC);
+AT(glitch::io::SStreamItrWriter, m_unk_10, 0x10);
 AT(glitch::io::SStreamItrWriter, m_unk_18, 0x18);

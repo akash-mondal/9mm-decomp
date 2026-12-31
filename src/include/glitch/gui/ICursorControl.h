@@ -18,7 +18,7 @@ struct ICursorControl : glitch::IReferenceCounted {
     virtual void setPosition(const glitch::core::position2d<int> &) = 0; // slot +0x1C
     virtual void setPosition(int, int) = 0; // slot +0x20
     virtual glitch::core::position2d<int> getPosition() = 0; // slot +0x24
-    virtual glitch::core::vector2df getRelativePosition() = 0; // slot +0x28
+    virtual glitch::core::position2d<float> getRelativePosition() = 0; // slot +0x28
     virtual void setReferenceRect(glitch::core::recti * = 0) = 0; // slot +0x2C
 
     int m_unk_8; // +0x8

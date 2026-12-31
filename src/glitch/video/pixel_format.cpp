@@ -198,9 +198,9 @@ bool swapBytes(E_PIXEL_FORMAT format, const void *src, unsigned int size, bool a
         if (size & 3)
             *reinterpret_cast<unsigned short *>(to) = swapBytes(*reinterpret_cast<const unsigned short *>(from));
     } else {
-        for (unsigned int *swapped = to; from != end;) {
+        for (unsigned int *swapped = to; from != end; ++swapped) {
             const unsigned int &value = *from++;
-            unsigned int &result = *swapped++;
+            unsigned int &result = *swapped;
             result = swapBytes(value);
         }
     }

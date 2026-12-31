@@ -1,4 +1,6 @@
 #include "game/CBoxSceneNode.h"
+#include "game/CLevel.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/scene/CSceneManager.h"
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialRendererManager.h"
@@ -53,39 +55,52 @@ static void WriteFaceIndices(unsigned short *&out, int &count, unsigned short ba
     }
 }
 
+void CBoxSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
+{
+    glitch::core::aabbox3df &box = *reinterpret_cast<glitch::core::aabbox3df *>(&m_unk_124[0xc]);
+    box.MinEdge.X = value.MinEdge.X;
+    box.MinEdge.Y = value.MinEdge.Y;
+    box.MinEdge.Z = value.MinEdge.Z;
+    box.MaxEdge.X = value.MaxEdge.X;
+    box.MaxEdge.Y = value.MaxEdge.Y;
+    box.MaxEdge.Z = value.MaxEdge.Z;
+}
+
+CBoxSceneNode::~CBoxSceneNode() throw()
+{
+    m_unk_16C = NULL;
+    m_unk_170 = NULL;
+    m_unk_174 = NULL;
+    m_unk_178 = NULL;
+    m_unk_17C = NULL;
+    m_unk_180 = NULL;
+}
+
 void CBoxSceneNode::Init(bool isTrigger)
 {
     m_unk_18C = isTrigger;
 
-    glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
-    m_unk_16C = driver->m_unk_B4->getMaterialInstance(
-        static_cast<glitch::video::E_MATERIAL_TYPE>(0), true);
-    m_unk_170 = driver->m_unk_B4->getMaterialInstance(
-        static_cast<glitch::video::E_MATERIAL_TYPE>(1), true);
+    boost::intrusive_ptr<glitch::video::CMaterial> mat0 =
+        m_sceneManager->m_unk_14->m_unk_B4->getMaterialInstance(
+            static_cast<glitch::video::E_MATERIAL_TYPE>(0), true);
+    m_unk_16C = mat0;
+
+    boost::intrusive_ptr<glitch::video::CMaterial> mat1 =
+        m_sceneManager->m_unk_14->m_unk_B4->getMaterialInstance(
+            static_cast<glitch::video::E_MATERIAL_TYPE>(1), true);
+    m_unk_170 = mat1;
 
     m_unk_174 = glitch::video::CVertexStreams::allocate(0, 0x40000);
     m_unk_178 = m_sceneManager->m_unk_14->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(0),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
-        0,
-        NULL,
-        true);
+        0, NULL, true);
 
-    glitch::video::SVertexStreamData posStream;
-    posStream.m_referenceCounted = m_unk_178;
-    posStream.m_buffer = 0;
-    posStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6);
-    posStream.m_unk_C = 3;
-    posStream.m_unk_E = 16;
-    m_unk_174->setStream(&m_unk_174->m_unk_14, posStream, false);
+    m_unk_174->setStream(&m_unk_174->m_unk_14,
+        glitch::video::SVertexStreamData(m_unk_178, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, 0x10), false);
 
-    glitch::video::SVertexStreamData colStream;
-    colStream.m_referenceCounted = m_unk_178;
-    colStream.m_buffer = 12;
-    colStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1);
-    colStream.m_unk_C = 4;
-    colStream.m_unk_E = 16;
-    m_unk_174->setStream(&m_unk_174->m_unk_24, colStream, false);
+    m_unk_174->setStream(&m_unk_174->m_unk_24,
+        glitch::video::SVertexStreamData(m_unk_178, 0xc, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, 0x10), false);
 
     m_unk_174->m_data = 24;
     m_unk_178->reset(0x180, new char[0x180], true);
@@ -93,16 +108,12 @@ void CBoxSceneNode::Init(bool isTrigger)
     m_unk_17C = m_sceneManager->m_unk_14->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
-        0x90,
-        new char[0x90],
-        true);
+        0x90, new char[0x90], true);
 
     m_unk_180 = m_sceneManager->m_unk_14->createBuffer(
         static_cast<glitch::video::E_BUFFER_TYPE>(1),
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
-        0x90,
-        new char[0x90],
-        true);
+        0x90, new char[0x90], true);
 
     m_automaticCulling = static_cast<glitch::scene::E_CULLING_TYPE>(2);
     m_unk_118 = glitch::core::vector3df(50.0f, 50.0f, 50.0f);
@@ -214,43 +225,68 @@ void CBoxSceneNode::render(void *passPtr)
 
     if (pass <= 1) {
         driver->setMaterial(getMaterial(0), NULL);
-
-        glitch::video::CPrimitiveStream stream;
-        stream.m_buffer = m_unk_17C.get();
-        if (stream.m_buffer) {
-            stream.m_buffer->grab();
-        }
-        stream.m_unk_4 = 0;
-        stream.m_unk_8 = m_unk_184;
-        stream.m_unk_C = 0;
-        stream.m_unk_10 = 24;
-        stream.m_unk_14 = 1;
-        stream.m_unk_16 = 6;
-
-        driver->draw(m_unk_174, stream, NULL);
-        if (stream.m_buffer) {
-            stream.m_buffer->drop();
-        }
+        driver->draw(m_unk_174, glitch::video::CPrimitiveStream(m_unk_17C, 0, m_unk_184, 0, 24, 1, 6), NULL);
     }
 
     if (pass == 0 || pass == 2) {
         driver->setMaterial(getMaterial(1), NULL);
-
-        glitch::video::CPrimitiveStream stream;
-        stream.m_buffer = m_unk_180.get();
-        if (stream.m_buffer) {
-            stream.m_buffer->grab();
-        }
-        stream.m_unk_4 = 0;
-        stream.m_unk_8 = m_unk_188;
-        stream.m_unk_C = 0;
-        stream.m_unk_10 = 24;
-        stream.m_unk_14 = 1;
-        stream.m_unk_16 = 6;
-
-        driver->draw(m_unk_174, stream, NULL);
-        if (stream.m_buffer) {
-            stream.m_buffer->drop();
-        }
+        driver->draw(m_unk_174, glitch::video::CPrimitiveStream(m_unk_180, 0, m_unk_188, 0, 24, 1, 6), NULL);
     }
+}
+
+bool CBoxSceneNode::onRegisterSceneNode()
+{
+    if ((CLevel::s_bDebugCol && !m_unk_18C) || (CLevel::s_bDebugTrigger && m_unk_18C)) {
+        const glitch::scene::E_SCENE_NODE_RENDER_PASS pass =
+            static_cast<glitch::scene::E_SCENE_NODE_RENDER_PASS>(3);
+
+        if (m_unk_184 > 0) {
+            m_sceneManager->registerNodeForRendering(
+                this, getMaterial(0), reinterpret_cast<void *>(1), pass, NULL, 0x7fffffff);
+        }
+        if (m_unk_188 > 0) {
+            m_sceneManager->registerNodeForRendering(
+                this, getMaterial(1), reinterpret_cast<void *>(2), pass, NULL, 0x7fffffff);
+        }
+
+        return glitch::scene::ISceneNode::onRegisterSceneNode();
+    }
+    return false;
+}
+
+CBoxSceneNode::CBoxSceneNode(int type)
+    : glitch::scene::ISceneNode(
+          type,
+          glitch::core::vector3df(0.0f, 0.0f, 0.0f),
+          glitch::core::quaternion{0.0f, 0.0f, 0.0f, 1.0f},
+          glitch::core::vector3df(1.0f, 1.0f, 1.0f))
+{
+    glitch::core::aabbox3df &box = *reinterpret_cast<glitch::core::aabbox3df *>(&m_unk_124[0xc]);
+    box.MinEdge.X = -1.0f;
+    box.MinEdge.Y = -1.0f;
+    box.MinEdge.Z = -1.0f;
+    box.MaxEdge.X = 1.0f;
+    box.MaxEdge.Y = 1.0f;
+    box.MaxEdge.Z = 1.0f;
+}
+
+boost::intrusive_ptr<glitch::video::CMaterial> CBoxSceneNode::getMaterial(unsigned int materialIndex) const
+{
+    if (materialIndex == 0)
+        return m_unk_16C;
+    return m_unk_170;
+}
+
+void CBoxSceneNode::UpdateVertexBuffer()
+{
+    glitch::core::aabbox3df box;
+    const float h = m_unk_118.Y;
+    const float w = m_unk_118.X;
+    box.MinEdge.Y = h * -0.5f;
+    box.MinEdge.X = w * -0.5f;
+    box.MinEdge.Z = 0.0f;
+    box.MaxEdge.X = w * 0.5f;
+    box.MaxEdge.Y = h * 0.5f;
+    box.MaxEdge.Z = m_unk_118.Z;
+    setBoundingBox(box);
 }

@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/res/onDemand.h"
+#include "glitch/res/onDemandPointer.h"
 
 namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)

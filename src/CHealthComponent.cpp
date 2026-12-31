@@ -217,6 +217,13 @@ enum { KILL_HEADSHOT = 1, KILL_STREAK = 2, KILL_DOUBLE = 4, KILL_REVENGE = 8 };
 
 static const int KILL_BONUS_TIME = 15000;
 
+static inline bool IsValidKill(const MpPlayer *victim, const MpPlayer *killer)
+{
+    if (victim && killer)
+        return true;
+    return false;
+}
+
 void CHealthComponent::ReceiveDamage(CDamage &damage)
 {
     if (!MpManager::GetInstance()->IsMultiplayerGame()) {
@@ -286,13 +293,7 @@ void CHealthComponent::ReceiveDamage(CDamage &damage)
             MpPlayer *killer = MpManager::GetInstance()->GetMpPlayer(damage.m_gameObject);
             int deathInfo;
             int experience;
-            if (!victim || !killer) {
-                const int animation = random(0, 13);
-                deathInfo = animation << 4;
-                victim->m_unk_1C = true;
-                victim->OnDeath(killer, animation);
-                experience = 0;
-            } else {
+            if (IsValidKill(victim, killer)) {
                 const int killerId = killer->m_unk_C;
                 const int victimId = victim->m_unk_C;
                 const bool isSameTeam = MpManager::GetInstance()->IsTeamGame() && killer->m_unk_18 == victim->m_unk_18;
@@ -307,14 +308,10 @@ void CHealthComponent::ReceiveDamage(CDamage &damage)
 
                 experience = 0;
                 if (killerId != victimId) {
-                    if (!isSameTeam) {
-                        experience = killer->GetXPGain(flags);
-                        killer->OnKill(victim, experience, flags);
+                    experience = isSameTeam ? 0 : killer->GetXPGain(flags);
+                    killer->OnKill(victim, experience, flags);
+                    if (!isSameTeam)
                         killer->m_unk_28 = time;
-                    } else {
-                        experience = 0;
-                        killer->OnKill(victim, experience, flags);
-                    }
                 }
 
                 const int animation = random(0, 13);
@@ -355,6 +352,12 @@ void CHealthComponent::ReceiveDamage(CDamage &damage)
                     if (remotePlayer)
                         EnemySoundsManager::GetInstance()->PlayKillSound(GetVoiceType(CLevel::GetLevel(), remotePlayer->m_unk_7C), killer->m_gameObject->m_unk_58, remotePlayer->m_unk_14);
                 }
+            } else {
+                const int animation = random(0, 13);
+                deathInfo = animation << 4;
+                victim->m_unk_1C = true;
+                victim->OnDeath(killer, animation);
+                experience = 0;
             }
             MpManager::GetInstance()->MP_ServerAddDeadMessage(m_gameObject, damage.m_gameObject, damage.m_unk_8, experience, deathInfo);
         } else {

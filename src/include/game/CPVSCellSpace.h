@@ -8,7 +8,7 @@
 
 // size about 0x84 (never allocated alone)
 struct CPVSCellSpace {
-    HEADER_INLINE CPVSCellSpace(); // 0x1146e
+    HEADER_INLINE CPVSCellSpace() throw(); // 0x1146e
     CPVSCellSpace(const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, unsigned int, unsigned int, unsigned int); // 0x15c0c2
     HEADER_INLINE CPVSCellSpace &operator=(const CPVSCellSpace &); // 0x15b332
     int getCellForPositionXYZ(const glitch::core::vector3df &, unsigned int &, unsigned int &, unsigned int &) const; // 0x15bca4

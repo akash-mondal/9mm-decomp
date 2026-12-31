@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIStaticText.h"
+#include "glitch/gui/IGUIElement_bodies.h"
 #include "glitch/video/C2DDriver.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
@@ -89,7 +90,7 @@ void CGUIStaticText::draw()
 
 				core::recti r = frameRect;
 				int height = font->getDimension(L"A").Height + font->getKerningHeight();
-				int totalHeight = height * m_unk_BC.size();
+				int totalHeight = height * m_unk_BC.size() + font->getTracking() * (m_unk_BC.size() - 1);
 				if (m_vTextAlign == EGUIA_CENTER)
 				{
 					r.m_unk_4 = r.getCenter().Y - (totalHeight / 2);
@@ -111,8 +112,8 @@ void CGUIStaticText::draw()
 						m_isOverrideColorEnabled ? m_overrideColor : skin->getColor(m_enabled ? EGUIDC_BUTTON_TEXT : EGUIDC_GRAY_TEXT),
 						m_hTextAlign == EGUIA_CENTER, false, &m_unk_34);
 
-					r.m_unk_C += height;
-					r.m_unk_4 += height;
+					r.m_unk_C += height + font->getTracking();
+					r.m_unk_4 += height + font->getTracking();
 				}
 			}
 		}
@@ -189,12 +190,12 @@ void CGUIStaticText::breakText()
 		if (c == L'\r') // Mac or Windows breaks
 		{
 			lineBreak = true;
-			c = ' ';
 			if (m_text[i+1] == L'\n') // Windows breaks
 			{
 				m_text.erase(i+1);
 				--size;
 			}
+			c = ' ';
 		}
 		else if (c == L'\n') // Unix breaks
 		{
@@ -202,28 +203,39 @@ void CGUIStaticText::breakText()
 			c = ' ';
 		}
 
-		if (c == L' ' || c == 0 || i == (size-1))
+		if (c == L' ' || c == L'-' || c == 0 || i == (size-1))
 		{
-			if (word.size())
+			if (word.size() || i == (size-1))
 			{
 				// here comes the next whitespace, look if
 				// we can break the last word to the next line.
 				int whitelgth = font->getDimension(whitespace.c_str()).Width;
 				int worldlgth = font->getDimension(word.c_str()).Width;
 
-				if (length + worldlgth + whitelgth > elWidth)
+				if (i == (size-1))
+				{
+					// the last character belongs to the word
+					core::stringw last(L"");
+					last += c;
+					worldlgth += font->getDimension(last.c_str()).Width;
+				}
+
+				length += whitelgth + worldlgth;
+
+				if (length >= elWidth)
 				{
 					// break to next line
-					length = worldlgth;
+					if (whitespace == L"-")
+						line += whitespace;
 					m_unk_BC.push_back(line);
 					line = word;
+					length = worldlgth;
 				}
 				else
 				{
 					// add word to line
 					line += whitespace;
 					line += word;
-					length += whitelgth + worldlgth;
 				}
 
 				word = L"";
@@ -287,7 +299,7 @@ CGUIStaticText::CGUIStaticText(const wchar_t *text, bool border, glitch::gui::IG
 	m_overrideFont(0), m_referenceCounted(0)
 {
 
-	m_text = text;
+	m_text = text ? text : L"";
 	if (environment && environment->getSkin())
 	{
 		m_unk_DB = environment->getSkin()->getColor(gui::EGUIDC_3_DFACE);

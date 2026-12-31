@@ -84,10 +84,9 @@ void FlashArrowMenu::UpdateContentPositions(int offset)
 
 void FlashArrowMenu::InterpolateTo()
 {
-    if (m_unk_10.empty())
+    if (m_unk_10.size() == 0 || m_unk_1C.size() == 0)
         return;
-    if (m_unk_1C.empty() ||
-        RawStringCount(m_unk_10) != RawPositionCount(m_unk_1C))
+    if (m_unk_10.size() != m_unk_1C.size())
         return;
 
     int startX;
@@ -120,8 +119,10 @@ bool FlashArrowMenu::IsPointIn(int x, int y) const
 {
     if (!m_unk_160)
         return true;
-    return m_unk_148.m_unk_0 <= x && m_unk_148.m_unk_4 <= y &&
-           x <= m_unk_148.m_unk_8 && y <= m_unk_148.m_unk_C;
+    const int px = x;
+    const int py = y;
+    return px >= m_unk_148.m_unk_0 && py >= m_unk_148.m_unk_4 &&
+           px <= m_unk_148.m_unk_8 && py <= m_unk_148.m_unk_C;
 }
 
 int FlashArrowMenu::GetItemCount()

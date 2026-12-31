@@ -167,9 +167,9 @@ CBulletSceneNode::CBulletSceneNode(glitch::scene::ISceneNode *parent)
     m_vertexStreams = glitch::video::CVertexStreams::allocate(0x40002);
     m_unk_138 = m_sceneManager->m_unk_14->createBuffer(static_cast<glitch::video::E_BUFFER_TYPE>(0), static_cast<glitch::video::E_BUFFER_USAGE>(4), 0, NULL, true);
     m_unk_138->reset(BULLET_VERTEX_COUNT * sizeof(SBulletVertex), vertices, true);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14, glitch::video::SVertexStreamData(m_unk_138, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SBulletVertex)), false);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24, glitch::video::SVertexStreamData(m_unk_138, 12, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SBulletVertex)), false);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34, glitch::video::SVertexStreamData(m_unk_138, 20, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, sizeof(SBulletVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[0], glitch::video::SVertexStreamData(m_unk_138, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SBulletVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[1], glitch::video::SVertexStreamData(m_unk_138, 12, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SBulletVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[2], glitch::video::SVertexStreamData(m_unk_138, 20, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, sizeof(SBulletVertex)), false);
     m_vertexStreams->m_data = BULLET_VERTEX_COUNT;
 
     unsigned short *indices = new unsigned short[BULLET_INDEX_COUNT];

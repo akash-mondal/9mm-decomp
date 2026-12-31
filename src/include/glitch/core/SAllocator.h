@@ -46,8 +46,15 @@ template<typename T, unsigned char ALIGN> struct SAlignedAllocator {
     template<typename U> struct rebind { typedef SAlignedAllocator<U, ALIGN> other; };
     SAlignedAllocator() {}
     template<typename U> SAlignedAllocator(const SAlignedAllocator<U, ALIGN>&) {}
-    pointer allocate(size_type n, const void* = 0) { return static_cast<pointer>(GlitchAlloc(n * sizeof(T), memory::EMH_0)); }
-    void deallocate(pointer p, size_type) { GlitchFree(p); }
+    // the address of the real block stands in front of the aligned one
+    pointer allocate(size_type n, const void* = 0)
+    {
+        void* block = GlitchAlloc(n * sizeof(T) + sizeof(void*) + ALIGN - 1, memory::EMH_0);
+        void* aligned = reinterpret_cast<void*>((reinterpret_cast<unsigned long>(block) + sizeof(void*) + ALIGN - 1) & ~static_cast<unsigned long>(ALIGN - 1));
+        static_cast<void**>(aligned)[-1] = block;
+        return static_cast<pointer>(aligned);
+    }
+    void deallocate(pointer p, size_type) { GlitchFree(reinterpret_cast<void**>(p)[-1]); }
     size_type max_size() const { return size_type(-1) / sizeof(T); }
     void construct(pointer p, const T& v) { ::new ((void*)p) T(v); }
     void destroy(pointer p) { p->~T(); }

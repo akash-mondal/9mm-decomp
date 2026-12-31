@@ -183,7 +183,7 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
             const unsigned int size = stride * VERTICES_PER_BILLBOARD;
             vertexBuffer->reset(size, new char[size], true);
 
-            video::SVertexStream::SMapBuffer<core::vector2df> texCoords(streams->m_unk_24, video::EBMA_4);
+            video::SVertexStream::SMapBuffer<core::vector2df> texCoords(streams->getStreams()[1], video::EBMA_4);
             texCoords[0] = core::vector2df(0.0f, 0.0f);
             texCoords[1] = core::vector2df(0.0f, 1.0f);
             texCoords[2] = core::vector2df(1.0f, 1.0f);
@@ -312,7 +312,7 @@ void CParticleSystemSceneNode::init()
         boost::intrusive_ptr<CAnimationBlock> block;
         CAnimationStreamingManager::Instance[0]->getAnimationBlock(key, block);
         if (block)
-            m_unk_160->setParameter("AnimationDatabase", reinterpret_cast<const SAnimationData *>(block->m_unk_14.m_unk_0->m_data));
+            m_unk_160->setParameter("AnimationDatabase", block->m_unk_14.m_unk_0->m_unk_C);
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)

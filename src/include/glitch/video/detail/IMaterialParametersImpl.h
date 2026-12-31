@@ -60,6 +60,9 @@ template<typename T> FORCE_INLINE bool isParameterDifferent(const core::vector3d
 template<typename T> FORCE_INLINE bool isParameterDifferent(const core::vector4d<T> &a, const core::vector4d<T> &b) { return a.X != b.X || a.Y != b.Y || a.Z != b.Z || a.W != b.W; }
 FORCE_INLINE bool isParameterDifferent(const SColorf &a, const SColorf &b) { return !a.equals(b, 0.000001f); }
 
+template<typename T> FORCE_INLINE void assignParameter(T &dst, const T &src) { dst = src; }
+template<typename T> FORCE_INLINE void assignParameter(core::vector4d<T> &dst, const core::vector4d<T> &src) { dst.X = src.X; dst.Y = src.Y; dst.Z = src.Z; dst.W = src.W; }
+
 FORCE_INLINE bool isParameterOfType(const SShaderParameterDef *def, int valueType)
 {
     if (!def)
@@ -127,7 +130,7 @@ IMaterialParameters<T0, T1>::setParameter(unsigned short id, unsigned int index,
         M0 &parameter = reinterpret_cast<M0 *>(self()->getParameterBlock() + def->m_index)[index];
         if (T0::TracksParameterChanges && isParameterDifferent(parameter, value))
             self()->setParametersDirty();
-        parameter = value;
+        assignParameter(parameter, value);
         return true;
     }
     return false;
@@ -276,7 +279,7 @@ template<typename T0, typename T1, typename M0> static inline void writeParamete
 {
     if (T0::TracksParameterChanges && isParameterDifferent(parameter, value))
         owner->self()->setParametersDirty();
-    parameter = value;
+    assignParameter(parameter, value);
 }
 
 template<typename T0, typename T1, typename M0> static bool writeParameterCvt(IMaterialParameters<T0, T1> *owner, int valueType, char *parameter, const M0 &value)

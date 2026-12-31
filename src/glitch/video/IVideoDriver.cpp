@@ -316,17 +316,17 @@ void IVideoDriver::initImplementationDependentData()
 
     const unsigned int colors = 0x40000;
     m_unk_7C = CVertexStreams::allocate(static_cast<unsigned char>(0), colors);
-    m_unk_7C->setStream(&m_unk_7C->m_unk_14, SVertexStreamData(m_unk_88, 4, EVAVT_6, 3, sizeof(SPoint)), false);
-    m_unk_7C->setStream(&m_unk_7C->m_unk_24, SVertexStreamData(m_unk_88, 0, EVAVT_1, 4, sizeof(SPoint)), false);
+    m_unk_7C->setStream(&m_unk_7C->getStreams()[0], SVertexStreamData(m_unk_88, 4, EVAVT_6, 3, sizeof(SPoint)), false);
+    m_unk_7C->setStream(&m_unk_7C->getStreams()[1], SVertexStreamData(m_unk_88, 0, EVAVT_1, 4, sizeof(SPoint)), false);
 
     m_unk_80 = CVertexStreams::allocate(static_cast<unsigned char>(0), colors);
-    m_unk_80->setStream(&m_unk_80->m_unk_14, SVertexStreamData(m_unk_88, 0, EVAVT_6, 3, sizeof(core::vector3df)), false);
-    m_unk_80->setStream(&m_unk_80->m_unk_24, SVertexStreamData(m_unk_8C, 0, EVAVT_1, 4, sizeof(SColor)), false);
+    m_unk_80->setStream(&m_unk_80->getStreams()[0], SVertexStreamData(m_unk_88, 0, EVAVT_6, 3, sizeof(core::vector3df)), false);
+    m_unk_80->setStream(&m_unk_80->getStreams()[1], SVertexStreamData(m_unk_8C, 0, EVAVT_1, 4, sizeof(SColor)), false);
 
     m_unk_84 = CVertexStreams::allocate(static_cast<unsigned char>(1), colors);
-    m_unk_84->setStream(&m_unk_84->m_unk_14, SVertexStreamData(m_unk_88, 12, EVAVT_6, 3, 24), false);
-    m_unk_84->setStream(&m_unk_84->m_unk_24, SVertexStreamData(m_unk_88, 0, EVAVT_6, 2, 24), false);
-    m_unk_84->setStream(&m_unk_84->m_unk_34, SVertexStreamData(m_unk_88, 8, EVAVT_1, 4, 24), false);
+    m_unk_84->setStream(&m_unk_84->getStreams()[0], SVertexStreamData(m_unk_88, 12, EVAVT_6, 3, 24), false);
+    m_unk_84->setStream(&m_unk_84->getStreams()[1], SVertexStreamData(m_unk_88, 0, EVAVT_6, 2, 24), false);
+    m_unk_84->setStream(&m_unk_84->getStreams()[2], SVertexStreamData(m_unk_88, 8, EVAVT_1, 4, 24), false);
 
     for (int i = 0; i < BatchBufferCount; ++i) {
         const SCreationParameters &creation = m_device->m_creationParameters;
@@ -370,7 +370,7 @@ E_DRIVER_ALLOCATION_RESULT IVideoDriver::getProcessBuffer(E_PROCESS_BUFFER_TYPE 
         boost::intrusive_ptr<scene::CMeshBuffer> source = mesh->getSegmentBuffer(driverBinding->m_unk_1C);
         const unsigned short sourceFirst = driverBinding->m_unk_18->getSegment(driverBinding->m_unk_1C).m_unk_24;
         const boost::intrusive_ptr<CVertexStreams> sourceStreams = source->m_unk_8;
-        const int offset = (sourceFirst - first) * sourceStreams->m_unk_14.m_unk_E;
+        const int offset = (sourceFirst - first) * sourceStreams->getStreams()[0].m_unk_E;
         switch (attributes) {
         case 0x20001:
             streams->setStream(&streams->getStreams()[streams->m_unk_C + 1], sourceStreams->getStreams()[static_cast<unsigned char>(sourceStreams->m_unk_C + 1)], offset, true);

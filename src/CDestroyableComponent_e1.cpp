@@ -71,7 +71,7 @@ void CDestroyableComponent::PlayHitAnimation()
 
     animation = m_gameObject->m_animationComponent;
     if (animation->m_unk_14 != 0)
-        animation->m_unk_34 = false;
+        animation->m_controllers[0].m_unk_34 = false;
 
     ++m_unk_38;
     if (m_unk_38 == &m_unk_2C[0] + m_unk_2C.size())

@@ -1,3 +1,4 @@
+#include "game/CMotionComponent.h"
 #include "glitch/ps/PSConstants.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CAnimationComponent.h"
@@ -339,7 +340,7 @@ void CCinematicComponent::UpdateAnimations(int time)
             const float speed = event->m_unk_8;
             const int offset = event->m_unk_4;
             animation->PlayAnimation(animation->GetAnimnationIdFromName(event->m_unk_0.c_str()), 0);
-            const int length = animation->m_unk_24;
+            const int length = animation->m_controllers[0].m_unk_24;
             if (length > 0) {
                 int position = 0;
                 if (time >= start && time <= end)
@@ -349,7 +350,7 @@ void CCinematicComponent::UpdateAnimations(int time)
                 const float absoluteSpeed = speed < 0.0f ? -speed : speed;
                 animation->SetSpeed(speed);
                 if (animation->m_unk_14)
-                    animation->m_unk_3C = static_cast<int>((position + offset) * absoluteSpeed) % length;
+                    animation->m_controllers[0].m_unk_3C = static_cast<int>((position + offset) * absoluteSpeed) % length;
                 animation->Update(0);
             }
         }

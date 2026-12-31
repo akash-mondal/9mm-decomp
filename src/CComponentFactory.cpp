@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/CComponentFactory.h"
 #include "game/CActorsCollisionComponent.h"
 #include "game/CAffectableComponent.h"
@@ -49,6 +50,11 @@
 #include "game/RemotePlayerComponent.h"
 #include <stdio.h>
 
+
+
+
+
+// place unknown
 IComponent *CComponentFactory::CreateComponent(int type, CGameObject *owner, void *component)
 {
     IComponent *result;

@@ -304,13 +304,16 @@ void CWeaponManager::AcquireTarget(float radius)
 
     if (m_unk_104.m_unk_0 && !CLevel::GetLevel()->GetPlayerComponent()->IsAiming() && !MpManager::GetInstance()->IsMultiplayerGame())
         ReleaseTarget();
-    if (!isWideSearch && !m_unk_4C.m_unk_0 && m_unk_104.m_unk_0 && m_unk_104.m_unk_0->IsDead()) {
-        if (m_unk_216)
-            m_unk_215 = false;
-        ReleaseTarget();
+    if (!isWideSearch) {
+        if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0 && m_unk_104.m_unk_0->IsDead()) {
+            if (m_unk_216)
+                m_unk_215 = false;
+            ReleaseTarget();
+            m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
+        } else {
+            m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
+        }
     }
-    if (!isWideSearch)
-        m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
 
     if (!m_unk_4C.m_unk_0 && m_unk_104.m_unk_0) {
         Capsule ray;

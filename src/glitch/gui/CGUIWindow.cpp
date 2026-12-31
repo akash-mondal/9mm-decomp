@@ -148,7 +148,7 @@ void CGUIWindow::draw()
 	{
 		rect.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
 		rect.m_unk_4 += skin->getSize(EGUIDS_TEXT_DISTANCE_Y);
-		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
+		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) - 5;
 
 		IGUIFont* font = skin->getFont(EGDF_WINDOW);
 		if (font)

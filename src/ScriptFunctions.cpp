@@ -536,7 +536,7 @@ int PlayCameraAnim(lua_State *L)
             }
 
             if (wait) {
-                int duration = animated->m_unk_24;
+                int duration = animated->m_controllers[0].m_unk_24;
                 lua_pushinteger(L, WAIT_TIME);
                 lua_pushinteger(L, duration);
                 return lua_yield(L, 2);
@@ -1642,7 +1642,7 @@ int DoorOpen(lua_State *L)
         if (door) {
             door->SetOpened(open, animate, false, true);
             if (wait) {
-                int duration = static_cast<CAnimationComponent *>(object->GetComponent(COMPONENT_ANIMATION))->m_unk_24;
+                int duration = static_cast<CAnimationComponent *>(object->GetComponent(COMPONENT_ANIMATION))->m_controllers[0].m_unk_24;
                 lua_pushinteger(L, WAIT_TIME);
                 lua_pushinteger(L, duration);
                 return lua_yield(L, 2);

@@ -50,6 +50,9 @@ struct SVertexStream {
     void unmap() const { m_unk_0->unmap(); }
     void *map(glitch::video::E_BUFFER_MAP_ACCESS access) { return reinterpret_cast<unsigned char *>(const_cast<Vertex *>(m_unk_0->map(access))) + m_unk_4; }
     const void *map(glitch::video::E_BUFFER_READ_MAP_ACCESS access) const { return reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(m_unk_0.get())->map(access)) + m_unk_4; }
+    SVertexStream() {}
+    ~SVertexStream() {}
+    explicit SVertexStream(unsigned short attribute) : m_unk_4(0), m_unk_8(attribute), m_unk_A(0xff), m_unk_C(0), m_unk_E(0) {}
     HEADER_INLINE glitch::video::SVertexStream &operator=(const glitch::video::SVertexStreamData &); // 0x38b9ea
     void copyStream(const glitch::video::SVertexStream &, unsigned int, unsigned int, int); // 0x3af028
 

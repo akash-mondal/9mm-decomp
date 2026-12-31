@@ -10,7 +10,7 @@
 namespace glitch { namespace gui {
 // size about 0x8 (never allocated alone)
 struct IGUIFont : glitch::IReferenceCounted {
-    HEADER_INLINE virtual ~IGUIFont() HEADER_EMPTY_BODY // slot +0x00 0x306766
+    HEADER_IMPLICIT(HEADER_INLINE virtual ~IGUIFont();) // slot +0x00 0x306766
     virtual void draw(const wchar_t *, const glitch::core::recti &, glitch::video::SColor, bool = false, bool = false, const glitch::core::recti * = 0) = 0; // slot +0x0C
     virtual void draw(const char *, const glitch::core::recti &, glitch::video::SColor, bool = false, bool = false, const glitch::core::recti * = 0) = 0; // slot +0x10
     virtual void drawInTexture(const wchar_t *, const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::core::recti, glitch::video::SColor, bool, bool) = 0; // slot +0x14
@@ -25,7 +25,7 @@ struct IGUIFont : glitch::IReferenceCounted {
     virtual int getKerningWidth(const wchar_t * = 0, const wchar_t * = 0) const = 0; // slot +0x38
     virtual int getKerningHeight() const = 0; // slot +0x3C
     virtual void setTracking(int) = 0; // slot +0x40
-    virtual bool getTracking() const = 0; // slot +0x44
+    virtual int getTracking() const = 0; // slot +0x44
 };
 }}
 SIZE_IS(glitch::gui::IGUIFont, 0x8); // estimated

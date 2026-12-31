@@ -4,12 +4,12 @@
 
 void FlashJoinGameTable::InitTable(std::string name)
 {
-    for (unsigned int row = 0; row < m_unk_14.size(); row++)
+    for (int row = 0; row < static_cast<int>(m_unk_14.size()); row++)
         m_unk_14[row].resize(4);
 
     FlashManager *flash = FlashManager::GetInstance();
 
-    for (unsigned int row = 0; row < m_unk_14.size(); row++)
+    for (int row = 0; row < static_cast<int>(m_unk_14.size()); row++)
     {
         const std::string rowName = IntToString(row + 1);
         std::vector<std::string> &cells = m_unk_14[row];

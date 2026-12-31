@@ -448,7 +448,7 @@ void BufferedRenderer::ensureBufferCapacity(int value)
 {
     if (m_unk_C < value) {
         m_unk_3C.resize(value);
-        m_vertexStreams->m_unk_14.m_unk_0->reset(value * 0x18, m_unk_3C.m_unk_0, 0);
+        m_vertexStreams->getStreams()[0].m_unk_0->reset(value * 0x18, m_unk_3C.m_unk_0, 0);
         m_unk_4C.resize(value * 2);
         m_unk_C = value;
     }
@@ -616,7 +616,7 @@ void render_handler_glitch::ensureBufferCapacity(int vertexCount)
         return;
 
     m_unk_398 = new Vertex[vertexCount];
-    m_unk_39C->m_unk_14.m_unk_0->reset(vertexCount * sizeof(Vertex), m_unk_398, true);
+    m_unk_39C->getStreams()[0].m_unk_0->reset(vertexCount * sizeof(Vertex), m_unk_398, true);
     m_unk_394 = vertexCount;
 }
 
@@ -851,7 +851,7 @@ void BufferedRenderer::queueBuffer(const boost::intrusive_ptr<glitch::video::CVe
     Batch &batch = m_unk_2C[m_unk_8];
     ensureBufferCapacity(batch.m_unk_14 + batch.m_unk_1C + streams->m_data + 2);
 
-    const Vertex *vertices = streams->m_unk_14.m_unk_0->m_vertex;
+    const Vertex *vertices = streams->getStreams()[0].m_unk_0->m_vertex;
     Vertex *vertexBuffer = &m_unk_3C[batch.m_unk_14];
     unsigned short *indexBuffer = &m_unk_4C[batch.m_unk_18];
     int vertexCount = batch.m_unk_1C;
@@ -1115,7 +1115,7 @@ void render_handler_glitch::draw_bitmap(const gameswf::matrix &matrix, gameswf::
     indices[4] = 2;
     indices[5] = 3;
     if (!process_mask_intersection(m_unk_398, 4, indices, 6, TRIANGLE_LIST)) {
-        m_bufferedRenderer.queueIndexedTriangles(m_unk_39C->m_unk_14.m_unk_0->m_vertex,
+        m_bufferedRenderer.queueIndexedTriangles(m_unk_39C->getStreams()[0].m_unk_0->m_vertex,
             m_unk_39C->m_data, indices, 6);
     }
 }
@@ -1242,7 +1242,7 @@ void render_handler_glitch::draw_mesh_primitive(int primitiveType, const void *c
     if (!indices || !indexCount)
         m_bufferedRenderer.queueBuffer(m_unk_39C, static_cast<glitch::video::E_PRIMITIVE_TYPE>(primitiveType));
     else
-        m_bufferedRenderer.queueIndexedTriangles(m_unk_39C->m_unk_14.m_unk_0->m_vertex, m_unk_39C->m_data, indices, indexCount);
+        m_bufferedRenderer.queueIndexedTriangles(m_unk_39C->getStreams()[0].m_unk_0->m_vertex, m_unk_39C->m_data, indices, indexCount);
 }
 
 void render_handler_glitch::draw_triangle_list(const void *data, int value, const unsigned short *values, int value2)
@@ -1340,11 +1340,11 @@ BufferedRenderer::BufferedRenderer(glitch::video::IVideoDriver *driver)
     boost::intrusive_ptr<glitch::video::IBuffer> buffer;
     if (driver)
         buffer = driver->createBuffer(VERTEX_BUFFER, glitch::video::EBU_4, 0, NULL, true);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[0],
         glitch::video::SVertexStreamData(buffer, 0xc, glitch::video::EVAVT_6, 3, sizeof(Vertex)), true); // position
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[1],
         glitch::video::SVertexStreamData(buffer, 0, glitch::video::EVAVT_6, 2, sizeof(Vertex)), true); // texture
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[2],
         glitch::video::SVertexStreamData(buffer, 8, glitch::video::EVAVT_1, 4, sizeof(Vertex)), false); // colour
     ensureBufferCapacity(0x400);
 }
@@ -1366,11 +1366,11 @@ render_handler_glitch::render_handler_glitch(glitch::video::IVideoDriver *driver
         m_videoDriver->grab();
         boost::intrusive_ptr<glitch::video::IBuffer> buffer = m_videoDriver->createBuffer(
             VERTEX_BUFFER, glitch::video::EBU_4, 0, NULL, true);
-        m_unk_39C->setStream(&m_unk_39C->m_unk_14,
+        m_unk_39C->setStream(&m_unk_39C->getStreams()[0],
             glitch::video::SVertexStreamData(buffer, 0xc, glitch::video::EVAVT_6, 3, sizeof(Vertex)), true); // position
-        m_unk_39C->setStream(&m_unk_39C->m_unk_24,
+        m_unk_39C->setStream(&m_unk_39C->getStreams()[1],
             glitch::video::SVertexStreamData(buffer, 0, glitch::video::EVAVT_6, 2, sizeof(Vertex)), true); // texture
-        m_unk_39C->setStream(&m_unk_39C->m_unk_34,
+        m_unk_39C->setStream(&m_unk_39C->getStreams()[2],
             glitch::video::SVertexStreamData(buffer, 8, glitch::video::EVAVT_1, 4, sizeof(Vertex)), false); // colour
     }
     ensureBufferCapacity(0x100);

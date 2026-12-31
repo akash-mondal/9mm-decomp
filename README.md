@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **9,008** | **1,375 KB** |
-| Rewritten, every branch tested or bytes identical | 9,565 | 1,480 KB |
-| Rewritten, some branches not reached by the test | 611 | 479 KB |
-| Rewritten, cannot be run by the test yet | 184 | 165 KB |
-| **To write in all** | **13,055** | **2,764 KB** |
+| **Byte for byte the original** | **9,369** | **1,460 KB** |
+| Rewritten, every branch tested or bytes identical | 9,917 | 1,565 KB |
+| Rewritten, some branches not reached by the test | 657 | 504 KB |
+| Rewritten, cannot be run by the test yet | 202 | 177 KB |
+| **To write in all** | **13,058** | **2,765 KB** |
 
-Of the original's 716 source files, **220 are fully linked**: 71 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,256 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **235 are fully linked**: 86 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 6,489 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **77.9 %** of the functions, **70.9 %** of the code.
+Tested so far: **81.0 %** of the functions, **74.8 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,11 +26,11 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 338 | 717 |
+| `(free functions)` | 341 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 188 | 193 |
 | `glitch::io::CAttributes` | 188 | 192 |
+| `CLevel` | 103 | 117 |
 | `glitch::video::CNullDriver` | 103 | 115 |
-| `CLevel` | 94 | 117 |
 | `MpManager` | 94 | 98 |
 | `PlayerComponent` | 84 | 87 |
 | `CGameObject` | 76 | 81 |
@@ -39,8 +39,8 @@ Classes with the most finished functions:
 | `CWeaponManager` | 67 | 71 |
 | `glitch::gui::CGUIEnvironment` | 67 | 70 |
 | `Comms` | 66 | 69 |
+| `gameswf::character` | 65 | 85 |
 | `glitch::video::CCommonGLDriver` | 65 | 68 |
-| `gameswf::character` | 64 | 85 |
 | `FlashManager` | 64 | 66 |
 | `glitch::io::IAttribute` | 63 | 64 |
 | `Menus::HudState` | 62 | 63 |

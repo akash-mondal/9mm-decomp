@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIEditBox.h"
+#include "glitch/gui/IGUIElement_bodies.h"
 #include "functions.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIEditBox.h"
@@ -452,7 +453,7 @@ void CGUIEditBox::serializeAttributes(glitch::io::IAttributes *out, glitch::io::
 	out->addBool  ("AutoScroll",          m_autoScroll);
 	out->addBool  ("PasswordBox",         m_isPasswordBox);
 	core::stringw ch = L" ";
-	ch[0] = m_unk_F0;
+	*ch.begin() = m_unk_F0;
 	out->addString("PasswordChar",        ch.c_str());
 	out->addEnum("HTextAlign", static_cast<int>(m_hTextAlign), GUIAlignmentNames);
 	out->addEnum("VTextAlign", static_cast<int>(m_vTextAlign), GUIAlignmentNames);
@@ -483,7 +484,7 @@ void CGUIEditBox::deserializeAttributes(glitch::io::IAttributes *in, glitch::io:
 	if (!ch.size())
 		setPasswordBox(in->getBool("PasswordBox"));
 	else
-		setPasswordBox(in->getBool("PasswordBox"), ch[0]);
+		setPasswordBox(in->getBool("PasswordBox"), *ch.begin());
 
 	setTextAlignment( (EGUI_ALIGNMENT) in->getEnum("HTextAlign", GUIAlignmentNames),
                       (EGUI_ALIGNMENT) in->getEnum("VTextAlign", GUIAlignmentNames));

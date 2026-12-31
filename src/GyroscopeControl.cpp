@@ -26,6 +26,8 @@ void GyroscopeControl::UseGyroscope(bool)
 {
 }
 
+// place unknown
+
 GyroscopeControl::~GyroscopeControl()
 {
     if (!GyroscopeMacOSX::Singleton)

@@ -392,7 +392,7 @@ int CSceneNodeAnimatorSet::getAnimationData(int time)
     const int clip = getTimelineCtrl() ? getTimelineCtrl()->getCurrentClipIndex() : 0;
     SAnimationBlockSearchKey key(m_animationSet->m_unk_24[m_currentAnimation], clip, time);
     CAnimationStreamingManager::Instance[0]->getAnimationBlock(key, m_unk_54);
-    return m_unk_54 ? reinterpret_cast<int>(m_unk_54->m_unk_14.m_unk_0->m_data) : 0;
+    return m_unk_54 ? reinterpret_cast<int>(m_unk_54->m_unk_14.m_unk_0->m_unk_C) : 0;
 }
 
 CAnimationSet::SBinding *CAnimationSet::getBinding(int index) const

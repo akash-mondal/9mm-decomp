@@ -81,9 +81,9 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
 
     if (split && (((m_unk_228.X != 0.0f || m_unk_228.Y != 0.0f || m_unk_228.Z != 0.0f) && !m_unk_238) || (m_unk_234 != 0 && m_unk_238))) {
         core::aabbox3df boundingBox(core::vector3df(FLT_MAX, FLT_MAX, FLT_MAX), core::vector3df(-FLT_MAX, -FLT_MAX, -FLT_MAX));
-        const unsigned int stride = streams->m_unk_14.m_unk_E;
+        const unsigned int stride = streams->getStreams()[0].m_unk_E;
         const unsigned short *index = reinterpret_cast<const unsigned short *>(reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(primitives.m_buffer.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + primitives.m_unk_4);
-        const unsigned char *positions = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(streams->m_unk_14.m_unk_0.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + streams->m_unk_14.m_unk_4;
+        const unsigned char *positions = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(streams->getStreams()[0].m_unk_0.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + streams->getStreams()[0].m_unk_4;
 
         TriangleBoxVector boxes(primitives.getPrimitiveCount());
         for (unsigned int i = 0; i < primitives.getPrimitiveCount(); ++i) {
@@ -96,7 +96,7 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             boxes[i].second = box;
         }
         primitives.m_buffer->unmap();
-        streams->m_unk_14.unmap();
+        streams->getStreams()[0].unmap();
 
         if (m_unk_238) {
             const unsigned int vertexCount = primitives.m_unk_10 - primitives.m_unk_C;
@@ -136,7 +136,7 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
                     partStreams->setStreamBuffer(partStreams->getStreams() + index++, vertexBuffer, false);
                 }
             } else {
-                const unsigned int size = streams->m_unk_14.m_unk_E * TRIANGLE_CORNERS * triangles.size();
+                const unsigned int size = streams->getStreams()[0].m_unk_E * TRIANGLE_CORNERS * triangles.size();
                 vertexBuffer = createBuffer(static_cast<E_BUFFER_TYPE>(0), EBU_4, size, new char[size], true);
                 partStreams = streams->clone();
                 for (SVertexStream *stream = partStreams->getStreams(); partStreams->m_unk_10 != stream; ++stream) {
@@ -153,7 +153,7 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             unsigned char *targetVertex = reinterpret_cast<unsigned char *>(const_cast<Vertex *>(vertexBuffer->map(EBMA_4)));
             const unsigned char *sourceVertices = 0;
             if (interleaved)
-                sourceVertices = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(streams->m_unk_14.m_unk_0.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + firstOffset;
+                sourceVertices = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(streams->getStreams()[0].m_unk_0.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + firstOffset;
             const unsigned short *sourceIndices = reinterpret_cast<const unsigned short *>(reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(primitives.m_buffer.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + primitives.m_unk_4);
 
             unsigned short nextIndex = 0;
@@ -176,7 +176,7 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             vertexBuffer->unmap();
             primitives.m_buffer->unmap();
             if (interleaved)
-                streams->m_unk_14.unmap();
+                streams->getStreams()[0].unmap();
             partStreams->m_data = vertexCount;
 
             const boost::intrusive_ptr<IBuffer> partIndices = indexBuffer;
@@ -301,7 +301,7 @@ void copyVertex(unsigned short index, const boost::intrusive_ptr<const CVertexSt
             target += size;
         }
     } else {
-        const unsigned int stride = source->m_unk_14.m_unk_E;
+        const unsigned int stride = source->getStreams()[0].m_unk_E;
         memcpy(target, sourceVertices + index * stride, stride);
         target += stride;
     }

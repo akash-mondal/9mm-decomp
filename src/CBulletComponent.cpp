@@ -121,13 +121,9 @@ static inline const std::string &GetImpactEvent(unsigned int material)
     return MATERIAL_IMPACT_EVENTS[0].event;
 }
 
-static inline bool CanPierce(const CComponentBullet &bullet, unsigned int material)
+static inline void PlayEventAt(const char *event, const glitch::core::vector3df &position, int channel = 0)
 {
-    for (std::vector<CContainerSurface>::const_iterator surface = bullet.m_unk_1C.begin(); surface != bullet.m_unk_1C.end(); ++surface) {
-        if (surface->m_unk_0 == material)
-            return true;
-    }
-    return false;
+    VoxSoundManager::GetInstance()->PlayEvent(event, position, channel);
 }
 
 namespace glitch { namespace core {
@@ -283,23 +279,21 @@ void CBulletComponent::Update(int milliseconds)
             const glitch::core::vector3df closest = path.getClosestPoint(ear);
             if ((closest - ear).getLength() < 100.0f) {
                 m_unk_C4 = true;
-                const glitch::core::vector3df position = m_gameObject->GetSceneNode()->getAbsolutePosition();
-                VoxSoundManager::GetInstance()->PlayEvent("env_bi_whiz", position, 0);
+                PlayEventAt("env_bi_whiz", m_gameObject->GetSceneNode()->getAbsolutePosition());
             }
         }
     }
 
     if (isFlying) {
         if (!m_unk_48) {
-            EvBulletTravel travel(m_unk_1C, m_unk_10, m_unk_BC, m_unk_B0, 0.0f, m_unk_74, m_gameObject, m_unk_B4);
-            GlobalEventManager::GetInstance()->raiseSync(travel);
+            GlobalEventManager::GetInstance()->raiseSync(EvBulletTravel(m_unk_1C, m_unk_10, m_unk_BC, m_unk_B0, 0.0f, m_unk_74, m_gameObject, m_unk_B4));
         }
 
         if (m_unk_74->m_unk_175) {
-            if (CBulletTime::GetInstance()->IsActive() || m_weaponType == WEAPON_TRACER)
-                m_gameObject->PlayAnimation("start", ANIMATION_FLAGS);
-            else
+            if (!CBulletTime::GetInstance()->IsActive() && m_weaponType != WEAPON_TRACER)
                 m_gameObject->PlayAnimation("trail", ANIMATION_FLAGS);
+            else
+                m_gameObject->PlayAnimation("start", ANIMATION_FLAGS);
             m_bulletSceneNode->setVisible(false);
             m_gameObject->SetVisible(m_unk_AD);
         } else if (m_weaponType == WEAPON_TRACER) {
@@ -365,7 +359,16 @@ void CBulletComponent::Update(int milliseconds)
             TriggerExplosion(impact);
     }
 
-    if (m_unk_78 != MATERIAL_UNKNOWN && m_unk_78 != MATERIAL_NONE && CanPierce(*m_componentBullet, m_unk_78) && m_unk_B8 > 0) {
+    bool canPierce = false;
+    if (m_unk_78 != MATERIAL_UNKNOWN && m_unk_78 != MATERIAL_NONE) {
+        for (std::vector<CContainerSurface>::iterator surface = m_componentBullet->m_unk_1C.begin(); surface != std::vector<CContainerSurface>::const_iterator(m_componentBullet->m_unk_1C.end()); ++surface) {
+            if (surface->m_unk_0 == m_unk_78) {
+                canPierce = true;
+                break;
+            }
+        }
+    }
+    if (canPierce && m_unk_B8 > 0) {
         --m_unk_B8;
         m_unk_7C = m_unk_88;
         m_unk_88 = m_unk_88 + m_unk_94 * 10000.0f;
@@ -377,8 +380,7 @@ void CBulletComponent::Update(int milliseconds)
         if (!MpManager::GetInstance()->IsMultiplayerGame() || (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->IsServer())) {
             if (m_componentBullet->m_unk_2C > 0) {
                 const char *sounds[4] = {"sfx_grenade_explosion_1", "sfx_grenade_explosion_2", "sfx_grenade_explosion_3", "sfx_grenade_explosion_4"};
-                const glitch::core::vector3df &position = m_gameObject->m_unk_58;
-                VoxSoundManager::GetInstance()->Play(sounds[random(0, 3)], position, 0, false);
+                VoxSoundManager::GetInstance()->Play(sounds[random(0, 3)], m_gameObject->m_unk_58, 0, false);
             }
             ApplySplashDamage();
         }

@@ -17,27 +17,6 @@ void CLevel::InitRespawnStep()
     EndCinematicEffect(0);
 }
 
-bool CLevel::ReloadDone()
-{
-    if (m_instance) {
-        return static_cast<bool>(m_instance->m_isReloading ^ 1);
-    }
-    return 1;
-}
-
-bool CLevel::LoadStep()
-{
-    int i = 0;
-    while (i != 0x1e) {
-        if (!LoadNextObject()) {
-            ObjectLoadingFinished();
-            return 0;
-        }
-        i += 1;
-    }
-    return 1;
-}
-
 void CLevel::Render()
 {
     glitch::video::CNullDriver *nullDriver = g_device->m_nullDriver;

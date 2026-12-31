@@ -7,6 +7,7 @@
 namespace glitch { namespace collada { namespace detail {
 // size about 0x10 (never allocated alone)
 struct IColladaSkinTechnique {
+    IColladaSkinTechnique(glitch::collada::SSkin &skin, glitch::collada::SSkinCache &cache) : m_skin(&skin), m_skinCache(&cache), m_sceneNode(0) {} // only inlined in the original
     virtual ~IColladaSkinTechnique(); // slot +0x00 0x3a26d8
     virtual glitch::core::aabbox3df computeBoundingBox() = 0; // slot +0x08
     virtual bool needOutputBuffer() const = 0; // slot +0x0C

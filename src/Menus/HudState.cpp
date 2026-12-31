@@ -720,9 +720,41 @@ void ConfrimForActionMenuState::DetermineAndDoPropperAction(int answer)
         break;
 
     case CONFIRM_CONNECTION_21:
+        if (answer == ANSWER_OK) {
+            FLASH_DBG(8, "OK PRESSED ");
+            MpManager::GetInstance()->MP_EndCommunication();
+            FlashManager::GetInstance()->PopAll();
+            CLevel::GetLevel()->QuitToMainMenu(false);
+        }
+        break;
+
     case CONFIRM_CONNECTION_22:
+        if (answer == ANSWER_OK) {
+            FLASH_DBG(8, "OK PRESSED ");
+            MpManager::GetInstance()->MP_EndCommunication();
+            FlashManager::GetInstance()->PopAll();
+            CLevel::GetLevel()->QuitToMainMenu(false);
+        }
+        break;
+
     case CONFIRM_CONNECTION_23:
+        if (answer == ANSWER_OK) {
+            FLASH_DBG(8, "OK PRESSED ");
+            MpManager::GetInstance()->MP_EndCommunication();
+            FlashManager::GetInstance()->PopAll();
+            CLevel::GetLevel()->QuitToMainMenu(false);
+        }
+        break;
+
     case CONFIRM_CONNECTION_24:
+        if (answer == ANSWER_OK) {
+            FLASH_DBG(8, "OK PRESSED ");
+            MpManager::GetInstance()->MP_EndCommunication();
+            FlashManager::GetInstance()->PopAll();
+            CLevel::GetLevel()->QuitToMainMenu(false);
+        }
+        break;
+
     case CONFIRM_CONNECTION_25:
         if (answer == ANSWER_OK) {
             FLASH_DBG(8, "OK PRESSED ");

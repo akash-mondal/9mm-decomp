@@ -7,6 +7,7 @@
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
+#include "glitch/gui/IGUIElement_bodies.h"
 #include "glitch/gui/IGUIListBox.h"
 #include "glitch/gui/IGUISkin.h"
 #include "glitch/gui/IGUISpriteBank.h"
@@ -19,6 +20,24 @@
 #include "glitch/irrString.h"
 #include "glitch/gui/IGUIFont.h"
 #include "glitch/gui/SGUISprite.h"
+
+namespace glitch { namespace core {
+
+// counts the characters that differ; upper case letters only match those before them in the table
+HEADER_INLINE int wcsicmp(const wchar_t *a, const wchar_t *b)
+{
+	int length = wcslen(a);
+	int difference = length - wcslen(b);
+	if (difference == 0)
+	{
+		for (int i = 0; i != length; ++i)
+			if (a[i] != b[i] && b[i] != a[i] - 'A' && a[i] != b[i] - 'A')
+				++difference;
+	}
+	return difference;
+}
+
+} }
 
 namespace glitch { namespace gui {
 
@@ -146,7 +165,7 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 				if (m_selected > -1 && m_unk_F0.size() > 1)
 				{
 					if (m_unk_BC[m_selected].m_unk_0.size() >= m_unk_F0.size() &&
-						core::equalsIgnoreCase(m_unk_F0, m_unk_BC[m_selected].m_unk_0.substr(0,m_unk_F0.size())))
+						core::wcsicmp(m_unk_F0.c_str(), m_unk_BC[m_selected].m_unk_0.substr(0,m_unk_F0.size()).c_str()) == 0)
 						return true;
 				}
 
@@ -155,7 +174,7 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 				{
 					if (m_unk_BC[current].m_unk_0.size() >= m_unk_F0.size())
 					{
-						if (core::equalsIgnoreCase(m_unk_F0, m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size())))
+						if (core::wcsicmp(m_unk_F0.c_str(), m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size()).c_str()) == 0)
 						{
 							if (m_iguiElement && m_selected != current && !m_unk_E4 && !m_moveOverSelect)
 							{
@@ -175,7 +194,7 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 				{
 					if (m_unk_BC[current].m_unk_0.size() >= m_unk_F0.size())
 					{
-						if (core::equalsIgnoreCase(m_unk_F0, m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size())))
+						if (core::wcsicmp(m_unk_F0.c_str(), m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size()).c_str()) == 0)
 						{
 							if (m_iguiElement && m_selected != current && !m_unk_E4 && !m_moveOverSelect)
 							{
@@ -218,7 +237,7 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 			{
 				core::position2d<int> p(event.m_mouseX, event.m_mouseY);
 
-				switch(event.m_mouseEvent)
+				switch((int)event.m_mouseEvent)
 				{
 				case EMIE_MOUSE_WHEEL:
 					m_cguiScrollBar->setPos(m_cguiScrollBar->getPos() + (int)event.m_wheel*-10);

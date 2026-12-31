@@ -11,8 +11,8 @@ namespace gameswf {
 struct tesselator_accepter {
     HEADER_INLINE tesselator_accepter(bool, bool, bool); // 0x4237d4
     HEADER_INLINE ~tesselator_accepter(); // 0x423a64
-    HEADER_INLINE void callback_combine(double *, void **, float *, void **, gameswf::tesselator_accepter *); // 0x4233c0
-    HEADER_INLINE void callback_error(int, gameswf::tesselator_accepter *); // 0x423418
+    HEADER_INLINE static void callback_combine(double *, void **, float *, void **, gameswf::tesselator_accepter *); // 0x4233c0
+    HEADER_INLINE static void callback_error(int, gameswf::tesselator_accepter *); // 0x423418
     HEADER_INLINE static void callback_vertex(const void *, gameswf::tesselator_accepter *); // 0x4237a0
     HEADER_INLINE static void callback_end_tris(gameswf::tesselator_accepter *); // 0x423acb
     HEADER_INLINE static void callback_end_strip(gameswf::tesselator_accepter *); // 0x423c9f

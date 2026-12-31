@@ -1,6 +1,10 @@
 #include "glitch/ps/PSConstants.h"
+#include "game/Application.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CGlobalRootSceneNode.h"
+#include "game/CLevel.h"
+#include "game/CZonesManager.h"
+#include "game/PostEffects.h"
 #include "glitch/core/aabbox3d.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/scene/CCameraSceneNode.h"
@@ -20,6 +24,34 @@ void heapsort(T *array, int size);
 
 extern int Stats[2];
 
+bool C9mmSceneManager::hasRefractionObjects()
+{
+    return m_unk_1B4.size() != 0 || m_unk_1C0.size() != 0;
+}
+
+void C9mmSceneManager::setupCamera()
+{
+    m_unk_E8 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
+    if (!m_cameraSceneNode)
+        return;
+
+    m_cameraSceneNode->onRegisterSceneNode();
+    m_unk_E8 = m_cameraSceneNode->getAbsolutePosition();
+
+    if (CZonesManager::Singleton) {
+        const glitch::scene::SViewFrustum *frustum = &m_cameraSceneNode->getViewFrustum();
+        CZonesManager::GetInstance()->UpdateVisibility(frustum);
+    }
+}
+
+void C9mmSceneManager::clear()
+{
+    m_globalRootSceneNode->removeAll();
+    glitch::scene::CSceneManager::clear();
+    m_name->addChild(m_globalRootSceneNode);
+    m_unk_3C.clear();
+}
+
 bool C9mmSceneManager::registerNodeForRendering(
     glitch::scene::ISceneNode *node,
     const boost::intrusive_ptr<glitch::video::CMaterial> &material,
@@ -28,32 +60,37 @@ bool C9mmSceneManager::registerNodeForRendering(
     const glitch::core::vector3df *pos,
     int layer)
 {
-    if (!node || node->getRenderingLayer() != 10000) {
-        return glitch::scene::CSceneManager::registerNodeForRendering(
-            node, material, userData, pass, pos, layer);
-    }
-
-    if (pass == 4) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        m_unk_1B4.push_back(entry);
-    } else if (pass == 8) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        m_unk_1C0.push_back(entry);
-    } else if (pass == 3) {
-        glitch::scene::CSceneManager::SDefaultNodeEntry entry(node, material, userData, layer);
-        if (m_unk_1AA) {
-            m_unk_1B4.push_back(entry);
-        } else {
-            m_unk_1C0.push_back(entry);
+    if (node && node->getRenderingLayer() == 10000) {
+        switch (pass) {
+        case 4:
+            m_unk_1B4.push_back(
+                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            break;
+        case 8:
+            m_unk_1C0.push_back(
+                glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            break;
+        case 3:
+            if (m_unk_1AA) {
+                m_unk_1B4.push_back(
+                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            } else {
+                m_unk_1C0.push_back(
+                    glitch::scene::CSceneManager::SDefaultNodeEntry(node, material, userData, layer));
+            }
+            break;
+        default:
+            return glitch::scene::CSceneManager::registerNodeForRendering(
+                node, material, userData, pass, pos, layer);
         }
-    } else {
-        return glitch::scene::CSceneManager::registerNodeForRendering(
-            node, material, userData, pass, pos, layer);
+
+        ++::Stats[0];
+        ++::Stats[1];
+        return true;
     }
 
-    ++::Stats[0];
-    ++::Stats[1];
-    return true;
+    return glitch::scene::CSceneManager::registerNodeForRendering(
+        node, material, userData, pass, pos, layer);
 }
 
 C9mmSceneManager::C9mmSceneManager(
@@ -82,8 +119,8 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
         return false;
     }
 
-    int culling = node->m_automaticCulling;
-    if (culling == 2) {
+    switch (node->m_automaticCulling) {
+    case 2:
         if (m_zoneViewFrustums) {
             for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
                 const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
@@ -96,11 +133,9 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
         if (!m_cameraSceneNode) {
             return false;
         }
-        const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
-        return m_cameraSceneNode->getViewFrustum().intersects3(box) == 0;
-    }
+        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
 
-    if (culling == 8) {
+    case 8:
         if (m_zoneViewFrustums) {
             for (int i = 0; i < static_cast<int>(m_zoneViewFrustums->size()); ++i) {
                 const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
@@ -113,11 +148,9 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
         if (!m_cameraSceneNode) {
             return false;
         }
-        const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
-        return m_cameraSceneNode->getViewFrustum().intersects3(box) == 0;
-    }
+        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
 
-    if (culling == 1) {
+    case 1: {
         const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
         if (m_zoneViewFrustums) {
             for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
@@ -136,11 +169,12 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
         if (!m_cameraSceneNode) {
             return false;
         }
-        const glitch::core::aabbox3df &camBox = node->getTransformedBoundingBox();
-        return m_cameraSceneNode->getViewFrustum().intersects3(camBox) == 0;
+        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
     }
 
-    return false;
+    default:
+        return false;
+    }
 }
 
 void C9mmSceneManager::renderLists(glitch::video::IVideoDriver *driver)

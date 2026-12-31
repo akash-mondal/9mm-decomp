@@ -33,6 +33,9 @@ struct CAnimationComponent : IComponent {
     void HandleEvents(const char *); // 0x8468c
 
     struct SAnimationController {
+        bool IsFinished() const { return m_unk_40 && !m_unk_34; }
+        int GetTime() const { return m_unk_30 >= 0.0f ? m_unk_28 + m_unk_3C : m_unk_2C - m_unk_3C; }
+
         int m_unk_20; // +0x0
         int m_unk_24; // +0x4
         int m_unk_28; // +0x8
@@ -42,91 +45,45 @@ struct CAnimationComponent : IComponent {
         int m_unk_38; // +0x18
         int m_unk_3C; // +0x1C
         bool m_unk_40; // +0x20
-        float m_unk_44; // +0x24
-        float m_unk_48; // +0x28
-        float m_unk_4C; // +0x2C
+        glitch::core::vector3df m_unk_44; // +0x24
         CustomSceneNodeAnimatorSet *m_customSceneNodeAnimatorSet; // +0x30
         glitch::collada::CTimelineController *m_timelineController; // +0x34
         glitch::collada::CEventsManager *m_eventsManager; // +0x38
     };
 
     glitch::scene::ISceneNode *m_unk_10; // +0x10
+    bool IsAnimationFinished() const { return m_unk_14 ? m_controllers[0].IsFinished() : true; }
     void SetLoop(bool loop)
     {
         if (m_unk_14)
-            m_unk_34 = loop;
+            m_controllers[0].m_unk_34 = loop;
     }
     void SetSpeed(float speed)
     {
         if (m_unk_14) {
-            const bool wasReverse = m_unk_30 < 0.0f;
-            m_unk_30 = speed;
-            if ((m_unk_30 < 0.0f) != wasReverse)
-                m_unk_3C = m_unk_24 - 1 - m_unk_3C;
+            const bool wasReverse = m_controllers[0].m_unk_30 < 0.0f;
+            m_controllers[0].m_unk_30 = speed;
+            if ((m_controllers[0].m_unk_30 < 0.0f) != wasReverse)
+                m_controllers[0].m_unk_3C = m_controllers[0].m_unk_24 - 1 - m_controllers[0].m_unk_3C;
         }
     }
 
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
     glitch::collada::CAnimationSet *m_animationSet; // +0x1C
-    union {
-        SAnimationController m_controllers[4]; // +0x20
-        struct {
-            int m_unk_20; // +0x20
-            int m_unk_24; // +0x24
-            int m_unk_28; // +0x28
-            int m_unk_2C; // +0x2C
-            float m_unk_30; // +0x30
-            bool m_unk_34; // +0x34
-            int m_unk_38; // +0x38
-            int m_unk_3C; // +0x3C
-            bool m_unk_40; // +0x40
-            float m_unk_44; // +0x44
-            float m_unk_48; // +0x48
-            float m_unk_4C; // +0x4C
-            CustomSceneNodeAnimatorSet *m_customSceneNodeAnimatorSet; // +0x50
-            glitch::collada::CTimelineController *m_timelineController; // +0x54
-            glitch::collada::CEventsManager *m_eventsManager; // +0x58
-            int m_unk_5C; // +0x5C
-            int m_unk_60; // +0x60
-            int m_unk_64; // +0x64
-            int m_unk_68; // +0x68
-            float m_unk_6C; // +0x6C
-            bool m_unk_70; // +0x70
-            int m_unk_74; // +0x74
-            int m_unk_78; // +0x78
-            bool m_unk_7C; // +0x7C
-            float m_unk_80; // +0x80
-            float m_unk_84; // +0x84
-            float m_unk_88; // +0x88
-            glitch::collada::ISceneNodeAnimator *m_unk_8C; // +0x8C
-            char pad_90[8]; // +0x90
-            int m_unk_98; // +0x98
-            char pad_9C[44]; // +0x9C
-            glitch::collada::ISceneNodeAnimator *m_unk_C8; // +0xC8
-            char pad_CC[8]; // +0xCC
-            int m_unk_D4; // +0xD4
-            char pad_D8[44]; // +0xD8
-            glitch::collada::ISceneNodeAnimator *m_unk_104; // +0x104
-            char pad_108[8]; // +0x108
-        };
-    };
-    glitch::collada::CSceneNodeAnimatorBlender *m_unk_110[4]; // +0x110
-    int m_unk_120; // +0x120
-    int m_unk_124; // +0x124
-    int m_unk_128; // +0x128
-    int m_unk_12C; // +0x12C
+    SAnimationController m_controllers[4]; // +0x20
+    glitch::collada::CSceneNodeAnimatorBlender *m_unk_110[3]; // +0x110
+    glitch::collada::CSceneNodeAnimatorBlender *m_unk_11C; // +0x11C
+    int m_unk_120[4]; // +0x120
     glitch::collada::ISceneNodeAnimator *m_unk_130; // +0x130
     glitch::collada::ISceneNodeAnimator *m_unk_134; // +0x134
     glitch::collada::ISceneNodeAnimator *m_unk_138; // +0x138
-    glitch::collada::CSceneNodeAnimatorBlender *m_unk_13C; // +0x13C
+    glitch::scene::ISceneNode *m_unk_13C; // +0x13C
     int m_unk_140; // +0x140
     bool m_unk_144; // +0x144
     char pad_145[3]; // +0x145
     int m_unk_148; // +0x148
-    float m_unk_14C; // +0x14C
-    float m_unk_150; // +0x150
-    float m_unk_154; // +0x154
+    glitch::core::vector3df m_unk_14C; // +0x14C
     bool m_unk_158; // +0x158
     char pad_159[7]; // +0x159
     glitch::core::quaternion m_quaternion; // +0x160
@@ -143,5 +100,4 @@ struct CAnimationComponent : IComponent {
 };
 SIZE_IS(CAnimationComponent, 0x228);
 AT(CAnimationComponent, m_unk_10, 0x10);
-AT(CAnimationComponent, m_unk_7C, 0x7C);
 AT(CAnimationComponent, m_gameObject, 0x224);

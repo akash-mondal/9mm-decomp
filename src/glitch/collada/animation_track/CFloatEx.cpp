@@ -36,28 +36,6 @@ CFloatEx::~CFloatEx()
 namespace glitch {
 namespace collada {
 namespace animation_track {
-void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, void *value) const
-{
-    getKeyBasedValueEx(accessor, key, value);
-}
-}
-}
-}
-
-namespace glitch {
-namespace collada {
-namespace animation_track {
-void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, void *value)
-{
-    memcpy(value, getKeys(accessor) + key, sizeof(float));
-}
-}
-}
-}
-
-namespace glitch {
-namespace collada {
-namespace animation_track {
 void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int baseKey, int key, void *value) const
 {
     getKeyBasedValueEx(accessor, baseKey, key, value);
@@ -81,9 +59,9 @@ void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKe
 namespace glitch {
 namespace collada {
 namespace animation_track {
-void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *value) const
+void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, void *value) const
 {
-    getKeyBasedValueEx(accessor, key, nextKey, ratio, value);
+    getKeyBasedValueEx(accessor, key, value);
 }
 }
 }
@@ -92,10 +70,9 @@ void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, int
 namespace glitch {
 namespace collada {
 namespace animation_track {
-void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *value)
+void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, void *value)
 {
-    const float *keys = getKeys(accessor);
-    *static_cast<float *>(value) = keys[key] + (keys[nextKey] - keys[key]) * ratio;
+    memcpy(value, getKeys(accessor) + key, sizeof(float));
 }
 }
 }
@@ -119,6 +96,29 @@ void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKe
 {
     const float *keys = getKeys(accessor);
     *static_cast<float *>(value) = keys[key] + (keys[nextKey] - keys[key]) * ratio - keys[baseKey];
+}
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+namespace animation_track {
+void CFloatEx::getKeyBasedValue(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *value) const
+{
+    getKeyBasedValueEx(accessor, key, nextKey, ratio, value);
+}
+}
+}
+}
+
+namespace glitch {
+namespace collada {
+namespace animation_track {
+void CFloatEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *value)
+{
+    const float *keys = getKeys(accessor);
+    *static_cast<float *>(value) = keys[key] + (keys[nextKey] - keys[key]) * ratio;
 }
 }
 }

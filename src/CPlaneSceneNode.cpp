@@ -77,21 +77,11 @@ void CPlaneSceneNode::Init()
         NULL,
         true);
 
-    glitch::video::SVertexStreamData posStream;
-    posStream.m_referenceCounted = m_unk_14C;
-    posStream.m_buffer = 0;
-    posStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6);
-    posStream.m_unk_C = 3;
-    posStream.m_unk_E = 0x10;
-    m_unk_148->setStream(&m_unk_148->m_unk_14, posStream, false);
+    m_unk_148->setStream(&m_unk_148->m_unk_14,
+        glitch::video::SVertexStreamData(m_unk_14C, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, 0x10), false);
 
-    glitch::video::SVertexStreamData colStream;
-    colStream.m_referenceCounted = m_unk_14C;
-    colStream.m_buffer = 0xc;
-    colStream.m_unk_8 = static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1);
-    colStream.m_unk_C = 4;
-    colStream.m_unk_E = 0x10;
-    m_unk_148->setStream(&m_unk_148->m_unk_24, colStream, false);
+    m_unk_148->setStream(&m_unk_148->m_unk_24,
+        glitch::video::SVertexStreamData(m_unk_14C, 0xc, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, 0x10), false);
 
     m_unk_148->m_data = 4;
     m_unk_14C->reset(0x40, new char[0x40], true);
@@ -213,17 +203,7 @@ void CPlaneSceneNode::render(void *)
         static_cast<glitch::video::E_TRANSFORMATION_STATE>(1),
         getAbsoluteTransformation());
 
-    const unsigned long primitiveCount = m_unk_15C;
-    glitch::video::CPrimitiveStream stream;
-    stream.m_buffer = m_unk_150;
-    stream.m_unk_4 = 0;
-    stream.m_unk_8 = primitiveCount;
-    stream.m_unk_C = 0;
-    stream.m_unk_10 = 4;
-    stream.m_unk_14 = 1;
-    stream.m_unk_16 = 6;
-
-    driver->draw(m_unk_148, stream, NULL);
+    driver->draw(m_unk_148, glitch::video::CPrimitiveStream(m_unk_150, 0, m_unk_15C, 0, 4, 1, 6), NULL);
 }
 
 bool CPlaneSceneNode::onRegisterSceneNode()
@@ -247,16 +227,15 @@ CPlaneSceneNode::CPlaneSceneNode(int type)
           type,
           glitch::core::vector3df(0.0f, 0.0f, 0.0f),
           glitch::core::quaternion{0.0f, 0.0f, 0.0f, 1.0f},
-          glitch::core::vector3df(1.0f, 1.0f, 1.0f))
+          glitch::core::vector3df(1.0f, 1.0f, 1.0f)),
+      m_unk_118(0.0f, 0.0f),
+      m_boundingBox(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f)
 {
-    m_unk_118 = glitch::core::vector2df(0.0f, 0.0f);
-    m_boundingBox.MinEdge = glitch::core::vector3df(-1.0f, -1.0f, -1.0f);
-    m_boundingBox.MaxEdge = glitch::core::vector3df(1.0f, 1.0f, 1.0f);
 }
 
 boost::intrusive_ptr<glitch::video::CMaterial> CPlaneSceneNode::getMaterial(unsigned int) const
 {
-    return m_gameObject.Alpha != 0xff ? m_unk_144 : m_unk_140;
+    return m_gameObject.Alpha == 0xff ? m_unk_140 : m_unk_144;
 }
 
 bool CPlaneSceneNode::getMaterialCount()

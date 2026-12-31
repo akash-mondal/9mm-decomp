@@ -7,38 +7,6 @@
 
 void GXCharToChar(char *, const char *, bool);
 
-FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
-                                               int state,
-                                               const char *firstCharacter,
-                                               const char *firstBackground,
-                                               const char *firstString,
-                                               const char *secondString,
-                                               int firstValue,
-                                               int secondValue,
-                                               bool flag)
-    : FlashSwitchButton(on, state, firstCharacter, firstBackground)
-{
-    m_unk_2C.assign(firstString);
-    m_unk_30.assign(secondString);
-
-    glitch::core::recti bounds;
-    bounds.m_unk_0 = 0;
-    bounds.m_unk_4 = 0;
-    bounds.m_unk_8 = 0;
-    bounds.m_unk_C = 0;
-    FlashManager::GetInstance()->GetBounds(bounds, m_unk_2C.c_str());
-    FlashSwitchButton::SetBounds((bounds.m_unk_0 + bounds.m_unk_8) / 2,
-                                 (bounds.m_unk_4 + bounds.m_unk_C) / 2,
-                                 bounds.m_unk_8 - bounds.m_unk_0,
-                                 bounds.m_unk_C - bounds.m_unk_4,
-                                 false);
-
-    m_unk_34 = firstValue;
-    m_unk_38 = secondValue;
-    m_unk_3C = flag;
-    m_unk_C = 0xb;
-}
-
 FlashSwitchButtonCopSt::~FlashSwitchButtonCopSt()
 {
 }
@@ -171,4 +139,37 @@ void FlashSwitchButtonCopSt::SetVisible(bool visible, bool setState)
         else
             SetState(E_STATE_4);
     }
+}
+
+// place unknown
+FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
+                                               int state,
+                                               const char *firstCharacter,
+                                               const char *firstBackground,
+                                               const char *firstString,
+                                               const char *secondString,
+                                               int firstValue,
+                                               int secondValue,
+                                               bool flag)
+    : FlashSwitchButton(on, state, firstCharacter, firstBackground)
+{
+    m_unk_2C.assign(firstString);
+    m_unk_30.assign(secondString);
+
+    glitch::core::recti bounds;
+    bounds.m_unk_0 = 0;
+    bounds.m_unk_4 = 0;
+    bounds.m_unk_8 = 0;
+    bounds.m_unk_C = 0;
+    FlashManager::GetInstance()->GetBounds(bounds, m_unk_2C.c_str());
+    FlashSwitchButton::SetBounds((bounds.m_unk_0 + bounds.m_unk_8) / 2,
+                                 (bounds.m_unk_4 + bounds.m_unk_C) / 2,
+                                 bounds.m_unk_8 - bounds.m_unk_0,
+                                 bounds.m_unk_C - bounds.m_unk_4,
+                                 false);
+
+    m_unk_34 = firstValue;
+    m_unk_38 = secondValue;
+    m_unk_3C = flag;
+    m_unk_C = 0xb;
 }

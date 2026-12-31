@@ -173,7 +173,7 @@ void CGameCamera::PlayCameraAnimation(int animation, bool isLooping)
     if (m_animationComponent) {
         m_animationComponent->PlayAnimation(animation, 0);
         if (m_animationComponent->m_unk_14)
-            m_animationComponent->m_unk_34 = isLooping;
+            m_animationComponent->m_controllers[0].m_unk_34 = isLooping;
     }
 }
 

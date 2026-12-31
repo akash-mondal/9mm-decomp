@@ -61,8 +61,8 @@ struct ITexture : glitch::IReferenceCounted {
     unsigned char m_unk_2A; // +0x2A
     mutable unsigned char m_unk_2B; // +0x2B
     mutable unsigned short m_unk_2C; // +0x2C
-    bool m_unk_2E; // +0x2E
-    bool m_unk_2F; // +0x2F
+    unsigned char m_unk_2E; // +0x2E
+    unsigned char m_unk_2F; // +0x2F
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38

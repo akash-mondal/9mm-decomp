@@ -2,17 +2,17 @@
 #include "functions.h"
 #include "globals.h"
 
-bool glitch::video::CNullDriver::getStencilOpZFail() const
+glitch::video::E_STENCIL_OP glitch::video::CNullDriver::getStencilOpZFail() const
 {
-    return 0;
+    return static_cast<glitch::video::E_STENCIL_OP>(0);
 }
 
-int glitch::video::CNullDriver::getStencilFuncMask(bool *enabled) const
+unsigned char glitch::video::CNullDriver::getStencilFuncMask(bool *enabled) const
 {
     return 0xff;
 }
 
-bool glitch::video::CNullDriver::getStencilFuncRef(bool *enabled) const
+unsigned char glitch::video::CNullDriver::getStencilFuncRef(bool *enabled) const
 {
     return 0;
 }
@@ -47,17 +47,17 @@ bool glitch::video::CNullDriver::getSampleCoverageEnable() const
     return 0;
 }
 
-bool glitch::video::CNullDriver::getStencilOpZPass() const
+glitch::video::E_STENCIL_OP glitch::video::CNullDriver::getStencilOpZPass() const
 {
-    return 0;
+    return static_cast<glitch::video::E_STENCIL_OP>(0);
 }
 
-bool glitch::video::CNullDriver::getStencilOpFail() const
+glitch::video::E_STENCIL_OP glitch::video::CNullDriver::getStencilOpFail() const
 {
-    return 0;
+    return static_cast<glitch::video::E_STENCIL_OP>(0);
 }
 
-int glitch::video::CNullDriver::getStencilFunc() const
+glitch::video::E_COMPARE_FUNC glitch::video::CNullDriver::getStencilFunc() const
 {
     return 7;
 }

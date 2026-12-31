@@ -136,22 +136,3 @@ void CLevel::StartNextLevel()
     }
 }
 
-void CLevel::SetZoneGroup(int groupIndex, bool reload, bool reloadArgument)
-{
-    if (groupIndex == m_unk_334 || groupIndex < 0 || unsigned(groupIndex) >= m_unk_360.size())
-        return;
-    m_unk_334 = groupIndex;
-
-    std::vector<int> &group = m_unk_360[groupIndex];
-
-    // zones to unload: loaded now, not in the new group
-    m_unk_348.resize(m_unk_33C.size());
-    m_unk_348.resize(std::set_difference(m_unk_33C.begin(), m_unk_33C.end(), group.begin(), group.end(), m_unk_348.begin()) - m_unk_348.begin());
-
-    // zones to load: in the new group, not loaded yet
-    m_unk_354.resize(group.size());
-    m_unk_354.resize(std::set_difference(group.begin(), group.end(), m_unk_33C.begin(), m_unk_33C.end(), m_unk_354.begin()) - m_unk_354.begin());
-
-    if (reload)
-        ReloadRequest(reloadArgument);
-}

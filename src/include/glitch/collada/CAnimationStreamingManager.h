@@ -14,7 +14,9 @@ struct CAnimationStreamingManager {
 
         int m_unk_0; // +0x0
         glitch::res::onDemandPointer<glitch::collada::SAnimationData> m_unk_4; // +0x4
-        int m_unk_8; // +0x8
+        const char *m_unk_8; // +0x8, name of the file
+
+        SegmentCacheEntry(int size, const glitch::res::onDemandPointer<glitch::collada::SAnimationData> &data, const char *fileName) : m_unk_0(size), m_unk_4(data), m_unk_8(fileName) {}
     };
     HEADER_INLINE ~CAnimationStreamingManager(); // 0x31bf76
     CAnimationStreamingManager(); // 0x3c50a2
@@ -28,9 +30,7 @@ struct CAnimationStreamingManager {
 
     static glitch::collada::CAnimationStreamingManager *Instance[2]; // 0x51d2cc
 
-    __gnu_cxx::__normal_iterator<glitch::collada::CAnimationBlock **, std::vector<glitch::collada::CAnimationBlock *, glitch::core::SAllocator<glitch::collada::CAnimationBlock *> > > m_unk_0; // +0x0
-    __gnu_cxx::__normal_iterator<glitch::collada::CAnimationBlock **, std::vector<glitch::collada::CAnimationBlock *, glitch::core::SAllocator<glitch::collada::CAnimationBlock *> > > m_unk_4; // +0x4
-    int m_unk_8; // +0x8
+    std::vector<glitch::collada::CAnimationBlock *, glitch::core::SAllocator<glitch::collada::CAnimationBlock *> > m_unk_0; // +0x0, sorted by CAnimationBlockSearchCompare
     std::vector<glitch::collada::CAnimationStreamingManager::SegmentCacheEntry, glitch::core::SAllocator<glitch::collada::CAnimationStreamingManager::SegmentCacheEntry> > m_unk_C; // +0xC
     int m_unk_18; // +0x18
     int m_unk_1C; // +0x1C

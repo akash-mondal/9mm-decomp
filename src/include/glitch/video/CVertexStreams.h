@@ -7,10 +7,11 @@
 #include "glitch/video/SVertexStream.h"
 
 namespace glitch { namespace video {
-// size about 0x54 (never allocated alone)
+// size 0x14 and the streams behind it
 struct CVertexStreams {
-    glitch::video::SVertexStream *getStreams() { return const_cast<glitch::video::SVertexStream *>(static_cast<const CVertexStreams *>(this)->getStreams()); }
-    const glitch::video::SVertexStream *getStreams() const { return &m_unk_14; } // position, texture coordinates, normal, colours
+    // m_unk_D streams follow the object: position, texture coordinates, normal, colours; then the scale and offset of each
+    glitch::video::SVertexStream *getStreams() { return reinterpret_cast<glitch::video::SVertexStream *>(this + 1); }
+    const glitch::video::SVertexStream *getStreams() const { return reinterpret_cast<const glitch::video::SVertexStream *>(this + 1); }
     CVertexStreams(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b03c
     ~CVertexStreams(); // 0x38b9ba
     HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStreamData &, bool); // 0x2d70c
@@ -32,20 +33,15 @@ struct CVertexStreams {
     static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned char, unsigned int); // 0x38b928
     HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676
 
-    boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_0; // +0x0
+    int m_unk_0; // +0x0, reference counter
     unsigned int m_unk_4; // +0x4
     unsigned int m_data; // +0x8
     unsigned char m_unk_C; // +0xC
     unsigned char m_unk_D; // +0xD
     unsigned short m_unk_E; // +0xE
     glitch::video::SVertexStream *m_unk_10; // +0x10
-    glitch::video::SVertexStream m_unk_14; // +0x14
-    glitch::video::SVertexStream m_unk_24; // +0x24
-    glitch::video::SVertexStream m_unk_34; // +0x34
-    glitch::video::SVertexStream m_unk_44; // +0x44
 };
 }}
-SIZE_IS(glitch::video::CVertexStreams, 0x54); // estimated
+SIZE_IS(glitch::video::CVertexStreams, 0x14);
 AT(glitch::video::CVertexStreams, m_unk_0, 0x0);
 AT(glitch::video::CVertexStreams, m_unk_D, 0xD);
-AT(glitch::video::CVertexStreams, m_unk_34, 0x34);

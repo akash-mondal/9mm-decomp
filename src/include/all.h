@@ -1288,6 +1288,7 @@
 #include "glitch/video/STechnique.h"
 #include "glitch/video/STextureDesc.h"
 #include "glitch/video/SVertexStreamData.h"
+#include "glitch/video/anon/SLoadInfo.h"
 #include "glitch/video/anon/IMappedWholeLoading.h"
 #include "glitch/video/anon/CPerFaceLoading.h"
 #include "glitch/video/anon/CPerLevelRemapLoading.h"

@@ -7,11 +7,6 @@
 
 
 
-CGroupComponent::CGroupComponent(CGameObject *gameObject)
-    : IComponent(gameObject), m_unk_14(-1), m_caiGroup(0)
-{
-}
-
 void CGroupComponent::ReInit()
 {
     int oldGroupId = m_unk_14;
@@ -73,4 +68,10 @@ void CGroupComponent::Init()
 int CGroupComponent::GetType() const
 {
     return 0x1b;
+}
+
+// place unknown
+CGroupComponent::CGroupComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_unk_14(-1), m_caiGroup(0)
+{
 }

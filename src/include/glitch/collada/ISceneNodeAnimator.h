@@ -48,6 +48,13 @@ struct ISceneNodeAnimator : glitch::scene::ISceneNodeAnimator {
             m_eventsManager->setCallback(callback, userData);
     }
 
+    FORCE_INLINE void removeEventsManager()
+    {
+        if (m_eventsManager)
+            m_eventsManager->drop();
+        m_eventsManager = NULL;
+    }
+
     glitch::collada::ISceneNodeAnimator::E_INTERPOLATION_MODE m_unk_C; // +0xC
     glitch::collada::CRootSceneNode *m_rootSceneNode; // +0x10
     int m_length; // +0x14

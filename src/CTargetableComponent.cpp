@@ -67,7 +67,9 @@ const float DODGE_RADIUS = 40.0f;
 
 inline bool IsLocalPeer(int peerId)
 {
-    return peerId == MpManager::GetInstance()->m_unk_4;
+    if (peerId == MpManager::GetInstance()->m_unk_4)
+        return true;
+    return false;
 }
 
 }
@@ -314,8 +316,8 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
                 CGameProgress::GetInstance()->m_trophyManager.OnHit();
         }
 
-        if (!isFriendlyFire) {
-            if (CLevel::GetLevel()->GetPlayer() != m_gameObject && !MpManager::GetInstance()->IsMultiplayerGame() && m_unk_27 &&
+        {
+            if (!isFriendlyFire && CLevel::GetLevel()->GetPlayer() != m_gameObject && !MpManager::GetInstance()->IsMultiplayerGame() && m_unk_27 &&
                 !m_gameObject->IsDead()) {
                 if (m_bloodParticlesPlayedAfterLastMissed <= 0 || !Application::GetInstance()->m_unk_AF) {
                     CGameObject *effectObject = CLevel::GetLevel()->GetElementByIndex(m_unk_30, true, false);
@@ -333,7 +335,7 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
                 } else {
                     m_bloodParticlesPlayedAfterLastMissed = 0;
                 }
-            } else if (CLevel::GetLevel()->GetPlayer() != m_gameObject && !MpManager::GetInstance()->IsMultiplayerGame() &&
+            } else if (!isFriendlyFire && CLevel::GetLevel()->GetPlayer() != m_gameObject && !MpManager::GetInstance()->IsMultiplayerGame() &&
                        m_gameObject->IsDead()) {
                 if (m_gameObject->GetComponent(COMPONENT_FRIEND) && m_componentTargetable->m_unk_6 &&
                     CLevel::GetLevel()->GetPlayer() == shooter)
@@ -349,7 +351,6 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
                             m_sceneNode->addChild(effectObject->GetSceneNode());
                             const glitch::core::matrix4 transformation = m_sceneNode->getAbsoluteTransformation();
                             glitch::core::matrix4 inverse;
-                            inverse.makeIdentity();
                             transformation.getInverse(inverse);
                             glitch::core::vector3df position = target.m_unk_8;
                             inverse.transformVect(position);
@@ -378,8 +379,9 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
         CBulletComponent *dodgedBullet =
             static_cast<CBulletComponent *>(static_cast<CGameObject *>(travel->m_shooter)->GetComponent(COMPONENT_BULLET));
         if (dodgedBullet && !dodgedBullet->HasDodgedThisBullet()) {
-            const float radius = travel->m_radius + PLAYER_EXTRA_RADIUS;
-            if (CheckCollisionWithRay(Capsule(travel->m_from, travel->m_to, radius + DODGE_RADIUS), target, false, false)) {
+            float radius = travel->m_radius + PLAYER_EXTRA_RADIUS;
+            radius += DODGE_RADIUS;
+            if (CheckCollisionWithRay(Capsule(travel->m_from, travel->m_to, radius), target, false, false)) {
                 CGameProgress::GetInstance()->m_trophyManager.OnDodgeBullet();
                 dodgedBullet->SetBulletDodged(true);
             }

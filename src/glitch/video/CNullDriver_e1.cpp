@@ -4,9 +4,9 @@
 #include "glitch/core/position2d.h"
 #include "glitch/video/ITexture.h"
 
-bool glitch::video::CNullDriver::getFrontFace() const
+glitch::video::E_FACE_WINDING glitch::video::CNullDriver::getFrontFace() const
 {
-    return 0;
+    return static_cast<glitch::video::E_FACE_WINDING>(0);
 }
 
 bool glitch::video::CNullDriver::getBlendEnable() const
@@ -18,9 +18,9 @@ void glitch::video::CNullDriver::clearBuffers(int value)
 {
 }
 
-bool glitch::video::CNullDriver::getCullFace() const
+glitch::video::E_FACE_SIDE glitch::video::CNullDriver::getCullFace() const
 {
-    return 0;
+    return static_cast<glitch::video::E_FACE_SIDE>(0);
 }
 
 bool glitch::video::CNullDriver::getCullFaceEnable() const
@@ -28,9 +28,9 @@ bool glitch::video::CNullDriver::getCullFaceEnable() const
     return 0;
 }
 
-bool glitch::video::CNullDriver::getBlendEquation() const
+glitch::video::E_BLEND_EQUATION glitch::video::CNullDriver::getBlendEquation() const
 {
-    return 0;
+    return static_cast<glitch::video::E_BLEND_EQUATION>(0);
 }
 
 bool glitch::video::CNullDriver::endScene2D()

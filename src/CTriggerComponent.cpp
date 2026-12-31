@@ -34,12 +34,12 @@ DEFINED_IN_HEADER(CComponentTrigger::~CComponentTrigger() {})
 void CComponentTrigger::Load(CMemoryStream *memoryStream)
 {
     m_unk_4 = memoryStream->ReadInt();
-    m_unk_8 = memoryStream->ReadFloat();
-    m_unk_C = memoryStream->ReadFloat();
-    m_unk_10 = memoryStream->ReadFloat();
-    m_unk_14 = memoryStream->ReadFloat();
-    m_unk_18 = memoryStream->ReadFloat();
-    m_unk_1C = memoryStream->ReadFloat();
+    m_unk_8.X = memoryStream->ReadFloat();
+    m_unk_8.Y = memoryStream->ReadFloat();
+    m_unk_8.Z = memoryStream->ReadFloat();
+    m_unk_14.X = memoryStream->ReadFloat();
+    m_unk_14.Y = memoryStream->ReadFloat();
+    m_unk_14.Z = memoryStream->ReadFloat();
     m_unk_20 = memoryStream->ReadInt();
     m_unk_24 = memoryStream->ReadChar() != '\0';
     memoryStream->ReadString(m_unk_28);
@@ -179,13 +179,13 @@ void CTriggerComponent::Load(CMemoryStream *stream)
 
     CComponentBase *componentBase = new CComponentBase;
     componentBase->m_unk_4 = m_componentTrigger->m_unk_4;
-    componentBase->m_unk_8.X = m_componentTrigger->m_unk_8;
-    componentBase->m_unk_8.Y = m_componentTrigger->m_unk_C;
-    componentBase->m_unk_8.Z = m_componentTrigger->m_unk_10;
+    componentBase->m_unk_8.X = m_componentTrigger->m_unk_8.X;
+    componentBase->m_unk_8.Y = m_componentTrigger->m_unk_8.Y;
+    componentBase->m_unk_8.Z = m_componentTrigger->m_unk_8.Z;
     componentBase->m_unk_14 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    componentBase->m_unk_20.X = m_componentTrigger->m_unk_14;
-    componentBase->m_unk_20.Y = m_componentTrigger->m_unk_18;
-    componentBase->m_unk_20.Z = m_componentTrigger->m_unk_1C;
+    componentBase->m_unk_20.X = m_componentTrigger->m_unk_14.X;
+    componentBase->m_unk_20.Y = m_componentTrigger->m_unk_14.Y;
+    componentBase->m_unk_20.Z = m_componentTrigger->m_unk_14.Z;
     componentBase->m_unk_2C = m_componentTrigger->m_unk_24;
     IComponent::m_gameObject->InitComponentBase(componentBase, true);
 

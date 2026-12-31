@@ -27,7 +27,7 @@ void ConnectionLobby::sendLunchLobbyGamePackage()
 }
 
 extern "C" int XP_API_GET_RANDOM(...);
-extern "C" int XP_API_GET_TIME(...);
+extern "C" int XP_API_GET_TIME();
 
 void ConnectionLobby::sendEstablishConnectionPackage()
 {

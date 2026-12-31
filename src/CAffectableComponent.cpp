@@ -10,8 +10,6 @@
 
 
 
-DEFINED_IN_HEADER(CComponentAffectable::~CComponentAffectable() {})
-
 void CAffectableComponent::Enable(bool enabled)
 {
     m_unk_D = enabled;
@@ -20,6 +18,11 @@ void CAffectableComponent::Enable(bool enabled)
 int CAffectableComponent::GetType() const
 {
     return 0x35;
+}
+
+CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
 }
 
 void CAffectableComponent::GetHit()
@@ -71,11 +74,5 @@ void CAffectableComponent::ReInit()
 }
 
 void CAffectableComponent::Init()
-{
-}
-
-// place unknown
-CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
 {
 }

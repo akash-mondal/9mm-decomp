@@ -64,14 +64,14 @@ void InteractableText::GetPos(int &x, int &y) const
 void InteractableText::Update()
 {
     switch (m_unk_4) {
-    case E_STATE_0:
-        if (!m_unk_2C)
-            Show();
-        break;
     case E_STATE_1:
     case E_STATE_4:
         if (m_unk_2C)
             Hide();
+        break;
+    case E_STATE_0:
+        if (!m_unk_2C)
+            Show();
         break;
     default:
         break;
@@ -101,8 +101,7 @@ void InteractableText::Hide()
 
 bool InteractableText::IsPointIn(int x, int y) const
 {
-    return x >= m_unk_10.m_unk_0 && y >= m_unk_10.m_unk_4 &&
-           x <= m_unk_10.m_unk_8 && y <= m_unk_10.m_unk_C;
+    return m_unk_10.isPointInside(glitch::core::position2d<int>(x, y));
 }
 
 void InteractableText::Move(int, int)

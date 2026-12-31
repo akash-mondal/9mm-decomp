@@ -43,7 +43,7 @@ struct as_environment {
     int set_variable(const gameswf::tu_string &, const gameswf::as_value &, const gameswf::array<gameswf::with_stack_entry> &); // 0x3f62d2
     void set_target(gameswf::as_value &, gameswf::character *); // 0x3f6434
     gameswf::as_value get_variable_raw(const gameswf::tu_string &, const gameswf::array<gameswf::with_stack_entry> &, int *) const; // 0x3f6550
-    gameswf::generic_character *load_file(const char *, const gameswf::as_value &); // 0x3f67f6
+    void load_file(const char *, const gameswf::as_value &); // 0x3f67f6
     gameswf::as_value get_variable(const gameswf::tu_string &, const gameswf::array<gameswf::with_stack_entry> &, int *) const; // 0x3f6c3a
     FORCE_INLINE void push(const gameswf::as_value &value) throw() { m_as_value.push_back(value); }
     HEADER_INLINE void add_frame_barrier(); // 0x3fda06

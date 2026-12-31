@@ -25,7 +25,7 @@ struct as_object : gameswf::as_object_interface {
     virtual ~as_object(); // slot +0x00 0x40bde0
     HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x40d4f2
     HEADER_INLINE virtual const char *to_string(); // slot +0x0C 0x401f90
-    virtual float to_number(); // slot +0x10 0x40b864
+    virtual double to_number(); // slot +0x10 0x40b864
     HEADER_INLINE virtual bool to_bool(); // slot +0x14 0x401f9a
     HEADER_INLINE virtual const char *_typeof(); // slot +0x18 0x401fa4
     virtual bool set_member(const gameswf::tu_stringi &, const gameswf::as_value &); // slot +0x1C 0x40c2ea

@@ -5,12 +5,13 @@
 #include "vox/SAllocator.h"
 #include "glitch/video/SColor.h"
 #include "glitch/core/vector3d.h"
+#include "glitch/scene/IAnimatedMesh.h"
 #include "glitch/scene/IParticleAnimatedMeshSceneNodeEmitter.h"
 
 namespace glitch { namespace scene {
 // size 0x74
 struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedMeshSceneNodeEmitter {
-    HEADER_INLINE virtual ~CParticleAnimatedMeshSceneNodeEmitter(); // slot +0x08 0x343338
+    HEADER_INLINE virtual ~CParticleAnimatedMeshSceneNodeEmitter() HEADER_EMPTY_BODY // slot +0x08 0x343338
     virtual int emitt(unsigned int, unsigned int, glitch::scene::SParticle *&); // slot +0x10 0x342c72
     HEADER_INLINE virtual void setDirection(const glitch::core::vector3df &); // slot +0x14 0x3431c0
     HEADER_INLINE virtual void setMinParticlesPerSecond(unsigned int); // slot +0x18 0x3430dc
@@ -39,9 +40,9 @@ struct CParticleAnimatedMeshSceneNodeEmitter : glitch::scene::IParticleAnimatedM
     CParticleAnimatedMeshSceneNodeEmitter(glitch::scene::IAnimatedMeshSceneNode *, bool, const glitch::core::vector3df &, float, int, bool, unsigned int, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, unsigned int, unsigned int, int); // 0x342e12
 
     glitch::scene::IAnimatedMeshSceneNode *m_animatedMeshSceneNode; // +0x4
-    glitch::IReferenceCounted *m_referenceCounted; // +0x8
+    boost::intrusive_ptr<glitch::scene::IAnimatedMesh> m_referenceCounted; // +0x8
     boost::intrusive_ptr<const glitch::scene::IMesh> m_unk_C; // +0xC
-    int m_unk_10; // +0x10
+    unsigned int m_unk_10; // +0x10
     unsigned int m_unk_14; // +0x14
     int m_mbNumber; // +0x18
     std::vector<int, glitch::core::SAllocator<int> > m_unk_1C; // +0x1C

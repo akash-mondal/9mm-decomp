@@ -30,15 +30,15 @@ namespace {
 const unsigned short NO_VERTEX = 0xffff;
 
 // the two vertices of an edge in the order in which the triangle runs through them
-FORCE_INLINE std::pair<unsigned short, unsigned short> getOrientedEdge(const unsigned short *triangle, const std::pair<unsigned short, unsigned short> &edge)
+FORCE_INLINE std::pair<unsigned short, unsigned short> getOrientedEdge(const unsigned short *triangle, const unsigned short *edge)
 {
-	std::pair<unsigned short, unsigned short> result = edge;
+	std::pair<unsigned short, unsigned short> result(edge[0], edge[1]);
 	for (int i = 0; i != 3; ++i)
 	{
-		if (edge.first == triangle[i])
+		if (edge[0] == triangle[i])
 		{
 			const int next = i == 2 ? 0 : i + 1;
-			result = edge.second == triangle[next] ? std::make_pair(edge.first, edge.second) : std::make_pair(edge.second, edge.first);
+			result = edge[1] == triangle[next] ? std::make_pair(edge[0], edge[1]) : std::make_pair(edge[1], edge[0]);
 		}
 	}
 	return result;
@@ -232,7 +232,7 @@ void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<c
 	{
 		const SSilhouette *silhouette = volume->m_meshConnectivity;
 		const unsigned int triangleCount = silhouette->m_unk_14;
-		const unsigned short *triangle = silhouette->m_unk_10;
+		const unsigned short *triangle = silhouette->m_unk_10->m_unk_0;
 		for (unsigned int i = 0; i != triangleCount; ++i, triangle += 3)
 		{
 			if (!silhouette->m_unk_24[i])
@@ -304,7 +304,7 @@ void CShadowVolumeSceneNode::setShadowMesh(const boost::intrusive_ptr<const IMes
 void CShadowVolumeSceneNode::SSilhouette::createSilhouette(core::vector3df light, video::E_LIGHT_TYPE type, const boost::intrusive_ptr<const CMeshBuffer> &meshBuffer)
 {
 	const video::SVertexStream::SMapBuffer<const core::vector3df> positions(meshBuffer->getVertexStreams()->getStreams()[0], video::EBRMA_1);
-	const unsigned short *const triangles = m_unk_10;
+	const unsigned short *const triangles = m_unk_10->m_unk_0;
 	const unsigned int triangleCount = m_unk_14;
 
 	delete[] m_unk_24;

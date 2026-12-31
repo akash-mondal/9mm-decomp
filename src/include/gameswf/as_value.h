@@ -19,6 +19,12 @@ struct as_value {
     HEADER_INLINE as_value(const gameswf::as_value &, const gameswf::as_value &); // 0x413e86
     as_value(const wchar_t *); // 0x42f426
     FORCE_INLINE as_value(as_object *obj) : m_unk_0(0), m_unk_1(5), m_tu_string(reinterpret_cast<tu_string *>(obj)) { if (obj) reinterpret_cast<ref_counted *>(obj)->add_ref(); }
+    FORCE_INLINE explicit as_value(bool b) : m_unk_0(0), m_unk_1(1), m_bool(b) {}
+    FORCE_INLINE explicit as_value(int v) : m_unk_0(0), m_unk_1(2) { double d = static_cast<double>(v); __builtin_memcpy(&m_number, &d, sizeof(d)); }
+    FORCE_INLINE explicit as_value(float v) : m_unk_0(0), m_unk_1(2) { double d = static_cast<double>(v); __builtin_memcpy(&m_number, &d, sizeof(d)); }
+    FORCE_INLINE explicit as_value(double v) : m_unk_0(0), m_unk_1(2) { __builtin_memcpy(&m_number, &v, sizeof(v)); }
+    FORCE_INLINE explicit as_value(const char *s) : m_unk_0(0), m_unk_1(0) { set_string(s); }
+    FORCE_INLINE explicit as_value(const tu_string *s) : m_unk_0(0), m_unk_1(4), m_tu_string(const_cast<tu_string *>(s)) {}
     HEADER_INLINE void operator/=(double); // 0x3ec93c
     HEADER_INLINE void operator*=(double); // 0x3ec978
     HEADER_INLINE void operator-=(double); // 0x3ec9b4

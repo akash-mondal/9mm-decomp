@@ -404,25 +404,25 @@ VoxNativeSubDecoderMSADPCM::VoxNativeSubDecoderMSADPCM(StreamCursorInterface *st
         m_decodingBuffers[0] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
         m_decodingBuffers[1] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
         m_decodingBuffers[2] = VoxAlloc(static_cast<unsigned long>(blockAlign * 4));
-        if (m_decodingBuffers[0] && m_decodingBuffers[1] && m_decodingBuffers[2]) {
-            m_decodedSamples[0] = 0;
-            m_decodedSamples[1] = 0;
-            m_decodedSamples[2] = 0;
-            m_decodedPosition[0] = 0;
-            m_decodedPosition[1] = 0;
-            m_decodedPosition[2] = 0;
-            m_bufferUsed[0] = 0;
-            m_bufferUsed[1] = 0;
-            m_bufferUsed[2] = 0;
-            if (m_format.m_channels > 8)
-                m_format.Reset();
-            int channels = m_format.m_channels;
-            if ((m_format.m_blockAlign - channels * 7) * 2 % channels != 0)
-                printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
-            return;
-        }
     }
-    m_format.Reset();
+    if (!m_decodingBuffers || !m_blockBuffer || !m_decodingBuffers[0] || !m_decodingBuffers[1] || !m_decodingBuffers[2]) {
+        m_format.Reset();
+        return;
+    }
+    m_decodedSamples[0] = 0;
+    m_decodedSamples[1] = 0;
+    m_decodedSamples[2] = 0;
+    m_decodedPosition[0] = 0;
+    m_decodedPosition[1] = 0;
+    m_decodedPosition[2] = 0;
+    m_bufferUsed[0] = 0;
+    m_bufferUsed[1] = 0;
+    m_bufferUsed[2] = 0;
+    if (m_format.m_channels > 8)
+        m_format.Reset();
+    int channels = m_format.m_channels;
+    if ((m_format.m_blockAlign - channels * 7) * 2 % channels != 0)
+        printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
 }
 
 VoxNativeSubDecoderMSADPCM::~VoxNativeSubDecoderMSADPCM()
@@ -529,7 +529,7 @@ int VoxNativeSubDecoderMSADPCM::EmulateDecodeBlock(SegmentState *segment)
 {
     unsigned int sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
     unsigned int bytesLeft = m_audioSegments->m_segments[segment->m_segmentIndex].m_size - segment->m_bytePosition;
-    unsigned int bytes = m_format.m_blockAlign > bytesLeft ? bytesLeft : m_format.m_blockAlign;
+    unsigned int bytes = bytesLeft < m_format.m_blockAlign ? bytesLeft : m_format.m_blockAlign;
     segment->m_bytePosition += bytes;
 
     int dataSize = bytes - m_format.m_channels * 7;
@@ -584,7 +584,7 @@ int VoxMSWavSubDecoderMSADPCM::Decode(void *out, int size)
         if (!m_unk_28 || Seek(0) != 0)
             break;
     }
-    return (samplesWanted - samplesLeft) * ((m_unk_18 >> 3) * m_unk_10);
+    return (samplesWanted - samplesLeft) * m_unk_10 * (m_unk_18 >> 3);
 }
 
 int VoxMSWavSubDecoderMSADPCM::DecodeBlock(void *out)
@@ -652,29 +652,34 @@ VoxMSWavSubDecoderMSADPCM::VoxMSWavSubDecoderMSADPCM(StreamCursorInterface *stre
     m_unk_34 = m_streamCursorInterface->Tell();
 
     m_unk_2C = static_cast<short *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20 * 4)));
-    if (m_unk_2C) {
+    if (m_unk_2C)
         m_unk_44 = static_cast<unsigned char *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20)));
-        if (m_unk_44) {
-            m_unk_18 = 16;
-            m_unk_10 = chunk->m_unk_16;
-            m_unk_14 = chunk->m_unk_18;
-            m_unk_1C = chunk->m_unk_34;
-            if (m_unk_10 == 1 || m_unk_10 == 2) {
-                int channels = chunk->m_unk_16;
-                if ((chunk->m_unk_20 - channels * 7) * 2 % channels != 0)
-                    printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
-                return;
-            }
-            printf("[VOX W%d] %s\n", 3, "Only mono and stereo files are presently supported for MS-ADPCM format");
-        } else {
+    if (!m_unk_2C || !m_unk_44) {
+        if (m_unk_2C) {
             VoxFree(m_unk_2C);
             m_unk_2C = 0;
         }
+        m_unk_10 = 0;
+        m_unk_14 = 0;
+        m_unk_18 = 0;
+        m_unk_1C = 0;
+        return;
     }
-    m_unk_10 = 0;
-    m_unk_14 = 0;
-    m_unk_18 = 0;
-    m_unk_1C = 0;
+    m_unk_18 = 16;
+    m_unk_10 = chunk->m_unk_16;
+    m_unk_14 = chunk->m_unk_18;
+    m_unk_1C = chunk->m_unk_34;
+    if (m_unk_10 != 1 && m_unk_10 != 2) {
+        printf("[VOX W%d] %s\n", 3, "Only mono and stereo files are presently supported for MS-ADPCM format");
+        m_unk_10 = 0;
+        m_unk_14 = 0;
+        m_unk_18 = 0;
+        m_unk_1C = 0;
+        return;
+    }
+    int channels = chunk->m_unk_16;
+    if ((chunk->m_unk_20 - channels * 7) * 2 % channels != 0)
+        printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
 }
 
 VoxMSWavSubDecoderMSADPCM::~VoxMSWavSubDecoderMSADPCM()

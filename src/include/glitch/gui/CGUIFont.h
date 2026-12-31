@@ -34,7 +34,7 @@ struct CGUIFont : glitch::gui::IGUIFontBitmap {
     virtual int getKerningWidth(const wchar_t * = 0, const wchar_t * = 0) const; // slot +0x38 0x304e66
     virtual int getKerningHeight() const; // slot +0x3C 0x304d8c
     HEADER_INLINE virtual void setTracking(int); // slot +0x40 0x3060c6
-    HEADER_INLINE virtual bool getTracking() const; // slot +0x44 0x3060cc
+    HEADER_INLINE virtual int getTracking() const; // slot +0x44 0x3060cc
     virtual glitch::gui::IGUISpriteBank *getSpriteBank() const; // slot +0x48 0x304d98
     virtual unsigned int getSpriteNoFromChar(const wchar_t *) const; // slot +0x4C 0x304e3a
 

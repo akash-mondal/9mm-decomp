@@ -20,6 +20,7 @@ struct CMeshBuffer : glitch::IReferenceCounted {
     CMeshBuffer(glitch::video::IVideoDriver *, glitch::collada::SMesh &, unsigned int, const glitch::collada::SBufferConfig &, const glitch::collada::SBufferConfig &); // 0x39bd12
 
     boost::intrusive_ptr<const glitch::video::CVertexStreams> getVertexStreams() const { return m_unk_8; } // only inlined in the original
+    FORCE_INLINE unsigned int getVertexCount() const { return getVertexStreams()->m_data; }
     boost::intrusive_ptr<glitch::video::CVertexStreams> m_unk_8; // +0x8
     glitch::video::CPrimitiveStream m_primitiveStream; // +0xC
     glitch::video::CDriverBinding *m_unk_24; // +0x24

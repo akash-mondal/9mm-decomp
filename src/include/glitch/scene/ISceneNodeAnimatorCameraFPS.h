@@ -8,7 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x14 (never allocated alone)
 struct ISceneNodeAnimatorCameraFPS : glitch::scene::ISceneNodeAnimator {
-    HEADER_INLINE virtual ~ISceneNodeAnimatorCameraFPS(); // slot +0x08 0x357664
+    HEADER_INLINE virtual ~ISceneNodeAnimatorCameraFPS() HEADER_EMPTY_BODY // slot +0x08 0x357664
     virtual float getMoveSpeed() const = 0; // slot +0x54
     virtual void setMoveSpeed(float) = 0; // slot +0x58
     virtual float getRotateSpeed() const = 0; // slot +0x5C

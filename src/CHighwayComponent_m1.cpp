@@ -183,9 +183,9 @@ void CHighwayComponent::Update(int dtMs)
                 node->setVisible(true);
 
                 glitch::core::vector3df pos;
-                pos.X = m_componentHighway->m_unk_18 + 0.0f;
-                pos.Y = distF + m_componentHighway->m_unk_1C;
-                pos.Z = m_componentHighway->m_unk_20 + 0.0f;
+                pos.X = m_componentHighway->m_unk_18.X + 0.0f;
+                pos.Y = distF + m_componentHighway->m_unk_18.Y;
+                pos.Z = m_componentHighway->m_unk_18.Z + 0.0f;
                 node->setPosition(pos);
 
                 for (unsigned int s = 0; s < signNodes.size(); ++s)

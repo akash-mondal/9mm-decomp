@@ -11,6 +11,7 @@ void releaseProcessBuffer(void *);
 // size about 0x4 (never allocated alone), from glitch::core::SScopedProcessArray<unsigned short>
 template<typename T0> struct SScopedProcessArray {
     SScopedProcessArray() : m_data(0) {}
+    explicit SScopedProcessArray(T0 *data) : m_data(data) {}
     explicit SScopedProcessArray(int count) : m_data(static_cast<T0 *>(glitch::core::allocProcessBuffer(count * sizeof(T0)))) {}
     ~SScopedProcessArray() { reset(); }
     T0 *get() const { return m_data; }

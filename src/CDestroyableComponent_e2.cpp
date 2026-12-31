@@ -103,7 +103,7 @@ void CDestroyableComponent::Die()
     CAnimationComponent *animation = m_gameObject->m_animationComponent;
     animation->PlayAnimation(m_unk_28, 0);
     if (animation->m_unk_14 != 0)
-        animation->m_unk_34 = false;
+        animation->m_controllers[0].m_unk_34 = false;
 
     PlayDestroySound();
     PlayDieEffect();

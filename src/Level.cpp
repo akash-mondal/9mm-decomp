@@ -922,7 +922,8 @@ CLevel::CLevel(bool isMenuLevel)
     m_unk_CC = false;
     m_unk_140 = 0;
 
-    new CAIController(m_gameObjectManager->GetComponentTemplateFromObject(13502, 0x16));
+    void *aiTemplate = m_gameObjectManager->GetComponentTemplateFromObject(13502, 0x16);
+    new CAIController(aiTemplate);
     new CLuaScriptManager();
     m_postEffects = new PostEffects(g_sceneManager);
     m_lensFlareSceneNode = NULL;
@@ -1174,6 +1175,7 @@ void CLevel::StartCinematic(const glitch::core::vector3df &target, float duratio
     if (GetPlayerBaseComponent())
         static_cast<CPlayerBaseComponent *>(GetPlayerBaseComponent())->ClearHurtEffects();
 
+    {
     CZonesManager *zones = CZonesManager::GetInstance();
     for (std::vector<CZone *>::iterator it = zones->m_unk_24.begin(); it != zones->m_unk_24.end(); ++it) {
         CZone *zone = *it;
@@ -1184,6 +1186,7 @@ void CLevel::StartCinematic(const glitch::core::vector3df &target, float duratio
                     soldier->StopShootSound();
             }
         }
+    }
     }
 }
 

@@ -32,6 +32,7 @@ typedef video::SVertexStream::SMapBuffer<core::vector2df> TexCoordMap;
 typedef video::SVertexStream::SMapBuffer<video::SColor> ColorMap;
 typedef video::CPrimitiveStream::SMapBuffer<unsigned short> IndexMap;
 
+template<typename T0> inline void setValue(const video::SVertexStream::SMapBuffer<T0> &map, unsigned int index, const T0 &value) { if (map.m_unk_4) map[index] = value; }
 enum
 {
 	ATTRIBUTE_TEXCOORD0 = 1,
@@ -105,12 +106,9 @@ boost::intrusive_ptr<IMesh> createCubeMesh(unsigned int attributes, video::IVide
 		for (unsigned int i = 0; i < 24; ++i)
 		{
 			positions[i] = Vertices[i].Pos * size;
-			if (texCoords.m_unk_4)
-				texCoords[i] = Vertices[i].TCoords;
-			if (normals.m_unk_4)
-				normals[i] = Vertices[i].Normal;
-			if (colors.m_unk_4)
-				colors[i] = video::SColor(255, 255, 255, 255);
+			setValue(texCoords, i, Vertices[i].TCoords);
+			setValue(normals, i, Vertices[i].Normal);
+			setValue(colors, i, video::SColor(255, 255, 255, 255));
 		}
 	}
 
@@ -246,9 +244,12 @@ boost::intrusive_ptr<IMesh> createArrowMesh(unsigned int attributes, video::IVid
 	for (unsigned int i = 0; i < mesh2->getMeshBufferCount(); ++i)
 	{
 		boost::intrusive_ptr<CMeshBuffer> buffer = mesh2->getMeshBuffer(i);
-		VectorMap positions(buffer->m_unk_8->m_unk_14, video::EBMA_3);
+		VectorMap positions(buffer->m_unk_8->getStreams()[0], video::EBMA_3);
 		for (unsigned int j = 0; j < buffer->getVertexStreams()->m_data; ++j)
-			positions[j].Y += cylinderHeight;
+		{
+			const core::vector3df position = positions[j];
+			positions[j].set(position.X, position.Y + cylinderHeight, position.Z);
+		}
 		mesh->addMeshBuffer(buffer, 0, 0);
 	}
 
@@ -408,7 +409,7 @@ boost::intrusive_ptr<IMesh> createSphereMesh(unsigned int attributes, video::IVi
 			axz += AngleX;
 		}
 		// This is the doubled vertex on the initial position
-		memcpy(&positions[i], &positions[i - polyCountX], streams->m_unk_14.m_unk_E);
+		memcpy(&positions[i], &positions[i - polyCountX], streams->getStreams()[0].m_unk_E);
 		if (texCoords.m_unk_4)
 			texCoords[i].X = 1.0f;
 		++i;
@@ -706,13 +707,13 @@ void mapMeshBuffer(const boost::intrusive_ptr<CMeshBuffer> &buffer, VectorMap *p
 	video::CVertexStreams *streams = buffer->m_unk_8.get();
 
 	if (positions)
-		positions->reset(streams->m_unk_14, access);
+		positions->reset(streams->getStreams()[0], access);
 	if (texCoords && (streams->m_unk_4 & (1 << ATTRIBUTE_TEXCOORD0)))
-		texCoords->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_TEXCOORD0), &streams->m_unk_24, streams->m_unk_10), access);
+		texCoords->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_TEXCOORD0), &streams->getStreams()[1], streams->m_unk_10), access);
 	if (normals && (streams->m_unk_4 & (1 << ATTRIBUTE_NORMAL)))
-		normals->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_NORMAL), &streams->m_unk_24 + streams->m_unk_C, streams->m_unk_10), access);
+		normals->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_NORMAL), &streams->getStreams()[1] + streams->m_unk_C, streams->m_unk_10), access);
 	if (colors && (streams->m_unk_4 & (1 << ATTRIBUTE_COLOR)))
-		colors->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_COLOR), &streams->m_unk_24 + streams->m_unk_C, streams->m_unk_10), access);
+		colors->reset(*streams->getStream(static_cast<video::E_VERTEX_ATTRIBUTE>(ATTRIBUTE_COLOR), &streams->getStreams()[1] + streams->m_unk_C, streams->m_unk_10), access);
 }
 
 boost::intrusive_ptr<CMeshBuffer> createMeshBuffer(unsigned int attributes, video::IVideoDriver *driver, unsigned int vertexCount,

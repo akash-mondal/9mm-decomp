@@ -1,14 +1,40 @@
 #include "game/EvAcceleration.h"
-#include "functions.h"
-#include "globals.h"
 #include "game/RotateJoystick.h"
 #include "glitch/core/position2d.h"
 #include "game/FlashEventManager.h"
 #include "game/FlashManager.h"
 #include "game/GlobalEventManager.h"
+#include "glitch/core/irrMath.h"
+#include <cmath>
 
-extern int *g_005146a8;
-extern int *g_005146c8;
+extern int g_ScreenW;
+extern int g_ScreenH;
+
+// inline in the header of the original
+HEADER_INLINE void FlashEventableObject::SetState(int state)
+{
+    switch (m_unk_8)
+    {
+    case 1:
+    case 2:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        m_unk_4 = E_STATE_4;
+        return;
+    }
+
+    eState previousState = m_unk_4;
+    if (state != previousState)
+    {
+        m_unk_4 = static_cast<eState>(state);
+        OnStateChange(previousState);
+    }
+}
+
+static const double MIN_CHANGE = 0.02;
 
 int EvAcceleration::GetSize() const
 {
@@ -20,69 +46,56 @@ void RotateJoystick::SetPos(int, int)
 }
 
 RotateJoystick::RotateJoystick()
-    : FlashEventableObject()
-    , GyroscopeControl()
 {
-    m_unk_20 = 0;
-    m_unk_24 = 0;
-    m_unk_28 = 0;
-    m_unk_2C = 0;
     m_unk_8 = 5;
     SetState(E_STATE_0);
-    m_unk_20 = 0;
-    m_unk_24 = 0;
-    m_unk_28 = *g_005146c8;
-    m_unk_2C = *g_005146a8;
+    m_unk_20.m_unk_0 = 0;
+    m_unk_20.m_unk_4 = 0;
+    m_unk_20.m_unk_8 = g_ScreenW;
+    m_unk_20.m_unk_C = g_ScreenH;
     m_unk_C = 2;
 }
 
-void RotateJoystick::onEvent(float x, float y, float z, float gx, float gy, float gz)
+void RotateJoystick::onEvent(float x, float y, float z, float rotationX, float rotationY, float rotationZ)
 {
-    float diffX = m_unk_14 - x;
+    float diffX = m_unk_14.X - x;
     if (diffX < 0.0f) {
         diffX = -diffX;
     }
-    if (static_cast<double>(diffX) > 0.02) {
-        m_unk_14 = x;
+    if (diffX > MIN_CHANGE) {
+        m_unk_14.X = x;
     }
 
-    float diffY = m_unk_18 - y;
+    float diffY = m_unk_14.Y - y;
     if (diffY < 0.0f) {
         diffY = -diffY;
     }
-    if (static_cast<double>(diffY) > 0.02) {
-        m_unk_18 = y;
+    if (diffY > MIN_CHANGE) {
+        m_unk_14.Y = y;
     }
 
-    float diffZ = m_unk_1C - z;
+    float diffZ = m_unk_14.Z - z;
     if (diffZ < 0.0f) {
         diffZ = -diffZ;
     }
-    if (static_cast<double>(diffZ) > 0.02) {
-        m_unk_1C = z;
+    if (diffZ > MIN_CHANGE) {
+        m_unk_14.Z = z;
     }
 
     if (this == FlashManager::GetInstance()->GetEvManager()->GetObject(5)) {
-        EvAcceleration ev;
-        ev.m_unk_4 = 0x10;
-        ev.m_unk_8 = m_unk_14;
-        ev.m_unk_C = m_unk_18;
-        ev.m_unk_10 = m_unk_1C;
-        ev.m_unk_14 = gx;
-        ev.m_unk_18 = gy;
-        ev.m_unk_1C = gz;
-
+        SAxes rotation = { rotationX, rotationY, rotationZ };
+        EvAcceleration event(m_unk_14, rotation);
         if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
         }
-        GlobalEventManager::Singleton->raiseAsync(ev);
+        GlobalEventManager::Singleton->raiseAsync(event);
     }
 }
 
 bool RotateJoystick::IsPointIn(int x, int y) const
 {
-    return x >= m_unk_20 && y >= m_unk_24 && x <= m_unk_28 && y <= m_unk_2C;
+    return m_unk_20.isPointInside(glitch::core::position2d<int>(x, y));
 }
 
 RotateJoystick::~RotateJoystick()

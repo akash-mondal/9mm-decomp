@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponentBase.h"
+#include "glitch/core/vector2d.h"
 
 // size 0x14
 struct CComponentBuiltinCollisionPlane : IComponentBase {
@@ -11,8 +12,7 @@ struct CComponentBuiltinCollisionPlane : IComponentBase {
 
     HEADER_INLINE void Load(CMemoryStream *); // 0xf60d6
 
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
+    glitch::core::vector2df m_unk_4; // +0x4
     int m_unk_C; // +0xC
     int m_unk_10; // +0x10
 };

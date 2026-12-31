@@ -5,6 +5,7 @@
 #include "globals.h"
 #include "glitch/video/ITexture.h"
 
+DEFINED_IN_HEADER(
 bool glitch::video::IImageLoader::loadTextureHeader(glitch::io::IReadFile *readFile, glitch::video::STextureDesc &textureDesc) const
 {
     return 0;
@@ -19,3 +20,4 @@ bool glitch::video::IImageLoader::loadTextureData(glitch::io::IReadFile *a1, con
 {
     return 0;
 }
+)

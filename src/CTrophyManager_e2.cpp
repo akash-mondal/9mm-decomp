@@ -15,7 +15,7 @@
 #include "functions.h"
 #include "globals.h"
 
-extern glitch::IDevice **g_00514658;
+extern glitch::IDevice *g_device;
 
 namespace {
 const char *kAssertionFile = "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp";
@@ -39,7 +39,7 @@ void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
     stream.ReadData(&m_levelStatistics, 0x20);
 
     const char *fileName = AchievementPerLevelData::FILE_NAME;
-    glitch::io::IReadFile *file = (*g_00514658)->m_fileSystem->createAndOpenFile(fileName);
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(fileName);
     if (file) {
         const int fileSize = file->getSize();
         CMemoryStream data(fileSize);
@@ -58,43 +58,7 @@ CTrophyManager::CTrophyManager()
 
 void CTrophyManager::Reset()
 {
-    m_unk_0[0] = 0;
-    m_unk_0[1] = 0;
-    m_unk_0[2] = 0;
-    m_unk_0[3] = 0;
-    m_unk_0[4] = 0;
-    m_unk_0[5] = 0;
-    m_unk_0[6] = 0;
-    m_unk_0[7] = 0;
-    m_unk_0[8] = 0;
-    m_unk_0[9] = 0;
-    m_unk_0[10] = 0;
-    m_unk_0[11] = 0;
-    m_unk_0[12] = 0;
-    m_unk_0[13] = 0;
-    m_unk_0[14] = 0;
-    m_unk_0[15] = 0;
-    m_unk_0[16] = 0;
-    m_unk_0[17] = 0;
-    m_unk_0[18] = 0;
-    m_unk_0[19] = 0;
-    m_unk_0[20] = 0;
-    m_unk_0[21] = 0;
-    m_unk_0[22] = 0;
-    m_unk_0[23] = 0;
-    m_unk_0[24] = 0;
-    m_unk_0[25] = 0;
-    m_unk_0[26] = 0;
-    m_unk_0[27] = 0;
-    m_unk_0[28] = 0;
-    m_unk_0[29] = 0;
-    m_unk_0[30] = 0;
-    m_unk_0[31] = 0;
-    m_unk_0[32] = 0;
-    m_unk_0[33] = 0;
-    m_unk_0[34] = 0;
-    m_unk_0[35] = 0;
-    m_unk_24 = 0;
+    memset(m_unk_0, 0, 0x26);
     m_unk_28 = 0;
     m_unk_2C = 0;
     m_unk_30 = 0;
@@ -110,14 +74,7 @@ void CTrophyManager::Reset()
     m_unk_58 = 0;
     m_unk_5C = 0;
     m_unk_60 = 0;
-    m_levelStatistics = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_78 = 0;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
+    memset(&m_levelStatistics, 0, 8 * sizeof(int));
     m_achievementsThisLevel.resize(0, 0);
     m_achievementsThisLevel.reserve(0x26);
     m_unk_94 = 1;
@@ -129,28 +86,14 @@ void CTrophyManager::OnSpLevelStart()
     m_unk_38 = 1;
     m_unk_39 = 0;
     m_unk_49 = 1;
-    m_levelStatistics = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_78 = 0;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
+    memset(&m_levelStatistics, 0, 8 * sizeof(int));
     m_achievementsThisLevel.resize(0, 0);
 }
 
 void CTrophyManager::OnMpMatchStarted()
 {
     m_unk_4C = 0;
-    m_levelStatistics = 0;
-    m_unk_68 = 0;
-    m_unk_6C = 0;
-    m_unk_70 = 0;
-    m_unk_74 = 0;
-    m_unk_78 = 0;
-    m_unk_7C = 0;
-    m_unk_80 = 0;
+    memset(&m_levelStatistics, 0, 8 * sizeof(int));
     m_achievementsThisLevel.resize(0, 0);
 }
 

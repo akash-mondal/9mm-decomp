@@ -1,52 +1,222 @@
+// Copyright (C) 2002-2009 Nikolaus Gebhardt
+// This file is part of the "Irrlicht Engine".
+// For conditions of distribution and use, see copyright notice in irrlicht.h
+// Altered: the version of the Glitch engine, without collision response.
 #include "glitch/scene/CSceneNodeAnimatorCameraFPS.h"
-#include "functions.h"
-#include "globals.h"
-#include "glitch/scene/ISceneNodeAnimator.h"
+#include "glitch/SEvent.h"
+#include "glitch/core/CMatrix4.h"
+#include "glitch/gui/ICursorControl.h"
+#include "glitch/scene/ICameraSceneNode.h"
 
-void glitch::scene::CSceneNodeAnimatorCameraFPS::setMoveSpeed(float value)
-{
-    m_moveSpeed = value;
+namespace glitch {
+namespace scene {
+
+namespace {
+
+enum { EVENT_MOUSE = 1, EVENT_KEY = 2 };
+enum { MOUSE_MOVED = 6 };
+const E_SCENE_NODE_TYPE CAMERA = static_cast<E_SCENE_NODE_TYPE>(0x5f6d6163);
+
 }
 
-void glitch::scene::CSceneNodeAnimatorCameraFPS::setRotateSpeed(float value)
+ISceneNodeAnimator *CSceneNodeAnimatorCameraFPS::createClone()
 {
-    m_rotateSpeed = value;
+    return new CSceneNodeAnimatorCameraFPS(m_cursorControl, m_rotateSpeed, m_moveSpeed * 1000.0f, m_unk_1C, m_keyMap, m_unk_58, m_noVerticalMovement);
 }
 
-bool glitch::scene::CSceneNodeAnimatorCameraFPS::isEventReceiverEnabled() const
+void CSceneNodeAnimatorCameraFPS::animateNode(ISceneNode *node, unsigned int timeMs)
 {
-    return 1;
+    if (node->getType() != CAMERA) {
+        return;
+    }
+
+    ICameraSceneNode *camera = static_cast<ICameraSceneNode *>(node);
+    if (m_firstUpdate) {
+        if (m_cursorControl) {
+            m_unk_44 = m_unk_3C = m_cursorControl->getRelativePosition();
+        }
+        m_unk_20 = timeMs;
+        m_firstUpdate = false;
+    }
+
+    const float timeDiff = static_cast<float>(timeMs - m_unk_20);
+    m_unk_20 = timeMs;
+
+    core::vector3df position = camera->getPosition();
+    core::vector3df target = camera->getTarget() - camera->getAbsolutePosition();
+    core::vector3df relativeRotation = target.getHorizontalAngle();
+
+    if (m_cursorControl) {
+        if (m_unk_44 != m_unk_3C) {
+            rotate(relativeRotation);
+            m_cursorControl->setPosition(0.5f, 0.5f);
+            m_unk_44 = m_unk_3C = m_cursorControl->getRelativePosition();
+        }
+    } else {
+        rotate(relativeRotation);
+        m_unk_3C = m_unk_44;
+    }
+
+    target.set(0.0f, 0.0f, 100.0f);
+    core::vector3df direction = target;
+
+    core::matrix4 rotation;
+    rotation.setRotationDegrees(core::vector3df(relativeRotation.X, relativeRotation.Y, 0.0f));
+    rotation.transformVect(target);
+
+    if (m_noVerticalMovement) {
+        rotation.setRotationDegrees(core::vector3df(0.0f, relativeRotation.Y, 0.0f));
+        rotation.transformVect(direction);
+    } else {
+        direction = target;
+    }
+    direction.normalize();
+
+    if (m_unk_4C[EKA_MOVE_FORWARD]) {
+        position += direction * timeDiff * m_moveSpeed;
+    }
+    if (m_unk_4C[EKA_MOVE_BACKWARD]) {
+        position -= direction * timeDiff * m_moveSpeed;
+    }
+
+    core::vector3df strafe = target;
+    strafe = strafe.crossProduct(camera->getUpVector());
+    if (m_noVerticalMovement) {
+        strafe.Y = 0.0f;
+    }
+    strafe.normalize();
+
+    if (m_unk_4C[EKA_STRAFE_LEFT]) {
+        position += strafe * timeDiff * m_moveSpeed;
+    }
+    if (m_unk_4C[EKA_STRAFE_RIGHT]) {
+        position -= strafe * timeDiff * m_moveSpeed;
+    }
+    if (m_unk_4C[EKA_JUMP_UP]) {
+        position += camera->getUpVector() * timeDiff * m_unk_1C;
+    }
+
+    camera->setPosition(position);
+
+    m_unk_24 = target;
+    target += position;
+    camera->setTarget(target);
 }
 
-float glitch::scene::CSceneNodeAnimatorCameraFPS::getMoveSpeed() const
+CSceneNodeAnimatorCameraFPS::CSceneNodeAnimatorCameraFPS(gui::ICursorControl *cursorControl, float rotateSpeed, float moveSpeed, float jumpSpeed, SKeyMap *keyMap, unsigned int keyMapSize, bool noVerticalMovement)
+    : m_cursorControl(cursorControl), m_unk_10(88.0f), m_moveSpeed(moveSpeed / 1000.0f), m_rotateSpeed(rotateSpeed), m_unk_1C(jumpSpeed), m_unk_20(0),
+      m_firstUpdate(true), m_noVerticalMovement(noVerticalMovement), m_keyMap(keyMap), m_unk_58(keyMapSize)
 {
-    return m_moveSpeed;
+    if (m_cursorControl) {
+        m_cursorControl->grab();
+    }
+    allKeysUp();
+
+    if (!m_keyMap || !m_unk_58) {
+        m_unk_30.push_back(SCamKeyMap(EKA_MOVE_FORWARD, KEY_UP));
+        m_unk_30.push_back(SCamKeyMap(EKA_MOVE_BACKWARD, KEY_DOWN));
+        m_unk_30.push_back(SCamKeyMap(EKA_STRAFE_LEFT, KEY_LEFT));
+        m_unk_30.push_back(SCamKeyMap(EKA_STRAFE_RIGHT, KEY_RIGHT));
+        m_unk_30.push_back(SCamKeyMap(EKA_JUMP_UP, KEY_KEY_J));
+    } else {
+        setKeyMap(m_keyMap, m_unk_58);
+    }
 }
 
-float glitch::scene::CSceneNodeAnimatorCameraFPS::getRotateSpeed() const
-{
-    return m_rotateSpeed;
-}
-
-glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CSceneNodeAnimatorCameraFPS::getType() const
-{
-    return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(7);
-}
-
-void glitch::scene::CSceneNodeAnimatorCameraFPS::setVerticalMovement(bool value)
-{
-    m_unk_4C[7] = !value;
-}
-
-glitch::scene::CSceneNodeAnimatorCameraFPS::~CSceneNodeAnimatorCameraFPS()
+CSceneNodeAnimatorCameraFPS::~CSceneNodeAnimatorCameraFPS()
 {
     if (m_cursorControl) {
         m_cursorControl->drop();
     }
 }
 
-glitch::scene::ISceneNodeAnimator *glitch::scene::CSceneNodeAnimatorCameraFPS::createClone()
+bool CSceneNodeAnimatorCameraFPS::onEvent(const SEvent &event)
 {
-    glitch::scene::CSceneNodeAnimatorCameraFPS *sceneNodeAnimatorCameraFPS = new glitch::scene::CSceneNodeAnimatorCameraFPS(m_cursorControl, m_rotateSpeed, 1e+03f * m_moveSpeed, m_unk_1C, m_keyMap, m_unk_58, m_unk_4C[7]);
-    return sceneNodeAnimatorCameraFPS;
+    switch (event.m_unk_0) {
+    case EVENT_KEY:
+        for (unsigned int i = 0; i < m_unk_30.size(); ++i) {
+            if (m_unk_30[i].m_unk_4 == event.m_key) {
+                m_unk_4C[m_unk_30[i].m_unk_0] = event.m_isKeyPressed;
+                return true;
+            }
+        }
+        break;
+
+    case EVENT_MOUSE:
+        if (event.m_mouseEvent == MOUSE_MOVED) {
+            if (m_cursorControl) {
+                m_unk_44 = m_cursorControl->getRelativePosition();
+            } else {
+                m_unk_44.X = (event.m_mouseX - 320) / 640.0f + 0.5f;
+                m_unk_44.Y = (event.m_mouseY - 240) / 480.0f + 0.5f;
+            }
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
+void CSceneNodeAnimatorCameraFPS::setKeyMap(SKeyMap *map, unsigned int count)
+{
+    m_unk_30.clear();
+    for (unsigned int i = 0; i < count; ++i) {
+        switch (map[i].m_action) {
+        case EKA_MOVE_FORWARD:
+            m_unk_30.push_back(SCamKeyMap(EKA_MOVE_FORWARD, map[i].m_keyCode));
+            break;
+        case EKA_MOVE_BACKWARD:
+            m_unk_30.push_back(SCamKeyMap(EKA_MOVE_BACKWARD, map[i].m_keyCode));
+            break;
+        case EKA_STRAFE_LEFT:
+            m_unk_30.push_back(SCamKeyMap(EKA_STRAFE_LEFT, map[i].m_keyCode));
+            break;
+        case EKA_STRAFE_RIGHT:
+            m_unk_30.push_back(SCamKeyMap(EKA_STRAFE_RIGHT, map[i].m_keyCode));
+            break;
+        case EKA_JUMP_UP:
+            m_unk_30.push_back(SCamKeyMap(EKA_JUMP_UP, map[i].m_keyCode));
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void CSceneNodeAnimatorCameraFPS::setVerticalMovement(bool allow)
+{
+    m_noVerticalMovement = !allow;
+}
+
+float CSceneNodeAnimatorCameraFPS::getMoveSpeed() const
+{
+    return m_moveSpeed;
+}
+
+float CSceneNodeAnimatorCameraFPS::getRotateSpeed() const
+{
+    return m_rotateSpeed;
+}
+
+void CSceneNodeAnimatorCameraFPS::setMoveSpeed(float speed)
+{
+    m_moveSpeed = speed;
+}
+
+void CSceneNodeAnimatorCameraFPS::setRotateSpeed(float speed)
+{
+    m_rotateSpeed = speed;
+}
+
+bool CSceneNodeAnimatorCameraFPS::isEventReceiverEnabled() const
+{
+    return true;
+}
+
+E_SCENE_NODE_ANIMATOR_TYPE CSceneNodeAnimatorCameraFPS::getType() const
+{
+    return static_cast<E_SCENE_NODE_ANIMATOR_TYPE>(7);
+}
+
+}
 }

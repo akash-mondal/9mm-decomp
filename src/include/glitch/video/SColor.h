@@ -17,6 +17,7 @@ struct SColor {
         Alpha = a;
     }
     FORCE_INLINE SColor(const unsigned char (&bytes)[4]) { __builtin_memcpy(this, bytes, 4); } // SColor{{r, g, b, a}}
+    FORCE_INLINE explicit SColor(unsigned int value) { set(value, value >> 8, value >> 16, value >> 24); } // the bytes alpha, red, green, blue
     FORCE_INLINE unsigned int getAlpha() const { return Alpha; }
     FORCE_INLINE unsigned int getRed() const { return Red; }
     FORCE_INLINE unsigned int getGreen() const { return Green; }

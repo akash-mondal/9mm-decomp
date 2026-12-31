@@ -156,11 +156,11 @@ void CFpsParticleSystemSceneNode::Init()
         static_cast<glitch::video::E_BUFFER_USAGE>(1),
         0, NULL, true);
 
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[0],
         glitch::video::SVertexStreamData(m_unk_17C, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SParticleVertex)), false);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[2],
         glitch::video::SVertexStreamData(m_unk_17C, 12, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, sizeof(SParticleVertex)), false);
-    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24,
+    m_vertexStreams->setStream(&m_vertexStreams->getStreams()[1],
         glitch::video::SVertexStreamData(m_unk_17C, 16, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SParticleVertex)), false);
 
     m_unk_184 = m_sceneManager->m_unk_14->createBuffer(

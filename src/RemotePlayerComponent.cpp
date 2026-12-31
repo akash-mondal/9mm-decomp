@@ -1,3 +1,4 @@
+#include "game/CZone.h"
 #include "glitch/ps/PSConstants.h"
 #include "game/RemotePlayerComponent.h"
 #include "game/CBulletTime.h"

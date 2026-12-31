@@ -8,7 +8,7 @@
 #include "game/CContainerWaypoint.h"
 
 // size 0x30
-struct CComponentEnemySpawnPoint {
+struct CComponentEnemySpawnPoint : IComponentBase {
     HEADER_INLINE virtual ~CComponentEnemySpawnPoint() HEADER_EMPTY_BODY // slot +0x00 0x9bcea
 
     HEADER_INLINE CComponentEnemySpawnPoint(); // 0x9bb0e

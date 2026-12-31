@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/collada/IParticleSystemSceneNode.h"
 #include "glitch/collada/CSceneNode.h"
+#include "glitch/video/CMaterial.h"
 
 namespace glitch { namespace collada {
 // size 0x1AC
@@ -15,22 +16,24 @@ struct CRootSceneNode : glitch::collada::CSceneNode {
     // size about 0x4 (never allocated alone)
     struct CMaterialParameterInfo {
 
-        glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> *m_unk_0; // +0x0
+        boost::intrusive_ptr<glitch::video::CMaterial> m_unk_0; // +0x0
     };
     // size about 0x8 (never allocated alone)
     struct SMaterialInfo {
+        SMaterialInfo(glitch::collada::SMaterial *material, const boost::intrusive_ptr<glitch::video::CMaterial> &instance) : m_material(material), m_instance(instance) {}
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        glitch::collada::SMaterial *m_material; // +0x0
+        boost::intrusive_ptr<glitch::video::CMaterial> m_instance; // +0x4
     };
     // size about 0x14 (never allocated alone)
     struct SURLLink {
+        enum E_TARGET { ET_MATERIAL = 0, ET_MATERIAL_RENDERER = 1 };
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
-        int m_unk_10; // +0x10
+        E_TARGET m_targetType; // +0x0
+        const char *m_url; // +0x4
+        union { glitch::video::CMaterial *m_material; glitch::video::CMaterialRenderer *m_materialRenderer; }; // +0x8
+        unsigned short m_parameter; // +0xC
+        unsigned int m_arrayIndex; // +0x10
     };
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x2e9a02
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x2e9762
@@ -86,9 +89,4 @@ AT(glitch::collada::CRootSceneNode, m_unk_19C, 0x19C);
 SIZE_IS(glitch::collada::CRootSceneNode::CMaterialParameterInfo, 0x4); // estimated
 AT(glitch::collada::CRootSceneNode::CMaterialParameterInfo, m_unk_0, 0x0);
 SIZE_IS(glitch::collada::CRootSceneNode::SMaterialInfo, 0x8); // estimated
-AT(glitch::collada::CRootSceneNode::SMaterialInfo, m_unk_0, 0x0);
-AT(glitch::collada::CRootSceneNode::SMaterialInfo, m_unk_4, 0x4);
 SIZE_IS(glitch::collada::CRootSceneNode::SURLLink, 0x14); // estimated
-AT(glitch::collada::CRootSceneNode::SURLLink, m_unk_0, 0x0);
-AT(glitch::collada::CRootSceneNode::SURLLink, m_unk_8, 0x8);
-AT(glitch::collada::CRootSceneNode::SURLLink, m_unk_10, 0x10);

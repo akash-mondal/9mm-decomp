@@ -14,7 +14,7 @@ struct SCamera {
     float m_unk_C; // +0xC
     float m_unk_10; // +0x10
     float m_unk_14; // +0x14
-    int m_unk_18; // +0x18
+    const char *m_unk_18; // +0x18, the node to look at
 };
 }}
 SIZE_IS(glitch::collada::SCamera, 0x1C); // estimated

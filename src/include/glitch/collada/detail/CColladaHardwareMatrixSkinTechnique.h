@@ -11,9 +11,11 @@ struct CColladaHardwareMatrixSkinTechnique : glitch::collada::detail::IColladaSk
     struct SHardwareData;
     // size not seen
     struct SHardwareData {
-        int m_unk_0; // the map node leaves room for 4 bytes behind the key
+        unsigned short m_unk_0; // the parameter of the matrices
+        unsigned short m_unk_2; // the parameter of the weight count
+        SHardwareData() : m_unk_0(0xffff), m_unk_2(0xffff) {}
     };
-    HEADER_INLINE virtual ~CColladaHardwareMatrixSkinTechnique(); // slot +0x00 0x3a14fc
+    HEADER_INLINE virtual ~CColladaHardwareMatrixSkinTechnique() HEADER_EMPTY_BODY // slot +0x00 0x3a14fc
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a1050
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a0d02
     virtual void prepareCache(); // slot +0x10 0x3a11e2
@@ -24,7 +26,7 @@ struct CColladaHardwareMatrixSkinTechnique : glitch::collada::detail::IColladaSk
     virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *); // slot +0x24 0x3a0d18
 
     CColladaHardwareMatrixSkinTechnique(glitch::collada::SSkin &, glitch::collada::SSkinCache &); // 0x3a11a2
-    static int checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a0d48
+    static bool checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a0d48
     void preparePtrCache(); // 0x3a0df8
 
     std::map<unsigned short, glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::SHardwareData, std::less<unsigned short>, glitch::core::SAllocator<std::pair<const unsigned short, glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::SHardwareData> > > m_unk_10; // +0x10

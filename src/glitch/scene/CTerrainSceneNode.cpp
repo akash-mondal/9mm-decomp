@@ -244,9 +244,9 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 
 	boost::intrusive_ptr<CMeshBuffer> mb = boost::static_pointer_cast<CMeshBuffer>(m_mesh->getMeshBuffer(0));
 	boost::intrusive_ptr<video::CVertexStreams> streams = mb->m_unk_8;
-	boost::intrusive_ptr<video::IBuffer> buffer = streams->m_unk_14.m_unk_0;
+	boost::intrusive_ptr<video::IBuffer> buffer = streams->getStreams()[0].m_unk_0;
 	boost::intrusive_ptr<video::CVertexStreams> renderStreams = m_meshBuffer->m_unk_8;
-	boost::intrusive_ptr<video::IBuffer> renderBuffer = renderStreams->m_unk_14.m_unk_0;
+	boost::intrusive_ptr<video::IBuffer> renderBuffer = renderStreams->getStreams()[0].m_unk_0;
 
 	if (!buffer)
 	{
@@ -256,7 +256,7 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 		renderStreams->setupStreams(renderBuffer, 0xffffffff);
 	}
 
-	const unsigned int size = streams->m_unk_14.m_unk_E * numVertices;
+	const unsigned int size = streams->getStreams()[0].m_unk_E * numVertices;
 	buffer->reset(size, new unsigned char[size], true);
 	streams->m_data = numVertices;
 	renderBuffer->reset(size, new unsigned char[size], true);
@@ -275,16 +275,16 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 		Vector3Stream positions(streams->getStreams()[0], MAP_WRITE);
 		Vector2Stream texCoords;
 		if (attributes & TEX_COORD0_BIT)
-			texCoords.reset(*streams->getStream(video::EVA_TEX_COORD0, &streams->m_unk_24, streams->m_unk_10), MAP_WRITE);
+			texCoords.reset(*streams->getStream(video::EVA_TEX_COORD0, &streams->getStreams()[1], streams->m_unk_10), MAP_WRITE);
 		Vector2Stream texCoords2;
 		if (attributes & TEX_COORD1_BIT)
-			texCoords2.reset(*streams->getStream(video::EVA_TEX_COORD1, &streams->m_unk_34, streams->m_unk_10), MAP_WRITE);
+			texCoords2.reset(*streams->getStream(video::EVA_TEX_COORD1, &streams->getStreams()[2], streams->m_unk_10), MAP_WRITE);
 		Vector3Stream normals;
 		if (attributes & NORMAL_BIT)
-			normals.reset(*streams->getStream(video::EVA_NORMAL, &streams->m_unk_24 + streams->m_unk_C, streams->m_unk_10), MAP_WRITE);
+			normals.reset(*streams->getStream(video::EVA_NORMAL, &streams->getStreams()[1] + streams->m_unk_C, streams->m_unk_10), MAP_WRITE);
 		ColorStream colors;
 		if (attributes & COLOR0_BIT)
-			colors.reset(*streams->getStream(video::EVA_COLOR0, &streams->m_unk_24 + streams->m_unk_C, streams->m_unk_10), MAP_WRITE);
+			colors.reset(*streams->getStream(video::EVA_COLOR0, &streams->getStreams()[1] + streams->m_unk_C, streams->m_unk_10), MAP_WRITE);
 
 		// Read the heightmap to get the vertex data
 		// Apply positions changes, scaling changes
@@ -342,10 +342,10 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	// We copy the data to the renderBuffer, after the normals have been calculated.
 	{
 		Vector3Stream positions;
-		positions.m_vertexStream = &streams->m_unk_14;
-		positions.m_unk_4 = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->m_unk_14.m_unk_0->m_vertex)) + streams->m_unk_14.m_unk_4;
+		positions.m_vertexStream = &streams->getStreams()[0];
+		positions.m_unk_4 = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->getStreams()[0].m_unk_0->m_vertex)) + streams->getStreams()[0].m_unk_4;
 		Vector3Stream renderPositions(renderStreams->getStreams()[0], MAP_WRITE);
-		memcpy(renderPositions.m_unk_4, const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->m_unk_14.m_unk_0->m_vertex)) + streams->m_unk_14.m_unk_4, size);
+		memcpy(renderPositions.m_unk_4, const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->getStreams()[0].m_unk_0->m_vertex)) + streams->getStreams()[0].m_unk_4, size);
 
 		for (int i = 0; i < numVertices; ++i)
 			renderPositions[i] = positions[i] * m_terrainData.m_unk_2C + m_terrainData.m_unk_4;

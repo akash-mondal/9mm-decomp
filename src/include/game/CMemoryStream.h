@@ -48,6 +48,13 @@ struct CMemoryStream {
     void WriteBlockEnd(); // 0x1a99aa
     void Write(bool); // 0x1a9a6e
 
+    FORCE_INLINE void Skip(int length)
+    {
+        m_unk_C += length;
+        if (m_unk_C > m_unk_8)
+            printf("assert %s failed(%d) %s\n", "m_pos <= m_length", 26, "../../src/IO/Memory/MemoryStream.h");
+    }
+
     char *m_unk_0; // +0x0
     unsigned int m_unk_4; // +0x4
     int m_unk_8; // +0x8

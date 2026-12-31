@@ -11,6 +11,9 @@ const unsigned int CastsShadow = 0x800;
 }
 }
 
+
+
+// place unknown
 namespace glitch {
 namespace scene {
 void IMeshSceneNode::setNodeHierarchyAsShadowCaster(bool castsShadow)

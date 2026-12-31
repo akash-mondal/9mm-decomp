@@ -51,7 +51,7 @@ struct CMaterial {
     int m_unk_0; // +0x0
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> m_unk_4; // +0x4
     glitch::video::CMaterial::SStateWithoutRenderState m_stateWithoutRenderState; // +0x8
-    int m_unk_C; // +0xC
+    unsigned int *m_unk_C; // +0xC, the hash code of each technique
     glitch::core::detail::SSharedStringHeapEntry::SData *m_data; // +0x10
     unsigned char m_unk_14; // +0x14
     char pad_15[3]; // +0x15

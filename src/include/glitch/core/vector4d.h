@@ -10,11 +10,10 @@ template<typename T0> struct vector4d {
     FORCE_INLINE vector4d() {}
     FORCE_INLINE vector4d(T0 nx, T0 ny, T0 nz, T0 nw) : X(nx), Y(ny), Z(nz), W(nw) {}
     FORCE_INLINE vector4d(const vector4d<T0> &other) : X(other.X), Y(other.Y), Z(other.Z), W(other.W) {}
-    FORCE_INLINE vector4d<T0> &operator=(const vector4d<T0> &other) { for (int i = 0; i < 4; ++i) v[i] = other.v[i]; return *this; }
+    FORCE_INLINE vector4d<T0> &operator=(const vector4d<T0> &other) { for (int i = 0; i < 4; ++i) (&X)[i] = (&other.X)[i]; return *this; }
+    FORCE_INLINE bool operator==(const vector4d<T0> &other) const { return X == other.X && Y == other.Y && Z == other.Z && W == other.W; }
+    FORCE_INLINE bool operator!=(const vector4d<T0> &other) const { return !(*this == other); }
 
-    union {
-        struct { T0 X, Y, Z, W; };
-        T0 v[4];
-    };
+    T0 X, Y, Z, W;
 };
 }}

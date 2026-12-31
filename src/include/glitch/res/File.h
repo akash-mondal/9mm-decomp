@@ -22,13 +22,21 @@ struct File {
     // the first bytes of every file
     struct SHeader {
         char m_magic[4]; // +0x0, "BRES"
-        char pad_4[4]; // +0x4
+        unsigned short m_unk_4; // +0x4
+        unsigned short m_flags; // +0x6, the highest bit is set when the pointers are ready
         int m_headerSize; // +0x8
         unsigned int m_fileSize; // +0xC
         int m_offsetCount; // +0x10
         unsigned int m_base; // +0x14, the highest bit is set in a file with external data
-        char pad_18[8]; // +0x18
+        unsigned int *m_offsets; // +0x18, the places of all pointers
+        char *m_strings; // +0x1C
         void *m_root; // +0x20
+        int m_externalNameOffset; // +0x24
+        int m_unk_28; // +0x28
+        int m_sharedSize; // +0x2C
+        int m_sharedCount; // +0x30
+        int m_isShared; // +0x34
+        int m_tailSize; // +0x38
     };
     const SHeader *getHeader() const { return static_cast<const SHeader *>(m_unk_0); }
 

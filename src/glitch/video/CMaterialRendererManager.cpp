@@ -204,7 +204,7 @@ bool CMaterialRendererManager::bindParameter(const SShaderParameterDef *def, uns
             os::Printer::log("subtype mismatch with shader parameter type", ELOGL_3);
             return false;
         }
-        boost::intrusive_ptr<IShader> ownShader = m_videoDriver->m_shaderManager->m_unk_4.get(shader->m_unk_2C);
+        boost::intrusive_ptr<IShader> ownShader = m_videoDriver->m_shaderManager->get(shader->m_unk_2C);
         SShaderParameterDef &ownDef = ownShader->m_parameterLists[stage].m_parameters[shaderParameter];
         ownDef = SShaderParameterDef(reinterpret_cast<const core::SSharedString &>(ownDef.m_data), type, ownDef.m_valueType, ownDef.m_subID, ownDef.m_arraySize, ownDef.m_index);
     }

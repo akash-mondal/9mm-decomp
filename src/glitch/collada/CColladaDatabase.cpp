@@ -297,7 +297,7 @@ enum EKeyType { KEY_CHAR = 0, KEY_SHORT = 1, KEY_FLOAT = 2 };
 
 inline unsigned int getKeyType(const SAnimation *animation)
 {
-    return animation->m_unk_1C ? *animation->m_unk_1C : static_cast<unsigned int>(KEY_FLOAT);
+    return animation->m_unk_1C ? animation->m_unk_1C->m_type : static_cast<unsigned int>(KEY_FLOAT);
 }
 
 // The keys of a track are stored as float, short or char: without a description they are floats.

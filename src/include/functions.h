@@ -56,8 +56,8 @@ float ClosestPointSegmentSegment(const glitch::core::vector3df &, const glitch::
 void AnimationEventCallback(const glitch::collada::STriggeredEvent &, void *); // 0x848ef
 int GetCurrentResolutionIndex(); // 0x9d923
 int RegisterEnums(lua_State *); // 0xf1bcf
-void *ReloadComponentTemplate(void *, int, CMemoryStream *); // 0xf4acf
-CComponentBuiltinCollisionPlane *GenerateComponentTemplate(int, CMemoryStream *); // 0xf5030
+IComponentBase *ReloadComponentTemplate(void *, int, CMemoryStream *); // 0xf4acf
+IComponentBase *GenerateComponentTemplate(int, CMemoryStream *); // 0xf5030
 int lua_stackDump(lua_State *); // 0x1015a2
 void *LuaAllocator(void *, void *, unsigned long, unsigned long); // 0x10185e
 int RestoreDefaultFov(lua_State *); // 0x102f8f
@@ -853,7 +853,7 @@ bool operator==(const glitch::core::SSharedString &, const char *); // 0x37d3e4
 void computeBoundingBox(const void *, glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE, unsigned int, unsigned int, unsigned int, glitch::core::aabbox3df &); // 0x39f3b0
 template<typename M0> void computeBoundingBox(const M0 *, unsigned int, unsigned int, unsigned int, glitch::core::aabbox3d<M0> &); // 0x39f7c4
 template<typename M0, typename M1> glitch::core::CMatrix4<M0> operator*(const glitch::core::CMatrix4<M0> &, const M1 &); // 0x3a445c
-bool overridePrimitiveStream(const glitch::video::CPrimitiveStream &, unsigned int, unsigned int, glitch::video::CPrimitiveStream &, unsigned int, int); // 0x3a8150
+int overridePrimitiveStream(const glitch::video::CPrimitiveStream &, unsigned int, unsigned int, glitch::video::CPrimitiveStream &, unsigned int, int); // 0x3a8150
 bool copyParameter(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned short, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short); // 0x3a8448
 void copyMaterialParameters(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<const glitch::video::CMaterial> &); // 0x3a88c1
 bool compareParameter(const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short); // 0x3a89f4
@@ -880,10 +880,10 @@ boost::intrusive_ptr<glitch::video::ITexture> fromString(const glitch::core::str
 glitch::core::stringc toString(const boost::intrusive_ptr<glitch::video::ITexture> &, glitch::video::IVideoDriver *); // 0x3a49f2
 int save(const glitch::video::CPrimitiveStream &, glitch::io::IWriteFile *, bool); // 0x3b037b
 int getVertexStreamsStride(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &); // 0x3b06de
-UnknownRet loadPS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b0773
+glitch::video::CPrimitiveStream loadPS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b0773
 int save(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, glitch::io::IWriteFile *, bool); // 0x3b0a8c
 void save(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &, glitch::io::IWriteFile *, bool, unsigned long *, unsigned long *); // 0x3b1145
-glitch::core::stringw loadVS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b11ed
+boost::intrusive_ptr<glitch::video::CVertexStreams> loadVS(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b11ed
 boost::intrusive_ptr<glitch::scene::CMeshBuffer> loadMB(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *); // 0x3b189f
 }}
 namespace glitch { namespace os {
@@ -909,8 +909,8 @@ boost::intrusive_ptr<glitch::scene::CMeshBuffer> createMeshBuffer(unsigned int, 
 void mapMeshBuffer(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector2df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::video::SColor> *, glitch::video::E_BUFFER_MAP_ACCESS); // 0x39c599
 }}}
 namespace glitch { namespace video {
-int A1R5G5B5toSColor(unsigned short); // 0x36a0fd
-int R5G6B5toSColor(unsigned short); // 0x36a17d
+glitch::video::SColor A1R5G5B5toSColor(unsigned short); // 0x36a0fd
+glitch::video::SColor R5G6B5toSColor(unsigned short); // 0x36a17d
 glitch::video::CImageLoaderBMP *createImageLoaderBMP(); // 0x36a2a1
 glitch::video::CImageLoaderPng *createImageLoaderPNG(); // 0x36af02
 void user_read_data_fcn(png_struct_def *, unsigned char *, unsigned long); // 0x36b056

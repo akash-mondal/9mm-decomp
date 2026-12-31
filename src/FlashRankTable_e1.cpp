@@ -4,6 +4,71 @@
 #include "game/FlashManager.h"
 #include "glitch/core/position2d.h"
 #include "glitch/core/rect.h"
+#include <cstdio>
+
+FlashRankTable::FlashRankTable(const char *name, int unk8, int rowCount, bool init)
+    : m_unk_10(),
+      m_unk_14(rowCount),
+      m_scaleRatio(1.0f)
+{
+    m_unk_10 = name;
+    m_unk_8 = unk8;
+    if (init) {
+        InitTable(name);
+    }
+    m_unk_C = 0xd;
+}
+
+void FlashRankTable::SetVisible(bool visible)
+{
+    FlashManager *manager = FlashManager::GetInstance();
+    for (unsigned int row = 0; m_unk_14.size() > row; ++row) {
+        for (unsigned int col = 0; m_unk_14[row].size() > col; ++col) {
+            manager->SetVisible(m_unk_14[row][col].c_str(), visible, false);
+        }
+    }
+}
+
+void FlashRankTable::FillInTableField(int row, int col, std::string text, int numCols, float scale)
+{
+    if (static_cast<int>(m_unk_14.size()) <= row || col >= numCols) {
+        return;
+    }
+
+    FlashManager *manager = FlashManager::GetInstance();
+    if (scale < 0.0f) {
+        manager->SetTextWithCorrection(
+            m_unk_14[row][col].c_str(), text.c_str(), false, scale, m_scaleRatio);
+    } else {
+        manager->SetTextScaled(
+            m_unk_14[row][col].c_str(), text.c_str(), false, m_scaleRatio);
+    }
+    manager->SetVisible(m_unk_14[row][col].c_str(), true, false);
+}
+
+std::string FlashRankTable::XPIntToString(int value)
+{
+    char text[50];
+    if (value > 999999) {
+        value = 999999;
+    }
+    sprintf(text, "%d", value);
+    return std::string(text);
+}
+
+std::string FlashRankTable::IntToString(int value)
+{
+    char text[50];
+    sprintf(text, "%d", value);
+    return std::string(text);
+}
+
+void FlashRankTable::SetScaleRatio(float ratio)
+{
+    if (ratio < 1.0f) {
+        m_scaleRatio = ratio;
+    }
+}
 
 bool FlashRankTable::IsPointIn(int value, int value2) const
 {

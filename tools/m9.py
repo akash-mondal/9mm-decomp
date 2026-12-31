@@ -277,3 +277,4 @@ def match(path,inc,A,extra=(),starts=STARTS):
             take(k,match1(path,inc,L,extra,k))
     return {a:r[:3] for a,r in o.items()}
 # compiler with the qsort of Mac OS X since 30 December 18:43 UTC (gcc42/b/gcc/applesort.so)
+# 31 Dec: both machines use the same tools again (t9.py: live_names, other_symbol, imported)

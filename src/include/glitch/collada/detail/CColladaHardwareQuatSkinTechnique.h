@@ -11,10 +11,12 @@ struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkin
     struct SHardwareData;
     // size not seen
     struct SHardwareData {
-        int m_unk_0;
-        int m_unk_4;
+        unsigned short m_unk_0[2]; // the parameters of the real and the dual parts
+        unsigned short m_unk_4; // the parameter of the weight count
+        unsigned char m_unk_6;
+        SHardwareData() : m_unk_4(0xffff), m_unk_6(0xff) { m_unk_0[0] = 0xffff; m_unk_0[1] = 0xffff; }
     };
-    HEADER_INLINE virtual ~CColladaHardwareQuatSkinTechnique(); // slot +0x00 0x3a38a8
+    HEADER_INLINE virtual ~CColladaHardwareQuatSkinTechnique() HEADER_EMPTY_BODY // slot +0x00 0x3a38a8
     virtual glitch::core::aabbox3df computeBoundingBox(); // slot +0x08 0x3a3014
     virtual bool needOutputBuffer() const; // slot +0x0C 0x3a2a72
     virtual void prepareCache(); // slot +0x10 0x3a2c94
@@ -25,7 +27,7 @@ struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkin
     virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *); // slot +0x24 0x3a2a88
 
     CColladaHardwareQuatSkinTechnique(glitch::collada::SSkin &, glitch::collada::SSkinCache &); // 0x3a3166
-    static int checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a2ab8
+    static bool checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a2ab8
     void preparePtrCache(); // 0x3a2bae
 
     std::map<unsigned int, glitch::collada::detail::CColladaHardwareQuatSkinTechnique::SHardwareData> m_unk_10; // +0x10

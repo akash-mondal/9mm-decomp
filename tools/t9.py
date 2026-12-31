@@ -382,6 +382,53 @@ def link(objf,want,at=None):
     if len(_LK)>3: _LK.clear()
     _LK[ky]=(d,secs,so,ns,st,ind,sy,bytes(m),rel); return _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at)
 _LK={}
+def live_names(want,sy,secs,rel,m,d,ind,miss):
+    """those of the missing names that something alive refers to. The linker drops weak functions and tables that nobody uses (the original was linked with
+    dead_strip: boost::throw_exception and the exception classes behind lexical_cast are not in it). Alive: the function under test, every name of the original,
+    everything that is not weak, and what these refer to, the exception tables included. Only called when a name is missing."""
+    I=info(); place={}
+    for k,(n,t,se,de,v) in enumerate(sy):
+        if se and (t&0xe)==0xe: place.setdefault(se,{}).setdefault(v,[]).append(n)
+    order={k:sorted(c) for k,c in place.items()}
+    def atom(v): # names of the thing that lies at an address of the object file
+        for k,x in enumerate(secs,1):
+            if x[1]<=v<x[1]+max(x[2],1):
+                if (x[7]&0xff) in(6,7,8):
+                    ix=struct.unpack_from('<I',d,ind+4*(x[8]+(v-x[1])//(x[9] or 4)))[0]
+                    return [sy[ix][0]] if ix<0x40000000 else ['*%d'%k]
+                o=order.get(k); i=bisect.bisect_right(o,v)-1 if o else -1
+                return place[k][o[i]] if i>=0 else ['*%d'%k]
+        return []
+    refs={}
+    for x,w in zip(secs,rel):
+        if (x[7]&0xff) in(6,7,8): continue
+        i=0
+        while i<x[6]:
+            w0,w1=w[2*i],w[2*i+1]; i+=1
+            if w0&0x80000000:
+                at=x[1]+(w0&0xffffff); to=atom(w1)
+                if (w0>>24)&15 in(2,4): to=to+atom(w[2*i+1]); i+=1
+            else:
+                at=x[1]+w0
+                if (w1>>27)&1: to=[sy[w1&0xffffff][0]]
+                else:
+                    v=struct.unpack_from('<I',m,at)[0]
+                    if (w1>>24)&1: v=(v+at+4)&0xffffffff
+                    to=atom(v)
+            for a in atom(at): refs.setdefault(a,set()).update(to)
+    kind={n:(se,de) for n,t,se,de,v in sy if se}
+    todo=[n for n,(se,de) in kind.items() if n==want or (secs[se-1][0]!='__eh_frame' and (not de&0x80 or n in I['N2A'] or n in I['A2S'] or n in I['D']))]+['*%d'%k for k,x in enumerate(secs,1) if x[0]!='__eh_frame']
+    live=set()
+    while todo:
+        n=todo.pop()
+        if n in live: continue
+        live.add(n); todo+=refs.get(n,())
+        if n+'.eh' in kind: todo.append(n+'.eh')
+    return sorted(miss&live)
+DS=[]
+def other_symbol(a,b): # does another data symbol of the original start in a+1..b?
+    if not DS: DS.extend(sorted(set(x for x in info()['D'].values() if isinstance(x,int))))
+    j=bisect.bisect_right(DS,a); return j<len(DS) and DS[j]<=b
 def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
     I=info(); addr=[]; miss=[]; entry=None
     for n,t,se,de,v in sy:
@@ -391,7 +438,7 @@ def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
             if r is None: miss.append(n)
             addr.append(r or 0)
         else:
-            isdata=se and secs[se-1][0]!='__text'
+            isdata=se and secs[se-1][0] not in('__text','__StaticInit') # the start-up routine is code in a section of its own
             if n==want: entry=v; addr.append(SELF); continue
             r=None
             if not isdata:
@@ -404,6 +451,7 @@ def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
             if isdata: r=data_twin(n,want,at) or I['D'].get(n,I['ext'].get(n))
             addr.append(r if r is not None else B+v)
     if entry is None: raise LinkError(f'the file does not define {want}; it defines: '+', '.join(n for n,t,se,de,v in sy if se and secs[se-1][0]=="__text")[:600])
+    if miss: miss=live_names(want,sy,secs,rel,m,d,ind,set(miss))
     if miss: raise LinkError('unknown names (not in the original program): '+', '.join(miss[:12]))
     P=lambda a:struct.unpack_from('<I',m,a)[0]
     own={}; sec={} # own: place -> first symbol there that belongs to the original; sec: section -> places in order, with the symbol that counts
@@ -457,7 +505,7 @@ def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
                 k=ks.get(sn,()); j=bisect.bisect_right(k,v)
                 if j:
                     vv=k[j-1]; ad=sec[sn][vv][1]
-                    if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text'): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4)
+                    if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text' and v-vv<{'__literal4':4,'__literal8':8,'__literal16':16}.get(secs[sn-1][0],1<<30) and (vv==v or not other_symbol(ad,ad+v-vv))): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4); not beyond the next symbol of the original: that is an unnamed constant of ours
                 struct.pack_into('<I',m,at,t&0xffffffff)
     return struct.pack('<4I',B+entry,0,0,0)+bytes(m)
 CC=['clang-18','-target','i386-apple-macosx10.7','-mdynamic-no-pic','-fno-exceptions','-fno-rtti','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-fno-builtin','-fno-stack-protector','-mno-sse4.1','-D_GLIBCXX_EXTERN_TEMPLATE=0','-w','-nostdinc','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-isystem',os.popen('clang-18 -print-resource-dir').read().strip()+'/include']

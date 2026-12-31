@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
 // For conditions of distribution and use, see copyright notice in irrlicht.h
@@ -16,10 +17,114 @@
 #include "glitch/irrString.h"
 #include "glitch/core/aabbox3d.h"
 #include "game/CGameObject.h"
+#include "glitch/scene/CCameraSceneNode.h"
+#include "glitch/scene/CSceneManager.h"
+#include "glitch/video/CPrimitiveStream.h"
+#include "glitch/video/CVertexStreams.h"
+#include "glitch/video/IBuffer.h"
+#include "glitch/video/IVideoDriver.h"
+#include "glitch/video/ITexture.h"
 #include "functions.h"
 #include "globals.h"
+#include <iostream>
 
 namespace glitch { namespace scene {
+
+inline IBillboardSceneNode::IBillboardSceneNode(int id, const core::vector3df &position)
+	: ISceneNode(id, position, core::quaternion(), core::vector3df(1.0f, 1.0f, 1.0f))
+{
+}
+
+CBillboardSceneNode::CBillboardSceneNode(video::IVideoDriver *driver, int id, const core::vector3df &position, const core::dimension2df &size, video::SColor colorTop, video::SColor colorBottom)
+	: IBillboardSceneNode(id, position)
+{
+	const unsigned int VERTEX_COUNT = 4;
+
+	setSize(size);
+
+	m_unk_1D0 = video::CVertexStreams::allocate(static_cast<unsigned char>(1), 0x60000);
+	boost::intrusive_ptr<video::IBuffer> buffer = driver->createBuffer(video::EBT_0, video::EBU_4, sizeof(m_vertices), m_vertices, false);
+	m_unk_1D0->setupStreams(buffer, 0xffffffff);
+	m_unk_1D0->m_data = VERTEX_COUNT;
+
+	m_vertices[0].TCoords.set(1.0f, 1.0f);
+	m_vertices[0].Color = colorBottom;
+
+	m_vertices[1].TCoords.set(1.0f, 0.0f);
+	m_vertices[1].Color = colorTop;
+
+	m_vertices[3].TCoords.set(0.0f, 0.0f);
+	m_vertices[3].Color = colorTop;
+
+	m_vertices[2].TCoords.set(0.0f, 1.0f);
+	m_vertices[2].Color = colorBottom;
+}
+
+ISceneNode *CBillboardSceneNode::clone()
+{
+	video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+	CBillboardSceneNode *node = new CBillboardSceneNode(driver, m_id, m_position, m_size, video::SColor(255, 255, 255, 255), video::SColor(255, 255, 255, 255));
+	node->cloneMembers(this);
+	node->m_material = m_material;
+	return node;
+}
+
+void CBillboardSceneNode::render(void *data)
+{
+	const unsigned short NO_INDICES = 0xff;
+
+	video::IVideoDriver *driver = m_sceneManager->m_unk_14;
+	ICameraSceneNode *camera = m_sceneManager->m_cameraSceneNode;
+
+	if (!camera || !driver)
+		return;
+
+	// make billboard look to camera
+	core::vector3df pos = getAbsolutePosition();
+
+	core::vector3df campos = camera->getAbsolutePosition();
+	core::vector3df target = camera->getTarget();
+	core::vector3df up = camera->getUpVector();
+	core::vector3df view = target - campos;
+	view.normalize();
+
+	core::vector3df horizontal = view.crossProduct(up);
+	if (horizontal.getLength() == 0)
+		horizontal.set(up.Y, up.X, up.Z);
+	horizontal.normalize();
+	horizontal *= 0.5f * m_size.Width;
+
+	core::vector3df vertical = view.crossProduct(horizontal);
+	vertical.normalize();
+	vertical *= 0.5f * m_size.Height;
+
+	view *= -1.0f;
+
+	for (int i = 0; i < 4; ++i)
+		m_vertices[i].Normal = view;
+
+	m_vertices[0].Pos = pos + horizontal + vertical;
+	m_vertices[1].Pos = pos + horizontal - vertical;
+	m_vertices[3].Pos = pos - horizontal - vertical;
+	m_vertices[2].Pos = pos - horizontal + vertical;
+
+	m_vertices[0].Pos = pos + m_rotation * (m_vertices[0].Pos - pos);
+	m_vertices[1].Pos = pos + m_rotation * (m_vertices[1].Pos - pos);
+	m_vertices[3].Pos = pos + m_rotation * (m_vertices[3].Pos - pos);
+	m_vertices[2].Pos = pos + m_rotation * (m_vertices[2].Pos - pos);
+
+	// draw
+	if (data) {
+		driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
+		driver->setMaterial(m_material, 0);
+		driver->draw(m_unk_1D0, video::CPrimitiveStream(0, 4, 0, 4, NO_INDICES, video::EPT_TRIANGLE_STRIP), 0);
+	}
+}
+
+void CBillboardSceneNode::setMaterial(const boost::intrusive_ptr<video::CMaterial> &material)
+{
+	m_material = material;
+}
 
 void CBillboardSceneNode::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
@@ -73,6 +178,11 @@ unsigned int CBillboardSceneNode::getMaterialCount() const
 	return 1;
 }
 
+boost::intrusive_ptr<video::CMaterial> *CBillboardSceneNode::getMaterial(unsigned int value)
+{
+	return &m_material;
+}
+
 void CBillboardSceneNode::setSize(const glitch::core::dimension2df &size)
 {
 	m_size = size;
@@ -93,15 +203,23 @@ const glitch::core::aabbox3df &CBillboardSceneNode::getBoundingBox() const
 	return m_boundingBox;
 }
 
+bool CBillboardSceneNode::onRegisterSceneNode()
+{
+	m_sceneManager->registerNodeForRendering(this, m_material, reinterpret_cast<void *>(1), static_cast<E_SCENE_NODE_RENDER_PASS>(3), 0, 0x7fffffff);
+	return true;
+}
+
+E_SCENE_NODE_TYPE CBillboardSceneNode::getType() const
+{
+	return static_cast<E_SCENE_NODE_TYPE>(0x6c6c6962);
+}
+
+CBillboardSceneNode::~CBillboardSceneNode()
+{
+}
+
+IBillboardSceneNode::~IBillboardSceneNode()
+{
+}
+
 }}
-
-
-
-boost::intrusive_ptr<glitch::video::CMaterial> *glitch::scene::CBillboardSceneNode::getMaterial(unsigned int value)
-{
-    return &m_material;
-}
-
-glitch::scene::CBillboardSceneNode::~CBillboardSceneNode()
-{
-}

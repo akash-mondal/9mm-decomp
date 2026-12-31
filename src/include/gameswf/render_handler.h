@@ -53,6 +53,7 @@ struct render_handler {
     virtual void open() = 0; // slot +0x9C
     virtual void reset() = 0; // slot +0xA0
     HEADER_INLINE virtual void set_orientation(gameswf::orientation_mode); // slot +0xA4 0x43926c
+    virtual bool get_orientation() { return false; } // slot +0xA8
 
     bool m_unk_4; // +0x4
 };

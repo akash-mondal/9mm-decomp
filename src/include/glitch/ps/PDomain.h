@@ -11,7 +11,7 @@ struct PDomain {
     virtual void transform(const glitch::core::matrix4 &) = 0; // slot +0x08
     virtual float size() const = 0; // slot +0x0C
     virtual int getType() const = 0; // slot +0x10
-    virtual void copy() const = 0; // slot +0x14
+    virtual glitch::ps::PDomain *copy() const = 0; // slot +0x14
     virtual ~PDomain() {} // slot +0x18
 };
 }}

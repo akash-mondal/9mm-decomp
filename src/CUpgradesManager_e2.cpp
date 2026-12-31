@@ -152,11 +152,10 @@ void CUpgradesManager::MoneyBuyingSuccess(int moneyPack)
 
 void CUpgradesManager::GiveRewardLevelWin(int level)
 {
-    const unsigned int rewardMask = 1U << level;
-    if (m_unk_4 & rewardMask) {
+    if (m_unk_4 & (1 << level)) {
         return;
     }
-    m_unk_4 |= rewardMask;
+    m_unk_4 |= (1 << level);
     GetGameProgress()->m_trophyManager.OnMoneyReceived(20);
     m_unk_0 += 20;
 }
@@ -209,7 +208,6 @@ void CUpgradesManager::Reset()
     m_unk_4 = 0;
     m_armorManager->Reset();
     m_bulletsManager->Reset();
-    __builtin_memset(m_unk_10, 0, 44);
-    m_unk_10[44] = 0;
+    memset(m_unk_10, 0, 45);
     m_unk_3D = true;
 }

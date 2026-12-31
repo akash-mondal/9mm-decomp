@@ -22,7 +22,7 @@ struct CMaterialRenderer {
     static boost::intrusive_ptr<glitch::video::CMaterialRenderer> allocate(glitch::video::IVideoDriver *, unsigned short, const char *, const glitch::video::detail::material_renderer_manager::STechniqueList &, unsigned short, const glitch::video::SShaderParameterDef *const *, unsigned int, unsigned short, const unsigned short *); // 0x377442
 
     // used by IMaterialParameters
-    const glitch::video::SShaderParameterDef *getParameterDef(unsigned short id) const { return id < getParameterCount() ? &m_unk_20[id] : 0; }
+    const glitch::video::SShaderParameterDef *getParameterDef(unsigned short id) const { const bool isValid = id < getParameterCount(); return isValid ? &m_unk_20[id] : 0; }
     glitch::video::SRenderPass &getRenderPass(unsigned char technique, unsigned char pass) const { return m_unk_18[technique].m_renderPass[pass]; }
     unsigned char getTechniqueCount() const { return m_unk_10; }
     const glitch::video::STechnique &getTechnique(unsigned char technique) const { return m_unk_18[technique]; }

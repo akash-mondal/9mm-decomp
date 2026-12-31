@@ -23,8 +23,8 @@ struct CImage : glitch::IReferenceCounted {
     void copyToScaling(const boost::intrusive_ptr<glitch::video::CImage> &, int); // 0x36a042
     void copyToScalingBoxFilter(const boost::intrusive_ptr<glitch::video::CImage> &, int); // 0x36a0f4
 
-    glitch::core::stringw *m_unk_8; // +0x8
-    glitch::core::stringw *m_unk_C; // +0xC
+    unsigned char *m_unk_8; // +0x8, the pixels
+    unsigned char **m_unk_C; // +0xC, the smaller levels, with a null pointer at the end
     glitch::core::dimension2di m_unk_10; // +0x10
     unsigned int m_unk_18; // +0x18
     unsigned int m_unk_1C; // +0x1C

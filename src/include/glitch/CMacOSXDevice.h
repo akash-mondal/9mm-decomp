@@ -13,7 +13,7 @@ struct CMacOSXDevice : glitch::IDevice {
     struct CCursorControl;
     // size 0x38
     struct CCursorControl : glitch::gui::ICursorControl {
-        HEADER_INLINE virtual ~CCursorControl(); // slot +0x00 0x39aaf6
+        HEADER_INLINE virtual ~CCursorControl() HEADER_EMPTY_BODY // slot +0x00 0x39aaf6
         HEADER_INLINE virtual void setVisible(bool); // slot +0x0C 0x39a83c
         HEADER_INLINE virtual bool isVisible() const; // slot +0x10 0x39a63c
         HEADER_INLINE virtual void setPosition(const glitch::core::position2d<float> &); // slot +0x14 0x39a648
@@ -21,7 +21,7 @@ struct CMacOSXDevice : glitch::IDevice {
         HEADER_INLINE virtual void setPosition(const glitch::core::position2d<int> &); // slot +0x1C 0x39a6a0
         HEADER_INLINE virtual void setPosition(int, int); // slot +0x20 0x39a85a
         HEADER_INLINE virtual glitch::core::position2d<int> getPosition(); // slot +0x24 0x39a6dc
-        HEADER_INLINE virtual glitch::core::vector2df getRelativePosition(); // slot +0x28 0x39a952
+        HEADER_INLINE virtual glitch::core::position2d<float> getRelativePosition(); // slot +0x28 0x39a952
         HEADER_INLINE virtual void setReferenceRect(glitch::core::recti *); // slot +0x2C 0x39a8fe
 
         HEADER_INLINE CCursorControl(const glitch::core::dimension2di &, glitch::CMacOSXDevice *); // 0x39a5a4

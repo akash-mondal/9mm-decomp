@@ -12,7 +12,7 @@ namespace glitch { namespace scene {
 struct CCameraSceneNode : glitch::scene::ICameraSceneNode {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0) const; // slot +0x00 0x33c026
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions * = 0); // slot +0x04 0x33c63a
-    HEADER_INLINE virtual ~CCameraSceneNode(); // slot +0x08 0x2b6c4c
+    HEADER_INLINE virtual ~CCameraSceneNode() HEADER_EMPTY_BODY // slot +0x08 0x2b6c4c
     virtual bool onRegisterSceneNode(); // slot +0x10 0x33c8b2
     virtual void render(void *); // slot +0x1C 0x33c3ba
     virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x33bfe4

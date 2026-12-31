@@ -57,10 +57,10 @@ void CCylinderSceneNode::Init()
         static_cast<glitch::video::E_BUFFER_USAGE>(4),
         0, NULL, true);
 
-    m_unk_168->setStream(&m_unk_168->m_unk_14,
+    m_unk_168->setStream(&m_unk_168->getStreams()[0],
         glitch::video::SVertexStreamData(m_unk_16C, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, 0x10), false);
 
-    m_unk_168->setStream(&m_unk_168->m_unk_24,
+    m_unk_168->setStream(&m_unk_168->getStreams()[1],
         glitch::video::SVertexStreamData(m_unk_16C, 0xc, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, 0x10), false);
 
     m_unk_170 = m_sceneManager->m_unk_14->createBuffer(

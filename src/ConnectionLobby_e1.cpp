@@ -32,7 +32,7 @@ void ConnectionLobby::sendLeaveTeamPackage()
     addOutgoingPacket(dataPacket);
 }
 
-extern "C" int XP_API_GET_TIME(...);
+extern "C" int XP_API_GET_TIME();
 
 void ConnectionLobby::sendSetUserParameter(char *text, short value)
 {

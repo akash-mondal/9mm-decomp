@@ -682,7 +682,7 @@ namespace video {
 
 inline SVertexStream &getStream(CVertexStreams *streams, unsigned int index)
 {
-    return reinterpret_cast<SVertexStream (&)[1]>(streams->m_unk_14)[index];
+    return streams->getStreams()[index];
 }
 
 template<typename T0> template<typename M0, typename M1, typename M2, typename M3, typename M4>
@@ -690,8 +690,8 @@ void CParticleSystemBaker<T0>::bake(const ps::IParticleContext<T0> *context, con
 {
     // every particle starts as a copy of the mesh
     const unsigned short stride = getStream(target, 0).m_unk_E;
-    boost::intrusive_ptr<IBuffer> targetBuffer = target->m_unk_14.m_unk_0;
-    boost::intrusive_ptr<const IBuffer> meshBuffer = mesh->m_unk_14.m_unk_0;
+    boost::intrusive_ptr<IBuffer> targetBuffer = target->getStreams()[0].m_unk_0;
+    boost::intrusive_ptr<const IBuffer> meshBuffer = mesh->getStreams()[0].m_unk_0;
     char *to = (char *)targetBuffer->map(EBMA_2);
     const char *from = (const char *)meshBuffer->map(EBRMA_0);
     const unsigned int size = stride * mesh->m_data;
@@ -768,7 +768,7 @@ template<typename T0, typename T1, typename T2, typename T3, typename T4, typena
     if (m_unk_90 && m_unk_8C) {
         PS_FREE(m_unk_90);
         m_unk_90 = 0;
-        m_pRenderData.m_vertexStreams->m_unk_14.m_unk_0->reset(0, 0, false);
+        m_pRenderData.m_vertexStreams->getStreams()[0].m_unk_0->reset(0, 0, false);
     }
 }
 
@@ -799,7 +799,7 @@ template<typename T0, typename T1, typename T2, typename T3, typename T4, typena
         m_unk_8C = false;
         m_unk_90 = buffer;
         m_unk_94 = size;
-        m_pRenderData.m_vertexStreams->m_unk_14.m_unk_0->reset(size, buffer, false);
+        m_pRenderData.m_vertexStreams->getStreams()[0].m_unk_0->reset(size, buffer, false);
     }
 }
 

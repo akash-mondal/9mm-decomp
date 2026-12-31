@@ -820,7 +820,7 @@ void CMinigameControls::updateTime(int delta)
             }
         } else if (m_unk_6C == CRANE_GRABBING) {
             CAnimationComponent *animation = m_unk_134->m_animationComponent;
-            if (!animation->m_unk_14 || (animation->m_unk_40 && !animation->m_unk_34)) {
+            if (!animation->m_unk_14 || (animation->m_controllers[0].m_unk_40 && !animation->m_controllers[0].m_unk_34)) {
                 m_unk_6C = CRANE_LOADED;
                 m_unk_84 = kCraneBounds;
                 area->ShowCraneButtons("", "");
@@ -849,7 +849,7 @@ void CMinigameControls::updateTime(int delta)
             }
             if (!m_unk_80) {
                 CAnimationComponent *animation = m_unk_134->m_animationComponent;
-                if (!animation->m_unk_14 || (animation->m_unk_40 && !animation->m_unk_34)) {
+                if (!animation->m_unk_14 || (animation->m_controllers[0].m_unk_40 && !animation->m_controllers[0].m_unk_34)) {
                     VoxSoundManager::GetInstance()->Stop("sfx_crane_arm_move_start_loop", 0);
                     VoxSoundManager::GetInstance()->Stop("sfx_activate_crane_idle_loop", 100);
                     VoxSoundManager::GetInstance()->Play("sfx_crane_arm_move_end", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);

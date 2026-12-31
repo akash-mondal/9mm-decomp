@@ -32,14 +32,14 @@ float glitch::video::CNullDriver::getClearDepth() const
     return 0.0f;
 }
 
-bool glitch::video::CNullDriver::getPolygonModeBack() const
+glitch::video::E_POLYGON_MODE glitch::video::CNullDriver::getPolygonModeBack() const
 {
-    return 0;
+    return static_cast<glitch::video::E_POLYGON_MODE>(0);
 }
 
-bool glitch::video::CNullDriver::getPolygonModeFront() const
+glitch::video::E_POLYGON_MODE glitch::video::CNullDriver::getPolygonModeFront() const
 {
-    return 0;
+    return static_cast<glitch::video::E_POLYGON_MODE>(0);
 }
 
 void glitch::video::CNullDriver::getDepthRange(float &value, float &value2) const

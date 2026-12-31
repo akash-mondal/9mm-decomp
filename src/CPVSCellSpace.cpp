@@ -94,7 +94,7 @@ CPVSCellSpace &CPVSCellSpace::operator=(const CPVSCellSpace &other)
     return *this;
 }
 
-CPVSCellSpace::CPVSCellSpace()
+CPVSCellSpace::CPVSCellSpace() throw()
     : m_unk_0(0.0f, 0.0f, 0.0f),
       m_unk_C(0.0f, 0.0f, 0.0f),
       m_unk_18(0.0f, 0.0f, 0.0f),

@@ -6,3 +6,7 @@ bool glitch::video::CImageLoaderTGA::isALoadableFileExtension(const char *text) 
 {
     return !strstr(text, ".tga") ? strstr(text, ".TGA") != 0 : 1;
 }
+
+glitch::video::CImageLoaderTGA::~CImageLoaderTGA()
+{
+}

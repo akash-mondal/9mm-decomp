@@ -27,6 +27,15 @@ FORCE_INLINE unsigned short byteswap(const unsigned short &value)
     target[1] = source[0];
     return result;
 }
+FORCE_INLINE unsigned long long byteswap(const unsigned long long &value)
+{
+    unsigned long long result;
+    const char *source = reinterpret_cast<const char *>(&value);
+    char *target = reinterpret_cast<char *>(&result);
+    for (unsigned int i = 0; i < sizeof(value); ++i)
+        target[i] = source[sizeof(value) - 1 - i];
+    return result;
+}
 FORCE_INLINE float byteswap(const float &value)
 {
     const char *source = reinterpret_cast<const char *>(&value);

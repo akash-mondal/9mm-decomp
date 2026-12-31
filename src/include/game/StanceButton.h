@@ -24,8 +24,7 @@ struct StanceButton : FlashEventableObject {
     void Hide(); // 0x789c4
     void SetCrouching(bool, bool); // 0x78bce
 
-    FlashCharacter m_unk_10; // +0x10
-    FlashCharacter m_unk_38; // +0x38
+    FlashCharacter m_unk_10[2]; // +0x10
     bool m_unk_60; // +0x60
     glitch::core::recti m_bounds; // +0x64
 };

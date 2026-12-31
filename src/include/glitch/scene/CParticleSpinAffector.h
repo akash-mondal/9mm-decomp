@@ -9,7 +9,7 @@ namespace glitch { namespace scene {
 // size 0x18
 struct CParticleSpinAffector : glitch::scene::IParticleSpinAffector {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x348866
-    HEADER_INLINE virtual ~CParticleSpinAffector(); // slot +0x08 0x348e5c
+    HEADER_INLINE virtual ~CParticleSpinAffector() HEADER_EMPTY_BODY // slot +0x08 0x348e5c
     virtual void affect(unsigned int, glitch::scene::SParticle *, unsigned int); // slot +0x10 0x348a00
     virtual int deserializeAttributes(int, glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x1C 0x3488d4
     HEADER_INLINE virtual void setSpinTime(float); // slot +0x24 0x348bbc

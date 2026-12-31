@@ -30,7 +30,3 @@ char *glitch::collada::CSceneNode::getUID() const
     }
     return "";
 }
-
-glitch::collada::CSceneNode::~CSceneNode()
-{
-}

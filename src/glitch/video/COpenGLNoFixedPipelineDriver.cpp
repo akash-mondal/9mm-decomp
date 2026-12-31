@@ -405,9 +405,9 @@ inline E_ORIENTATION getTargetOrientation(const IVideoDriver *driver)
 
 inline void CCommonGLDriverBase::setActiveTexture(unsigned int unit)
 {
-    if (unit != m_unk_240) {
+    if (unit != m_commonState.m_unk_240) {
         glActiveTextureARB(GL_TEXTURE0 + unit);
-        m_unk_240 = unit;
+        m_commonState.m_unk_240 = unit;
     }
 }
 
@@ -614,8 +614,8 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::CBuffer::unbindImpl()
 {
-    if (m_unk_18 == m_commonGLDriverBase->m_unk_22C[m_unk_10])
-        m_commonGLDriverBase->m_unk_22C[m_unk_10] = 0;
+    if (m_unk_18 == m_commonGLDriverBase->m_commonState.m_unk_22C[m_unk_10])
+        m_commonGLDriverBase->m_commonState.m_unk_22C[m_unk_10] = 0;
     glDeleteBuffers(1, &m_unk_18);
     m_unk_18 = 0;
     m_unk_12 &= ~(EBF_BOUND | EBF_ERROR);
@@ -683,9 +683,9 @@ template<typename Driver, typename Functions> boost::intrusive_ptr<IBuffer> CCom
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setBuffer(E_BUFFER_TYPE type, unsigned int name)
 {
-    if (m_unk_22C[type] != name) {
+    if (m_commonState.m_unk_22C[type] != name) {
         glBindBuffer(BufferTypeMap[type], name);
-        m_unk_22C[type] = name;
+        m_commonState.m_unk_22C[type] = name;
     }
 }
 
@@ -1004,9 +1004,9 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     if (this->m_unk_18) {
         const int pitch = pixel_format::computePitch(pixelFormat, this->m_unk_C.Width);
         const int alignment = (pitch & 1) ? 1 : 4 - (pitch & 3);
-        if (alignment != driver->m_unk_244) {
+        if (alignment != driver->m_commonState.m_unk_244) {
             glPixelStorei(GL_UNPACK_ALIGNMENT, alignment);
-            driver->m_unk_244 = alignment;
+            driver->m_commonState.m_unk_244 = alignment;
         }
     }
     glGetError();
@@ -1137,7 +1137,7 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
 
     if (this->m_unk_40) {
         CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
-        if (boundTextures[driver->m_unk_240] != this) {
+        if (boundTextures[driver->m_commonState.m_unk_240] != this) {
             const unsigned int unit = driver->m_unk_24 - 1;
             driver->setActiveTexture(unit);
             if (boundTextures[unit] != this) {
@@ -1154,7 +1154,7 @@ template<typename Driver, typename Functions> int CCommonGLDriver<Driver, Functi
             this->m_unk_2B |= ETF_ERROR;
         } else {
             CCommonGLDriver *driver = static_cast<CCommonGLDriver *>(this->m_videoDriver);
-            if (boundTextures[driver->m_unk_240] != this) {
+            if (boundTextures[driver->m_commonState.m_unk_240] != this) {
                 const unsigned int unit = driver->m_unk_24 - 1;
                 driver->setActiveTexture(unit);
                 boundTextures[unit] = this;
@@ -1294,9 +1294,9 @@ template<typename Driver, typename Functions> template<typename State> void CCom
     const unsigned int source = state.m_unk_0 & 0xf;
     const unsigned int destination = (state.m_unk_0 & 0xf0) >> 4;
     const int function = source | (destination << 8);
-    if (m_blendEnable.m_unk_3C != function) {
+    if (m_blendEnable.m_unk_3C.m_value != function) {
         glBlendFunc(BlendFactorMap[source], BlendFactorMap[destination]);
-        m_blendEnable.m_unk_3C = function;
+        m_blendEnable.m_unk_3C.m_value = function;
     }
     const SColor color = state.m_unk_8;
     const SColor current = m_blendEnable.m_unk_40;
@@ -1390,21 +1390,21 @@ template<typename Driver, typename Functions> template<typename State> void CCom
         glEnable(GL_STENCIL_TEST);
         m_blendEnable.m_unk_10 = true;
     }
-    SPackedBytes function(m_blendEnable.m_unk_2C);
+    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
     function.set(0, state.m_unk_4 & 7);
     function.set(1, state.m_unk_0 >> 8);
     function.set(2, state.m_unk_0 >> 16);
-    if (m_blendEnable.m_unk_2C != function.m_value) {
+    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
-        m_blendEnable.m_unk_2C = function.m_value;
+        m_blendEnable.m_unk_2C.m_value = function.m_value;
     }
-    SPackedBytes operation(m_blendEnable.m_unk_30);
+    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
     operation.set(0, (state.m_unk_4 & 0x38) >> 3);
     operation.set(1, (state.m_unk_4 & 0x1c0) >> 6);
     operation.set(2, (state.m_unk_4 & 0xe00) >> 9);
-    if (m_blendEnable.m_unk_30 != operation.m_value) {
+    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
-        m_blendEnable.m_unk_2C = operation.m_value; // sic
+        m_blendEnable.m_unk_2C.m_value = operation.m_value; // sic
     }
 }
 
@@ -1519,7 +1519,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     setGLEnable(GL_BLEND, m_blendEnable.m_unk_0);
     if (m_unk_74 & EDF_BLEND_EQUATION)
         glBlendEquation(BlendEquationMap[m_blendEnable.m_unk_38]);
-    glBlendFunc(BlendFactorMap[m_blendEnable.m_unk_3C & 0xff], BlendFactorMap[(m_blendEnable.m_unk_3C >> 8) & 0xff]);
+    glBlendFunc(BlendFactorMap[m_blendEnable.m_unk_3C.m_value & 0xff], BlendFactorMap[(m_blendEnable.m_unk_3C.m_value >> 8) & 0xff]);
     glColorMask(m_blendEnable.m_unk_28, m_blendEnable.m_unk_29, m_blendEnable.m_unk_2A, m_blendEnable.m_unk_2B);
     const SColorf clearColor(reinterpret_cast<const SColor &>(m_blendEnable.m_unk_44));
     glClearColor(clearColor.getRed(), clearColor.getGreen(), clearColor.getBlue(), clearColor.getAlpha());
@@ -1555,10 +1555,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     glScissor(x, y, width, height);
 
     setGLEnable(GL_STENCIL_TEST, m_blendEnable.m_unk_10);
-    glBindBuffer(GL_ARRAY_BUFFER, m_unk_22C[0]);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_unk_22C[1]);
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_unk_22C[3]);
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_unk_22C[2]);
+    glBindBuffer(GL_ARRAY_BUFFER, m_commonState.m_unk_22C[0]);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_commonState.m_unk_22C[1]);
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, m_commonState.m_unk_22C[3]);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_commonState.m_unk_22C[2]);
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setRenderState(const detail::driver::SRenderState &state)
@@ -1601,10 +1601,10 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setBlendFunc(E_BLEND_FACTOR source, E_BLEND_FACTOR destination)
 {
     const SPackedBytes function(packBytes(source, destination, 0, 0));
-    if (function.m_value != static_cast<unsigned int>(m_blendEnable.m_unk_3C)) {
+    if (function.m_value != static_cast<unsigned int>(m_blendEnable.m_unk_3C.m_value)) {
         flush();
         glBlendFunc(BlendFactorMap[function.get(0)], BlendFactorMap[function.get(1)]);
-        m_blendEnable.m_unk_3C = function.m_value;
+        m_blendEnable.m_unk_3C.m_value = function.m_value;
     }
 }
 
@@ -1851,67 +1851,67 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFunc(E_COMPARE_FUNC compare)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C);
+    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
     function.set(0, compare);
-    if (m_blendEnable.m_unk_2C != function.m_value) {
+    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
-        m_blendEnable.m_unk_2C = function.m_value;
+        m_blendEnable.m_unk_2C.m_value = function.m_value;
     }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFuncRef(unsigned char reference)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C);
+    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
     function.set(1, reference);
-    if (m_blendEnable.m_unk_2C != function.m_value) {
+    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
-        m_blendEnable.m_unk_2C = function.m_value;
+        m_blendEnable.m_unk_2C.m_value = function.m_value;
     }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilFuncMask(unsigned char mask)
 {
-    SPackedBytes function(m_blendEnable.m_unk_2C);
+    SPackedBytes function(m_blendEnable.m_unk_2C.m_value);
     function.set(2, mask);
-    if (m_blendEnable.m_unk_2C != function.m_value) {
+    if (m_blendEnable.m_unk_2C.m_value != function.m_value) {
         flush();
         glStencilFunc(CompareFuncMap[function.get(0)], function.get(1), function.get(2));
-        m_blendEnable.m_unk_2C = function.m_value;
+        m_blendEnable.m_unk_2C.m_value = function.m_value;
     }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpFail(E_STENCIL_OP fail)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30);
+    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
     operation.set(0, fail);
-    if (m_blendEnable.m_unk_30 != operation.m_value) {
+    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
-        m_blendEnable.m_unk_30 = operation.m_value;
+        m_blendEnable.m_unk_30.m_value = operation.m_value;
     }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpZFail(E_STENCIL_OP depthFail)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30);
+    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
     operation.set(1, depthFail);
-    if (m_blendEnable.m_unk_30 != operation.m_value) {
+    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
-        m_blendEnable.m_unk_30 = operation.m_value;
+        m_blendEnable.m_unk_30.m_value = operation.m_value;
     }
 }
 
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setStencilOpZPass(E_STENCIL_OP pass)
 {
-    SPackedBytes operation(m_blendEnable.m_unk_30);
+    SPackedBytes operation(m_blendEnable.m_unk_30.m_value);
     operation.set(2, pass);
-    if (m_blendEnable.m_unk_30 != operation.m_value) {
+    if (m_blendEnable.m_unk_30.m_value != operation.m_value) {
         flush();
         glStencilOp(StencilOpMap[operation.get(0)], StencilOpMap[operation.get(1)], StencilOpMap[operation.get(2)]);
-        m_blendEnable.m_unk_30 = operation.m_value;
+        m_blendEnable.m_unk_30.m_value = operation.m_value;
     }
 }
 
@@ -2311,7 +2311,7 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
         return false;
     for (int type = 0; type != 5; ++type) {
         if (BufferTypeMap[type])
-            glBindBuffer(BufferTypeMap[type], m_unk_22C[type]);
+            glBindBuffer(BufferTypeMap[type], m_commonState.m_unk_22C[type]);
     }
     restoreShadowState();
     clearBuffers(1);
@@ -2403,7 +2403,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::restoreShadowSta
         glUseProgram(this->m_cglslShader->m_unk_38);
         const unsigned short count = std::min(32, m_unk_794);
         for (int index = 0; index != count; ++index) {
-            if (this->m_unk_248 & (1 << index))
+            if (this->m_commonState.m_unk_248 & (1 << index))
                 glEnableVertexAttribArray(index);
             else
                 glDisableVertexAttribArray(index);
@@ -2426,7 +2426,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::setupArrays(cons
         const unsigned short type = attribute->m_type;
         const unsigned short index = attribute->m_index;
         if (attributeMap[type] != 0xff) {
-            const SVertexStream &stream = (&streams->m_unk_14)[attributeMap[type]];
+            const SVertexStream &stream = streams->getStreams()[attributeMap[type]];
             IBuffer *buffer = stream.m_unk_0.get();
             if (buffer && (buffer->m_unk_11 != SystemMemoryUsage || buffer->m_vertex)) {
                 if (buffer != currentBuffer)
@@ -2443,7 +2443,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::setupArrays(cons
         glVertexAttrib4f(index, DefaultAttributeValue[type][0], DefaultAttributeValue[type][1], DefaultAttributeValue[type][2], DefaultAttributeValue[type][3]);
     }
 
-    unsigned int changed = enabled ^ this->m_unk_248;
+    unsigned int changed = enabled ^ this->m_commonState.m_unk_248;
     for (int index = 0; changed; ++index) {
         const unsigned int bit = 1 << index;
         if (changed & bit) {
@@ -2454,7 +2454,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::setupArrays(cons
             changed &= ~bit;
         }
     }
-    this->m_unk_248 = enabled;
+    this->m_commonState.m_unk_248 = enabled;
 }
 
 template<typename Handler> void CProgrammableGLDriver<Handler>::commitLightParameter(const CGLSLShader *, const CLight *light, const SShaderParameterDef &def)
@@ -2622,7 +2622,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
     core::matrix4 &projection = m_unk_798[ETS_PROJECTION];
 
     // positions that are stored in a smaller format are scaled and moved by the world matrix
-    const unsigned short component = (&streams->m_unk_14)[attributeMap[EVA_POSITION]].m_unk_8;
+    const unsigned short component = streams->getStreams()[attributeMap[EVA_POSITION]].m_unk_8;
     const bool compressedPositions = component <= streams->m_unk_C && (streams->m_unk_E & (4 << component)) != 0;
     if (compressedPositions) {
         const core::vector3df *transformation = reinterpret_cast<const core::vector3df *>(streams->m_unk_10) + component * 2;

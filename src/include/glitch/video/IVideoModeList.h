@@ -12,7 +12,7 @@ struct IVideoModeList : glitch::IReferenceCounted {
     virtual int getVideoModeCount() const = 0; // slot +0x0C
     virtual int getVideoModeResolution(int) const = 0; // slot +0x10
     virtual int getVideoModeDepth(int) const = 0; // slot +0x14
-    virtual int *getDesktopResolution() const = 0; // slot +0x18
+    virtual const int *getDesktopResolution() const = 0; // slot +0x18
     virtual int getDesktopDepth() const = 0; // slot +0x1C
 };
 }}

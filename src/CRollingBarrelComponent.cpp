@@ -60,16 +60,16 @@ void CRollingBarrelComponent::SetState(int state)
         CAnimationComponent *animation = m_gameObject->m_animationComponent;
         if (animation->m_unk_14 == 0)
             return;
-        animation->m_unk_34 = false;
+        animation->m_controllers[0].m_unk_34 = false;
         animation = m_gameObject->m_animationComponent;
         if (animation->m_unk_14 == 0)
             return;
 
-        float oldSpeed = animation->m_unk_30;
-        animation->m_unk_30 = 0.0f;
+        float oldSpeed = animation->m_controllers[0].m_unk_30;
+        animation->m_controllers[0].m_unk_30 = 0.0f;
         if (!(oldSpeed < 0.0f))
             return;
-        animation->m_unk_3C = animation->m_unk_24 - 1 - animation->m_unk_3C;
+        animation->m_controllers[0].m_unk_3C = animation->m_controllers[0].m_unk_24 - 1 - animation->m_controllers[0].m_unk_3C;
         return;
     }
 
@@ -81,16 +81,16 @@ void CRollingBarrelComponent::SetState(int state)
         CAnimationComponent *animation = m_gameObject->m_animationComponent;
         if (animation->m_unk_14 == 0)
             return;
-        animation->m_unk_34 = false;
+        animation->m_controllers[0].m_unk_34 = false;
         animation = m_gameObject->m_animationComponent;
         if (animation->m_unk_14 == 0)
             return;
 
-        float oldSpeed = animation->m_unk_30;
-        animation->m_unk_30 = 1.0f;
+        float oldSpeed = animation->m_controllers[0].m_unk_30;
+        animation->m_controllers[0].m_unk_30 = 1.0f;
         if (!(oldSpeed < 0.0f))
             return;
-        animation->m_unk_3C = animation->m_unk_24 - 1 - animation->m_unk_3C;
+        animation->m_controllers[0].m_unk_3C = animation->m_controllers[0].m_unk_24 - 1 - animation->m_controllers[0].m_unk_3C;
         return;
     }
 

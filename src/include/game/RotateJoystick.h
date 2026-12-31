@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "game/FlashEventableObject.h"
 #include "game/GyroscopeControl.h"
+#include "glitch/core/rect.h"
 
 // size 0x38
 struct RotateJoystick : FlashEventableObject, GyroscopeControl {
@@ -28,18 +29,13 @@ struct RotateJoystick : FlashEventableObject, GyroscopeControl {
     void DettachMoveEvent(int); // 0x63140
     void AttachMoveEvent(int, int, int); // 0x6317c
 
-    float m_unk_14; // +0x14
-    float m_unk_18; // +0x18
-    float m_unk_1C; // +0x1C
-    int m_unk_20; // +0x20
-    int m_unk_24; // +0x24
-    int m_unk_28; // +0x28
-    int m_unk_2C; // +0x2C
+    GyroscopeControl::SAxes m_unk_14; // +0x14
+    glitch::core::recti m_unk_20; // +0x20
     std::list<RotateJoystick::SimpleEvent> m_unk_30; // +0x30
 };
 SIZE_IS(RotateJoystick, 0x38);
 AT(RotateJoystick, m_unk_14, 0x14);
-AT(RotateJoystick, m_unk_24, 0x24);
+AT(RotateJoystick, m_unk_20, 0x20);
 AT(RotateJoystick, m_unk_30, 0x30);
 SIZE_IS(RotateJoystick::SimpleEvent, 0xC);
 AT(RotateJoystick::SimpleEvent, m_unk_0, 0x0);

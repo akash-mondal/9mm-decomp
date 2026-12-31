@@ -367,7 +367,7 @@ bool CGUITable::onEvent(const glitch::SEvent &event)
 
 				core::position2d<int> p(event.m_mouseX, event.m_mouseY);
 
-				switch(event.m_mouseEvent)
+				switch((int)event.m_mouseEvent)
 				{
 				case EMIE_MOUSE_WHEEL:
 					m_unk_D8->setPos(m_unk_D8->getPos() + (int)event.m_wheel*-10);
@@ -426,6 +426,7 @@ bool CGUITable::onEvent(const glitch::SEvent &event)
 					}
 
 					selectNew(event.m_mouseY);
+					selectColumn(event.m_mouseX, false);
 					return true;
 
 				case EMIE_MOUSE_MOVED:
@@ -462,7 +463,7 @@ CGUITable::CGUITable(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGU
 : IGUITable(environment, parent, id, rectangle), m_referenceCounted(0),
 	m_unk_D8(0), m_unk_DC(0),
 	m_clip(clip), m_drawBack(drawBack), m_moveOverSelect(moveOverSelect),
-	m_unk_E3(false), m_unk_E4(-1), m_unk_E8(0), m_resizableColumns(true),
+	m_unk_E3(false), m_unk_E4(-1), m_unk_E8(0), m_resizableColumns(true), m_selectableColumn(false),
 	m_unk_F0(0), m_unk_F4(0), m_unk_F8(0), m_selected(-1),
 	m_cellHeightPadding(2), m_cellWidthPadding(5), m_activeColumn(-1),
 	m_activeColumnOrdering(EGUIOM_ASCENDING), m_drawFlags(EGTDF_ROWS | EGTDF_COLUMNS | EGTDF_ACTIVE_ROW )
@@ -610,6 +611,13 @@ void CGUITable::draw()
 			columnSeparator.m_unk_0 = pos;
 			columnSeparator.m_unk_8 = pos + 1;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DSHADOW), columnSeparator, &tableRect);
+		}
+
+		// draw the selected column highlighted
+		if ( m_selectableColumn && m_selectedColumn == (int)i )
+		{
+			core::recti selectedRect(pos, tableRect.m_unk_4, pos + colWidth, tableRect.m_unk_C);
+			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_HIGHLIGHT), selectedRect, &tableRect);
 		}
 
 		// draw header column text
@@ -1102,7 +1110,7 @@ void CGUITable::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::S
 		Column column;
 
 		label = "Column"; label += i; label += "name";
-		column.m_unk_0 = core::stringc2stringw(in->getString(label.c_str()).c_str());
+		column.m_unk_0 = core::stringc2stringw(in->getString(label.c_str()));
 		label = "Column"; label += i; label += "color";
 		column.m_unk_4 = in->getColor(label.c_str());
 		label = "Column"; label += i; label += "width";

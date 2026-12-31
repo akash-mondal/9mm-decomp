@@ -209,15 +209,15 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
             continue;
 
         PSRandom *random = context->getPRand();
-        float bounceOffset = 0.0f;
-        if (variation != 0.0f)
-            bounceOffset = variation * (float)random->Rand() + minVariation;
+        const float bounceOffset = variation != 0.0f ? variation * (float)random->Rand() + minVariation : 0.0f;
 
         float normalSpeed = -normal.dotProduct(velocity);
         const core::vector3df tangent = velocity + normal * normalSpeed;
         normalSpeed = (bounceOffset + bounce) * normalSpeed;
         const float slowDown = GetFrictionCoefficient(friction, normalSpeed, tangent.getLength(), (1.0f - hitTime) * time);
-        velocity = normal * normalSpeed + tangent * slowDown;
+        velocity.X = normal.X * normalSpeed + tangent.X * slowDown;
+        velocity.Y = normal.Y * normalSpeed + tangent.Y * slowDown;
+        velocity.Z = normal.Z * normalSpeed + tangent.Z * slowDown;
 
         if (chaos > 0.0f) {
             velocity.rotateXYBy((float)random->Rand() * chaosAngle + minAngle);
@@ -225,16 +225,19 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
             velocity.rotateXZBy((float)random->Rand() * chaosAngle + minAngle);
             const float inward = normal.dotProduct(velocity);
             if (inward < 0.0f)
-                velocity += normal * (-2.0f * inward);
+                velocity = velocity + normal * (-2.0f * inward);
         }
 
+        core::vector3df position = center;
+        position += hit;
         if (inheritVelocity > 0.0f) {
             u *= halfWidth;
             v *= halfLength;
-            velocity += ((center + hit) - (oldWidthAxis * u + oldLengthAxis * v + oldCenter)) * inheritVelocity;
+            velocity += (position - (oldCenter + oldLengthAxis * v + oldWidthAxis * u)) * inheritVelocity;
         }
 
-        it->m_position = center + hit + normal * 0.3f;
+        position += normal * 0.3f;
+        it->m_position = position;
         it->m_velocity = velocity;
     }
     m_previousMatrix = matrix;
@@ -281,7 +284,7 @@ const video::E_SHADER_PARAMETER_VALUE_TYPE ParameterValueTypes[] = {
 };
 
 // can a parameter of the shader take a value of the type in the file?
-inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE type, unsigned int source)
+inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE type, unsigned char source)
 {
     static const unsigned int cvt[] = {
         0x0, 0x1f, 0xe, 0xc, 0x8, 0xf1, 0xe0, 0xc0, 0x18080, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x180cc, 0x180cc, 0xa0000
@@ -297,14 +300,16 @@ inline int getParameterSize(int type)
     return Inspection::ValueTypeSize[Inspection::ValueTypeBaseType[valueType]] * Inspection::ValueTypeArraySize[valueType];
 }
 
-template<typename T0> inline void setTextures(const T0 &material, unsigned short id, void *data)
+template<video::E_SHADER_PARAMETER_VALUE_TYPE Type, typename T0> inline void setTextures(const T0 &material, unsigned short id, void *data)
 {
     SImage *const *const *images = static_cast<SImage *const *const *>(data);
     const unsigned int count = material->getParameterDef(id)->m_arraySize;
     for (unsigned int i = 0; i != count; ++i) {
         const SImage *image = *images[i];
-        if (image)
-            getParameters(material)->setParameter(id, i, boost::intrusive_ptr<video::ITexture>(image->m_texture));
+        if (image) {
+            const boost::intrusive_ptr<video::ITexture> texture(image->m_texture);
+            getParameters(material)->setParameter(id, i, texture);
+        }
     }
 }
 
@@ -329,26 +334,17 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
     case video::ESPVT_FLOAT2X2:
     case video::ESPVT_FLOAT3X3:
         break;
-    case video::ESPVT_LIGHT:
-        for (unsigned int i = 0; i != count; ++i) {
-            res::String url = param.m_type == EPT_LIGHT ? static_cast<const res::String *>(param.m_data)[i] : static_cast<const res::String *>(param.m_data)[i];
-            if (strlen(url.m_unk_0) == 0 || (url.m_unk_0[0] == '#' && url.m_unk_0[1] == 0))
-                break;
-            if (root)
-                root->addURLToResolve(material, id, i, url);
-        }
-        break;
     case video::ESPVT_SAMPLER2_D:
-        setTextures(material, id, param.m_data);
+        setTextures<video::ESPVT_SAMPLER2_D>(material, id, param.m_data);
         break;
     case video::ESPVT_SAMPLER3_D:
-        setTextures(material, id, param.m_data);
+        setTextures<video::ESPVT_SAMPLER3_D>(material, id, param.m_data);
         break;
     case video::ESPVT_SAMPLER_CUBE:
-        setTextures(material, id, param.m_data);
+        setTextures<video::ESPVT_SAMPLER_CUBE>(material, id, param.m_data);
         break;
     case video::ESPVT_SAMPLER_RECT:
-        setTextures(material, id, param.m_data);
+        setTextures<video::ESPVT_SAMPLER_RECT>(material, id, param.m_data);
         break;
     case video::ESPVT_FLOAT4X4: {
         core::matrix4 matrix(core::matrix4::EM4CONST_IDENTITY);
@@ -356,12 +352,29 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
         const int size = getParameterSize(param.m_type);
         int offset = 0;
         for (unsigned int i = 0; i != matrixCount; ++i, offset += size) {
-            matrix.setM(reinterpret_cast<const float *>(static_cast<const char *>(param.m_data) + offset));
+            const float *source = reinterpret_cast<const float *>(static_cast<const char *>(param.m_data) + offset);
+            matrix.setM(source);
             if (!matrix.isIdentity())
                 getParameters(material)->setParameter(id, i, matrix);
         }
         break;
     }
+    case video::ESPVT_LIGHT:
+        for (unsigned int i = 0; i != count; ++i) {
+            const char *address;
+            if (param.m_type == EPT_LIGHT)
+                address = static_cast<const res::String *>(param.m_data)[i].m_unk_0;
+            else
+                address = static_cast<const res::String *>(param.m_data)[i].m_unk_0;
+            res::String url;
+            url.m_unk_0 = address;
+            const int length = strlen(address);
+            if (length == 0 || (address[0] == '#' && address[1] == 0))
+                break;
+            if (root)
+                root->addURLToResolve(material, id, i, url);
+        }
+        break;
     default:
         getParameters(material)->setParameterCvt(id, ParameterValueTypes[param.m_type], param.m_data, getParameterSize(param.m_type));
         break;
@@ -469,12 +482,12 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                                 unsigned short globalId = driver->m_globalMaterialParameterManager->getId(bind.m_globalName);
                                 if (globalId == 0xffff) {
                                     const video::SShaderParameterDef &def = shader->m_parameterLists[stage].m_parameters[id];
-                                    const unsigned short defType = def.m_type;
+                                    const int defType = def.m_type;
                                     video::E_SHADER_PARAMETER_TYPE type = static_cast<video::E_SHADER_PARAMETER_TYPE>(defType);
                                     video::E_SHADER_PARAMETER_VALUE_TYPE valueType;
-                                    unsigned char subId;
+                                    unsigned int subId;
                                     unsigned int arraySize;
-                                    if ((defType > video::ESPT_LIGHT && defType <= video::ESPT_LIGHT_CONE_ANGLES) || defType == video::ESPT_LIGHT) {
+                                    if ((defType > video::ESPT_LIGHT && defType <= video::ESPT_LIGHT_CONE_ANGLES) || def.m_type == video::ESPT_LIGHT) {
                                         subId = def.m_subID;
                                         arraySize = def.m_arraySize;
                                         valueType = video::ESPVT_LIGHT;
@@ -855,8 +868,8 @@ CParticleSystemSceneNode *CColladaFactory::createParticleSystem(const CColladaDa
             const unsigned int size = stride * VERTEX_COUNT;
             vertices->reset(size, new char[size], true);
             {
-                video::SVertexStream &positionStream = streams->m_unk_14;
-                video::SVertexStream &texCoordStream = streams->m_unk_24;
+                video::SVertexStream &positionStream = streams->getStreams()[0];
+                video::SVertexStream &texCoordStream = streams->getStreams()[1];
                 video::SVertexStream::SMapBuffer<core::vector2df> texCoords(texCoordStream, video::EBMA_4);
                 video::SVertexStream::SMapBuffer<core::vector3df> positions(positionStream, video::EBMA_4);
                 positions[0].set(-0.5f, -0.5f, 0.0f);
@@ -883,7 +896,7 @@ CParticleSystemSceneNode *CColladaFactory::createParticleSystem(const CColladaDa
                 positions[21].set(0.0f, -0.5f, 0.5f);
                 positions[22].set(0.0f, 0.5f, 0.5f);
                 positions[23].set(0.0f, 0.5f, -0.5f);
-                video::SVertexStream::SMapBuffer<core::vector3df> normals(streams->m_unk_34, video::EBMA_4);
+                video::SVertexStream::SMapBuffer<core::vector3df> normals(streams->getStreams()[2], video::EBMA_4);
                 normals[0].set(0.0f, 0.0f, 1.0f);
                 normals[1].set(0.0f, 0.0f, 1.0f);
                 normals[2].set(0.0f, 0.0f, 1.0f);

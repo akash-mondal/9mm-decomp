@@ -8,7 +8,7 @@
 namespace glitch { namespace collada {
 // size 0x64
 struct CSceneNodeAnimatorDelta : glitch::collada::CSceneNodeAnimatorSet {
-    HEADER_INLINE virtual ~CSceneNodeAnimatorDelta(); // slot +0x08 0x3a0c90
+    HEADER_INLINE virtual ~CSceneNodeAnimatorDelta() HEADER_EMPTY_BODY // slot +0x08 0x3a0c90
     virtual void computeAnimationValues(unsigned int); // slot +0x4C 0x3a0888
     virtual void applyAnimationValues(unsigned int); // slot +0x50 0x3a0a04
 

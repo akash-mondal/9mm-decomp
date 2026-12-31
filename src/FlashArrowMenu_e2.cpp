@@ -6,22 +6,10 @@
 #include "functions.h"
 #include "globals.h"
 
-extern FlashEventManager *fn_0014bdbc();
-
-static inline bool IsTrue(const bool &value)
+static FlashEventManager *GetFlashEventManager()
 {
-    return *reinterpret_cast<const volatile unsigned char *>(&value) != 0;
+    return FlashManager::GetInstance()->GetEvManager();
 }
-
-#pragma clang optimize off
-#pragma clang optimize on
-
-#pragma clang optimize off
-
-#pragma clang optimize on
-
-#pragma clang optimize off
-#pragma clang optimize on
 
 FlashArrowMenu::~FlashArrowMenu()
 {
@@ -29,23 +17,23 @@ FlashArrowMenu::~FlashArrowMenu()
 
 void FlashArrowMenu::EndSlide(bool a1)
 {
-    if (IsTrue(m_isSlideingNow))
+    if (m_isSlideingNow)
     {
         int offset = 0;
 
-        if (!IsTrue(m_unk_184))
+        if (!m_unk_184)
         {
-            if (!IsTrue(a1))
+            if (!a1)
             {
-                glitch::core::position2d<int> pos = FlashArrowMenu::GetPos();
+                glitch::core::position2d<int> pos = GetPos();
                 offset = m_unk_158 - pos.X;
             }
         }
         else
         {
-            if (!IsTrue(a1))
+            if (!a1)
             {
-                glitch::core::position2d<int> pos = FlashArrowMenu::GetPos();
+                glitch::core::position2d<int> pos = GetPos();
                 offset = m_unk_15C - pos.Y;
             }
         }
@@ -60,24 +48,25 @@ void FlashArrowMenu::EndSlide(bool a1)
 
 void FlashArrowMenu::ProcessSlide(int a1, bool a2)
 {
-    if (a1 >= -9 && a1 <= 9)
+    const int absOffset = a1 < 0 ? -a1 : a1;
+    if (absOffset > 9)
     {
-        SetContentPositions(m_currentMenuIndex, true, false);
+        if (a1 > 0)
+        {
+            m_unk_170 = 1;
+            GoForward(DetermineActiveIndexAfterSlide());
+            return;
+        }
+        if (a1 < 0)
+        {
+            m_unk_170 = -1;
+            GoBackward(DetermineActiveIndexAfterSlide());
+            return;
+        }
         return;
     }
 
-    if (a1 > 0)
-    {
-        m_unk_170 = 1;
-        GoForward(DetermineActiveIndexAfterSlide());
-        return;
-    }
-
-    if (a1 == 0)
-        return;
-
-    m_unk_170 = -1;
-    GoBackward(DetermineActiveIndexAfterSlide());
+    SetContentPositions(m_currentMenuIndex, true, false);
 }
 
 void FlashArrowMenu::GoForward(int a1)
@@ -253,10 +242,10 @@ void FlashArrowMenu::SetWantedContent(int a1)
 
 bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 {
-    if (m_unk_10.empty())
+    if (m_unk_10.size() == 0)
         return false;
 
-    if (m_currentMenuIndex < 0 || (unsigned int)m_currentMenuIndex >= m_unk_10.size() || IsTrue(a3))
+    if (m_currentMenuIndex < 0 || (unsigned int)m_currentMenuIndex >= m_unk_10.size() || a3)
     {
         m_unk_12C = 0;
         m_currentMenuIndex = 0;
@@ -264,7 +253,7 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 
     FlashManager::GetInstance()->GetBounds(m_unk_138, m_unk_10[m_currentMenuIndex].c_str());
 
-    if (IsTrue(a2))
+    if (a2)
     {
         m_unk_148 = m_unk_138;
         m_unk_158 = (m_unk_138.m_unk_0 + m_unk_138.m_unk_8) / 2;
@@ -284,14 +273,14 @@ glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 {
     glitch::core::position2d<int> pos;
 
-    if (m_unk_10.empty())
+    if (m_unk_10.size() == 0)
     {
         pos.X = -1;
         pos.Y = -1;
         return pos;
     }
 
-    glitch::core::recti bounds = {};
+    glitch::core::recti bounds;
     FlashManager::GetInstance()->GetBounds(bounds, m_unk_10[m_currentMenuIndex].c_str());
     pos.X = (bounds.m_unk_0 + bounds.m_unk_8) / 2;
     pos.Y = (bounds.m_unk_4 + bounds.m_unk_C) / 2;
@@ -300,23 +289,22 @@ glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 
 void FlashArrowMenu::AddMenuBtnsForEvents()
 {
-    if (!IsTrue(m_unk_160))
+    if (m_unk_160)
     {
-        fn_0014bdbc()->Remove(this);
+        GetFlashEventManager()->Add(&m_unk_A4);
+        GetFlashEventManager()->Add(&m_unk_28);
+        GetFlashEventManager()->Add(this);
+        return;
     }
 
-    fn_0014bdbc()->Add(&m_unk_A4);
-    fn_0014bdbc()->Add(&m_unk_28);
-
-    if (!IsTrue(m_unk_160))
-    {
-        fn_0014bdbc()->Add(this);
-    }
+    GetFlashEventManager()->Remove(this);
+    GetFlashEventManager()->Add(&m_unk_A4);
+    GetFlashEventManager()->Add(&m_unk_28);
 }
 
 void FlashArrowMenu::UpdateMenu(bool a1)
 {
-    if (m_unk_10.empty())
+    if (m_unk_10.size() == 0)
         return;
 
     if (a1)
@@ -324,7 +312,7 @@ void FlashArrowMenu::UpdateMenu(bool a1)
         m_unk_A4.m_unk_14.SetVisible(true);
         m_unk_28.m_unk_14.SetVisible(true);
 
-        for (size_t i = 0; i < m_unk_10.size(); ++i)
+        for (int i = 0; i < (int)m_unk_10.size(); ++i)
         {
             FlashManager::GetInstance()->SetVisible(m_unk_10[i].c_str(), true, false);
         }
@@ -351,7 +339,7 @@ void FlashArrowMenu::RefreshMenuButtons()
         prevButton = &m_unk_A4;
     }
 
-    if (m_currentMenuIndex >= (int)m_unk_10.size() - 1 - m_unk_18C)
+    if (m_currentMenuIndex >= (int)m_unk_10.size() + (-1 - m_unk_18C))
     {
         nextButton->SetEnable(false);
         nextButton->SetVisible(false);

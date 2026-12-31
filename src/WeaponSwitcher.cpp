@@ -6,6 +6,31 @@
 #include "game/CGameSettings.h"
 #include <stdio.h>
 
+HEADER_INLINE void FlashEventableObject::SetState(int state)
+{
+    switch (m_unk_8)
+    {
+    case 1:
+    case 2:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        m_unk_4 = E_STATE_4;
+        return;
+    }
+
+    eState previousState = m_unk_4;
+    if (state != previousState)
+    {
+        m_unk_4 = static_cast<eState>(state);
+        OnStateChange(previousState);
+    }
+}
+
+static const float SWITCH_DURATION = 150.0f;
+
 glitch::core::position2d<int> WeaponSwitcher::GetPos() const
 {
     return glitch::core::position2d<int>();
@@ -28,11 +53,10 @@ WeaponSwitcher::WeaponSwitcher(const char *boundsName, const char *normalIcon, c
     , m_unk_B5(false)
     , m_unk_B6(false)
 {
-    m_unk_4 = E_STATE_N1;
-
+    glitch::core::recti &bounds = m_unk_10;
     {
         FlashCharacter boundsSource(boundsName, false);
-        boundsSource.GetBounds(m_unk_10);
+        boundsSource.GetBounds(bounds);
     }
 
     m_unk_8 = 3;
@@ -53,14 +77,15 @@ void WeaponSwitcher::UpdateInstantly()
     m_unk_A8 = m_weaponManager->GetCurrentWeaponIndex();
     std::vector<int> weaponIDs = m_weaponManager->GetWeaponIDs();
 
-    for (int i = 0; i != static_cast<int>(weaponIDs.size()); ++i) {
+    for (int i = 0; i != weaponIDs.size(); ++i) {
         SWeapon weapon;
         weapon.m_unk_28 = 0;
         weapon.m_unk_2C = 0;
         weapon.m_unk_30 = weaponIDs[i];
 
         const int width = m_unk_10.m_unk_8 - m_unk_10.m_unk_0;
-        weapon.m_unk_28 = width / 2 + m_unk_10.m_unk_0 - width * m_unk_A8 + width * i;
+        weapon.m_unk_28 = m_unk_10.m_unk_0 + width / 2 - width * m_unk_A8;
+        weapon.m_unk_28 += width * i;
         weapon.pad_0 = m_weaponManager->GetWeaponFlashIconFromID(weapon.m_unk_30).c_str();
         weapon.pad_0.SetPosition(weapon.m_unk_28, m_unk_B8);
         m_unk_98.push_back(weapon);
@@ -96,71 +121,43 @@ void WeaponSwitcher::Update()
 
 void WeaponSwitcher::InterpolateAfterRelease()
 {
-    if (m_unk_A8 <= -1)
+    if (m_unk_A8 < 0)
         return;
 
-    const int previousElapsed = m_unk_B0;
-
-    if (!CBulletTime::Singleton)
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x10, "../../src/Game/Gameplay/BulletTime.h");
-
-    m_unk_B0 = static_cast<int>(static_cast<unsigned int>(previousElapsed)
-        + static_cast<unsigned int>(CBulletTime::Singleton->GetTimeDelta()));
-    const float progress = static_cast<float>(m_unk_B0) / 150.0f;
-
+    m_unk_B0 += CBulletTime::GetInstance()->GetTimeDelta();
+    const float progress = static_cast<float>(m_unk_B0) / SWITCH_DURATION;
     if (!(progress >= 1.0f)) {
-        Move(static_cast<int>(static_cast<float>(m_unk_AC) * progress), 0);
-        return;
+        Move(static_cast<int>(m_unk_AC * (m_unk_B0 / SWITCH_DURATION)), 0);
+    } else {
+        Move(static_cast<int>(static_cast<float>(m_unk_AC)), 0);
+        m_unk_AC = 0;
+        m_unk_B0 = 0;
+        UpdatePositions();
+        m_unk_B4 = false;
+        m_weaponManager->RequestSwitchWeapon(m_unk_98.at(m_unk_A8).m_unk_30);
     }
-
-    Move(static_cast<int>(static_cast<float>(m_unk_AC)), 0);
-    m_unk_AC = 0;
-    m_unk_B0 = 0;
-    UpdatePositions();
-    m_unk_B4 = false;
-    const int weaponIndex = m_unk_A8;
-    if (static_cast<unsigned long>(weaponIndex) >= m_unk_98.size()) {
-        void (*volatile throwOutOfRange)(const char *) = &std::__throw_out_of_range;
-        throwOutOfRange("vector::_M_range_check");
-    }
-    const int weaponID = m_unk_98[weaponIndex].m_unk_30;
-    m_weaponManager->RequestSwitchWeapon(weaponID);
 }
 
 int WeaponSwitcher::FindIndexAfterRelease() const
 {
-    int firstX = 0;
-    int firstY = 0;
-    m_unk_98.front().pad_0.GetPosition(firstX, firstY);
+    glitch::core::position2d<int> first(0, 0);
+    m_unk_98.front().pad_0.GetPosition(first.X, first.Y);
+    if (first.X > m_unk_10.m_unk_0)
+        return 0;
+
+    glitch::core::position2d<int> last(0, 0);
+    m_unk_98.back().pad_0.GetPosition(last.X, last.Y);
+    last.X += m_unk_10.m_unk_8 - m_unk_10.m_unk_0;
+    last.Y += m_unk_10.m_unk_C - m_unk_10.m_unk_4;
+    if (last.X < m_unk_10.m_unk_8)
+        return static_cast<int>(m_unk_98.size()) - 1;
+
+    glitch::core::position2d<int> position(0, 0);
     int index = 0;
-    if (firstX <= m_unk_10.m_unk_0)
-    {
-        int lastX = 0;
-        int lastY = 0;
-        m_unk_98.back().pad_0.GetPosition(lastX, lastY);
-        lastX = lastX + m_unk_10.m_unk_8 - m_unk_10.m_unk_0;
-        lastY = lastY + m_unk_10.m_unk_C - m_unk_10.m_unk_4;
-        if (lastX < m_unk_10.m_unk_8)
-        {
-            index = static_cast<int>(m_unk_98.size()) - 1;
-        }
-        else
-        {
-            int positionX = 0;
-            int positionY = 0;
-            for (std::vector<SWeapon>::const_iterator weapon = m_unk_98.begin();
-                 weapon != m_unk_98.end(); ++weapon, ++index)
-            {
-                weapon->pad_0.GetPosition(positionX, positionY);
-                if (positionX >= m_unk_10.m_unk_0 &&
-                    positionY >= m_unk_10.m_unk_4 &&
-                    positionX <= m_unk_10.m_unk_8 &&
-                    positionY <= m_unk_10.m_unk_C)
-                {
-                    return index;
-                }
-            }
-        }
+    for (std::vector<SWeapon>::const_iterator weapon = m_unk_98.begin(); weapon != m_unk_98.end(); ++index, ++weapon) {
+        weapon->pad_0.GetPosition(position.X, position.Y);
+        if (m_unk_10.m_unk_0 <= position.X && m_unk_10.m_unk_4 <= position.Y && position.X <= m_unk_10.m_unk_8 && position.Y <= m_unk_10.m_unk_C)
+            break;
     }
     return index;
 }
@@ -173,7 +170,7 @@ void WeaponSwitcher::OnStateChange(FlashEventableObject::eState)
                "../../src/GameSettings.h");
     }
     if (CGameSettings::Singleton->m_unk_12 &&
-        m_unk_4 != E_STATE_1 && m_unk_4 != E_STATE_4)
+        (m_unk_4 == E_STATE_0 || m_unk_4 == E_STATE_2 || m_unk_4 == E_STATE_3))
     {
         return;
     }
@@ -213,15 +210,14 @@ void WeaponSwitcher::Move(int deltaX, int)
 
 void WeaponSwitcher::SwitchTo(int weaponId)
 {
-    for (std::vector<SWeapon>::iterator weapon = m_unk_98.begin();
-         weapon != m_unk_98.end(); ++weapon)
-    {
-        if (weapon->m_unk_30 == weaponId)
-        {
-            m_unk_A8 = static_cast<int>(weapon - m_unk_98.begin());
-            InterpolateTo(m_unk_A8);
+    int index = 0;
+    for (std::vector<SWeapon>::const_iterator weapon = m_unk_98.begin(); weapon != m_unk_98.end(); ++weapon) {
+        if (weapon->m_unk_30 == weaponId) {
+            m_unk_A8 = index;
+            InterpolateTo(index);
             return;
         }
+        ++index;
     }
 }
 
@@ -285,8 +281,7 @@ void WeaponSwitcher::UpdatePositions()
 
 bool WeaponSwitcher::IsPointIn(int x, int y) const
 {
-    return x >= m_unk_10.m_unk_0 && y >= m_unk_10.m_unk_4 &&
-           x <= m_unk_10.m_unk_8 && y <= m_unk_10.m_unk_C;
+    return m_unk_10.isPointInside(glitch::core::position2d<int>(x, y));
 }
 
 void WeaponSwitcher::Init(CWeaponManager *weaponManager)
