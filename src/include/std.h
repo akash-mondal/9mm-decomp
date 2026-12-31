@@ -33,7 +33,12 @@
 #include <boost/scoped_array.hpp>
 #include <boost/intrusive/list.hpp>
 #include <boost/unordered_map.hpp>
+#include <boost/pool/pool.hpp>
+#ifndef __EXCEPTIONS
+#define throw // object_pool::construct() throws again, the engine is built without exceptions
+#endif
 #include <boost/pool/object_pool.hpp>
+#undef throw
 #include <boost/utility/enable_if.hpp>
 #include <boost/type_traits.hpp>
 // FORCE_INLINE: a helper that has no copy of its own in the program, so it must never become a call

@@ -50,7 +50,11 @@
 #include "glitch/video/ITexture.h"
 #include "glitch/video/detail/IMaterialParameters.h"
 #include "game/CPool.h"
-#include "functions.h"
+#include "game/SLightData.h"
+#include "game/CLightComponent.h"
+#include "glitch/core/plane3d.h"
+#include "glitch/scene/CSceneManager.h"
+#include "game/GlobalEventManager.h"
 #include "globals.h"
 #include "game/CGroupComponent.h"
 
@@ -78,11 +82,45 @@ static void RotateBasisVector(
     z = inX * mat.M[2] + inY * mat.M[6] + inZ * mat.M[10];
 }
 extern glitch::IDevice *g_device;
-extern GlobalEventManager** g_005146e0;
-extern GlobalEventManager **g_005146e0;
+extern C9mmSceneManager *g_sceneManager;
 typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CMaterial,
     glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial> > CMaterialParameters;
+
+static const unsigned short INVALID_PARAMETER = 0xffff;
+
+static inline CMaterialParameters *GetParameters(const boost::intrusive_ptr<glitch::video::CMaterial> &material)
+{
+    return reinterpret_cast<CMaterialParameters *>(material.get());
+}
+
+static inline glitch::scene::ISceneNode *GetMaterialNode(const TMaterial &material)
+{
+    return reinterpret_cast<glitch::scene::ISceneNode *>(material.m_unk_4);
+}
+
+static inline int FindMaterial(const std::vector<TMaterial> &materials, const glitch::video::CMaterial *material)
+{
+    const int count = materials.size();
+    for (int i = 0; i != count; ++i) {
+        if (material == materials[i].m_unk_0.get())
+            return i;
+    }
+    return -1;
+}
+
+static inline void SendToListeners(CComponentListenerArray &listeners, int event, const void *data)
+{
+    for (int i = 0; i < listeners.m_unk_30; ++i)
+        listeners.pad_0[i]->OnEvent(event, data);
+}
+
+static inline float GetAttenuation(float distance, float nearDistance, float farDistance)
+{
+    const float range = farDistance - nearDistance;
+    return range != 0.0f ? 1.0f - (distance - nearDistance) / range : 0.5f;
+}
+
 
 CGameObject::TMaterialPack &CGameObject::TMaterialPack::operator=(const CGameObject::TMaterialPack &other)
 {
@@ -112,19 +150,14 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
 
     if (!mesh->m_unk_10.empty()) {
         m_unk_1E8.clear();
-        size_t pos = 0;
-        for (;;) {
-            size_t found = mesh->m_unk_10.find(", ", pos);
-            if (found == glitch::core::stringc::npos) {
-                break;
-            }
-            glitch::core::stringc token = mesh->m_unk_10.substr(pos, found - pos);
-            int id = std::atoi(token.c_str());
-            m_unk_1E8.push_back(reinterpret_cast<void *>(id));
-            pos = found + 2;
+        int start = 0;
+        int end;
+        while ((end = mesh->m_unk_10.find(", ", start)) >= 0) {
+            const glitch::core::stringc token = mesh->m_unk_10.substr(start, end);
+            m_unk_1E8.push_back(reinterpret_cast<void *>(atoi(token.c_str())));
+            start = end + 2;
         }
-
-        m_unk_1E4 = !m_unk_1E8.empty();
+        m_unk_1E4 = m_unk_1E8.size() != 0;
         if (m_sceneNode) {
             printf("assert %s failed(%d) %s\n", "m_node == NULL", 599,
                    "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObject.cpp");
@@ -133,9 +166,8 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
         return;
     }
 
-    if (mesh->m_unk_4.empty()) {
+    if (mesh->m_unk_4.empty())
         return;
-    }
 
     m_sceneNode = ConstructColladaScene(mesh->m_unk_4.c_str());
     if (!m_sceneNode) {
@@ -147,18 +179,9 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
     m_sceneNode->setPosition(m_unk_58);
     m_sceneNode->setScale(m_scale);
 
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    InitIdentity(mat);
-
-    glitch::core::vector3df rad;
-    rad.X = m_unk_64.X * kDegToRad;
-    rad.Y = m_unk_64.Y * kDegToRad;
-    rad.Z = m_unk_64.Z * kDegToRad;
-    mat.setRotationRadians(rad);
-
-    glitch::core::quaternion quat;
-    quat = mat;
-    m_sceneNode->setRotation(quat);
+    glitch::core::matrix4 matrix;
+    matrix.setRotationDegrees(m_unk_64);
+    m_sceneNode->setRotation(glitch::core::quaternion(matrix));
 
     m_unk_12C.clear();
     m_unk_98 = 0;
@@ -190,6 +213,209 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
             break;
         }
         m_unk_8C.push_back(lodNode);
+    }
+}
+
+void CGameObject::InitMaterials(glitch::scene::ISceneNode *node)
+{
+    if (node->getType() == 0x6d656164 || node->getType() == 0x73656164 || node->getType() == 0x4d656164) {
+        glitch::scene::IMesh *mesh = static_cast<glitch::scene::CMeshSceneNode *>(node)->getMesh().get();
+        const int count = mesh->getMeshBufferCount();
+        for (int i = 0; i < count; ++i) {
+            boost::intrusive_ptr<glitch::video::CMaterial> material = mesh->getMaterial(i);
+            if ((m_unk_98 & 6) && material->m_unk_4->getParameterID("FadeFactor", 0) != INVALID_PARAMETER) {
+                const int original = FindMaterial(m_unk_12C, material.get());
+                if (original >= 0) {
+                    TMaterial entry;
+                    entry.m_unk_0 = material->clone(NULL);
+                    entry.m_unk_4 = reinterpret_cast<int>(node);
+                    entry.m_unk_C = original;
+                    entry.m_unk_8 = glitch::video::CMaterialVertexAttributeMap::allocate(entry.m_unk_0->m_unk_4, mesh->getMeshBuffer(i)->m_unk_8);
+                    m_unk_12C.push_back(entry);
+                    mesh->setMaterial(i, entry.m_unk_0, entry.m_unk_8);
+                    node->notifyMaterialChanged();
+                } else {
+                    TMaterial entry;
+                    entry.m_unk_0 = material;
+                    entry.m_unk_4 = reinterpret_cast<int>(node);
+                    entry.m_unk_C = -1;
+                    entry.m_unk_8 = NULL;
+                    m_unk_12C.push_back(entry);
+                }
+            } else if ((m_unk_98 & 1) && (material->m_unk_4->getParameterID("TexFactorX", 0) != INVALID_PARAMETER || material->m_unk_4->getParameterID("TexFactorY", 0) != INVALID_PARAMETER)) {
+                TMaterial entry;
+                entry.m_unk_0 = material;
+                entry.m_unk_4 = reinterpret_cast<int>(node);
+                entry.m_unk_C = -1;
+                m_unk_12C.push_back(entry);
+            } else if (m_unk_98 & 0x10) {
+                if (material->m_unk_4->getParameterID("inPLightPos", 0) != INVALID_PARAMETER) {
+                    TMaterial entry;
+                    entry.m_unk_0 = material;
+                    entry.m_unk_4 = reinterpret_cast<int>(node);
+                    entry.m_unk_C = -1;
+                    m_unk_12C.push_back(entry);
+                } else if (material->m_unk_4->getParameterID("inPLightColor", 0) != INVALID_PARAMETER) {
+                    TMaterial entry;
+                    entry.m_unk_0 = material;
+                    entry.m_unk_4 = reinterpret_cast<int>(node);
+                    entry.m_unk_C = -1;
+                    m_unk_12C.push_back(entry);
+                }
+            }
+        }
+    }
+
+    for (glitch::scene::ISceneNode::ChildList::iterator child = node->m_children.begin(); child != node->m_children.end(); ++child)
+        InitMaterials(&*child);
+}
+
+void CGameObject::Update(int elapsed)
+{
+    if (!m_unk_13C)
+        return;
+
+    if (m_unk_48 && m_sceneNode) {
+        SetPositionInternal(m_sceneNode->getAbsolutePosition());
+        SetRotationInternal(m_sceneNode->getAbsoluteTransformation().getRotationDegrees());
+    }
+    UpdateAttachToObject();
+    UpdateEvents(elapsed);
+    m_unk_138 += elapsed;
+
+    for (std::vector<IComponent *>::iterator it = m_unk_D4.begin(); it != m_unk_D4.end(); ++it) {
+        if ((*it)->m_unk_D)
+            (*it)->Update(elapsed);
+    }
+
+    const float scroll = m_unk_138 * 2.0000001e-05f;
+    float textureOffset = scroll - floorf(scroll);
+    glitch::core::vector3df lightPosition(0.0f, 0.0f, 0.0f);
+
+    if (!m_unk_8C.empty()) {
+        float distances[3] = { 500.0f, 1000.0f, 1000000000.0f };
+        int level = -1;
+        glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
+        if (camera) {
+            const float distance = camera->getAbsolutePosition().getDistanceFrom(m_unk_58);
+            level = 0;
+            while (m_unk_8C.size() > level + 1 && distance > distances[level])
+                ++level;
+        }
+        for (unsigned int i = 0; i < m_unk_8C.size(); ++i)
+            m_unk_8C[i]->setVisible(level == i);
+    }
+
+    bool isLit = false;
+    const int materialCount = m_unk_12C.size();
+    for (int i = 0; i != materialCount; ++i) {
+        if (m_unk_98 & 0x10)
+            isLit = true;
+    }
+
+    if (isLit) {
+        std::vector<SLightData> lights;
+        glitch::core::vector3df position = m_unk_58;
+        position.Z += (m_actorsCollisionComponent ? m_actorsCollisionComponent->GetHeight() : 0.0f) * 0.7f;
+        for (int i = 0; i < CLevel::GetLevel()->getLightsCount(); ++i) {
+            CLightComponent *light = CLevel::GetLevel()->getLight(i);
+            SLightData data;
+            data.m_position = *light->GetPos();
+            data.m_color = *light->GetColor();
+            const float distance = position.getDistanceFrom(*light->GetPos());
+            if (light->GetFar() > distance) {
+                if (distance > light->GetNear())
+                    data.m_intensity = GetAttenuation(distance, light->GetNear(), light->GetFar());
+                else
+                    data.m_intensity = 1.0f;
+                lights.push_back(data);
+            }
+        }
+
+        SLightData sun;
+        const glitch::core::vector3df direction = CLevel::GetLevel()->GenDirectionToSun();
+        sun.m_position = m_unk_58 + direction * 1000.0f;
+        sun.m_color = glitch::core::vector3df(1.0f, 1.0f, 1.0f);
+        sun.m_intensity = 0.02f;
+        lights.push_back(sun);
+
+        const int lightCount = lights.size();
+        if (lightCount) {
+            float totalIntensity = 0.0f;
+            glitch::core::vector3df sum(0.0f, 0.0f, 0.0f);
+            for (int i = 0; i != lightCount; ++i) {
+                sum += lights[i].m_position * lights[i].m_intensity;
+                totalIntensity += lights[i].m_intensity;
+            }
+            lightPosition = sum / totalIntensity;
+        }
+    }
+
+    for (int i = 0; m_unk_12C.size() > i; ++i) {
+        if (m_unk_98 & 0x10) {
+            unsigned short id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("inPLightPos", 0);
+            if (id != INVALID_PARAMETER)
+                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, lightPosition);
+            id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("inPLightColor", 0);
+            if (id != INVALID_PARAMETER) {
+                glitch::core::vector3df color(1.0f, 1.0f, 1.0f);
+                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, color);
+            }
+        }
+        if (m_unk_98 & 1) {
+            const unsigned short id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("TexFactorY", 0);
+            if (id != INVALID_PARAMETER)
+                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, textureOffset);
+        }
+        if (m_unk_98 & 6) {
+            const unsigned short fadeId = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("FadeFactor", 0);
+            if (fadeId != INVALID_PARAMETER) {
+                const float fadeNear = CLevel::GetLevel()->GetFadeNear();
+                const float fadeFar = CLevel::GetLevel()->GetFadeFar();
+                glitch::core::vector3df normal;
+                GetMaterialNode(m_unk_12C[i])->getAbsoluteTransformation().rotateVect(normal, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
+                const glitch::core::vector3df nodePosition = GetMaterialNode(m_unk_12C[i])->getAbsolutePosition();
+                const glitch::core::plane3df plane(nodePosition, normal);
+                const glitch::core::vector3df cameraPosition = g_sceneManager->m_cameraSceneNode->getAbsolutePosition();
+                float distance = plane.getDistanceTo(cameraPosition);
+                if (distance < 0.0f)
+                    distance = -distance;
+                float fade = 1.0f;
+                if (m_unk_98 & 2) {
+                    if (fadeNear >= distance)
+                        fade = 0.0f;
+                    else if (fadeFar > distance)
+                        fade = (distance - fadeNear) / (fadeFar - fadeNear);
+                } else {
+                    if (distance > fadeFar)
+                        fade = 0.0f;
+                    else if (distance > fadeNear)
+                        fade = (fadeFar - distance) / (fadeFar - fadeNear);
+                }
+                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(fadeId, 0, fade);
+                if (m_unk_12C[i].m_unk_C >= 0) {
+                    float value;
+                    {
+                        unsigned short id = m_unk_12C[m_unk_12C[i].m_unk_C].m_unk_0->m_unk_4->getParameterID("TexFactorX", 0);
+                        if (id != INVALID_PARAMETER) {
+                            GetParameters(m_unk_12C[m_unk_12C[i].m_unk_C].m_unk_0)->getParameter(id, 0, value);
+                            id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("TexFactorX", 0);
+                            if (id != INVALID_PARAMETER)
+                                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, value);
+                        }
+                    }
+                    {
+                        unsigned short id = m_unk_12C[m_unk_12C[i].m_unk_C].m_unk_0->m_unk_4->getParameterID("TexFactorY", 0);
+                        if (id != INVALID_PARAMETER) {
+                            GetParameters(m_unk_12C[m_unk_12C[i].m_unk_C].m_unk_0)->getParameter(id, 0, value);
+                            id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("TexFactorY", 0);
+                            if (id != INVALID_PARAMETER)
+                                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, value);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -304,58 +530,46 @@ void CGameObject::SaveLoad(CMemoryStream *stream)
 {
     Enable(stream->ReadBool());
 
-    glitch::core::vector3df vec = {0.0f, 0.0f, 0.0f};
-    stream->Read(vec);
-    SetPosition(vec);
+    glitch::core::vector3df value(0.0f, 0.0f, 0.0f);
+    stream->Read(value);
+    SetPosition(value);
+    stream->Read(value);
+    SetRotation(value);
+    stream->Read(value);
+    m_scale = value;
+    if (m_sceneNode)
+        m_sceneNode->setScale(value);
 
-    stream->Read(vec);
-    SetRotation(vec);
-
-    stream->Read(vec);
-    m_scale = vec;
-    if (m_sceneNode) {
-        m_sceneNode->setScale(vec);
-    }
-
-    int zoneId = 0;
+    int zoneId;
     stream->Read(zoneId);
-    if (!CZonesManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 86,
-               "../../src/Gameplay/Core/Zones/ZonesManager.h");
-    }
-    CZone *zone = CZonesManager::Singleton->FindZone(zoneId);
-    if (zone && m_unk_7C != 0x4e21) {
+    CZone *zone = CZonesManager::GetInstance()->FindZone(zoneId);
+    if (zone && m_unk_7C != 0x4e21)
         SetZone(zone);
-    }
 
-    short count = 0;
+    short count;
     stream->Read(count);
-    int hint = 0;
-    for (short i = count - 1; i >= 0; --i) {
-        int type = 0;
+    int index = 0;
+    while (--count >= 0) {
+        int type;
         stream->Read(type);
-        if (m_unk_D4[hint]->GetType() == type) {
+        if (m_unk_D4[index]->GetType() == type) {
             stream->ReadBlockStart();
-            m_unk_D4[hint]->SaveLoad(stream);
+            m_unk_D4[index]->SaveLoad(stream);
             stream->ReadBlockEnd();
-            ++hint;
+            ++index;
             continue;
         }
-
-        bool found = false;
-        for (hint = static_cast<int>(m_unk_D4.size()) - 1; hint >= 0; --hint) {
-            if (m_unk_D4[hint]->GetType() == type) {
+        for (index = static_cast<int>(m_unk_D4.size()) - 1; index >= 0; --index) {
+            if (m_unk_D4[index]->GetType() == type) {
                 stream->ReadBlockStart();
-                m_unk_D4[hint]->SaveLoad(stream);
+                m_unk_D4[index]->SaveLoad(stream);
                 stream->ReadBlockEnd();
-                ++hint;
-                found = true;
+                ++index;
                 break;
             }
         }
-        if (!found) {
+        if (index < 0)
             stream->SkipBlock();
-        }
     }
 }
 
@@ -399,14 +613,14 @@ void CGameObject::SetRotation(const glitch::core::vector3df &rotation)
     m_unk_A8.set(0.0f, 1.0f, 0.0f);
     m_unk_B4.set(0.0f, 0.0f, 1.0f);
 
-    glitch::core::matrix4 mat;
-    mat.setRotationDegrees(m_unk_64);
-    mat.rotateVect(m_unk_A8);
-    mat.rotateVect(m_unk_9C);
-    mat.rotateVect(m_unk_B4);
+    glitch::core::matrix4 matrix;
+    matrix.setRotationDegrees(m_unk_64);
+    matrix.rotateVect(m_unk_A8);
+    matrix.rotateVect(m_unk_9C);
+    matrix.rotateVect(m_unk_B4);
 
     if (m_sceneNode)
-        m_sceneNode->setRotation(glitch::core::quaternion(mat));
+        m_sceneNode->setRotation(glitch::core::quaternion(matrix));
 }
 
 void CGameObject::AttachToObject(CGameObject* object, const char* name)
@@ -446,71 +660,43 @@ void CGameObject::SetRotationInternal(const glitch::core::vector3df &rotation)
 
 void CGameObject::InitComponentCover(CComponentBuiltinCover *cover)
 {
-    if (!cover) {
+    if (!cover)
         return;
-    }
-
-    int count = static_cast<int>(cover->m_unk_4.size());
-    if (count <= 0) {
+    const int count = cover->m_unk_4.size();
+    if (count <= 0)
         return;
-    }
 
-    m_unk_178.reserve(static_cast<unsigned long>(count));
-    for (int i = 0; i < count; ++i) {
+    m_unk_178.reserve(count);
+    for (int i = 0; i != count; ++i) {
         CCoverPoint *point = new CCoverPoint(this);
-
-        glitch::core::matrix4 transform(glitch::core::matrix4::E_CONSTRUCTOR_2);
-        InitIdentity(transform);
-        glitch::core::matrix4 rotMat(glitch::core::matrix4::E_CONSTRUCTOR_2);
-        InitIdentity(rotMat);
-
-        glitch::core::vector3df rad;
-        rad.X = m_unk_64.X * kDegToRad;
-        rad.Y = m_unk_64.Y * kDegToRad;
-        rad.Z = m_unk_64.Z * kDegToRad;
-        rotMat.setRotationRadians(rad);
-
-        std::memcpy(&transform, &rotMat, 0x41);
+        glitch::core::matrix4 transform;
+        glitch::core::matrix4 rotation;
+        rotation.setRotationDegrees(m_unk_64);
+        transform = rotation;
         transform.postScale(m_scale);
-        transform.M[12] = m_unk_58.X;
-        transform.M[13] = m_unk_58.Y;
-        transform.M[14] = m_unk_58.Z;
-        transform.definitelyIdentityMatrix = false;
-
-        point->InitFrom(&cover->m_unk_4[i], transform, rotMat);
+        transform.setTranslation(m_unk_58);
+        point->InitFrom(&cover->m_unk_4[i], transform, rotation);
         m_unk_178.push_back(point);
     }
 }
 
 void CGameObject::SetRotationQauternion(const glitch::core::quaternion &quat)
 {
-    glitch::core::matrix4 mat = quat.getMatrix();
-    m_unk_64 = mat.getRotationDegrees();
-    if (m_unk_64.X > 180.0f) {
+    glitch::core::matrix4 matrix = quat.getMatrix();
+    m_unk_64 = matrix.getRotationDegrees();
+    if (m_unk_64.X > 180.0f)
         m_unk_64.X -= 360.0f;
-    }
-    if (m_unk_64.Y > 180.0f) {
+    if (m_unk_64.Y > 180.0f)
         m_unk_64.Y -= 360.0f;
-    }
-    if (m_unk_64.Z > 180.0f) {
+    if (m_unk_64.Z > 180.0f)
         m_unk_64.Z -= 360.0f;
-    }
 
-    m_unk_A8.X = mat.M[0] * 0.0f + mat.M[4] + mat.M[8] * 0.0f;
-    m_unk_A8.Y = mat.M[1] * 0.0f + mat.M[5] + mat.M[9] * 0.0f;
-    m_unk_A8.Z = mat.M[2] * 0.0f + mat.M[6] + mat.M[10] * 0.0f;
+    matrix.rotateVect(m_unk_A8, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
+    matrix.rotateVect(m_unk_9C, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+    matrix.rotateVect(m_unk_B4, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
 
-    m_unk_9C.X = mat.M[0] + mat.M[4] * 0.0f + mat.M[8] * 0.0f;
-    m_unk_9C.Y = mat.M[1] + mat.M[5] * 0.0f + mat.M[9] * 0.0f;
-    m_unk_9C.Z = mat.M[2] + mat.M[6] * 0.0f + mat.M[10] * 0.0f;
-
-    m_unk_B4.X = mat.M[0] * 0.0f + mat.M[4] * 0.0f + mat.M[8];
-    m_unk_B4.Y = mat.M[1] * 0.0f + mat.M[5] * 0.0f + mat.M[9];
-    m_unk_B4.Z = mat.M[2] * 0.0f + mat.M[6] * 0.0f + mat.M[10];
-
-    if (m_sceneNode) {
+    if (m_sceneNode)
         m_sceneNode->setRotation(quat);
-    }
 }
 
 void CGameObject::SetNode(glitch::scene::ISceneNode* node)
@@ -541,83 +727,59 @@ void CGameObject::GetQuaternionRotation(glitch::core::quaternion &rotation) cons
 
 int CGameObject::AddMaterialToAllNodes(const char *colladaFile, const char *materialName)
 {
-    if (!colladaFile || !materialName || !colladaFile[0] || !materialName[0]) {
+    if (!colladaFile || !materialName || !colladaFile[0] || !materialName[0])
         return -1;
-    }
 
-    glitch::collada::CColladaDatabase db(
-        colladaFile,
-        &glitch::collada::CColladaDatabase::DefaultFactory);
+    glitch::collada::CColladaDatabase database(colladaFile, &glitch::collada::CColladaDatabase::DefaultFactory);
+    int index = -1;
+    if (database.m_resFile) {
+        boost::intrusive_ptr<glitch::video::CMaterial> material = database.constructMaterial(reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver), materialName, NULL);
+        if (material) {
+            if (!m_unk_200) {
+                CollectNodesWithMaterial_(m_sceneNode);
+                m_unk_200 = true;
+                m_unk_204 = 1;
+            }
+            ++m_unk_204;
 
-    if (!db.m_resFile) {
-        return -1;
-    }
-
-    boost::intrusive_ptr<glitch::video::CMaterial> material =
-        db.constructMaterial(reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver), materialName, NULL);
-    if (!material.get()) {
-        return -1;
-    }
-
-    if (!m_unk_200) {
-        CollectNodesWithMaterial_(m_sceneNode);
-        m_unk_200 = true;
-        m_unk_204 = 1;
-    }
-
-    ++m_unk_204;
-
-    for (unsigned int i = 0; i < m_unk_1F4.size(); ++i) {
-        TMaterialNode &matNode = m_unk_1F4[i];
-        glitch::scene::IMesh *mesh = reinterpret_cast<glitch::scene::IMesh *>(matNode.m_unk_4);
-        for (unsigned int j = 0; j < matNode.m_unk_C.size(); ++j) {
-            TMaterialPack pack;
-            pack.m_unk_0 = material;
-            boost::intrusive_ptr<glitch::scene::CMeshBuffer> meshBuf =
-                static_cast<glitch::scene::CMeshBuffer *>(mesh->getMeshBuffer(j).get());
-            boost::intrusive_ptr<const glitch::video::CVertexStreams> streams(meshBuf->m_unk_8);
-            pack.m_unk_4 = glitch::video::CMaterialVertexAttributeMap::allocate(
-                material->m_unk_4, streams);
-            matNode.m_unk_C[j].push_back(pack);
+            for (int i = 0; m_unk_1F4.size() > i; ++i) {
+                TMaterialNode &node = m_unk_1F4[i];
+                for (int j = 0; node.m_unk_C.size() > j; ++j) {
+                    TMaterialPack pack;
+                    pack.m_unk_0 = material;
+                    boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer = reinterpret_cast<glitch::scene::IMesh *>(m_unk_1F4[i].m_unk_4)->getMeshBuffer(j);
+                    pack.m_unk_4 = glitch::video::CMaterialVertexAttributeMap::allocate(material->m_unk_4, buffer->m_unk_8);
+                    node.m_unk_C[j].push_back(pack);
+                }
+            }
+            index = m_unk_204 - 1;
         }
     }
-
-    return m_unk_204 - 1;
+    return index;
 }
 
 void CGameObject::CollectNodesWithMaterial_(glitch::scene::ISceneNode *node)
 {
-    if (node->getType() == 0x6d656164 ||
-        node->getType() == 0x73656164 ||
-        node->getType() == 0x4d656164) {
-        boost::intrusive_ptr<glitch::scene::IMesh> mesh =
-            static_cast<glitch::scene::CMeshSceneNode *>(node)->getMesh();
+    if (node->getType() == 0x6d656164 || node->getType() == 0x73656164 || node->getType() == 0x4d656164) {
+        glitch::scene::IMesh *mesh = static_cast<glitch::scene::CMeshSceneNode *>(node)->getMesh().get();
+        TMaterialNode materialNode;
+        materialNode.m_unk_0 = reinterpret_cast<int>(node);
+        materialNode.m_unk_4 = reinterpret_cast<int>(mesh);
+        materialNode.m_unk_8 = node->getRenderingLayer();
 
-        TMaterialNode matNode;
-        matNode.m_unk_0 = reinterpret_cast<int>(node);
-        matNode.m_unk_4 = reinterpret_cast<int>(mesh.get());
-        matNode.m_unk_8 = node->getRenderingLayer();
-
-        int meshBufCount = static_cast<int>(mesh->getMeshBufferCount());
-        for (int i = 0; i < meshBufCount; ++i) {
+        const int count = mesh->getMeshBufferCount();
+        for (int i = 0; i < count; ++i) {
             TMaterialPack pack;
-            pack.m_unk_0 = mesh->getMaterial(static_cast<unsigned int>(i));
-            pack.m_unk_4 = mesh->getMaterialVertexAttributeMap(static_cast<unsigned int>(i));
-
-            std::vector<TMaterialPack> packs;
-            matNode.m_unk_C.push_back(packs);
-            matNode.m_unk_C[i].push_back(pack);
+            pack.m_unk_0 = mesh->getMaterial(i);
+            pack.m_unk_4 = mesh->getMaterialVertexAttributeMap(i);
+            materialNode.m_unk_C.push_back(std::vector<TMaterialPack>());
+            materialNode.m_unk_C[i].push_back(pack);
         }
-
-        m_unk_1F4.push_back(matNode);
+        m_unk_1F4.push_back(materialNode);
     }
 
-    typedef boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > ChildList;
-    for (ChildList::iterator it = node->m_children.begin();
-         it != node->m_children.end();
-         ++it) {
-        CollectNodesWithMaterial_(&(*it));
-    }
+    for (glitch::scene::ISceneNode::ChildList::iterator child = node->m_children.begin(); child != node->m_children.end(); ++child)
+        CollectNodesWithMaterial_(&*child);
 }
 
 void CGameObject::BindParamsFromRTT(glitch::scene::ISceneNode* node)
@@ -627,8 +789,8 @@ void CGameObject::BindParamsFromRTT(glitch::scene::ISceneNode* node)
         node->getType() == 0x4d656164) {
         glitch::scene::IMesh* mesh =
             static_cast<glitch::scene::CMeshSceneNode*>(node)->getMesh().get();
-        bool paramsFound = false;
         int materialCount = mesh->getMeshBufferCount();
+        bool paramsFound = false;
         for (int i = 0; i < materialCount; ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = mesh->getMaterial(i);
             if (SetMaterialParamsFromRTT(material))
@@ -650,26 +812,20 @@ void CGameObject::Enable(bool enabled)
     SetVisible(enabled);
     m_unk_13C = enabled;
 
-    if (m_unk_CC != 0 && m_unk_CC->m_unk_8C > 0) {
-        if (enabled) {
-            for (int i = 0; i < m_componentListenerArray.m_unk_30; ++i)
-                m_componentListenerArray.pad_0[i]->OnEvent(0x11, 0);
-        } else {
-            for (int i = 0; i < m_componentListenerArray.m_unk_30; ++i)
-                m_componentListenerArray.pad_0[i]->OnEvent(0x12, 0);
-        }
+    if (m_unk_CC && m_unk_CC->m_unk_8C > 0) {
+        if (enabled)
+            SendToListeners(m_componentListenerArray, 0x11, NULL);
+        else
+            SendToListeners(m_componentListenerArray, 0x12, NULL);
     }
 
     if (m_unk_13C) {
-        char eventData = 1;
-        for (int i = 0; i < m_componentListenerArray.m_unk_30; ++i)
-            m_componentListenerArray.pad_0[i]->OnEvent(0x15, &eventData);
-        return;
+        bool isEnabled = true;
+        SendToListeners(m_componentListenerArray, 0x15, &isEnabled);
+    } else {
+        bool isEnabled = false;
+        SendToListeners(m_componentListenerArray, 0x15, &isEnabled);
     }
-
-    char eventData = 0;
-    for (int i = 0; i < m_componentListenerArray.m_unk_30; ++i)
-        m_componentListenerArray.pad_0[i]->OnEvent(0x15, &eventData);
 }
 
 void CGameObject::OnEvent(int event, const void* data)
@@ -781,14 +937,8 @@ void CGameObject::DetachPlayerEventsFromGlobalEventManager()
     if (!m_unk_175)
         return;
 
-    for (std::map<unsigned int, std::set<IEventRecv*> >::iterator it = m_unk_4.begin();
-         it != m_unk_4.end(); ++it) {
-        if (!*g_005146e0) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                   "../../src/Gameplay/Core/EventsManager/EventManager.h");
-        }
-        (*g_005146e0)->detach(it->first, static_cast<IEventRecv*>(this));
-    }
+    for (std::map<unsigned int, std::set<IEventRecv *> >::iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it)
+        GlobalEventManager::GetInstance()->detach(it->first, this);
 }
 
 void CGameObject::DetachEventsFromGlobalEventManager()
@@ -796,17 +946,8 @@ void CGameObject::DetachEventsFromGlobalEventManager()
     if (m_unk_175)
         return;
 
-    for (std::map<unsigned int, std::set<IEventRecv *> >::iterator it = m_unk_4.begin();
-         it != m_unk_4.end();
-         ++it) {
-        if (!*g_005146e0) {
-            printf("assert %s failed(%d) %s\n",
-                   "0 != Singleton",
-                   0x6b,
-                   "../../src/Gameplay/Core/EventsManager/EventManager.h");
-        }
-        (*g_005146e0)->detach(it->first, static_cast<IEventRecv *>(this));
-    }
+    for (std::map<unsigned int, std::set<IEventRecv *> >::iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it)
+        GlobalEventManager::GetInstance()->detach(it->first, this);
 }
 
 void CGameObject::OnReceiverDetached(unsigned int eventId, bool detached)
@@ -814,17 +955,10 @@ void CGameObject::OnReceiverDetached(unsigned int eventId, bool detached)
     if (!detached)
         return;
 
-    EventManager *manager = m_unk_CC;
-    if (!manager || m_unk_175) {
-        if (!*g_005146e0) {
-            printf("assert %s failed(%d) %s\n",
-                   "0 != Singleton",
-                   0x6b,
-                   "../../src/Gameplay/Core/EventsManager/EventManager.h");
-        }
-        manager = *g_005146e0;
-    }
-    manager->detach(eventId, static_cast<IEventRecv *>(this));
+    if (m_unk_CC && !m_unk_175)
+        m_unk_CC->detach(eventId, this);
+    else
+        GlobalEventManager::GetInstance()->detach(eventId, this);
 }
 
 void CGameObject::SetOrientation(const glitch::core::vector3df &up, const glitch::core::vector3df &forward)
@@ -834,17 +968,28 @@ void CGameObject::SetOrientation(const glitch::core::vector3df &up, const glitch
     m_unk_9C = m_unk_A8.crossProduct(forward);
     m_unk_B4 = m_unk_9C.crossProduct(m_unk_A8);
 
-    float axes[16] = {
-        m_unk_9C.X, m_unk_9C.Y, m_unk_9C.Z, 0.0f,
-        m_unk_A8.X, m_unk_A8.Y, m_unk_A8.Z, 0.0f,
-        m_unk_B4.X, m_unk_B4.Y, m_unk_B4.Z, 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f
-    };
-    glitch::core::matrix4 mat;
-    mat.setM(axes);
-    m_unk_64 = mat.getRotationDegrees();
+    float axes[16];
+    axes[0] = m_unk_9C.X;
+    axes[1] = m_unk_9C.Y;
+    axes[2] = m_unk_9C.Z;
+    axes[3] = 0.0f;
+    axes[4] = m_unk_A8.X;
+    axes[5] = m_unk_A8.Y;
+    axes[6] = m_unk_A8.Z;
+    axes[7] = 0.0f;
+    axes[8] = m_unk_B4.X;
+    axes[9] = m_unk_B4.Y;
+    axes[10] = m_unk_B4.Z;
+    axes[11] = 0.0f;
+    axes[12] = 0.0f;
+    axes[13] = 0.0f;
+    axes[14] = 0.0f;
+    axes[15] = 1.0f;
+    glitch::core::matrix4 matrix;
+    matrix.setM(axes);
+    m_unk_64 = matrix.getRotationDegrees();
     if (m_sceneNode)
-        m_sceneNode->setRotation(glitch::core::quaternion(mat));
+        m_sceneNode->setRotation(glitch::core::quaternion(matrix));
 }
 
 bool CGameObject::SetMaterialParamsFromRTT(boost::intrusive_ptr<glitch::video::CMaterial> &material)
@@ -875,17 +1020,13 @@ void CGameObject::SetMaterialsParamf(int materialIndex, const char *name, float 
     if (!name)
         return;
 
-    for (std::vector<TMaterialNode>::iterator node = m_unk_1F4.begin();
-         node != m_unk_1F4.end();
-         ++node) {
-        for (std::vector<std::vector<TMaterialPack> >::iterator materialList = node->m_unk_C.begin();
-             materialList != node->m_unk_C.end();
-             ++materialList) {
-            TMaterialPack &pack = (*materialList)[materialIndex];
-            unsigned short parameterId = pack.m_unk_0->m_unk_4->getParameterID(name, 0);
-            if (parameterId != 0xffff) {
-                reinterpret_cast<CMaterialParameters *>(pack.m_unk_0.get())->setParameterCvt(parameterId, 0, value);
-            }
+    for (int i = 0; m_unk_1F4.size() > i; ++i) {
+        TMaterialNode &node = m_unk_1F4[i];
+        for (int j = 0; node.m_unk_C.size() > j; ++j) {
+            TMaterialPack &pack = node.m_unk_C[j][materialIndex];
+            const unsigned short id = pack.m_unk_0->m_unk_4->getParameterID(name, 0);
+            if (id != INVALID_PARAMETER)
+                GetParameters(pack.m_unk_0)->setParameterCvt(id, 0, value);
         }
     }
 }
@@ -954,27 +1095,16 @@ void CGameObject::OnReceiverAttached(unsigned int eventId, bool attached)
     if (!attached)
         return;
 
-    EventManager *manager = m_unk_CC;
-    if (!manager || m_unk_175) {
-        if (!*g_005146e0) {
-            printf("assert %s failed(%d) %s\n",
-                   "0 != Singleton",
-                   0x6b,
-                   "../../src/Gameplay/Core/EventsManager/EventManager.h");
-        }
-        manager = *g_005146e0;
-    }
-    manager->attach(eventId, static_cast<IEventRecv *>(this));
+    if (m_unk_CC && !m_unk_175)
+        m_unk_CC->attach(eventId, this);
+    else
+        GlobalEventManager::GetInstance()->attach(eventId, this);
 }
 
 void CGameObject::AddComponent(IComponent *component)
 {
-    if (!component) {
-        printf("assert %s failed(%d) %s\n",
-               "pComponent",
-               0xa0,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObject.cpp");
-    }
+    if (!component)
+        printf("assert %s failed(%d) %s\n", "pComponent", 0xa0, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObject.cpp");
 
     m_unk_D4.push_back(component);
     switch (component->GetType()) {
@@ -984,17 +1114,30 @@ void CGameObject::AddComponent(IComponent *component)
     case 0x0d:
         m_npcAnimationComponent = static_cast<NPCAnimationComponent *>(component);
         break;
-    case 0x10:
-        m_actorsCollisionComponent = static_cast<CActorsCollisionComponent *>(component);
+    case 0x20:
+        m_playerAnimationComponent = static_cast<PlayerAnimationComponent *>(component);
         break;
-    case 0x11:
-        m_healthComponent = static_cast<CHealthComponent *>(component);
+    case 0x2d:
+        m_unk_F0 = static_cast<CSoldierAIComponent *>(component);
+        m_unk_EC = static_cast<CSoldierAIComponent *>(component);
+        break;
+    case 0x3b:
+        m_enemySpawnPointComponent = static_cast<CEnemySpawnPointComponent *>(component);
+        break;
+    case 0x2c:
+        m_unk_EC = static_cast<CSoldierAIComponent *>(component);
+        break;
+    case 0x13:
+        m_motionComponent = static_cast<CMotionComponent *>(component);
         break;
     case 0x12:
         m_targetableComponent = static_cast<CTargetableComponent *>(component);
         break;
-    case 0x13:
-        m_motionComponent = static_cast<CMotionComponent *>(component);
+    case 0x11:
+        m_healthComponent = static_cast<CHealthComponent *>(component);
+        break;
+    case 0x10:
+        m_actorsCollisionComponent = static_cast<CActorsCollisionComponent *>(component);
         break;
     case 0x15:
         m_awarenessComponent = static_cast<CAwarenessComponent *>(component);
@@ -1002,36 +1145,23 @@ void CGameObject::AddComponent(IComponent *component)
     case 0x18:
         m_unk_10C = component;
         break;
-    case 0x20:
-        m_playerAnimationComponent = static_cast<PlayerAnimationComponent *>(component);
-        break;
-    case 0x21:
-        m_unk_175 = true;
+    case 0x2a:
+        m_interactiveComponent = static_cast<CInteractiveComponent *>(component);
         break;
     case 0x24:
         m_debugDrawComponent = static_cast<CDebugDrawComponent *>(component);
         break;
-    case 0x2a:
-        m_interactiveComponent = static_cast<CInteractiveComponent *>(component);
-        break;
-    case 0x2c:
-        m_unk_EC = static_cast<CSoldierAIComponent *>(component);
-        break;
-    case 0x2d:
-        m_unk_F0 = static_cast<CSoldierAIComponent *>(component);
-        m_unk_EC = static_cast<CSoldierAIComponent *>(component);
+    case 0x34:
+        m_unk_118 = component;
         break;
     case 0x2f:
         m_destroyableComponent = static_cast<CDestroyableComponent *>(component);
         break;
-    case 0x34:
-        m_unk_118 = component;
-        break;
     case 0x35:
         m_affectableComponent = static_cast<CAffectableComponent *>(component);
         break;
-    case 0x3b:
-        m_enemySpawnPointComponent = static_cast<CEnemySpawnPointComponent *>(component);
+    case 0x21:
+        m_unk_175 = true;
         break;
     }
 }
@@ -1084,43 +1214,27 @@ float CGameObject::GetHeight() const
 
 void CGameObject::PlayAnimation(const char* name, int priority)
 {
-    if (m_animationComponent != 0) {
-        int id = m_animationComponent->GetAnimnationIdFromName(name);
-        m_animationComponent->PlayAnimation(id, priority);
+    if (!m_animationComponent && !m_npcAnimationComponent)
         return;
-    }
 
-    if (m_npcAnimationComponent != 0) {
-        int id = m_npcAnimationComponent->GetAnimnationIdFromName(name);
-        m_npcAnimationComponent->PlayAnimation(id, priority, false, 1.0f);
-    }
+    if (m_animationComponent)
+        m_animationComponent->PlayAnimation(m_animationComponent->GetAnimnationIdFromName(name), priority);
+    else
+        m_npcAnimationComponent->PlayAnimation(m_npcAnimationComponent->GetAnimnationIdFromName(name), priority, false, 1.0f);
 }
 
 void CGameObject::PlayAnimation(const char* name, bool loop, bool reverse, int priority)
 {
-    if (m_animationComponent == 0 && m_npcAnimationComponent == 0)
+    if (!m_animationComponent && !m_npcAnimationComponent)
         return;
 
     PlayAnimation(name, priority);
-
-    if (m_animationComponent == 0) {
+    if (m_animationComponent) {
+        m_animationComponent->SetLoop(loop);
+        m_animationComponent->SetSpeed(reverse ? -1.0f : 1.0f);
+    } else {
         m_npcAnimationComponent->SetCurrentAnimationLoop(loop);
         m_npcAnimationComponent->SetCurrentAnimationSpeed(reverse ? -1.0f : 1.0f);
-        return;
-    }
-
-    if (m_animationComponent->m_unk_14 != 0)
-        m_animationComponent->m_unk_34 = loop;
-
-    float newSpeed = reverse ? -1.0f : 1.0f;
-    if (m_animationComponent->m_unk_14 != 0) {
-        float oldSpeed = m_animationComponent->m_unk_30;
-        m_animationComponent->m_unk_30 = newSpeed;
-        if ((0.0f > oldSpeed) != (0.0f > newSpeed)) {
-            unsigned int length = static_cast<unsigned int>(m_animationComponent->m_unk_24);
-            unsigned int currentFrame = static_cast<unsigned int>(m_animationComponent->m_unk_3C);
-            m_animationComponent->m_unk_3C = static_cast<int>(length - 1u - currentFrame);
-        }
     }
 }
 
@@ -1147,53 +1261,52 @@ void CGameObject::DetachAllEventsFromZone(CZone* zone)
 
 void CGameObject::RemoveComponent(IComponent* component)
 {
-    if (component == 0)
-        printf("assert %s failed(%d) %s\n", "pComponent", 0x119,
-            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObject.cpp");
+    if (!component)
+        printf("assert %s failed(%d) %s\n", "pComponent", 0x119, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/GameObject.cpp");
 
     switch (component->GetType()) {
     case 0x0c:
-        m_animationComponent = 0;
-        break;
-    case 0x10:
-        m_actorsCollisionComponent = 0;
-        break;
-    case 0x11:
-        m_healthComponent = 0;
-        break;
-    case 0x12:
-        m_targetableComponent = 0;
-        break;
-    case 0x13:
-        m_motionComponent = 0;
-        break;
-    case 0x15:
-        m_awarenessComponent = 0;
-        break;
-    case 0x18:
-        m_unk_10C = 0;
-        break;
-    case 0x24:
-        m_debugDrawComponent = 0;
-        break;
-    case 0x2a:
-        m_interactiveComponent = 0;
+        m_animationComponent = NULL;
         break;
     case 0x2d:
-        m_unk_EC = 0;
-        m_unk_F0 = 0;
-        break;
-    case 0x2f:
-        m_destroyableComponent = 0;
-        break;
-    case 0x34:
-        m_unk_118 = 0;
-        break;
-    case 0x35:
-        m_affectableComponent = 0;
+        m_unk_EC = NULL;
+        m_unk_F0 = NULL;
         break;
     case 0x3b:
-        m_enemySpawnPointComponent = 0;
+        m_enemySpawnPointComponent = NULL;
+        break;
+    case 0x13:
+        m_motionComponent = NULL;
+        break;
+    case 0x12:
+        m_targetableComponent = NULL;
+        break;
+    case 0x11:
+        m_healthComponent = NULL;
+        break;
+    case 0x10:
+        m_actorsCollisionComponent = NULL;
+        break;
+    case 0x15:
+        m_awarenessComponent = NULL;
+        break;
+    case 0x18:
+        m_unk_10C = NULL;
+        break;
+    case 0x2a:
+        m_interactiveComponent = NULL;
+        break;
+    case 0x24:
+        m_debugDrawComponent = NULL;
+        break;
+    case 0x34:
+        m_unk_118 = NULL;
+        break;
+    case 0x2f:
+        m_destroyableComponent = NULL;
+        break;
+    case 0x35:
+        m_affectableComponent = NULL;
         break;
     }
 }

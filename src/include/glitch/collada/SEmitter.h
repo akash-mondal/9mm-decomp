@@ -11,9 +11,13 @@ namespace glitch { namespace collada {
 struct SEmitter {
     // the thing that is drawn for each particle
     struct SShape {
-        int m_type; // +0x0
+        union {
+            int m_type; // +0x0
+            const char *m_nodeUrl; // starts with #
+        };
         union {
             unsigned int m_axisFlags; // +0x4
+            const glitch::collada::SInstanceGeometry *m_instanceGeometry;
             const char *const *m_geometryNode; // the second word is the address of the geometry
         };
         int m_axisMode; // +0x8
@@ -46,7 +50,7 @@ struct SEmitter {
     int m_unk_48; // +0x48
     const SAxis *m_unk_4C; // +0x4C
     int m_unk_50; // +0x50
-    const SShape *m_shape; // +0x54
+    SShape *m_shape; // +0x54
     char pad_58[4]; // +0x58
     float m_unk_5C; // +0x5C
     float m_unk_60; // +0x60

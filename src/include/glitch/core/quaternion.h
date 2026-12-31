@@ -64,6 +64,7 @@ struct quaternion {
     HEADER_INLINE glitch::core::quaternion &rotationFromTo(const glitch::core::vector3df &, const glitch::core::vector3df &); // 0x75d2e
     HEADER_INLINE void toEulerDegree(glitch::core::vector3df &) const; // 0x76204
     HEADER_INLINE glitch::core::quaternion &normalize(); // 0x84a5e
+    FORCE_INLINE quaternion& operator=(const quaternion& other) { X = other.X; Y = other.Y; Z = other.Z; W = other.W; return *this; }
     HEADER_INLINE void operator=(const glitch::core::matrix4 &); // 0x84ae8
     HEADER_INLINE glitch::core::quaternion operator*(const glitch::core::quaternion &) const; // 0x895fa
     HEADER_INLINE glitch::core::quaternion &slerp(glitch::core::quaternion, glitch::core::quaternion, float); // 0x89b68

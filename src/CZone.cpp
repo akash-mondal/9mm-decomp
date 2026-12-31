@@ -473,7 +473,7 @@ void CZone::SetBatchVisibility(const std::vector<void *> &segments, bool visible
 
     glitch::scene::CBatchSceneNode *sceneNode = m_batchSceneNode;
     for (std::vector<void *>::const_iterator it = segments.begin(); it != segments.end(); ++it) {
-        glitch::scene::CBatchMesh *batchMesh = sceneNode->m_batchMesh;
+        glitch::scene::CBatchMesh *batchMesh = sceneNode->m_batchMesh.get();
         unsigned int segmentIndex = reinterpret_cast<unsigned int>(*it);
         glitch::scene::CBatchMesh::SSegmentInfo &segment = batchMesh->m_unk_14[segmentIndex];
         glitch::scene::CBatchMesh::SBatch &batch = batchMesh->m_unk_20[segment.m_unk_0];
@@ -593,7 +593,7 @@ void CZone::Load()
     glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(m_unk_4C.c_str());
     m_batchSceneNode = new glitch::scene::CBatchSceneNode(-1);
     m_zoneSceneNode->addChild(m_batchSceneNode);
-    glitch::scene::CBatchMesh *mesh = m_batchSceneNode->m_batchMesh;
+    glitch::scene::CBatchMesh *mesh = m_batchSceneNode->m_batchMesh.get();
     if (mesh) {
         mesh->load(file, g_device->m_nullDriver, g_device->m_fileSystem, NULL, &g_customColladaFactory);
         m_batchSceneNode->setup(false, g_device->m_nullDriver);

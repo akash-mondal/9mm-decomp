@@ -10,13 +10,13 @@ struct SCoronas {
 
     const char *m_unk_0; // +0x0
     const char *m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
-    int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
-    bool m_unk_20; // +0x20
+    float m_unk_8; // +0x8, width
+    float m_unk_C; // +0xC, height
+    float m_unk_10; // +0x10
+    float m_unk_14; // +0x14
+    float m_unk_18; // +0x18
+    float m_unk_1C; // +0x1C
+    unsigned char m_unk_20; // +0x20
     char pad_21[3]; // +0x21
 };
 }}

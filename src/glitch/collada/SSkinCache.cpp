@@ -2,6 +2,6 @@
 #include "functions.h"
 #include "globals.h"
 
-glitch::collada::SSkinCache::~SSkinCache()
+HEADER_IMPLICIT(glitch::collada::SSkinCache::~SSkinCache()
 {
-}
+})

@@ -14,7 +14,7 @@ void glitch::collada::detail::CColladaSoftwareSkinTechnique::attach(glitch::scen
     m_sceneNode = sceneNode;
 }
 
-int glitch::collada::detail::CColladaSoftwareSkinTechnique::checkAvailability(const glitch::video::STechnique &technique) const
+bool glitch::collada::detail::CColladaSoftwareSkinTechnique::checkAvailability(const glitch::video::STechnique &technique) const
 {
     return 1;
 }

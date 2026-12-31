@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponent.h"
+#include "glitch/core/vector3d.h"
 
 // size 0x24
 struct CLightComponent : IComponent {
@@ -18,17 +19,14 @@ struct CLightComponent : IComponent {
 
     CLightComponent(CGameObject *); // 0xab202
     glitch::core::vector3df *GetPos(); // 0xab164
-    float *GetColor(); // 0xab172
+    glitch::core::vector3df *GetColor(); // 0xab172
     float GetNear(); // 0xab17e
     float GetFar(); // 0xab18c
 
     CCustomLightSceneNode *m_customLightSceneNode; // +0x10
     CComponentLight *m_componentLight; // +0x14
-    float m_color; // +0x18
-    float m_unk_1C; // +0x1C
-    float m_unk_20; // +0x20
+    glitch::core::vector3df m_color; // +0x18
 };
 SIZE_IS(CLightComponent, 0x24);
 AT(CLightComponent, m_customLightSceneNode, 0x10);
 AT(CLightComponent, m_color, 0x18);
-AT(CLightComponent, m_unk_20, 0x20);

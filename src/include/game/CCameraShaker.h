@@ -6,7 +6,7 @@
 
 // size 0x84
 struct CCameraShaker {
-    CCameraShaker(); // 0x77878
+    CCameraShaker() throw(); // 0x77878
     bool RecoilIsActive(); // 0x7790a
     void ResetCameraTranslation(); // 0x7791e
     void UpdateShake(int); // 0x7798c

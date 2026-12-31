@@ -857,11 +857,6 @@ bool overridePrimitiveStream(const glitch::video::CPrimitiveStream &, unsigned i
 bool copyParameter(const boost::intrusive_ptr<glitch::video::CMaterial> &, unsigned short, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short); // 0x3a8448
 void copyMaterialParameters(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<const glitch::video::CMaterial> &); // 0x3a88c1
 bool compareParameter(const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short, const boost::intrusive_ptr<const glitch::video::CMaterial> &, unsigned short); // 0x3a89f4
-template<typename M0, typename M1, typename M2> M0 *copyComponent(M0 *, unsigned int, const M1 *, unsigned int, unsigned short, const M2 &); // 0x3addba
-template<typename M0, typename M1> M0 *copyComponent(M0 *, unsigned int, const M0 *, unsigned int, unsigned short, const M1 &); // 0x3ade98
-template<typename M0, typename M1> M0 *copyComponentSF(M0 *, unsigned int, const unsigned char *, unsigned int, glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE, unsigned short, M1 &); // 0x3adf3a
-template<typename M0, typename M1> M0 *copyComponentBSF(M0 *, unsigned int, const unsigned char *, unsigned int, glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE, unsigned short, M1 &); // 0x3ae4f9
-template<bool M0, bool M1, bool M2> void overrideVertexStreams(const unsigned char *, const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, unsigned short, unsigned short, const unsigned char *, const boost::intrusive_ptr<glitch::video::CVertexStreams> &, const glitch::video::CMaterial *, unsigned char, const glitch::video::IVideoDriver *, unsigned short, unsigned int); // 0x3ae87d
 glitch::core::stringc float2stringc(float); // 0x3c4f5e
 }}
 namespace glitch { namespace core { namespace {
@@ -901,8 +896,8 @@ void PS_FREE(void *); // 0x2ddf4e
 }}
 namespace glitch { namespace scene {
 boost::intrusive_ptr<glitch::scene::IMesh> createTerrainMesh(const boost::intrusive_ptr<glitch::video::CImage> &, const boost::intrusive_ptr<glitch::video::CImage> &, const glitch::core::dimension2df &, float, glitch::video::IVideoDriver *, const glitch::core::dimension2di &, bool); // 0x39c415
-boost::intrusive_ptr<glitch::scene::CMesh> createConeMesh(unsigned int, glitch::video::IVideoDriver *, float, float, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, float); // 0x39c6ac
-boost::intrusive_ptr<glitch::scene::CMesh> createCylinderMesh(unsigned int, glitch::video::IVideoDriver *, float, float, unsigned int, const glitch::video::SColor &, bool, float); // 0x39cbea
+boost::intrusive_ptr<glitch::scene::IMesh> createConeMesh(unsigned int, glitch::video::IVideoDriver *, float, float, unsigned int, const glitch::video::SColor &, const glitch::video::SColor &, float); // 0x39c6ac
+boost::intrusive_ptr<glitch::scene::IMesh> createCylinderMesh(unsigned int, glitch::video::IVideoDriver *, float, float, unsigned int, const glitch::video::SColor &, bool, float); // 0x39cbea
 boost::intrusive_ptr<glitch::scene::IMesh> createSphereMesh(unsigned int, glitch::video::IVideoDriver *, float, unsigned int, unsigned int); // 0x39d4aa
 boost::intrusive_ptr<glitch::scene::IMesh> createArrowMesh(unsigned int, glitch::video::IVideoDriver *, unsigned int, unsigned int, float, float, float, float, glitch::video::SColor, glitch::video::SColor); // 0x39def3
 boost::intrusive_ptr<glitch::scene::IMesh> createHillPlaneMesh(unsigned int, glitch::video::IVideoDriver *, const glitch::core::dimension2df &, const glitch::core::dimension2d<unsigned int> &, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &, float, const glitch::core::dimension2df &, const glitch::core::dimension2df &); // 0x39e0f2
@@ -910,7 +905,7 @@ boost::intrusive_ptr<glitch::scene::IMesh> createCubeMesh(unsigned int, glitch::
 }}
 namespace glitch { namespace scene { namespace {
 glitch::collada::SMeshBuffer *addStream(glitch::video::IVideoDriver *, glitch::collada::SMesh &, glitch::collada::SMeshBuffer &, char, glitch::video::SVertexStreamData *, unsigned char, const glitch::collada::SBufferConfig &); // 0x39bb41
-int createMeshBuffer(unsigned int, glitch::video::IVideoDriver *, unsigned int, unsigned int); // 0x39c425
+boost::intrusive_ptr<glitch::scene::CMeshBuffer> createMeshBuffer(unsigned int, glitch::video::IVideoDriver *, unsigned int, unsigned int); // 0x39c425
 void mapMeshBuffer(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector2df> *, glitch::video::SVertexStream::SMapBuffer<glitch::core::vector3df> *, glitch::video::SVertexStream::SMapBuffer<glitch::video::SColor> *, glitch::video::E_BUFFER_MAP_ACCESS); // 0x39c599
 }}}
 namespace glitch { namespace video {

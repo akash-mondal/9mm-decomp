@@ -10,7 +10,7 @@ char *glitch::collada::CMeshSceneNode::getUID() const
     if (m_node) {
         return const_cast<char *>(m_node->m_unk_0);
     }
-    return reinterpret_cast<char *>(m_mesh.get()->m_unk_8);
+    return const_cast<char *>(m_mesh->m_id);
 }
 
 void glitch::collada::CMeshSceneNode::setMesh(const boost::intrusive_ptr<glitch::scene::IMesh> &value)

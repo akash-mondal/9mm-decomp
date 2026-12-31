@@ -24,7 +24,7 @@ struct CPrimitiveStream {
         const CPrimitiveStream *m_primitiveStream; // +0x0
         T0 *m_unk_4; // +0x4, the first index
     };
-    CPrimitiveStream() {}
+    CPrimitiveStream() : m_unk_4(0), m_unk_8(0), m_unk_C(0), m_unk_10(0), m_unk_14(0xff), m_unk_16(6) {} // no index type, triangles
     CPrimitiveStream(int offset, unsigned long indexCount, int minVertex, unsigned long vertexCount, unsigned short indexType, unsigned short primitiveType) // without an index buffer
         : m_unk_4(offset), m_unk_8(indexCount), m_unk_C(minVertex), m_unk_10(vertexCount), m_unk_14(indexType), m_unk_16(primitiveType) {}
     CPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &indexBuffer, int offset, unsigned long indexCount, int minVertex, unsigned long vertexCount, unsigned short indexType, unsigned short primitiveType)

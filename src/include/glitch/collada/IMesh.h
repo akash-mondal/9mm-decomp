@@ -8,7 +8,8 @@
 
 namespace glitch { namespace collada {
 // size about 0x18 (never allocated alone)
-struct IMesh : glitch::scene::IMesh {
+struct IMesh : glitch::scene::IMesh, glitch::collada::IObject {
+    IMesh(const glitch::collada::CColladaDatabase &database) : glitch::collada::IObject(database), m_unk_14(0) {} // only inlined in the original
     HEADER_INLINE virtual ~IMesh(); // slot +0x00 0x2db4de
     virtual int getType() const = 0; // slot +0x30
     virtual void onAnimate(unsigned int); // slot +0x34 0x2f08a6
@@ -19,11 +20,8 @@ struct IMesh : glitch::scene::IMesh {
 
     HEADER_INLINE int getVertexCount() const; // 0x2db7aa
 
-    int m_unk_8; // +0x8
-    glitch::collada::CColladaDatabase m_colladaDatabase; // +0xC
     int m_unk_14; // +0x14
 };
 }}
 SIZE_IS(glitch::collada::IMesh, 0x18); // estimated
-AT(glitch::collada::IMesh, m_unk_8, 0x8);
 AT(glitch::collada::IMesh, m_unk_14, 0x14);

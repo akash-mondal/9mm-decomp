@@ -7,7 +7,8 @@
 namespace glitch { namespace collada {
 // size about 0x2C (never allocated alone)
 struct SSkinCache {
-    HEADER_INLINE ~SSkinCache(); // 0x2ef9a2
+    SSkinCache() {} // only inlined in the original
+    HEADER_IMPLICIT(HEADER_INLINE ~SSkinCache();) // 0x2ef9a2
 
     int m_unk_0; // +0x0
     std::vector<glitch::core::matrix4, glitch::core::SAlignedAllocator<glitch::core::matrix4, 4> > m_unk_4; // +0x4

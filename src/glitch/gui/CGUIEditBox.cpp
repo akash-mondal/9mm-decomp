@@ -3,6 +3,7 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIEditBox.h"
+#include "functions.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIEditBox.h"
 #include "glitch/gui/IGUIElement.h"
@@ -361,7 +362,7 @@ void CGUIEditBox::breakText()
 			c = ' ';
 			if (m_text[i+1] == L'\n') // Windows breaks
 			{
-				m_text.erase(i+1);
+				m_text.erase(i+1, 1);
 				--size;
 			}
 		}
@@ -432,6 +433,10 @@ void CGUIEditBox::breakText()
 	line += word;
 	m_unk_FC.push_back(line);
 	m_unk_108.push_back(lastLineStart);
+
+	// the text can be shorter than before
+	if (static_cast<unsigned int>(m_unk_DC) > m_text.size())
+		m_unk_DC = m_text.size();
 }
 
 void CGUIEditBox::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
@@ -690,7 +695,7 @@ int CGUIEditBox::getCursorPos(int x, int y)
 	if (x < m_unk_114.m_unk_0)
 		x = m_unk_114.m_unk_0;
 
-	int idx = font->getCharacterFromPos(m_text.c_str(), x - m_unk_114.m_unk_0);
+	int idx = font->getCharacterFromPos(txtLine->c_str(), x - m_unk_114.m_unk_0);
 
 	// click was on or left of the line
 	if (idx != -1)
@@ -895,8 +900,7 @@ bool CGUIEditBox::processKey(const glitch::SEvent &event)
 				int realmbgn = m_unk_C0 < m_unk_C4 ? m_unk_C0 : m_unk_C4;
 				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
 
-				core::stringc s;
-				s = m_text.substr(realmbgn, realmend - realmbgn).c_str();
+				const core::stringc s = core::stringw2stringc(m_text.substr(realmbgn, realmend - realmbgn).c_str());
 				m_iosOperator->copyToClipboard(s.c_str());
 			}
 			break;
@@ -908,8 +912,7 @@ bool CGUIEditBox::processKey(const glitch::SEvent &event)
 				int realmend = m_unk_C0 < m_unk_C4 ? m_unk_C4 : m_unk_C0;
 
 				// copy
-				core::stringc sc;
-				sc = m_text.substr(realmbgn, realmend - realmbgn).c_str();
+				const core::stringc sc = core::stringw2stringc(m_text.substr(realmbgn, realmend - realmbgn).c_str());
 				m_iosOperator->copyToClipboard(sc.c_str());
 
 				if (m_enabled)
@@ -941,18 +944,17 @@ bool CGUIEditBox::processKey(const glitch::SEvent &event)
 				const char* p = m_iosOperator->getTextFromClipboard();
 				if (p)
 				{
-					const core::stringw text = core::stringc2stringw(p);
+					core::stringw s = m_text.substr(0, m_unk_DC);
 					if (m_unk_C0 == m_unk_C4)
 					{
 						// insert text
-						core::stringw s = m_text.substr(0, m_unk_DC);
-						s.append(text);
+						s.append(core::stringc2stringw(p));
 						s.append( m_text.substr(m_unk_DC, m_text.size()-m_unk_DC) );
 
 						if (!m_max || s.size()<=m_max) // thx to Fish FH for fix
 						{
 							m_text = s;
-							s = text;
+							s = core::stringc2stringw(p);
 							m_unk_DC += s.size();
 						}
 					}
@@ -961,13 +963,13 @@ bool CGUIEditBox::processKey(const glitch::SEvent &event)
 						// replace text
 
 						core::stringw s = m_text.substr(0, realmbgn);
-						s.append(text);
+						s.append(core::stringc2stringw(p));
 						s.append( m_text.substr(realmend, m_text.size()-realmend) );
 
 						if (!m_max || s.size()<=m_max)  // thx to Fish FH for fix
 						{
 							m_text = s;
-							s = text;
+							s = core::stringc2stringw(p);
 							m_unk_DC = realmbgn + s.size();
 						}
 					}

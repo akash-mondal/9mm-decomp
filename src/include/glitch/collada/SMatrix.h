@@ -5,7 +5,7 @@
 #include "vox/SAllocator.h"
 
 namespace glitch { namespace collada {
-// size about 0x64 (never allocated alone)
+// size about 0x40 (never allocated alone)
 struct SMatrix {
 
     float m_unk_0; // +0x0
@@ -23,11 +23,9 @@ struct SMatrix {
     float m_unk_30; // +0x30
     float m_unk_34; // +0x34
     float m_unk_38; // +0x38
-    char pad_3C[36]; // +0x3C
-    int m_unk_60; // +0x60
+    char pad_3C[4]; // +0x3C
 };
 }}
-SIZE_IS(glitch::collada::SMatrix, 0x64); // estimated
+SIZE_IS(glitch::collada::SMatrix, 0x40); // estimated
 AT(glitch::collada::SMatrix, m_unk_0, 0x0);
 AT(glitch::collada::SMatrix, m_unk_20, 0x20);
-AT(glitch::collada::SMatrix, m_unk_60, 0x60);

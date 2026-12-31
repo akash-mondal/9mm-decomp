@@ -7,6 +7,14 @@
 #include "vox/SAllocator.h"
 
 namespace glitch { namespace collada {
+// how a node turns towards the camera, read by CBillboardSceneNode
+struct SBillboard {
+    enum { TYPE_AXIAL = 2, FACING_VIEW_PLANE = 2 };
+    int m_type; // +0x0
+    int m_facing; // +0x4
+    glitch::core::vector3df m_front; // +0x8
+    glitch::core::vector3df m_axis; // +0x14
+};
 // size about 0x50 (never allocated alone)
 struct SNode {
     // what stands at a node: a type and the description that belongs to it
@@ -42,7 +50,7 @@ struct SNode {
     int m_unk_40; // +0x40
     SInstance *m_unk_44; // +0x44
     void *m_unk_48; // +0x48
-    int m_unk_4C; // +0x4C
+    SBillboard *m_unk_4C; // +0x4C, only of billboards
 };
 }}
 SIZE_IS(glitch::collada::SNode, 0x50); // estimated

@@ -9,7 +9,7 @@
 
 // size 0x198
 struct CCylinderSceneNode : glitch::scene::ISceneNode {
-    virtual ~CCylinderSceneNode() throw(); // slot +0x08 0x11d4be
+    virtual ~CCylinderSceneNode(); // slot +0x08 0x11d4be
     virtual bool onRegisterSceneNode(); // slot +0x10 0x11d182
     virtual void render(void *); // slot +0x1C 0x11d684
     HEADER_INLINE virtual const glitch::core::aabbox3df &getBoundingBox() const; // slot +0x30 0x11ebc2

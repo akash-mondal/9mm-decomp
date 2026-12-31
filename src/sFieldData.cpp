@@ -6,7 +6,7 @@ HEADER_IMPLICIT(sFieldData::~sFieldData()
 {
 })
 
-sFieldData::sFieldData()
+sFieldData::sFieldData() throw()
 {
 }
 

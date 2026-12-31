@@ -10,13 +10,26 @@
 #include "glitch/video/CVertexStreams.h"
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/IVideoDriver.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/core/quaternion.h"
+#include "glitch/core/vector2d.h"
+#include "glitch/video/CMaterialRendererManager.h"
+#include "glitch/video/SColor.h"
+#include "glitch/video/SVertexStreamData.h"
 
 typedef glitch::video::detail::IMaterialParameters<
     glitch::video::CMaterial,
     glitch::ISharedMemoryBlockHeader<glitch::video::CMaterial>
 > CMaterialParameters;
+
+static inline CMaterialParameters *GetParameters(const boost::intrusive_ptr<glitch::video::CMaterial> &material)
+{
+    return reinterpret_cast<CMaterialParameters *>(material.get());
+}
+
+static inline glitch::core::vector3df Cross(const glitch::core::vector3df &a, const glitch::core::vector3df &b)
+{
+    return glitch::core::vector3df(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
+}
 
 const glitch::core::aabbox3df &CBulletSceneNode::getBoundingBox() const
 {
@@ -28,108 +41,44 @@ glitch::scene::E_SCENE_NODE_TYPE CBulletSceneNode::getType() const
     return glitch::scene::ESNT_BULLET;
 }
 
+// One corner of the bullet's two crossed quads
+struct BulletVertex
+{
+    glitch::core::vector3df position;
+    float unused[3];
+};
+
 void CBulletSceneNode::render(void *)
 {
-    glitch::core::vector3df camPos = m_sceneManager->m_cameraSceneNode->getAbsolutePosition();
-    glitch::core::vector3df nodePos = getAbsolutePosition();
+    glitch::core::vector3df toCamera = (getAbsolutePosition() - m_sceneManager->m_cameraSceneNode->getAbsolutePosition()).normalize();
+    glitch::core::vector3df side = toCamera.crossProduct(m_unk_150).normalize();
+    side *= -m_unk_14C;
+    BulletVertex *vertices = reinterpret_cast<BulletVertex *>(const_cast<Vertex *>(m_unk_138->m_vertex));
+    const glitch::core::vector3df back = -m_unk_150;
+    vertices[0].position = side + back;
+    vertices[1].position = back - side;
+    vertices[2].position = -side;
+    vertices[3].position = side;
 
-    glitch::core::vector3df toCam;
-    toCam.X = nodePos.X - camPos.X;
-    toCam.Y = nodePos.Y - camPos.Y;
-    toCam.Z = nodePos.Z - camPos.Z;
-    toCam.normalize();
-
-    glitch::core::vector3df side1;
-    side1.X = toCam.Y * m_unk_150.Z - m_unk_150.Y * toCam.Z;
-    side1.Y = toCam.Z * m_unk_150.X - m_unk_150.Z * toCam.X;
-    side1.Z = toCam.X * m_unk_150.Y - m_unk_150.X * toCam.Y;
-    side1.normalize();
-
-    float halfWidth1 = -m_unk_14C;
-    float s1x = side1.X * halfWidth1;
-    float s1y = side1.Y * halfWidth1;
-    float s1z = side1.Z * halfWidth1;
-
-    float *verts = reinterpret_cast<float *>(const_cast<Vertex *>(m_unk_138->m_vertex));
-    float backX = -m_unk_150.X;
-    float backY = -m_unk_150.Y;
-    float backZ = -m_unk_150.Z;
-
-    verts[0] = s1x + backX;
-    verts[1] = s1y + backY;
-    verts[2] = s1z + backZ;
-
-    verts[6] = backX - s1x;
-    verts[7] = backY - s1y;
-    verts[8] = backZ - s1z;
-
-    verts[12] = -s1x;
-    verts[13] = -s1y;
-    verts[14] = -s1z;
-
-    verts[18] = s1x;
-    verts[19] = s1y;
-    verts[20] = s1z;
-
-    glitch::core::vector3df side2;
-    side2.X = s1y * m_unk_150.Z - m_unk_150.Y * s1z;
-    side2.Y = s1z * m_unk_150.X - m_unk_150.Z * s1x;
-    side2.Z = s1x * m_unk_150.Y - m_unk_150.X * s1y;
-    side2.normalize();
-
-    float halfWidth2 = m_unk_14C;
-    float s2x = -side2.X * halfWidth2;
-    float s2y = -side2.Y * halfWidth2;
-    float s2z = -side2.Z * halfWidth2;
-
-    verts[24] = backX + s2x;
-    verts[25] = backY + s2y;
-    verts[26] = backZ + s2z;
-
-    verts[30] = backX - s2x;
-    verts[31] = backY - s2y;
-    verts[32] = backZ - s2z;
-
-    verts[36] = -s2x;
-    verts[37] = -s2y;
-    verts[38] = -s2z;
-
-    verts[42] = s2x;
-    verts[43] = s2y;
-    verts[44] = s2z;
+    side = -side.crossProduct(m_unk_150).normalize();
+    side *= m_unk_14C;
+    vertices[4].position = back + side;
+    vertices[5].position = back - side;
+    vertices[6].position = -side;
+    vertices[7].position = side;
 
     glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
-    if (driver) {
-        driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), getAbsoluteTransformation());
-        driver->setMaterial(m_unk_130, boost::intrusive_ptr<const glitch::video::CMaterialVertexAttributeMap>(NULL));
+    if (!driver)
+        return;
 
-        glitch::video::CPrimitiveStream prim;
-        prim.m_buffer = m_unk_13C.get();
-        if (prim.m_buffer) {
-            prim.m_buffer->grab();
-        }
-        prim.m_unk_4 = 0;
-        prim.m_unk_8 = 6;
-        prim.m_unk_C = 0;
-        prim.m_unk_10 = 8;
-        prim.m_unk_14 = 1;
-        prim.m_unk_16 = 6;
-
-        boost::intrusive_ptr<const glitch::video::CVertexStreams> streams(m_vertexStreams);
-        driver->draw(streams, prim, NULL);
-
-        if (prim.m_buffer) {
-            prim.m_buffer->drop();
-        }
-    }
+    driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), getAbsoluteTransformation());
+    driver->setMaterial(m_unk_130, boost::intrusive_ptr<const glitch::video::CMaterialVertexAttributeMap>());
+    driver->draw(m_vertexStreams, glitch::video::CPrimitiveStream(m_unk_13C, 0, 6, 0, 8, 1, 6), NULL);
 }
 
 void CBulletSceneNode::initNode(const boost::intrusive_ptr<glitch::video::ITexture> &texture, int a2, int a3)
 {
-    CMaterialParameters *parameters = reinterpret_cast<CMaterialParameters *>(m_unk_130.get());
-    unsigned short parameterId = parameters->m_materialRenderer->getParameterID(
-        glitch::video::ESPT_TEXTURE, 0);
-    parameters->setParameterCvt(parameterId, 0, texture);
+    GetParameters(m_unk_130)->setParameterCvt(GetParameters(m_unk_130)->m_materialRenderer->getParameterID(glitch::video::ESPT_TEXTURE, 0), 0, texture);
 
     m_unk_14C = static_cast<float>(a2);
     m_unk_148 = static_cast<float>(a3);
@@ -138,23 +87,8 @@ void CBulletSceneNode::initNode(const boost::intrusive_ptr<glitch::video::ITextu
 void CBulletSceneNode::setDirection(const glitch::core::vector3df &direction)
 {
     m_unk_150 = direction;
-    m_boundingBox.MaxEdge = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    m_boundingBox.MinEdge = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-
-    if (0.0f < direction.X)
-        m_boundingBox.MaxEdge.X = direction.X;
-    if (m_boundingBox.MaxEdge.Y < direction.Y)
-        m_boundingBox.MaxEdge.Y = direction.Y;
-    if (m_boundingBox.MaxEdge.Z < direction.Z)
-        m_boundingBox.MaxEdge.Z = direction.Z;
-
-    if (direction.X < m_boundingBox.MinEdge.X)
-        m_boundingBox.MinEdge.X = direction.X;
-    if (direction.Y < m_boundingBox.MinEdge.Y)
-        m_boundingBox.MinEdge.Y = direction.Y;
-    if (direction.Z < m_boundingBox.MinEdge.Z)
-        m_boundingBox.MinEdge.Z = direction.Z;
-
+    m_boundingBox.reset(0.0f, 0.0f, 0.0f);
+    m_boundingBox.addInternalPoint(direction);
     m_boundingBox.MinEdge.X -= m_unk_14C;
     m_boundingBox.MinEdge.Y -= m_unk_14C;
     m_boundingBox.MinEdge.Z -= m_unk_14C;
@@ -197,4 +131,67 @@ void CBulletSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
     m_boundingBox.MaxEdge.X = value.MaxEdge.X;
     m_boundingBox.MaxEdge.Y = value.MaxEdge.Y;
     m_boundingBox.MaxEdge.Z = value.MaxEdge.Z;
+}
+
+struct SBulletVertex {
+    SBulletVertex() : Pos(0.0f, 0.0f, 0.0f), TCoords(0.0f, 0.0f) {}
+
+    glitch::core::vector3df Pos;
+    glitch::core::vector2df TCoords;
+    glitch::video::SColor Color;
+};
+
+enum { BULLET_VERTEX_COUNT = 8, BULLET_INDEX_COUNT = 12 };
+
+CBulletSceneNode::CBulletSceneNode(glitch::scene::ISceneNode *parent)
+    : glitch::scene::ISceneNode(-1, glitch::core::vector3df(0.0f, 0.0f, 0.0f), glitch::core::quaternion{0.0f, 0.0f, 0.0f, 1.0f}, glitch::core::vector3df(1.0f, 1.0f, 1.0f)),
+      m_boundingBox(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f), m_sceneNode(parent), m_unk_144(true), m_unk_148(0.0f), m_unk_14C(0.0f), m_unk_150(0.0f, 0.0f, 0.0f)
+{
+    parent->addChild(this);
+    m_unk_130 = m_sceneManager->m_unk_14->m_unk_B4->createMaterialInstance(static_cast<glitch::video::E_MATERIAL_TYPE>(6));
+
+    SBulletVertex *vertices = new SBulletVertex[BULLET_VERTEX_COUNT];
+    vertices[0].TCoords = glitch::core::vector2df(1.0f, 0.0f);
+    vertices[1].TCoords = glitch::core::vector2df(0.0f, 0.0f);
+    vertices[2].TCoords = glitch::core::vector2df(0.0f, 1.0f);
+    vertices[3].TCoords = glitch::core::vector2df(1.0f, 1.0f);
+    vertices[4].TCoords = glitch::core::vector2df(1.0f, 0.0f);
+    vertices[5].TCoords = glitch::core::vector2df(0.0f, 0.0f);
+    vertices[6].TCoords = glitch::core::vector2df(0.0f, 1.0f);
+    vertices[7].TCoords = glitch::core::vector2df(1.0f, 1.0f);
+    vertices[3].Color.set(255, 255, 255, 255);
+    vertices[0].Color = vertices[1].Color = vertices[2].Color = vertices[3].Color;
+    vertices[7].Color.set(255, 255, 255, 255);
+    vertices[4].Color = vertices[5].Color = vertices[6].Color = vertices[7].Color;
+
+    m_vertexStreams = glitch::video::CVertexStreams::allocate(0x40002);
+    m_unk_138 = m_sceneManager->m_unk_14->createBuffer(static_cast<glitch::video::E_BUFFER_TYPE>(0), static_cast<glitch::video::E_BUFFER_USAGE>(4), 0, NULL, true);
+    m_unk_138->reset(BULLET_VERTEX_COUNT * sizeof(SBulletVertex), vertices, true);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_14, glitch::video::SVertexStreamData(m_unk_138, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, sizeof(SBulletVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_24, glitch::video::SVertexStreamData(m_unk_138, 12, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 2, sizeof(SBulletVertex)), false);
+    m_vertexStreams->setStream(&m_vertexStreams->m_unk_34, glitch::video::SVertexStreamData(m_unk_138, 20, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, sizeof(SBulletVertex)), false);
+    m_vertexStreams->m_data = BULLET_VERTEX_COUNT;
+
+    unsigned short *indices = new unsigned short[BULLET_INDEX_COUNT];
+    indices[0] = 0;
+    indices[1] = 1;
+    indices[2] = 2;
+    indices[3] = 0;
+    indices[4] = 2;
+    indices[5] = 3;
+    indices[6] = 4;
+    indices[7] = 5;
+    indices[8] = 6;
+    indices[9] = 4;
+    indices[10] = 6;
+    indices[11] = 7;
+    m_unk_13C = m_sceneManager->m_unk_14->createBuffer(static_cast<glitch::video::E_BUFFER_TYPE>(1), static_cast<glitch::video::E_BUFFER_USAGE>(4), 0, NULL, true);
+    m_unk_13C->reset(BULLET_INDEX_COUNT * sizeof(unsigned short), indices, true);
+    m_automaticCulling = static_cast<glitch::scene::E_CULLING_TYPE>(2);
+}
+
+CBulletSceneNode::~CBulletSceneNode()
+{
+    remove();
+    m_unk_130 = NULL;
 }

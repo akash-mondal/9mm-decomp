@@ -22,7 +22,7 @@ struct SAnimation {
     const SSampler *m_unk_8; // +0x8
     char pad_C[4]; // +0xC
     const glitch::collada::SChannel *m_unk_10; // +0x10
-    int m_unk_14; // +0x14
+    union { int m_unk_14; const glitch::collada::CAnimationTrackEx *m_trackEx; }; // +0x14
     const STarget *m_unk_18; // +0x18
     const unsigned int *m_unk_1C; // +0x1C
 };

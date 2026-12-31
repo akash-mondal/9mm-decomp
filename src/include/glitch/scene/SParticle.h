@@ -13,7 +13,7 @@ struct SParticle {
     glitch::core::vector3df m_unk_0; // +0x0
     glitch::core::vector3df m_unk_C; // +0xC
     unsigned int m_unk_18; // +0x18
-    int m_unk_1C; // +0x1C
+    unsigned int m_unk_1C; // +0x1C
     glitch::video::SColor m_unk_20; // +0x20
     glitch::video::SColor m_unk_24; // +0x24
     glitch::core::vector3df m_unk_28; // +0x28

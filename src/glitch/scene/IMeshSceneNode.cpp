@@ -23,7 +23,3 @@ void IMeshSceneNode::setNodeHierarchyAsShadowCaster(bool castsShadow)
 }
 }
 }
-
-glitch::scene::IMeshSceneNode::~IMeshSceneNode()
-{
-}

@@ -10,12 +10,12 @@ int glitch::collada::CSceneNode::getUserProperty() const
     return 0;
 }
 
-int glitch::collada::CSceneNode::getScopeID() const
+const char *glitch::collada::CSceneNode::getScopeID() const
 {
     if (m_node) {
-        return m_node->m_unk_8;
+        return reinterpret_cast<const char *>(m_node->m_unk_8);
     }
-    return reinterpret_cast<int>("");
+    return "";
 }
 
 glitch::scene::E_SCENE_NODE_TYPE glitch::collada::CSceneNode::getType() const

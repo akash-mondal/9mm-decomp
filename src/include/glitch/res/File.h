@@ -19,6 +19,19 @@ struct File {
     static unsigned int ExternalFileOffsetTableSize[2]; // 0x51ce68
     static unsigned int ExternalFileStringTableSize[2]; // 0x51ce70
 
+    // the first bytes of every file
+    struct SHeader {
+        char m_magic[4]; // +0x0, "BRES"
+        char pad_4[4]; // +0x4
+        int m_headerSize; // +0x8
+        unsigned int m_fileSize; // +0xC
+        int m_offsetCount; // +0x10
+        unsigned int m_base; // +0x14, the highest bit is set in a file with external data
+        char pad_18[8]; // +0x18
+        void *m_root; // +0x20
+    };
+    const SHeader *getHeader() const { return static_cast<const SHeader *>(m_unk_0); }
+
     void *m_unk_0; // +0x0
     bool m_unk_4; // +0x4
     void *m_unk_8; // +0x8
@@ -29,8 +42,8 @@ struct File {
     int m_unk_24; // +0x24
     unsigned long m_unk_28; // +0x28
     int m_unk_2C; // +0x2C
-    glitch::core::stringw *m_unk_30; // +0x30
-    glitch::core::stringw *m_unk_34; // +0x34
+    unsigned int *m_unk_30; // +0x30
+    void **m_unk_34; // +0x34
     bool m_unk_38; // +0x38
     int m_unk_3C; // +0x3C
 };

@@ -46,9 +46,9 @@ void CLightComponent::Load(CMemoryStream *stream)
         m_gameObject->GetSceneNode()->addChild(m_customLightSceneNode);
     else
         m_gameObject->SetNode(m_customLightSceneNode);
-    m_color = m_componentLight->m_unk_8 * channelScale;
-    m_unk_1C = m_componentLight->m_unk_9 * channelScale;
-    m_unk_20 = m_componentLight->m_unk_A * channelScale;
+    m_color.X = m_componentLight->m_unk_8 * channelScale;
+    m_color.Y = m_componentLight->m_unk_9 * channelScale;
+    m_color.Z = m_componentLight->m_unk_A * channelScale;
 }
 
 CLightComponent::~CLightComponent()
@@ -71,9 +71,7 @@ CLightComponent::~CLightComponent()
 CLightComponent::CLightComponent(CGameObject *gameObject)
     : IComponent(gameObject),
       m_customLightSceneNode(NULL),
-      m_color(0.0f),
-      m_unk_1C(0.0f),
-      m_unk_20(0.0f)
+      m_color(0.0f, 0.0f, 0.0f)
 {
     CLevel::GetLevel()->addLight(this);
 }
@@ -104,7 +102,7 @@ float CLightComponent::GetNear()
     return m_componentLight->m_unk_10;
 }
 
-float *CLightComponent::GetColor()
+glitch::core::vector3df *CLightComponent::GetColor()
 {
     return &m_color;
 }

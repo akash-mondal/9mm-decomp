@@ -5,6 +5,7 @@
 #include "vox/SAllocator.h"
 #include "glitch/IReferenceCounted.h"
 #include "glitch/collada/CColladaDatabase.h"
+#include "glitch/collada/IAnimationSetTemplate.h"
 
 namespace glitch { namespace collada {
 // size 0x68
@@ -14,11 +15,13 @@ struct CAnimationSet : glitch::IReferenceCounted {
     // size about 0xC (never allocated alone)
     struct SBinding {
 
-        int m_unk_0; // +0x0
+        SBinding() : m_unk_0(0), m_unk_4(0), m_unk_8(0) {} // only inlined in the original
+
+        int m_unk_0; // +0x0, 1 constant, 2 animated
         int m_unk_4; // +0x4
         int m_unk_8; // +0x8
     };
-    HEADER_INLINE virtual ~CAnimationSet(); // slot +0x00 0x2ee95c
+    HEADER_INLINE virtual ~CAnimationSet() HEADER_BODY({ delete m_animationSetTemplate; }) // slot +0x00 0x2ee95c
     virtual int addAnimation(const glitch::collada::SAnimation *); // slot +0x0C 0x2ecb52
     virtual bool remAnimation(const glitch::collada::SAnimation *); // slot +0x10 0x2ec3e4
     virtual const glitch::collada::SChannel *getChannel(unsigned int); // slot +0x14 0x2ec5a6
@@ -37,6 +40,10 @@ struct CAnimationSet : glitch::IReferenceCounted {
     unsigned long getAnimatedTrackCount() const; // 0x2ec40c
     glitch::collada::CColladaDatabase *getDatabase(int); // 0x2ec418
     glitch::collada::CAnimationSet::SBinding *getBinding(int) const; // 0x2ec470
+    // only inlined in the original
+    int getAnimationStart(unsigned int index) const { return index < m_unk_40.size() ? m_unk_40[index] : 0; }
+    int getAnimationEnd(unsigned int index) const { return index < m_unk_4C.size() ? m_unk_4C[index] : 0; }
+    int getAnimationLength(unsigned int index) const { return index < m_unk_58.size() ? m_unk_58[index] : 0; }
     void CompileInternal(); // 0x2ecc76
 
     glitch::collada::CAnimationSet::E_MISMATCH_BEHAVIOR m_mismatchBehavior; // +0x8

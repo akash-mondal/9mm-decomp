@@ -6,8 +6,9 @@
 #include "glitch/collada/IMesh.h"
 
 namespace glitch { namespace collada {
-// size about 0x24 (never allocated alone)
+// size about 0x1C (never allocated alone)
 struct ISkinnedMesh : glitch::collada::IMesh {
+    ISkinnedMesh(const glitch::collada::CColladaDatabase &database) : glitch::collada::IMesh(database), m_isSkinningEnabled(true) {} // only inlined in the original
     HEADER_INLINE virtual ~ISkinnedMesh() HEADER_EMPTY_BODY // slot +0x00 0x2db50e
     virtual void setBoundingBox(const glitch::core::aabbox3df &); // slot +0x28 0x2f2462
     virtual void releaseProcessBuffer(glitch::video::IVideoDriver *, unsigned int); // slot +0x3C 0x2f2468
@@ -18,15 +19,17 @@ struct ISkinnedMesh : glitch::collada::IMesh {
     virtual void setIsSkinningEnabled(bool); // slot +0x54 0x2f2454
     virtual glitch::core::matrix4 getTransform(const glitch::core::matrix4 &) const; // slot +0x58 0x2f25b8
 
+    void setBufferFlag(unsigned int index, bool isSet) // only inlined in the original
+    {
+        index &= 0x1f;
+        if (isSet)
+            m_unk_14 |= 1 << index;
+        else
+            m_unk_14 &= ~(1 << index);
+    }
+
     bool m_isSkinningEnabled; // +0x18
-    glitch::collada::SInstanceModularSkin *m_instanceModularSkin; // +0x1C
-    bool m_unk_20; // +0x20
-    char pad_21[1]; // +0x21
-    bool m_unk_22; // +0x22
-    bool m_unk_23; // +0x23
 };
 }}
-SIZE_IS(glitch::collada::ISkinnedMesh, 0x24); // estimated
+SIZE_IS(glitch::collada::ISkinnedMesh, 0x1C); // estimated
 AT(glitch::collada::ISkinnedMesh, m_isSkinningEnabled, 0x18);
-AT(glitch::collada::ISkinnedMesh, m_unk_20, 0x20);
-AT(glitch::collada::ISkinnedMesh, m_unk_23, 0x23);

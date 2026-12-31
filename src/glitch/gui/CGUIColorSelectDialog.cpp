@@ -27,6 +27,16 @@ namespace {
 
 const unsigned int CREATE_MIP_MAPS = 0x10; // option of the video driver
 
+inline unsigned int toA8R8G8B8(const video::SColor &color)
+{
+	unsigned char bytes[4];
+	bytes[0] = color.Alpha;
+	bytes[1] = color.Red;
+	bytes[2] = color.Green;
+	bytes[3] = color.Blue;
+	return *reinterpret_cast<const unsigned int *>(bytes);
+}
+
 }
 
 // inline in the headers of the original
@@ -107,8 +117,9 @@ void CGUIColorSelectDialog::draw()
 		return;
 
 	IGUISkin* skin = m_cguiEnvironment->getSkin();
-	core::recti rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
-		m_unk_24, &m_unk_34);
+	core::recti rect = m_unk_24;
+	rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
+		rect, &m_unk_34);
 
 	if (m_text.size())
 	{
@@ -120,33 +131,37 @@ void CGUIColorSelectDialog::draw()
 			font->draw(m_text.c_str(), rect, skin->getColor(EGUIDC_ACTIVE_CAPTION), false, true,
 			&m_unk_34);
 	}
-	IGUIFont* font = m_cguiEnvironment->getBuiltInFont();
-	if (font)
-		font->draw(L"+", core::recti(20,20,50,50), video::SColor(), false, false,
-		&m_unk_34);
-
 	IGUIElement::draw();
 }
 
 void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim, int supersample, glitch::video::SColor borderColor)
 {
-	const core::dimension2d<int> d(dim.Width * supersample, dim.Height * supersample);
 	boost::intrusive_ptr<video::CImage> RawTexture;
+	core::dimension2d<int> d;
+	d.Width = dim.Width * supersample;
+	d.Height = dim.Height * supersample;
 	RawTexture = new video::CImage(video::EPF_A8_R8_G8_B8, d);
 
 	RawTexture->fill ( video::SColor(0, 128, 128, 128) );
 
 	unsigned char *data = reinterpret_cast<unsigned char *>(RawTexture->m_unk_8);
 	const unsigned int pitch = RawTexture->m_unk_18;
-	const video::pixel_format::detail::SPixelFormatDescription &format = video::pixel_format::detail::PFDTable[video::EPF_A8_R8_G8_B8];
 
 	const int radiusOut = ( d.Width / 2 ) - 4;
 	const int fullR2 = radiusOut * radiusOut;
 
-	video::SColor rgb = video::SColor(255, 0, 0, 0);
 	video::SColorHSL hsl;
+	video::SColor rgb;
+	rgb.setAlpha(255);
+	rgb.setRed(0);
+	rgb.setGreen(0);
+	rgb.setBlue(0);
 	hsl.m_unk_8 = 0.5f;
 	hsl.m_unk_4 = 1.f;
+
+	const video::pixel_format::detail::SPixelFormatDescription &format = video::pixel_format::detail::PFDTable[video::EPF_A8_R8_G8_B8];
+	const unsigned int alphaMask = format.Masks[3];
+	const unsigned int alphaShift = format.Shifts[3];
 
 	core::position2d<int> p;
 	unsigned int *dst;
@@ -184,20 +199,20 @@ void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim
 					hsl.m_unk_8 = 0.5f;
 					hsl.m_unk_4 = 1.f;
 					hsl.toRGB(rgb);
-					*dst = rgb.raw();
+					*dst = toA8R8G8B8(rgb);
 				}
 
 				if ( rTest >= 0.5f && rTest <= 0.55f )
 				{
 					unsigned int alpha = (int) ( (rTest - 0.5f ) * ( 255.f / 0.05f ) );
-					*dst = (*dst & ~format.Masks[3]) | (alpha << format.Shifts[3]);
+					*dst = (*dst & ~alphaMask) | (alpha << alphaShift);
 				}
 
 				if ( rTest >= 0.95f )
 				{
 					unsigned int alpha = (int) ( (rTest - 0.95f ) * ( 255.f / 0.05f ) );
 					alpha = 255 - alpha;
-					*dst = (*dst & ~format.Masks[3]) | (alpha << format.Shifts[3]);
+					*dst = (*dst & ~alphaMask) | (alpha << alphaShift);
 				}
 			}
 		}
@@ -263,6 +278,8 @@ CGUIColorSelectDialog::CGUIColorSelectDialog(const wchar_t *title, glitch::gui::
 	m_unk_D0->setAlignment(EGUIA_LOWER_RIGHT, EGUIA_LOWER_RIGHT, EGUIA_UPPER_LEFT, EGUIA_UPPER_LEFT);
 	m_unk_D0->grab();
 
+	core::recti r;
+
 	video::IVideoDriver* driver = m_cguiEnvironment->getVideoDriver();
 	m_unk_E4 = driver->m_textureManager->getTexture("#colorring", static_cast<const char *>(0));
 	if ( 0 == m_unk_E4 )
@@ -271,7 +288,8 @@ CGUIColorSelectDialog::CGUIColorSelectDialog(const wchar_t *title, glitch::gui::
 			m_cguiEnvironment->getSkin()->getColor(EGUIDC_3_DSHADOW));
 	}
 
-	core::recti r(20,20, 0,0);
+	r.m_unk_0 = 20;
+	r.m_unk_4 = 20;
 
 	m_cguiImage = m_cguiEnvironment->addImage(m_unk_E4, core::position2d<int>(r.m_unk_0, r.m_unk_4), true, this);
 	m_cguiImage->setSubElement(true);
@@ -343,8 +361,9 @@ bool CGUIColorSelectDialog::onEvent(const glitch::SEvent &event)
 					{
 						if ( event.m_iguiElement == m_unk_D4[i].m_scrollbar )
 						{
-							const int value = Template[i].range_down + m_unk_D4[i].m_scrollbar->getPos();
-							m_unk_D4[i].m_edit->setText(core::stringw(value).c_str());
+							const int value = m_unk_D4[i].m_scrollbar->getPos() + Template[i].range_down;
+							const core::stringw text = core::int2stringw(value);
+							m_unk_D4[i].m_edit->setText(text.c_str());
 						}
 					}
 					return true;

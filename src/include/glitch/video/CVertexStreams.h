@@ -27,7 +27,7 @@ struct CVertexStreams {
     int setStreams(const boost::intrusive_ptr<glitch::video::CVertexStreams> &, unsigned int, int, bool); // 0x38b5f0
     void updateStates(bool); // 0x38b756
     static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b7a6
-    glitch::core::stringw clone() const; // 0x38b83c
+    boost::intrusive_ptr<glitch::video::CVertexStreams> clone() const; // 0x38b83c
     static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned int); // 0x38b896
     static boost::intrusive_ptr<glitch::video::CVertexStreams> allocate(unsigned char, unsigned int); // 0x38b928
     HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStream &, int, bool); // 0x399676

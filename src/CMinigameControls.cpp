@@ -192,7 +192,7 @@ void CMinigameControls::UpdateWordsHighlight() const
     if (!found)
         return;
 
-    for (std::vector<SWordSlot>::const_iterator slot = m_unk_A0.begin(); slot != m_unk_A0.end(); ++slot) {
+    for (std::vector<SWordSlot>::const_iterator slot = m_unk_A0.begin(); slot != m_unk_A0.end(); slot++) {
         if (slot->m_unk_2C && slot->m_unk_0 == WORD_SHOWN && slot->m_unk_10 >= largest->m_unk_10)
             largest = slot;
     }
@@ -422,8 +422,8 @@ void CMinigameControls::startWords(int question, int time, int maxVisibleWords, 
 
     m_unk_A0.resize(WORD_SLOT_COUNT);
     for (unsigned int i = 0; i < m_unk_A0.size(); ++i) {
-        m_unk_A0[i].m_unk_0 = WORD_HIDDEN;
-        m_unk_A0[i].m_unk_18.Alpha = 0;
+        m_unk_A0.begin()[i].m_unk_0 = WORD_HIDDEN;
+        m_unk_A0.begin()[i].m_unk_18.Alpha = 0;
         sprintf(m_unk_A0[i].m_unk_34, "txt_minigame%d", i + 1);
     }
 
@@ -633,7 +633,8 @@ void CMinigameControls::updateTouch(bool isTouched, glitch::core::position2d<int
         } else if (m_unk_10 == "words") {
             for (int i = 0; i != m_unk_A0.size(); ++i) {
                 SWordSlot &slot = m_unk_A0[i];
-                if (slot.m_unk_0 == WORD_SHOWN && slot.m_unk_1C.isPointInside(position)) {
+                if (slot.m_unk_0 != WORD_SHOWN || !slot.m_unk_1C.isPointInside(position))
+                    continue;
                     if (slot.m_unk_2C) {
                         SetWordIcon(slot, ICON_RIGHT);
                         ++m_usefulWordsCount;
@@ -665,7 +666,6 @@ void CMinigameControls::updateTouch(bool isTouched, glitch::core::position2d<int
                     slot.m_unk_48 = slot.m_unk_10;
                     slot.m_unk_4C = slot.m_unk_8;
                     break;
-                }
             }
         } else if (m_unk_10 == "button") {
             if (static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA_ID))->GetBadgeButtonRect().isPointInside(position)) {

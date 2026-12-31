@@ -46,3 +46,16 @@ bool vox::DecoderMSWavCursor::HasData()
     }
     return voxMSWavSubDecoderPCM->HasData();
 }
+
+int vox::DecoderMSWavCursor::Decode(void *data, int value)
+{
+    vox::VoxMSWavSubDecoder *voxMSWavSubDecoder = m_voxMSWavSubDecoderPCM;
+    if (!voxMSWavSubDecoder) {
+        printf("[VOX W%d] Assertion failed (%s:%d): Not MSWav subdecoder, cannot decode\n\n", 1, "Decode", 0x62);
+        voxMSWavSubDecoder = m_voxMSWavSubDecoderPCM;
+        if (!voxMSWavSubDecoder) {
+            return 0;
+        }
+    }
+    return voxMSWavSubDecoder->Decode(data, value);
+}

@@ -13,7 +13,7 @@
 namespace glitch { namespace scene {
 // size about 0x120 (never allocated alone)
 // base classes checked against the original vtables: do not change them
-struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObject, boost::intrusive::list_base_hook<boost::intrusive::tag<glitch::scene::ISceneNode> > {
+struct ISceneNode : boost::intrusive::list_base_hook<boost::intrusive::tag<glitch::scene::ISceneNode> >, glitch::IObject, virtual glitch::io::IAttributeExchangingObject {
     struct SSceneNodeDisposer;
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x364704
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3648e4
@@ -36,7 +36,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     virtual int getID() const; // slot +0x4C 0x36391c
     virtual void setID(int); // slot +0x50 0x36392a
     virtual char *getUID() const; // slot +0x54 0x36393c
-    virtual int getScopeID() const; // slot +0x58 0x363946
+    virtual const char *getScopeID() const; // slot +0x58 0x363946
     virtual void addChild(glitch::scene::ISceneNode *); // slot +0x5C 0x363e54
     virtual bool removeChild(glitch::scene::ISceneNode *); // slot +0x60 0x3645fc
     virtual void removeAll(); // slot +0x64 0x363e1a
@@ -99,11 +99,11 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
 
     glitch::core::stringc m_name; // +0xC
     glitch::core::matrix4 m_absoluteTransformation; // +0x10
-    glitch::core::matrix4 m_unk_54; // +0x54
+    mutable glitch::core::matrix4 m_unk_54; // +0x54
     glitch::core::vector3df m_position; // +0x98
     glitch::core::quaternion m_rotation; // +0xA4
     glitch::core::vector3df m_scale; // +0xB4
-    glitch::core::aabbox3df m_unk_C0; // +0xC0
+    mutable glitch::core::aabbox3df m_unk_C0; // +0xC0
     glitch::scene::ISceneNode *m_parent; // +0xD8
     typedef boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > ChildList;
     ChildList m_children; // +0xDC
@@ -113,7 +113,7 @@ struct ISceneNode : glitch::IObject, virtual glitch::io::IAttributeExchangingObj
     glitch::scene::CSceneManager *m_sceneManager; // +0xFC
     glitch::scene::ITriangleSelector *m_triangleSelector; // +0x100
     glitch::scene::E_CULLING_TYPE m_automaticCulling; // +0x104
-    unsigned int m_unk_108; // +0x108
+    mutable unsigned int m_unk_108; // +0x108
     void *m_gameData; // +0x10C
     float m_cameraOffset; // +0x110
     int m_renderingLayer; // +0x114

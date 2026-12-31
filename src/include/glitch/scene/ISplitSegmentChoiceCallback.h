@@ -7,9 +7,8 @@
 namespace glitch { namespace scene {
 // size about 0x4 (never allocated alone)
 struct ISplitSegmentChoiceCallback {
-
-    int m_unk_0; // +0x0
+    virtual ~ISplitSegmentChoiceCallback() {} // slot +0x00
+    virtual bool operator()(glitch::scene::CBatchMesh *, void *, const glitch::scene::SCompileInfo &) = 0; // slot +0x08
 };
 }}
 SIZE_IS(glitch::scene::ISplitSegmentChoiceCallback, 0x4); // estimated
-AT(glitch::scene::ISplitSegmentChoiceCallback, m_unk_0, 0x0);

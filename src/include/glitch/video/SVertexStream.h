@@ -33,10 +33,19 @@ struct SVertexStream {
             : SMappedStream(&stream, stream.map(access)) {}
         SMapBuffer(const glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_READ_MAP_ACCESS access)
             : SMappedStream(const_cast<glitch::video::SVertexStream *>(&stream), const_cast<void *>(stream.map(access))) {}
-        T0 &operator[](unsigned int index) const { return *reinterpret_cast<T0 *>(m_unk_4 + m_vertexStream->m_unk_E * index); }
-        HEADER_INLINE void reset(glitch::video::SVertexStream &, glitch::video::E_BUFFER_MAP_ACCESS); // 0x3ae2a8
-        HEADER_INLINE void reset(const glitch::video::SVertexStream &, glitch::video::E_BUFFER_READ_MAP_ACCESS); // 0x2dd620
-
+        typename boost::add_reference<T0>::type operator[](unsigned int index) const { return *reinterpret_cast<T0 *>(m_unk_4 + m_vertexStream->m_unk_E * index); }
+        HEADER_INLINE void reset(glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_MAP_ACCESS access) // 0x3ae2a8
+        {
+            this->release();
+            this->m_vertexStream = &stream;
+            this->m_unk_4 = static_cast<unsigned char *>(stream.map(access));
+        }
+        HEADER_INLINE void reset(const glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_READ_MAP_ACCESS access) // 0x2dd620
+        {
+            this->release();
+            this->m_vertexStream = const_cast<glitch::video::SVertexStream *>(&stream);
+            this->m_unk_4 = static_cast<unsigned char *>(const_cast<void *>(stream.map(access)));
+        }
     };
     void unmap() const { m_unk_0->unmap(); }
     void *map(glitch::video::E_BUFFER_MAP_ACCESS access) { return reinterpret_cast<unsigned char *>(const_cast<Vertex *>(m_unk_0->map(access))) + m_unk_4; }

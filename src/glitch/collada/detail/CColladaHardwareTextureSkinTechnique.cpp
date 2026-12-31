@@ -34,11 +34,11 @@ bool glitch::collada::detail::CColladaHardwareTextureSkinTechnique::init(glitch:
     return 0;
 }
 
-int glitch::collada::detail::CColladaHardwareTextureSkinTechnique::checkAvailability(const glitch::video::STechnique &technique) const
+bool glitch::collada::detail::CColladaHardwareTextureSkinTechnique::checkAvailability(const glitch::video::STechnique &technique) const
 {
     glitch::video::IBuffer *buffer;
     unsigned int number = checkAvailabilityStatic(technique);
-    if (static_cast<char>(number) && (buffer = m_skin->m_buffer) != 0) {
+    if (static_cast<char>(number) && (buffer = m_skin->m_buffer.get()) != 0) {
         buffer->setUsage(static_cast<glitch::video::E_BUFFER_USAGE>(0));
     }
     return number & 0xff;

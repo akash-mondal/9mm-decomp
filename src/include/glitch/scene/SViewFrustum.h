@@ -26,6 +26,9 @@ struct SViewFrustum {
     FORCE_INLINE glitch::core::vector3df getFarRightUp() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_5C, m_unk_3C, p); return p; }
     FORCE_INLINE glitch::core::vector3df getFarRightDown() const { glitch::core::vector3df p; m_unk_C.getIntersectionWithPlanes(m_unk_4C, m_unk_3C, p); return p; }
 
+    typedef glitch::core::plane3df Planes[6];
+    FORCE_INLINE const Planes &getPlanes() const { return reinterpret_cast<const Planes &>(m_unk_C); }
+
     glitch::core::vector3df m_unk_0; // +0x0
     glitch::core::plane3df m_unk_C; // +0xC
     glitch::core::plane3df m_unk_1C; // +0x1C

@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "glitch/scene/ITimelineController.h"
+#include "glitch/collada/SLibraryAnimationClips.h"
 
 namespace glitch { namespace collada {
 // size 0x4C
@@ -32,6 +33,17 @@ struct CTimelineController : glitch::scene::ITimelineController {
     CTimelineController(); // 0x2f02fa
     FORCE_INLINE float getProgress() const { return (m_unk_2C - m_unk_20) / m_unk_24; } // place in the clip, 0 to 1
 
+    FORCE_INLINE void setAnimationClips(const glitch::collada::SLibraryAnimationClips *clips)
+    {
+        m_libraryAnimationClips = clips;
+        if (clips && clips->m_unk_0) {
+            setClip(0);
+        } else {
+            m_unk_10 = 0;
+            m_unk_14 = 1;
+        }
+    }
+
     bool m_loop; // +0x18
     float m_unk_1C; // +0x1C
     float m_unk_20; // +0x20
@@ -39,7 +51,7 @@ struct CTimelineController : glitch::scene::ITimelineController {
     float m_unk_28; // +0x28
     float m_unk_2C; // +0x2C
     float m_scale; // +0x30
-    glitch::collada::SLibraryAnimationClips *m_libraryAnimationClips; // +0x34
+    const glitch::collada::SLibraryAnimationClips *m_libraryAnimationClips; // +0x34
     int m_currentClipIndex; // +0x38
     bool m_unk_3C; // +0x3C
     bool m_unk_3D; // +0x3D

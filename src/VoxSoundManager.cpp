@@ -1,22 +1,114 @@
-#include "game/CustomEmitterHandle.h"
-#include "vox/Handle.h"
-#include "vox/Handlable.h"
-#include "functions.h"
-#include "globals.h"
-#include "game/VoxSoundManager.h"
-#include "game/CMemoryStream.h"
-#include "game/SoundStateManager.h"
-#include "vox/DataSourceInfoXML.h"
-#include "vox/VoxEngine.h"
+#include "glitch/ps/PSConstants.h"
 #include "game/CGameSettings.h"
+
+// This file and its own header were compiled with an absolute path, the headers above were not.
+#undef SOURCE_ROOT
+#define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
+
+#include "game/CMemoryStream.h"
+#include "game/CustomEmitterHandle.h"
+#include "game/SoundStateManager.h"
+#include "game/VoxSoundManager.h"
 #include "vox/DataHandle.h"
+#include "vox/DataSourceInfoXML.h"
 #include "vox/EmitterHandle.h"
 #include "vox/EmitterInfoXML.h"
+#include "vox/FileSystemInterface.h"
+#include "vox/FileSystemStdio.h"
+#include "vox/FormatTypes.h"
+#include "vox/Handlable.h"
+#include "vox/Handle.h"
+#include "vox/VoxEngine.h"
+#include "vox/VoxUtils.h"
 
-static inline long long GetEmitterHandleId(const vox::EmitterHandle& h)
+void SetResourcePathASCII(char *path, int size);
+
+const char *SOUNDS_NOT_TO_SAVE[] = {
+    "m_cutscene_dda_intro",
+    "label1",
+};
+
+const char *SOUNDS_TO_SAVE[] = {
+    "sfx_park_qte_win_part_1",
+    "sfx_park_qte_win_part_2",
+    "vfx_park_qte_win_part_1",
+    "vfx_park_qte_win_part_2",
+};
+
+const char *SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC[] = {
+    "vfx_level1_Barkley_27",
+    "vfx_level1_Kannon_34",
+    "m_family_reunion_action",
+    "m_family_reunion_action2",
+    "m_police_station_radio1",
+    "m_police_station_radio1.2",
+    "m_urban_cutscene_gang_out_the_door",
+    "m_urban_radio1",
+    "m_urban_cutscene_conversation_informer_part_two",
+    "m_drug_lab_cutscene_diablo_fight",
+    "m_park_failed",
+    "m_mexico_cutscene_helicopter_QTE",
+    "m_urban_cutscene_trapped",
+    "m_urban_cutscene_boss_door",
+    "vfx_mexico_cutscene_guard",
+    "vfx_level5_Kannon_10",
+    "vfx_level5_Barkley_9",
+    "vfx_police_station_cutscene_shooting_range_part_2",
+    "sfx_police_station_cutscene_shooting_range_part_2",
+    "vfx_level8_LatinoGangster_2_26",
+    "vfx_qte_family_reunion_bridge_success",
+    "sfx_qte_family_reunion_bridge_success",
+    "vfx_cutscene_family_meeting_climb_wall",
+    "sfx_mexico_cutscene_C4",
+    "sfx_qte_helicopter_start_loop",
+};
+
+static const std::pair<std::string, std::string> SOUNDS_TO_REPLACE_ON_SKIP_CINEMATIC[] = {
+    std::make_pair("m_family_reunion_cutscene_restaurant", "m_family_reunion_cutscene_restaurant_QTE"),
+};
+
+static const int MAX_EMITTERS = 128;
+static const int MAX_PATH_LENGTH = 512;
+static const int INTERACTIVE_MUSIC_FORMAT = 4;
+static const int SKIPPED_SOUND_FADE_MS = 500;
+static const float MS_PER_SECOND = 1000.0f;
+static const int END_OF_SOUNDS = -1;
+
+VoxSoundManager *VoxSoundManager::Singleton = NULL;
+
+template <int COUNT>
+static inline bool IsInList(const char *(&list)[COUNT], const char *name)
 {
-    return h.m_id;
+    for (int i = 0; i < COUNT; i++) {
+        if (strcmp(list[i], name) == 0)
+            return true;
+    }
+    return false;
 }
+
+template <int COUNT>
+static inline bool IsInList(const char *(&list)[COUNT], const std::string &name)
+{
+    for (int i = 0; i < COUNT; i++) {
+        if (name == list[i])
+            return true;
+    }
+    return false;
+}
+
+static inline void InitDataSourceInfo(vox::DataSourceInfoXML &info)
+{
+    info.m_unk_0 = 0;
+    info.m_unk_4 = 0;
+    info.m_unk_8 = 0;
+    info.m_unk_C = -1;
+    info.m_unk_10 = 0;
+    info.m_unk_14 = 0;
+    info.m_unk_18 = 0;
+    info.m_unk_1C = 0;
+    info.m_unk_20 = 0;
+}
+
 static inline void InitEmitterInfo(vox::EmitterInfoXML& info)
 {
     info.m_unk_0 = 0;
@@ -42,6 +134,8 @@ static inline void InitEmitterInfo(vox::EmitterInfoXML& info)
 }
 
 DEFINED_IN_HEADER(CustomEmitterHandle::~CustomEmitterHandle() {})
+
+DEFINED_IN_HEADER(vox::VoxSoundPackXML::VoxSoundPackXML() {})
 
 DEFINED_IN_HEADER(void vox::Handle::SetTimeStamp(unsigned int value, unsigned int value2)
 {
@@ -78,15 +172,7 @@ void VoxSoundManager::Load(CMemoryStream* stream)
         musicState = stream->ReadString();
 
         vox::DataSourceInfoXML info;
-        info.m_unk_0 = 0;
-        info.m_unk_4 = 0;
-        info.m_unk_8 = 0;
-        info.m_unk_C = -1;
-        info.m_unk_10 = 0;
-        info.m_unk_14 = 0;
-        info.m_unk_18 = 0;
-        info.m_unk_1C = 0;
-        info.m_unk_20 = 0;
+        InitDataSourceInfo(info);
         m_voxSoundPackXML.GetDataSourceInfo(soundUid, info);
 
         if (!IsPlaying(soundUid)) {
@@ -111,46 +197,43 @@ long long VoxSoundManager::Play(int soundUid, const glitch::core::vector3df& pos
     }
 
     vox::DataHandle dataHandle;
-    if (!GetDataHandle(dataHandle, soundUid) || !m_voxEngine->IsReady(dataHandle)) {
-        return -1;
-    }
-
-    CustomEmitterHandle emitter(static_cast<const vox::EmitterHandle&>(m_voxEngine->CreateEmitter(dataHandle, info.m_unk_8, 0)));
-    if (info.m_unk_14 == 1) {
-        m_voxEngine->Set3DEmitterParameterf(emitter, 2, info.m_unk_1C);
-        m_voxEngine->Set3DEmitterParameterf(emitter, 1, info.m_unk_20);
-        m_voxEngine->Set3DEmitterParameterf(emitter, 3, info.m_unk_24);
-        m_voxEngine->Set3DEmitterPosition(emitter, pos.X, pos.Y, pos.Z);
-    } else if (info.m_unk_14 == 2) {
-        m_voxEngine->Set3DEmitterParameteri(emitter, 0, 1);
-        m_voxEngine->Set3DEmitterParameterf(emitter, 2, info.m_unk_1C);
-        m_voxEngine->Set3DEmitterParameterf(emitter, 1, info.m_unk_20);
-        m_voxEngine->Set3DEmitterParameterf(emitter, 3, info.m_unk_24);
-        m_voxEngine->Set3DEmitterPosition(emitter, pos.X, pos.Y, pos.Z);
-    } else if (info.m_unk_14 == 0) {
-        m_voxEngine->Set3DEmitterParameteri(emitter, 0, 1);
-        m_voxEngine->Set3DEmitterPosition(emitter, 0.0f, 0.0f, 0.0f);
-    }
-
-    m_voxEngine->SetGroup(emitter, info.m_unk_C);
-    m_voxEngine->SetPitch(emitter, info.m_unk_38, 0.0f);
-    m_voxEngine->SetGain(emitter, info.m_unk_28, 0.0f);
-    m_voxEngine->SetDSPEmitterParameter(emitter, 0, const_cast<char *>(info.m_unk_18));
-    m_voxEngine->Play(emitter, info.m_unk_10, static_cast<float>(delayMs) * 0.001f);
-
-    if (isMusic) {
-        if (!CGameSettings::Singleton) {
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 53, "../../src/GameSettings.h");
+    if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
+        CustomEmitterHandle emitter(static_cast<const vox::EmitterHandle&>(m_voxEngine->CreateEmitter(dataHandle, info.m_unk_8, 0)));
+        switch (info.m_unk_14) {
+        case 0:
+            m_voxEngine->Set3DEmitterParameteri(emitter, 0, 1);
+            m_voxEngine->Set3DEmitterPosition(emitter, 0.0f, 0.0f, 0.0f);
+            break;
+        case 2:
+            m_voxEngine->Set3DEmitterParameteri(emitter, 0, 1);
+            // fall through
+        case 1:
+            m_voxEngine->Set3DEmitterParameterf(emitter, 2, info.m_unk_1C);
+            m_voxEngine->Set3DEmitterParameterf(emitter, 1, info.m_unk_20);
+            m_voxEngine->Set3DEmitterParameterf(emitter, 3, info.m_unk_24);
+            m_voxEngine->Set3DEmitterPosition(emitter, pos.X, pos.Y, pos.Z);
+            break;
         }
-        if (m_unk_A8 * info.m_unk_28 < CGameSettings::Singleton->m_unk_38) {
-            SetMusicVolume(m_unk_A8 * CGameSettings::Singleton->m_unk_40, static_cast<float>(m_unk_A4));
-            float duration = m_voxEngine->GetDuration(dataHandle);
-            m_unk_AC = static_cast<int>(duration * 1000.0f - static_cast<float>(m_unk_A4));
-            m_unk_B0 = false;
-        }
-    }
 
-    return GetEmitterHandleId(emitter);
+        m_voxEngine->SetGroup(emitter, info.m_unk_C);
+        m_voxEngine->SetPitch(emitter, info.m_unk_38, 0.0f);
+        m_voxEngine->SetGain(emitter, info.m_unk_28, 0.0f);
+        m_voxEngine->SetDSPEmitterParameter(emitter, 0, const_cast<char *>(info.m_unk_18));
+        m_voxEngine->Play(emitter, info.m_unk_10, static_cast<float>(delayMs) * 0.001f);
+
+        if (isMusic) {
+            CGameSettings *settings = CGameSettings::GetInstance();
+            if (settings->m_unk_38 > m_unk_A8 * info.m_unk_28) {
+                SetMusicVolume(m_unk_A8 * settings->m_unk_40, static_cast<float>(m_unk_A4));
+                float duration = m_voxEngine->GetDuration(dataHandle);
+                m_unk_AC = static_cast<int>(duration * 1000.0f - static_cast<float>(m_unk_A4));
+                m_unk_B0 = false;
+            }
+        }
+
+        return emitter.GetHandleId();
+    }
+    return -1;
 }
 
 bool VoxSoundManager::SoundIs3D(const char* soundName)
@@ -172,12 +255,12 @@ void VoxSoundManager::SetPitchByHandleId(const char* soundName, long long handle
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                m_voxEngine->SetPitch(emitters[i], pitch, 0.0f);
-            }
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            m_voxEngine->SetPitch(emitters[i], pitch, 0.0f);
         }
     }
 }
@@ -187,12 +270,12 @@ void VoxSoundManager::SetVolumeByHandleId(const char* soundName, long long handl
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                m_voxEngine->SetGain(emitters[i], volume, 0.0f);
-            }
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            m_voxEngine->SetGain(emitters[i], volume, 0.0f);
         }
     }
 }
@@ -201,7 +284,7 @@ void VoxSoundManager::SetGroupPitch(float pitch, const char* groupName)
 {
     int mask = -1;
     if (m_voxSoundPackXML.GetGroupMask(groupName, mask)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetAllEmitters(emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
             if ((m_voxEngine->GetGroup(emitters[i]) & mask) != 0 && m_voxEngine->GetPitch(emitters[i]) != pitch) {
@@ -242,12 +325,12 @@ void VoxSoundManager::ResumeByHandleId(const char* soundName, long long handleId
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                m_voxEngine->Resume(emitters[i], fadeTime);
-            }
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            m_voxEngine->Resume(emitters[i], fadeTime);
         }
     }
 }
@@ -269,12 +352,12 @@ void VoxSoundManager::StopByHandleId(const char* soundName, long long handleId, 
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
         float fadeSec = static_cast<float>(fadeMs) / 1000.0f;
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                m_voxEngine->Stop(emitters[i], fadeSec);
-            }
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            m_voxEngine->Stop(emitters[i], fadeSec);
         }
     }
 }
@@ -285,10 +368,12 @@ void VoxSoundManager::SetSoundPositionByHandleId(const char* soundName, long lon
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if ((handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) && m_voxEngine->IsPlaying(emitters[i])) {
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            if (m_voxEngine->IsPlaying(emitters[i])) {
                 m_voxEngine->Set3DEmitterPosition(emitters[i], pos.X, pos.Y, pos.Z);
             }
         }
@@ -305,12 +390,12 @@ void VoxSoundManager::SetPlayCursorByHandleId(const char* soundName, long long h
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
+            if (handleId < 0 || handleId == emitters[i].GetHandleId()) {
                 m_voxEngine->SetPlayCursor(emitters[i], cursor);
-                break;
+                return;
             }
         }
     }
@@ -337,20 +422,18 @@ float VoxSoundManager::GetPlayCursor(const char *text)
 
 float VoxSoundManager::GetPlayCursorByHandleId(const char* soundName, long long handleId)
 {
-    float result = -1.0f;
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         for (int i = 0; i < count; ++i) {
-            if (handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) {
-                result = m_voxEngine->GetPlayCursor(emitters[i]);
-                break;
+            if (handleId < 0 || handleId == emitters[i].GetHandleId()) {
+                return m_voxEngine->GetPlayCursor(emitters[i]);
             }
         }
     }
-    return result;
+    return -1.0f;
 }
 
 bool VoxSoundManager::IsPlaying(const char *text)
@@ -363,11 +446,13 @@ bool VoxSoundManager::IsPlayingByHandleId(const char* soundName, long long handl
     vox::DataHandle dataHandle;
     int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         bool playing = false;
         for (int i = 0; i < count; ++i) {
-            if ((handleId < 0 || handleId == GetEmitterHandleId(emitters[i])) && m_voxEngine->IsPlaying(emitters[i])) {
+            if (handleId >= 0 && handleId != emitters[i].GetHandleId())
+                continue;
+            if (m_voxEngine->IsPlaying(emitters[i])) {
                 playing = true;
             }
         }
@@ -380,7 +465,7 @@ bool VoxSoundManager::IsPlaying(int soundUid)
 {
     vox::DataHandle dataHandle;
     if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
-        vox::EmitterHandle emitters[128];
+        CustomEmitterHandle emitters[MAX_EMITTERS];
         int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
         bool playing = false;
         for (int i = 0; i < count; ++i) {
@@ -391,4 +476,217 @@ bool VoxSoundManager::IsPlaying(int soundUid)
         return playing;
     }
     return false;
+}
+
+VoxSoundManager::VoxSoundManager()
+    : m_voxEngine(NULL)
+    , m_unk_68(true)
+    , m_unk_69(true)
+    , m_unk_6A(true)
+    , m_unk_6B(true)
+    , m_unk_6C(0.0f, 0.0f, 0.0f)
+    , m_unk_94(false)
+    , m_unk_A4(25)
+    , m_unk_A8(0.3f)
+    , m_unk_B0(true)
+{
+    if (Singleton)
+        printf("assert %s failed(%d) %s\n", "0 == Singleton", 109, SOURCE_ROOT "../../src/IO/Audio/VoxSoundManager.cpp");
+    Singleton = this;
+    m_voxEngine = vox::VoxEngine::GetVoxEngine();
+    m_voxEngine->Initialize();
+    m_unk_78 = MAX_EMITTERS;
+}
+
+void VoxSoundManager::Init()
+{
+    char path[MAX_PATH_LENGTH];
+    vox::FileSystemInterface *fileSystem = vox::FileSystemInterface::GetInstance();
+    SetResourcePathASCII(path, MAX_PATH_LENGTH);
+    strcat(path, "/sounds_hi.glza");
+    fileSystem->SetArchive(path, true, true, false);
+    SetResourcePathASCII(path, MAX_PATH_LENGTH);
+    strcat(path, "/soundsInfo.dat");
+    fileSystem->OpenFile(path, static_cast<vox::VoxFileAccessMode>(6));
+    if (m_voxSoundPackXML.LoadXML("COP_STORY_VOX_SDD_NEW.xml"))
+        InitBanks();
+}
+
+bool VoxSoundManager::InitBanks()
+{
+    const int bankCount = m_voxSoundPackXML.m_unk_18.size();
+    int threshold = 0;
+    int maxPlaying = 0;
+    vox::PriorityBankBehavior behavior;
+    for (int i = 1; i < bankCount; i++) {
+        if (!m_voxSoundPackXML.GetBankInfo(i, threshold, maxPlaying, behavior))
+            return false;
+        m_voxEngine->SetPriorityBank(i, threshold, maxPlaying, behavior);
+    }
+    return true;
+}
+
+bool VoxSoundManager::LoadDataSourceFromUID(vox::DataHandle &data, int soundUid)
+{
+    int streamType;
+    int bank;
+    const char *path;
+    vox::FormatTypes format;
+    vox::VoxSourceLoadingFlags flags;
+    if (!m_voxSoundPackXML.GetDataSourceInfo(soundUid, path, format, streamType, bank, flags))
+        return false;
+
+    data = vox::VoxUtils::LoadDataSourceFromFileEx(path, format.m_unk_0, flags, streamType);
+    m_voxEngine->SetPriorityBankId(data, bank);
+    m_voxEngine->SetUid(data, soundUid);
+    return true;
+}
+
+bool VoxSoundManager::GetDataHandle(vox::DataHandle &data, int soundUid)
+{
+    std::map<int, vox::DataHandle>::iterator it = m_unk_7C.find(soundUid);
+    vox::DataHandle *handle;
+    if (it != m_unk_7C.end()) {
+        handle = &it->second;
+    } else {
+        if (!LoadDataSourceFromUID(data, soundUid))
+            return false;
+        it = m_unk_7C.insert(std::pair<int, vox::DataHandle>(soundUid, data)).first;
+        handle = &it->second;
+    }
+    data = *handle;
+    return true;
+}
+
+void VoxSoundManager::SetMusicVolume(float volume, float fadeMs)
+{
+    int groupMask = 0;
+    m_voxSoundPackXML.GetGroupMask("MUSIC", groupMask);
+    m_voxEngine->SetGroupGain(groupMask, volume, fadeMs / MS_PER_SECOND);
+}
+
+void VoxSoundManager::SetVFXVolume(float volume, float fadeTime)
+{
+    int groupMask = 0;
+    m_voxSoundPackXML.GetGroupMask("VFX", groupMask);
+    m_voxEngine->SetGroupGain(groupMask, volume, fadeTime);
+}
+
+void VoxSoundManager::SetSFXVolume(float volume, float fadeTime)
+{
+    int groupMask = 0;
+    m_voxSoundPackXML.GetGroupMask("SFX", groupMask);
+    m_voxEngine->SetGroupGain(groupMask, volume, fadeTime);
+}
+
+void VoxSoundManager::StopMusic(float fadeMs)
+{
+    int groupMask = 0;
+    m_voxSoundPackXML.GetGroupMask("MUSIC", groupMask);
+    m_voxEngine->StopAllEmitters(groupMask, fadeMs / MS_PER_SECOND);
+}
+
+void VoxSoundManager::StopAllSounds(int fadeMs)
+{
+    m_voxEngine->StopAllEmitters(0xffffffff, fadeMs / MS_PER_SECOND);
+    m_unk_7C.clear();
+}
+
+long long VoxSoundManager::PlayEvent(const char *eventName, const glitch::core::vector3df &position, int delayMs)
+{
+    int soundUid;
+    if (!m_voxSoundPackXML.GetEventSoundUid(eventName, soundUid))
+        return -1;
+    return Play(soundUid, position, delayMs, false);
+}
+
+long long VoxSoundManager::Play(const char *soundName, const glitch::core::vector3df &position, int delayMs, bool isMusic)
+{
+    int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
+    if (soundUid < 0)
+        return -1;
+    if (m_unk_94)
+        m_unk_98.push_back(soundName);
+    return Play(soundUid, position, delayMs, isMusic);
+}
+
+void VoxSoundManager::SetInteractiveMusicState(const char *soundName, const char *state)
+{
+    SoundStateManager::GetInstance()->OnInteractiveMusicStateChange(soundName, state);
+
+    vox::DataHandle dataHandle;
+    int soundUid = m_voxSoundPackXML.GetSoundUid(soundName);
+    if (GetDataHandle(dataHandle, soundUid) && m_voxEngine->IsReady(dataHandle)) {
+        CustomEmitterHandle emitters[MAX_EMITTERS];
+        int count = m_voxEngine->GetEmitterHandles(dataHandle, emitters, m_unk_78);
+        for (int i = 0; i < count; ++i)
+            m_voxEngine->SetInteractiveMusicState(emitters[i], state);
+    }
+}
+
+void VoxSoundManager::Save(CMemoryStream *stream)
+{
+    CustomEmitterHandle emitters[MAX_EMITTERS];
+    int count = m_voxEngine->GetAllEmitters(emitters, m_unk_78);
+    int musicMask = 0;
+    m_voxSoundPackXML.GetGroupMask("MUSIC", musicMask);
+
+    std::set<std::string> savedSounds;
+    for (int i = 0; i != count; i++) {
+        if (!m_voxEngine->IsPlaying(emitters[i]))
+            continue;
+
+        vox::DataHandle dataHandle = m_voxEngine->GetData(emitters[i]);
+        int soundUid = m_voxEngine->GetUid(dataHandle);
+        vox::DataSourceInfoXML info;
+        InitDataSourceInfo(info);
+        m_voxSoundPackXML.GetDataSourceInfo(soundUid, info);
+        vox::EmitterInfoXML emitterInfo;
+        InitEmitterInfo(emitterInfo);
+        m_voxSoundPackXML.GetEmitterInfo(soundUid, emitterInfo);
+
+        const bool isMusic = (musicMask >> info.m_unk_10) & 1;
+        if ((!isMusic || IsInList(SOUNDS_NOT_TO_SAVE, info.m_unk_4)) && !IsInList(SOUNDS_TO_SAVE, info.m_unk_4))
+            continue;
+        if (savedSounds.find(info.m_unk_4) != savedSounds.end())
+            continue;
+        savedSounds.insert(info.m_unk_4);
+
+        glitch::core::vector3df position(0.0f, 0.0f, 0.0f);
+        m_voxEngine->Get3DEmitterPosition(emitters[i], position.X, position.Y, position.Z);
+        float cursor = m_voxEngine->GetPlayCursor(emitters[i]);
+        std::string musicState = info.m_unk_C == INTERACTIVE_MUSIC_FORMAT ? SoundStateManager::GetInstance()->GetInteractiveMusicState(info.m_unk_4) : "";
+
+        stream->WriteInt(soundUid);
+        stream->Write(position);
+        stream->WriteFloat(cursor);
+        stream->WriteString(musicState.c_str());
+    }
+    stream->WriteInt(END_OF_SOUNDS);
+}
+
+void VoxSoundManager::OnStartCinematic()
+{
+    m_unk_98.clear();
+    m_unk_94 = true;
+}
+
+void VoxSoundManager::OnSkipCinematic()
+{
+    m_unk_94 = false;
+    for (int i = 0; i != m_unk_98.size(); i++) {
+        if (m_unk_98[i] == SOUNDS_TO_REPLACE_ON_SKIP_CINEMATIC[0].first) {
+            StopByHandleId(m_unk_98[i].c_str(), -1, 0);
+            Play(SOUNDS_TO_REPLACE_ON_SKIP_CINEMATIC[0].second.c_str(), glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+        } else if (!IsInList(SOUNDS_NOT_TO_STOP_ON_SKIP_CINEMATIC, m_unk_98[i])) {
+            StopByHandleId(m_unk_98[i].c_str(), -1, SKIPPED_SOUND_FADE_MS);
+        }
+    }
+}
+
+void VoxSoundManager::OnStopCinematic()
+{
+    OnSkipCinematic();
+    m_unk_98.clear();
+    m_unk_94 = false;
 }

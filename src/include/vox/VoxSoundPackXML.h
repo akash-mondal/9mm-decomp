@@ -3,6 +3,9 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "vox/BankXMLDef.h"
+#include "vox/EventXMLDef.h"
+#include "vox/GroupXMLDef.h"
 #include "vox/SoundXMLDef.h"
 #include "vox/c8stringcomp.h"
 #include "vox/stringcomp.h"
@@ -10,7 +13,7 @@
 namespace vox {
 // size about 0x60 (never allocated alone)
 struct VoxSoundPackXML {
-    HEADER_INLINE VoxSoundPackXML(); // 0x6fef2
+    HEADER_INLINE VoxSoundPackXML() HEADER_EMPTY_BODY // 0x6fef2
     ~VoxSoundPackXML(); // 0x1d8f9c
     bool GetBankInfo(int, int &, int &, vox::PriorityBankBehavior &) const; // 0x1d8984
     bool GetGroupInfo(int, const char *&, vox::Vox3DSoundType &) const; // 0x1d89fa

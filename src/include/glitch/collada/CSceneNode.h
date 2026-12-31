@@ -11,7 +11,7 @@ namespace glitch { namespace collada {
 struct CSceneNode : glitch::scene::CEmptySceneNode, glitch::collada::IObject {
     HEADER_INLINE virtual ~CSceneNode(); // slot +0x08 0x2ea898
     virtual char *getUID() const; // slot +0x54 0x2ea958
-    virtual int getScopeID() const; // slot +0x58 0x2ea926
+    virtual const char *getScopeID() const; // slot +0x58 0x2ea926
     virtual int getUserProperty() const; // slot +0xA8 0x2ea940
     virtual bool getUserPropertyStr() const; // slot +0xAC 0x2eaa84
     virtual glitch::scene::E_SCENE_NODE_TYPE getType() const; // slot +0xBC 0x2ea91c

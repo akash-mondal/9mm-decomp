@@ -19,6 +19,12 @@
 #include "glitch/collada/CCameraSceneNode.h"
 #include "glitch/scene/CEmptySceneNode.h"
 #include <algorithm>
+#include "game/CCollisionManager.h"
+#include "game/CZonesManager.h"
+#include "game/Application.h"
+#include "glitch/core/vector2d.h"
+
+bool g_noCameraRoll = false;
 
 enum CameraState {
     CAMERA_PLAYER = 0,
@@ -373,4 +379,393 @@ void CGameCamera::LookTo(const glitch::core::vector3df &target, int duration)
     matrix.setM(values);
     m_unk_234 = matrix;
     SetState(1);
+}
+
+static const float CAMERA_RADIUS = 15.0f;
+static const int SMOOTH_TIME = 250;
+static const float BLEND_TIME = 800.0f;
+static const float FIGHT_BLEND_TIME = 400.0f;
+
+enum { WEAPON_CLASS_MELEE = 1 };
+
+static inline float Interpolate(float value, float from, float to, float first, float last)
+{
+    if (value <= from)
+        return first;
+    if (value >= to)
+        return last;
+    return (value - from) / (to - from) * (last - first) + first;
+}
+
+void CGameCamera::Update(int elapsed)
+{
+    CGameObject::Update(elapsed);
+
+    switch (m_cameraState) {
+    case 0: {
+        if (!m_unk_210)
+            break;
+
+        if (s_animObject) {
+            s_animObject->RotateYaw(m_unk_3DC * 0.5f);
+            if (m_unk_3DC > 0.0f) {
+                m_unk_3DC += m_unk_3DC * -0.003f * elapsed;
+                if (m_unk_3DC < 0.0f)
+                    m_unk_3DC = 0.0f;
+            } else {
+                m_unk_3DC += m_unk_3DC * -0.003f * elapsed;
+                if (m_unk_3DC > 0.0f)
+                    m_unk_3DC = 0.0f;
+            }
+        }
+
+        PlayerComponent *player = static_cast<PlayerComponent *>(m_unk_210->GetComponent(0x21));
+        if (!player->m_unk_D)
+            break;
+
+        glitch::core::vector3df position = m_unk_210->m_unk_58;
+        const float height = m_unk_214;
+        float pitch = player->GetAimPitch();
+        float yaw = player->GetAimYaw();
+        if (CLevel::s_bThirdPersonCamera) {
+            glitch::core::vector3df standingOffset(17.3614502f, 6.02227783f, 150.065613f);
+            glitch::core::vector3df aimingOffset(15.3614502f, 10.0222778f, 153.065613f);
+            standingOffset.rotateXYBy(m_unk_210->m_unk_64.Z);
+            aimingOffset.rotateXYBy(m_unk_210->m_unk_64.Z);
+
+            const bool isMoving = !(m_unk_2B8.m_value.getLength() < 5.0f) && !CLevel::GetLevel()->m_unk_71 && CLevel::GetLevel()->m_unk_6C != "weapons_room.lvc";
+            m_unk_210->GetSceneNode()->updateAbsolutePosition(true);
+            const int playTime = CBulletTime::GetInstance()->GetPlayTime();
+            const int now = Application::GetInstance()->m_unk_70;
+            const int frameTime = Application::GetInstance()->m_unk_74;
+
+            glitch::core::vector3df referenceOffset(0.0f, 0.0f, 0.0f);
+            static glitch::core::vector3df lastReferenceOffset = standingOffset;
+            static bool wasCrouching = player->IsCrouching();
+            static bool wasAiming = player->IsAiming();
+            const bool isCrouchChanged = player->IsCrouching() != wasCrouching;
+            player->IsAiming();
+
+            if (player->IsAiming() && player->m_unk_180 != 4) {
+                if (isMoving || isCrouchChanged || wasAiming) {
+                    referenceOffset = m_unk_384->getAbsolutePosition() - m_unk_210->m_unk_58;
+                    lastReferenceOffset = referenceOffset;
+                } else {
+                    referenceOffset = lastReferenceOffset;
+                }
+                referenceOffset.Z += 27.0f;
+            } else if (player->m_unk_180 == WEAPON_CLASS_MELEE) {
+                referenceOffset = m_unk_38C->getAbsolutePosition() - m_unk_210->m_unk_58;
+                referenceOffset += player->GetAimVectorRight() * 25.0f;
+                referenceOffset.Z += 35.0f;
+                referenceOffset.Z = referenceOffset.Z > 155.0f ? 155.0f : (130.0f > referenceOffset.Z ? 130.0f : referenceOffset.Z);
+            } else {
+                if (isMoving || isCrouchChanged || wasAiming) {
+                    referenceOffset = m_unk_384->getAbsolutePosition() - m_unk_210->m_unk_58;
+                    lastReferenceOffset = referenceOffset;
+                } else {
+                    referenceOffset = lastReferenceOffset;
+                }
+                referenceOffset.Z = 175.0f;
+                if (player->IsCrouching() && !player->IsSprinting()) {
+                    referenceOffset.Z -= 75.0f;
+                    if (player->ControlMovementActive())
+                        referenceOffset.Z += 25.0f;
+                }
+            }
+
+            if (m_unk_39D) {
+                m_unk_318.clear(referenceOffset);
+                m_unk_2B8.clear(glitch::core::vector3df(0.0f, 0.0f, 0.0f));
+                m_unk_2EC.clear(0.0f);
+            } else {
+                m_unk_318.smooth(referenceOffset, playTime, 0.5f, SMOOTH_TIME);
+                glitch::core::vector3df velocity(0.0f, 0.0f, 0.0f);
+                velocity = (m_unk_210->m_unk_58 - m_unk_210->m_unk_C0) / (elapsed * 0.001f);
+                m_unk_2B8.smooth(velocity, playTime, 0.9f, 300);
+
+                float turn = yaw - m_unk_64.Z;
+                while (turn >= 180.0f)
+                    turn -= 360.0f;
+                while (turn < -180.0f)
+                    turn += 360.0f;
+                const float turnSpeed = turn / (frameTime * 0.001f);
+                m_unk_2EC.smooth(turnSpeed, now, 0.5f, SMOOTH_TIME);
+            }
+            wasCrouching = player->IsCrouching();
+            wasAiming = player->IsAiming();
+
+            float roll = 0.0f;
+            roll += Interpolate(m_unk_2EC.m_value, -360.0f, 360.0f, 10.0f, -10.0f);
+
+            const float forwardSpeed = player->GetAimVectorFront().dotProduct(m_unk_2B8.m_value);
+            float distance;
+            if (forwardSpeed < 0.0f)
+                distance = (forwardSpeed + 260.0f) / 260.0f * -25.0f - 185.0f;
+            else
+                distance = forwardSpeed / 360.0f * -35.0f - 210.0f;
+
+            float zoom;
+            if (player->m_unk_180 == WEAPON_CLASS_MELEE)
+                zoom = 0.33f;
+            else if (player->IsAiming())
+                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * -0.15f + 0.75f;
+            else if (player->m_unk_180 == 9 && (player->m_unk_460 == 1 || player->m_unk_460 == 2))
+                zoom = 0.4f;
+            else
+                zoom = static_cast<int>(std::min(__builtin_fabsf(player->GetAimPitch()), 45.0f)) / 45.0f * -0.3f + 0.9f;
+            distance *= zoom;
+
+            m_unk_378 = m_unk_210->m_unk_58 + m_unk_318.m_value;
+            m_unk_378.rotateXYBy(player->GetAimYawOffset(), m_unk_210->m_unk_58);
+            m_unk_C0 = m_unk_2AC;
+
+            {
+                glitch::core::vector3df aimVector = player->GetAimVector();
+                aimVector.rotateXYBy(3.0);
+                const float nearest = -10.0f;
+                distance = std::min(distance, nearest);
+                const glitch::core::vector3df start = m_unk_378 + aimVector * -10.0f;
+                const glitch::core::vector3df end = m_unk_378 + aimVector * distance;
+                glitch::core::vector3df direction = end - start;
+                glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+                CLevel::GetLevel()->m_collisionManager->CollideCameraWithWorld(start, end, CAMERA_RADIUS, hit);
+                const float length = (hit - start).getLength();
+                if (m_unk_39D)
+                    m_unk_34C.clear(length);
+                else
+                    m_unk_34C.smooth(length, playTime, 0.5f, SMOOTH_TIME);
+                direction.setLength(m_unk_34C.m_value);
+                m_unk_2AC = start + direction;
+            }
+
+            if (m_unk_210->IsVisible()) {
+                if (isMoving && player->m_unk_1D4 && m_unk_39C && m_unk_2B8.m_value.getLength() > 5.0f)
+                    roll += sin(playTime * 6.283185f * 0.001f / m_unk_390) * m_unk_394;
+
+                if (static_cast<int>(m_unk_294.size()) != 0) {
+                    float shakeX = 0.0f;
+                    float shakeY = 0.0f;
+                    for (std::vector<ShakeEffect>::iterator effect = m_unk_294.begin(); effect != m_unk_294.end();) {
+                        effect->m_unk_8 -= elapsed;
+                        if (effect->m_unk_8 > 0) {
+                            if (effect->m_unk_0 > shakeX)
+                                shakeX = effect->m_unk_0;
+                            if (effect->m_unk_4 > shakeY)
+                                shakeY = effect->m_unk_4;
+                            ++effect;
+                        } else {
+                            effect = m_unk_294.erase(effect);
+                        }
+                    }
+                    yaw += cos(static_cast<double>(playTime)) * shakeX;
+                    pitch += sin(static_cast<double>(playTime)) * shakeY;
+                }
+            }
+            m_unk_64.Z = yaw;
+            m_unk_64.X = pitch;
+            m_unk_64.Y = roll * 0.1;
+
+            if (g_sceneManager->m_cameraSceneNode == m_unk_20C) {
+                std::vector<glitch::core::vector3df> path;
+                path.push_back(m_unk_210->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, 10.0f));
+                path.push_back(m_unk_378);
+                path.push_back(m_unk_2AC);
+                CZonesManager::GetInstance()->SetCamPath(path, m_unk_210->m_unk_CC);
+            }
+        } else {
+            position.Z += height;
+            m_unk_2AC = position;
+            m_unk_64.Z = yaw;
+            m_unk_64.X = pitch;
+            m_unk_64.Y = 0.0f;
+        }
+
+        GetSceneNode()->setPosition(m_unk_2AC);
+        if (g_noCameraRoll)
+            m_unk_64.Y = 0.0f;
+        CGameObject::SetRotation(m_unk_64);
+
+        glitch::core::quaternion pitchRotation;
+        pitchRotation.fromAngleAxis(m_unk_64.X * -glitch::core::DEGTORAD, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+        glitch::core::quaternion yawRotation;
+        yawRotation.fromAngleAxis(m_unk_64.Z * -glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+        glitch::core::quaternion rollRotation;
+        rollRotation.fromAngleAxis(m_unk_64.Y * -glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
+        const glitch::core::quaternion rotation = yawRotation * pitchRotation * rollRotation;
+        GetSceneNode()->setRotation(rotation);
+        m_unk_39D = false;
+        break;
+    }
+
+    case 1:
+        if (m_unk_244 > 0) {
+            m_unk_244 -= elapsed;
+            if (m_unk_244 <= 0) {
+                GetSceneNode()->setRotation(m_unk_234);
+            } else {
+                glitch::core::quaternion rotation;
+                rotation.slerp(m_unk_234, m_unk_224, static_cast<float>(m_unk_244) / static_cast<float>(m_unk_248));
+                GetSceneNode()->setRotation(rotation);
+            }
+        }
+        break;
+
+    case 2: {
+        if (m_unk_3A8 >= BLEND_TIME)
+            m_unk_3B0 += elapsed * 0.06f;
+        m_unk_3A8 += Application::GetInstance()->m_unk_74;
+        const float blend = std::min(m_unk_3A8 / BLEND_TIME, 1.0f);
+
+        glitch::core::vector3df direction = m_unk_3A0->m_unk_A8;
+        direction.rotateXYBy(m_unk_3B0);
+        const glitch::core::vector3df position = m_unk_218 * (1.0f - blend) + (direction * 200.0f + m_unk_3A0->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, m_unk_3AC)) * blend;
+        const glitch::core::vector3df target = m_unk_3A4->getAbsolutePosition();
+        glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+        if (blend < 0.9f) {
+            hit = position;
+        } else {
+            CLevel::GetLevel()->m_collisionManager->CollideCameraWithWorld(target, position, CAMERA_RADIUS, hit);
+            direction = hit - target;
+            const float length = direction.getLength();
+            if (length > 0.0f && length < 40.0f)
+                hit = target + direction * (40.0f / length);
+        }
+        m_unk_2AC = hit;
+        GetSceneNode()->setPosition(hit);
+
+        if (g_sceneManager->m_cameraSceneNode == m_unk_20C) {
+            std::vector<glitch::core::vector3df> path;
+            path.push_back(m_unk_3A0->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, 10.0f));
+            path.push_back(m_unk_2AC);
+            CZonesManager::GetInstance()->SetCamPath(path, m_unk_3A0->m_unk_CC);
+        }
+
+        direction = target - hit;
+        m_unk_64.X = atan2(direction.Z, sqrtf(direction.X * direction.X + direction.Y * direction.Y)) * glitch::core::RADTODEG;
+        m_unk_64.Z = m_unk_3A0->m_unk_64.Z + m_unk_3B0 - 180.0f;
+        m_unk_64.Y = m_unk_3B4;
+        CGameObject::SetRotation(m_unk_64);
+
+        glitch::core::quaternion pitchRotation;
+        pitchRotation.fromAngleAxis(m_unk_64.X * -glitch::core::DEGTORAD, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+        glitch::core::quaternion yawRotation;
+        yawRotation.fromAngleAxis(m_unk_64.Z * -glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+        glitch::core::quaternion rollRotation;
+        rollRotation.fromAngleAxis(m_unk_64.Y * -glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
+        const glitch::core::quaternion targetRotation = yawRotation * pitchRotation * rollRotation;
+        glitch::core::quaternion rotation;
+        rotation.slerp(m_unk_224, targetRotation, blend);
+        GetSceneNode()->setRotation(rotation);
+        break;
+    }
+
+    case 3: {
+        if (m_unk_3A8 < 1500.0f) {
+            m_unk_3A8 += Application::GetInstance()->m_unk_74;
+            const float blend = std::min(m_unk_3A8 / BLEND_TIME, 1.0f);
+
+            glitch::core::vector3df direction = m_unk_3A0->m_unk_A8;
+            direction.rotateXYBy(m_unk_3B0);
+            const glitch::core::vector3df eye = direction * 200.0f + m_unk_3A0->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, m_unk_3AC);
+            const glitch::core::vector3df position = m_unk_218 * (1.0f - blend) + eye * blend;
+            GetSceneNode()->setPosition(position);
+
+            direction = m_unk_3A4->getAbsolutePosition() - eye;
+            const float pitch = atan2(direction.Z, sqrtf(direction.X * direction.X + direction.Y * direction.Y));
+            const float yaw = m_unk_3A0->m_unk_64.Z + m_unk_3B0 - 180.0f;
+            const float roll = m_unk_3B4;
+            glitch::core::quaternion pitchRotation;
+            pitchRotation.fromAngleAxis(-pitch, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+            glitch::core::quaternion yawRotation;
+            yawRotation.fromAngleAxis(yaw * -glitch::core::DEGTORAD, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+            glitch::core::quaternion rollRotation;
+            rollRotation.fromAngleAxis(-glitch::core::DEGTORAD * roll, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
+            const glitch::core::quaternion targetRotation = yawRotation * pitchRotation * rollRotation;
+            glitch::core::quaternion rotation;
+            rotation.slerp(m_unk_224, targetRotation, blend);
+            GetSceneNode()->setRotation(rotation);
+        } else {
+            SetState(0);
+        }
+        break;
+    }
+
+    case 4: {
+        m_unk_3A8 += elapsed;
+        const float blend = std::min(m_unk_3A8 / FIGHT_BLEND_TIME, 1.0f);
+
+        const glitch::core::vector3df target = (m_unk_3A4->getAbsolutePosition() + m_unk_3C0->getAbsolutePosition()) * 0.5f;
+        glitch::core::vector3df eye = (m_unk_3A0->m_unk_58 + m_unk_3BC->m_unk_58) * 0.5f;
+        glitch::core::vector3df direction(m_unk_3A0->m_unk_58.X - m_unk_3BC->m_unk_58.X, m_unk_3A0->m_unk_58.Y - m_unk_3BC->m_unk_58.Y, 0.0f);
+        direction.normalize();
+        direction.rotateXYBy(-55.0);
+        eye.X += direction.X * 260.0f;
+        eye.Y += direction.Y * 260.0f;
+        eye.Z += 200.0f;
+
+        const glitch::core::vector3df radius(10.0f, 10.0f, 10.0f);
+        glitch::core::vector3df normal(0.0f, 0.0f, 1.0f);
+        bool isColliding = false;
+        glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+        CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(target, eye, radius, hit, normal, isColliding, false, false, true);
+        eye = hit;
+        const glitch::core::vector3df position = m_unk_218 * (1.0f - blend) + eye * blend;
+        GetSceneNode()->setPosition(position);
+
+        direction = target - eye;
+        const float pitch = atan2(direction.Z, sqrtf(direction.X * direction.X + direction.Y * direction.Y));
+        float yaw = -90.0 - glitch::core::vector2df(direction.X, direction.Y).getAngle();
+        yaw *= -glitch::core::DEGTORAD;
+        glitch::core::quaternion pitchRotation;
+        pitchRotation.fromAngleAxis(-pitch, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+        glitch::core::quaternion yawRotation;
+        yawRotation.fromAngleAxis(yaw, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+        const glitch::core::quaternion targetRotation = yawRotation * pitchRotation;
+        glitch::core::quaternion rotation;
+        rotation.slerp(m_unk_224, targetRotation, blend);
+        GetSceneNode()->setRotation(rotation);
+        break;
+    }
+
+    case 5: {
+        m_unk_3A8 += elapsed;
+        const float blend = std::min(m_unk_3A8 / FIGHT_BLEND_TIME, 1.0f);
+
+        const glitch::core::vector3df target = (m_unk_3A4->getAbsolutePosition() + m_unk_3C0->getAbsolutePosition()) * 0.5f;
+        glitch::core::vector3df eye = (m_unk_3A0->m_unk_58 + m_unk_3BC->m_unk_58) * 0.5f;
+        glitch::core::vector3df direction(m_unk_3A0->m_unk_58.X - m_unk_3BC->m_unk_58.X, m_unk_3A0->m_unk_58.Y - m_unk_3BC->m_unk_58.Y, 0.0f);
+        direction.normalize();
+        direction.rotateXYBy(-130.0);
+        eye.X += direction.X * 260.0f;
+        eye.Y += direction.Y * 260.0f;
+        eye.Z += 200.0f;
+
+        const glitch::core::vector3df radius(10.0f, 10.0f, 10.0f);
+        glitch::core::vector3df normal(0.0f, 0.0f, 1.0f);
+        bool isColliding = false;
+        glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
+        CLevel::GetLevel()->m_collisionManager->CollideEllipsoidWithWorld(target, eye, radius, hit, normal, isColliding, false, false, true);
+        eye = hit;
+        const glitch::core::vector3df position = m_unk_218 * (1.0f - blend) + eye * blend;
+        GetSceneNode()->setPosition(position);
+
+        direction = target - eye;
+        const float pitch = atan2(direction.Z, sqrtf(direction.X * direction.X + direction.Y * direction.Y));
+        float yaw = -90.0 - glitch::core::vector2df(direction.X, direction.Y).getAngle();
+        yaw *= -glitch::core::DEGTORAD;
+        glitch::core::quaternion pitchRotation;
+        pitchRotation.fromAngleAxis(-pitch, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
+        glitch::core::quaternion yawRotation;
+        yawRotation.fromAngleAxis(yaw, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+        const glitch::core::quaternion targetRotation = yawRotation * pitchRotation;
+        glitch::core::quaternion rotation;
+        rotation.slerp(m_unk_224, targetRotation, blend);
+        GetSceneNode()->setRotation(rotation);
+        break;
+    }
+    }
+
+    UpdateListenerPosition(true);
+    UpdateFOV(elapsed);
 }

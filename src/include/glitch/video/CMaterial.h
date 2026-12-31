@@ -25,7 +25,7 @@ struct CMaterial {
     HEADER_INLINE bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
     HEADER_INLINE bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
     HEADER_INLINE bool getBlendEnable() const; // 0x3538b8
-    bool getTechnique() const; // 0x36c104
+    unsigned char getTechnique() const; // 0x36c104
     void updateParametersHashCode(unsigned char) const; // 0x36c168
     bool compare(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f4a4
     bool areParametersEqual(unsigned char, unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x36f6de

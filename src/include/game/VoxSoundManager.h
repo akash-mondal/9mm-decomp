@@ -40,7 +40,7 @@ struct VoxSoundManager {
     void SetPitchByHandleId(const char *, long long, float); // 0x6e662
     bool SoundIs3D(const char *); // 0x6e842
     long long Play(int, const glitch::core::vector3df &, int, bool); // 0x6e9aa
-    int PlayEvent(const char *, const glitch::core::vector3df &, int); // 0x6ee2e
+    long long PlayEvent(const char *, const glitch::core::vector3df &, int); // 0x6ee2e
     void Init(); // 0x6ee92
     void SetInteractiveMusicState(const char *, const char *); // 0x6effc
     void Load(CMemoryStream *); // 0x6f248

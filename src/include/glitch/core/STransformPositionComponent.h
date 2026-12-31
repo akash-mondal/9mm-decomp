@@ -3,34 +3,18 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/CMatrix4.h"
 
 namespace glitch { namespace core {
 // size about 0x4C (never allocated alone)
-struct STransformPositionComponent {
-    HEADER_INLINE void setConvertType(void *); // 0x3add10
+struct STransformPositionComponent : glitch::core::matrix4 {
+    STransformPositionComponent(const glitch::core::matrix4 &matrix, const glitch::core::vector3df *scale, const glitch::core::vector3df *offset)
+        : glitch::core::matrix4(matrix), m_scale(scale), m_offset(offset) {}
+    void setConvertType(void *); // takes the decompression into the matrix
 
-    float m_unk_0; // +0x0
-    float m_unk_4; // +0x4
-    float m_unk_8; // +0x8
-    char pad_C[4]; // +0xC
-    float m_unk_10; // +0x10
-    float m_unk_14; // +0x14
-    float m_unk_18; // +0x18
-    char pad_1C[4]; // +0x1C
-    float m_unk_20; // +0x20
-    float m_unk_24; // +0x24
-    float m_unk_28; // +0x28
-    char pad_2C[4]; // +0x2C
-    float m_unk_30; // +0x30
-    float m_unk_34; // +0x34
-    float m_unk_38; // +0x38
-    char pad_3C[4]; // +0x3C
-    bool m_unk_40; // +0x40
-    const glitch::core::vector3df *m_unk_44; // +0x44
-    int m_unk_48; // +0x48
+    const glitch::core::vector3df *m_scale; // +0x44, compressed coordinates: factors, 0 if they are plain
+    const glitch::core::vector3df *m_offset; // +0x48
 };
 }}
 SIZE_IS(glitch::core::STransformPositionComponent, 0x4C); // estimated
-AT(glitch::core::STransformPositionComponent, m_unk_0, 0x0);
-AT(glitch::core::STransformPositionComponent, m_unk_24, 0x24);
-AT(glitch::core::STransformPositionComponent, m_unk_48, 0x48);
+AT(glitch::core::STransformPositionComponent, m_offset, 0x48);

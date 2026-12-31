@@ -9,6 +9,8 @@
 extern glitch::IDevice *g_device;
 float getRand(float, float);
 
+CCameraShaker *CCameraShaker::m_instance;
+
 void CCameraShaker::UpdateCamera(int delta)
 {
     if (m_unk_8) {
@@ -28,19 +30,16 @@ void CCameraShaker::UpdateCamera(int delta)
 
 void CCameraShaker::UpdateRecoil(int delta)
 {
-    const float degreesToRadians = 0.017453292f;
     glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
     glitch::core::matrix4 transform(camera->getRelativeTransformation(),
                                     glitch::core::matrix4::E_CONSTRUCTOR_1);
-    glitch::core::vector3df rotation = transform.getRotationDegrees();
+    glitch::core::vector3df rotation;
+    rotation = transform.getRotationDegrees();
     if (rotation.X >= 180.0f)
         rotation.X -= 360.0f;
 
-    glitch::core::vector3df recoilRotation(
-        (static_cast<float>(delta) * -0.004f + rotation.X) * degreesToRadians,
-        (rotation.Y + 0.0f) * degreesToRadians,
-        (rotation.Z + 0.0f) * degreesToRadians);
-    transform.setRotationRadians(recoilRotation);
+    rotation += glitch::core::vector3df(delta * -0.004f, 0.0f, 0.0f);
+    transform.setRotationRadians(rotation * glitch::core::DEGTORAD);
     camera->setRelativeTransformation(transform);
 }
 
@@ -60,16 +59,13 @@ void CCameraShaker::StartRecoil()
     camera = g_device->m_unk_1C->m_cameraSceneNode;
     glitch::core::matrix4 transform(camera->getRelativeTransformation(),
                                     glitch::core::matrix4::E_CONSTRUCTOR_1);
-    glitch::core::vector3df rotation = transform.getRotationDegrees();
+    glitch::core::vector3df rotation;
+    rotation = transform.getRotationDegrees();
     if (rotation.X >= 180.0f)
         rotation.X -= 360.0f;
 
-    const float degreesToRadians = 0.017453292f;
-    glitch::core::vector3df recoilRotation(
-        (rotation.X + 2.1f) * degreesToRadians,
-        (rotation.Y + 0.0f) * degreesToRadians,
-        (rotation.Z + 0.0f) * degreesToRadians);
-    transform.setRotationRadians(recoilRotation);
+    rotation += glitch::core::vector3df(2.1f, 0.0f, 0.0f);
+    transform.setRotationRadians(rotation * glitch::core::DEGTORAD);
     camera->setRelativeTransformation(transform);
 }
 
@@ -196,6 +192,154 @@ CCameraShaker *CCameraShaker::GetInstance()
     return m_instance;
 }
 
+void CCameraShaker::UpdateShake(int delta)
+{
+    glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
+    glitch::core::matrix4 transform(camera->getRelativeTransformation(),
+                                    glitch::core::matrix4::E_CONSTRUCTOR_1);
+    glitch::core::vector3df rotation = transform.getRotationDegrees();
+    glitch::core::vector3df position = transform.getTranslation();
+    while (rotation.X >= 180.0f)
+        rotation.X -= 360.0f;
+    while (rotation.X < -180.0f)
+        rotation.X += 360.0f;
+    while (rotation.Y >= 180.0f)
+        rotation.Y -= 360.0f;
+    while (rotation.Y < -180.0f)
+        rotation.Y += 360.0f;
+    while (rotation.Z >= 180.0f)
+        rotation.Z -= 360.0f;
+    while (rotation.Z < -180.0f)
+        rotation.Z += 360.0f;
+
+    const glitch::core::vector3df startRotation(m_unk_40, m_unk_44, m_unk_48);
+    glitch::core::vector3df rotationOffset;
+    rotationOffset.X = rotation.X - startRotation.X;
+    while (rotationOffset.X >= 180.0f)
+        rotationOffset.X -= 360.0f;
+    while (rotationOffset.X < -180.0f)
+        rotationOffset.X += 360.0f;
+    rotationOffset.Y = rotation.Y - startRotation.Y;
+    while (rotationOffset.Y >= 180.0f)
+        rotationOffset.Y -= 360.0f;
+    while (rotationOffset.Y < -180.0f)
+        rotationOffset.Y += 360.0f;
+    rotationOffset.Z = rotation.Z - startRotation.Z;
+    while (rotationOffset.Z >= 180.0f)
+        rotationOffset.Z -= 360.0f;
+    while (rotationOffset.Z < -180.0f)
+        rotationOffset.Z += 360.0f;
+    glitch::core::vector3df offset = position - glitch::core::vector3df(m_unk_74, m_unk_78, m_unk_7C);
+
+    glitch::core::vector3df rotationChange(0.0f, 0.0f, 0.0f);
+    glitch::core::vector3df positionChange(0.0f, 0.0f, 0.0f);
+    const float elapsed = delta;
+    glitch::core::vector3df rotationStep(elapsed * m_unk_28, elapsed * m_unk_2C, elapsed * m_unk_30);
+    glitch::core::vector3df positionStep(elapsed * m_unk_5C, elapsed * m_unk_60, elapsed * m_unk_64);
+
+    if (m_unk_4C) {
+        if (rotationOffset.X < m_unk_34) {
+            m_unk_34 = getRand(-m_unk_1C, m_unk_1C);
+            m_unk_4C = rotationOffset.X > m_unk_34;
+        } else {
+            rotationChange.X -= rotationStep.X;
+        }
+    } else {
+        if (rotationOffset.X > m_unk_34) {
+            m_unk_34 = getRand(-m_unk_1C, m_unk_1C);
+            m_unk_4C = rotationOffset.X > m_unk_34;
+        } else {
+            rotationChange.X += rotationStep.X;
+        }
+    }
+
+    if (m_unk_80) {
+        if (offset.X < m_unk_68) {
+            m_unk_68 = getRand(-m_unk_50, m_unk_50);
+            m_unk_80 = offset.X > m_unk_68;
+        } else {
+            positionChange.X -= positionStep.X;
+        }
+    } else {
+        if (offset.X > m_unk_68) {
+            m_unk_68 = getRand(-m_unk_50, m_unk_50);
+            m_unk_80 = offset.X > m_unk_68;
+        } else {
+            positionChange.X += positionStep.X;
+        }
+    }
+
+    if (m_unk_4D) {
+        if (rotationOffset.Y < m_unk_38) {
+            m_unk_38 = getRand(-m_unk_20, m_unk_20);
+            m_unk_4D = rotationOffset.Y > m_unk_38;
+        } else {
+            rotationChange.Y -= rotationStep.Y;
+        }
+    } else {
+        if (rotationOffset.Y > m_unk_38) {
+            m_unk_38 = getRand(-m_unk_20, m_unk_20);
+            m_unk_4D = rotationOffset.Y > m_unk_38;
+        } else {
+            rotationChange.Y += rotationStep.Y;
+        }
+    }
+
+    if (m_unk_81) {
+        if (offset.Y < m_unk_6C) {
+            m_unk_6C = getRand(-m_unk_54, m_unk_54);
+            m_unk_81 = offset.Y > m_unk_6C;
+        } else {
+            positionChange.Y -= positionStep.Y;
+        }
+    } else {
+        if (offset.Y > m_unk_6C) {
+            m_unk_6C = getRand(-m_unk_54, m_unk_54);
+            m_unk_81 = offset.Y > m_unk_6C;
+        } else {
+            positionChange.Y += positionStep.Y;
+        }
+    }
+
+    if (m_unk_4E) {
+        if (rotationOffset.Z < m_unk_3C) {
+            m_unk_3C = getRand(-m_unk_24, m_unk_24);
+            m_unk_4E = rotationOffset.Z > m_unk_3C;
+        } else {
+            rotationChange.Z -= rotationStep.Z;
+        }
+    } else {
+        if (rotationOffset.Z > m_unk_3C) {
+            m_unk_3C = getRand(-m_unk_24, m_unk_24);
+            m_unk_4E = rotationOffset.Z > m_unk_3C;
+        } else {
+            rotationChange.Z += rotationStep.Z;
+        }
+    }
+
+    if (m_unk_82) {
+        if (offset.Z < m_unk_70) {
+            m_unk_70 = getRand(-m_unk_58, m_unk_58);
+            m_unk_82 = offset.Z > m_unk_70;
+        } else {
+            positionChange.Z -= positionStep.Z;
+        }
+    } else {
+        if (offset.Z > m_unk_70) {
+            m_unk_70 = getRand(-m_unk_58, m_unk_58);
+            m_unk_82 = offset.Z > m_unk_70;
+        } else {
+            positionChange.Z += positionStep.Z;
+        }
+    }
+
+    transform.setRotationRadians(glitch::core::vector3df((rotationChange.X + rotation.X) * glitch::core::DEGTORAD,
+                                                         (rotationChange.Y + rotation.Y) * glitch::core::DEGTORAD,
+                                                         (rotationChange.Z + rotation.Z) * glitch::core::DEGTORAD));
+    transform.setTranslation(position + positionChange);
+    camera->setRelativeTransformation(transform);
+}
+
 void CCameraShaker::ResetCameraTranslation()
 {
     glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
@@ -213,7 +357,7 @@ bool CCameraShaker::RecoilIsActive()
     return m_unk_C > 0;
 }
 
-CCameraShaker::CCameraShaker()
+CCameraShaker::CCameraShaker() throw()
 {
     m_unk_0 = false;
     m_unk_4 = 0;

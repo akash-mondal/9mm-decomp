@@ -6,7 +6,7 @@
 
 // size 0x10
 struct sFieldData {
-    HEADER_INLINE sFieldData(); // 0x19deb0
+    HEADER_INLINE sFieldData() throw(); // 0x19deb0
     HEADER_INLINE sFieldData(const sFieldData &); // 0x19e124
     HEADER_IMPLICIT(HEADER_INLINE ~sFieldData();) // 0x19e1d6
     HEADER_INLINE sFieldData &operator=(const sFieldData &); // 0x19decc

@@ -7,6 +7,8 @@
 namespace glitch { namespace video {
 // size about 0xC (never allocated alone)
 struct SColorHSL {
+    SColorHSL(float hue = 0.0f, float saturation = 0.0f, float luminance = 0.0f) : m_unk_0(hue), m_unk_4(saturation), m_unk_8(luminance) {} // inlined everywhere
+
     HEADER_INLINE unsigned int toRGB1(float, float, float) const; // 0x2f6f94
     HEADER_INLINE void toRGB(glitch::video::SColor &) const; // 0x2f706a
 

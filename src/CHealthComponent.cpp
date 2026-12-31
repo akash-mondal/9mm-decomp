@@ -3,8 +3,12 @@
 #include "game/CContainerAnimation.h"
 #include "game/CContainerAnimation_.h"
 #include "game/CContainerAnimation__.h"
-#include "functions.h"
-#include "globals.h"
+#include "game/CArmorManager.h"
+#include "game/CTargetableComponent.h"
+#include "game/EnemySoundsManager.h"
+#include "game/MpPlayer.h"
+#include "game/RemotePlayerComponent.h"
+#include <algorithm>
 #include "game/CHealthComponent.h"
 #include "game/CAnimationComponent.h"
 #include "game/CGameObject.h"
@@ -23,7 +27,10 @@
 #include "game/VoxSoundManager.h"
 #include "game/CItemsDroppableComponent.h"
 
-extern int random(int);
+int random(int);
+int random(int, int);
+int S_GetTime();
+namespace Menus { void OnArmorHit(); }
 static inline CGameSettings* GetGameSettings()
 {
     if (!CGameSettings::Singleton) {
@@ -193,6 +200,170 @@ void CHealthComponent::GoToDeathState(const CDamage& damage)
         GetBulletTime()->AddCharge(maxCharge / 8);
         GetGameProgress()->m_upgradesManager.GiveRewardKill(
             doDeathCam, GetMpManager()->IsMultiplayerGame());
+    }
+}
+
+static inline bool IsLocalPlayer(const MpManager *manager, int player)
+{
+    return player == manager->m_unk_4;
+}
+
+static inline int GetVoiceType(const CLevel *level, int character)
+{
+    return level->m_unk_E0[character];
+}
+
+enum { KILL_HEADSHOT = 1, KILL_STREAK = 2, KILL_DOUBLE = 4, KILL_REVENGE = 8 };
+
+static const int KILL_BONUS_TIME = 15000;
+
+void CHealthComponent::ReceiveDamage(CDamage &damage)
+{
+    if (!MpManager::GetInstance()->IsMultiplayerGame()) {
+        if (m_gameObject->m_unk_175) {
+            switch (CGameSettings::GetInstance()->m_unk_58) {
+            case 0:
+                damage.m_unk_0 *= 0.9f;
+                break;
+            case 1:
+                damage.m_unk_0 *= 0.92f;
+                break;
+            case 2:
+                damage.m_unk_0 *= 0.93f;
+                break;
+            case 3:
+                damage.m_unk_0 *= 0.94f;
+                break;
+            }
+        } else if (damage.m_gameObject && damage.m_gameObject->m_unk_175 && m_gameObject->m_targetableComponent && m_gameObject->m_targetableComponent->IsFriendly()) {
+            return;
+        }
+    }
+
+    if (m_unk_14 <= 0.0f)
+        return;
+
+    if (CGameSettings::GetInstance()->m_unk_13 && m_gameObject->m_unk_175 && !MpManager::GetInstance()->IsMultiplayerGame()) {
+        const float maxDamage = std::max(0.0f, m_componentHealth->m_unk_4 * -0.3f + m_unk_14);
+        damage.m_unk_0 = std::min(damage.m_unk_0, maxDamage);
+        CGameProgress::GetInstance()->m_trophyManager.OnBulletDamage();
+    }
+
+    if (!m_immortal) {
+        if (MpManager::GetInstance()->IsMultiplayerGame()) {
+            MpPlayer *player = MpManager::GetInstance()->GetMpPlayer(m_gameObject);
+            if (player) {
+                CArmorManager *armor;
+                if (IsLocalPlayer(MpManager::GetInstance(), player->m_unk_C))
+                    armor = CGameProgress::GetInstance()->m_upgradesManager.m_armorManager;
+                else
+                    armor = MpManager::Singleton->m_unk_4510[player->m_unk_C]->m_armorManager;
+                if (armor->IsArmorActive()) {
+                    armor->DecreaseArmor(damage.m_unk_0);
+                    if (IsLocalPlayer(MpManager::GetInstance(), player->m_unk_C))
+                        Menus::OnArmorHit();
+                    if (MpManager::GetInstance()->IsServer() && !armor->IsArmorActive())
+                        MpManager::GetInstance()->MP_ServerAddDestroyArmorMessage(player->m_unk_C);
+                    GoToHurtState(damage);
+                    return;
+                }
+                player->m_unk_2C = S_GetTime();
+            }
+        } else if (m_gameObject == CLevel::GetLevel()->GetPlayer() && CGameProgress::GetInstance()->m_upgradesManager.m_armorManager->IsArmorActive()) {
+            CGameProgress::GetInstance()->m_upgradesManager.m_armorManager->DecreaseArmor(damage.m_unk_0);
+            Menus::OnArmorHit();
+            GoToHurtState(damage);
+            return;
+        }
+        m_unk_14 -= damage.m_unk_0;
+        m_unk_D4 += damage.m_unk_0;
+    }
+
+    if (m_unk_14 <= 0.0f) {
+        if (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->IsServer()) {
+            GoToDeathState(damage);
+            MpPlayer *victim = MpManager::GetInstance()->GetMpPlayer(m_gameObject);
+            MpPlayer *killer = MpManager::GetInstance()->GetMpPlayer(damage.m_gameObject);
+            int deathInfo;
+            int experience;
+            if (!victim || !killer) {
+                const int animation = random(0, 13);
+                deathInfo = animation << 4;
+                victim->m_unk_1C = true;
+                victim->OnDeath(killer, animation);
+                experience = 0;
+            } else {
+                const int killerId = killer->m_unk_C;
+                const int victimId = victim->m_unk_C;
+                const bool isSameTeam = MpManager::GetInstance()->IsTeamGame() && killer->m_unk_18 == victim->m_unk_18;
+                const int time = S_GetTime();
+                int flags = damage.m_unk_C == 1 ? KILL_HEADSHOT : 0;
+                if (killer->m_unk_30)
+                    flags |= KILL_STREAK;
+                if (time - killer->m_unk_28 < KILL_BONUS_TIME && !isSameTeam)
+                    flags |= KILL_DOUBLE;
+                if (victim->m_unk_24 && time - victim->m_unk_28 < KILL_BONUS_TIME && victim->m_unk_24->m_unk_C == killer->m_unk_C)
+                    flags |= KILL_REVENGE;
+
+                experience = 0;
+                if (killerId != victimId) {
+                    if (!isSameTeam) {
+                        experience = killer->GetXPGain(flags);
+                        killer->OnKill(victim, experience, flags);
+                        killer->m_unk_28 = time;
+                    } else {
+                        experience = 0;
+                        killer->OnKill(victim, experience, flags);
+                    }
+                }
+
+                const int animation = random(0, 13);
+                deathInfo = animation << 4 | flags;
+                victim->m_unk_1C = true;
+                victim->OnDeath(killer, animation);
+
+                if (IsLocalPlayer(MpManager::GetInstance(), victim->m_unk_C)) {
+                    const bool isSuicide = victim->m_unk_C == killer->m_unk_C;
+                    CLevel::GetLevel()->m_gameCamera->StartKillCamera(damage.m_gameObject, isSuicide);
+
+                    if (MpManager::GetInstance()->IsTeamGame() && random(1) == 0) {
+                        const int localId = CLevel::GetLevel()->GetPlayerComponent()->m_unk_170;
+                        MpManager *manager = MpManager::GetInstance();
+                        const bool isFirstTeam = manager->m_unk_4510[localId]->m_unk_18 == 1;
+                        int firstTeamSize;
+                        int secondTeamSize;
+                        manager->MP_GetNumberOfPlayersPerTeam(firstTeamSize, secondTeamSize);
+                        const int teamSize = isFirstTeam ? firstTeamSize : secondTeamSize;
+                        if (teamSize > 1) {
+                            const int speaker = random(teamSize);
+                            int index = 0;
+                            for (unsigned int i = 0; i < MpManager::GetInstance()->m_unk_4510.size(); i++) {
+                                MpPlayer *player = MpManager::Singleton->m_unk_4510[i];
+                                if (player->m_unk_18 == (isFirstTeam ? 1 : 2)) {
+                                    if (index == speaker) {
+                                        if (player->m_unk_C != CLevel::GetLevel()->GetPlayerComponent()->m_unk_170)
+                                            EnemySoundsManager::GetInstance()->PlaySorrowSound(GetVoiceType(CLevel::GetLevel(), MpManager::GetInstance()->m_unk_4510[i]->GetRemotePlayerComponent()->m_unk_7C), killer->m_gameObject->m_unk_58);
+                                        break;
+                                    }
+                                    index++;
+                                }
+                            }
+                        }
+                    }
+
+                    RemotePlayerComponent *remotePlayer = killer->GetRemotePlayerComponent();
+                    if (remotePlayer)
+                        EnemySoundsManager::GetInstance()->PlayKillSound(GetVoiceType(CLevel::GetLevel(), remotePlayer->m_unk_7C), killer->m_gameObject->m_unk_58, remotePlayer->m_unk_14);
+                }
+            }
+            MpManager::GetInstance()->MP_ServerAddDeadMessage(m_gameObject, damage.m_gameObject, damage.m_unk_8, experience, deathInfo);
+        } else {
+            if (damage.m_gameObject == CLevel::GetLevel()->GetPlayer() && m_gameObject->GetComponent(0x2d))
+                CGameProgress::GetInstance()->m_trophyManager.OnSpKill(damage.m_unk_C == 1, damage.m_unk_4 == 6, damage.m_unk_8);
+            GoToDeathState(damage);
+        }
+    } else {
+        GoToHurtState(damage);
     }
 }
 

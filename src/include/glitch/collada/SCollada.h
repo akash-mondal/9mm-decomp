@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "glitch/collada/SAnimationClip.h"
 #include "glitch/collada/SAnimationSegment.h"
 #include "glitch/collada/SLibraryAnimationClips.h"
 #include "glitch/collada/SNode.h"
@@ -14,9 +15,12 @@ struct SCollada {
     };
 
     const char *m_version; // +0x0
-    char pad_4[4]; // +0x4
+    glitch::core::stringc *m_sourceName; // +0x4
     glitch::collada::SInstanceMaterial *m_instanceMaterials; // +0x8, head of a linked list
-    char pad_C[0x18]; // +0xC
+    char pad_C[4]; // +0xC
+    int m_isResolved; // +0x10, the references in the file are pointers already
+    int m_isStreamed; // +0x14, the animations are loaded block by block
+    glitch::collada::SAnimationClip m_animationRange; // +0x18
     SLibrary<glitch::collada::SAnimation> m_animations; // +0x24
     const glitch::collada::SEventsTrack *m_eventsTrack; // +0x2C
     const SLibrary<glitch::collada::SAnimationSegment> *m_animationSegments; // +0x30

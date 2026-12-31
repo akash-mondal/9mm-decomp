@@ -8,8 +8,7 @@ namespace glitch { namespace io {
 // size about 0x4 (never allocated alone)
 struct SAttributeReadWriteOptions {
 
-    unsigned char m_unk_0; // +0x0
-    char pad_1[3]; // +0x1
+    int m_unk_0; // +0x0
 };
 }}
 SIZE_IS(glitch::io::SAttributeReadWriteOptions, 0x4); // estimated

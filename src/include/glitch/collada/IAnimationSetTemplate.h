@@ -8,6 +8,8 @@ namespace glitch { namespace collada {
 // size about 0xC (never allocated alone)
 struct IAnimationSetTemplate {
     virtual ~IAnimationSetTemplate() {} // slot +0x00
+    virtual bool isAnimationExist(const glitch::collada::SChannel *) = 0; // slot +0x08
+    virtual bool getDefaultValue(const glitch::collada::SChannel *, void **) const = 0; // slot +0x0C
     void addChannels(std::vector<const glitch::collada::SChannel *, glitch::core::SAllocator<const glitch::collada::SChannel *> > *, std::vector<const glitch::collada::CAnimationTrackEx *, glitch::core::SAllocator<const glitch::collada::CAnimationTrackEx *> > *); // 0x3a5d9e
     void setUnAdded(); // 0x3a5e88
 

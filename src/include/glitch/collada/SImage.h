@@ -12,6 +12,6 @@ struct SImage {
     char pad_4[4]; // +0x4
     const char *m_unk_8; // +0x8
     int m_unk_C; // +0xC
-    glitch::video::ITexture *m_texture; // +0x10
+    boost::intrusive_ptr<glitch::video::ITexture> m_texture; // +0x10
 };
 }}

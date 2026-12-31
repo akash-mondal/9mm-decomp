@@ -5,9 +5,9 @@
 
 bool glitch::video::CMaterial::operator==(const glitch::video::CMaterial &material) const
 {
-    bool ok = material.getTechnique();
-    bool ok2 = getTechnique();
-    return equals(ok2, material, ok);
+    unsigned char otherTechnique = material.getTechnique();
+    unsigned char technique = getTechnique();
+    return equals(technique, material, otherTechnique);
 }
 
 void glitch::video::CMaterial::reset(const glitch::video::detail::material::SRenderState *renderState)

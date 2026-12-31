@@ -1,5 +1,5 @@
 #include "game/sInviteFieldData.h"
 
-sInviteFieldData::sInviteFieldData()
+sInviteFieldData::sInviteFieldData() throw()
 {
 }

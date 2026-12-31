@@ -5,6 +5,13 @@
 #include "vox/SAllocator.h"
 #include "glitch/collada/SSkinBuffer.h"
 #include "glitch/collada/ISkinnedMesh.h"
+#include "glitch/collada/SSkinBuffer.h"
+#include "glitch/collada/SSkinCache.h"
+#include "glitch/collada/detail/IColladaSkinTechnique.h"
+#include "glitch/core/aabbox3d.h"
+#include "glitch/scene/CMeshBuffer.h"
+#include "glitch/video/CMaterial.h"
+#include "glitch/video/CMaterialRenderer.h"
 
 namespace glitch { namespace collada {
 // size 0x8C
@@ -35,18 +42,19 @@ struct CSkinnedMesh : glitch::collada::ISkinnedMesh {
     void reverifySkinTechnique(const glitch::collada::SSkinBuffer &) const; // 0x2eeb94
     void instanciateMesh(glitch::video::IVideoDriver *, glitch::collada::CRootSceneNode *); // 0x2ef4b4
 
-    float m_unk_24; // +0x24
-    float m_unk_28; // +0x28
-    float m_unk_2C; // +0x2C
-    float m_unk_30; // +0x30
-    float m_unk_34; // +0x34
-    float m_unk_38; // +0x38
-    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_3C[4]; // +0x3C
+    glitch::collada::SSkin *m_skin; // +0x1C
+    bool m_unk_20; // +0x20, the buffers never change
+    char pad_21[1]; // +0x21
+    bool m_unk_22; // +0x22
+    bool m_unk_23; // +0x23, a process buffer of the mesh is in use
+    glitch::core::aabbox3df m_unk_24; // +0x24
+    boost::scoped_ptr<glitch::collada::detail::IColladaSkinTechnique> m_unk_3C[4]; // +0x3C, the best one first
     std::vector<glitch::collada::SSkinBuffer, glitch::core::SAllocator<glitch::collada::SSkinBuffer> > m_unk_4C; // +0x4C
-    glitch::collada::detail::CColladaHardwareTextureSkinTechnique *m_unk_58[13]; // +0x58
+    boost::intrusive_ptr<glitch::collada::IMesh> m_mesh; // +0x58
+    glitch::scene::ISceneNode *m_node; // +0x5C
+    glitch::collada::SSkinCache m_skinCache; // +0x60
 };
 }}
 SIZE_IS(glitch::collada::CSkinnedMesh, 0x8C);
 AT(glitch::collada::CSkinnedMesh, m_unk_24, 0x24);
-AT(glitch::collada::CSkinnedMesh, m_unk_30, 0x30);
 AT(glitch::collada::CSkinnedMesh, m_unk_3C, 0x3C);

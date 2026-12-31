@@ -24,7 +24,7 @@ struct CMeleeCombatComponent : IComponent {
     int m_unk_14; // +0x14
     int m_unk_18; // +0x18
     int m_unk_1C; // +0x1C
-    int m_unk_20; // +0x20
+    float m_unk_20; // +0x20
     int m_unk_24; // +0x24
 };
 SIZE_IS(CMeleeCombatComponent, 0x28);

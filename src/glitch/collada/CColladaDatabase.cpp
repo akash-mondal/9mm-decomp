@@ -59,6 +59,7 @@
 #include "glitch/collada/particle_system/CDeflectorForceSceneNode.h"
 #include "glitch/collada/particle_system/CGravityForceSceneNode.h"
 #include "glitch/collada/particle_system/CWindForceSceneNode.h"
+#include "glitch/core/dual_quaternion.h"
 #include "glitch/IDevice.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/io/IReadFile.h"
@@ -66,6 +67,7 @@
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialRenderer.h"
 #include "glitch/video/CMaterialVertexAttributeMap.h"
+#include "glitch/video/ITexture.h"
 #include "glitch/video/IVideoDriver.h"
 #include <string.h>
 #include <strings.h>

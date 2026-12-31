@@ -20,7 +20,7 @@ struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkin
     virtual void prepareCache(); // slot +0x10 0x3a2c94
     virtual bool init(glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *, glitch::video::IVideoDriver *, bool); // slot +0x14 0x3a2c44
     virtual void skin(glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *); // slot +0x18 0x3a2dba
-    virtual int checkAvailability(const glitch::video::STechnique &) const; // slot +0x1C 0x3a2b6c
+    virtual bool checkAvailability(const glitch::video::STechnique &) const; // slot +0x1C 0x3a2b6c
     virtual void attach(glitch::scene::ISceneNode *); // slot +0x20 0x3a2a7a
     virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *); // slot +0x24 0x3a2a88
 

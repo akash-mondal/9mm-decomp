@@ -1279,7 +1279,7 @@ boost::intrusive_ptr<video::CVertexStreams> CAppendMeshBuffer::allocateConfigure
 
 void SDefaultSegmentCompileCallback::operator()(CBatchMesh *, void *, const SCompileInfo &info)
 {
-    CBatchMesh *mesh = m_unk_4->m_batchMesh;
+    CBatchMesh *mesh = m_unk_4->m_batchMesh.get();
     if (m_unk_10 == -1)
         m_unk_10 = mesh->addBatch();
 

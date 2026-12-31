@@ -15,7 +15,7 @@ struct SMaterial {
     const char *m_unk_C; // +0xC
     int m_parameterCount; // +0x10
     glitch::collada::SSetParam *m_parameters; // +0x14
-    glitch::collada::SEffect *m_effect; // +0x18
+    union { glitch::collada::SEffect *m_effect; int m_effectIndex; }; // +0x18
     char pad_1C[8]; // +0x1C
 };
 }}

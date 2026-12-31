@@ -32,6 +32,14 @@ struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
         m_primitiveStream.m_unk_C = 0;
         m_primitiveStream.m_unk_10 = m_unk_30;
     }
+    void setIndexCount(unsigned int count) // only inlined in the original
+    {
+        m_unk_38 = std::max<unsigned long>(count * m_unk_40, m_unk_38);
+        const unsigned long usedVertices = m_unk_30;
+        m_primitiveStream.m_unk_8 = m_unk_38;
+        m_primitiveStream.m_unk_C = 0;
+        m_primitiveStream.m_unk_10 = usedVertices;
+    }
     void clear(); // 0x3af172
     void adjustStride(unsigned short); // 0x3af188
     void reset(); // 0x3af1be

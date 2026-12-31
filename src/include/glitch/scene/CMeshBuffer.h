@@ -13,8 +13,8 @@ struct CMeshBuffer : glitch::IReferenceCounted {
     virtual ~CMeshBuffer(); // slot +0x00 0x39ba96
     virtual void onDelete(); // slot +0x08 0x39ba7c
 
-    CMeshBuffer(const boost::intrusive_ptr<glitch::video::CVertexStreams> &vertexStreams, const glitch::video::CPrimitiveStream &primitiveStream) // only inlined in the original
-        : glitch::IReferenceCounted(0), m_unk_8(vertexStreams), m_primitiveStream(primitiveStream), m_unk_24(0), m_unk_28(false) {}
+    CMeshBuffer(const boost::intrusive_ptr<glitch::video::CVertexStreams> &vertexStreams, const glitch::video::CPrimitiveStream &primitiveStream, bool value = false) // only inlined in the original
+        : glitch::IReferenceCounted(0), m_unk_8(vertexStreams), m_primitiveStream(primitiveStream), m_unk_24(0), m_unk_28(value) {}
     HEADER_INLINE CMeshBuffer(unsigned int streams, const glitch::video::CPrimitiveStream &primitives, bool value)
         HEADER_BODY(: IReferenceCounted(0), m_unk_8(glitch::video::CVertexStreams::allocate(streams)), m_primitiveStream(primitives), m_unk_24(0), m_unk_28(value) {}) // 0x2d4b7e
     CMeshBuffer(glitch::video::IVideoDriver *, glitch::collada::SMesh &, unsigned int, const glitch::collada::SBufferConfig &, const glitch::collada::SBufferConfig &); // 0x39bd12

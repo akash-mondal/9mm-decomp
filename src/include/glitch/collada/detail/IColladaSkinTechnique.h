@@ -13,7 +13,7 @@ struct IColladaSkinTechnique {
     virtual void prepareCache() = 0; // slot +0x10
     virtual bool init(glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *, glitch::video::IVideoDriver *, bool) = 0; // slot +0x14
     virtual void skin(glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *) = 0; // slot +0x18
-    virtual int checkAvailability(const glitch::video::STechnique &) const = 0; // slot +0x1C
+    virtual bool checkAvailability(const glitch::video::STechnique &) const = 0; // slot +0x1C
     virtual void attach(glitch::scene::ISceneNode *) = 0; // slot +0x20
     virtual int onPrepareBufferForRendering(glitch::collada::E_PREPARE_BUFFER_STEP, glitch::video::IVideoDriver *, glitch::collada::SSkinBuffer &, glitch::scene::CMeshBuffer *) = 0; // slot +0x24
 

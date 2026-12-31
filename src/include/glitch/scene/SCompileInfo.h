@@ -9,8 +9,8 @@ namespace glitch { namespace scene {
 struct SCompileInfo {
     HEADER_IMPLICIT(HEADER_INLINE ~SCompileInfo();) // 0x3538ea
 
-    boost::intrusive_ptr<glitch::video::CVertexStreams> m_vertexStreams; // +0x0
-    glitch::video::CPrimitiveStream *m_primitiveStream; // +0x4
+    boost::intrusive_ptr<const glitch::video::CVertexStreams> m_vertexStreams; // +0x0
+    const glitch::video::CPrimitiveStream *m_primitiveStream; // +0x4
     boost::intrusive_ptr<const glitch::scene::CMeshBuffer> m_meshBuffer; // +0x8
     glitch::scene::CSceneManager *m_sceneManager; // +0xC
 };

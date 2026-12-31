@@ -30,7 +30,7 @@ struct IShader : glitch::IReferenceCounted {
     glitch::video::SShaderVertexAttributeDef *m_unk_10; // +0x10
     glitch::video::IShader::SParameterList m_parameterLists[2]; // +0x14
     int m_unk_24; // +0x24
-    bool m_unk_28; // +0x28
+    unsigned char m_unk_28; // +0x28, the number of vertex attributes
     unsigned char m_unk_29; // +0x29, the first light of the shader
     bool m_unk_2A; // +0x2A
     unsigned short m_unk_2C; // +0x2C, the id in the shader manager
