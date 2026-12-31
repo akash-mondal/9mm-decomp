@@ -110,10 +110,12 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
         return;
     }
 
-    float nearT;
-    float farT;
-    if (!m_unk_10.intersectsWithSegment(line, nearT, farT))
-        return;
+    {
+        float farT;
+        float nearT;
+        if (!m_unk_10.intersectsWithSegment(line, nearT, farT))
+            return;
+    }
 
     if (filter) {
         for (int i = static_cast<int>(m_unk_38.size()) - 1; i >= 0; --i) {

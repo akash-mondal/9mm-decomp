@@ -254,7 +254,7 @@ char CLevel::Load(CMemoryStream *stream)
         m_unk_30 = levelId;
 
     stream->Read(m_unk_5C);
-    int desc = 0;
+    int desc;
     stream->Read(desc);
     if (desc != 0xa00b)
         printf("assert %s failed(%d) %s\n", "lev == LEVEL_DESCRIPTOR && \"BAD SAVE !!!\"", 0x79,

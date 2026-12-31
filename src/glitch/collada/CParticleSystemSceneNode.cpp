@@ -84,10 +84,9 @@ const core::aabbox3df &CParticleSystemSceneNode::getBoundingBox() const
     static core::aabbox3df bbox;
     core::vector3df origin(0.0f, 0.0f, 0.0f);
     m_absoluteTransformation.transformVect(origin);
-    const core::vector3df minEdge = m_transformedBoundingBox->MinEdge;
-    const core::vector3df maxEdge = m_transformedBoundingBox->MaxEdge;
-    bbox.MaxEdge = maxEdge - origin;
-    bbox.MinEdge = minEdge - origin;
+    bbox = *m_transformedBoundingBox;
+    bbox.MaxEdge -= origin;
+    bbox.MinEdge -= origin;
     return bbox;
 }
 
@@ -281,7 +280,8 @@ void CParticleSystemSceneNode::render(void *)
         driver->setTransform(WORLD_TRANSFORMATION, core::IdentityMatrix);
     }
 
-    const unsigned int vertexCount = boost::intrusive_ptr<video::CVertexStreams>(m_referenceCounted->m_unk_8)->m_data;
+    const boost::intrusive_ptr<video::CVertexStreams> vs(m_referenceCounted->m_unk_8);
+    const unsigned int vertexCount = vs->m_data;
     const unsigned int totalCount = m_unk_160->m_unk_24.size() * vertexCount;
     if (driver->getProcessBuffer(video::EPBT_0, 0, totalCount, m_unk_16C, share(m_unk_160->getRenderVertexStreams()), 0, false) != PROCESS_BUFFER_FAILED)
         return;

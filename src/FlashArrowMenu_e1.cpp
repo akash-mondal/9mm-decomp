@@ -84,7 +84,7 @@ void FlashArrowMenu::UpdateContentPositions(int offset)
 
 void FlashArrowMenu::InterpolateTo()
 {
-    if (m_unk_10.size() == 0 || m_unk_1C.size() == 0)
+    if (m_unk_10.empty() || m_unk_1C.empty())
         return;
     if (m_unk_10.size() != m_unk_1C.size())
         return;

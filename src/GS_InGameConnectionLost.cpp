@@ -1,23 +1,41 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "game/GS_InGameConnectionLost.h"
+
 #include "Menus/ConfrimForActionMenuState.h"
+
 #include "game/CGameProgress.h"
+
 #include "game/CGameSettings.h"
+
 #include "game/CLobbySkin.h"
+
 #include "game/MenuFX.h"
+
 #include "game/MpPlayer.h"
+
 #include "game/MpProfile.h"
+
 #include "game/MyMenuFX.h"
+
 #include "game/TrackingLog.h"
+
 #include "game/XPlayerManager.h"
+
 #include "game/gxGameState.h"
+
 #include "game/FlashManager.h"
+
 #include "game/MpManager.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "glitch/core/vector3d.h"
+
 #include <cstring>
 
 extern "C" void ActivateStatusBar(int);
+
 enum
 {
     MODAL_CONNECTION_LOST = 22,
@@ -27,9 +45,53 @@ enum
     TRACK_REASON = 2618
 };
 
-bool GS_InGameConnectionLost::isKindOf(int value)
+void GS_InGameConnectionLost::Pause()
 {
-    return value == 0x2e;
+}
+
+void GS_InGameConnectionLost::Resume()
+{
+}
+
+void GS_InGameConnectionLost::SetModalType(int type)
+{
+    if (type > 0 && type <= LAST_MODAL_TYPE)
+        m_unk_10 = type;
+    else
+        m_unk_10 = MODAL_CONNECTION_LOST;
+}
+
+void GS_InGameConnectionLost::Render()
+{
+    GetParent(0)->Render();
+}
+
+void GS_InGameConnectionLost::Update()
+{
+    if (m_unk_14 <= 0) {
+        gxGameState *a_gxGameState = GetParent(0);
+        a_gxGameState->Update();
+        m_unk_14 = m_unk_14 + 1;
+    }
+}
+
+GS_InGameConnectionLost::~GS_InGameConnectionLost()
+{
+}
+
+GS_InGameConnectionLost::GS_InGameConnectionLost()
+{
+    m_unk_10 = 0x16;
+}
+
+void GS_InGameConnectionLost::Release()
+{
+    VoxSoundManager::GetInstance()->Play("sfx_dealer_int_wrong_answer", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    if (!MpManager::GetInstance()->IsMultiplayerGame())
+        VoxSoundManager::GetInstance()->ResumeAllSounds();
+    if (FlashManager::GetInstance()->GetDepth() > 0)
+        FlashManager::GetInstance()->PopMenu(false);
+    ActivateStatusBar(0);
 }
 
 int GS_InGameConnectionLost::Create()
@@ -71,51 +133,7 @@ int GS_InGameConnectionLost::Create()
     return 1;
 }
 
-void GS_InGameConnectionLost::Release()
+bool GS_InGameConnectionLost::isKindOf(int value)
 {
-    VoxSoundManager::GetInstance()->Play("sfx_dealer_int_wrong_answer", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    if (!MpManager::GetInstance()->IsMultiplayerGame())
-        VoxSoundManager::GetInstance()->ResumeAllSounds();
-    if (FlashManager::GetInstance()->GetDepth() > 0)
-        FlashManager::GetInstance()->PopMenu(false);
-    ActivateStatusBar(0);
-}
-
-GS_InGameConnectionLost::GS_InGameConnectionLost()
-{
-    m_unk_10 = 0x16;
-}
-
-GS_InGameConnectionLost::~GS_InGameConnectionLost()
-{
-}
-
-void GS_InGameConnectionLost::Update()
-{
-    if (m_unk_14 <= 0) {
-        gxGameState *a_gxGameState = GetParent(0);
-        a_gxGameState->Update();
-        m_unk_14 = m_unk_14 + 1;
-    }
-}
-
-void GS_InGameConnectionLost::Render()
-{
-    GetParent(0)->Render();
-}
-
-void GS_InGameConnectionLost::SetModalType(int type)
-{
-    if (type > 0 && type <= LAST_MODAL_TYPE)
-        m_unk_10 = type;
-    else
-        m_unk_10 = MODAL_CONNECTION_LOST;
-}
-
-void GS_InGameConnectionLost::Resume()
-{
-}
-
-void GS_InGameConnectionLost::Pause()
-{
+    return value == 0x2e;
 }

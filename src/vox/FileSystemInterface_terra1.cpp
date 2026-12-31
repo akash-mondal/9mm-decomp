@@ -166,7 +166,8 @@ int FileSystemInterface::SetArchive(const char *path, bool lower, bool strip, bo
 int FileSystemInterface::PushDirectory(char *path)
 {
     if (!path) return -1;
-    m_unk_C.push_back(path);
+    std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > s(path);
+    m_unk_C.push_back(s);
     return 0;
 }
 
@@ -216,3 +217,37 @@ FileInterface *FileSystemInterface::OpenFile(char *name, VoxFileAccessMode mode)
 }
 
 } // namespace vox
+
+vox::FileInterface::~FileInterface()
+{
+}
+
+vox::FileSystemStdio *vox::VoxNewFileSystem()
+{
+    vox::FileSystemStdio *v0 = (vox::FileSystemStdio *)VoxAlloc(0x14, 0);
+    v0->m_unk_4 = false;
+    v0->m_zipReader = 0;
+    new (&v0->m_unk_C) std::list<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> >, vox::SAllocator<std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > > >();
+    *reinterpret_cast<void **>(v0) = (void *)0x52b048;
+    void **t = reinterpret_cast<void **>(*(void **)0x514028);
+    t[4] = (void *)0x1ccf08;
+    t[5] = (void *)0x1cceff;
+    t[0] = (void *)0x1ccfd5;
+    t[1] = (void *)0x1ccfcc;
+    t[2] = (void *)0x1ccf9d;
+    t[3] = (void *)0x1ccf94;
+    return v0;
+}
+
+vox::FileLimited::FileLimited(void *file, const char *name, int base, int limit)
+{
+    m_filePtr = file;
+    m_unk_C = 0;
+    if (name)
+        m_filePath.assign(name);
+    m_unk_10 = base;
+    m_unk_14 = limit;
+    m_unk_18 = 0;
+    m_unk_C = 1;
+    Seek(0, (VoxFileSeekOrigin)0);
+}

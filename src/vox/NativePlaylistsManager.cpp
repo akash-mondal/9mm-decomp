@@ -71,8 +71,7 @@ RandomGroup::~RandomGroup()
         if (m_unk_24[i])
             VoxFree(m_unk_24[i]);
     }
-    std::list<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator end = m_unk_30.end();
-    for (std::list<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = m_unk_30.begin(); it != end; ++it) {
+    for (std::list<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = m_unk_30.begin(), end = m_unk_30.end(); it != end; ++it) {
         if (*it)
             VoxFree(*it);
     }
@@ -701,11 +700,12 @@ void RandomGroup::GetState(RandomGroupState *randomGroupState)
 RandomGroup::RandomGroup(GroupInfos *infos, int playEachGroupOnce)
     : SegmentGroup(infos, playEachGroupOnce)
 {
-    m_unk_40 = infos->m_unk_C;
-    int window = 0;
-    if (m_unk_40 != -1)
-        window = m_unk_40;
-    m_unk_3C = window;
+    const int unk = infos->m_unk_C;
+    m_unk_40 = unk;
+    if (unk != -1)
+        m_unk_3C = unk;
+    else
+        m_unk_3C = 0;
     m_unk_48 = 0;
     m_unk_58 = 0;
 }

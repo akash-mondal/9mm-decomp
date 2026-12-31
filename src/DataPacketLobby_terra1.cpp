@@ -91,4 +91,5 @@ DataPacketLobby::~DataPacketLobby()
         ::operator delete(m_messageBody_8);
         m_messageBody_8 = 0;
     }
+    this->DataPacket::~DataPacket();
 }

@@ -16,7 +16,7 @@ struct CMinigameControls : IComponent {
     enum EIconType { ICON_NONE = 0, ICON_RIGHT = 1, ICON_WRONG = 2 }; // names chosen here
     // size 0x54
     struct SWordSlot {
-        static bool active(const SWordSlot &slot) { return slot.m_unk_0 != 0; } // 0x6c160
+        static bool active(const SWordSlot &slot); // 0x6c160
 
         int m_unk_0; // +0x0
         int m_unk_4; // +0x4

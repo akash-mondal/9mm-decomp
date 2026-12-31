@@ -349,100 +349,99 @@ inline int getComponentIndex(int componentMask)
 
 const CAnimationTrackEx *CColladaDatabase::getAnimationTrackEx(const SAnimation *animation)
 {
+    if (!animation)
+        return 0;
     const CAnimationTrackEx *track = 0;
-    if (animation) {
-        switch (animation->m_unk_10->m_unk_8) {
-        case 33: case 39: case 57: case 58: case 67:
-            track = &CVector3dEx::s_Instance;
+    switch (animation->m_unk_10->m_unk_8) {
+    case 33: case 39: case 57: case 58: case 67:
+        track = &CVector3dEx::s_Instance;
+        break;
+    case 5:
+        TRACK_OF_NODE(CSceneNodeQuaternionMixin, core::quaternion)
+    case 6: case 7: case 8: case 9:
+        TRACK_OF_NODE(CSceneNodeQuaternionAngleMixin, core::quaternion)
+    case 1:
+        TRACK_OF_NODE(CSceneNodePositionMixin, core::vector3df)
+    case 2:
+        TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionXEx, 0)
+    case 3:
+        TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionYEx, 1)
+    case 4:
+        TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionZEx, 2)
+    case 10:
+        TRACK_OF_NODE(CSceneNodeScaleMixin, core::vector3df)
+    case 11:
+        TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleXEx, 0)
+    case 12:
+        TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleYEx, 1)
+    case 13:
+        TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleZEx, 2)
+    case 14:
+        track = &CWeightEx::s_Instance;
+        break;
+    case 87: case 88: case 89: case 90: case 91:
+        track = &CTextureTransformEx::s_Instance;
+        break;
+    case 16:
+        return CVirtualEx<CApplyValueEx<core::vector3df, CLightColorMixin<unsigned char> > >::getInstance();
+    case 20:
+        track = &CVisibilityEx::s_Instance;
+        break;
+    case 28: case 29: case 30: case 31: case 32: case 34: case 35: case 36: case 37: case 38:
+    case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49:
+    case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 59: case 60: case 61:
+    case 62: case 63: case 64: case 65: case 66: case 68: case 69: case 70:
+        track = &CFloatEx::s_Instance;
+        break;
+    case SChannel::TYPE_86: {
+        const SAnimation::SSampler *sampler = animation->m_unk_8;
+        switch (sampler->m_type) {
+        case 6:
+            switch (sampler->m_componentCount) {
+            case 1: {
+                static const CAnimationTrackEx *tracks[4][5] = {
+                    { SFloatParameter<1, -1>::Track::getInstance(), SFloatParameter<1, -1>::Track::getInstance() },
+                    { SFloatParameter<2, -1>::Track::getInstance(), SFloatParameter<2, 0>::Track::getInstance(), SFloatParameter<2, 1>::Track::getInstance() },
+                    { SFloatParameter<3, -1>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance() },
+                    { SFloatParameter<4, -1>::Track::getInstance(), SFloatParameter<4, 0>::Track::getInstance(), SFloatParameter<4, 1>::Track::getInstance(), SFloatParameter<4, 2>::Track::getInstance(), SFloatParameter<4, 3>::Track::getInstance() }
+                };
+                return tracks[animation->m_unk_18->m_componentCount - 1][getComponentIndex(animation->m_unk_18->m_componentMask)];
+            }
+            case 2:
+                return SFloatParameter<2, -1>::Track::getInstance();
+            case 3:
+                return SFloatParameter<3, -1>::Track::getInstance();
+            case 4:
+                return SFloatParameter<4, -1>::Track::getInstance();
+            }
             break;
-        case 5:
-            TRACK_OF_NODE(CSceneNodeQuaternionMixin, core::quaternion)
-        case 6: case 7: case 8: case 9:
-            TRACK_OF_NODE(CSceneNodeQuaternionAngleMixin, core::quaternion)
         case 1:
-            TRACK_OF_NODE(CSceneNodePositionMixin, core::vector3df)
-        case 2:
-            TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionXEx, 0)
-        case 3:
-            TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionYEx, 1)
-        case 4:
-            TRACK_OF_COMPONENT(CSceneNodePositionComponentMixin, CSceneNodePositionZEx, 2)
-        case 10:
-            TRACK_OF_NODE(CSceneNodeScaleMixin, core::vector3df)
-        case 11:
-            TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleXEx, 0)
-        case 12:
-            TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleYEx, 1)
-        case 13:
-            TRACK_OF_COMPONENT(CSceneNodeScaleComponentMixin, CSceneNodeScaleZEx, 2)
-        case 14:
-            track = &CWeightEx::s_Instance;
-            break;
-        case 87: case 88: case 89: case 90: case 91:
-            track = &CTextureTransformEx::s_Instance;
-            break;
-        case 16:
-            return CVirtualEx<CApplyValueEx<core::vector3df, CLightColorMixin<unsigned char> > >::getInstance();
-        case 20:
-            track = &CVisibilityEx::s_Instance;
-            break;
-        case 28: case 29: case 30: case 31: case 32: case 34: case 35: case 36: case 37: case 38:
-        case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48: case 49:
-        case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 59: case 60: case 61:
-        case 62: case 63: case 64: case 65: case 66: case 68: case 69: case 70:
-            track = &CFloatEx::s_Instance;
-            break;
-        case SChannel::TYPE_86: {
-            const SAnimation::SSampler *sampler = animation->m_unk_8;
-            switch (sampler->m_type) {
-            case 6:
-                switch (sampler->m_componentCount) {
-                case 1: {
-                    // first index: number of components of the parameter, second: all of them or one
-                    static const CAnimationTrackEx *tracks[4][5] = {
-                        { SFloatParameter<1, -1>::Track::getInstance(), SFloatParameter<1, -1>::Track::getInstance() },
-                        { SFloatParameter<2, -1>::Track::getInstance(), SFloatParameter<2, 0>::Track::getInstance(), SFloatParameter<2, 1>::Track::getInstance() },
-                        { SFloatParameter<3, -1>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance(), SFloatParameter<3, 0>::Track::getInstance() },
-                        { SFloatParameter<4, -1>::Track::getInstance(), SFloatParameter<4, 0>::Track::getInstance(), SFloatParameter<4, 1>::Track::getInstance(), SFloatParameter<4, 2>::Track::getInstance(), SFloatParameter<4, 3>::Track::getInstance() }
-                    };
-                    return tracks[animation->m_unk_18->m_componentCount - 1][getComponentIndex(animation->m_unk_18->m_componentMask)];
-                }
-                case 2:
-                    return SFloatParameter<2, -1>::Track::getInstance();
-                case 3:
-                    return SFloatParameter<3, -1>::Track::getInstance();
-                case 4:
-                    return SFloatParameter<4, -1>::Track::getInstance();
-                }
-                break;
+            switch (sampler->m_componentCount) {
             case 1:
-                switch (sampler->m_componentCount) {
-                case 1:
-                    if (animation->m_unk_18->m_componentCount > 1) {
-                        switch (animation->m_unk_18->m_componentMask) {
-                        case 1:
-                            return SColorParameter<4, 0>::Track::getInstance();
-                        case 2:
-                            return SColorParameter<4, 1>::Track::getInstance();
-                        case 4:
-                            return SColorParameter<4, 2>::Track::getInstance();
-                        case 8:
-                            return SColorParameter<4, 3>::Track::getInstance();
-                        case 15:
-                            return SColorParameter<4, -1>::Track::getInstance();
-                        }
+                if (animation->m_unk_18->m_componentCount > 1) {
+                    switch (animation->m_unk_18->m_componentMask) {
+                    case 1:
+                        return SColorParameter<4, 0>::Track::getInstance();
+                    case 2:
+                        return SColorParameter<4, 1>::Track::getInstance();
+                    case 4:
+                        return SColorParameter<4, 2>::Track::getInstance();
+                    case 8:
+                        return SColorParameter<4, 3>::Track::getInstance();
+                    case 15:
+                        return SColorParameter<4, -1>::Track::getInstance();
                     }
-                    break;
-                case 3:
-                    return SColorParameter<3, -1>::Track::getInstance();
-                case 4:
-                    return SColorParameter<4, -1>::Track::getInstance();
                 }
                 break;
+            case 3:
+                return SColorParameter<3, -1>::Track::getInstance();
+            case 4:
+                return SColorParameter<4, -1>::Track::getInstance();
             }
             break;
         }
-        }
+        break;
+    }
     }
     return track;
 }
@@ -539,13 +538,13 @@ SNode *CColladaDatabase::getNode(const char *name) const
 
 SAnimation *CColladaDatabase::getAnimation(const char *target, SChannel::Type type, unsigned char index) const
 {
+    const unsigned char flag = index;
     SCollada *collada = getCollada();
     const int count = collada->m_animations.m_count;
     for (int i = 0; i < count; ++i) {
         SAnimation *animation = &collada->m_animations.m_items[i];
         const SChannel *channel = animation->m_unk_10;
         switch (static_cast<unsigned int>(type)) {
-        // the same value as a whole or in components
         case 1: case 2: case 3: case 4:
             if (channel->m_unk_8 >= 1 && channel->m_unk_8 <= 4 && !strcmp(channel->m_unk_4, target))
                 return animation;
@@ -559,7 +558,7 @@ SAnimation *CColladaDatabase::getAnimation(const char *target, SChannel::Type ty
                 return animation;
             break;
         default:
-            if (channel->m_unk_8 == type && channel->m_index == index && !strcmp(channel->m_unk_4, target))
+            if (channel->m_unk_8 == type && channel->m_index == flag && !strcmp(channel->m_unk_4, target))
                 return animation;
             break;
         }
@@ -831,7 +830,8 @@ CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *
     }
 
     node->setName(description->m_unk_4);
-    node->setPosition(core::vector3df(description->m_unk_C));
+    const core::vector3df position(description->m_unk_C);
+    node->setPosition(position);
     node->setRotation(core::quaternion(description->m_unk_18));
     node->setScale(core::vector3df(description->m_unk_28));
     node->setVisible(description->m_unk_34 != 0);

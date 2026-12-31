@@ -25,8 +25,10 @@ void CVideoModeList::addMode(const core::dimension2di &size, int depth)
 
 	for (unsigned int i = 0; i < m_unk_8.size(); ++i)
 	{
-		if (m_unk_8[i] == m)
-			return;
+		const SVideoMode &e = m_unk_8[i];
+		if (e.m_unk_0.Width != m.m_unk_0.Width || e.m_unk_0.Height != m.m_unk_0.Height || e.m_unk_8 != m.m_unk_8)
+			continue;
+		return;
 	}
 
 	m_unk_8.push_back(m);

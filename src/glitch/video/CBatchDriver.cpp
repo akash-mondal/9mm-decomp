@@ -80,14 +80,18 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
     }
 
     if (split && (((m_unk_228.X != 0.0f || m_unk_228.Y != 0.0f || m_unk_228.Z != 0.0f) && !m_unk_238) || (m_unk_234 != 0 && m_unk_238))) {
-        core::aabbox3df boundingBox(core::vector3df(FLT_MAX, FLT_MAX, FLT_MAX), core::vector3df(-FLT_MAX, -FLT_MAX, -FLT_MAX));
-        const unsigned int stride = streams->getStreams()[0].m_unk_E;
+        core::aabbox3df boundingBox;
+        boundingBox.MaxEdge.set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+        boundingBox.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
+        const int stride = streams->getStreams()[0].m_unk_E;
         const unsigned short *index = reinterpret_cast<const unsigned short *>(reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(primitives.m_buffer.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + primitives.m_unk_4);
         const unsigned char *positions = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(streams->getStreams()[0].m_unk_0.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1))) + streams->getStreams()[0].m_unk_4;
 
         TriangleBoxVector boxes(primitives.getPrimitiveCount());
         for (unsigned int i = 0; i < primitives.getPrimitiveCount(); ++i) {
-            core::aabbox3df box(core::vector3df(FLT_MAX, FLT_MAX, FLT_MAX), core::vector3df(-FLT_MAX, -FLT_MAX, -FLT_MAX));
+            core::aabbox3df box;
+            box.MaxEdge.set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+            box.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
             box.addInternalPoint(*reinterpret_cast<const core::vector3df *>(positions + *index++ * stride));
             box.addInternalPoint(*reinterpret_cast<const core::vector3df *>(positions + *index++ * stride));
             box.addInternalPoint(*reinterpret_cast<const core::vector3df *>(positions + *index++ * stride));
@@ -123,8 +127,8 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
                 for (const SVertexStream *source = sourceStreams->getStreams(); streams->m_unk_10 != source; ++source) {
                     SVertexStream stream = *source;
                     stream.m_unk_4 = vertexSize;
-                    const unsigned char valueSize = detail::SVertexAttributeTypeInspection::ValueTypeSize[source->m_unk_A];
-                    const unsigned short valueCount = source->m_unk_C;
+                    const unsigned char valueSize = detail::SVertexAttributeTypeInspection::ValueTypeSize[stream.m_unk_A];
+                    const unsigned short valueCount = stream.m_unk_C;
                     partStreams->setStream(partStreams->getStreams() + (source - sourceStreams->getStreams()), stream, 0, false);
                     vertexSize += valueSize * valueCount;
                 }
@@ -179,12 +183,13 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
                 streams->getStreams()[0].unmap();
             partStreams->m_data = vertexCount;
 
-            const boost::intrusive_ptr<IBuffer> partIndices = indexBuffer;
+            const unsigned int partIndexCount = triangles.size() * TRIANGLE_CORNERS;
+            boost::intrusive_ptr<IBuffer> partIndices = indexBuffer;
             Part part;
             part.first = partStreams;
             part.second.m_buffer = partIndices;
             part.second.m_unk_4 = 0;
-            part.second.m_unk_8 = triangles.size() * TRIANGLE_CORNERS;
+            part.second.m_unk_8 = partIndexCount;
             part.second.m_unk_C = 0;
             part.second.m_unk_10 = vertexCount;
             part.second.m_unk_14 = 1;
@@ -206,13 +211,15 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             if (!m_appendMeshBuffer->hasEnoughSpace(partPrimitives.m_unk_10 - partPrimitives.m_unk_C, partPrimitives.getPrimitiveCount() * TRIANGLE_CORNERS))
                 flush();
 
-            const unsigned char *attributeMap = !m_unk_C0 ? makeDefaultAttributeMap(part->first.get(), DefaultAttribMap) : (*m_unk_C0)->m_unk_4;
+            const CVertexStreams *partStreams = part->first.get();
+            const unsigned char *attributeMap = !m_unk_C0 ? makeDefaultAttributeMap(partStreams, DefaultAttribMap) : (*m_unk_C0)->m_unk_4;
             m_referenceCounted->bake(part->first, partPrimitives, m_unk_104, m_unk_10C, attributeMap, m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream,
                 m_unk_FC.get(), m_referenceCounted->getVertexAttributeMap()->m_unk_4, this, partPrimitives.m_unk_C, partPrimitives.m_unk_10, 0, partPrimitives.getPrimitiveCount(),
                 m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C, m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / 3, 0xffffffff);
 
             m_appendMeshBuffer->setVertexCount(static_cast<unsigned short>(partPrimitives.m_unk_10 - partPrimitives.m_unk_C) + static_cast<unsigned short>(m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C));
-            m_appendMeshBuffer->setIndexCount(partPrimitives.getPrimitiveCount() * TRIANGLE_CORNERS + m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / TRIANGLE_CORNERS * TRIANGLE_CORNERS);
+            const unsigned int partIndexCount = partPrimitives.getPrimitiveCount() * TRIANGLE_CORNERS;
+            m_appendMeshBuffer->setIndexCount(partIndexCount + m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / TRIANGLE_CORNERS * TRIANGLE_CORNERS);
 
             if (m_unk_210) {
                 m_compileInfo.m_vertexStreams = part->first;
@@ -241,13 +248,14 @@ void kdTreeClustering(ClusterMap &clusters, const TriangleBoxVector &boxes, unsi
 
     TriangleBoxVector neighbours;
     const unsigned int clusterSize = clusterVertexCount / TRIANGLE_CORNERS;
-    for (unsigned int cluster = 0; tree.m_count != 0; ++cluster) {
+    unsigned int cluster = 0;
+    while (tree.m_count != 0) {
         neighbours.clear();
         const TriangleBox start = tree.findFarthestElem();
         tree.removeElem(start);
         tree.findKNearest(clusterSize, start, neighbours);
 
-        std::vector<unsigned int> &triangles = clusters[cluster];
+        std::vector<unsigned int> &triangles = clusters[cluster++];
         triangles.push_back(start.first);
         for (unsigned int i = 0; i < neighbours.size(); ++i) {
             tree.removeElem(neighbours[i]);
@@ -290,14 +298,14 @@ void copyVertex(unsigned short index, const boost::intrusive_ptr<const CVertexSt
 {
     if (!interleaved) {
         for (const SVertexStream *it = source->getStreams(); source->m_unk_10 != it; ++it) {
-            const boost::intrusive_ptr<IBuffer> buffer = it->m_unk_0;
-            const int offset = it->m_unk_4;
-            const unsigned short valueType = it->m_unk_A;
-            const unsigned short valueCount = it->m_unk_C;
-            const unsigned short stride = it->m_unk_E;
+            boost::intrusive_ptr<IBuffer> buffer = it->m_unk_0;
+            int offset = it->m_unk_4;
+            unsigned short valueType = it->m_unk_A;
+            unsigned short valueCount = it->m_unk_C;
+            unsigned short stride = it->m_unk_E;
             const unsigned char *vertices = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(buffer.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1)));
             const unsigned int size = detail::SVertexAttributeTypeInspection::ValueTypeSize[valueType] * valueCount;
-            memcpy(target, vertices + stride * index + offset, size);
+            memcpy(target, vertices + offset + stride * index, size);
             target += size;
         }
     } else {

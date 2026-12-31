@@ -42,20 +42,11 @@ struct TrackingLog {
     }
 
     std::string m_unk_0; // +0x0
-    union {
-        TrackingLogEntry m_entries[1000];
-        struct {
-            int m_unk_4; // +0x4
-            int m_unk_8; // +0x8
-            char pad_C[48]; // +0xC
-            int m_unk_3C; // +0x3C
-            char pad_40[55940]; // +0x40
-        };
-    };
+    TrackingLogEntry m_entries[1000]; // +0x4
     int m_unk_DAC4; // +0xDAC4
     int m_unk_DAC8; // +0xDAC8
 };
 SIZE_IS(TrackingLog, 0xDACC);
 AT(TrackingLog, m_unk_0, 0x0);
-AT(TrackingLog, m_unk_3C, 0x3C);
+AT(TrackingLog, m_entries, 0x4);
 AT(TrackingLog, m_unk_DAC8, 0xDAC8);

@@ -23,9 +23,10 @@ int XPlayerManager::LoadProfile()
 bool XPlayerManager::IsAvailable()
 {
     if (m_serverConfig) {
-        if (m_serverConfig->m_unk_4 == 2)
-            return true;
-        if (m_serverConfig->m_unk_4 == 0 && (m_serverConfig->m_unk_C == -1 || m_serverConfig->m_unk_C == 0))
+        if (m_serverConfig->m_unk_4 != 0) {
+            if (m_serverConfig->m_unk_4 == 2)
+                return true;
+        } else if (m_serverConfig->m_unk_C == -1 || m_serverConfig->m_unk_C == 0)
             return m_serverConfig->Configure();
     }
     return m_unk_10;

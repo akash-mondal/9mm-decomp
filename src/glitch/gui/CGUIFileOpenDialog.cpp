@@ -3,7 +3,6 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUIFileOpenDialog.h"
-#include "functions.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
@@ -20,6 +19,11 @@
 #include "glitch/gui/IGUIListBox.h"
 #include "glitch/io/IFileList.h"
 #include "glitch/gui/IGUIStaticText.h"
+
+namespace glitch { namespace core {
+glitch::core::stringw stringc2stringw(const glitch::core::stringc &);
+glitch::core::stringw stringc2stringw(const char *);
+}}
 
 namespace glitch { namespace gui {
 

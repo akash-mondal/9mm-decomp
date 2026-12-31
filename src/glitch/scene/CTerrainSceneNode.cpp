@@ -25,10 +25,13 @@
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/SColor.h"
 #include "glitch/irrEnums.h"
-#include "functions.h"
-#include "globals.h"
 #include <stdio.h>
 #include <string.h>
+#include "glitch/video/ITexture.h"
+
+namespace glitch { namespace core {
+extern glitch::core::matrix4 IdentityMatrix;
+}}
 
 namespace glitch { namespace scene {
 
@@ -60,11 +63,20 @@ typedef video::SVertexStream::SMapBuffer<core::vector3df> Vector3Stream;
 typedef video::SVertexStream::SMapBuffer<core::vector2df> Vector2Stream;
 typedef video::SVertexStream::SMapBuffer<video::SColor> ColorStream;
 
+static inline const unsigned char *getVertexData(const video::SVertexStream &stream)
+{
+	return reinterpret_cast<const unsigned char *>(stream.m_unk_0->m_vertex) + stream.m_unk_4;
+}
+
+static inline video::SVertexStream &getPositions(const boost::intrusive_ptr<video::CVertexStreams> &streams)
+{
+	return streams->getStreams()[0];
+}
+
 // reads the vertices that the buffer keeps in main memory, without mapping it
 struct SVertexData
 {
-	SVertexData(const video::SVertexStream &stream)
-		: m_stream(&stream), m_data(reinterpret_cast<const unsigned char *>(stream.m_unk_0->m_vertex) + stream.m_unk_4) {}
+	SVertexData(const video::SVertexStream *stream, const unsigned char *data) : m_stream(stream), m_data(data) {}
 	~SVertexData() {} // nothing to unmap
 
 	const video::SVertexStream *m_stream;
@@ -74,7 +86,7 @@ struct SVertexData
 template<typename T>
 struct SVertexReader : SVertexData
 {
-	SVertexReader(const video::SVertexStream &stream) : SVertexData(stream) {}
+	SVertexReader(const video::SVertexStream &stream) : SVertexData(&stream, getVertexData(stream)) {}
 
 	const T &operator[](unsigned int index) const { return *reinterpret_cast<const T *>(m_data + m_stream->m_unk_E * index); }
 };
@@ -231,10 +243,6 @@ glitch::scene::CTerrainSceneNode *CTerrainSceneNode::clone(glitch::scene::IScene
 
 	nb->cloneMembers(this);
 
-	// instead of cloning the data structures, recreate the terrain.
-	// (temporary solution)
-
-	// load file
 	io::IReadFile* file = m_heightmap_1DC->createAndOpenFile(m_heightmap.c_str());
 	if (file)
 	{
@@ -242,10 +250,8 @@ glitch::scene::CTerrainSceneNode *CTerrainSceneNode::clone(glitch::scene::IScene
 		file->drop();
 	}
 
-	// scale textures
 	nb->scaleTexture(m_textureScale1, m_textureScale2);
 
-	// copy materials
 	for (unsigned int m = 0; m < m_mesh->getMeshBufferCount(); ++m)
 	{
 		if (nb->m_mesh->getMeshBufferCount() > m &&
@@ -258,7 +264,7 @@ glitch::scene::CTerrainSceneNode *CTerrainSceneNode::clone(glitch::scene::IScene
 
 	if (newParent)
 	{
-		newParent->addChild(nb);
+		nb->addChild(newParent);
 		nb->drop();
 	}
 	return nb;
@@ -309,13 +315,13 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	}
 
 	// --- Generate vertex data from heightmap ----
-	const int numVertices = m_terrainData.m_unk_0 * m_terrainData.m_unk_0;
+	const unsigned int numVertices = m_terrainData.m_unk_0 * m_terrainData.m_unk_0;
 
 	boost::intrusive_ptr<CMeshBuffer> mb = m_mesh->getMeshBuffer(0);
 	boost::intrusive_ptr<video::CVertexStreams> streams = mb->m_unk_8;
-	boost::intrusive_ptr<video::IBuffer> buffer = streams->getStreams()[0].m_unk_0;
+	boost::intrusive_ptr<video::IBuffer> buffer = getPositions(streams).m_unk_0;
 	boost::intrusive_ptr<video::CVertexStreams> renderStreams = m_meshBuffer->m_unk_8;
-	boost::intrusive_ptr<video::IBuffer> renderBuffer = renderStreams->getStreams()[0].m_unk_0;
+	boost::intrusive_ptr<video::IBuffer> renderBuffer = getPositions(renderStreams).m_unk_0;
 
 	if (!buffer)
 	{
@@ -325,7 +331,7 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 		renderStreams->setupStreams(renderBuffer, 0xffffffff);
 	}
 
-	const unsigned int size = streams->getStreams()[0].m_unk_E * numVertices;
+	const unsigned int size = getPositions(streams).m_unk_E * numVertices;
 	buffer->reset(size, new unsigned char[size], true);
 	streams->m_data = numVertices;
 	renderBuffer->reset(size, new unsigned char[size], true);
@@ -341,7 +347,7 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	{
 		const unsigned int attributes = streams->m_unk_4;
 
-		Vector3Stream positions(streams->getStreams()[0], MAP_WRITE);
+		Vector3Stream positions(getPositions(streams), MAP_WRITE);
 		Vector2Stream texCoords;
 		if (attributes & TEX_COORD0_BIT)
 			texCoords.reset(*streams->getStream(video::EVA_TEX_COORD0, &streams->getStreams()[1], streams->m_unk_10), MAP_WRITE);
@@ -363,9 +369,9 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 		float fx2=0.f;
 		for (int x = 0; x < m_terrainData.m_unk_0; ++x)
 		{
-			float fz=0.f;
 			float fz2=0.f;
-			for (int z = 0; z < m_terrainData.m_unk_0; ++z)
+			float fz=0.f;
+			for (int z = 0; z < m_terrainData.m_unk_0; ++z, ++index)
 			{
 				positions[index] = core::vector3df(fx, heightMap->getPixel(m_terrainData.m_unk_0-x,z).getLuminance(), fz);
 
@@ -384,7 +390,6 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 
 				++fz;
 				fz2 += tdSize;
-				++index;
 			}
 			++fx;
 			fx2 += tdSize;
@@ -401,11 +406,11 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 
 	// We copy the data to the renderBuffer, after the normals have been calculated.
 	{
-		const SVertexReader<core::vector3df> positions(streams->getStreams()[0]);
-		Vector3Stream renderPositions(renderStreams->getStreams()[0], MAP_WRITE);
-		memcpy(renderPositions.m_unk_4, positions.m_data, size);
+		const SVertexReader<core::vector3df> positions = SVertexReader<core::vector3df>(getPositions(streams));
+		Vector3Stream renderPositions(getPositions(renderStreams), MAP_WRITE);
+		memcpy(renderPositions.m_unk_4, getVertexData(getPositions(streams)), size);
 
-		for (int i = 0; i < numVertices; ++i)
+		for (unsigned int i = 0; i < numVertices; ++i)
 			renderPositions[i] = positions[i] * m_terrainData.m_unk_2C + m_terrainData.m_unk_4;
 	}
 
@@ -429,10 +434,11 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	const unsigned int indexSize = indexCount * getIndexTypeSize(indexType);
 	indexBuffer->reset(indexSize, new unsigned char[indexSize], true);
 
-	m_meshBuffer->m_primitiveStream.m_unk_14 = indexType;
-	m_meshBuffer->m_primitiveStream.m_unk_8 = indexCount;
-	m_meshBuffer->m_primitiveStream.m_unk_C = 0;
-	m_meshBuffer->m_primitiveStream.m_unk_10 = numVertices;
+	video::CPrimitiveStream &primitives = m_meshBuffer->m_primitiveStream;
+	primitives.m_unk_14 = indexType;
+	primitives.m_unk_8 = indexCount;
+	primitives.m_unk_C = 0;
+	primitives.m_unk_10 = numVertices;
 
 	const unsigned int endTime = os::Timer::getRealTime();
 

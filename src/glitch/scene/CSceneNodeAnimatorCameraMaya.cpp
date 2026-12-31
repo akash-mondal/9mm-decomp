@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CSceneNodeAnimatorCameraMaya.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/SEvent.h"
 #include "glitch/gui/ICursorControl.h"
 #include "glitch/scene/ICameraSceneNode.h"
@@ -228,6 +226,24 @@ ISceneNodeAnimator *CSceneNodeAnimatorCameraMaya::createClone()
 
 namespace glitch {
 namespace scene {
+CSceneNodeAnimatorCameraMaya::CSceneNodeAnimatorCameraMaya(gui::ICursorControl *cursor, float rotate, float zoom, float translate)
+	: m_cursorControl(cursor), m_unk_20(false), m_unk_21(false), m_unk_22(false),
+	m_unk_23(false), m_zoomSpeed(zoom), m_rotateSpeed(rotate), m_moveSpeed(translate),
+	m_unk_48(70.0f), m_unk_4C(0.0f), m_unk_50(0.0f), m_sceneNode(0), m_unk_70(0.5f, 0.5f)
+{
+	if (m_cursorControl)
+	{
+		m_cursorControl->grab();
+		m_unk_70 = m_cursorControl->getRelativePosition();
+	}
+
+	allKeysUp();
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 float CSceneNodeAnimatorCameraMaya::getZoomSpeed() const
 {
 	return m_zoomSpeed;
@@ -281,24 +297,6 @@ void CSceneNodeAnimatorCameraMaya::setRotateSpeed(float speed)
 }
 
 // place unknown
-namespace glitch {
-namespace scene {
-CSceneNodeAnimatorCameraMaya::CSceneNodeAnimatorCameraMaya(gui::ICursorControl *cursor, float rotate, float zoom, float translate)
-	: m_cursorControl(cursor), m_unk_20(false), m_unk_21(false), m_unk_22(false),
-	m_unk_23(false), m_zoomSpeed(zoom), m_rotateSpeed(rotate), m_moveSpeed(translate),
-	m_unk_48(70.0f), m_unk_4C(0.0f), m_unk_50(0.0f), m_sceneNode(0), m_unk_70(0.5f, 0.5f)
-{
-	if (m_cursorControl)
-	{
-		m_cursorControl->grab();
-		m_unk_70 = m_cursorControl->getRelativePosition();
-	}
-
-	allKeysUp();
-}
-}
-}
-
 namespace glitch {
 namespace scene {
 bool CSceneNodeAnimatorCameraMaya::onEvent(const SEvent &event)

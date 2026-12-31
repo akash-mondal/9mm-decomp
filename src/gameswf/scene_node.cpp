@@ -91,6 +91,16 @@ bool scene_node::get_collision_uv(core::line3df &ray, point &uv)
     return found;
 }
 
+static inline bool matrices_equal(const glitch::core::CMatrix4<float> &a, const glitch::core::CMatrix4<float> &b)
+{
+    if (a.definitelyIdentityMatrix && b.definitelyIdentityMatrix)
+        return true;
+    for (int i = 0; i < 16; ++i)
+        if (b.M[i] != a.M[i])
+            return false;
+    return true;
+}
+
 void scene_node::update_inverse_transform()
 {
     root *movie = m_player->get_root();
@@ -98,7 +108,7 @@ void scene_node::update_inverse_transform()
     const float mouseX = movie->m_unk_48;
 
     if (mouseX != m_lastMouse.m_unk_0 || mouseY != m_lastMouse.m_unk_4
-        || m_unk_118->getAbsoluteTransformation() != m_lastTransformation) {
+        || !matrices_equal(m_unk_118->getAbsoluteTransformation(), m_lastTransformation)) {
         scene::ISceneCollisionManager *collisionManager
             = static_cast<video::IVideoDriver *>(m_player->m_context->m_unk_28)->m_device->m_unk_1C->m_sceneCollisionManager;
         core::position2d<int> mouse(static_cast<int>(mouseX), static_cast<int>(mouseY));

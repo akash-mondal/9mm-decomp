@@ -43,10 +43,13 @@ void Connection::addIncomingPacket(DataPacket *packet)
 
     if (!m_unk_202C)
         m_unk_202C = packet;
-    else if (m_unk_2030)
+    else if (m_unk_2030) {
         m_unk_2030->setNextPacket(packet);
+        m_unk_2030 = packet;
+        return;
+    }
     else
-        return reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467f5c);
+        return reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)("addIncomingPacket: Error!");
     m_unk_2030 = packet;
 }
 
@@ -151,11 +154,13 @@ Connection::Connection(char *host, int port)
 bool Connection::connect()
 {
     if (m_unk_4 == 0) {
-        if (!m_unk_201C || !m_unk_2020 || !m_ciPhoneSocket->CreateSocket()) {
-            m_unk_4 = 3;
-            return false;
+        if (m_unk_201C && m_unk_2020) {
+            if (m_ciPhoneSocket->CreateSocket()) {
+                m_unk_4 = 1;
+                return false;
+            }
         }
-        m_unk_4 = 1;
+        m_unk_4 = 3;
         return false;
     }
 
@@ -174,15 +179,14 @@ bool Connection::connect()
 
     m_isConnected = true;
     sendEstablishConnectionPackage();
-    if (receiveDataLen() >= 0) {
-        m_unk_2034 = XP_API_GET_TIME();
-        m_unk_4 = 2;
-        m_ciPhoneSocket->m_unk_848 = 0;
-        return true;
+    if (receiveDataLen() < 0) {
+        m_unk_4 = 3;
+        return false;
     }
-
-    m_unk_4 = 3;
-    return false;
+    m_unk_2034 = XP_API_GET_TIME();
+    m_unk_4 = 2;
+    m_ciPhoneSocket->m_unk_848 = 0;
+    return true;
 }
 
 void Connection::disconnect()
@@ -229,7 +233,7 @@ void Connection::sendData()
         return;
 
     if (!m_isConnected) {
-        reinterpret_cast<void (*)(const char *, ...)>(&XP_DEBUG_OUT)(g_00467efc);
+        XP_DEBUG_OUT(g_00467efc);
         disconnect();
         return;
     }
@@ -243,9 +247,8 @@ void Connection::sendData()
         return;
     }
 
-    int sendLen = m_unk_2024->getMessageLen() + 1;
     if (m_ciPhoneSocket->Send(
-            reinterpret_cast<char *>(&m_unk_1010), sendLen) < 0) {
+            reinterpret_cast<char *>(&m_unk_1010), m_unk_2024->getMessageLen() + 1) < 0) {
         disconnect();
         return;
     }

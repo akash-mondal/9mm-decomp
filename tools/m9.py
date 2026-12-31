@@ -1,6 +1,6 @@
 """m9: compiles a source file with the compiler of the original (Apple GCC 4.2.1, -Os -mtune=core2) and compares every function byte for byte.
 Addresses of calls and data are compared by what they point to. Used by nine check/submit/audit and by bytematch.py."""
-import multiprocessing
+import json,multiprocessing
 import os,re,sys,struct,subprocess,tempfile,shutil,difflib
 import t9,capstone
 R=t9.R; G=R+'/gcc42/b/gcc'; D='/dev/shm/9mm/g42'; B=0x10000000; X86=capstone.x86
@@ -161,6 +161,11 @@ def compare(a,z,bl):
     def value(x,y):
         """a constant with another value: show both"""
         try:
+            if x.imm_size==4 and y.imm_size==4 and x.mnemonic==y.mnemonic: # the address of a text
+                ao=struct.unpack_from('<I',bytes(x.bytes),x.imm_offset)[0]; ac=struct.unpack_from('<I',bytes(y.bytes),y.imm_offset)[0]
+                if 0x44e000<=ao<0x514000 and B<=ac<B+len(m):
+                    p=image(ao,300).split(b'\0')[0]; q=bytes(m[ac-B:ac-B+300]).split(b'\0')[0]; ok=lambda b:all(31<c<127 or c in(9,10,13) for c in b)
+                    if p!=q and len(p)>1 and ok(p) and ok(q): return f' {{original {json.dumps(p.decode())[:160]}, yours {json.dumps(q.decode())[:160]}}}'
             k,l=[next((k for k in i.operands if k.type==X86.X86_OP_MEM),None) for i in(x,y)]
             if not k or not l or not B<=y.disp&0xffffffff<B+len(m) or k.mem.index or l.mem.index or k.mem.base or l.mem.base: return ''
             z=k.size; p=image(x.disp&0xffffffff,z); q=bytes(m[(y.disp&0xffffffff)-B:][:z])

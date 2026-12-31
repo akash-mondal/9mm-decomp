@@ -151,7 +151,8 @@ boost::intrusive_ptr<ITexture> CTextureManager::getTextureInternal(io::IReadFile
     unsigned int tag;
     file->read(&tag, 4);
     io::IReadFile *actualFile;
-    if (*reinterpret_cast<const unsigned int *>(ZipSignature) == tag) {
+    const unsigned int zipTag = *reinterpret_cast<const unsigned int *>(ZipSignature);
+    if (tag == zipTag) {
         file->seek(0, false);
         io::CZipReader reader(file, true, true, 0);
         actualFile = reader.openFile(file->getFileName());
@@ -253,8 +254,6 @@ boost::intrusive_ptr<ITexture> CTextureManager::addTexture(const char *name, con
             addTexture(lookup.m_texture, desc.m_unk_4, 0);
             if (desc.m_unk_1E)
                 markTextureAsUnloadable(lookup.m_texture);
-        } else {
-            return 0;
         }
     }
     return lookup.m_texture;
@@ -367,7 +366,8 @@ void CTextureManager::clearDriverSpecificResources()
 {
     for (Names::const_iterator it = m_names.begin(), end = m_names.end(); it != end; ++it) {
         boost::intrusive_ptr<ITexture> texture = get(it->second.m_id);
-        texture->unbind();
+        if (texture)
+            texture->unbind();
     }
 }
 

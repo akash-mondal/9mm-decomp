@@ -34,9 +34,8 @@ static inline FileSystemInterface *&file_fs(StreamInterface *s)
     return *reinterpret_cast<FileSystemInterface **>(&s->m_unk_C);
 }
 
-StreamCFile::StreamCFile(const char *path)
+StreamCFile::StreamCFile(const char *path) : StreamInterface()
 {
-    m_unk_4 = 0;
     new (&file_path(this)) VoxString();
     if (path != 0) {
         file_path(this).assign(path);
@@ -67,12 +66,12 @@ StreamCursorInterface *StreamCFile::CreateNewCursor()
     if (m_unk_4 <= 0) {
         return 0;
     }
-    void *mem = VoxAlloc(sizeof(StreamCFileCursor), (VoxMemHint)0);
-    if (mem == 0) {
+    StreamCFileCursor *cursor = reinterpret_cast<StreamCFileCursor *>(VoxAlloc(sizeof(StreamCFileCursor), (VoxMemHint)0));
+    if (cursor == 0) {
         return 0;
     }
-    StreamCFileCursor *cursor = reinterpret_cast<StreamCFileCursor *>(mem);
     cursor->m_streamInterface = this;
+    cursor = new (cursor) StreamCFileCursor();
     cursor->m_fileInterface = 0;
     cursor->m_unk_C = -1;
     cursor->Init();
@@ -90,9 +89,14 @@ void StreamCFile::DestroyCursor(StreamCursorInterface *cursor)
 void StreamCFileCursor::Init()
 {
     if (m_streamInterface != 0 && m_fileInterface == 0) {
-        if (!file_path(m_streamInterface).empty()) {
-            m_fileInterface = file_fs(m_streamInterface)->OpenFile(const_cast<char *>(file_path(m_streamInterface).c_str()), static_cast<VoxFileAccessMode>(6));
+        const char *p = file_path(m_streamInterface).c_str();
+        FileSystemInterface *fs = file_fs(m_streamInterface);
+        if (p != 0) {
+            m_fileInterface = fs->OpenFile(const_cast<char *>(p), static_cast<VoxFileAccessMode>(6));
         }
+    }
+    if (m_fileInterface == 0) {
+        printf("%d %s", 2, file_path(m_streamInterface).c_str());
     }
 }
 
@@ -144,28 +148,28 @@ int StreamCFileCursor::Seek(int offset, int whence)
     if (m_fileInterface == 0) {
         return -1;
     }
-    int target;
-    if (whence == 1) {
-        int base = m_unk_C < 0 ? m_fileInterface->Tell() : m_unk_C;
-        target = base + offset;
-        m_unk_C = target;
-    } else if (whence == 2) {
-        int size = m_streamInterface != 0 ? m_streamInterface->Size() : 0;
-        target = size + ~offset;
-        m_unk_C = target;
-    } else if (whence == 0) {
-        target = offset;
-        m_unk_C = target;
-    } else {
-        target = m_unk_C;
-    }
-    int size = m_streamInterface != 0 ? m_streamInterface->Size() : 0;
-    if (target >= 0 && target <= size) {
-        int res = m_fileInterface->Seek(m_unk_C, static_cast<VoxFileSeekOrigin>(0));
-        if (res != 0) {
-            m_unk_C = -1;
+    switch (whence) {
+    case 1:
+        if (m_unk_C < 0) {
+            m_unk_C = m_fileInterface->Tell();
         }
-        return res;
+        m_unk_C += offset;
+        break;
+    case 2: {
+        int size = m_streamInterface != 0 ? m_streamInterface->Size() : 0;
+        m_unk_C = size - offset - 1;
+        break;
+    }
+    case 0:
+        m_unk_C = offset;
+        break;
+    }
+    int target = m_unk_C;
+    if (target >= 0) {
+        int size = m_streamInterface != 0 ? m_streamInterface->Size() : 0;
+        if (target <= size) {
+            return m_fileInterface->Seek(m_unk_C, static_cast<VoxFileSeekOrigin>(0));
+        }
     }
     m_unk_C = -1;
     return -1;
@@ -233,3 +237,37 @@ void AccessController::ReleaseReadAccess()
 }
 
 } // namespace vox
+
+vox::Mutex::Mutex()
+{
+    pthread_mutex_init(reinterpret_cast<pthread_mutex_t *>(this), NULL);
+}
+
+static void *funcUpdate(void *p)
+{
+    return p;
+}
+
+vox::VoxThread::VoxThread(void (*callback)(void *, void *), void *first, void *second, const char *name)
+    : m_unk_0(callback), m_unk_4(first), m_unk_8(second)
+{
+    m_unk_38 = true;
+    m_unk_39 = true;
+    m_unk_3C = 0.0;
+    if (m_unk_0 == 0) {
+        printf("[VOX W%d] Assertion failed (%s:%d): No callback defined, no thread created\n", 1, __FUNCTION__, 62);
+        if (m_unk_0 == 0) {
+            m_unk_39 = false;
+        }
+        return;
+    }
+    if (name != 0) {
+        strncpy((char *)&m_unk_44, name, 63);
+        m_unk_83 = false;
+    } else {
+        strcpy((char *)&m_unk_44, "VoxThread");
+    }
+    if (pthread_create((pthread_t *)&m_unk_84, 0, funcUpdate, this)) {
+        printf("[VOX W%d] Error in Creating thread\n\n", 1);
+    }
+}

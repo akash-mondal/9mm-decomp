@@ -56,11 +56,15 @@ void CDogFightComponent::ResetComponent()
 
 void CDogFightComponent::OnEvent(int event, const void *data)
 {
-    if (event == 5)
+    switch (event)
+    {
+    case 5:
     {
         const char *name = *static_cast<const char *const *>(data);
         if (!strcmp(name, "LEAP_HIT"))
             SetState(2);
+        break;
+    }
     }
 }
 

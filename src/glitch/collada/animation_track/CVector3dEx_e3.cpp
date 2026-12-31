@@ -42,7 +42,8 @@ void CVector3dEx::getBlendedValueEx(void *values, float *weights, int count, voi
 void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKey, int key, void *result)
 {
     const core::vector3df *keys = getKeys(accessor);
-    *static_cast<core::vector3df *>(result) = keys[key] - keys[baseKey];
+    core::vector3df v = keys[key];
+    *static_cast<core::vector3df *>(result) = v - keys[baseKey];
 }
 
 void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKey, int key, int nextKey, float ratio, void *result)

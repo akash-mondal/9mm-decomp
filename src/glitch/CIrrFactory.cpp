@@ -1,4 +1,4 @@
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/CIrrFactory.h"
 #include "glitch/gui/CGUIEnvironment.h"
 #include "glitch/io/CFileSystem.h"
@@ -8,9 +8,10 @@
 #include "globals.h"
 
 namespace glitch {
-
 CIrrFactory *CIrrFactory::s_instance[2];
+}
 
+namespace glitch {
 CIrrFactory *CIrrFactory::getInstance()
 {
     if (s_instance[0])
@@ -19,30 +20,39 @@ CIrrFactory *CIrrFactory::getInstance()
     static CIrrFactory inst;
     return &inst;
 }
+}
 
+namespace glitch {
 CIrrFactory::~CIrrFactory()
 {
 }
+}
 
+namespace glitch {
 boost::intrusive_ptr<io::IFileSystem> CIrrFactory::createFileSystem()
 {
     return new io::CFileSystem();
 }
+}
 
+namespace glitch {
 scene::CSceneManager *CIrrFactory::createSceneManager(video::IVideoDriver *driver, const boost::intrusive_ptr<io::IFileSystem> &fileSystem, gui::ICursorControl *cursorControl,
                                                       gui::IGUIEnvironment *guiEnvironment)
 {
     return new scene::CSceneManager(driver, fileSystem, cursorControl, 0, guiEnvironment);
 }
+}
 
+namespace glitch {
 gui::CGUIEnvironment *CIrrFactory::createGUIEnvironment(const boost::intrusive_ptr<io::IFileSystem> &fileSystem, video::IVideoDriver *driver, IOSOperator *osOperator)
 {
     return new gui::CGUIEnvironment(fileSystem, driver, osOperator);
 }
+}
 
+namespace glitch {
 CIrrFactory::CIrrFactory()
 {
     s_instance[0] = this;
 }
-
 }

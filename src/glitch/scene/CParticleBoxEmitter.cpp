@@ -10,8 +10,6 @@
 #include "glitch/video/SColor.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/scene/IParticleBoxEmitter.h"
 
 

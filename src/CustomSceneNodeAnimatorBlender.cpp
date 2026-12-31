@@ -57,10 +57,7 @@ void CustomSceneNodeAnimatorBlender::applyAnimationValues(unsigned int time)
 
 void CustomSceneNodeAnimatorBlender::computeAnimationValues(unsigned int time)
 {
-    unsigned int count = static_cast<unsigned int>(
-        (reinterpret_cast<int>(m_unk_28.end().base()) -
-         reinterpret_cast<int>(m_unk_28.begin().base())) >> 2);
-    for (unsigned int i = 0; i < count; ++i)
+    for (unsigned int i = 0; i < m_unk_28.size(); ++i)
     {
         if (m_unk_34[i] != 0.0f)
             m_unk_28[i]->computeAnimationValues(time);
@@ -69,9 +66,11 @@ void CustomSceneNodeAnimatorBlender::computeAnimationValues(unsigned int time)
     if (!m_additiveAnimator)
         normalizeWeights();
 
-    int targetCount = CustomSceneNodeAnimatorFilter::m_unk_4
-        ? CustomSceneNodeAnimatorFilter::m_unk_C
-        : getTargetCount();
+    int targetCount;
+    if (CustomSceneNodeAnimatorFilter::m_unk_4)
+        targetCount = CustomSceneNodeAnimatorFilter::m_unk_C;
+    else
+        targetCount = getTargetCount();
 
     for (int i = 0; i < targetCount; ++i)
     {
@@ -83,14 +82,14 @@ void CustomSceneNodeAnimatorBlender::computeAnimationValues(unsigned int time)
 
         const glitch::collada::CAnimationTrackEx *track =
             m_unk_28[0]->getAnimationTrackEx(targetIndex);
-        if (m_additiveAnimator)
+        if (!m_additiveAnimator)
         {
-            track->getAddedValue(m_unk_4C[targetIndex],
+            track->getBlendedValue(m_unk_4C[targetIndex],
                 &m_unk_34[0], m_unk_34.size(), m_unk_58[targetIndex]);
         }
         else
         {
-            track->getBlendedValue(m_unk_4C[targetIndex],
+            track->getAddedValue(m_unk_4C[targetIndex],
                 &m_unk_34[0], m_unk_34.size(), m_unk_58[targetIndex]);
         }
     }

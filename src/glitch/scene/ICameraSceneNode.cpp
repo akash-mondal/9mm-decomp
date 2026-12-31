@@ -1,7 +1,5 @@
 #include "glitch/scene/ICameraSceneNode.h"
 #include "glitch/scene/ISceneNode.h"
-#include "functions.h"
-#include "globals.h"
 
 bool glitch::scene::ICameraSceneNode::isOrthogonal() const
 {

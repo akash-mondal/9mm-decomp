@@ -11,7 +11,8 @@ InteractableText::InteractableText(const char *name, const char *text,
     : FlashEventableObject(), m_unk_10(), m_unk_20(name), m_unk_24(text),
       m_unk_28(label), m_unk_2C(false)
 {
-    FlashManager::GetInstance()->GetBounds(m_unk_10, m_unk_20.c_str());
+    const char *s = m_unk_20.c_str();
+    FlashManager::GetInstance()->GetBounds(m_unk_10, s);
     m_unk_8 = id;
 }
 

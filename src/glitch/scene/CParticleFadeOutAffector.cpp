@@ -10,8 +10,6 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
 
 
 
@@ -54,6 +52,18 @@ void glitch::scene::CParticleFadeOutAffector::setTargetColor(const glitch::video
 int glitch::scene::IParticleFadeOutAffector::getType() const
 {
     return 2;
+}
+
+namespace glitch {
+namespace scene {
+CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
+: IParticleFadeOutAffector(), m_targetColor(targetColor)
+{
+
+
+	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
+}
+}
 }
 
 namespace glitch {
@@ -107,19 +117,6 @@ void CParticleFadeOutAffector::affect(unsigned int now, glitch::scene::SParticle
 				m_targetColor, d);
 		}
 	}
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace scene {
-CParticleFadeOutAffector::CParticleFadeOutAffector(const glitch::video::SColor &targetColor, unsigned int fadeOutTime)
-: IParticleFadeOutAffector(), m_targetColor(targetColor)
-{
-
-
-	m_fadeOutTime = fadeOutTime ? static_cast<float>(fadeOutTime) : 1.0f;
 }
 }
 }

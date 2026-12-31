@@ -58,20 +58,32 @@ def ddb():
     return _T['d']
 def draft(a):
     r=ddb().execute('select * from draft where addr=?',(a,)).fetchone(); c=(r['c'] or '') if r else ''; c=re.sub(r'/\*.*?\*/\s*','',c,count=1,flags=re.S); return re.sub(r'\n\s*\n+','\n',c).strip(),r
+def there(v):
+    """what stands at this address of the original: function, text, named data"""
+    I=t9.info(); L=_T.setdefault('lib',{v:k for k,v in I['D'].items()})
+    if v in I['F']: return dem(v)[:110]
+    if v in I['stubs']: return I['stubs'][v]
+    if v in L: return L[v]
+    if 0x44e000<=v<0x514000:
+        b=I['real'][v-0x1000:v-0x1000+200].split(b'\0')[0]
+        if len(b)>=2 and all(31<q<127 or q in(9,10,13) for q in b): return json.dumps(b.decode())
+    return ''
 def asm(a,mx=100000):
     import capstone
-    I=t9.info(); md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); o=[]
+    I=t9.info(); md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); o=[]; pic=None
     L=_T.setdefault('lib',{v:k for k,v in I['D'].items()})
     for x in md.disasm(I['real'][a-0x1000:I['NEXT'][a]-0x1000],a):
-        c=''
+        c=''; q=re.search(r'\[(e[a-ds][xip]) \+ (0x[0-9a-f]+)\]',x.op_str)
+        if x.mnemonic=='pop' and o and o[-1].split('  ')[1]==f'call {hex(x.address)}': pic=(x.op_str,x.address)
+        if pic and q and q[1]==pic[0]: c=there(pic[1]+int(q[2],16)&0xffffffff); c=c and f'{hex(pic[1]+int(q[2],16))} = {c}'
         for h in re.findall(r'0x[0-9a-f]{4,8}',x.op_str):
             v=int(h,16)
             if v in I['F']: c=dem(v)[:110]
             elif v in I['stubs']: c=I['stubs'][v]
             elif v in L: c=L[v]
             elif 0x44e000<=v<0x514000:
-                b=I['real'][v-0x1000:v-0x1000+60].split(b'\0')[0]
-                if len(b)>2 and all(31<q<127 for q in b): c=json.dumps(b.decode())
+                b=I['real'][v-0x1000:v-0x1000+200].split(b'\0')[0]
+                if len(b)>=2 and all(31<q<127 or q in(9,10,13) for q in b): c=json.dumps(b.decode())
                 elif v>0: 
                     import struct
                     f=struct.unpack('<f',I['real'][v-0x1000:v-0xffc])[0]; c=f'float {f:.7g}' if 1e-6<abs(f)<1e9 else ''

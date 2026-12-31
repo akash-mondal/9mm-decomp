@@ -31,14 +31,15 @@ static inline char ascii_lower(char c)
 typedef std::basic_string<char, std::char_traits<char>, SAllocator<char> > VoxString;
 
 CZipReader::CZipReader(const char *path, bool lower, bool strip)
-    : m_fileInterface(0), m_unk_C(lower), m_unk_D(strip)
+    : m_unk_C(lower), m_unk_D(strip)
 {
+    m_fileInterface = 0;
     FileSystemInterface *fs = FileSystemInterface::GetInstance();
     if (fs) {
-        m_fileInterface = fs->OpenFile(const_cast<char *>(path), static_cast<VoxFileAccessMode>(0));
+        m_fileInterface = fs->OpenFile(const_cast<char *>(path), static_cast<VoxFileAccessMode>(6));
     }
     if (m_fileInterface) {
-        m_unk_8 = path;
+        m_unk_8 = m_fileInterface->GetFilePath();
         while (scanLocalHeader()) {}
     }
 }
@@ -56,15 +57,14 @@ void CZipReader::deletePathFromFilename(VoxString &name)
     const char *begin = name.c_str();
     const char *p = begin + name.size();
     while (true) {
-        if (*p == '/' || *p == '\\') {
-            if (p != begin)
-                name.assign(p + 1);
-            return;
-        }
+        if (*p == '/' || *p == '\\')
+            break;
         if (p == begin)
             return;
         --p;
     }
+    if (p != begin)
+        name.assign(p + 1);
 }
 
 void CZipReader::extractFilename(SZipFileEntry *entry)
@@ -139,3 +139,35 @@ bool CZipReader::scanLocalHeader()
 }
 
 } // namespace vox
+
+vox::SZipFileEntry::SZipFileEntry(const vox::SZipFileEntry &other)
+    : m_unk_0(other.m_unk_0),
+      m_unk_4(other.m_unk_4),
+      m_unk_8(other.m_unk_8),
+      m_unk_C(other.m_unk_C),
+      m_unk_10(other.m_unk_10),
+      m_unk_14(other.m_unk_14),
+      m_unk_18(other.m_unk_18),
+      m_unk_1C(other.m_unk_1C),
+      m_unk_20(other.m_unk_20),
+      m_unk_24(other.m_unk_24),
+      m_unk_28(other.m_unk_28),
+      m_unk_2C(other.m_unk_2C)
+{
+}
+
+vox::SZipFileEntry &vox::SZipFileEntry::operator=(const vox::SZipFileEntry &other) {
+    m_unk_0 = other.m_unk_0;
+    m_unk_4 = other.m_unk_4;
+    m_unk_8 = other.m_unk_8;
+    m_unk_C = other.m_unk_C;
+    m_unk_10 = other.m_unk_10;
+    m_unk_14 = other.m_unk_14;
+    m_unk_18 = other.m_unk_18;
+    m_unk_1C = other.m_unk_1C;
+    m_unk_20 = other.m_unk_20;
+    m_unk_24 = other.m_unk_24;
+    m_unk_28 = other.m_unk_28;
+    m_unk_2C = other.m_unk_2C;
+    return *this;
+}

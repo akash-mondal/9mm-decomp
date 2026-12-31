@@ -22,8 +22,13 @@
 #include "glitch/core/rect.h"
 #include "glitch/core/position2d.h"
 #include "glitch/video/ITexture.h"
-#include "functions.h"
-#include "globals.h"
+
+namespace glitch { namespace core {
+glitch::core::stringc stringw2stringc(const glitch::core::stringw &);
+glitch::core::stringc stringw2stringc(const wchar_t *);
+glitch::core::stringw stringc2stringw(const glitch::core::stringc &);
+glitch::core::stringw stringc2stringw(const char *);
+}}
 
 namespace glitch { namespace gui {
 
@@ -243,7 +248,6 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 		return;
 	}
 
-	// fix half alpha of top left pixel in some font textures
 	p[0] |= 0x0001;
 
 	short colorTopLeft = p[0];
@@ -253,14 +257,12 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 
 	*(p+1) = colorBackGround;
 
-	// start parsing
-
 	core::position2d<int> pos(0,0);
 	for (pos.Y=0; pos.Y<size.Height; ++pos.Y)
 	{
 		for (pos.X=0; pos.X<size.Width; ++pos.X)
 		{
-			const int color = *p;
+			const short color = *p;
 			if (color == colorTopLeft)
 			{
 				*p = colorBackGroundTransparent;
@@ -269,7 +271,6 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 			else
 			if (color == colorLowerRight)
 			{
-				// too many lower right points
 				if (m_spriteBank->getPositions().size()<=(unsigned int)lowerRightPositions)
 				{
 					lowerRightPositions = 0;
@@ -280,7 +281,6 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 				core::recti &area = m_spriteBank->getPositions()[lowerRightPositions];
 				area.m_unk_8 = pos.X;
 				area.m_unk_C = pos.Y;
-				// add frame to sprite bank
 				SGUISpriteFrame f;
 				f.m_unk_4 = lowerRightPositions;
 				f.m_unk_0 = 0;
@@ -289,7 +289,6 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 				s.m_unk_0.push_back(f);
 				s.m_unk_C = 0;
 				m_spriteBank->getSprites().push_back(s);
-				// add character to font
 				SFontArea a;
 				a.m_unk_8 = 0;
 				a.m_unk_4 = 0;
@@ -297,10 +296,10 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 				a.m_unk_C = lowerRightPositions;
 				a.m_unk_8 = m_spriteBank->getPositions()[lowerRightPositions].getWidth();
 				m_unk_8.push_back(a);
-				// map letter to character
 				wchar_t ch = (wchar_t)(lowerRightPositions + 32);
+				CharacterMap::iterator end = m_unk_14.end();
 				CharacterMap::iterator known = m_unk_14.find(ch);
-				if (known != m_unk_14.end())
+				if (known != end)
 					m_unk_14[ch] = lowerRightPositions;
 				else
 					m_unk_14.insert(std::pair<wchar_t, int>(ch, lowerRightPositions));
@@ -313,28 +312,26 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 			++p;
 		}
 	}
-
 }
 
 void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CImage> &image, int &lowerRightPositions)
 {
-	const core::dimension2d<int> &size = image->m_unk_10;
+	glitch::video::CImage *img = image.get();
+	const core::dimension2d<int> &size = img->m_unk_10;
 
-	unsigned int *p = reinterpret_cast<unsigned int *>(image->m_unk_8);
+	unsigned int *p = reinterpret_cast<unsigned int *>(img->m_unk_8);
 	if (!p)
 	{
 		os::Printer::log("Could not lock texture while preparing texture for a font.", ELOGL_3);
 		return;
 	}
 
-	unsigned int colorTopLeft = p[0];
-	unsigned int colorLowerRight = *(p+1);
-	unsigned int colorBackGround = *(p+2);
+	int colorTopLeft = p[0];
+	int colorLowerRight = *(p+1);
+	int colorBackGround = *(p+2);
 	unsigned int colorBackGroundTransparent = 0;
 
 	*(p+1) = colorBackGround;
-
-	// start parsing
 
 	core::position2d<int> pos(0,0);
 	for (pos.Y=0; pos.Y<size.Height; ++pos.Y)
@@ -359,7 +356,6 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 				core::recti &area = m_spriteBank->getPositions()[lowerRightPositions];
 				area.m_unk_8 = pos.X;
 				area.m_unk_C = pos.Y;
-				// add frame to sprite bank
 				SGUISpriteFrame f;
 				f.m_unk_4 = lowerRightPositions;
 				f.m_unk_0 = 0;
@@ -368,7 +364,6 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 				s.m_unk_0.push_back(f);
 				s.m_unk_C = 0;
 				m_spriteBank->getSprites().push_back(s);
-				// add character to font
 				SFontArea a;
 				a.m_unk_8 = 0;
 				a.m_unk_4 = 0;
@@ -376,7 +371,6 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 				a.m_unk_C = lowerRightPositions;
 				a.m_unk_8 = m_spriteBank->getPositions()[lowerRightPositions].getWidth();
 				m_unk_8.push_back(a);
-				// map letter to character
 				wchar_t ch = (wchar_t)(lowerRightPositions + 32);
 				CharacterMap::iterator known = m_unk_14.find(ch);
 				if (known != m_unk_14.end())
@@ -394,7 +388,6 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 			++p;
 		}
 	}
-
 }
 
 bool CGUIFont::loadTexture(const boost::intrusive_ptr<glitch::video::CImage> &image, const char *name)

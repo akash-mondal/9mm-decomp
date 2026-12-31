@@ -144,7 +144,7 @@ void CDoorComponent::Interact(CGameObject *interactor)
                 "end\n"
                 "StartInNewThread(kickDoor)\n",
                 "mc_open_door", 700, m_gameObject->m_unk_54, "true",
-                !playerInFront ? "false" : "true");
+                playerInFront ? "true" : "false");
         } else {
             sprintf(script,
                 "function kickDoor ()\n"
@@ -157,7 +157,7 @@ void CDoorComponent::Interact(CGameObject *interactor)
                 "mc_open_door_kick", 700, "sfx_smash_wood_door",
                 m_gameObject->m_unk_58.X, m_gameObject->m_unk_58.Y, m_gameObject->m_unk_58.Z,
                 m_gameObject->m_unk_54, "true",
-                !playerInFront ? "false" : "true");
+                playerInFront ? "true" : "false");
         }
 
         if (CLuaScriptManager::Singleton == 0)

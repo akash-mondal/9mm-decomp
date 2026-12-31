@@ -36,7 +36,8 @@ bool IShaderManager::removeBatchBaker(unsigned short id)
     if (!get(id))
         return false;
 
-    m_entries[id].m_name->second.m_unk_0 = boost::intrusive_ptr<IReferenceCounted>();
+    const boost::intrusive_ptr<IReferenceCounted> none;
+    m_entries[id].m_name->second.m_unk_0 = none;
     return true;
 }
 

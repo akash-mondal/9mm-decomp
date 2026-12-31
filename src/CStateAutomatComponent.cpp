@@ -47,8 +47,8 @@ void CStateAutomatComponent::Load(glitch::core::stringc &script)
 void CStateAutomatComponent::SA_OnFocusGain(StateAutomat::State &state)
 {
     if (!static_cast<const Structs::GameObjectState *>(state.m_sa_State)->m_unk_1C.empty()
-        && m_gameObject->m_npcAnimationComponent
-        && !m_gameObject->m_motionComponent->m_unk_16C) {
+        && !m_gameObject->m_motionComponent->m_unk_16C
+        && m_gameObject->m_npcAnimationComponent) {
         if (!m_gameObject->IsDead())
             m_gameObject->m_motionComponent->StopMotion(true);
 
@@ -243,15 +243,17 @@ void CStateAutomatComponent::OnEvent(int eventType, const void *eventData)
 Structs::GameObjectState *CStateAutomatComponent::SA_CreateStateData(
     int type, CMemoryStream *stream)
 {
+    Structs::GameObjectState *result;
     if (type == 1) {
         Structs::GameObjectState *state = new Structs::GameObjectState();
         state->Read(stream);
-        return state;
+        result = state;
     } else {
         printf("assert %s failed(%d) %s\n", "false", 0x9f,
                kStateAutomatComponentSource);
-        return 0;
+        result = 0;
     }
+    return result;
 }
 
 CStateAutomatComponent::~CStateAutomatComponent()

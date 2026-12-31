@@ -24,6 +24,8 @@ EnemySoundsManager::EnemySoundGroup::~EnemySoundGroup()
 {
 }
 
+EnemySoundsManager *EnemySoundsManager::m_instance = 0;
+
 EnemySoundsManager *EnemySoundsManager::GetInstance()
 {
     if (!m_instance)

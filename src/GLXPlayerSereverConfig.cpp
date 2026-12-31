@@ -142,7 +142,7 @@ void GLXPlayerSereverConfig::Update()
                 else
                     m_glxPlayerObserver->OnNetworkError();
             } else {
-                OnUpdateParse();
+                return OnUpdateParse();
             }
         }
     }
@@ -221,8 +221,7 @@ bool GLXPlayerSereverConfig::OnUpdateFailure(int updateCode)
             char key[4096];
             XP_API_MEMSET(key, 0, sizeof(key));
             XP_API_MEMCPY(key, token, sizeof(key));
-            GetNextResponseToken(token);
-            if (XP_API_STRLEN(token))
+            if (XP_API_STRLEN(GetNextResponseToken(token)))
                 s_urlMap.insert(std::make_pair(key, token));
         }
     }

@@ -80,8 +80,7 @@ core::aabbox3df CColladaHardwareMatrixSkinTechnique::computeBoundingBox()
     box.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
     if (m_skin->m_unk_8C) {
         for (int i = 0; i < jointCount; ++i) {
-            const core::aabbox3df &bindBox = m_skin->m_unk_90[i];
-            core::aabbox3df jointBox(bindBox.MinEdge, bindBox.MaxEdge);
+            core::aabbox3df jointBox(m_skin->m_unk_90 + 6 * i);
             m_skinCache->m_unk_10[i]->transformBox(jointBox);
             box.addInternalBox(jointBox);
         }

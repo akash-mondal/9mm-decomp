@@ -352,8 +352,8 @@ bool CIPhoneSocket::ConnectByName(char *name, unsigned short port)
 int CIPhoneSocket::GetSocketPort()
 {
     sockaddr_in address = {};
-    socklen_t addressLength = sizeof(address);
-    getsockname(m_socket, reinterpret_cast<sockaddr *>(&address), &addressLength);
+    int addressLength = sizeof(address);
+    getsockname(m_socket, reinterpret_cast<sockaddr *>(&address), reinterpret_cast<socklen_t *>(&addressLength));
     return SwapPort(address.sin_port);
 }
 
@@ -426,6 +426,7 @@ int CIPhoneSocket::Bind(char *ipAddress, unsigned short port)
 
 int CIPhoneSocket::ConnectTo(char *ip, int port)
 {
+    int result = 0;
     if (m_unk_848 == 0)
     {
         sockaddr_in address;
@@ -437,68 +438,46 @@ int CIPhoneSocket::ConnectTo(char *ip, int port)
         if (!SetNonBlocking())
         {
             XP_DEBUG_OUT("CIPhoneSocket::ConnectTo() err : can not set unblock!!!\n");
-            CloseSocket();
-            m_unk_4 = 7;
-            m_unk_848 = 3;
-            return 0;
         }
-
-        if (connect(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0 &&
-            GetLastError() != EINPROGRESS)
+        else if (connect(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0 &&
+                 GetLastError() != EINPROGRESS)
         {
             XP_DEBUG_OUT("CIPhoneSocket::Connect() err = %d \n", GetLastError());
-            CloseSocket();
-            m_unk_4 = 7;
-            m_unk_848 = 3;
+        }
+        else
+        {
+            m_unk_848 = 1;
             return 0;
         }
-
-        m_unk_848 = 1;
-        return 0;
     }
-
-    if (m_unk_848 != 1)
-        return 0;
-
-    int selected = Select(XSOCKET_SELECT_FLAG_1);
-    if (selected < 0)
+    else if (m_unk_848 == 1)
     {
-        CloseSocket();
-        m_unk_4 = 7;
-        m_unk_848 = 3;
-        return 0;
+        int selected = Select(XSOCKET_SELECT_FLAG_1);
+        if (selected == 0)
+            return 0;
+        if (selected > 0)
+        {
+            int socketError;
+            socklen_t errorLength = sizeof(socketError);
+            if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) >= 0 && socketError == 0)
+            {
+                int flags = fcntl(m_socket, F_GETFL, 0);
+                if (flags >= 0 && fcntl(m_socket, F_SETFL, flags & ~O_NONBLOCK) >= 0)
+                {
+                    m_unk_848 = 2;
+                    return 1;
+                }
+            }
+        }
     }
-    if (selected == 0)
-        return 0;
-
-    int socketError;
-    socklen_t errorLength = sizeof(socketError);
-    if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) < 0 || socketError != 0)
+    else
     {
-        CloseSocket();
-        m_unk_4 = 7;
-        m_unk_848 = 3;
         return 0;
     }
-
-    int flags = fcntl(m_socket, F_GETFL, 0);
-    if (flags < 0)
-    {
-        CloseSocket();
-        m_unk_4 = 7;
-        m_unk_848 = 3;
-        return 0;
-    }
-    if (fcntl(m_socket, F_SETFL, flags & ~O_NONBLOCK) < 0)
-    {
-        CloseSocket();
-        m_unk_4 = 7;
-        m_unk_848 = 3;
-        return 0;
-    }
-
-    m_unk_848 = 2;
-    return 1;
+    CloseSocket();
+    m_unk_4 = 7;
+    m_unk_848 = 3;
+    return result;
 }
 
 CIPhoneSocket::CIPhoneSocket(char *hostName, int port, GLXPlayerSocketObserver *observer)

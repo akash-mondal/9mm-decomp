@@ -37,7 +37,7 @@ void _FRIEND_LIST::PackFriendList()
     for (int i = 0; i < m_unk_4; ++i) {
         int length = XP_API_STRLEN(m_unk_8[i]);
         int position = m_unk_10;
-        m_unk_C[position] = static_cast<unsigned int>(length) >> 8;
+        m_unk_C[position] = (length & 0xff00) >> 8;
         m_unk_C[position + 1] = length;
         m_unk_10 = position + 2;
         XP_API_MEMCPY(m_unk_C + m_unk_10, m_unk_8[i], length);

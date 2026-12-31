@@ -63,8 +63,8 @@ void CSpotTriggerComponent::Init()
 
 void CSpotTriggerComponent::Update(int)
 {
-    int screenX = 0;
     int screenY = 0;
+    int screenX = 0;
     const glitch::core::vector3df &position = m_gameObject->m_unk_58;
     CLevel *level = CLevel::GetLevel();
 
@@ -80,10 +80,7 @@ void CSpotTriggerComponent::Update(int)
                 Enable(false);
         }
         m_unk_1C = true;
-        return;
-    }
-
-    if (m_unk_1C) {
+    } else if (m_unk_1C) {
         m_unk_1C = false;
         ExecuteOnExitScript();
     }

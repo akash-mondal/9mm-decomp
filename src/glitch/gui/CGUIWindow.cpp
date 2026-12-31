@@ -140,7 +140,6 @@ void CGUIWindow::draw()
 	core::recti rect = m_unk_24;
 	core::recti *cl = &m_unk_34;
 
-	// draw body fast
 	rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
 		m_unk_24, &m_unk_34);
 
@@ -148,7 +147,9 @@ void CGUIWindow::draw()
 	{
 		rect.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
 		rect.m_unk_4 += skin->getSize(EGUIDS_TEXT_DISTANCE_Y);
-		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) - 5;
+		int x2 = rect.m_unk_8 + 5;
+		x2 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH);
+		rect.m_unk_8 = x2;
 
 		IGUIFont* font = skin->getFont(EGDF_WINDOW);
 		if (font)

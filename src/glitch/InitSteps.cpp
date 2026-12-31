@@ -1,29 +1,30 @@
-// glitch/InitSteps.cpp
-// Parts of the engine that have to be set up at the start and cleaned at the end register a function here.
-// Gangstar Vegas decompilation: github.com/Jaiden051/gangstar-vegas-decomp
+#include "glitch/ps/PSConstants.h"
 #include "glitch/ps/PSHalf.h"
 #include "glitch/core/SAllocator.h"
 #include <vector>
 
 namespace glitch {
-
 typedef void (*InitStep)(bool isStart);
+}
+namespace glitch {
 typedef std::vector<InitStep, core::SAllocator<InitStep> > InitSteps;
-
+}
+namespace glitch {
 int InitializationCount = 0;
-
-InitSteps &getInitializationSteps()
-{
-    static InitSteps InitializationSteps;
-    return InitializationSteps;
 }
 
+namespace glitch {
+InitSteps &getInitializationSteps();
+}
+namespace glitch {
 int registerInitStep(InitStep step)
 {
     getInitializationSteps().push_back(step);
     return getInitializationSteps().size();
 }
+}
 
+namespace glitch {
 bool init()
 {
     if (InitializationCount == 0) {
@@ -32,7 +33,9 @@ bool init()
     }
     return ++InitializationCount == 1;
 }
+}
 
+namespace glitch {
 bool exit()
 {
     if (--InitializationCount == 0) {
@@ -41,5 +44,12 @@ bool exit()
     }
     return InitializationCount == 0;
 }
+}
 
+namespace glitch {
+InitSteps &getInitializationSteps()
+{
+    static InitSteps InitializationSteps;
+    return InitializationSteps;
+}
 }

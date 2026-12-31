@@ -1,6 +1,4 @@
 #include "glitch/scene/CEmptySceneNode.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/scene/ISceneNode.h"
 
 glitch::scene::E_SCENE_NODE_TYPE glitch::scene::CEmptySceneNode::getType() const

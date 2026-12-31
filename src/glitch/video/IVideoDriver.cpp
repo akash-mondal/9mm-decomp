@@ -770,8 +770,13 @@ boost::intrusive_ptr<ITexture> IVideoDriver::createTexture(const char *name, con
     }
 
     const E_PIXEL_FORMAT format = desc.m_unk_4;
-    if (width % getBlockWidth(format) || height % getBlockHeight(format) || depth % getBlockDepth(format)) {
-        os::Printer::logf(ELOGL_3, "adding texture %s: texture size is not a multiple of its pixel format's (%s) block size (%ux%ux%u)", name, getName(format), getBlockWidth(format), getBlockHeight(format), getBlockDepth(format));
+    const pixel_format::detail::SPixelFormatDescription &row = pixel_format::detail::PFDTable[format];
+    if (width % row.BlockWidth) {
+        os::Printer::logf(ELOGL_3, "adding texture %s: texture size is not a multiple of its pixel format's (%s) block size (%ux%ux%u)", name, getName(format), row.BlockWidth, row.BlockHeight, row.BlockDepth);
+        return boost::intrusive_ptr<ITexture>();
+    }
+    if (height % row.BlockHeight || depth % row.BlockDepth) {
+        os::Printer::logf(ELOGL_3, "adding texture %s: texture size is not a multiple of its pixel format's (%s) block size (%ux%ux%u)", name, getName(format), row.BlockWidth, row.BlockHeight, row.BlockDepth);
         return boost::intrusive_ptr<ITexture>();
     }
     return createTextureImpl(name, desc);

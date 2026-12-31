@@ -1,33 +1,44 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "game/CComponentAffectable.h"
+
 #include "functions.h"
+
 #include "globals.h"
+
 #include "game/CAffectableComponent.h"
+
 #include "game/CGameObject.h"
+
 #include "game/CMemoryStream.h"
+
 #include "game/CSoldierAIComponent.h"
+
 #include "game/CZone.h"
 
-
-
-void CAffectableComponent::Enable(bool enabled)
+void CAffectableComponent::Init()
 {
-    m_unk_D = enabled;
 }
 
-int CAffectableComponent::GetType() const
+void CAffectableComponent::ReInit()
 {
-    return 0x35;
+    Init();
 }
 
-void CAffectableComponent::GetHit()
+void CAffectableComponent::ResetComponent()
 {
-    std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin();
-    CSoldierAIComponent *soldier;
-    for (; m_gameObject->m_unk_CC->m_unk_54.end() != it; ++it) {
-        soldier = static_cast<CSoldierAIComponent *>((*it)->GetComponent(0x2d));
-        CSoldierAIComponent* tmp0 = soldier;
-        if (tmp0 != NULL && ((*it)->m_unk_58 - m_gameObject->m_unk_58).getLength() <= m_componentAffectable->m_unk_4) soldier->m_unk_84 = true;
+    Init();
+}
+
+void CAffectableComponent::Update(int)
+{
+}
+
+CAffectableComponent::~CAffectableComponent()
+{
+    if (m_componentAffectable != 0 && m_componentAffectable != m_unk_8) {
+        delete m_componentAffectable;
+        m_componentAffectable = 0;
     }
 }
 
@@ -46,34 +57,28 @@ void CAffectableComponent::Load(CMemoryStream *stream)
     }
 }
 
-CAffectableComponent::~CAffectableComponent()
+void CAffectableComponent::GetHit()
 {
-    if (m_componentAffectable != 0 && m_componentAffectable != m_unk_8) {
-        delete m_componentAffectable;
-        m_componentAffectable = 0;
+    std::vector<CGameObject *>::iterator it = m_gameObject->m_unk_CC->m_unk_54.begin();
+    CSoldierAIComponent *soldier;
+    for (; m_gameObject->m_unk_CC->m_unk_54.end() != it; ++it) {
+        soldier = static_cast<CSoldierAIComponent *>((*it)->GetComponent(0x2d));
+        CSoldierAIComponent* tmp0 = soldier;
+        if (tmp0 != NULL && ((*it)->m_unk_58 - m_gameObject->m_unk_58).getLength() <= m_componentAffectable->m_unk_4) soldier->m_unk_84 = true;
     }
 }
 
-void CAffectableComponent::Update(int)
-{
-}
-
-void CAffectableComponent::ResetComponent()
-{
-    Init();
-}
-
-void CAffectableComponent::ReInit()
-{
-    Init();
-}
-
-void CAffectableComponent::Init()
-{
-}
-
-// place unknown
 CAffectableComponent::CAffectableComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
+}
+
+int CAffectableComponent::GetType() const
+{
+    return 0x35;
+}
+
+void CAffectableComponent::Enable(bool enabled)
+{
+    m_unk_D = enabled;
 }

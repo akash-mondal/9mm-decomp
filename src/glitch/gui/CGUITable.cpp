@@ -3,7 +3,6 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUITable.h"
-#include "functions.h"
 #include "glitch/video/C2DDriver.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
@@ -19,6 +18,11 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
+
+namespace glitch { namespace core {
+glitch::core::stringw stringc2stringw(const glitch::core::stringc &);
+glitch::core::stringw stringc2stringw(const char *);
+}}
 
 namespace glitch { namespace gui {
 

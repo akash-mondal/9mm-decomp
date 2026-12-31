@@ -54,7 +54,8 @@ gxGameState::~gxGameState()
 
 void gxGameState::ResetControls()
 {
-    const std::list<TouchScreenBase *>::iterator end = m_unk_4.end();
-    for (std::list<TouchScreenBase *>::iterator it = m_unk_4.begin(); it != end; ++it)
+    std::list<TouchScreenBase *>::iterator it = m_unk_4.begin();
+    std::list<TouchScreenBase *>::iterator end = m_unk_4.end();
+    for (; it != end; ++it)
         (*it)->ResetTouch();
 }

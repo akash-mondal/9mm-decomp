@@ -150,19 +150,21 @@ void CTrophyManager::OnMpKill(bool headshot)
 
 void CTrophyManager::UnlockTrophy(int trophyID)
 {
-    if (static_cast<unsigned int>(trophyID) >= 0x26u) {
+    const int id = trophyID;
+    if (static_cast<unsigned int>(id) >= 0x26u) {
         std::printf("assert %s failed(%d) %s\n",
             "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT",
             0x213,
             "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/TrophyManager.cpp");
     }
 
-    if (m_unk_0[trophyID])
+    if (m_unk_0[id])
         return;
 
     m_unk_0[trophyID] = true;
-    m_achievementsThisLevel.push_back(trophyID);
-    fn_0017ffe3(m_achievementsThisLevel);
+    std::vector<int> &ach = m_achievementsThisLevel;
+    ach.push_back(trophyID);
+    fn_0017ffe3(ach);
 
     CGameProgress::GetInstance()->m_upgradesManager.GiveRewardAchievement();
     Menus::OnAchievementEarned(trophyID);

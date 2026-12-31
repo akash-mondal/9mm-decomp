@@ -351,14 +351,15 @@ void CBatchSceneNode::registerTransparentBatches()
 void CBatchSceneNode::postCompile()
 {
     const unsigned int batchCount = m_batchMesh->getMeshBufferCount();
+    unsigned int solidCount = 0;
     if (m_unk_12C == UNKNOWN_COUNT) {
         // the transparent batches are the last ones
         m_unk_12C = m_batchMesh->m_unk_20.size();
-        for (unsigned int i = 0; i < m_unk_12C;) {
-            if (m_batchMesh->getMaterial(i)->getBlendEnable())
+        for (solidCount = 0; solidCount < m_unk_12C;) {
+            if (m_batchMesh->getMaterial(solidCount)->getBlendEnable())
                 --m_unk_12C;
             else
-                ++i;
+                ++solidCount;
         }
         m_unk_144 = m_unk_12C;
     }
@@ -453,7 +454,7 @@ void CBatchSceneNode::deserializeAttributes(io::IAttributes *attributes, io::SAt
     ISceneNode::deserializeAttributes(attributes, options);
     m_segmentAutomaticCulling = static_cast<E_CULLING_TYPE>(attributes->getEnum("SegmentAutomaticCulling", AutomaticCullingNames));
     m_registerSolidBatchesOnce = attributes->getBool("RegisterSolidBatchesOnce");
-    const bool hasVisibleIndexCache = attributes->getBool("HasVisibleIndexCache");
+    bool hasVisibleIndexCache = attributes->getBool("HasVisibleIndexCache");
     if (m_hasVisibleIndexCache != hasVisibleIndexCache)
         setVisibleIndexCache(hasVisibleIndexCache);
 }

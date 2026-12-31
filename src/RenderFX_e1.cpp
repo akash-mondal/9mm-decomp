@@ -131,9 +131,11 @@ gameswf::array<gameswf::character*>* RenderFX::FindCharacters(
 void RenderFX::CollectCharacters(gameswf::character* character, const char* name, int flags)
 {
     bool visible = (flags & 1) ? (character->m_unk_9B != 0) : true;
-    if (character->is(2) && (flags & 2) &&
-        !static_cast<gameswf::sprite_instance*>(character)->m_unk_EA) {
-        visible = false;
+    if (character->is(2)) {
+        gameswf::sprite_instance* sprite = static_cast<gameswf::sprite_instance*>(character);
+        if ((flags & 2) && !sprite->m_unk_EA) {
+            visible = false;
+        }
     }
     if (!visible) {
         return;

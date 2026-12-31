@@ -100,16 +100,17 @@ void CFootstepSoundsComponent::PlayRandomSound(ECollisionTypes collisionType)
 
 CFootstepSoundsComponent::~CFootstepSoundsComponent()
 {
-    SetFootstepVtable(this);
-
     if (m_componentFootStepSoundsComponent == 0
         || m_componentFootStepSoundsComponent == m_unk_8) {
     } else {
         delete m_componentFootStepSoundsComponent;
     }
 
-    for (int i = 0; i < kFootstepSoundTypeCount; ++i)
+    int i = 0;
+    do {
         m_unk_14[i].clear();
+        ++i;
+    } while (i != kFootstepSoundTypeCount);
 }
 
 void CFootstepSoundsComponent::RegisterSounds()

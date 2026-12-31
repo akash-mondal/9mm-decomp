@@ -72,16 +72,14 @@ void CWeaponComponent::PlayShootSound()
 
         if (m_unk_7C != -1LL &&
             GetVoxSoundManager()->IsPlayingByHandleId(soundName.c_str(), m_unk_7C)) {
+            GetVoxSoundManager()->SetSoundPositionByHandleId(
+                soundName.c_str(), m_unk_7C,
+                IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition());
+        } else {
             glitch::core::vector3df pos =
                 IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
-            GetVoxSoundManager()->SetSoundPositionByHandleId(
-                soundName.c_str(), m_unk_7C, pos);
-            return;
+            m_unk_7C = GetVoxSoundManager()->Play(soundName.c_str(), pos, 0, false);
         }
-
-        glitch::core::vector3df pos =
-            IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
-        m_unk_7C = GetVoxSoundManager()->Play(soundName.c_str(), pos, 0, false);
     } else {
         int index = getRand(0, static_cast<int>(m_componentWeapon->m_unk_80.size()) - 1);
         const glitch::core::stringc &chosen = isExterior
@@ -96,9 +94,8 @@ void CWeaponComponent::PlayShootSound()
             }
         }
 
-        glitch::core::vector3df pos =
-            IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition();
-        GetVoxSoundManager()->Play(soundName.c_str(), pos, 0, false);
+        GetVoxSoundManager()->Play(soundName.c_str(),
+            IComponent::m_gameObject->GetSceneNode()->getAbsolutePosition(), 0, false);
     }
 }
 
@@ -122,9 +119,10 @@ void CWeaponComponent::Init()
 
     m_unk_74 = 0;
     m_unk_70 = 0;
+    const int id = IComponent::m_gameObject->m_unk_7C;
     m_unk_88 = 0;
 
-    switch (IComponent::m_gameObject->m_unk_7C) {
+    switch (id) {
     case 0x23c0:
         m_unk_70 = 75;
         break;

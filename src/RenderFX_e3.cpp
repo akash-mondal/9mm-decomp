@@ -41,11 +41,12 @@ RenderFX::~RenderFX()
 
 void RenderFX::ClearFonts(gameswf::player_context* context)
 {
-    gameswf::player_context* ctx = context ? context : s_default_context;
-
+    if (!context) {
+        context = s_default_context;
+    }
     gameswf::tu_string empty;
-    for (int i = 0; i < ctx->m_unk_14.m_unk_4; ++i) {
-        RenderFX* owner = ctx->m_unk_14.m_unk_0[i]->m_renderFX;
+    for (int i = 0; i < context->m_unk_14.m_unk_4; ++i) {
+        RenderFX* owner = context->m_unk_14.m_unk_0[i]->m_renderFX;
         gameswf::array<gameswf::character*>* found =
             owner->FindCharacters(owner->m_root.m_traits_info->m_root_movie.m_traits_info, 0, 0);
         for (int j = 0; j < found->m_unk_4; ++j) {
@@ -55,11 +56,11 @@ void RenderFX::ClearFonts(gameswf::player_context* context)
         }
     }
 
-    if (ctx->m_glyph_provider) {
-        ctx->m_glyph_provider->clear();
+    if (context->m_glyph_provider) {
+        context->m_glyph_provider->clear();
     }
-    if (ctx->m_default_bitmap_glyph_provider) {
-        ctx->m_default_bitmap_glyph_provider->clear();
+    if (context->m_default_bitmap_glyph_provider) {
+        context->m_default_bitmap_glyph_provider->clear();
     }
 }
 

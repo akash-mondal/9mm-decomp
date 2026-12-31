@@ -38,10 +38,11 @@ void TouchScreenBase::setRect(const glitch::core::rect<short> &a1)
 
 void TouchScreenBase::touchEnded(const glitch::core::position2d<short> &touch, long touchId)
 {
+    const short py = touch.Y;
+    const short px = touch.X;
     EvTouchScreenPress event;
-    event.m_unk_4 = EVENT_TOUCH_PRESS;
-    event.m_x = touch.X;
-    event.m_y = touch.Y;
+    event.m_x = px;
+    event.m_y = py;
     event.m_touchId = touchId;
     event.m_isPressed = false;
     GlobalEventManager::GetInstance()->raiseSync(event);
@@ -99,10 +100,11 @@ void TouchScreenBase::touchBegan(const glitch::core::position2d<short> &touch, l
 
 void TouchScreenBase::touchCancelled(const glitch::core::position2d<short> &touch, long touchId)
 {
+    const short py = touch.Y;
+    const short px = touch.X;
     EvTouchScreenPress event;
-    event.m_unk_4 = EVENT_TOUCH_PRESS;
-    event.m_x = touch.X;
-    event.m_y = touch.Y;
+    event.m_x = px;
+    event.m_y = py;
     event.m_touchId = touchId;
     event.m_isPressed = false;
     GlobalEventManager::GetInstance()->raiseSync(event);
@@ -122,11 +124,9 @@ bool TouchScreenBase::IsTouchInside(const glitch::core::position2d<short> &touch
 
 void TouchScreenBase::touchMoved(const glitch::core::position2d<short> &touch, long touchId)
 {
-    EvTouchScreenMove event;
-    event.m_unk_4 = EVENT_TOUCH_MOVE;
-    event.m_x = touch.X;
-    event.m_y = touch.Y;
-    event.m_touchId = touchId;
+    const short y = touch.Y;
+    const short x = touch.X;
+    EvTouchScreenMove event(x, y, touchId);
     GlobalEventManager::GetInstance()->raiseSync(event);
 
     if (Application::GetInstance()->m_gxStateStack.CurrentState())

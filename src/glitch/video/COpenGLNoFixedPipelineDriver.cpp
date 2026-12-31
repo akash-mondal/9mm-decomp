@@ -1582,7 +1582,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
     setGLEnable(GL_BLEND, m_blendEnable.m_unk_0);
     if (m_unk_74 & EDF_BLEND_EQUATION)
         glBlendEquation(BlendEquationMap[m_blendEnable.m_unk_38]);
-    glBlendFunc(BlendFactorMap[m_blendEnable.m_unk_3C.m_value & 0xff], BlendFactorMap[(m_blendEnable.m_unk_3C.m_value >> 8) & 0xff]);
+    glBlendFunc(BlendFactorMap[static_cast<unsigned char>(m_blendEnable.m_unk_3C.m_value)], BlendFactorMap[(m_blendEnable.m_unk_3C.m_value >> 8) & 0xff]);
     glColorMask(m_blendEnable.m_unk_28, m_blendEnable.m_unk_29, m_blendEnable.m_unk_2A, m_blendEnable.m_unk_2B);
     const SColorf clearColor(reinterpret_cast<const SColor &>(m_blendEnable.m_unk_44));
     glClearColor(clearColor.getRed(), clearColor.getGreen(), clearColor.getBlue(), clearColor.getAlpha());

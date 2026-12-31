@@ -81,3 +81,52 @@ void item::read(const slim::XmlNode *node)
     if (child)
         m_unk_2C.assign(child->m_unk_4.c_str());
 }
+
+#include "game/channel.h"
+channel::channel()
+{
+}
+
+channel &channel::operator=(const channel &other)
+{
+    m_unk_0 = other.m_unk_0;
+    m_unk_4 = other.m_unk_4;
+    m_unk_8 = other.m_unk_8;
+    m_unk_C = other.m_unk_C;
+    return *this;
+}
+
+void channel::read(const slim::XmlNode *node) {
+    if (node == 0) {
+        __assert_rtn(__FUNCTION__, __FILE__, 33, "node");
+    }
+    if (const slim::XmlNode *child = node->findChild("title")) {
+        m_unk_0.assign(child->m_unk_4.c_str());
+    }
+    if (const slim::XmlNode *child = node->findChild("link")) {
+        m_unk_4.assign(child->m_unk_4.c_str());
+    }
+    if (const slim::XmlNode *child = node->findChild("description")) {
+        m_unk_8.assign(child->m_unk_4.c_str());
+    }
+    std::_List_const_iterator<slim::XmlNode *> cursor;
+    for (const slim::XmlNode *entry = node->findFirstChild("item", cursor); entry != 0;
+         entry = node->findNextChild("item", cursor)) {
+        m_unk_C.resize(m_unk_C.size() + 1, item());
+        m_unk_C.back().read(entry);
+    }
+}
+
+#include <assert.h>
+#include "game/rss.h"
+
+void rss::read(const slim::XmlNode *node)
+{
+    assert(node != nullptr);
+    std::_List_const_iterator<slim::XmlNode *> it;
+    for (const slim::XmlNode *child = node->findFirstChild("channel", it); child != nullptr;
+         child = node->findNextChild("channel", it)) {
+        m_channels.resize(m_channels.size() + 1, channel());
+        m_channels.back().read(child);
+    }
+}

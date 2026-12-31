@@ -23,9 +23,16 @@ DecoderStbVorbis::~DecoderStbVorbis()
     }
 }
 
+}
+struct _VoxNewTag {};
+inline void *operator new(size_t size, vox::VoxMemHint hint, _VoxNewTag)
+{
+    return VoxAlloc(size, hint);
+}
+namespace vox {
 DecoderCursorInterface *DecoderStbVorbis::CreateNewCursor(StreamCursorInterface *stream)
 {
-    return new (VoxAlloc(sizeof(DecoderStbVorbisCursor), static_cast<VoxMemHint>(0))) DecoderStbVorbisCursor(this, stream);
+    return new ((VoxMemHint)0, _VoxNewTag()) DecoderStbVorbisCursor(this, stream);
 }
 
 void DecoderStbVorbis::DestroyCursor(DecoderCursorInterface *cursor)

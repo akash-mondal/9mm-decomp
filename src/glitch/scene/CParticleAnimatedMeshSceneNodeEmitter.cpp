@@ -10,8 +10,6 @@
 #include "glitch/scene/SParticle.h"
 #include "glitch/video/CVertexStreams.h"
 #include "glitch/video/SColor.h"
-#include "functions.h"
-#include "globals.h"
 #include <iostream>
 
 namespace glitch { namespace scene {

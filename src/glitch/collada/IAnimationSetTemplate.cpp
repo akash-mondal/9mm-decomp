@@ -1,5 +1,4 @@
-// glitch/collada/IAnimationSetTemplate.cpp
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/ps/PSHalf.h"
 #include "glitch/collada/animation_track/TrackTemplates.h"
 #include "glitch/collada/IAnimationSetTemplate.h"
@@ -8,14 +7,34 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch { namespace collada {
-
+namespace glitch {
+namespace collada {
 using namespace animation_track;
+}
+}
 
+namespace glitch {
+namespace collada {
 IAnimationSetTemplate::~IAnimationSetTemplate()
 {
 }
+}
+}
 
+namespace glitch {
+namespace collada {
+void IAnimationSetTemplate::setUnAdded()
+{
+    for (unsigned int i = 0; i < m_channels.size(); ++i) {
+        m_channels[i]->m_isAdded = false;
+        m_channels[i]->m_channel = 0;
+    }
+}
+}
+}
+
+namespace glitch {
+namespace collada {
 void IAnimationSetTemplate::addChannels(std::vector<const SChannel *, core::SAllocator<const SChannel *> > *, std::vector<const CAnimationTrackEx *, core::SAllocator<const CAnimationTrackEx *> > *)
 {
     for (unsigned int i = 0; i < m_channels.size(); ++i) {
@@ -64,13 +83,5 @@ void IAnimationSetTemplate::addChannels(std::vector<const SChannel *, core::SAll
         m_channels[i]->m_isAdded = true;
     }
 }
-
-void IAnimationSetTemplate::setUnAdded()
-{
-    for (unsigned int i = 0; i < m_channels.size(); ++i) {
-        m_channels[i]->m_isAdded = false;
-        m_channels[i]->m_channel = 0;
-    }
 }
-
-}}
+}

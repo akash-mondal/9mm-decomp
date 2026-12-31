@@ -8,7 +8,7 @@
 namespace glitch { namespace video {
 
 IRenderTarget::IRenderTarget(IVideoDriver *driver, const core::dimension2di &size)
-    : IReferenceCounted(0), m_videoDriver(driver), m_unk_C(size), m_unk_14(0, 0), m_unk_1C(core::position2d<int>(0, 0), size)
+    : IReferenceCounted(0), m_videoDriver(driver), m_unk_C(size), m_unk_14(0, 0), m_unk_1C(0, 0, size.Width, size.Height)
 {
 }
 

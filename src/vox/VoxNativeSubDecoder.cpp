@@ -39,8 +39,6 @@ int VoxNativeSubDecoder::Decode(void *out, int size)
         decoded = MixMultipleSegments(static_cast<short *>(out), bytes);
     } else if (m_activeSegmentCount == 1) {
         decoded = DecodeSegment(out, bytes, &m_currentSegment);
-    } else {
-        decoded = 0;
     }
 
     if (m_dyingSegment.m_state <= SegmentState::STATE_STOPPING)
@@ -150,7 +148,22 @@ void VoxNativeSubDecoder::UpdateSegmentsStates()
     }
 
     if (m_currentElement.m_unk_0 >= 0) {
-        bool isExtraSegment = IsExtraSegmentNeeded(rule);
+        bool isExtraSegment = false;
+        if (m_activeSegmentCount > 0) {
+            if (rule == 0) {
+                if (m_previousElement.m_unk_C == 1)
+                    isExtraSegment = true;
+                else if (m_currentElement.m_unk_8 == 1)
+                    isExtraSegment = true;
+            } else {
+                if (rule->m_type != 0)
+                    isExtraSegment = true;
+                else if (rule->m_fadeOutLength > 0.0f)
+                    isExtraSegment = true;
+            }
+        } else if (m_activeSegmentCount == 0) {
+            isExtraSegment = true;
+        }
         if (isExtraSegment && m_activeSegmentCount <= 2)
             ++m_activeSegmentCount;
 

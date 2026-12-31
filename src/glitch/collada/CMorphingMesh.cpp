@@ -74,18 +74,19 @@ int CMorphingMesh::onPrepareBufferForRendering(E_PREPARE_BUFFER_STEP step, video
     int result = m_unk_24[0].m_referenceCounted->onPrepareBufferForRendering(step, driver, index);
     if (step == EPBS_0) {
         const unsigned int flag = getBufferFlag(index);
-        if ((m_unk_14 & flag) && (m_unk_3C & flag)) {
+        const bool dirty = (m_unk_14 & flag) && (m_unk_3C & flag);
+        if (dirty) {
             morph(index);
             m_unk_3C &= ~flag;
         } else {
-            const boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_unk_18[index].m_referenceCounted;
+            boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_unk_18[index].m_referenceCounted;
             result = driver->getProcessBuffer(video::EPBT_1, getMorphedAttributes(m_unk_18[index].m_unk_4.get()), meshBuffer, false);
             if (result & PROCESS_BUFFER_IS_NEW) {
                 morph(index);
             }
         }
     } else {
-        const boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_unk_18[index].m_referenceCounted;
+        boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_unk_18[index].m_referenceCounted;
         result = driver->getProcessBuffer(video::EPBT_0, getMorphedAttributes(m_unk_18[index].m_unk_4.get()), meshBuffer, false);
         if (result & PROCESS_BUFFER_IS_NEW) {
             m_unk_14 |= getBufferFlag(index);
@@ -161,8 +162,9 @@ void CMorphingMesh::morph(unsigned int index)
 void CMorphingMesh::init(video::IVideoDriver *driver, bool isStatic)
 {
     m_unk_24[0].m_referenceCounted->init(driver, isStatic);
+    unsigned int i = 0;
     const unsigned int count = m_unk_24[0].m_referenceCounted->getMeshBufferCount();
-    for (unsigned int i = 0; i != count; ++i) {
+    for (; i != count; ++i) {
         const scene::CMeshBuffer *source = m_unk_24[0].m_referenceCounted->getMeshBuffer(i).get();
         scene::CMeshBuffer *meshBuffer = m_unk_18[i].m_referenceCounted.get();
         if (!meshBuffer) {
@@ -175,7 +177,7 @@ void CMorphingMesh::init(video::IVideoDriver *driver, bool isStatic)
         video::SVertexStream *stream = streams->getStreams();
         streams->setStream(stream, video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
         if (streams->m_unk_4 & ATTRIBUTE_NORMAL) {
-            streams->setStream(&stream[streams->m_unk_C + 1], video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
+            streams->setStream(stream + streams->m_unk_C + 1, video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
         }
 
         if (isStatic) {
@@ -194,7 +196,7 @@ void CMorphingMesh::instanciateMesh(video::IVideoDriver *driver, CRootSceneNode 
 
     boost::intrusive_ptr<IMesh> mesh;
     mesh = m_colladaDatabase.constructGeometry(driver, name);
-    if (!mesh) {
+    if (mesh.get() == 0) {
         mesh = m_colladaDatabase.constructController(driver, name, root);
     }
     m_unk_24.push_back(STarget(mesh, 1.0f));

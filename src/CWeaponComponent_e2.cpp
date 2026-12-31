@@ -137,17 +137,20 @@ int CWeaponComponent::GetClipSize() const
 
 bool CWeaponComponent::OwnerIsRemotePlayer() const
 {
+    bool result = false;
     if (m_gameObject == 0)
-        return false;
+        return result;
     if (m_gameObject->GetComponent(0x22) != 0)
         return true;
     if (MpManager::Singleton == 0)
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6e,
                "../../src/MultiplayerManager/MpManager.h");
     if (MpManager::Singleton == 0)
-        return false;
-    if (MpManager::Singleton->IsMultiplayerGame())
-        return m_gameObject->m_unk_175 == 0;
+        return result;
+    if (MpManager::Singleton->IsMultiplayerGame()) {
+        if (m_gameObject->m_unk_175 == 0)
+            return true;
+    }
     return false;
 }
 

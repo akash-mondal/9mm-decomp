@@ -1,7 +1,6 @@
 #include "glitch/scene/SAnimatedMesh.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/scene/IMesh.h"
+#include "glitch/scene/CMeshBuffer.h"
 
 unsigned int glitch::scene::SAnimatedMesh::getFrameCount() const
 {

@@ -12,15 +12,15 @@ void VoxMSWavSubDecoder::GoToNextDataChunk()
 {
     if (m_waveChunk && m_streamCursorInterface) {
         DataNode *node;
-        if (m_unk_C) {
+        if (!m_unk_C) {
+            node = m_waveChunk->m_unk_38;
+        } else {
             node = m_unk_C->m_unk_8;
             if (!node) {
                 m_unk_C = 0;
                 m_waveChunk->m_unk_28 = 0;
                 return;
             }
-        } else {
-            node = m_waveChunk->m_unk_38;
         }
         m_unk_C = node;
         m_streamCursorInterface->Seek(m_unk_C->m_offset + 8, 0);
@@ -60,16 +60,18 @@ int VoxMSWavSubDecoderPCM::Decode(void *out, int size)
     if (m_unk_20 >= static_cast<unsigned int>(m_waveChunk->m_unk_28))
         GoToNextDataChunk();
 
+    unsigned int chunkSize;
     int bytes = size - size % m_waveChunk->m_unk_20;
-    unsigned int chunkSize = m_waveChunk->m_unk_28;
+    chunkSize = m_waveChunk->m_unk_28;
     int decoded = 0;
     while (decoded < bytes) {
         int bytesRead;
-        if (chunkSize >= bytes - decoded + m_unk_20) {
+        const unsigned int pos = m_unk_20;
+        if (chunkSize >= bytes - decoded + pos) {
             bytesRead = m_streamCursorInterface->Read(static_cast<unsigned char *>(out) + decoded, bytes - decoded);
             m_unk_20 += bytesRead;
         } else {
-            bytesRead = m_streamCursorInterface->Read(static_cast<unsigned char *>(out) + decoded, chunkSize - m_unk_20);
+            bytesRead = m_streamCursorInterface->Read(static_cast<unsigned char *>(out) + decoded, chunkSize - pos);
             m_unk_20 = m_waveChunk->m_unk_28;
         }
         decoded += bytesRead;

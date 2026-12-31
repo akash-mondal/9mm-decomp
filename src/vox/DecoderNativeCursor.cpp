@@ -115,33 +115,31 @@ DecoderNativeCursor::DecoderNativeCursor(DecoderInterface *decoder, StreamCursor
     m_states = &static_cast<DecoderNative *>(m_decoderInterface)->m_states;
     m_fmtExtendedInfos = static_cast<DecoderNative *>(m_decoderInterface)->m_fmtExtendedInfos;
 
-    m_nativePlaylistsManager = new ((VoxMemHint)0, _VoxNewTag()) NativePlaylistsManager(static_cast<DecoderNative *>(m_decoderInterface)->m_nativePlaylistsManager);
-    if (!m_nativePlaylistsManager || !m_nativePlaylistsManager->IsValid()) {
-        m_trackParams.Reset();
-        return;
-    }
+    NativePlaylistsManager &sharedPlaylists = static_cast<DecoderNative *>(m_decoderInterface)->m_nativePlaylistsManager;
+    m_nativePlaylistsManager = new ((VoxMemHint)0, _VoxNewTag()) NativePlaylistsManager(sharedPlaylists);
+    if (m_nativePlaylistsManager && m_nativePlaylistsManager->IsValid()) {
+        if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_PCM) {
+            m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager);
+            m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderPCMState(m_nativePlaylistsManager);
+            m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderPCMState(m_nativePlaylistsManager);
+        } else if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_IMA_ADPCM) {
+            m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderIMAADPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager);
+            m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderIMAADPCMState(m_nativePlaylistsManager);
+            m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderIMAADPCMState(m_nativePlaylistsManager);
+        } else if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_MS_ADPCM) {
+            m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderMSADPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager, m_fmtExtendedInfos);
+            m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderMSADPCMState(m_nativePlaylistsManager);
+            m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderMSADPCMState(m_nativePlaylistsManager);
+        }
 
-    if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_PCM) {
-        m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager);
-        m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderPCMState(m_nativePlaylistsManager);
-        m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderPCMState(m_nativePlaylistsManager);
-    } else if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_IMA_ADPCM) {
-        m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderIMAADPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager);
-        m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderIMAADPCMState(m_nativePlaylistsManager);
-        m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderIMAADPCMState(m_nativePlaylistsManager);
-    } else if (m_nativeChunks->m_format.m_formatTag == NativeFormat::FORMAT_MS_ADPCM) {
-        m_voxNativeSubDecoder = new ((VoxMemHint)0, _VoxNewTag()) VoxNativeSubDecoderMSADPCM(stream, m_nativeChunks, m_states, m_audioSegments, m_segmentCues, m_transitionRules, m_transitions, m_stateIndices, m_nativePlaylistsManager, m_fmtExtendedInfos);
-        m_olderSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderMSADPCMState(m_nativePlaylistsManager);
-        m_newerSnapshot = new ((VoxMemHint)0, _VoxNewTag()) NativeSubDecoderMSADPCMState(m_nativePlaylistsManager);
-    }
-
-    if (!m_voxNativeSubDecoder)
-        printf("[VOX W%d] Assertion failed (%s:%d): Could not initialize Vox native subdecoder\n", 1, "DecoderNativeCursor", 0x100);
-    if (m_voxNativeSubDecoder) {
-        m_trackParams = m_voxNativeSubDecoder->GetTrackParams();
-        if (m_olderSnapshot && m_newerSnapshot && m_olderSnapshot->m_nativePlaylistsManager && m_newerSnapshot->m_nativePlaylistsManager) {
-            m_snapshotInterval = static_cast<int>(m_trackParams.m_samplingRate * m_trackParams.m_numChannels * 1000 / 500.0f);
-            return;
+        if (!m_voxNativeSubDecoder)
+            printf("[VOX W%d] Assertion failed (%s:%d): Could not initialize Vox native subdecoder\n", 1, "DecoderNativeCursor", 0x100);
+        if (m_voxNativeSubDecoder) {
+            m_trackParams = m_voxNativeSubDecoder->GetTrackParams();
+            if (m_olderSnapshot && m_newerSnapshot && m_olderSnapshot->m_nativePlaylistsManager && m_newerSnapshot->m_nativePlaylistsManager) {
+                m_snapshotInterval = static_cast<int>(m_trackParams.m_samplingRate * m_trackParams.m_numChannels * 1000 / 500.0f);
+                return;
+            }
         }
     }
     m_trackParams.Reset();
@@ -177,8 +175,8 @@ bool DecoderNativeCursor::ParseFile()
     int position;
     int chunkPosition = 0;
     while (chunkPosition < dataSize) {
-        header = *reinterpret_cast<ChunkHeader *>(data + chunkPosition);
-        position = chunkPosition + sizeof(header);
+        memcpy(&header, data + chunkPosition, sizeof(header));
+        position = chunkPosition + static_cast<int>(sizeof(header));
         if (header.m_id == CHUNK_FORMAT) {
             m_nativeChunks->m_formatId = header.m_id;
             m_nativeChunks->m_formatSize = header.m_size;
@@ -191,13 +189,14 @@ bool DecoderNativeCursor::ParseFile()
             static_cast<DecoderNative *>(m_decoderInterface)->CreateSegmentsInfoContainers(count, recordSize);
             m_audioSegments = &static_cast<DecoderNative *>(m_decoderInterface)->m_audioSegments;
             m_segmentCues = &static_cast<DecoderNative *>(m_decoderInterface)->m_segmentCues;
-            if (!m_audioSegments->m_segments)
+            AudioSegment *segment = m_audioSegments->m_segments;
+            if (!segment)
                 return false;
             position += sizeof(int);
-            AudioSegment *segments = m_audioSegments->m_segments;
             for (int i = 0; i < count; ++i) {
-                memcpy(&segments[i], data + position, recordSize);
+                memcpy(segment, data + position, recordSize);
                 position += recordSize;
+                ++segment;
                 cuePosition = 0;
                 (*m_segmentCues)[i].push_back(cuePosition);
             }
@@ -245,13 +244,14 @@ bool DecoderNativeCursor::ParseFile()
             int recordSize = (header.m_size - sizeof(int)) / count;
             static_cast<DecoderNative *>(m_decoderInterface)->CreateTransitionRulesContainer(count, recordSize);
             m_transitionRules = &static_cast<DecoderNative *>(m_decoderInterface)->m_transitionRules;
-            if (!m_transitionRules->m_rules)
+            TransitionRule *rule = m_transitionRules->m_rules;
+            if (!rule)
                 return false;
             position += sizeof(int);
-            TransitionRule *rules = m_transitionRules->m_rules;
             for (int i = 0; i < count; ++i) {
-                memcpy(&rules[i], data + position, recordSize);
+                memcpy(rule, data + position, recordSize);
                 position += recordSize;
+                ++rule;
             }
         } else if (header.m_id == CHUNK_PLAYLISTS) {
             int count = *reinterpret_cast<int *>(data + position);

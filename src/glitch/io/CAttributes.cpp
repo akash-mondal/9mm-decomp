@@ -3826,3 +3826,46 @@ core::matrix4 CVector4DAttribute::getMatrix()
 }
 
 }}
+
+namespace glitch { namespace core {
+static const float fast_atof_table[] = {1.0f, 0.1f, 0.01f, 0.001f, 0.0001f, 0.00001f, 0.000001f, 0.0000001f, 0.00000001f, 0.000000001f};
+} }
+
+const char *glitch::core::fast_atof_move(const char *p, float &out)
+{
+    bool neg = false;
+    if (*p == '-') { neg = true; p = p + 1; }
+    unsigned int ip = 0;
+    const char *q = p;
+    for (; static_cast<unsigned char>(*q - '0') <= 9u; ++q) {
+        ip = *q + 10 * ip - '0';
+    }
+    p = q;
+    float f = static_cast<float>(ip);
+    if (*p == '.') {
+        const char *start = p + 1;
+        unsigned int fp = 0;
+        q = start;
+        for (; static_cast<unsigned char>(*q - '0') <= 9u; ++q) {
+            fp = *q + 10 * fp - '0';
+        }
+        f = f + static_cast<float>(fp) * glitch::core::fast_atof_table[q - start];
+        p = q;
+        if (*p == 'e') {
+            bool eneg = (p[1] == '-');
+            q = p + 1;
+            if (eneg) q = p + 2;
+            unsigned int ev = 0;
+            for (; static_cast<unsigned char>(*q - '0') <= 9u; ++q) {
+                ev = *q + 10 * ev - '0';
+            }
+            float e = static_cast<float>(ev);
+            if (eneg) e = -e;
+            f = f * static_cast<float>(pow(10.0, static_cast<double>(e)));
+            p = q;
+        }
+    }
+    if (neg) f = -f;
+    out = f;
+    return p;
+}

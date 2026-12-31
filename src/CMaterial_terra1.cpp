@@ -283,7 +283,6 @@ CMaterial::CMaterial(
     const detail::material::SRenderState *renderState)
     : m_unk_0(0)
     , m_unk_4(renderer)
-    , m_data(0)
 {
     m_stateWithoutRenderState.m_unk_0 = state.m_unk_0;
     m_stateWithoutRenderState.m_unk_1 = state.m_unk_1;

@@ -103,8 +103,9 @@ int CSoundPortalComponent::PlayerHasPassedThrough() const
 
     if (m_unk_10.getIntersectionWithLimitedLine(previousPosition, currentPosition, intersection)) {
         CGameObject *object = m_gameObject;
+        const float scaleY = object->m_scale.Y;
         const float halfWidth = object->m_scale.X * 100.0f * 0.5f;
-        const float halfHeight = object->m_scale.Y * 100.0f * 0.5f;
+        const float halfHeight = scaleY * 100.0f * 0.5f;
         const float objectX = object->m_unk_58.X;
         const float objectY = object->m_unk_58.Y;
 
@@ -138,6 +139,4 @@ void CSoundPortalComponent::ReInit()
 CSoundPortalComponent::CSoundPortalComponent(CGameObject *gameObject)
     : IComponent(gameObject)
 {
-    m_unk_10.Normal = glitch::core::vector3df(0.0f, 1.0f, 0.0f);
-    m_unk_10.D = -0.0f;
 }

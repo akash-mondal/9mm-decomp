@@ -120,7 +120,10 @@ void CImage::copyToScaling(const boost::intrusive_ptr<CImage> &target, int bias)
         return;
 
     if (target->m_unk_10.Width == m_unk_10.Width && target->m_unk_10.Height == m_unk_10.Height) {
-        copyTo(target, core::position2d<int>(0, 0), core::recti(0, 0, target->m_unk_10.Width, target->m_unk_10.Height), 0, 0);
+        const int w = target->m_unk_10.Width;
+        const int h = target->m_unk_10.Height;
+        core::position2d<int> pos(0, 0);
+        copyTo(target, pos, core::recti(0, 0, w, h), 0, 0);
     } else {
         copyToScaling(target->m_unk_8, target->m_unk_10.Width, target->m_unk_10.Height, target->m_unk_20, bias, 0);
     }

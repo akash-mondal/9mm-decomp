@@ -655,8 +655,8 @@ void CCommonGLDriverBase::initExtensions(const unsigned char *extensions)
         return;
 
     core::SScopedProcessArray<char> names(strlen(reinterpret_cast<const char *>(extensions)) + 1);
-    char *name = names.get();
     os::Printer::log("Available OpenGL extensions:", ELOGL_1);
+    char *name = names.get();
     for (char *end = name; *extensions; ++extensions, ++end) {
         *end = *extensions;
         if (*extensions == ' ') {

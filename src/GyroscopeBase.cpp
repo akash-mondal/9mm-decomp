@@ -26,11 +26,10 @@ void GyroscopeBase::RegisterForEvents(GyroscopeControl *control)
 void GyroscopeBase::moved(float a1, float a2, float a3, float a4, float a5, float a6)
 {
     const float previous44 = m_unk_44;
-    const float previous4C = m_unk_4C;
-    const float previous54 = m_unk_54;
-
     m_unk_40 = previous44;
+    const float previous4C = m_unk_4C;
     m_unk_48 = previous4C;
+    const float previous54 = m_unk_54;
     m_unk_50 = previous54;
     m_unk_4C = a4;
     m_unk_44 = a5;

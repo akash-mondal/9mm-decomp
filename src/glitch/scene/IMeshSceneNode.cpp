@@ -1,7 +1,5 @@
 #include "glitch/ps/PSConstants.h"
 #include "glitch/scene/IMeshSceneNode.h"
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch {
 namespace scene {

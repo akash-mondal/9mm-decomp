@@ -1,7 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/scene/CAppendMeshBuffer.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/CVertexStreams.h"

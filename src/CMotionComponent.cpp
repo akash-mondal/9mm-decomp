@@ -1461,8 +1461,10 @@ CMotionComponent::~CMotionComponent()
 {
     if (m_componentMotion && m_componentMotion != m_unk_8)
         delete m_componentMotion;
-    delete m_navPath;
-    m_navPath = NULL;
+    if (m_navPath) {
+        delete m_navPath;
+        m_navPath = NULL;
+    }
 }
 
 void CMotionComponent::Load(CMemoryStream *stream)
@@ -1553,7 +1555,8 @@ void CMotionComponent::UnpauseRotation()
 
 void CMotionComponent::LookInDirection(const glitch::core::vector3df &direction)
 {
-    const float yaw = static_cast<float>(glitch::core::vector2df(direction.X, direction.Y).getAngleTrig()) - 90.0f;
+    float yaw = static_cast<float>(glitch::core::vector2df(direction.X, direction.Y).getAngleTrig());
+    yaw -= 90.0f;
     IComponent::m_gameObject->SetRotation(glitch::core::vector3df(0.0f, 0.0f, yaw));
 }
 

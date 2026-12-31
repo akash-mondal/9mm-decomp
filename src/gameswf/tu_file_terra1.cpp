@@ -60,19 +60,17 @@ int buffered_seek(int pos, void *appdata)
 void tu_file::read_fully(membuf *buf, int bytes)
 {
     int remaining = (bytes == -1) ? buf->m_unk_0 : bytes;
-    for (int i = 0;;) {
-        if (get_eof()) {
-            break;
-        }
-        if (remaining <= 0) {
-            break;
-        }
+    int i = 0;
+    while (!get_eof() && remaining > 0) {
         int got = read_bytes(static_cast<unsigned char *>(buf->m_unk_8) + i, remaining);
-        if (get_error() != 0 || got <= 0) {
+        if (get_error() != 0) {
             break;
         }
-        remaining -= got;
+        if (got <= 0) {
+            break;
+        }
         i += got;
+        remaining -= got;
     }
 }
 

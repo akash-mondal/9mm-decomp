@@ -46,9 +46,10 @@ void DataPacketLobby::addPacket(DataPacket *packet)
 int DataPacketLobby::addShortLenString(const char *string, short length)
 {
     if (string && length != 0 && (length + m_unk_C <= m_messageBody || AllocateMoreMomery())) {
-        reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C] = (length & 0xff00) >> 8;
-        reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C + 1] = length;
-        m_unk_C += 2;
+        int offset = m_unk_C;
+        reinterpret_cast<unsigned char *>(m_messageBody_8)[offset] = static_cast<unsigned char>((length & 0xff00) >> 8);
+        reinterpret_cast<unsigned char *>(m_messageBody_8)[offset + 1] = static_cast<unsigned char>(length);
+        m_unk_C = offset + 2;
         XP_API_MEMCPY(reinterpret_cast<unsigned char *>(m_messageBody_8) + m_unk_C, string, length);
         m_unk_C += length;
         return 1;
@@ -114,9 +115,10 @@ int DataPacketLobby::addShort(short value)
 {
     if (m_unk_C + 2 > m_messageBody && !AllocateMoreMomery())
         return 0;
-    reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C] = (value & 0xff00) >> 8;
-    reinterpret_cast<unsigned char *>(m_messageBody_8)[m_unk_C + 1] = value;
-    m_unk_C += 2;
+    int offset = m_unk_C;
+    reinterpret_cast<unsigned char *>(m_messageBody_8)[offset] = (value & 0xff00) >> 8;
+    reinterpret_cast<unsigned char *>(m_messageBody_8)[offset + 1] = static_cast<unsigned char>(value);
+    m_unk_C = offset + 2;
     return 1;
 }
 

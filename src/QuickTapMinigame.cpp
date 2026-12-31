@@ -70,7 +70,8 @@ void QuickTapMinigame::StopGame()
     m_unk_4->SetState(4);
     m_unk_8->SetState(4);
 
-    if (m_unk_4->m_unk_74 >= m_unk_14 && !m_unk_C && m_unk_8->m_unk_74 >= m_unk_14)
+    const bool ok = m_unk_4->m_unk_74 >= m_unk_14 && !m_unk_C && m_unk_8->m_unk_74 >= m_unk_14;
+    if (ok)
         m_unk_18 = true;
     else
         m_unk_18 = false;

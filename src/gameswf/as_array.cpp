@@ -33,6 +33,15 @@ void as_array::pop(as_value *out)
     m_unk_4C.pop_back();
 }
 
+static inline bool is_index_name(const tu_stringi &name)
+{
+    for (const char *p = name.m_string; *p; ++p) {
+        if (*p < '0' || *p > '9')
+            return false;
+    }
+    return true;
+}
+
 bool as_array::get_member(const tu_stringi &name, as_value *out)
 {
     if (get_builtin(BUILTIN_OBJECT_7, name, out)) {
@@ -44,12 +53,7 @@ bool as_array::get_member(const tu_stringi &name, as_value *out)
     if (as_object::get_member(name, out))
         return true;
 
-    for (const char *p = name.m_string; *p; ++p) {
-        if (*p < '0' || *p > '9')
-            return false;
-    }
-
-    return get_member(std::atoi(name.m_string.c_str()), out);
+    return is_index_name(name) && get_member(std::atoi(name.m_string.c_str()), out);
 }
 
 bool as_array::set_member(const tu_stringi &name, const as_value &value)

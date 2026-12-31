@@ -132,13 +132,14 @@ void CPlaneSceneNode::GenerateBoxVertices()
     MapBufferWrite vertexMap(m_unk_14C, kMapWrite);
     PlaneVertex *vertices = reinterpret_cast<PlaneVertex *>(vertexMap.m_vertex);
 
-    vertices[0].y = -halfHeight;
+    const float negHeight = -halfHeight;
     vertices[0].x = -halfWidth;
+    vertices[0].y = negHeight;
     vertices[0].z = 0.0f;
     vertices[0].color = m_gameObject.raw();
 
     vertices[1].x = halfWidth;
-    vertices[1].y = -halfHeight;
+    vertices[1].y = negHeight;
     vertices[1].z = 0.0f;
     vertices[1].color = m_gameObject.raw();
 

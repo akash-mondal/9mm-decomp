@@ -10,6 +10,8 @@
 #include "glitch/video/detail/IMaterialParameters.h"
 #include "functions.h"
 #include <algorithm>
+#include <memory>
+#include <boost/iterator/indirect_iterator.hpp>
 #include <boost/iterator/reverse_iterator.hpp>
 
 namespace glitch { namespace video {
@@ -20,14 +22,12 @@ const unsigned short GlobalParameterBit = 0x8000;
 
 typedef std::list<STechnique, core::SProcessBufferAllocator<STechnique> > TechniqueList;
 
-unsigned short getBindingCount(const IShader::SParameterList &list)
+unsigned short getBindingCount(const IShader *shader)
 {
-    return list.m_count - list.m_automaticCount;
-}
-
-unsigned int getBindingCount(const IShader *shader)
-{
-    return getBindingCount(shader->m_parameterLists[1]) + getBindingCount(shader->m_parameterLists[0]);
+    unsigned short count = 0;
+    for (int stage = 0; stage < 2; ++stage)
+        count += shader->m_parameterLists[stage].m_count - shader->m_parameterLists[stage].m_automaticCount;
+    return count;
 }
 
 bool isTexture(int type)
@@ -184,8 +184,11 @@ CMaterialRenderer::CMaterialRenderer(
                 for (const SShaderParameterBinding *current = records, *end = records + count; current != end; ++current) {
                     if (current->m_unk_2 & GlobalParameterBit) {
                         --globalBegin;
-                        globalBegin->m_unk_2 = current->m_unk_2 & ~GlobalParameterBit;
-                        globalBegin->m_unk_0 = ((current->m_unk_0 >> 15) << 15) | (current->m_unk_0 & 0x7fff);
+                        const unsigned int globalId = current->m_unk_2 & ~GlobalParameterBit;
+                        globalBegin->m_unk_2 = globalId;
+                        const unsigned short stage = current->m_unk_0 >> 15;
+                        const unsigned int index = current->m_unk_0 & 0x7fff;
+                        globalBegin->m_unk_0 = (stage << 15) | index;
                     } else {
                         const unsigned short type = parameters[current->m_unk_2]->m_type;
                         if (isTexture(type) || type == 0x11)
@@ -206,7 +209,9 @@ CMaterialRenderer::CMaterialRenderer(
                 textureCount = 0;
                 records = 0;
             }
-            void *boundIds = source.m_unk_24 ? ids : 0;
+            void *boundIds = 0;
+            if (source.m_unk_24)
+                boundIds = ids;
             new (target) SRenderPass(source, boundIds, records, otherCount, textureCount);
             ids = nextIds;
         }
@@ -214,9 +219,7 @@ CMaterialRenderer::CMaterialRenderer(
         passes += it->m_unk_4;
     }
 
-    SShaderParameterDef *parameter = m_unk_20;
-    for (const SShaderParameterDef *const *it = parameters, *const *end = parameters + parameterCount; it != end; ++it, ++parameter)
-        new (parameter) SShaderParameterDef(**it);
+    std::uninitialized_copy(boost::make_indirect_iterator(parameters), boost::make_indirect_iterator(parameters + parameterCount), m_unk_20);
 
     if (m_unk_14)
         memset(const_cast<unsigned char *>(m_unk_24), 0, m_unk_14);
@@ -230,28 +233,26 @@ CMaterialRenderer::~CMaterialRenderer()
 {
     reinterpret_cast<detail::IMaterialParameters<CMaterialRenderer, ISharedMemoryBlockHeader<CMaterialRenderer> > *>(this)->dropParameters();
 
-    for (unsigned char t = 0; t < m_unk_10; ++t) {
-        const STechnique &tech = m_unk_18[t];
-        for (unsigned char p = 0; p < tech.m_unk_4; ++p) {
-            SRenderPass &pass = tech.m_renderPass[p];
+    unsigned char techniqueCount = m_unk_10;
+    for (unsigned char t = 0; t != techniqueCount; ++t) {
+        const STechnique &technique = m_unk_18[t];
+        unsigned char passCount = technique.m_unk_4;
+        for (unsigned char p = 0; p != passCount; ++p) {
+            SRenderPass &pass = technique.m_renderPass[p];
             if (m_videoDriver) {
-                const unsigned short *ids = static_cast<const unsigned short *>(pass.m_unk_24);
+                const unsigned short *id = static_cast<const unsigned short *>(pass.m_unk_24);
                 const unsigned short count = getBindingCount(pass.m_shader.get());
-                for (unsigned short i = 0; i < count; ++i) {
-                    if (ids[i] & 0x8000)
-                        m_videoDriver->m_globalMaterialParameterManager->dropInternal(ids[i] & 0x7fff);
+                for (const unsigned short *end = id + count; id != end; ++id) {
+                    if (*id & GlobalParameterBit)
+                        m_videoDriver->m_globalMaterialParameterManager->dropInternal(*id & ~GlobalParameterBit);
                 }
             }
-            if (pass.m_shader)
-                pass.m_shader->drop();
+            pass.~SRenderPass();
         }
     }
 
-    for (unsigned char t = 0; t < m_unk_10; ++t)
-        m_unk_18[t].~STechnique();
-
-    for (unsigned short i = 0; i < m_unk_E; ++i)
-        m_unk_20[i].~SShaderParameterDef();
+    std::_Destroy(m_unk_18, m_unk_18 + m_unk_10);
+    std::_Destroy(m_unk_20, m_unk_20 + m_unk_E);
 }
 
 boost::intrusive_ptr<CMaterialRenderer> CMaterialRenderer::allocate(

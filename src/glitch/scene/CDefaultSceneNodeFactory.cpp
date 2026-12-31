@@ -28,8 +28,13 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/scene/IAnimatedMesh.h"
+#include "glitch/video/ITexture.h"
+
+namespace glitch { namespace scene {
+boost::intrusive_ptr<glitch::scene::IMesh> createSphereMesh(unsigned int, glitch::video::IVideoDriver *, float, unsigned int, unsigned int);
+boost::intrusive_ptr<glitch::scene::IMesh> createCubeMesh(unsigned int, glitch::video::IVideoDriver *, float);
+}}
 
 namespace glitch { namespace scene {
 

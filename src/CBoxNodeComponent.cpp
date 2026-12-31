@@ -123,7 +123,7 @@ void CBoxNodeComponent::Init()
     m_gameObject->GetSceneNode()->setPosition(m_gameObject->m_unk_58);
     m_gameObject->GetSceneNode()->setScale(m_gameObject->m_scale);
 
-    glitch::core::matrix4 mat(glitch::core::matrix4::E_CONSTRUCTOR_2);
+    glitch::core::matrix4 mat;
     const glitch::core::vector3df rad(
         m_gameObject->m_unk_64.X * kDegToRad,
         m_gameObject->m_unk_64.Y * kDegToRad,

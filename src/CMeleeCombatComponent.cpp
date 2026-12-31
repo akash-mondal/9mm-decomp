@@ -94,7 +94,7 @@ bool CMeleeCombatComponent::MayStartCombat()
     if (dir.dotProduct(owner->m_unk_A8) < -1.0f) {
         return false;
     }
-    return -1.0f <= (-dir).dotProduct(player->m_unk_A8);
+    return !((-dir).dotProduct(player->m_unk_A8) < -1.0f);
 }
 
 void CMeleeCombatComponent::Update(int deltaTime)

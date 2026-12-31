@@ -110,6 +110,7 @@ DefaultDataPacket::~DefaultDataPacket()
         ::operator delete(reinterpret_cast<void *>(m_ip));
         m_ip = 0;
     }
+    this->DataPacket::~DataPacket();
 }
 
 void DefaultDataPacket::addPacket(DataPacket *packet)

@@ -1,6 +1,5 @@
 #include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CDefaultSceneNodeAnimatorFactory.h"
-#include "functions.h"
 #include "glitch/core/quaternion.h"
 #include "glitch/core/vector3d.h"
 #include "glitch/gui/ICursorControl.h"
@@ -17,7 +16,6 @@
 #include "glitch/scene/CSceneNodeAnimatorTexture.h"
 #include "glitch/scene/ISceneNode.h"
 #include "glitch/video/ITexture.h"
-#include "globals.h"
 #include "glitch/irrNames.h"
 #include <cstring>
 

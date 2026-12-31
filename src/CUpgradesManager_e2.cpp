@@ -110,7 +110,7 @@ bool CUpgradesManager::AwardItem(int itemID, int amount)
     } else if (static_cast<unsigned int>(itemID - 16) <= 7) {
         BuyExplosiveBullets((itemID - 16) / 2, amount);
     } else if (static_cast<unsigned int>(itemID - 24) <= 44) {
-        m_unk_10[itemID - 24] = 1;
+        *(m_unk_10 + itemID - 24) = 1;
     }
     return true;
 }

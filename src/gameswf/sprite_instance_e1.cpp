@@ -77,3 +77,54 @@ gameswf::tu_string gameswf::sprite_instance::call_method(const char *text, games
 {
     return gameswf::call_method(get_environment(), this, text, a_as_value, value);
 }
+
+bool gameswf::sprite_instance::hit_test(gameswf::character* ch)
+{
+	gameswf::rect this_bound;
+	get_bound(&this_bound);
+	gameswf::rect ch_bound;
+	ch->get_bound(&ch_bound);
+	if (ch_bound.m_unk_8 > this_bound.m_unk_C)
+		return false;
+	if (this_bound.m_unk_8 > ch_bound.m_unk_C)
+		return false;
+	if (ch_bound.m_unk_0 > this_bound.m_unk_4)
+		return false;
+	return this_bound.m_unk_0 <= ch_bound.m_unk_4;
+}
+
+bool gameswf::sprite_instance::on_event(const gameswf::event_id &id)
+{
+	if (this)
+		add_ref();
+
+	bool result = false;
+	{
+		const gameswf::tu_stringi *name = id.get_function_name();
+		gameswf::as_value method;
+		if (gameswf::as_object::get_member(*name, &method))
+		{
+			int nargs = 0;
+			const gameswf::array<gameswf::as_value> *args = reinterpret_cast<const gameswf::array<gameswf::as_value> *>(id.m_unk_4);
+			if (args)
+			{
+				nargs = args->size();
+				for (int i = nargs - 1; i >= 0; i--)
+				{
+					get_environment()->m_as_value.push_back((*args)[i]);
+				}
+			}
+
+			const char *nm = name->m_string.c_str();
+			int top = get_environment()->m_as_value.size() - 1;
+			gameswf::as_value self(this);
+			gameswf::call_method(method, get_environment(), self, nargs, top, nm);
+
+			get_environment()->drop(nargs);
+			result = true;
+		}
+	}
+	if (this)
+		drop_ref();
+	return result;
+}

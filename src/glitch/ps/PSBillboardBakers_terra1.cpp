@@ -95,10 +95,18 @@ void PSBillboardTexCoordsBaker<GNPSParticle>::getPerParticleTexCoords(
     const IParticleContext<GNPSParticle> *,
     __gnu_cxx::__normal_iterator<const GNPSParticle *, std::vector<GNPSParticle, core::SAllocator<GNPSParticle> > > particle)
 {
-    TexCoords[0] = core::vector2df(particle->m_uvMin.X, particle->m_uvMin.Y);
-    TexCoords[1] = core::vector2df(particle->m_uvMin.X, particle->m_uvMax.Y);
-    TexCoords[2] = core::vector2df(particle->m_uvMax.X, particle->m_uvMax.Y);
-    TexCoords[3] = core::vector2df(particle->m_uvMax.X, particle->m_uvMin.Y);
+    const float minX = particle->m_uvMin.X;
+    TexCoords[0].X = minX;
+    const float minY = particle->m_uvMin.Y;
+    TexCoords[0].Y = minY;
+    const float maxY = particle->m_uvMax.Y;
+    TexCoords[1].X = minX;
+    TexCoords[1].Y = maxY;
+    const float maxX = particle->m_uvMax.X;
+    TexCoords[2].X = maxX;
+    TexCoords[2].Y = maxY;
+    TexCoords[3].X = maxX;
+    TexCoords[3].Y = minY;
 }
 
 template<>

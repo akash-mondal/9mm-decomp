@@ -1,6 +1,4 @@
 #include "glitch/gui/IGUIElement.h"
-#include "functions.h"
-#include "globals.h"
 
 void glitch::gui::IGUIElement::setID(int value)
 {

@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **10,489** | **1,631 KB** |
-| Rewritten, every branch tested or bytes identical | 10,959 | 1,741 KB |
-| Rewritten, some branches not reached by the test | 697 | 573 KB |
-| Rewritten, cannot be run by the test yet | 213 | 181 KB |
-| **To write in all** | **13,059** | **2,765 KB** |
+| **Byte for byte the original** | **10,603** | **1,651 KB** |
+| Rewritten, every branch tested or bytes identical | 11,007 | 1,758 KB |
+| Rewritten, some branches not reached by the test | 710 | 574 KB |
+| Rewritten, cannot be run by the test yet | 195 | 173 KB |
+| **To write in all** | **13,060** | **2,765 KB** |
 
-Of the original's 716 source files, **272 are fully linked**: 123 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 7,010 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **272 are fully linked**: 123 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 7,007 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **89.3 %** of the functions, **83.7 %** of the code.
+Tested so far: **89.7 %** of the functions, **84.3 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,11 +26,11 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 413 | 717 |
+| `(free functions)` | 414 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 192 | 193 |
 | `glitch::io::CAttributes` | 192 | 192 |
+| `CLevel` | 115 | 117 |
 | `glitch::video::CNullDriver` | 114 | 115 |
-| `CLevel` | 111 | 117 |
 | `MpManager` | 94 | 98 |
 | `PlayerComponent` | 85 | 87 |
 | `CGameObject` | 76 | 81 |

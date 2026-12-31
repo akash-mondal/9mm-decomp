@@ -9,6 +9,12 @@ glitch::collada::CLightSceneNode::~CLightSceneNode()
 {
 }
 
+char *glitch::collada::CLightSceneNode::getUID() const
+{
+    return const_cast<char *>(m_light->m_unk_0);
+}
+
+// place unknown
 glitch::collada::CLightSceneNode::CLightSceneNode(const glitch::collada::CColladaDatabase &database, glitch::collada::SLight &light)
     : glitch::scene::CLightSceneNode(true), glitch::collada::IObject(database), m_light(&light)
 {
@@ -48,9 +54,4 @@ glitch::collada::CLightSceneNode::CLightSceneNode(const glitch::collada::CCollad
         break;
     }
     doLightRecalc();
-}
-
-char *glitch::collada::CLightSceneNode::getUID() const
-{
-    return const_cast<char *>(m_light->m_unk_0);
 }

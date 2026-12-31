@@ -41,7 +41,6 @@ DecoderCursorInterface *DecoderRaw::CreateNewCursor(StreamCursorInterface *strea
     cursor->m_decoderInterface = this;
     cursor->m_streamCursor = stream;
     cursor->m_loop = false;
-    new (cursor) DecoderRawCursor;
     cursor->m_trackParams.m_numChannels = static_cast<int>(reinterpret_cast<unsigned long>(m_param));
     cursor->m_trackParams.m_samplingRate = m_unk_8;
     cursor->m_trackParams.m_bitsPerSample = m_unk_C;

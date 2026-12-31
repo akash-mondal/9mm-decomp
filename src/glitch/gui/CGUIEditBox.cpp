@@ -4,7 +4,6 @@
 
 #include "glitch/gui/CGUIEditBox.h"
 #include "glitch/gui/IGUIElement_bodies.h"
-#include "functions.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIEditBox.h"
 #include "glitch/gui/IGUIElement.h"
@@ -19,6 +18,12 @@
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 #include "glitch/IOSOperator.h"
+#include "glitch/gui/IGUIToolBar.h"
+
+namespace glitch { namespace core {
+glitch::core::stringc stringw2stringc(const glitch::core::stringw &);
+glitch::core::stringc stringw2stringc(const wchar_t *);
+}}
 
 namespace glitch { namespace core {
 stringw stringc2stringw(const char *);

@@ -14,6 +14,8 @@ template<typename T0> struct aabbox3d {
     // inlined everywhere in the original (from Irrlicht 1.5.1)
     FORCE_INLINE aabbox3d(): MinEdge(-1,-1,-1), MaxEdge(1,1,1) {}
     FORCE_INLINE aabbox3d(const vector3d<T0>& min, const vector3d<T0>& max): MinEdge(min), MaxEdge(max) {}
+    // the six values of a box in a data file: minimum, then maximum
+    FORCE_INLINE explicit aabbox3d(const T0 *values): MinEdge(*reinterpret_cast<const vector3d<T0> *>(values)), MaxEdge(*reinterpret_cast<const vector3d<T0> *>(values + 3)) {}
     FORCE_INLINE aabbox3d(const vector3d<T0>& init): MinEdge(init), MaxEdge(init) {}
     FORCE_INLINE aabbox3d(T0 minx, T0 miny, T0 minz, T0 maxx, T0 maxy, T0 maxz): MinEdge(minx, miny, minz), MaxEdge(maxx, maxy, maxz) {}
     FORCE_INLINE bool operator==(const aabbox3d<T0>& other) const { return (MinEdge == other.MinEdge && other.MaxEdge == MaxEdge);}

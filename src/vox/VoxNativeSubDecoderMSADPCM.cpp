@@ -574,11 +574,12 @@ int VoxMSWavSubDecoderMSADPCM::Decode(void *out, int size)
             m_unk_38 = DecodeBlock(m_unk_2C);
             m_unk_3C = 0;
         }
+        const int channels = m_unk_10;
         int samples = m_unk_38 - m_unk_3C;
         if (samplesLeft <= samples)
             samples = samplesLeft;
-        memcpy(static_cast<short *>(out) + (samplesWanted - samplesLeft) * m_unk_10, m_unk_2C + m_unk_3C * m_unk_10,
-               m_unk_10 * samples * sizeof(short));
+        memcpy(static_cast<short *>(out) + (samplesWanted - samplesLeft) * channels, m_unk_2C + m_unk_3C * channels,
+               channels * samples * sizeof(short));
         samplesLeft -= samples;
         m_unk_3C += samples;
         m_unk_40 += samples;
@@ -659,13 +660,17 @@ VoxMSWavSubDecoderMSADPCM::VoxMSWavSubDecoderMSADPCM(StreamCursorInterface *stre
     m_unk_34 = m_streamCursorInterface->Tell();
 
     m_unk_2C = static_cast<short *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20 * 4)));
-    if (m_unk_2C)
-        m_unk_44 = static_cast<unsigned char *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20)));
-    if (!m_unk_2C || !m_unk_44) {
-        if (m_unk_2C) {
-            VoxFree(m_unk_2C);
-            m_unk_2C = 0;
-        }
+    if (!m_unk_2C) {
+        m_unk_10 = 0;
+        m_unk_14 = 0;
+        m_unk_18 = 0;
+        m_unk_1C = 0;
+        return;
+    }
+    m_unk_44 = static_cast<unsigned char *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20)));
+    if (!m_unk_44) {
+        VoxFree(m_unk_2C);
+        m_unk_2C = 0;
         m_unk_10 = 0;
         m_unk_14 = 0;
         m_unk_18 = 0;

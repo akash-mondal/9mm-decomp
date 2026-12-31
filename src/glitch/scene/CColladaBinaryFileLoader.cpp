@@ -7,8 +7,7 @@
 #include "glitch/scene/CEmptySceneNode.h"
 #include "glitch/scene/CSceneManager.h"
 #include "glitch/scene/IAnimatedMesh.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/io/IFileSystem.h"
 
 glitch::scene::CColladaBinaryFileLoader::CColladaBinaryFileLoader(glitch::scene::CSceneManager *sceneManager, const boost::intrusive_ptr<glitch::io::IFileSystem> &fileSystem)
     : m_sceneManager(sceneManager), m_fileSystem(fileSystem)

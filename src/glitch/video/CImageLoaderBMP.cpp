@@ -49,17 +49,18 @@ struct SBMPHeader {
 };
 #pragma pack(pop)
 
-void decompress4BitRLE(unsigned char *&bmpData, int size, int width, int height, int pitch)
+void decompress4BitRLE(boost::scoped_array<unsigned int> &bmpData, int size, int width, int height, int pitch)
 {
     const int lineWidth = (width + 1) / 2 + pitch;
-    unsigned char *p = bmpData;
-    unsigned char *newBmp = new unsigned char[(lineWidth * height + 3) / 4 * 4];
+    unsigned char *source = reinterpret_cast<unsigned char *>(bmpData.get());
+    unsigned char *p = reinterpret_cast<unsigned char *>(bmpData.get());
+    unsigned char *newBmp = reinterpret_cast<unsigned char *>(new unsigned int[(lineWidth * height + 3) / 4]);
     unsigned char *d = newBmp;
     unsigned char *destEnd = newBmp + lineWidth * height;
     int line = 0;
     int shift = 4;
 
-    while (bmpData - p < size && d < destEnd) {
+    while (source - p < size && d < destEnd) {
         if (*p == 0) {
             ++p;
             switch (*p) {
@@ -70,8 +71,7 @@ void decompress4BitRLE(unsigned char *&bmpData, int size, int width, int height,
                 shift = 4;
                 break;
             case 1: // end of bmp
-                delete[] bmpData;
-                bmpData = newBmp;
+                bmpData.reset(reinterpret_cast<unsigned int *>(newBmp));
                 return;
             case 2: {
                 ++p;
@@ -129,19 +129,20 @@ void decompress4BitRLE(unsigned char *&bmpData, int size, int width, int height,
             }
         }
     }
-    delete[] bmpData;
-    bmpData = newBmp;
+    bmpData.reset(reinterpret_cast<unsigned int *>(newBmp));
+    return;
 }
 
-void decompress8BitRLE(unsigned char *&bmpData, int size, int width, int height, int pitch)
+void decompress8BitRLE(boost::scoped_array<unsigned int> &bmpData, int size, int width, int height, int pitch)
 {
-    unsigned char *p = bmpData;
-    unsigned char *newBmp = new unsigned char[((width + pitch) * height + 3) / 4 * 4];
+    unsigned char *source = reinterpret_cast<unsigned char *>(bmpData.get());
+    unsigned char *p = reinterpret_cast<unsigned char *>(bmpData.get());
+    unsigned char *newBmp = reinterpret_cast<unsigned char *>(new unsigned int[((width + pitch) * height + 3) / 4]);
     unsigned char *d = newBmp;
     unsigned char *destEnd = newBmp + (width + pitch) * height;
     int line = 0;
 
-    while (bmpData - p < size && d < destEnd) {
+    while (source - p < size && d < destEnd) {
         if (*p == 0) {
             ++p;
             switch (*p) {
@@ -151,8 +152,7 @@ void decompress8BitRLE(unsigned char *&bmpData, int size, int width, int height,
                 d = newBmp + line * (width + pitch);
                 break;
             case 1: // end of bmp
-                delete[] bmpData;
-                bmpData = newBmp;
+                bmpData.reset(reinterpret_cast<unsigned int *>(newBmp));
                 return;
             case 2: // delta
                 ++p;
@@ -186,8 +186,8 @@ void decompress8BitRLE(unsigned char *&bmpData, int size, int width, int height,
             }
         }
     }
-    delete[] bmpData;
-    bmpData = newBmp;
+    bmpData.reset(reinterpret_cast<unsigned int *>(newBmp));
+    return;
 }
 
 }
@@ -232,19 +232,18 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
     const int lineData = widthInBytes + (4 - widthInBytes % 4) % 4;
     const int pitch = lineData - widthInBytes;
 
-    unsigned char *pixels = new unsigned char[(header.BitmapDataSize + 3) / 4 * 4];
-    file->read(pixels, header.BitmapDataSize);
+    boost::scoped_array<unsigned int> bmpData(new unsigned int[(header.BitmapDataSize + 3) / 4]);
+    file->read(bmpData.get(), header.BitmapDataSize);
 
     switch (header.Compression) {
     case COMPRESSION_RLE8:
-        decompress8BitRLE(pixels, header.BitmapDataSize, header.Width, header.Height, pitch);
+        decompress8BitRLE(bmpData, header.BitmapDataSize, header.Width, header.Height, pitch);
         break;
     case COMPRESSION_RLE4:
-        decompress4BitRLE(pixels, header.BitmapDataSize, header.Width, header.Height, pitch);
+        decompress4BitRLE(bmpData, header.BitmapDataSize, header.Width, header.Height, pitch);
         break;
     }
 
-    boost::scoped_array<unsigned char> bmpData(pixels);
     boost::intrusive_ptr<CImage> image;
     switch (header.BPP) {
     case 1:
@@ -261,7 +260,7 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
                 for (int i = 0; i < paletteSize; ++i) {
                     paletteData[i] |= alphaMask;
                 }
-                pixel_format::convert(FORMAT_A8R8G8B8, paletteData.get(), paletteSize * sizeof(unsigned int), FORMAT_R5G5B5A1, palette.get(), paletteSize * sizeof(unsigned short), paletteSize, 1, false);
+                pixel_format::convert(FORMAT_A8R8G8B8, paletteData.get(), paletteSize * sizeof(unsigned int), FORMAT_R5G5B5A1, palette.get(), paletteSize * 2, paletteSize, 1, false);
             }
             pixel_format::unpackPalettized(bmpData.get(), header.BPP, FORMAT_R5G5B5A1, palette.get(), image->m_unk_8, header.Width, header.Height, true);
         }
@@ -283,7 +282,7 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
             format = pixel_format::getFormat(redMask, greenMask, blueMask, alphaMask);
             if (format == FORMAT_UNKNOWN) {
                 os::Printer::log("BMP format not supported", ELOGL_3);
-                return 0;
+                break;
             }
             if (format == FORMAT_A1R5G5B5) {
                 imageFormat = FORMAT_R5G5B5A1;
@@ -294,8 +293,9 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
             }
         }
         if (setAlpha && alphaMask) {
-            unsigned char *end = bmpData.get() + lineData * header.Height;
-            for (unsigned char *row = bmpData.get(); row != end; row += lineData) {
+            unsigned char *row = reinterpret_cast<unsigned char *>(bmpData.get());
+            unsigned char *end = row + lineData * header.Height;
+            for (; row != end; row += lineData) {
                 unsigned short *pixel = reinterpret_cast<unsigned short *>(row);
                 for (int x = header.Width; x; --x) {
                     *pixel++ |= alphaMask;
@@ -333,8 +333,9 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
                 return 0;
             }
             if (setAlpha && alphaMask) {
-                unsigned char *end = bmpData.get() + lineData * header.Height;
-                for (unsigned char *row = bmpData.get(); row != end; row += lineData) {
+                unsigned char *row = reinterpret_cast<unsigned char *>(bmpData.get());
+                unsigned char *end = row + lineData * header.Height;
+                for (; row != end; row += lineData) {
                     unsigned int *pixel = reinterpret_cast<unsigned int *>(row);
                     for (int x = header.Width; x; --x) {
                         *pixel++ |= alphaMask;
@@ -350,7 +351,7 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
     }
 
     default:
-        return 0;
+        break;
     }
     return image;
 }

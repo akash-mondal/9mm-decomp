@@ -59,7 +59,7 @@ void DefaultDataPacket::Packet2String(char *packet, int &packetLength)
     unsigned char *message =
         reinterpret_cast<unsigned char *>(&m_messageBody);
 
-    packet[0] = static_cast<char>(static_cast<unsigned int>(m_messageLen) >> 8);
+    packet[0] = static_cast<char>((m_messageLen & 0xff00) >> 8);
     packet[1] = static_cast<char>(m_messageLen);
     packetLength = 2;
     XP_API_MEMCPY(packet + 2, message, m_messageLen);
@@ -70,26 +70,15 @@ void DefaultDataPacket::addPacket(DataPacket *packet)
 {
     int length = packet->getMessageLen();
     int offset = m_messageLen;
-    unsigned char *message =
-        reinterpret_cast<unsigned char *>(this) + 4;
-
-    message[offset] = static_cast<unsigned char>(length >> 8);
+    unsigned char *message = reinterpret_cast<unsigned char *>(this) + 4;
+    message[offset] = static_cast<unsigned char>((length & 0xff00) >> 8);
     message[offset + 1] = static_cast<unsigned char>(length);
     m_messageLen = offset + 2;
 
     glitch::core::stringw *body = packet->getMessageBody();
-    message = reinterpret_cast<unsigned char *>(this) + 4;
-    XP_API_MEMCPY(message + m_messageLen, body,
+    XP_API_MEMCPY(reinterpret_cast<unsigned char *>(this) + m_messageLen + 4, body,
                   static_cast<unsigned int>(length));
     m_messageLen = m_messageLen + length;
-    if (*reinterpret_cast<unsigned int *>(message) == 0x61020000u)
-        *reinterpret_cast<unsigned int *>(message) =
-            static_cast<unsigned int>(length & 0xff) |
-            (static_cast<unsigned int>(offset & 0xff) << 8) |
-            (static_cast<unsigned int>(m_messageLen & 0xff) << 16) |
-            (static_cast<unsigned int>(
-                reinterpret_cast<unsigned char *>(body) -
-                reinterpret_cast<unsigned char *>(this)) << 24);
 }
 
 void DefaultDataPacket::setMessageBody(unsigned char *messageBody, int length)
@@ -102,22 +91,23 @@ void DefaultDataPacket::setMessageBody(unsigned char *messageBody, int length)
     m_unk_1004 = 0;
 }
 
+struct WideBodyView_ { int header_; unsigned char bytes[0x1000]; };
+
 int DefaultDataPacket::addByteLenWideString(const wchar_t *string,
                                                unsigned char length)
 {
-    unsigned char *message =
-        reinterpret_cast<unsigned char *>(&m_messageBody);
+    WideBodyView_ *packet = reinterpret_cast<WideBodyView_ *>(this);
+    int offset = m_messageLen;
     int byteLength = static_cast<int>(length) * 4;
 
-    if (static_cast<unsigned int>(m_messageLen) >
+    if (static_cast<unsigned int>(offset) >
         static_cast<unsigned int>(0x1000 - byteLength))
         return false;
 
-    int offset = m_messageLen;
-    message[offset] = length;
+    packet->bytes[offset] = length;
     m_messageLen = offset + 1;
     if (string && length)
-        XP_API_MEMCPY(message + m_messageLen, string, byteLength);
+        XP_API_MEMCPY(packet->bytes + m_messageLen, string, byteLength);
     m_messageLen += byteLength;
     return true;
 }

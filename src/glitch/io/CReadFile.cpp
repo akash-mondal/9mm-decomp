@@ -108,8 +108,7 @@ bool CReadFile::readAsync(void *buffer, unsigned int sizeToRead, long position, 
 
     AioReadInProgress = request;
     struct sigaction action;
-    action.sa_mask = 0;
-    action.sa_flags = 0;
+    memset(&action, 0, sizeof(action));
     action.sa_handler = aioSignalDone;
     sigaction(SIGIO, &action, &OriginalSigAction);
     return aio_read(&request->control) == 0;

@@ -39,11 +39,7 @@ bool GLXPlayerWebComponent::OnUpdateParse()
     XP_API_MEMSET(token, 0, sizeof(token));
     GetNextResponseToken(token);
     int updateCode;
-    if (XP_API_STRCMP(token, "f") == 0) {
-        XP_API_MEMSET(token, 0, sizeof(token));
-        GetNextResponseToken(token);
-        updateCode = XP_API_ATOI(token);
-    } else {
+    if (XP_API_STRCMP(token, "f") != 0) {
         if (XP_API_STRCMP(token, "g") != 0) {
             m_glxPlayerObserver->OnNetworkError();
             return true;
@@ -51,6 +47,10 @@ bool GLXPlayerWebComponent::OnUpdateParse()
         XP_API_MEMSET(token, 0, sizeof(token));
         GetNextResponseToken(token);
         updateCode = XP_API_ATOI(token) + 500;
+    } else {
+        XP_API_MEMSET(token, 0, sizeof(token));
+        GetNextResponseToken(token);
+        updateCode = XP_API_ATOI(token);
     }
 
     if (!IsNextResponseStringToken("r")) {

@@ -13,8 +13,6 @@
 #include "glitch/core/SAllocator.h"
 #include "glitch/scene/SViewFrustum.h"
 #include <cfloat>
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch { namespace scene {
 

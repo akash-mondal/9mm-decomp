@@ -101,12 +101,12 @@ bool CCollisionManager::CollideRayWithZone(const vector3df &start, const vector3
     bool found = false;
     vector3df direction = line.getVector();
 
-    float minX = min_(start.X, end.X);
-    float maxX = max_(start.X, end.X);
-    float minY = min_(start.Y, end.Y);
-    float maxY = max_(start.Y, end.Y);
-    float minZ = min_(start.Z, end.Z);
-    float maxZ = max_(start.Z, end.Z);
+    float minX = min_(end.X, start.X);
+    float maxX = max_(end.X, start.X);
+    float minY = min_(end.Y, start.Y);
+    float maxY = max_(end.Y, start.Y);
+    float minZ = min_(end.Z, start.Z);
+    float maxZ = max_(end.Z, start.Z);
 
     vector3df intersection(0.0f, 0.0f, 0.0f);
     CCollisionZone *zone = m_unk_18[zoneIndex];

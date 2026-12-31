@@ -48,6 +48,35 @@ boost::intrusive_ptr<CLight> CLight::allocate(STransformationSource **source)
 
 namespace glitch {
 namespace video {
+CLight::CLight(const CLight &other, STransformationSource **source)
+    : m_unk_0(0), m_ambientColor(other.m_ambientColor), m_diffuseColor(other.m_diffuseColor), m_specularColor(other.m_specularColor), m_unk_34(other.m_unk_34),
+      m_radius(other.m_radius), m_innerConeAngle(other.m_innerConeAngle), m_outerConeAngle(other.m_outerConeAngle), m_falloff(other.m_falloff), m_type(other.m_type),
+      m_castShadows(other.m_castShadows)
+{
+    if (!source)
+        m_transformationSource.detach();
+    else
+        *source = &m_transformationSource;
+}
+}
+}
+
+namespace glitch {
+namespace video {
+CLight::CLight(STransformationSource **source)
+    : m_unk_0(0), m_ambientColor(0.0f, 0.0f, 0.0f), m_diffuseColor(1.0f, 1.0f, 1.0f), m_specularColor(1.0f, 1.0f, 1.0f), m_unk_34(1.0f, 0.0f, 0.0f), m_radius(FLT_MAX),
+      m_innerConeAngle(0.0f), m_outerConeAngle(45.0f), m_falloff(2.0f), m_type(ELT_POINT), m_castShadows(true)
+{
+    if (!source)
+        m_transformationSource.detach();
+    else
+        *source = &m_transformationSource;
+}
+}
+}
+
+namespace glitch {
+namespace video {
 void CLight::deserializeAttributes(io::IAttributes *attributes, io::SAttributeReadWriteOptions *options)
 {
     m_type = attributes->getEnum<E_LIGHT_TYPE>("Type");
@@ -78,36 +107,6 @@ void CLight::serializeAttributes(io::IAttributes *attributes, io::SAttributeRead
     attributes->addFloat("OuterConeAngle", m_outerConeAngle);
     attributes->addFloat("Falloff", m_falloff);
     attributes->addBool("CastShadows", m_castShadows);
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace video {
-CLight::CLight(STransformationSource **source)
-    : m_unk_0(0), m_ambientColor(0.0f, 0.0f, 0.0f), m_diffuseColor(1.0f, 1.0f, 1.0f), m_specularColor(1.0f, 1.0f, 1.0f), m_unk_34(1.0f, 0.0f, 0.0f), m_radius(FLT_MAX),
-      m_innerConeAngle(0.0f), m_outerConeAngle(45.0f), m_falloff(2.0f), m_type(ELT_POINT), m_castShadows(true)
-{
-    if (!source)
-        m_transformationSource.detach();
-    else
-        *source = &m_transformationSource;
-}
-}
-}
-
-namespace glitch {
-namespace video {
-CLight::CLight(const CLight &other, STransformationSource **source)
-    : m_unk_0(0), m_ambientColor(other.m_ambientColor), m_diffuseColor(other.m_diffuseColor), m_specularColor(other.m_specularColor), m_unk_34(other.m_unk_34),
-      m_radius(other.m_radius), m_innerConeAngle(other.m_innerConeAngle), m_outerConeAngle(other.m_outerConeAngle), m_falloff(other.m_falloff), m_type(other.m_type),
-      m_castShadows(other.m_castShadows)
-{
-    if (!source)
-        m_transformationSource.detach();
-    else
-        *source = &m_transformationSource;
 }
 }
 }

@@ -3,8 +3,6 @@
 // Copyright (C) 2002-2008 Nikolaus Gebhardt. For conditions of distribution and use, see copyright notice in irrlicht.h
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/scene/ISceneNode.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/IReferenceCounted.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/aabbox3d.h"
@@ -127,25 +125,27 @@ void ISceneNode::setAbsoluteTransformation(core::matrix4 &matrix)
     m_position = m_unk_54.getTranslation();
 
     core::matrix4 rotation(core::matrix4::EM4CONST_IDENTITY);
-    const float *axis = &m_unk_54.M[0];
-    m_scale.X = core::vector3df(axis[0], axis[1], axis[2]).getLength();
+    const core::vector3df xAxis(m_unk_54.M[0], m_unk_54.M[1], m_unk_54.M[2]);
+    m_scale.X = xAxis.getLength();
     float inverseLength = 1.0f / m_scale.X;
-    rotation.M[0] = axis[0] * inverseLength;
-    rotation.M[1] = axis[1] * inverseLength;
-    rotation.M[2] = axis[2] * inverseLength;
-    axis = &m_unk_54.M[4];
-    m_scale.Y = core::vector3df(axis[0], axis[1], axis[2]).getLength();
+    rotation.M[0] = xAxis.X * inverseLength;
+    rotation.M[1] = xAxis.Y * inverseLength;
+    rotation.M[2] = xAxis.Z * inverseLength;
+    const core::vector3df &yRow = *reinterpret_cast<const core::vector3df *>(&m_unk_54.M[4]);
+    const core::vector3df yAxis(yRow.X, yRow.Y, yRow.Z);
+    m_scale.Y = yAxis.getLength();
     inverseLength = 1.0f / m_scale.Y;
-    rotation.M[4] = axis[0] * inverseLength;
-    rotation.M[5] = axis[1] * inverseLength;
-    rotation.M[6] = axis[2] * inverseLength;
-    axis = &m_unk_54.M[8];
-    m_scale.Z = core::vector3df(axis[0], axis[1], axis[2]).getLength();
+    rotation.M[4] = yAxis.X * inverseLength;
+    rotation.M[5] = yAxis.Y * inverseLength;
+    rotation.M[6] = yAxis.Z * inverseLength;
+    const core::vector3df &zRow = *reinterpret_cast<const core::vector3df *>(&m_unk_54.M[8]);
+    const core::vector3df zAxis(zRow.X, zRow.Y, zRow.Z);
+    m_scale.Z = zAxis.getLength();
     inverseLength = 1.0f / m_scale.Z;
     rotation.definitelyIdentityMatrix = false;
-    rotation.M[8] = axis[0] * inverseLength;
-    rotation.M[9] = axis[1] * inverseLength;
-    rotation.M[10] = axis[2] * inverseLength;
+    rotation.M[8] = zAxis.X * inverseLength;
+    rotation.M[9] = zAxis.Y * inverseLength;
+    rotation.M[10] = zAxis.Z * inverseLength;
 
     m_rotation = rotation;
     m_unk_108 |= ESNF_ABSOLUTE_UPDATED;
@@ -199,7 +199,7 @@ void ISceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWr
     if (wcscmp(L"vector3d", in->getAttributeTypeString("Rotation")) == 0) {
         core::vector3df rotation = in->getVector3d("Rotation");
         rotation *= 3.141593f / 180.0f;
-        setRotation(core::quaternion(rotation.X, rotation.Y, rotation.Z));
+        setRotation(rotation);
     } else {
         setRotation(in->getQuaternion("Rotation"));
     }
@@ -219,6 +219,11 @@ void ISceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWr
     updateAbsolutePosition(false);
 }
 
+static inline void addVisibleFlag(io::IAttributes *out, unsigned char v)
+{
+    out->addBool("Visible", v);
+}
+
 void ISceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
     if (!out)
@@ -231,7 +236,7 @@ void ISceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWri
     out->addQuaternion("Rotation", getRotation());
     out->addVector3d("Scale", getScale());
 
-    out->addBool("Visible", static_cast<unsigned char>(m_unk_108) & ESNF_VISIBLE);
+    addVisibleFlag(out, static_cast<unsigned char>(m_unk_108) & ESNF_VISIBLE);
     out->addEnum("AutomaticCulling", static_cast<int>(m_automaticCulling), AutomaticCullingNames);
     out->addBool("IsDebugObject", (m_unk_108 & ESNF_DEBUG_OBJECT) != 0);
 

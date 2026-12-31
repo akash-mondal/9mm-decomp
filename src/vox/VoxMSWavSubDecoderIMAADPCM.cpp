@@ -24,7 +24,10 @@ VoxMSWavSubDecoderIMAADPCM::VoxMSWavSubDecoderIMAADPCM(StreamCursorInterface *st
     m_unk_4C = static_cast<short *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20 * 4)));
     if (m_unk_4C) {
         m_unk_68 = static_cast<unsigned char *>(VoxAlloc(static_cast<unsigned long>(chunk->m_unk_20)));
-        if (m_unk_68) {
+        if (!m_unk_68) {
+            VoxFree(m_unk_4C);
+            m_unk_4C = 0;
+        } else {
             int channels = chunk->m_unk_16;
             if ((chunk->m_unk_20 - channels * 4) * 2 % channels != 0)
                 printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
@@ -37,9 +40,6 @@ VoxMSWavSubDecoderIMAADPCM::VoxMSWavSubDecoderIMAADPCM(StreamCursorInterface *st
                 if (m_unk_10 <= 8)
                     return;
             }
-        } else {
-            VoxFree(m_unk_4C);
-            m_unk_4C = 0;
         }
     }
     m_unk_10 = 0;
@@ -82,11 +82,12 @@ int VoxMSWavSubDecoderIMAADPCM::Decode(void *out, int size)
             m_unk_5C = DecodeBlock(m_unk_4C);
             m_unk_60 = 0;
         }
+        const int ch = m_unk_10;
         int samples = m_unk_5C - m_unk_60;
         if (samplesLeft <= samples)
             samples = samplesLeft;
-        memcpy(static_cast<short *>(out) + (samplesWanted - samplesLeft) * m_unk_10, m_unk_4C + m_unk_60 * m_unk_10,
-               samples * m_unk_10 * sizeof(short));
+        memcpy(static_cast<short *>(out) + (samplesWanted - samplesLeft) * ch, m_unk_4C + m_unk_60 * ch,
+               samples * ch * sizeof(short));
         samplesLeft -= samples;
         m_unk_60 += samples;
         m_unk_64 += samples;

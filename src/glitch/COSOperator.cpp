@@ -23,6 +23,13 @@ COSOperator::~COSOperator()
 }
 
 namespace glitch {
+COSOperator::COSOperator(const char *osVersion)
+{
+	m_operationSystemVersion = core::stringc2stringw(osVersion);
+}
+}
+
+namespace glitch {
 void COSOperator::copyToClipboard(const char *text) const
 {
 	if (strlen(text) == 0)
@@ -64,13 +71,5 @@ namespace glitch {
 bool COSOperator::getSystemMemory(unsigned int *Total, unsigned int *Avail) const
 {
 	return false;
-}
-}
-
-// place unknown
-namespace glitch {
-COSOperator::COSOperator(const char *osVersion)
-{
-	m_operationSystemVersion = core::stringc2stringw(osVersion);
 }
 }

@@ -105,10 +105,9 @@ const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getBoundingBox() const
     static core::aabbox3df bbox;
     core::vector3df origin(0.0f, 0.0f, 0.0f);
     m_absoluteTransformation.transformVect(origin);
-    const core::vector3df minEdge = m_transformedBoundingBox->MinEdge;
-    const core::vector3df maxEdge = m_transformedBoundingBox->MaxEdge;
-    bbox.MaxEdge = maxEdge - origin;
-    bbox.MinEdge = minEdge - origin;
+    bbox = *m_transformedBoundingBox;
+    bbox.MaxEdge -= origin;
+    bbox.MinEdge -= origin;
     return bbox;
 }
 
@@ -213,9 +212,8 @@ void CGlitchNewParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *
             const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
             const unsigned int particleCount = BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
-            const unsigned int size = sizeof(unsigned short) * indexCount * particleCount;
-            if (size > target->m_unk_C)
-                target->reset(size, ps::PS_NEW(size), true);
+            if (target->m_unk_C < sizeof(unsigned short) * indexCount * particleCount)
+                target->reset(sizeof(unsigned short) * indexCount * particleCount, ps::PS_NEW(sizeof(unsigned short) * indexCount * particleCount), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
             for (int i = 0; i < BillboardMaxParticles; ++i, out += INDICES_PER_BILLBOARD) {
@@ -265,8 +263,8 @@ void CGlitchNewParticleSystemSceneNode::render(void *)
     m_unk_160->getRenderVertexStreams()->updateStates(false);
 
     const ps::PRenderData *renderData = m_unk_160->getRenderData(0);
+    video::SColor white(255, 255, 255, 255);
     if (m_unk_160->hasColorAnimationTrack()) {
-        video::SColor white(255, 255, 255, 255);
         const unsigned short colorId = m_unk_15C;
         reinterpret_cast<CMaterialParameters *>(getMaterial(0).get())->setParameterCvt(colorId, 0, white);
     }

@@ -184,11 +184,11 @@ boost::intrusive_ptr<CImage> CImageLoaderPVR::loadImage(io::IReadFile *file) con
 
     E_PIXEL_FORMAT format;
     switch (header.flags & PVR_PIXEL_FORMAT) {
-    case 1:
-        format = EPF_A1_R5_G5_B5;
-        break;
     case 16:
         format = EPF_R4_G4_B4_A4;
+        break;
+    case 1:
+        format = EPF_A1_R5_G5_B5;
         break;
     case 17:
         format = EPF_R5_G5_B5_A1;
@@ -220,7 +220,7 @@ boost::intrusive_ptr<CImage> CImageLoaderPVR::loadImage(io::IReadFile *file) con
     }
 
     const core::dimension2di size(header.width, header.height);
-    const boost::intrusive_ptr<CImage> image(new CImage(format, size, data.get(), header.dataSize, header.mipmapCount, true, true));
+    boost::intrusive_ptr<CImage> image(new CImage(format, size, data.get(), header.dataSize, header.mipmapCount, true, true));
     data.release();
     return image;
 }
@@ -236,6 +236,7 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
     bool isBTEX;
     if (!readPVRHeader(file, header, isBTEX))
         return false;
+    const bool btex = isBTEX;
 
     IVideoDriver *driver = m_videoDriver;
     if (header.flags & PVR_CUBE_MAP)
@@ -248,7 +249,7 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
     desc.m_unk_18 = desc.m_unk_0 == ETT_3_D ? header.surfaceCount : 1;
     desc.m_unk_1C = (header.flags & PVR_MIPMAPS) != 0;
 
-    const unsigned int dataSize = file->getSize() - (isBTEX ? 8 : 0) - sizeof(SPVRHeader);
+    const unsigned int dataSize = file->getSize() - (btex ? 8 : 0) - sizeof(SPVRHeader);
     if (dataSize != header.dataSize * (desc.m_unk_0 == ETT_CUBE_MAP ? 6 : 1)) {
         os::Printer::logf(ELOGL_3, "loading %s: file size mismatches header info", file->getFileName());
         return false;
@@ -338,7 +339,7 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
     }
 
     // the texture manager may ask for a smaller texture
-    unsigned int skippedLevels = std::min(header.mipmapCount, getSkippedLevelCount(driver->m_textureManager, file->getFileName()));
+    unsigned int skippedLevels = std::min(getSkippedLevelCount(driver->m_textureManager, file->getFileName()), header.mipmapCount);
     while (skippedLevels--) {
         desc.m_unk_10 = static_cast<int>(desc.m_unk_10) / 2;
         desc.m_unk_14 = static_cast<int>(desc.m_unk_14) / 2;

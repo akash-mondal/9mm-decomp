@@ -21,7 +21,7 @@ struct SSkin {
     void *m_unk_80; // +0x80, the joint indices and weights of the vertices
     char pad_84[8]; // +0x84
     int m_unk_8C; // +0x8C
-    const glitch::core::aabbox3df *m_unk_90; // +0x90, the box of each joint
+    const float *m_unk_90; // +0x90, the box of each joint, six values each
     boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x94
     unsigned char m_unk_98; // +0x98, weights per vertex
     char pad_99[3]; // +0x99

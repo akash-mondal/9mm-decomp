@@ -1,5 +1,5 @@
 // The PVRTC decompression of the PowerVR tools.
-// Taken over from the Gangstar Rio decompilation, altered: other types, no assertions.
+// Taken over from the Gangstar Rio decompilation, altered: other types, assertions through assert().
 //
 // MIT License
 //
@@ -45,7 +45,9 @@
 //
 // No game data is distributed here.  The retail shared object that this project
 // analyses is git ignored and must be obtained from your own copy of the game.
+#define NDEBUG // the release build has no assertions
 #include "functions.h"
+#include <cassert>
 #include <cstring>
 
 enum {
@@ -134,6 +136,7 @@ static void UnpackModulations(const AMTC_BLOCK_STRUCT *block, int twoBitMode, in
         }
     }
 
+    assert(ModulationBits == 0);
 }
 
 // Position of a pixel relative to the centre of the top left block, plus half a block.
@@ -191,10 +194,15 @@ static void InterpolateColours(const int *P, const int *Q, const int *R, const i
             Result[k] >>= 1;
     }
 
+    for (k = 0; k < 4; k++)
+        assert(Result[k] < 256);
+
     for (k = 0; k < 3; k++)
         Result[k] += Result[k] >> 5;
     Result[3] += Result[3] >> 4;
 
+    for (k = 0; k < 4; k++)
+        assert(Result[k] < 256);
 }
 
 // Finds the blend weight of a pixel, 0 to 8, and whether the pixel is fully transparent.
@@ -231,6 +239,10 @@ static void GetModulationValue(int x, int y, int twoBitMode, const int values[8]
 // Index of a block in the twiddled order: the bits of both coordinates alternate.
 static unsigned int TwiddleUV(unsigned int YSize, unsigned int XSize, unsigned int YPos, unsigned int XPos)
 {
+    assert(YPos < YSize);
+    assert(XPos < XSize);
+    assert((YSize & (YSize - 1)) == 0);
+    assert((XSize & (XSize - 1)) == 0);
 
     unsigned int smallerSize, remaining;
     if (YSize < XSize) {
@@ -241,9 +253,9 @@ static unsigned int TwiddleUV(unsigned int YSize, unsigned int XSize, unsigned i
         remaining = YPos;
     }
 
+    unsigned int twiddled = 0;
     unsigned int sourceBit = 1;
     unsigned int targetBit = 1;
-    unsigned int twiddled = 0;
     int shift = 0;
     while (sourceBit < smallerSize) {
         if (YPos & sourceBit)
@@ -283,9 +295,9 @@ static void decompress(const AMTC_BLOCK_STRUCT *blocks, int twoBitMode, int widt
 
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            int column = WRAP(x - blockWidth / 2, width) / blockWidth;
+            unsigned int column = WRAP(x - blockWidth / 2, width) / blockWidth;
             unsigned int row = WRAP(y - BlockHeight / 2, height) / BlockHeight;
-            int nextColumn = WRAP(column + 1, columns);
+            unsigned int nextColumn = WRAP(column + 1, columns);
             unsigned int nextRow = WRAP(row + 1, rows);
 
             current[0][0] = blocks + TwiddleUV(rows, columns, row, column);

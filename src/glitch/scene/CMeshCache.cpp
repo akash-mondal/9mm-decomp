@@ -8,8 +8,14 @@
 #include "glitch/scene/SAnimatedMesh.h"
 #include "glitch/core/heapsort_templates.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/video/SColor.h"
+
+namespace glitch { namespace scene {
+boost::intrusive_ptr<glitch::scene::IMesh> createTerrainMesh(const boost::intrusive_ptr<glitch::video::CImage> &, const boost::intrusive_ptr<glitch::video::CImage> &, const glitch::core::dimension2df &, float, glitch::video::IVideoDriver *, const glitch::core::dimension2di &, bool);
+boost::intrusive_ptr<glitch::scene::IMesh> createHillPlaneMesh(unsigned int, glitch::video::IVideoDriver *, const glitch::core::dimension2df &, const glitch::core::dimension2d<unsigned int> &, const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap> &, float, const glitch::core::dimension2df &, const glitch::core::dimension2df &);
+boost::intrusive_ptr<glitch::scene::IMesh> createArrowMesh(unsigned int, glitch::video::IVideoDriver *, unsigned int, unsigned int, float, float, float, float, glitch::video::SColor, glitch::video::SColor);
+boost::intrusive_ptr<glitch::scene::IMesh> createSphereMesh(unsigned int, glitch::video::IVideoDriver *, float, unsigned int, unsigned int);
+}}
 
 namespace glitch { namespace scene {
 
@@ -306,3 +312,11 @@ unsigned int CMeshCache::getMeshCount() const
 }
 
 }}
+
+boost::intrusive_ptr<glitch::scene::IMesh> glitch::scene::SAnimatedMesh::clone() const {
+    boost::intrusive_ptr<glitch::scene::IMesh> result(new glitch::scene::SAnimatedMesh(boost::intrusive_ptr<glitch::scene::IMesh>(), getMeshType()), true);
+    glitch::scene::SAnimatedMesh* copy = static_cast<glitch::scene::SAnimatedMesh*>(result.get());
+    copy->m_boundingBox = m_boundingBox;
+    copy->m_unk_20 = m_unk_20;
+    return result;
+}

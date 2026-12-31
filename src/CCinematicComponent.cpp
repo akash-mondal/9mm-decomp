@@ -275,9 +275,11 @@ void CCinematicComponent::Update(int elapsed)
         if (m_unk_30 >= m_componentCinematic->m_unk_4) {
             if (m_componentCinematic->m_unk_8) {
                 ResetScripts(m_unk_24);
+                int pos = m_unk_30;
                 do {
-                    m_unk_30 -= m_componentCinematic->m_unk_4;
-                } while (m_unk_30 >= m_componentCinematic->m_unk_4);
+                    pos -= m_componentCinematic->m_unk_4;
+                    m_unk_30 = pos;
+                } while (pos >= m_componentCinematic->m_unk_4);
             } else {
                 EndCinematic();
                 return;
@@ -286,9 +288,11 @@ void CCinematicComponent::Update(int elapsed)
     } else if (m_unk_30 < 0) {
         if (m_componentCinematic->m_unk_8) {
             ResetScripts(m_unk_24);
+            int pos = m_unk_30;
             do {
-                m_unk_30 += m_componentCinematic->m_unk_4;
-            } while (m_unk_30 < 0);
+                pos += m_componentCinematic->m_unk_4;
+                m_unk_30 = pos;
+            } while (pos < 0);
         } else {
             EndCinematic();
             return;
@@ -510,9 +514,9 @@ glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(const glit
 
 CContainerTrackAnimatedEvent *CCinematicComponent::GetLeftTrackEvent(CContainerTracksAnimatedObject &object, int time)
 {
-    int index = NO_EVENT;
-    const int count = object.m_unk_4.size();
     int lastTime = -1;
+    const int count = object.m_unk_4.size();
+    int index = NO_EVENT;
     for (int i = 0; i != count; ++i) {
         const int start = object.m_unk_4[i].m_unk_C;
         const int end = object.m_unk_4[i].m_unk_10;

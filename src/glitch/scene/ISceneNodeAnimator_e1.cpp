@@ -1,7 +1,5 @@
 #include "glitch/scene/ISceneNodeAnimator.h"
 #include "glitch/scene/ITimelineController.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/scene/ISceneNode.h"
 #include "glitch/SEvent.h"
 
@@ -60,4 +58,11 @@ glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::ISceneNodeAnimator::get
 bool glitch::scene::ISceneNodeAnimator::onEvent(const glitch::SEvent &event)
 {
     return 0;
+}
+
+glitch::scene::ISceneNodeAnimator::~ISceneNodeAnimator()
+{
+    if (m_timelineCtrl) {
+        m_timelineCtrl->drop();
+    }
 }

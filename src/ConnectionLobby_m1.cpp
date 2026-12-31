@@ -228,6 +228,15 @@ int ConnectionLobby::receiveDataLen()
     return -4;
 }
 
+static inline int countFriendNames(const std::list<std::string> &names)
+{
+    int friendCount = 0;
+    for (std::list<std::string>::const_iterator it = names.begin();
+         it != names.end(); it++, ++friendCount) {
+    }
+    return friendCount;
+}
+
 void ConnectionLobby::sendCreateLobbyPackageWithGameCenter(
     int lobbyId,
     char *lobbyName,
@@ -268,15 +277,10 @@ void ConnectionLobby::sendCreateLobbyPackageWithGameCenter(
 
     packet->addInt(gameVersion);
 
-    int friendCount = 0;
-    for (std::list<std::string>::iterator it = friendNames.begin();
-         it != friendNames.end(); ++it) {
-        ++friendCount;
-    }
-    packet->addByte(static_cast<unsigned char>(friendCount));
+    packet->addByte(static_cast<unsigned char>(countFriendNames(friendNames)));
 
     for (std::list<std::string>::iterator it = friendNames.begin();
-         it != friendNames.end(); ++it) {
+         it != friendNames.end(); it++) {
         std::string friendName = *it;
         packet->addShortLenString(
             friendName.c_str(), static_cast<short>(friendName.size()));

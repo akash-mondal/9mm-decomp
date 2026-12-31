@@ -125,7 +125,7 @@ CResFile *CResFileManager::get(CResFile *resFile, const char *fileName, bool cre
     core::stringc directory = m_device->m_fileSystem->getFileDir(resFile->m_unk_C);
     CResFile *result;
     if (directory.size()) {
-        if (directory[directory.size() - 1] != '\\' && directory[directory.size() - 1] != '/') {
+        if (directory.at(directory.size() - 1) != '\\' && directory.at(directory.size() - 1) != '/') {
             directory += "/";
         }
         const bool isAdded = m_device->m_fileSystem->addFolderFileArchive(directory.c_str(), true, true);

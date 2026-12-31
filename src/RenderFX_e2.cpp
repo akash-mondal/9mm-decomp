@@ -19,10 +19,10 @@ gameswf::edit_text_character* RenderFX::Find(const char* name)
     }
 
     if (!character) {
-        character = static_cast<gameswf::character*>(
+        gameswf::character* target = static_cast<gameswf::character*>(
             m_root.m_traits_info->get_root_movie()->find_target(name));
-        if (character)
-            character = !character->is(1) ? 0 : character;
+        if (target && target->is(1))
+            character = target;
     }
 
     return static_cast<gameswf::edit_text_character*>(character);

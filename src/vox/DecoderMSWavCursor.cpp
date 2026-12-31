@@ -151,3 +151,15 @@ int vox::DecoderMSWavCursor::Decode(void *data, int value)
     }
     return voxMSWavSubDecoder->Decode(data, value);
 }
+
+namespace vox {
+struct MSWavRaw { void *vt; char pad[0x38]; int a; unsigned char b; };
+DecoderInterface *DecoderMSWavFactory(void *)
+{
+	MSWavRaw *r = (MSWavRaw *)VoxAlloc(0x44, (VoxMemHint)0);
+	r->vt = (void *)0x52b508;
+	r->a = 0;
+	r->b = 1;
+	return (DecoderInterface *)r;
+}
+}

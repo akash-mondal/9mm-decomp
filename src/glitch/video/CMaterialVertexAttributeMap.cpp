@@ -51,16 +51,6 @@ CMaterialVertexAttributeMap *CMaterialVertexAttributeMap::allocateBase(const boo
 
 namespace glitch {
 namespace video {
-void CMaterialVertexAttributeMap::set(unsigned char technique, unsigned char pass, const boost::intrusive_ptr<CVertexAttributeMap> &map)
-{
-    getMaps()[getIndex(technique, pass)] = map;
-}
-}
-}
-
-// place unknown
-namespace glitch {
-namespace video {
 CMaterialVertexAttributeMap::CMaterialVertexAttributeMap(const boost::intrusive_ptr<CMaterialRenderer> &renderer) : m_unk_0(0), m_materialRenderer(renderer)
 {
     for (boost::intrusive_ptr<CVertexAttributeMap> *map = getMaps(), *end = map + getCount(*renderer); map != end; ++map)
@@ -76,6 +66,15 @@ CMaterialVertexAttributeMap::CMaterialVertexAttributeMap(const boost::intrusive_
 {
     for (boost::intrusive_ptr<CVertexAttributeMap> *map = getMaps(), *end = map + getCount(*renderer); map != end; ++map)
         new (map) boost::intrusive_ptr<CVertexAttributeMap>(new CVertexAttributeMap(streams));
+}
+}
+}
+
+namespace glitch {
+namespace video {
+void CMaterialVertexAttributeMap::set(unsigned char technique, unsigned char pass, const boost::intrusive_ptr<CVertexAttributeMap> &map)
+{
+    getMaps()[getIndex(technique, pass)] = map;
 }
 }
 }

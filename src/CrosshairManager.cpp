@@ -79,9 +79,8 @@ void CrosshairManager::Update()
 
 void CrosshairManager::ShowHitIndicator(const glitch::core::vector3df &position)
 {
-    // a free indicator, otherwise the one that disappears first
-    HitIndicator *indicator = NULL;
     int shortestTime = 0;
+    HitIndicator *indicator = NULL;
     for (std::vector<HitIndicator>::iterator it = m_unk_0.begin(); it != m_unk_0.end(); ++it) {
         if (it->m_unk_34 == 0) {
             indicator = &*it;

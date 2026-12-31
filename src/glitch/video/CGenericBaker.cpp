@@ -65,10 +65,10 @@ bool CGenericBaker::isCompatible(const boost::intrusive_ptr<const CMaterial> &ma
 void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CAppendMeshBuffer> &buffer) const
 {
     buffer->reset();
+    unsigned int position = 0;
     unsigned short offset = 0;
     for (const SShaderVertexAttributeDef *def = m_shader->m_unk_10; def != m_shader->m_unk_10 + m_shader->m_unk_28; ++def) {
         const E_VERTEX_ATTRIBUTE attribute = static_cast<E_VERTEX_ATTRIBUTE>(def->m_type);
-        const unsigned int position = offset;
         switch (attribute) {
         case 1:
         case 2:
@@ -111,6 +111,7 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
             offset += sizeof(SColor);
             break;
         }
+        position = offset;
         const unsigned int type = def->m_type;
         m_vertexAttributeMap->m_unk_4[type] = type;
     }

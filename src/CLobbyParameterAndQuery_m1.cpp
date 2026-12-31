@@ -40,16 +40,16 @@ char *CLobbyParameterAndQuery::PackParameter(int &outputLength)
         result = new char[totalSize + 2];
         XP_API_MEMSET(result, 0, totalSize + 2);
 
-        int parameterCount = m_unk_4;
         int offset = 1;
+        int parameterCount = m_unk_4;
         for (int i = 0; i < m_unk_4; i++) {
             int parameterLength = m_unk_18[i];
-            if (parameterLength != 0) {
-                XP_API_MEMCPY(result + offset, m_unk_14[i], parameterLength);
-                offset += parameterLength;
-            } else {
+            if (parameterLength == 0) {
                 parameterCount--;
+                continue;
             }
+            XP_API_MEMCPY(result + offset, m_unk_14[i], parameterLength);
+            offset += parameterLength;
         }
 
         if (m_unk_44 > 0) {
@@ -59,7 +59,7 @@ char *CLobbyParameterAndQuery::PackParameter(int &outputLength)
             XP_API_MEMSET(encoded, 0, encodedLength);
             encoded[0] = 0x0b;
             encoded[1] = static_cast<char>(m_unk_40);
-            encoded[2] = static_cast<char>(numberLength >> 8);
+            encoded[2] = static_cast<char>((numberLength & 0xff00) >> 8);
             encoded[3] = static_cast<char>(numberLength);
             XP_API_MEMCPY(encoded + 4, number, numberLength);
             XP_API_MEMCPY(result + offset, encoded, encodedLength);

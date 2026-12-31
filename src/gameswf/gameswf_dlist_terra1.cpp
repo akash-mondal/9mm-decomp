@@ -177,3 +177,21 @@ as_object *display_list::get_character_at_depth(int depth)
 }
 
 } // namespace gameswf
+
+namespace gameswf {
+void display_list::remove(int index)
+{
+	display_object_info&	di = dlist_arr(this)[index];
+	smart_ptr<character> &mc = reinterpret_cast<smart_ptr<character> &>(di.m_character);
+
+	mc->clear_display_objects();
+
+	mc->on_event(event_id(static_cast<event_id::id_code>(0x15), 0));
+	mc->on_event(event_id(static_cast<event_id::id_code>(0xb), 0));
+
+	remove_keypress_listener(mc.get_ptr());
+
+	mc.set_ref(NULL);
+	dlist_arr(this).remove(index);
+}
+}

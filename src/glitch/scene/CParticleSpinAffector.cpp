@@ -60,22 +60,24 @@ void CParticleSpinAffector::setSpinTime(float value)
 void CParticleSpinAffector::affect(unsigned int now, SParticle *particles, unsigned int count)
 {
     if (m_enabled) {
-        for (unsigned int i = 0; i != count; ++i, ++particles) {
-            if (particles->m_unk_18 == now) {
+        for (unsigned int i = 0; i != count; ++i) {
+            SParticle *p = particles + i;
+            if (p->m_unk_18 == now) {
                 const float variation = m_variation;
                 if (variation > 0.0f)
-                    particles->m_unk_40 = (os::Randomizer::rand() % static_cast<int>(variation * 100.0f)) / 100.0f;
+                    p->m_unk_40 = (os::Randomizer::rand() % static_cast<int>(variation * 100.0f)) / 100.0f;
                 else
-                    particles->m_unk_40 = 0.0f;
+                    p->m_unk_40 = 0.0f;
             }
 
-            particles->m_unk_3C = 0.0f;
-            const unsigned int startTime = particles->m_unk_18;
+            p->m_unk_3C = 0.0f;
+            const unsigned int startTime = p->m_unk_18;
             const float spinTime = m_unk_8;
-            const int period = static_cast<int>(spinTime + spinTime * particles->m_unk_40 / -100.0f);
+            const float adj = spinTime * p->m_unk_40 / -100.0f;
+            const int period = static_cast<int>(spinTime + adj);
             if (period > 0) {
                 const int elapsed = now - startTime;
-                particles->m_unk_3C = static_cast<float>(elapsed % period) / static_cast<float>(period) * core::PI * 2.0f;
+                p->m_unk_3C = static_cast<float>(elapsed % period) / static_cast<float>(period) * core::PI * 2.0f;
             }
         }
     }

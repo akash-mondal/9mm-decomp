@@ -20,11 +20,12 @@ extern render_handler *s_render_handler;
 
 void character::notify_need_advance()
 {
-    m_unk_9D = true;
     character *node = this;
-    while (character *parent = node->m_smart_ptr_proxy.get_ptr()) {
-        parent->m_unk_9D = true;
-        node = parent;
+    while (true) {
+        node->m_unk_9D = true;
+        if (!node->m_smart_ptr_proxy.get_ptr())
+            break;
+        node = node->m_smart_ptr_proxy.get_ptr();
     }
 }
 

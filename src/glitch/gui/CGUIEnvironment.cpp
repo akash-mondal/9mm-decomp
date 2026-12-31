@@ -5,6 +5,22 @@
 #include "glitch/gui/CGUIEnvironment.h"
 #include "glitch/core/binary_search_templates.h"
 #include "glitch/irrString.h"
+#include "glitch/io/CXMLWriter.h"
+#include "glitch/io/CAttributes.h"
+
+namespace glitch { namespace core {
+glitch::core::stringc stringw2stringc(const glitch::core::stringw &);
+glitch::core::stringc stringw2stringc(const wchar_t *);
+glitch::core::stringw stringc2stringw(const glitch::core::stringc &);
+glitch::core::stringw stringc2stringw(const char *);
+}}
+namespace glitch { namespace io {
+glitch::io::IReadFile *createMemoryReadFile(void *, long, const char *, bool);
+}}
+namespace glitch { namespace gui {
+extern unsigned char BuiltInFontData[8268];
+extern int BuiltInFontDataSize;
+}}
 #include "glitch/video/SScopedDriverOption.h"
 #include "glitch/io/CXMLAttributesReader.h"
 #include "glitch/io/CXMLAttributesWriter.h"
@@ -78,8 +94,6 @@
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch { namespace gui {
 
@@ -122,8 +136,8 @@ glitch::gui::IGUIFont *CGUIEnvironment::getFont(const char *filename)
 		f.m_unk_0 = filename;
 
 	for (unsigned int i = 0; i < f.m_unk_0.size(); ++i) {
-		unsigned char c = static_cast<unsigned char>(f.m_unk_0[i]);
-		f.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+		const unsigned char c = f.m_unk_0.begin()[i];
+		f.m_unk_0.begin()[i] = c >= 'A' && c <= 'Z' ? c + 0x20 : c;
 	}
 
 	int index = core::binary_search(m_unk_DC, f);
@@ -337,11 +351,14 @@ glitch::gui::IGUISpriteBank *CGUIEnvironment::getSpriteBank(const char *filename
 	// search for the file name
 
 	SSpriteBank b;
-	b.m_unk_0 = filename ? filename : "";
+	if (!filename)
+		b.m_unk_0 = "";
+	else
+		b.m_unk_0 = filename;
 
 	for (unsigned int i = 0; i < b.m_unk_0.size(); ++i) {
-		unsigned char c = static_cast<unsigned char>(b.m_unk_0[i]);
-		b.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
+		const unsigned char c = b.m_unk_0.begin()[i];
+		b.m_unk_0.begin()[i] = c >= 'A' && c <= 'Z' ? c + 0x20 : c;
 	}
 
 	int index = core::binary_search(m_unk_E8, b);

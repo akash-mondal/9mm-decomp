@@ -103,7 +103,8 @@ boost::intrusive_ptr<CVertexStreams> CVertexStreams::allocate(unsigned int verte
 {
     boost::intrusive_ptr<CVertexStreams> streams;
     void *memory = new char[sizeof(CVertexStreams) + streamCount * sizeof(SVertexStream) + (textureCoordinates + 1) * 2 * sizeof(core::vector3df)];
-    streams = new (memory) CVertexStreams(vertexCount, attributes, textureCoordinates, streamCount, source, transformations);
+    if (memory)
+        streams = new (memory) CVertexStreams(vertexCount, attributes, textureCoordinates, streamCount, source, transformations);
     return streams;
 }
 

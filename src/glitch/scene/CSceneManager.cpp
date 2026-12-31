@@ -1,7 +1,6 @@
 // glitch/scene/CSceneManager.cpp
 // After CSceneManager.cpp of the Irrlicht Engine 1.5 by Nikolaus Gebhardt (zlib licence), altered.
 #include "glitch/scene/CSceneManager.h"
-#include "functions.h"
 #include <cstdlib>
 #include <sstream>
 #include <strings.h>
@@ -60,6 +59,10 @@
 #include "glitch/video/STechnique.h"
 #include "glitch/video/SVertexStreamData.h"
 #include "glitch/video/detail/IMaterialParameters.h"
+
+namespace glitch { namespace core {
+void copyMaterialParameters(const boost::intrusive_ptr<glitch::video::CMaterial> &, const boost::intrusive_ptr<const glitch::video::CMaterial> &);
+}}
 
 namespace {
 
@@ -612,11 +615,7 @@ void CSceneManager::registerSceneNodesCompile(ISceneNode *node)
         } else {
             ++it;
         }
-        for (;;) {
-            if (end != it)
-                break;
-            if (parent == top)
-                return;
+        while (end == it && parent != top) {
             ISceneNode *next = parent->getParent();
             it = ISceneNode::ChildList::s_iterator_to(*parent);
             ++it;
@@ -705,11 +704,7 @@ void CSceneManager::registerSceneNodes(ISceneNode *node)
         } else {
             ++it;
         }
-        for (;;) {
-            if (end != it)
-                break;
-            if (parent == top)
-                return;
+        while (end == it && parent != top) {
             ISceneNode *next = parent->getParent();
             it = ISceneNode::ChildList::s_iterator_to(*parent);
             ++it;

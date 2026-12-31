@@ -91,12 +91,10 @@ CModularSkinnedMesh::CModularSkinnedMesh(const CColladaDatabase &database, SInst
     : ISkinnedMesh(database), m_instanceModularSkin(instance), m_unk_20(root), m_unk_3C(GROW_ONLY), m_unk_58(false), m_unk_59(true)
 {
     const int count = instance->m_unk_0 + instance->m_unk_8;
-    switch (growth) {
-    case 0:
-        m_unk_3C = GROW_EXACT;
-        break;
-    case 1:
-        break;
+    if (growth <= 0) {
+        if (growth == 0) {
+            m_unk_3C = GROW_EXACT;
+        }
     }
     setModuleCount(count, false);
     for (int i = 0; i != count; ++i) {
@@ -142,7 +140,7 @@ int CModularSkinnedMesh::setModuleCount(unsigned int count, bool isUpdated)
         module.m_unk_0 = NO_MODULE;
     }
     if (isUpdated && oldCount > count) {
-        return updateBuffer(!isOutputBufferInUse());
+        return updateBuffer(!(bool)(unsigned char)(m_unk_14 & 1));
     }
     return 0;
 }
@@ -279,14 +277,14 @@ void CModularSkinnedMesh::skin(unsigned int index)
     }
 
     video::CVertexStreams *streams = buffer.m_referenceCounted->m_unk_8.get();
-    video::SVertexStream *positions = streams->getStreams();
     video::SVertexStream *normals = 0;
+    int offset = 0;
+    video::SVertexStream *positions = streams->getStreams();
     if (streams->m_unk_4 & ATTRIBUTE_NORMAL) {
         normals = &positions[static_cast<unsigned char>(streams->m_unk_C + 1)];
     }
     video::detail::SMapBufferBase<video::E_BUFFER_MAP_ACCESS, WRITE> map(*positions, WRITE);
     video::SVertexStreamData savedNormals;
-    int offset = 0;
     for (std::vector<unsigned int, core::SAllocator<unsigned int> >::iterator it = buffer.m_unk_C.begin(), end = buffer.m_unk_C.end(); it != end; ++it) {
         ISkinnedMesh *module = m_unk_24[*it].m_referenceCounted.get();
         if (!module) {
@@ -298,7 +296,6 @@ void CModularSkinnedMesh::skin(unsigned int index)
             video::CVertexStreams *moduleStreams = moduleBuffer->m_unk_8.get();
             const int delta = offset - positions->m_unk_E * moduleBuffer->m_primitiveStream.m_unk_C;
             video::SVertexStream *modulePositions = moduleStreams->getStreams();
-            // the module writes into the shared buffer for this one call
             video::SVertexStreamData savedPositions(*modulePositions);
             moduleStreams->setStream(modulePositions, *positions, delta, true);
             if ((moduleStreams->m_unk_4 & ATTRIBUTE_NORMAL) && normals) {
@@ -472,8 +469,8 @@ const core::aabbox3df &CModularSkinnedMesh::getBoundingBox() const
 
 void CModularSkinnedMesh::computeBoundingBox()
 {
-    std::vector<SModule, core::SAllocator<SModule> >::iterator it = m_unk_24.begin();
     std::vector<SModule, core::SAllocator<SModule> >::iterator end = m_unk_24.end();
+    std::vector<SModule, core::SAllocator<SModule> >::iterator it = m_unk_24.begin();
     for (; it != end; ++it) {
         if (it->m_referenceCounted) {
             m_unk_40 = it->m_referenceCounted->getBoundingBox();

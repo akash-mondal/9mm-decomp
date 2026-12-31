@@ -1049,7 +1049,7 @@ void PlayerAnimationComponent::SetMotionNode(const char *name)
          ++trackIndex)
     {
         const glitch::collada::SChannel *track = m_animationSet->getAnimationTrack(trackIndex);
-        if (track->m_unk_8 == 1 && strcmp(track->m_unk_4, node->getUID()) == 0)
+        if (track->m_unk_8 == 1 && strcmp(track->m_unk_4, m_unk_13C->getUID()) == 0)
         {
             m_unk_140 = trackIndex;
             return;
@@ -1450,15 +1450,14 @@ void BlendController::update(int dt)
 
     for (int i = 0; i < m_unk_8; ++i) {
         float target = getWeight(i);
-        float speed = m_unk_24[i];
-        if (speed < 0.0f) {
+        if (m_unk_24[i] < 0.0f) {
             m_rootAnimator->m_unk_34[i] = target;
         } else {
             float current = m_rootAnimator->m_unk_34[i];
             if (current < target)
-                m_rootAnimator->m_unk_34[i] = glitch::core::min_(target, current + speed * dt);
+                m_rootAnimator->m_unk_34[i] = glitch::core::min_(target, current + m_unk_24[i] * dt);
             else if (current > target)
-                m_rootAnimator->m_unk_34[i] = glitch::core::max_(target, current - speed * dt);
+                m_rootAnimator->m_unk_34[i] = glitch::core::max_(target, current - m_unk_24[i] * dt);
         }
     }
 }

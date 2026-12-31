@@ -1,8 +1,6 @@
 #include "glitch/scene/CParticleMeshEmitter.h"
 #include "glitch/scene/CMeshBuffer.h"
 #include "glitch/scene/IMesh.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/scene/SParticle.h"
 #include "glitch/video/SColor.h"
 

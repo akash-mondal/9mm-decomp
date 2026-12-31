@@ -69,15 +69,15 @@ void LensFlareSceneNode::AddBillboard(
         m_unk_130.push_back(material);
     }
 
-    boost::intrusive_ptr<glitch::video::CMaterial> &lastMat = m_unk_130.back();
-    const unsigned short paramId = lastMat->m_unk_4->getParameterID(
+    const unsigned short paramId = m_unk_130.back()->m_unk_4->getParameterID(
         static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0);
-    reinterpret_cast<LensFlareMaterialParams *>(lastMat.get())->setParameterCvt(paramId, 0, texture);
+    reinterpret_cast<LensFlareMaterialParams *>(m_unk_130.back().get())->setParameterCvt(paramId, 0, texture);
 
     m_unk_148.push_back(size);
     m_unk_154.push_back(offset);
 
-    const float scaledSize = m_unk_128 * m_unk_148.back();
+    const float s = m_unk_148.back();
+    const float scaledSize = m_unk_128 * s;
     const glitch::core::dimension2df billboardSize(scaledSize, scaledSize);
     glitch::scene::CBillboardSceneNode *billboard =
         new glitch::scene::CBillboardSceneNode(
@@ -87,7 +87,7 @@ void LensFlareSceneNode::AddBillboard(
     m_unk_13C.push_back(billboard);
 
     m_unk_13C.back()->setMaterial(m_unk_130.back());
-    m_unk_13C.back()->setRenderingLayer(m_unk_13C.size() == 1 ? 0x400 : -0x400);
+    m_unk_13C.back()->setRenderingLayer(m_unk_13C.size() != 1 ? -0x400 : 0x400);
 
     char name[32];
     sprintf(name, "flare: %d", static_cast<int>(m_unk_13C.size()));

@@ -869,7 +869,8 @@ void CMinigameControls::updateTime(int delta)
         m_unk_CC += delta;
         if (m_unk_CC >= WORD_UPDATE_TIME) {
             m_unk_CC -= WORD_UPDATE_TIME;
-            if (std::count_if(m_unk_A0.begin(), m_unk_A0.end(), SWordSlot::active) < m_unk_B4) {
+            const int activeCount = std::count_if(m_unk_A0.begin(), m_unk_A0.end(), SWordSlot::active);
+            if (activeCount < m_unk_B4) {
                 std::vector<int> freeSlots;
                 for (int i = 0; i < m_unk_A0.size(); ++i) {
                     if (m_unk_A0[i].m_unk_0 == WORD_HIDDEN && i != m_unk_D0)
@@ -985,12 +986,10 @@ void CMinigameControls::updateTime(int delta)
             glitch::core::position2d<int> center(static_cast<int>(slot.m_unk_8.X), static_cast<int>(slot.m_unk_8.Y));
             int width = FlashManager::GetInstance()->GetTextWidth(slot.m_unk_34) * 2;
             int height = FlashManager::GetInstance()->GetTextHeight(slot.m_unk_34) * 2;
-            const float halfWidth = static_cast<int>(width / scaleX) / 2 * slot.m_unk_10;
-            slot.m_unk_1C.m_unk_0 = static_cast<int>(center.X - halfWidth);
-            const float halfHeight = static_cast<int>(height / scaleY) / 2 * slot.m_unk_10;
-            slot.m_unk_1C.m_unk_4 = static_cast<int>(center.Y - halfHeight);
-            slot.m_unk_1C.m_unk_8 = static_cast<int>(center.X + halfWidth);
-            slot.m_unk_1C.m_unk_C = static_cast<int>(center.Y + halfHeight);
+            slot.m_unk_1C.m_unk_0 = static_cast<int>(center.X - static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.m_unk_4 = static_cast<int>(center.Y - static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.m_unk_8 = static_cast<int>(center.X + static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.m_unk_C = static_cast<int>(center.Y + static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
         }
         if (m_unk_98)
             UpdateWordsHighlight();
@@ -1023,16 +1022,29 @@ void CMinigameControls::updateTime(int delta)
         FlashManager::GetInstance()->GotoFrame("time_left", frame, false);
     } else {
         if (m_unk_10 == "button") {
-            static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA_ID))->UpdateBadgeButton(m_unk_40, m_unk_24[0]);
-        } else if (m_unk_24[m_unk_1C] >= 0 && m_unk_1C < 2 && m_unk_24[m_unk_1C + 1] >= 0 && m_unk_40 >= m_unk_24[m_unk_1C]) {
-            m_unk_40 -= m_unk_24[m_unk_1C];
-            ++m_unk_1C;
-            setupHud();
-        }
-        if ((m_unk_14 && m_unk_20 <= 0) || timeout()) {
-            stop();
-            EvGeneric event(EVENT_MINIGAME_FINISHED);
-            GlobalEventManager::GetInstance()->raiseSync(event);
+            MinigameArea *area = static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA_ID));
+            area->UpdateBadgeButton(m_unk_40, m_unk_24[0]);
+            if (completed() || timeout()) {
+                stop();
+                EvGeneric event(EVENT_MINIGAME_FINISHED);
+                GlobalEventManager::GetInstance()->raiseSync(event);
+            }
+        } else {
+            if (m_unk_24[m_unk_1C] >= 0 && m_unk_1C < 2 && m_unk_24[m_unk_1C + 1] >= 0 && m_unk_40 >= m_unk_24[m_unk_1C]) {
+                m_unk_40 -= m_unk_24[m_unk_1C];
+                ++m_unk_1C;
+                setupHud();
+            }
+            if (completed() || timeout()) {
+                stop();
+                EvGeneric event(EVENT_MINIGAME_FINISHED);
+                GlobalEventManager::GetInstance()->raiseSync(event);
+            }
         }
     }
+}
+
+bool CMinigameControls::SWordSlot::active(const SWordSlot &slot)
+{
+    return slot.m_unk_0 != WORD_HIDDEN;
 }

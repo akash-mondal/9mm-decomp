@@ -3,7 +3,6 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/scene/CSkyBoxSceneNode.h"
-#include "functions.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/rect.h"
 #include "glitch/core/vector2d.h"

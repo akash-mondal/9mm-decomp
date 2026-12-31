@@ -10,8 +10,6 @@
 #include "glitch/video/SColor.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
-#include "functions.h"
-#include "globals.h"
 
 
 
@@ -84,6 +82,32 @@ void glitch::scene::CParticlePointEmitter::setMaxParticlesPerSecond(unsigned int
 void glitch::scene::CParticlePointEmitter::setMinParticlesPerSecond(unsigned int value)
 {
     m_minParticlesPerSecond = value;
+}
+
+namespace glitch {
+namespace scene {
+CParticlePointEmitter::CParticlePointEmitter(
+	const glitch::core::vector3df &direction,
+	unsigned int minParticlesPerSecond,
+	unsigned int maxParticlesPerSecond,
+	glitch::video::SColor minStartColor,
+	glitch::video::SColor maxStartColor,
+	unsigned int lifeTimeMin,
+	unsigned int lifeTimeMax,
+	int maxAngleDegrees)
+	: m_direction(direction),
+	m_minParticlesPerSecond(minParticlesPerSecond),
+	m_maxParticlesPerSecond(maxParticlesPerSecond),
+	m_minStartColor(minStartColor),
+	m_maxStartColor(maxStartColor),
+	m_minLifeTime(lifeTimeMin),
+	m_maxLifeTime(lifeTimeMax),
+	m_maxAngleDegrees(maxAngleDegrees),
+	m_unk_70(0),
+	m_unk_74(0)
+{
+}
+}
 }
 
 namespace glitch {
@@ -179,32 +203,6 @@ void CParticlePointEmitter::serializeAttributes(glitch::io::IAttributes *out, gl
 }
 
 // place unknown
-namespace glitch {
-namespace scene {
-CParticlePointEmitter::CParticlePointEmitter(
-	const glitch::core::vector3df &direction,
-	unsigned int minParticlesPerSecond,
-	unsigned int maxParticlesPerSecond,
-	glitch::video::SColor minStartColor,
-	glitch::video::SColor maxStartColor,
-	unsigned int lifeTimeMin,
-	unsigned int lifeTimeMax,
-	int maxAngleDegrees)
-	: m_direction(direction),
-	m_minParticlesPerSecond(minParticlesPerSecond),
-	m_maxParticlesPerSecond(maxParticlesPerSecond),
-	m_minStartColor(minStartColor),
-	m_maxStartColor(maxStartColor),
-	m_minLifeTime(lifeTimeMin),
-	m_maxLifeTime(lifeTimeMax),
-	m_maxAngleDegrees(maxAngleDegrees),
-	m_unk_70(0),
-	m_unk_74(0)
-{
-}
-}
-}
-
 glitch::scene::IParticleEmitter::~IParticleEmitter()
 {
 }

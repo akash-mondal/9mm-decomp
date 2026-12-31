@@ -20,8 +20,10 @@
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/ITexture.h"
-#include "functions.h"
-#include "globals.h"
+
+namespace glitch { namespace core {
+extern glitch::core::matrix4 IdentityMatrix;
+}}
 
 namespace glitch {
 namespace scene {

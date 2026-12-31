@@ -17,8 +17,6 @@
 #include "glitch/irrString.h"
 #include "glitch/gui/IGUIButton.h"
 #include "glitch/gui/IGUIStaticText.h"
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch { namespace gui {
 

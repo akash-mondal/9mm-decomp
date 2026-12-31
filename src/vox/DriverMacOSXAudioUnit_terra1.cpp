@@ -70,9 +70,9 @@ bool DriverMacOSXAudioUnit::playbackCallback(void *inRefCon, unsigned long *, co
 {
     AudioBufferListLayout *list = reinterpret_cast<AudioBufferListLayout *>(ioData);
     DriverMacOSXAudioUnit *self = static_cast<DriverMacOSXAudioUnit *>(inRefCon);
+    if (!self)
+        return false;
     for (unsigned int i = 0; i < list->mNumberBuffers; ++i) {
-        if (!self)
-            break;
         self->FillBuffer(static_cast<short *>(list->mBuffers[i].mData), static_cast<int>(list->mBuffers[i].mDataByteSize >> 2));
     }
     return false;
@@ -158,12 +158,12 @@ void DriverMacOSXAudioUnit::Resume()
             printf("[VOX W%d] %s:%d : Error in driver : %d\n", 1, "Resume", 0x121, err);
             ++m_unk_98;
             printf("[VOX W%d] Audio unit reactivation attempt no %d failed\n", 2, m_unk_98);
-            if (m_unk_98 == 5) {
-                printf("[VOX W%d] Audio unit reactivation failed, no further attemp will be done\n", 1, 0);
-            }
         } else {
             m_unk_A1 = true;
             m_unk_94 = true;
+        }
+        if (m_unk_98 == 5) {
+            printf("[VOX W%d] Audio unit reactivation failed, no further attemp will be done\n", 1, 0);
         }
         m_unk_9C = 0.0f;
     }
@@ -290,13 +290,16 @@ void DriverMacOSXAudioUnit::Update(float dt)
             int err = AudioOutputUnitStart(m_unk_90);
             if (err) {
                 printf("[VOX W%d] %s:%d : Error in driver : %d\n", 1, "Update", 0x72, err);
-                ++m_unk_98;
-                printf("[VOX W%d] Audio unit reactivation attempt no %d failed\n", 2, m_unk_98);
-                if (m_unk_98 == 5)
-                    printf("[VOX W%d] Audio unit reactivation failed, no further attemp will be done\n", 1, 0);
             } else {
                 m_unk_94 = true;
+                m_unk_9C = 0.0f;
+                m_mutex.Unlock();
+                return;
             }
+            ++m_unk_98;
+            printf("[VOX W%d] Audio unit reactivation attempt no %d failed\n", 2, m_unk_98);
+            if (m_unk_98 == 5)
+                printf("[VOX W%d] Audio unit reactivation failed, no further attemp will be done\n", 1, 0);
             m_unk_9C = 0.0f;
         }
     }

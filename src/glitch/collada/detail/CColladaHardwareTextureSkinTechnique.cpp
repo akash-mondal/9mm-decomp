@@ -95,8 +95,8 @@ void CColladaHardwareTextureSkinTechnique::prepareCache()
         if (newTex->m_unk_24 & 0x7000) {
             newTex->m_unk_24 &= ~0x7000u;
             newTex->m_unk_2C |= 4;
-            newTex = m_skinCache->m_unk_28.get();
         }
+        newTex = m_skinCache->m_unk_28.get();
         if (newTex->m_unk_24 & 0x38000) {
             newTex->m_unk_24 &= ~0x38000u;
             newTex->m_unk_2C |= 8;
@@ -109,9 +109,10 @@ void CColladaHardwareTextureSkinTechnique::prepareCache()
         m_unk_14 = 1.0f / static_cast<float>(m_skinCache->m_unk_28.get()->m_unk_C.Width);
     }
 
+    const unsigned char level = 0;
     video::SMapTextureWrite mapWrite(
         m_skinCache->m_unk_28,
-        0,
+        level,
         static_cast<video::E_TEXTURE_CUBE_MAP_FACE>(0),
         static_cast<video::E_BUFFER_MAP_ACCESS>(4));
 
@@ -120,11 +121,10 @@ void CColladaHardwareTextureSkinTechnique::prepareCache()
     core::CMatrix4<float> transposed(core::CMatrix4<float>::EM4CONST_IDENTITY);
 
     int boneCount = static_cast<int>(m_skinCache->m_unk_10.size());
-    for (int i = 0; i != boneCount; ++i) {
+    for (int i = 0; i != boneCount; ++i, dst += 16) {
         mat = *m_skinCache->m_unk_10[i] * m_skin->m_unk_4[i] * m_skin->m_matrix;
         mat.getTransposed(transposed);
         std::memcpy(dst, transposed.pointer(), 16 * sizeof(float));
-        dst += 16;
     }
 
     m_skinCache->m_unk_0 &= ~4;
@@ -140,8 +140,7 @@ core::aabbox3df CColladaHardwareTextureSkinTechnique::computeBoundingBox()
     box.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
     if (m_skin->m_unk_8C) {
         for (int i = 0; i < jointCount; ++i) {
-            const core::aabbox3df &bindBox = m_skin->m_unk_90[i];
-            core::aabbox3df jointBox(bindBox.MinEdge, bindBox.MaxEdge);
+            core::aabbox3df jointBox(m_skin->m_unk_90 + 6 * i);
             m_skinCache->m_unk_10[i]->transformBox(jointBox);
             box.addInternalBox(jointBox);
         }

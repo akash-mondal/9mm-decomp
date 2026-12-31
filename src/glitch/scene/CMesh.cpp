@@ -141,7 +141,6 @@ const core::aabbox3df &CMesh::getBoundingBox() const
 }
 }
 
-// place unknown
 namespace glitch {
 namespace scene {
 CMesh::CMesh()

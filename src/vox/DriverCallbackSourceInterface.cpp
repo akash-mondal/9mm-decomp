@@ -303,18 +303,20 @@ void DriverCallbackInterface::SetDefaultParameter()
 void DriverCallbackSourceInterface::UploadData(void *data, int size)
 {
     m_mutex.Lock();
-    if (m_unk_7C != STATE_ERROR && size > 0) {
-        if (!m_unk_8C[m_unk_74].m_unk_14) {
-            printf("[VOX W%d] Trying to upload to source %d, but no buffer free\n", 3, m_unk_80);
-        } else {
-            m_unk_8C[m_unk_74].m_unk_0 = data;
-            m_unk_8C[m_unk_74].m_unk_4 = size;
-            m_unk_8C[m_unk_74].m_unk_8 = size;
-            m_unk_8C[m_unk_74].m_unk_14 = false;
-            m_unk_8C[m_unk_74].m_unk_C = 0;
-            m_unk_8C[m_unk_74].m_unk_10 = 0;
-            m_unk_74 = (m_unk_74 + 1) % m_bufferCount;
-        }
+    if (m_unk_7C == STATE_ERROR || size <= 0) {
+        m_mutex.Unlock();
+        return;
+    }
+    if (!m_unk_8C[m_unk_74].m_unk_14) {
+        printf("[VOX W%d] Trying to upload to source %d, but no buffer free\n", 3, m_unk_80);
+    } else {
+        m_unk_8C[m_unk_74].m_unk_0 = data;
+        m_unk_8C[m_unk_74].m_unk_4 = size;
+        m_unk_8C[m_unk_74].m_unk_8 = size;
+        m_unk_8C[m_unk_74].m_unk_14 = false;
+        m_unk_8C[m_unk_74].m_unk_C = 0;
+        m_unk_8C[m_unk_74].m_unk_10 = 0;
+        m_unk_74 = (m_unk_74 + 1) % m_bufferCount;
     }
     m_mutex.Unlock();
 }

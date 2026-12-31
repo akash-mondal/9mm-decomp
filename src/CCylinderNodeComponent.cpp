@@ -11,20 +11,6 @@
 
 
 
-void CCylinderNodeComponent::Load(CMemoryStream *memoryStream)
-{
-    m_componentBuiltinCylinder.Load(memoryStream);
-}
-
-int CCylinderNodeComponent::GetType() const
-{
-    return 0x42;
-}
-
-CCylinderNodeComponent::~CCylinderNodeComponent()
-{
-}
-
 void CComponentBuiltinCylinder::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadFloat();
@@ -51,6 +37,34 @@ void CComponentBuiltinCylinder::Load(CMemoryStream *stream)
     m_unk_30.Green = static_cast<unsigned char>(stream->ReadChar());
     m_unk_30.Blue = static_cast<unsigned char>(stream->ReadChar());
     m_unk_30.Alpha = static_cast<unsigned char>(stream->ReadChar());
+}
+
+int CCylinderNodeComponent::GetType() const
+{
+    return 0x42;
+}
+
+CCylinderNodeComponent::CCylinderNodeComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+    if (!gameObject)
+        return;
+
+    if (gameObject->GetSceneNode()) {
+        printf("assert %s failed(%d) %s\n", "!m_pObject->GetSceneNode()", 0x10,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Debug/CylinderNodeComponent.cpp");
+    }
+
+    m_gameObject->SetSceneNode(new CCylinderSceneNode(-1));
+}
+
+CCylinderNodeComponent::~CCylinderNodeComponent()
+{
+}
+
+void CCylinderNodeComponent::Load(CMemoryStream *memoryStream)
+{
+    m_componentBuiltinCylinder.Load(memoryStream);
 }
 
 void CCylinderNodeComponent::Init()
@@ -113,19 +127,4 @@ void CCylinderNodeComponent::ReInit()
 
 void CCylinderNodeComponent::Update(int value)
 {
-}
-
-// place unknown
-CCylinderNodeComponent::CCylinderNodeComponent(CGameObject *gameObject)
-    : IComponent(gameObject)
-{
-    if (!gameObject)
-        return;
-
-    if (gameObject->GetSceneNode()) {
-        printf("assert %s failed(%d) %s\n", "!m_pObject->GetSceneNode()", 0x10,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Debug/CylinderNodeComponent.cpp");
-    }
-
-    m_gameObject->SetSceneNode(new CCylinderSceneNode(-1));
 }

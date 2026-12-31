@@ -80,7 +80,7 @@ void IBuffer::reset(unsigned int size, void *data, bool owned)
     m_unk_12 = (m_unk_12 | 1) & ~4;
 }
 
-const Vertex *IBuffer::map(E_BUFFER_MAP_ACCESS access)
+const Vertex *IBuffer::map(glitch::video::E_BUFFER_MAP_ACCESS access)
 {
     if (m_unk_13) {
         m_unk_13 = ((m_unk_13 & 0x1f) + 1) | (m_unk_13 & 0xe0);
@@ -91,7 +91,8 @@ const Vertex *IBuffer::map(E_BUFFER_MAP_ACCESS access)
     if ((m_unk_12 & 8) && (access <= 3 || !m_vertex))
         return mapImpl((access & 1) | 2);
     if (m_vertex) {
-        m_unk_13 = (access << 5) | 1;
+        const unsigned int a = access;
+        m_unk_13 = (a << 5) | 1;
         markChanged();
     }
     return m_vertex;

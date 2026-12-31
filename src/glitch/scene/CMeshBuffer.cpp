@@ -8,8 +8,6 @@
 #include "glitch/video/SVertexStreamData.h"
 #include "glitch/video/detail/SVertexAttributeTypeInspection.h"
 #include "glitch/ps/PSHalf.h"
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch {
 namespace scene {

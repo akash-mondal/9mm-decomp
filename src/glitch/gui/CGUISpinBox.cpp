@@ -3,7 +3,6 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 
 #include "glitch/gui/CGUISpinBox.h"
-#include "functions.h"
 #include <cwchar>
 #include <cfloat>
 #include "glitch/io/IAttributes.h"
@@ -20,6 +19,12 @@
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 #include "glitch/gui/IGUIButton.h"
+#include "glitch/os/Printer.h"
+
+namespace glitch { namespace core {
+glitch::core::stringc stringw2stringc(const glitch::core::stringw &);
+glitch::core::stringc stringw2stringc(const wchar_t *);
+}}
 
 namespace glitch { namespace gui {
 

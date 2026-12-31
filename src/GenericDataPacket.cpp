@@ -102,7 +102,7 @@ bool GenericDataPacket::addShort(unsigned short value)
         return false;
     }
 
-    m_messageBody[offset] = static_cast<unsigned char>(value >> 8);
+    m_messageBody[offset] = static_cast<unsigned char>((value & 0xff00) >> 8);
     m_messageBody[offset + 1] = static_cast<unsigned char>(value);
     m_unk_8 = offset + 2;
     return m_isPacketError;

@@ -91,27 +91,30 @@ CParticleSizeAffector::CParticleSizeAffector(float targetSize, float variation, 
 void CParticleSizeAffector::affect(unsigned int now, SParticle *particles, unsigned int count)
 {
     if (m_enabled) {
-        for (unsigned int i = 0; i != count; ++i, ++particles) {
-            if (particles->m_unk_18 == now) {
+        SParticle *p = particles;
+        for (unsigned int i = 0; i != count; ++i, ++p) {
+            if (p->m_unk_18 == now) {
                 const float variation = m_variation;
                 if (variation > 0.0f)
-                    particles->m_unk_38 = (os::Randomizer::rand() % static_cast<int>(variation * 100.0f)) / 100.0f;
+                    p->m_unk_38 = (os::Randomizer::rand() % static_cast<int>(variation * 100.0f)) / 100.0f;
                 else
-                    particles->m_unk_38 = 0.0f;
+                    p->m_unk_38 = 0.0f;
             }
 
-            const float size = m_targetSize + m_targetSize * particles->m_unk_38 / -100.0f;
-            particles->m_unk_34 = size;
+            const float size = m_targetSize + m_targetSize * p->m_unk_38 / -100.0f;
+            p->m_unk_34 = size;
 
             if (m_growForTime > 0.0f) {
-                const float age = now - particles->m_unk_18;
+                const float age = now - p->m_unk_18;
                 if (m_growForTime > age)
-                    particles->m_unk_34 = size * (age / m_growForTime);
+                    p->m_unk_34 = size * (age / m_growForTime);
             }
             if (m_fadeForTime > 0.0f) {
-                const float remaining = particles->m_unk_1C - now;
-                if (m_fadeForTime > remaining)
-                    particles->m_unk_34 = remaining / m_fadeForTime * size;
+                const float remaining = p->m_unk_1C - now;
+                if (m_fadeForTime > remaining) {
+                    const float fade = remaining / m_fadeForTime;
+                    p->m_unk_34 = size * fade;
+                }
             }
         }
     }

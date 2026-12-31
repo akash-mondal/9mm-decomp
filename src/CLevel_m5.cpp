@@ -18,15 +18,16 @@ void CLevel::updateCell(glitch::core::vector3df pos)
     }
 
     int cell = m_cpvsCellSpace.getCellForPosition(pos);
-    if (m_unk_31C == cell) {
+    if (cell == m_unk_31C) {
         return;
     }
 
     m_unk_31C = cell;
     std::vector<unsigned int>::iterator it =
         binary_find(m_unk_2F4.begin(), m_unk_2F4.end(), cell);
+    std::vector<unsigned int>::iterator begin = m_unk_2F4.begin();
     if (it != m_unk_2F4.end()) {
-        m_unk_318 = static_cast<unsigned int>(it - m_unk_2F4.begin());
+        m_unk_318 = static_cast<unsigned int>(it - begin);
     } else if (m_unk_300.size() <= 31) {
         m_unk_318 = static_cast<unsigned int>(m_unk_2E8.size());
     } else {

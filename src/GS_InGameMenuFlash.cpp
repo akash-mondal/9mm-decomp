@@ -1,15 +1,48 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "game/GS_InGameMenuFlash.h"
+
 #include "game/FlashManager.h"
+
 #include "game/MpManager.h"
+
 #include "game/VoxSoundManager.h"
+
 #include "glitch/core/vector3d.h"
 
 extern "C" void ActivateStatusBar(int activate);
 
-bool GS_InGameMenuFlash::isKindOf(int kind)
+void GS_InGameMenuFlash::Pause()
 {
-    return kind == 2;
+}
+
+void GS_InGameMenuFlash::Resume()
+{
+}
+
+void GS_InGameMenuFlash::Render()
+{
+    GetParent(0)->Render();
+}
+
+GS_InGameMenuFlash::~GS_InGameMenuFlash()
+{
+}
+
+void GS_InGameMenuFlash::Update()
+{
+    if (MpManager::GetInstance()->IsMultiplayerGame())
+        GetParent(0)->Update();
+}
+
+void GS_InGameMenuFlash::Release()
+{
+    VoxSoundManager::GetInstance()->Play("sfx_unpause", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
+    if (!MpManager::GetInstance()->IsMultiplayerGame())
+        VoxSoundManager::GetInstance()->ResumeAllSounds();
+    if (FlashManager::GetInstance()->GetDepth() > 0)
+        FlashManager::GetInstance()->PopMenu(false);
+    ActivateStatusBar(0);
 }
 
 int GS_InGameMenuFlash::Create()
@@ -29,40 +62,11 @@ int GS_InGameMenuFlash::Create()
     return 1;
 }
 
-void GS_InGameMenuFlash::Release()
-{
-    VoxSoundManager::GetInstance()->Play("sfx_unpause", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
-    if (!MpManager::GetInstance()->IsMultiplayerGame())
-        VoxSoundManager::GetInstance()->ResumeAllSounds();
-    if (FlashManager::GetInstance()->GetDepth() > 0)
-        FlashManager::GetInstance()->PopMenu(false);
-    ActivateStatusBar(0);
-}
-
-void GS_InGameMenuFlash::Update()
-{
-    if (MpManager::GetInstance()->IsMultiplayerGame())
-        GetParent(0)->Update();
-}
-
-GS_InGameMenuFlash::~GS_InGameMenuFlash()
-{
-}
-
-void GS_InGameMenuFlash::Render()
-{
-    GetParent(0)->Render();
-}
-
-void GS_InGameMenuFlash::Resume()
-{
-}
-
-void GS_InGameMenuFlash::Pause()
-{
-}
-
-// place unknown
 GS_InGameMenuFlash::GS_InGameMenuFlash()
 {
+}
+
+bool GS_InGameMenuFlash::isKindOf(int kind)
+{
+    return kind == 2;
 }

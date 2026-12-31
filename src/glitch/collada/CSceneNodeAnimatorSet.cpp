@@ -199,7 +199,7 @@ void CAnimationSet::CompileInternal()
 int CAnimationSet::addAnimation(const SAnimation *animation)
 {
     const SChannel *channel = animation->m_unk_10;
-    for (int i = 0, count = m_unk_C.size(); i != count; ++i) {
+    for (unsigned int i = 0, count = m_unk_C.size(); i != count; ++i) {
         if (!isCompatible(m_unk_C[i]->m_unk_8, channel->m_unk_8)) {
             continue;
         }

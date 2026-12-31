@@ -1,7 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/scene/CBatchMesh.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/collada/CColladaDatabase.h"
 #include "glitch/core/SScopedProcessArray.h"
 #include "glitch/io/CMemoryWriteFile.h"
@@ -22,6 +20,17 @@
 #include <cfloat>
 #include <cstring>
 #include <memory>
+
+namespace glitch { namespace io {
+int getVertexStreamsStride(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &);
+int save(const glitch::video::CPrimitiveStream &, glitch::io::IWriteFile *, bool);
+int save(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &, glitch::io::IWriteFile *, bool);
+void save(const boost::intrusive_ptr<const glitch::scene::CMeshBuffer> &, glitch::io::IWriteFile *, bool, unsigned long *, unsigned long *);
+boost::intrusive_ptr<glitch::scene::CMeshBuffer> loadMB(glitch::io::IReadFile *, bool, glitch::video::IVideoDriver *);
+}}
+namespace glitch { namespace core {
+glitch::core::stringc randomString(int);
+}}
 
 namespace glitch {
 namespace os {
@@ -694,7 +703,9 @@ void CBatchMesh::updateBoundingBox() const
             self->m_unk_50 = m_unk_38;
             first = false;
         }
-        core::aabbox3df box(core::vector3df(FLT_MAX, FLT_MAX, FLT_MAX), core::vector3df(-FLT_MAX, -FLT_MAX, -FLT_MAX));
+        core::aabbox3df box;
+        box.MaxEdge.set(-FLT_MAX, -FLT_MAX, -FLT_MAX);
+        box.MinEdge.set(FLT_MAX, FLT_MAX, FLT_MAX);
         unsigned int i = 0;
         for (int remaining = m_unk_68; remaining; --remaining, ++i) {
             const SBatch &batch = m_unk_20[i];

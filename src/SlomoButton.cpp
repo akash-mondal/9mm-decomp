@@ -159,7 +159,9 @@ void SlomoButton::Drag(int x, int y)
     const int length = static_cast<int>(sqrt(static_cast<double>(x) * x + y * y));
     int distance = length <= MAX_DRAG ? length : MAX_DRAG;
 
-    if (y == 0 || static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y)) == 2147483648.0f) {
+    if (y == 0) {
+        positionX += x > 0 ? distance : -distance;
+    } else if (static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y)) == 2147483648.0f) {
         positionX += x > 0 ? distance : -distance;
     } else {
         const float slope = static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y));

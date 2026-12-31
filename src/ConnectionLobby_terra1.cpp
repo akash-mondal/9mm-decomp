@@ -4,6 +4,10 @@
 #include "game/CLobbyParameterAndQuery.h"
 #include "game/DataPacketLobby.h"
 
+ConnectionLobby::~ConnectionLobby()
+{
+}
+
 ConnectionLobby::ConnectionLobby(char *host, int port)
     : Connection(host, port)
 {
@@ -174,15 +178,27 @@ void ConnectionLobby::sendJoinPredefinedLobbyPackage(char *name, int nameLength,
     packet->addShort(lobby);
     char *buffer;
     int length;
-    if (first && (length = 0, buffer = first->PackParameter(length))) {
-        packet->addQueryString(buffer, length);
-        operator delete(buffer);
+    if (first) {
+        length = 0;
+        buffer = first->PackParameter(length);
+        if (buffer) {
+            packet->addQueryString(buffer, length);
+            operator delete(buffer);
+        } else {
+            packet->addByte(0);
+        }
     } else {
         packet->addByte(0);
     }
-    if (second && (length = 0, buffer = second->PackParameter(length))) {
-        packet->addQueryString(buffer, length);
-        operator delete(buffer);
+    if (second) {
+        length = 0;
+        buffer = second->PackParameter(length);
+        if (buffer) {
+            packet->addQueryString(buffer, length);
+            operator delete(buffer);
+        } else {
+            packet->addByte(0);
+        }
     } else {
         packet->addByte(0);
     }

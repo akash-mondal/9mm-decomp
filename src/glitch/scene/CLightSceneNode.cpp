@@ -132,3 +132,13 @@ DEFINED_IN_HEADER(void video::STransformationSource::detach()
         m_unk_0 = new (memory::Matrix4Pool) core::matrix4(shared ? *shared : core::IdentityMatrix, core::matrix4::EM4CONST_COPY);
     }
 })
+
+void glitch::video::STransformationSource::detach() {
+    if (!m_unk_4) return;
+    m_unk_4 = false;
+    glitch::core::CMatrix4<float> *old = m_unk_0;
+    glitch::core::CMatrix4<float> *block = (glitch::core::CMatrix4<float> *)memory::Matrix4Pool.malloc();
+    const glitch::core::CMatrix4<float> &src = old ? *old : glitch::core::IdentityMatrix;
+    new (block) glitch::core::CMatrix4<float>(src, glitch::core::CMatrix4<float>::EM4CONST_COPY);
+    m_unk_0 = block;
+}

@@ -3,8 +3,6 @@
 // For conditions of distribution and use, see copyright notice in irrlicht.h
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #include "glitch/scene/CAnimatedMeshSceneNode.h"
-#include "functions.h"
-#include "globals.h"
 #include "glitch/IReferenceCounted.h"
 #include "glitch/core/CMatrix4.h"
 #include "glitch/core/irrMath.h"

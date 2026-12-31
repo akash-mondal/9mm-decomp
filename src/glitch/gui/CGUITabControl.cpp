@@ -453,10 +453,9 @@ bool CGUITabControl::setActiveTab(glitch::gui::IGUIElement *tab)
 
 void CGUITabControl::removeChild(glitch::gui::IGUIElement *child)
 {
+	unsigned int i=0;
 	bool isTab = false;
 
-	unsigned int i=0;
-	// check if it is a tab
 	while (i<m_unk_BC.size())
 	{
 		if (m_unk_BC[i] == child)
@@ -469,7 +468,6 @@ void CGUITabControl::removeChild(glitch::gui::IGUIElement *child)
 			++i;
 	}
 
-	// reassign numbers
 	if (isTab)
 	{
 		for (i=0; i<m_unk_BC.size(); ++i)
@@ -477,7 +475,6 @@ void CGUITabControl::removeChild(glitch::gui::IGUIElement *child)
 				m_unk_BC[i]->setNumber(i);
 	}
 
-	// remove real element
 	IGUIElement::removeChild(child);
 
 	recalculateScrollBar();

@@ -19,10 +19,28 @@ static inline unsigned int log2(unsigned int value)
     return result;
 }
 
+static inline unsigned int mipLog2(unsigned int value)
+{
+    unsigned int r = -1;
+    while (value) {
+        value >>= 1;
+        ++r;
+    }
+    return r;
+}
+static inline unsigned char mipCount(const STextureDesc &desc)
+{
+    if (!desc.m_unk_1C)
+        return 1;
+    unsigned int a = mipLog2(desc.m_unk_18);
+    unsigned int c = mipLog2(desc.m_unk_10);
+    unsigned int b = mipLog2(desc.m_unk_14);
+    return std::max(a, std::max(b, c)) + 1;
+}
 ITexture::ITexture(const char *name, IVideoDriver *driver, const STextureDesc &desc)
     : IReferenceCounted(0), m_unk_8(name), m_unk_C(desc.m_unk_10, desc.m_unk_14), m_unk_14(desc.m_unk_0 == ETT_3_D ? desc.m_unk_18 : 1), m_unk_18(0), m_unk_1C(0),
       m_videoDriver(driver), m_unk_24(0), m_unk_28(0xffff),
-      m_unk_2A(desc.m_unk_1C ? std::max(log2(desc.m_unk_18), std::max(log2(desc.m_unk_14), log2(desc.m_unk_10))) + 1 : 1),
+      m_unk_2A(mipCount(desc)),
       m_unk_2B(desc.m_unk_1D ? 4 : 0), m_unk_2C(0x1ffd), m_unk_2E(0), m_unk_2F(0), m_unk_30(4.0f), m_unk_34(0.0f), m_unk_38(0.0f)
 {
     m_unk_24 = (m_unk_24 & ~3u) | (desc.m_unk_0 & 3);
@@ -35,7 +53,6 @@ ITexture::ITexture(const char *name, IVideoDriver *driver, const STextureDesc &d
         m_unk_24 &= 0x8003ffffu;
     m_unk_3C = m_unk_2A - 1;
 
-    // the offsets of all mipmaps, the size of one face and one dirty bit for every mipmap of every face
     int *offsets = new int[m_unk_2A + 1 + ((getFaceCount() * m_unk_2A + 31) >> 5)];
     int *oldOffsets = m_unk_1C;
     m_unk_1C = offsets;
@@ -43,7 +60,7 @@ ITexture::ITexture(const char *name, IVideoDriver *driver, const STextureDesc &d
 
     int offset = 0;
     const unsigned char mipmapCount = m_unk_2A;
-    for (unsigned char level = 0; level < mipmapCount; ++level) {
+    for (int level = 0; level != mipmapCount; ++level) {
         m_unk_1C[level] = offset;
         offset += pixel_format::computeMipmapSizeInBytes(desc.m_unk_4, desc.m_unk_10, desc.m_unk_14, desc.m_unk_18, level, desc.m_unk_8 == ETL_LINEAR_UNIFORM_PITCH);
     }
@@ -70,7 +87,7 @@ void ITexture::setDataDirty(unsigned char level, bool force) const
 {
     if (m_unk_18 || force) {
         m_unk_2C |= 1;
-        const int faceCount = getFaceCount();
+        const unsigned char faceCount = getFaceCount();
         unsigned int bit = level;
         for (int face = 0; face < faceCount; ++face) {
             getDirtyBits()[bit >> 5] |= 1 << (bit & 31);
