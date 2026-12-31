@@ -6,6 +6,11 @@
 #include "vox/SAllocator.h"
 #include "glitch/core/vector3d.h"
 
+// __FILE__ of this header: the original files include it with two spellings, "AI/AIController.h" and "Ai/AiController.h".
+#ifndef AI_CONTROLLER_FILE
+#define AI_CONTROLLER_FILE SOURCE_ROOT "../../src/Gameplay/Core/AI/AIController.h"
+#endif
+
 // size 0x64
 struct CAIController {
     virtual ~CAIController(); // slot +0x00 0x129ca2
@@ -24,7 +29,7 @@ struct CAIController {
     static CAIController *GetInstance()
     {
         if (!Singleton)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 39, SOURCE_ROOT "../../src/Gameplay/Core/AI/AIController.h");
+            printf("assert %s failed(%d) %s\n", "0 != Singleton", 39, AI_CONTROLLER_FILE);
         return Singleton;
     }
 

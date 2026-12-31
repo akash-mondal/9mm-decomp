@@ -128,7 +128,7 @@ template<typename M0> void PWind::apply(typename IParticleContext<M0>::ParticleI
     const float turbulence = m_parameters->m_turbulence;
     const int type = m_parameters->m_type;
     const float time = context->m_unk_50;
-    const float frequency = time * m_parameters->m_frequency;
+    const float frequency = m_parameters->m_frequency;
 
     for (; it != end; ++it) {
         float force = strength;
@@ -153,12 +153,22 @@ template<typename M0> void PWind::apply(typename IParticleContext<M0>::ParticleI
             const int x = rand();
             const int y = rand();
             const int z = rand();
-            wind.X += x / (float)RAND_MAX * frequency * turbulence;
-            wind.Y += y / (float)RAND_MAX * frequency * turbulence;
-            wind.Z += z / (float)RAND_MAX * frequency * turbulence;
+            wind.X += x / (float)RAND_MAX * (time * frequency) * turbulence;
+            wind.Y += y / (float)RAND_MAX * (time * frequency) * turbulence;
+            wind.Z += z / (float)RAND_MAX * (time * frequency) * turbulence;
         }
         it->m_position += wind * time;
     }
+}
+
+inline core::vector3df getColumn(const core::matrix4 &matrix, int column)
+{
+    return core::vector3df(matrix[column * 4], matrix[column * 4 + 1], matrix[column * 4 + 2]);
+}
+
+inline core::vector3df getFirstColumn(core::matrix4 &matrix)
+{
+    return core::vector3df(matrix[0], matrix[1], matrix[2]);
 }
 
 template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::ParticleItt it, typename IParticleContext<M0>::ParticleItt end, IParticleContext<M0> *context)
@@ -171,24 +181,22 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
     const float inheritVelocity = m_parameters->m_inheritVelocity;
 
     const core::vector3df center = matrix.getTranslation();
-    const core::vector3df lengthAxis(-matrix[4], -matrix[5], -matrix[6]);
-    const core::vector3df widthAxis(matrix[0], matrix[1], matrix[2]);
+    const core::vector3df lengthAxis = -getColumn(matrix, 1);
+    const core::vector3df widthAxis = getFirstColumn(matrix);
     core::vector3df normal(matrix[8], matrix[9], matrix[10]);
     normal.normalize();
     const float halfLength = lengthAxis.getLength() * m_parameters->m_length * 0.5f;
     const float halfWidth = widthAxis.getLength() * m_parameters->m_width * 0.5f;
 
     const core::vector3df oldCenter = m_previousMatrix.getTranslation();
-    const core::vector3df oldLengthAxis(-m_previousMatrix[4], -m_previousMatrix[5], -m_previousMatrix[6]);
-    const core::vector3df oldWidthAxis(m_previousMatrix[0], m_previousMatrix[1], m_previousMatrix[2]);
+    const core::vector3df oldLengthAxis = -getColumn(m_previousMatrix, 1);
+    const core::vector3df oldWidthAxis = getFirstColumn(m_previousMatrix);
 
     const float time = context->m_unk_50;
     const float variation = bounce * bounceVariation;
     core::vector3df velocity(0.0f, 0.0f, 0.0f);
-    const float minVariation = variation * -0.5f;
-    const float chaosAngle = chaos * 180.0f;
-    const float minAngle = -0.5f * chaosAngle;
 
+    float bounceOffset;
     for (; it != end; ++it) {
         velocity = it->m_velocity;
         const core::vector3df step = velocity * time;
@@ -200,16 +208,18 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
         const float hitTime = (center - it->m_position).dotProduct(normal) / speed;
         if (hitTime <= 0.0f || hitTime > 1.0f)
             continue;
-        const core::vector3df hit = it->m_position + step * hitTime - center;
-        float v = lengthAxis.dotProduct(hit) / halfLength;
+        core::vector3df position = it->m_position + step * hitTime - center;
+        float v = lengthAxis.dotProduct(position) / halfLength;
         if (v > 1.0f || v < -1.0f)
             continue;
-        float u = widthAxis.dotProduct(hit) / halfWidth;
+        float u = widthAxis.dotProduct(position) / halfWidth;
         if (u > 1.0f || u < -1.0f)
             continue;
 
         PSRandom *random = context->getPRand();
-        const float bounceOffset = variation != 0.0f ? variation * (float)random->Rand() + minVariation : 0.0f;
+        bounceOffset = 0.0f;
+        if (variation != 0.0f)
+            bounceOffset = variation * randomFloat(random) + variation * -0.5f;
 
         float normalSpeed = -normal.dotProduct(velocity);
         const core::vector3df tangent = velocity + normal * normalSpeed;
@@ -220,24 +230,23 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
         velocity.Z = normal.Z * normalSpeed + tangent.Z * slowDown;
 
         if (chaos > 0.0f) {
-            velocity.rotateXYBy((float)random->Rand() * chaosAngle + minAngle);
-            velocity.rotateYZBy((float)random->Rand() * chaosAngle + minAngle);
-            velocity.rotateXZBy((float)random->Rand() * chaosAngle + minAngle);
+            const float chaosAngle = chaos * 180.0f;
+            velocity.rotateXYBy(randomFloat(random) * chaosAngle + chaosAngle * -0.5f);
+            velocity.rotateYZBy(randomFloat(random) * chaosAngle + chaosAngle * -0.5f);
+            velocity.rotateXZBy(randomFloat(random) * chaosAngle + chaosAngle * -0.5f);
             const float inward = normal.dotProduct(velocity);
             if (inward < 0.0f)
                 velocity = velocity + normal * (-2.0f * inward);
         }
 
-        core::vector3df position = center;
-        position += hit;
+        position += center;
         if (inheritVelocity > 0.0f) {
             u *= halfWidth;
             v *= halfLength;
             velocity += (position - (oldCenter + oldLengthAxis * v + oldWidthAxis * u)) * inheritVelocity;
         }
 
-        position += normal * 0.3f;
-        it->m_position = position;
+        it->m_position = position + normal * 0.3f;
         it->m_velocity = velocity;
     }
     m_previousMatrix = matrix;
@@ -255,7 +264,10 @@ scene::ISceneNode *getExternalLightSceneNodeDefault(const char *url)
     if (anchor)
         url = anchor + 1;
     scene::ISceneNode *node = CResFileManager::Inst->m_device->m_unk_1C->getSceneNodeFromUID(url, 0);
-    return node && node->getType() == scene::ESNT_LIGHT ? node : 0;
+    scene::ISceneNode *light = 0;
+    if (node && node->getType() == scene::ESNT_LIGHT)
+        light = node;
+    return light;
 }
 
 inline const char *getName(const core::detail::SSharedStringHeapEntry::SData *data)

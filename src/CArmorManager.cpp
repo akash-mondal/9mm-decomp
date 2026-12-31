@@ -20,10 +20,10 @@ extern float g_00474fb0;
 CArmorManager::CArmorManager()
     : m_isArmorDestroyed(false), m_armorAmount(0.0f)
 {
-    enum { TYPE_COUNT = 3 };
-
-    m_unk_8[TYPE_COUNT] = 4;
-    memset(m_unk_8, 0, TYPE_COUNT * sizeof(int));
+    m_unk_8[3] = 4;
+    m_unk_8[0] = 0;
+    m_unk_8[1] = 0;
+    m_unk_8[2] = 0;
 }
 
 bool CArmorManager::ActivateArmor(bool notify)
@@ -64,7 +64,7 @@ bool CArmorManager::ActivateSpecificArmor(int armorType, bool notify)
 float CArmorManager::DecreaseArmor(float damage)
 {
     m_armorAmount -= damage;
-    if (m_armorAmount <= g_00474fb0)
+    if (m_armorAmount <= 0.0f)
     {
         m_isArmorDestroyed = true;
         --m_unk_8[m_unk_8[3]];

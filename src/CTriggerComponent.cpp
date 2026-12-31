@@ -1,231 +1,94 @@
-#include "game/CComponentTrigger.h"
-#include "functions.h"
-#include "globals.h"
-#include "game/CMemoryStream.h"
 #include "game/CTriggerComponent.h"
+#include "game/CBoxNodeComponent.h"
 #include "game/CComponentBase.h"
+#include "game/CComponentBuiltinBox.h"
+#include "game/CComponentBuiltinCylinder.h"
+#include "game/CComponentTrigger.h"
+#include "game/CCylinderNodeComponent.h"
 #include "game/CGameObject.h"
 #include "game/CLevel.h"
 #include "game/CLuaScriptManager.h"
-#include "game/CComponentBuiltinBox.h"
-#include "game/CComponentBuiltinCylinder.h"
-#include "game/CBoxNodeComponent.h"
-#include "game/CCylinderNodeComponent.h"
+#include "game/CMemoryStream.h"
 #include "game/CTriggerShapeAABB.h"
+#include "game/CTriggerShapeBox.h"
 #include "game/CTriggerShapeCylinder.h"
 #include "game/Capsule.h"
-#include "glitch/core/vector3d.h"
-#include "game/CTriggerShapeBox.h"
 #include "glitch/core/line3d.h"
+#include <stdio.h>
 
-static inline glitch::core::matrix4::eConstructor InitializeTriggerBox(glitch::core::aabbox3df &box)
-{
-    box.MinEdge.X = -1.0f;
-    box.MinEdge.Y = -1.0f;
-    box.MinEdge.Z = -1.0f;
-    box.MaxEdge.X = 1.0f;
-    box.MaxEdge.Y = 1.0f;
-    box.MaxEdge.Z = 1.0f;
-    return glitch::core::matrix4::E_CONSTRUCTOR_2;
-}
+#define TRIGGER_COMPONENT_SOURCE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/TriggerComponent.cpp"
+
+enum ETriggerAction { ACTION_WHILE_IN, ACTION_WHILE_OUT, ACTION_EXIT, ACTION_ENTER };
+static const int BOX_NODE_COMPONENT = 0x40;
+static const int CYLINDER_NODE_COMPONENT = 0x42;
 
 DEFINED_IN_HEADER(CComponentTrigger::~CComponentTrigger() {})
 
-void CComponentTrigger::Load(CMemoryStream *memoryStream)
+int CTriggerComponent::GetType() const
 {
-    m_unk_4 = memoryStream->ReadInt();
-    m_unk_8.X = memoryStream->ReadFloat();
-    m_unk_8.Y = memoryStream->ReadFloat();
-    m_unk_8.Z = memoryStream->ReadFloat();
-    m_unk_14.X = memoryStream->ReadFloat();
-    m_unk_14.Y = memoryStream->ReadFloat();
-    m_unk_14.Z = memoryStream->ReadFloat();
-    m_unk_20 = memoryStream->ReadInt();
-    m_unk_24 = memoryStream->ReadChar() != '\0';
-    memoryStream->ReadString(m_unk_28);
-    m_unk_2C = memoryStream->ReadInt();
+    return 5;
 }
 
-void CTriggerComponent::Init()
+bool CTriggerShapeCylinder::IntersectWith(const Capsule &capsule)
+{
+    if (capsule.m_unk_0.Z > m_unk_4.m_unk_C.Z || m_unk_4.m_unk_0.Z > capsule.m_unk_C.Z)
+        return false;
+
+    const float deltaX = m_unk_4.m_unk_0.X - capsule.m_unk_0.X;
+    const float deltaY = m_unk_4.m_unk_0.Y - capsule.m_unk_0.Y;
+    const float radius = m_unk_4.m_unk_18 + capsule.m_unk_18;
+    return !(deltaX * deltaX + deltaY * deltaY > radius * radius);
+}
+
+bool CTriggerShapeAABB::IntersectWith(const Capsule &capsule)
+{
+    glitch::core::line3d<float> a_line3d;
+    float amount;
+    float amount2;
+    a_line3d.start.X = capsule.m_unk_0.X;
+    a_line3d.start.Y = capsule.m_unk_0.Y;
+    a_line3d.start.Z = capsule.m_unk_0.Z;
+    a_line3d.end.X = capsule.m_unk_C.X;
+    a_line3d.end.Y = capsule.m_unk_C.Y;
+    a_line3d.end.Z = capsule.m_unk_C.Z;
+    return m_unk_4.intersectsWithSegment(a_line3d, *&amount, amount2);
+}
+
+CTriggerShapeBox::CTriggerShapeBox(CGameObject *object, const CComponentBuiltinBox *box)
+    : m_unk_1C(glitch::core::matrix4::E_CONSTRUCTOR_2)
+{
+    m_unk_4.MinEdge = glitch::core::vector3df(box->m_unk_4.X * -0.5f, box->m_unk_4.Y * -0.5f, 0.0f);
+    m_unk_4.MaxEdge = glitch::core::vector3df(box->m_unk_4.X * 0.5f, box->m_unk_4.Y * 0.5f, box->m_unk_4.Z);
+
+    glitch::core::matrix4 transform(glitch::core::matrix4::E_CONSTRUCTOR_2);
+    transform.setTranslation(object->m_unk_58);
+    transform.setRotationDegrees(object->m_unk_64);
+    transform.postScale(object->m_scale);
+    transform.getInverse(m_unk_1C);
+}
+
+void CTriggerComponent::ResetComponent()
 {
     m_unk_18 = m_componentTrigger->m_unk_20;
-
-    const int targetId = m_componentTrigger->m_unk_2C;
-    if (targetId < 0) {
-        m_gameObject = CLevel::GetLevel()->GetPlayer();
-    } else {
-        CGameObject *targetObject = CLevel::GetLevel()->FindObjectInRooms(targetId);
-        if (targetObject == 0) {
-            printf("assert %s failed(%d) %s\n", "targetObj", 0x67,
-                   "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/TriggerComponent.cpp");
-        }
-        m_gameObject = targetObject;
-    }
-
-    if (m_unk_C == 0) {
-        IComponent *component = IComponent::m_gameObject->GetComponent(0x40);
-        if (component != 0) {
-            CBoxNodeComponent *boxComponent = static_cast<CBoxNodeComponent *>(component);
-            CTriggerShapeAABB *shape = new CTriggerShapeAABB(
-                IComponent::m_gameObject, &boxComponent->m_componentBuiltinBox);
-            m_triggerShapeCylinder = reinterpret_cast<CTriggerShapeCylinder *>(shape);
-            return;
-        }
-
-        component = IComponent::m_gameObject->GetComponent(0x42);
-        if (component != 0) {
-            CCylinderNodeComponent *cylinderComponent = static_cast<CCylinderNodeComponent *>(component);
-            CTriggerShapeCylinder *shape = new CTriggerShapeCylinder();
-            CGameObject *owner = IComponent::m_gameObject;
-            shape->m_unk_4.X = owner->m_unk_58.X;
-            shape->m_unk_4.Y = owner->m_unk_58.Y;
-            shape->m_unk_4.Z = owner->m_unk_58.Z;
-
-            const float height = cylinderComponent->m_componentBuiltinCylinder.m_unk_8
-                * owner->m_scale.Z;
-            shape->m_unk_10 = shape->m_unk_4.Y + height;
-            shape->m_unk_14 = shape->m_unk_4.Y + height;
-            shape->m_unk_18 = shape->m_unk_4.Z + height;
-            shape->m_unk_1C = cylinderComponent->m_componentBuiltinCylinder.m_unk_4
-                * owner->m_scale.Z;
-            m_triggerShapeCylinder = shape;
-            return;
-        }
-    }
-
     IComponent::m_gameObject->Enable(m_componentTrigger->m_unk_24);
-    m_unk_C = 1;
 }
 
-void CTriggerComponent::Update(int)
+void CTriggerComponent::SaveLoad(CMemoryStream *memoryStream)
 {
-    if (!m_unk_D)
-        return;
-    if (m_gameObject == 0)
-        return;
-    if (m_triggerShapeCylinder == 0)
-        return;
-
-    Capsule oldCapsule;
-    oldCapsule.m_unk_0.X = m_gameObject->m_unk_C0.X;
-    oldCapsule.m_unk_0.Y = m_gameObject->m_unk_C0.Y;
-    oldCapsule.m_unk_0.Z = m_gameObject->m_unk_C0.Z;
-    const float oldHeight = m_gameObject->GetHeight();
-    oldCapsule.m_unk_C.X = m_gameObject->m_unk_C0.X + oldHeight;
-    oldCapsule.m_unk_C.Y = m_gameObject->m_unk_C0.Y + oldHeight;
-    oldCapsule.m_unk_C.Z = m_gameObject->m_unk_C0.Z + oldHeight;
-    oldCapsule.m_unk_18 = m_gameObject->GetRadius();
-
-    Capsule currentCapsule;
-    currentCapsule.m_unk_0.X = m_gameObject->m_unk_58.X;
-    currentCapsule.m_unk_0.Y = m_gameObject->m_unk_58.Y;
-    currentCapsule.m_unk_0.Z = m_gameObject->m_unk_58.Z;
-    const float currentHeight = m_gameObject->GetHeight();
-    currentCapsule.m_unk_C.X = m_gameObject->m_unk_58.X + currentHeight;
-    currentCapsule.m_unk_C.Y = m_gameObject->m_unk_58.Y + currentHeight;
-    currentCapsule.m_unk_C.Z = m_gameObject->m_unk_58.Z + currentHeight;
-    currentCapsule.m_unk_18 = m_gameObject->GetRadius();
-
-    const bool intersectsOld = m_triggerShapeCylinder->IntersectWith(oldCapsule);
-    const bool intersectsCurrent = m_triggerShapeCylinder->IntersectWith(currentCapsule);
-
-    if (intersectsOld) {
-        if (intersectsCurrent) {
-            if (m_unk_28 >= 0)
-                DoAction(0);
-            return;
-        }
-    } else {
-        if (intersectsCurrent) {
-            if (m_unk_20 >= 0)
-                DoAction(3);
-            return;
-        }
-
-        Capsule transitionCapsule;
-        transitionCapsule.m_unk_0.X = m_gameObject->m_unk_C0.X;
-        transitionCapsule.m_unk_0.Y = m_gameObject->m_unk_C0.Y;
-        transitionCapsule.m_unk_0.Z = m_gameObject->m_unk_C0.Z;
-        transitionCapsule.m_unk_C = m_gameObject->m_unk_58;
-        transitionCapsule.m_unk_18 = 0.0f;
-
-        if (!m_triggerShapeCylinder->IntersectWith(transitionCapsule)) {
-            if (m_unk_2C >= 0)
-                DoAction(1);
-            return;
-        }
-
-        if (m_unk_20 >= 0)
-            DoAction(3);
-    }
-
-    if (m_unk_24 >= 0)
-        DoAction(2);
+    memoryStream->Read(m_unk_18);
 }
 
-void CTriggerComponent::Load(CMemoryStream *stream)
+void CTriggerComponent::SaveSave(CMemoryStream *memoryStream)
 {
-    if (stream != 0) {
-        m_componentTrigger = new CComponentTrigger();
-        m_componentTrigger->Load(stream);
-    } else {
-        m_componentTrigger = static_cast<CComponentTrigger *>(m_unk_8);
-    }
+    memoryStream->Write(m_unk_18);
+}
 
-    if (m_componentTrigger == 0) {
-        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x3e,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/TriggerComponent.cpp");
-    }
-
-    CComponentBase *componentBase = new CComponentBase;
-    componentBase->m_unk_4 = m_componentTrigger->m_unk_4;
-    componentBase->m_unk_8.X = m_componentTrigger->m_unk_8.X;
-    componentBase->m_unk_8.Y = m_componentTrigger->m_unk_8.Y;
-    componentBase->m_unk_8.Z = m_componentTrigger->m_unk_8.Z;
-    componentBase->m_unk_14 = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-    componentBase->m_unk_20.X = m_componentTrigger->m_unk_14.X;
-    componentBase->m_unk_20.Y = m_componentTrigger->m_unk_14.Y;
-    componentBase->m_unk_20.Z = m_componentTrigger->m_unk_14.Z;
-    componentBase->m_unk_2C = m_componentTrigger->m_unk_24;
-    IComponent::m_gameObject->InitComponentBase(componentBase, true);
-
-    const char *script = m_componentTrigger->m_unk_28.c_str();
-    const int scriptLength = static_cast<int>(m_componentTrigger->m_unk_28.length());
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    CLuaScriptManager::Singleton->LoadFromBuffer(script, scriptLength, "trigger", true);
-
-    char name[128];
-
-    sprintf(name, "Obj%d_OnEnter", m_componentTrigger->m_unk_4);
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    m_unk_20 = CLuaScriptManager::Singleton->GetFuncRef(name);
-
-    sprintf(name, "Obj%d_OnExit", m_componentTrigger->m_unk_4);
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    m_unk_24 = CLuaScriptManager::Singleton->GetFuncRef(name);
-
-    sprintf(name, "Obj%d_WhileIn", m_componentTrigger->m_unk_4);
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    m_unk_28 = CLuaScriptManager::Singleton->GetFuncRef(name);
-
-    sprintf(name, "Obj%d_WhileOut", m_componentTrigger->m_unk_4);
-    if (CLuaScriptManager::Singleton == 0) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0xa3,
-               "../../src/Gameplay/Core/Scripts/LuaScript.h");
-    }
-    m_unk_2C = CLuaScriptManager::Singleton->GetFuncRef(name);
+CTriggerComponent::~CTriggerComponent()
+{
+    if (m_triggerShapeCylinder)
+        delete m_triggerShapeCylinder;
+    if (m_componentTrigger && m_componentTrigger != m_unk_8)
+        delete m_componentTrigger;
 }
 
 bool CTriggerShapeBox::IntersectWith(const Capsule &capsule)
@@ -243,65 +106,185 @@ bool CTriggerShapeBox::IntersectWith(const Capsule &capsule)
     return m_unk_4.intersectsWithSegment(line, startTime, endTime);
 }
 
-void CTriggerComponent::SaveSave(CMemoryStream *memoryStream)
+CTriggerShapeAABB::CTriggerShapeAABB(CGameObject *object, const CComponentBuiltinBox *box)
 {
-    memoryStream->Write(m_unk_18);
-}
-
-void CTriggerComponent::SaveLoad(CMemoryStream *memoryStream)
-{
-    memoryStream->Read(m_unk_18);
-}
-
-CTriggerShapeBox::CTriggerShapeBox(CGameObject *object, const CComponentBuiltinBox *component)
-    : m_unk_1C(InitializeTriggerBox(m_unk_4))
-{
-    const glitch::core::vector3df &size = component->m_unk_4;
-    m_unk_4.MinEdge = glitch::core::vector3df(size.X * -0.5f, size.Y * -0.5f, 0.0f);
-    m_unk_4.MaxEdge = glitch::core::vector3df(size.X * 0.5f, size.Y * 0.5f, size.Z);
+    m_unk_4.MinEdge = glitch::core::vector3df(box->m_unk_4.X * -0.5f, box->m_unk_4.Y * -0.5f, 0.0f);
+    m_unk_4.MaxEdge = glitch::core::vector3df(box->m_unk_4.X * 0.5f, box->m_unk_4.Y * 0.5f, box->m_unk_4.Z);
 
     glitch::core::matrix4 transform(glitch::core::matrix4::E_CONSTRUCTOR_2);
-    transform.M[12] = object->m_unk_58.X;
-    transform.M[13] = object->m_unk_58.Y;
-    transform.M[14] = object->m_unk_58.Z;
-    transform.definitelyIdentityMatrix = false;
-
-    const float degreesToRadians = 0.017453292519943295f;
-    const glitch::core::vector3df rotation(
-        object->m_unk_64.X * degreesToRadians,
-        object->m_unk_64.Y * degreesToRadians,
-        object->m_unk_64.Z * degreesToRadians);
-    transform.setRotationRadians(rotation);
+    transform.setTranslation(object->m_unk_58);
     transform.postScale(object->m_scale);
-    transform.getInverse(m_unk_1C);
+    transform.transformBox(m_unk_4);
 }
 
-bool CTriggerShapeAABB::IntersectWith(const Capsule &capsule)
+CTriggerComponent::CTriggerComponent(CGameObject *gameObject)
+    : IComponent(gameObject), m_gameObject(NULL), m_triggerShapeCylinder(NULL),
+      m_unk_20(-1), m_unk_24(-1), m_unk_28(-1), m_unk_2C(-1)
 {
-    glitch::core::line3d<float> a_line3d;
-    float amount;
-    float amount2;
-    a_line3d.start.X = capsule.m_unk_0.X;
-    a_line3d.start.Y = capsule.m_unk_0.Y;
-    a_line3d.start.Z = capsule.m_unk_0.Z;
-    a_line3d.end.X = capsule.m_unk_C.X;
-    a_line3d.end.Y = capsule.m_unk_C.Y;
-    a_line3d.end.Z = capsule.m_unk_C.Z;
-    return m_unk_4.intersectsWithSegment(a_line3d, *&amount, amount2);
 }
 
-bool CTriggerShapeCylinder::IntersectWith(const Capsule &capsule)
+void CTriggerComponent::Load(CMemoryStream *stream)
 {
-    if (capsule.m_unk_0.Z > m_unk_18 || m_unk_4.Z > capsule.m_unk_C.Z)
-        return false;
+    if (stream) {
+        m_componentTrigger = new CComponentTrigger();
+        m_componentTrigger->Load(stream);
+    } else {
+        m_componentTrigger = static_cast<CComponentTrigger *>(m_unk_8);
+    }
+    if (!m_componentTrigger)
+        printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 62, TRIGGER_COMPONENT_SOURCE);
 
-    const float deltaX = m_unk_4.X - capsule.m_unk_0.X;
-    const float deltaY = m_unk_4.Y - capsule.m_unk_0.Y;
-    const float radius = m_unk_1C + capsule.m_unk_18;
-    return !(deltaX * deltaX + deltaY * deltaY > radius * radius);
+    CComponentBase *base = new CComponentBase();
+    base->m_unk_4 = m_componentTrigger->m_unk_4;
+    base->m_unk_8 = m_componentTrigger->m_unk_8;
+    base->m_unk_20 = m_componentTrigger->m_unk_14;
+    base->m_unk_2C = m_componentTrigger->m_unk_24;
+    IComponent::m_gameObject->InitComponentBase(base, true);
+
+    const char *script = m_componentTrigger->m_unk_28.c_str();
+    const int scriptLength = m_componentTrigger->m_unk_28.length();
+    CLuaScriptManager::GetInstance()->LoadFromBuffer(script, scriptLength, "trigger", true);
+
+    char name[128];
+    sprintf(name, "Obj%d_OnEnter", m_componentTrigger->m_unk_4);
+    m_unk_20 = CLuaScriptManager::GetInstance()->GetFuncRef(name);
+    sprintf(name, "Obj%d_OnExit", m_componentTrigger->m_unk_4);
+    m_unk_24 = CLuaScriptManager::GetInstance()->GetFuncRef(name);
+    sprintf(name, "Obj%d_WhileIn", m_componentTrigger->m_unk_4);
+    m_unk_28 = CLuaScriptManager::GetInstance()->GetFuncRef(name);
+    sprintf(name, "Obj%d_WhileOut", m_componentTrigger->m_unk_4);
+    m_unk_2C = CLuaScriptManager::GetInstance()->GetFuncRef(name);
 }
 
-int CTriggerComponent::GetType() const
+void CTriggerComponent::DoAction(int action)
 {
-    return 5;
+    int function;
+    switch (action) {
+    case ACTION_ENTER:
+        function = m_unk_20;
+        if (function < 0)
+            return;
+        CLuaScriptManager::GetInstance()->StartFunction(function, 0, NULL);
+        break;
+    case ACTION_EXIT:
+        function = m_unk_24;
+        if (function < 0)
+            return;
+        CLuaScriptManager::GetInstance()->StartFunction(function, 0, NULL);
+        break;
+    case ACTION_WHILE_IN:
+        function = m_unk_28;
+        if (function < 0)
+            return;
+        CLuaScriptManager::GetInstance()->StartFunction(function, 0, NULL);
+        break;
+    case ACTION_WHILE_OUT:
+        function = m_unk_2C;
+        if (function < 0)
+            return;
+        CLuaScriptManager::GetInstance()->StartFunction(function, 0, NULL);
+        break;
+    }
+
+    if (m_unk_18 > 0) {
+        --m_unk_18;
+        if (m_unk_18 == 0)
+            IComponent::m_gameObject->Enable(false);
+    }
+}
+
+void CTriggerComponent::Update(int)
+{
+    if (!m_unk_D || !m_gameObject || !m_triggerShapeCylinder)
+        return;
+
+    Capsule previous;
+    Capsule current;
+    previous.m_unk_0 = m_gameObject->m_unk_C0;
+    previous.m_unk_C = m_gameObject->m_unk_C0 + m_gameObject->GetHeight();
+    previous.m_unk_18 = m_gameObject->GetRadius();
+    current.m_unk_0 = m_gameObject->m_unk_58;
+    current.m_unk_C = m_gameObject->m_unk_58 + m_gameObject->GetHeight();
+    current.m_unk_18 = m_gameObject->GetRadius();
+
+    const bool wasInside = m_triggerShapeCylinder->IntersectWith(previous);
+    const bool isInside = m_triggerShapeCylinder->IntersectWith(current);
+
+    if (!wasInside) {
+        if (!isInside) {
+            // fast objects can cross the whole trigger in one frame
+            Capsule path;
+            path.m_unk_0 = m_gameObject->m_unk_C0;
+            path.m_unk_C = m_gameObject->m_unk_58;
+            if (m_triggerShapeCylinder->IntersectWith(path)) {
+                if (m_unk_20 >= 0)
+                    DoAction(ACTION_ENTER);
+                if (m_unk_24 >= 0)
+                    DoAction(ACTION_EXIT);
+            } else if (m_unk_2C >= 0) {
+                DoAction(ACTION_WHILE_OUT);
+            }
+        } else if (m_unk_20 >= 0) {
+            DoAction(ACTION_ENTER);
+        }
+    } else {
+        if (!isInside) {
+            if (m_unk_24 >= 0)
+                DoAction(ACTION_EXIT);
+        } else if (m_unk_28 >= 0) {
+            DoAction(ACTION_WHILE_IN);
+        }
+    }
+}
+
+void CTriggerComponent::Init()
+{
+    m_unk_18 = m_componentTrigger->m_unk_20;
+
+    const int targetId = m_componentTrigger->m_unk_2C;
+    if (targetId < 0) {
+        m_gameObject = CLevel::GetLevel()->GetPlayer();
+    } else {
+        CGameObject *targetObj = CLevel::GetLevel()->FindObjectInRooms(targetId);
+        if (!targetObj)
+            printf("assert %s failed(%d) %s\n", "targetObj", 103, TRIGGER_COMPONENT_SOURCE);
+        m_gameObject = targetObj;
+    }
+
+    if (!m_unk_C) {
+        CBoxNodeComponent *box = static_cast<CBoxNodeComponent *>(IComponent::m_gameObject->GetComponent(BOX_NODE_COMPONENT));
+        if (box) {
+            m_triggerShapeCylinder = new CTriggerShapeAABB(IComponent::m_gameObject, &box->m_componentBuiltinBox);
+            return;
+        }
+
+        CCylinderNodeComponent *cylinder =
+            static_cast<CCylinderNodeComponent *>(IComponent::m_gameObject->GetComponent(CYLINDER_NODE_COMPONENT));
+        if (cylinder) {
+            m_triggerShapeCylinder = new CTriggerShapeCylinder(IComponent::m_gameObject, &cylinder->m_componentBuiltinCylinder);
+            return;
+        }
+    }
+
+    IComponent::m_gameObject->Enable(m_componentTrigger->m_unk_24);
+    m_unk_C = true;
+}
+
+void CComponentTrigger::Load(CMemoryStream *memoryStream)
+{
+    m_unk_4 = memoryStream->ReadInt();
+    m_unk_8.X = memoryStream->ReadFloat();
+    m_unk_8.Y = memoryStream->ReadFloat();
+    m_unk_8.Z = memoryStream->ReadFloat();
+    m_unk_14.X = memoryStream->ReadFloat();
+    m_unk_14.Y = memoryStream->ReadFloat();
+    m_unk_14.Z = memoryStream->ReadFloat();
+    m_unk_20 = memoryStream->ReadInt();
+    m_unk_24 = memoryStream->ReadChar() != '\0';
+    memoryStream->ReadString(m_unk_28);
+    m_unk_2C = memoryStream->ReadInt();
+}
+
+CComponentTrigger::CComponentTrigger()
+{
 }

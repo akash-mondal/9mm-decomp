@@ -10,6 +10,7 @@
 #include "glitch/scene/SParticle.h"
 #include <cfloat>
 #include "glitch/irrEnums.h"
+#include "glitch/video/SColor.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 #include "functions.h"
@@ -74,6 +75,30 @@ int CParticleBoxEmitter::emitt(unsigned int now, unsigned int timeSinceLastCall,
 	}
 
 	return 0;
+}
+
+CParticleBoxEmitter::CParticleBoxEmitter(
+	const glitch::core::aabbox3df &box,
+	const glitch::core::vector3df &direction,
+	unsigned int minParticlesPerSecond,
+	unsigned int maxParticlesPerSecond,
+	glitch::video::SColor minStartColor,
+	glitch::video::SColor maxStartColor,
+	unsigned int lifeTimeMin,
+	unsigned int lifeTimeMax,
+	int maxAngleDegrees)
+	: m_box(box),
+	m_direction(direction),
+	m_minParticlesPerSecond(minParticlesPerSecond),
+	m_maxParticlesPerSecond(maxParticlesPerSecond),
+	m_minStartColor(minStartColor),
+	m_maxStartColor(maxStartColor),
+	m_minLifeTime(lifeTimeMin),
+	m_maxLifeTime(lifeTimeMax),
+	m_unk_4C(0),
+	m_unk_50(0),
+	m_maxAngleDegrees(maxAngleDegrees)
+{
 }
 
 int CParticleBoxEmitter::deserializeAttributes(int startIndex, glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)

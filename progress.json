@@ -5,14 +5,14 @@
  "files_linked_only_startup_routine": 34,
  "files_linked_libraries": 89,
  "files_linked_gameswf": 26,
- "startup_and_templates_identical": 6593,
- "byte_identical": 9366,
- "byte_identical_bytes": 1502870,
+ "startup_and_templates_identical": 6469,
+ "byte_identical": 9684,
+ "byte_identical_bytes": 1549290,
  "functions": 13058,
  "bytes": 2830906,
- "tested": 10654,
- "tested_bytes": 2136153,
- "fully_covered": 9995,
- "partly_covered": 659,
- "written_not_tested": 200
+ "tested": 10870,
+ "tested_bytes": 2189054,
+ "fully_covered": 10179,
+ "partly_covered": 691,
+ "written_not_tested": 203
 }

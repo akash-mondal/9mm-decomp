@@ -272,7 +272,7 @@ bool CGUIFileOpenDialog::onEvent(const glitch::SEvent &event)
 			}
 			break;
 		case EET_MOUSE_INPUT_EVENT:
-			switch(event.m_mouseEvent)
+			switch(static_cast<int>(event.m_mouseEvent))
 			{
 			case EMIE_MOUSE_WHEEL:
 				return m_cguiListBox->onEvent(event);

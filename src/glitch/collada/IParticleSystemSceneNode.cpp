@@ -28,3 +28,16 @@ unsigned int glitch::collada::IParticleSystemSceneNode::getMaterialCount() const
 glitch::collada::IParticleSystemSceneNode::~IParticleSystemSceneNode()
 {
 }
+
+glitch::collada::IParticleSystemSceneNode::IParticleSystemSceneNode(const glitch::collada::CColladaDatabase &database, glitch::res::vector<glitch::res::String> *forces, glitch::collada::CRootSceneNode *root)
+    : glitch::scene::ISceneNode(-1), glitch::collada::IObject(database), m_unk_124(false), m_unk_125(false), m_unk_126(false), m_unk_127(false),
+      m_unk_130(0), m_unk_138(forces), m_rootSceneNode(root), m_unk_158(false)
+{
+    m_rootSceneNode->addParticleSystem(this);
+    setAutomaticCulling(glitch::scene::ECT_FRUSTUM_BOX);
+}
+
+boost::intrusive_ptr<glitch::video::CMaterial> glitch::collada::IParticleSystemSceneNode::getMaterial(unsigned int index) const
+{
+    return m_unk_140[index];
+}

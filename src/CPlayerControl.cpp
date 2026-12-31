@@ -620,8 +620,8 @@ void CPlayerControl::UpdateFromInput(int)
     }
 
     if (m_unk_15C) {
-        m_unk_154 += abs(static_cast<int>(m_unk_C));
-        m_unk_158 += abs(static_cast<int>(m_unk_10));
+        m_unk_154 += __builtin_abs(static_cast<int>(m_unk_C));
+        m_unk_158 += __builtin_abs(static_cast<int>(m_unk_10));
     }
 
     m_unk_80.smooth(0.0f, S_GetTime(), 0.2f, 600);

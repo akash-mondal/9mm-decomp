@@ -473,6 +473,7 @@ def merged(F,u):
                 seen.add(sg)
                 if a is None: loose.append(p[1]); continue
                 if S<=a<E: fns[a]=p[1]
+                elif a not in FA: loose.append(p[1]) # defined here too, registered with another file (inline in a header of the original)
     return '\n'.join(inc)+'\n\n'+'\n'.join(dec)+'\n\n'+'\n\n'.join(fns[a] for a in sorted(fns,reverse=True))+'\n'+('\n// place unknown\n'+'\n\n'.join(loose)+'\n' if loose else ''),None
 VH='#include "glitch/ps/PSConstants.h"\n'
 def variants(u,t):

@@ -32,9 +32,9 @@ struct CMaterial {
     void updateHashCode(unsigned char) const; // 0x3700c6
     void init(const unsigned char *, const glitch::video::detail::material::SRenderState *, bool); // 0x3705fe
     void reset(const glitch::video::detail::material::SRenderState *); // 0x37065a
-    static glitch::collada::SMesh *allocateProcessBufferHeap(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370780
+    static glitch::video::CMaterial *allocateProcessBufferHeap(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370780
     glitch::video::CMaterial *cloneHeap(const char *) const; // 0x3707ee
-    static glitch::core::stringw allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370848
+    static boost::intrusive_ptr<glitch::video::CMaterial> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370848
     static boost::intrusive_ptr<glitch::video::CMaterial> allocate(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, unsigned char); // 0x3708d8
     boost::intrusive_ptr<glitch::video::CMaterial> clone(const char *) const; // 0x37092c
     HEADER_INLINE void unsetParametersDirty(unsigned char); // 0x398aaa

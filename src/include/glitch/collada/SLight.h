@@ -16,7 +16,7 @@ struct SLight {
     unsigned char m_unk_E; // +0xE
     unsigned char m_unk_F; // +0xF
     float m_unk_10; // +0x10
-    int m_unk_14; // +0x14
+    const float *m_unk_14; // +0x14, attenuation (3), cone angle, falloff
 };
 }}
 SIZE_IS(glitch::collada::SLight, 0x18); // estimated

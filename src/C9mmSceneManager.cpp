@@ -7,6 +7,7 @@
 #include "glitch/IReferenceCounted.h"
 #include "glitch/scene/SViewFrustum.h"
 #include "glitch/video/CMaterial.h"
+#include <cstring>
 
 namespace {
 
@@ -77,6 +78,70 @@ bool glitch::scene::SViewFrustum::intersectsWithoutBoxTest3(const glitch::core::
         return false;
     }
     return !planeRejectsBox(planes[0], other);
+}
+
+bool glitch::video::CMaterial::equals(unsigned char technique, const glitch::video::CMaterial &other, unsigned char otherTechnique) const
+{
+    if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0) {
+        updateHashCode(technique);
+    }
+    const unsigned int hash = m_unk_C[technique];
+    if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0) {
+        other.updateHashCode(otherTechnique);
+    }
+    if (hash != other.m_unk_C[otherTechnique]) {
+        return false;
+    }
+
+    const glitch::video::STechnique &a = m_unk_4->m_unk_18[technique];
+    const glitch::video::STechnique &b = other.m_unk_4->m_unk_18[otherTechnique];
+    const unsigned char passCount = a.m_unk_4;
+    if (b.m_unk_4 != passCount) {
+        return false;
+    }
+    if (passCount == 0) {
+        return areParametersEqual(technique, passCount, other, otherTechnique);
+    }
+    if (a.m_renderPass[0].m_shader.get() != b.m_renderPass[0].m_shader.get()) {
+        return false;
+    }
+    for (unsigned int i = 0;; ++i) {
+        if (std::memcmp(&a.m_renderPass[i].getRenderState(), &b.m_renderPass[i].getRenderState(), 0x20) != 0) {
+            return false;
+        }
+        if (i + 1 == passCount) {
+            return areParametersEqual(technique, passCount, other, otherTechnique);
+        }
+        if (a.m_renderPass[i + 1].m_shader.get() != b.m_renderPass[i + 1].m_shader.get()) {
+            return false;
+        }
+    }
+}
+
+bool glitch::video::CMaterial::operator<(const glitch::video::CMaterial &other) const
+{
+    const unsigned char technique = getTechnique();
+    const unsigned char otherTechnique = other.getTechnique();
+
+    if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0) {
+        updateHashCode(technique);
+    }
+    const unsigned int hash = m_unk_C[technique];
+
+    if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0) {
+        other.updateHashCode(otherTechnique);
+    }
+    const unsigned int otherHash = other.m_unk_C[otherTechnique];
+
+    if (hash == otherHash) {
+        const unsigned char count = m_unk_4->m_unk_18[technique].m_unk_4;
+        const unsigned char otherCount = other.m_unk_4->m_unk_18[otherTechnique].m_unk_4;
+        if (count == otherCount) {
+            return compare(technique, count, other, otherTechnique);
+        }
+        return count < otherCount;
+    }
+    return hash < otherHash;
 }
 
 glitch::scene::CSceneManager::SDefaultNodeEntry::SDefaultNodeEntry(

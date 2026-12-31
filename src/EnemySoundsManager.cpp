@@ -612,3 +612,33 @@ int EnemySoundsManager::GetRandomHelpSoundIndex(int enemyType)
     ret0 = tmp0;
     return ret0;
 }
+
+void EnemySoundsManager::PlayTalkSound(int groupIndex, glitch::core::vector3df pos, int entityId, CGameObject *obj, bool isLoop)
+{
+    m_unk_758 = obj;
+    if (CLevel::GetLevel()->m_unk_6C.compare("mexico_jungle.lvc") == 0) {
+        switch (groupIndex) {
+        case 0: groupIndex = 3; break;
+        case 1: groupIndex = 4; break;
+        case 2: groupIndex = 5; break;
+        case 7: groupIndex = 8; break;
+        }
+    }
+    if (m_unk_0[groupIndex].m_unk_18.empty() || m_unk_724 < m_unk_720)
+        return;
+
+    m_unk_724 = 0;
+    int idx = getRand(0, static_cast<int>(m_unk_0[groupIndex].m_unk_18.size()) - 1);
+    if (entityId != -1) {
+        m_unk_754 = entityId;
+        m_unk_750 = groupIndex;
+        m_unk_74C = idx;
+    }
+    m_unk_764 = m_unk_0[groupIndex].m_unk_18[idx];
+    const char *soundName = m_unk_0[groupIndex].m_unk_18[idx].c_str();
+    if (!VoxSoundManager::Singleton) {
+        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
+            "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
+    }
+    m_unk_75C = VoxSoundManager::Singleton->Play(soundName, pos, 0, isLoop);
+}

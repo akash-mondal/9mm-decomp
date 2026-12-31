@@ -1,8 +1,6 @@
 #include "game/CComponentProjectile.h"
 #include "game/CContainerSounds.h"
 #include "game/CMemoryStream.h"
-#include "functions.h"
-#include "globals.h"
 #include "game/CProjectileComponent.h"
 #include "game/CAnimationComponent.h"
 #include "game/CGameObject.h"
@@ -23,14 +21,6 @@ void std::vector<CContainerSounds>::push_back(const CContainerSounds &) ;
 const glitch::scene::ISceneNode *GetColladaNodeFromVisualScene(const char *, const glitch::scene::ISceneNode *);
 extern int random(int maxVal);
 extern C9mmSceneManager *g_sceneManager;
-struct ProjectileTargetLike
-{
-    virtual void pad0();
-    virtual void pad1();
-    virtual void pad2();
-    virtual void pad3();
-    virtual glitch::core::vector3df GetPosition();
-};
 static inline void assertSingleton(const void *singleton, const char *file, int line)
 {
     if (!singleton) {
@@ -66,6 +56,7 @@ void CComponentProjectile::Load(CMemoryStream *stream)
     m_unk_48 = stream->ReadFloat();
 }
 
+inline CComponentProjectile::CComponentProjectile() throw() {}
 DEFINED_IN_HEADER(CComponentProjectile::~CComponentProjectile() {})
 
 void CProjectileComponent::Load(CMemoryStream *stream)
@@ -215,4 +206,44 @@ CProjectileComponent::~CProjectileComponent()
 
     if (m_componentProjectile != 0 && m_componentProjectile != IComponent::m_unk_8)
         delete m_componentProjectile;
+}
+void CProjectileComponent::Update(int deltaTime)
+{
+    if (m_unk_90) {
+        m_unk_90 = false;
+        deltaTime = 0;
+    }
+    if (m_componentProjectile->m_unk_4)
+        return;
+
+    if (UpdateBullet(deltaTime)) {
+        if (m_unk_94) {
+            glitch::core::vector3df targetDirection = m_unk_94->GetPosition() - CBullet::m_unk_10;
+            targetDirection.normalize();
+            CBullet::m_unk_4 = CBullet::m_unk_4 + (targetDirection - CBullet::m_unk_4) * (m_componentProjectile->m_unk_28 * 0.001f * deltaTime);
+            CBullet::m_unk_4.normalize();
+            CBullet::m_unk_34 = CBullet::m_unk_4 * CBullet::m_unk_40;
+        }
+
+        const float growth = m_componentProjectile->m_unk_18 * deltaTime * 0.001f;
+        m_unk_84 += glitch::core::vector3df(growth, growth, growth);
+
+        if (!CBullet::m_unk_48) {
+            GlobalEventManager::GetInstance()->raiseSync(EvBulletTravel(CBullet::m_unk_1C, CBullet::m_unk_10,
+                m_componentProjectile->m_unk_8 * CBullet::m_unk_54, m_unk_78, m_componentProjectile->m_unk_14 * m_unk_84.Z,
+                m_unk_74, IComponent::m_gameObject, CBullet::m_unk_50));
+        }
+        IComponent::m_gameObject->SetPosition(CBullet::m_unk_10);
+        IComponent::m_gameObject->SetScale(m_unk_84);
+        if (CBullet::m_unk_4C > 0.0f) {
+            IComponent::m_gameObject->SetOrientation(CBullet::m_unk_10 - CBullet::m_unk_1C, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+        }
+    } else {
+        if (!CBullet::m_unk_48) {
+            GlobalEventManager::GetInstance()->raiseSync(EvBulletTravel(CBullet::m_unk_1C, CBullet::m_unk_10,
+                m_componentProjectile->m_unk_8 * CBullet::m_unk_54, m_unk_78, m_componentProjectile->m_unk_14 * m_unk_84.Z,
+                m_unk_74, IComponent::m_gameObject, CBullet::m_unk_50));
+        }
+        Die();
+    }
 }

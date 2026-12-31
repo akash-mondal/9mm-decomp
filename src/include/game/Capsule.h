@@ -8,7 +8,7 @@
 
 // size about 0x1C (never allocated alone)
 struct Capsule {
-    Capsule() {}
+    Capsule() : m_unk_18(0.0f) {}
     Capsule(const glitch::core::vector3df &start, const glitch::core::vector3df &end, float radius)
         : m_unk_0(start), m_unk_C(end), m_unk_18(radius)
     {

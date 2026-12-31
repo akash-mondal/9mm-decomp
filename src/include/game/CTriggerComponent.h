@@ -1,6 +1,7 @@
 #pragma once
 #include "std.h"
 #include "fwd.h"
+#include "game/ITriggerShape.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IComponent.h"
@@ -22,7 +23,7 @@ struct CTriggerComponent : IComponent {
     CComponentTrigger *m_componentTrigger; // +0x10
     CGameObject *m_gameObject; // +0x14
     int m_unk_18; // +0x18
-    CTriggerShapeCylinder *m_triggerShapeCylinder; // +0x1C
+    ITriggerShape *m_triggerShapeCylinder; // +0x1C
     int m_unk_20; // +0x20
     int m_unk_24; // +0x24
     int m_unk_28; // +0x28

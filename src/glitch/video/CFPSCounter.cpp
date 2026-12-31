@@ -1,5 +1,6 @@
 #include "glitch/video/CFPSCounter.h"
 #include "functions.h"
+#include "glitch/core/irrMath.h"
 #include "globals.h"
 
 int glitch::video::CFPSCounter::getFPS() const
@@ -46,4 +47,29 @@ glitch::video::CFPSCounter::CFPSCounter()
     m_unk_10 = 0;
     m_primitiveAverage = 0;
     m_primitiveTotal = 0;
+}
+
+// to be called every frame
+void glitch::video::CFPSCounter::registerFrame(unsigned int now, unsigned int primitivesDrawn, unsigned int drawCalls, unsigned int drawCalls2D, unsigned int textureBindings)
+{
+    ++m_unk_C;
+    m_primitiveTotal += primitivesDrawn;
+    m_unk_10 += primitivesDrawn;
+    m_primitive = primitivesDrawn;
+    m_drawCalls = drawCalls;
+    m_drawCalls2D = drawCalls2D;
+    m_textureBindings = textureBindings;
+
+    const unsigned int milliseconds = now - m_unk_8;
+
+    if (milliseconds >= 1500) {
+        const float invMilli = glitch::core::reciprocal((float)milliseconds);
+
+        m_fps = glitch::core::ceil32((1000 * m_unk_C) * invMilli);
+        m_primitiveAverage = glitch::core::ceil32((1000 * m_unk_10) * invMilli);
+
+        m_unk_C = 0;
+        m_unk_10 = 0;
+        m_unk_8 = now;
+    }
 }

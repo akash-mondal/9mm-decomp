@@ -8,7 +8,7 @@
 // size 0x30
 struct CCustomPakReader : glitch::IReferenceCounted {
     virtual ~CCustomPakReader(); // slot +0x00 0x2aa3a
-    virtual int openFile(const char *); // slot +0x0C 0x2ac74
+    virtual glitch::io::IReadFile *openFile(const char *); // slot +0x0C 0x2ac74
 
     CCustomPakReader(glitch::io::IReadFile *, bool, bool); // 0x2ab04
     glitch::io::IReadFile *openFile(int); // 0x2a616

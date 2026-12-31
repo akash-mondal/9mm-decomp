@@ -3,6 +3,7 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/aabbox3d.h"
 #include "glitch/scene/ISceneNode.h"
 
 // size 0x150
@@ -21,16 +22,9 @@ struct CCustomSkyBoxSceneNode : glitch::scene::ISceneNode {
 
     glitch::scene::ISceneNode *m_sceneNode; // +0x118
     char pad_11C[4]; // +0x11C
-    float m_unk_120; // +0x120
-    float m_unk_124; // +0x124
-    float m_unk_128; // +0x128
-    float m_unk_12C; // +0x12C
-    float m_unk_130; // +0x130
-    float m_unk_134; // +0x134
+    glitch::core::aabbox3df m_boundingBox; // +0x120
     bool m_ignoreCamZ; // +0x138
     std::vector<SkyboxNodeEntry> m_unk_13C; // +0x13C
 };
 SIZE_IS(CCustomSkyBoxSceneNode, 0x150);
 AT(CCustomSkyBoxSceneNode, m_sceneNode, 0x118);
-AT(CCustomSkyBoxSceneNode, m_unk_12C, 0x12C);
-AT(CCustomSkyBoxSceneNode, m_unk_13C, 0x13C);

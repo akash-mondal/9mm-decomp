@@ -373,7 +373,7 @@ void CParticleSystemSceneNode::attach(scene::ISceneNode *root)
 CParticleSystemSceneNode::CParticleSystemSceneNode(const CColladaDatabase &database, SEmitter &emitter, res::vector<res::String> *forces, CRootSceneNode *root)
     : IParticleSystemSceneNode(database, forces, root), m_emitter(&emitter)
 {
-    m_unk_118 = emitter.m_unk_0;
+    collada::IObject::m_id = emitter.m_unk_0;
     setAutomaticCulling(scene::ECT_FRUSTUM_BOX);
 }
 

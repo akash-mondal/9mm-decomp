@@ -29,3 +29,9 @@ glitch::scene::ISceneNode *glitch::scene::CEmptySceneNode::clone()
     emptySceneNode->m_boundingBox.MaxEdge.Z = m_boundingBox.MaxEdge.Z;
     return emptySceneNode;
 }
+
+glitch::scene::CEmptySceneNode::CEmptySceneNode(int id)
+    : glitch::scene::ISceneNode(id)
+{
+    setAutomaticCulling(glitch::scene::ECT_FALSE);
+}

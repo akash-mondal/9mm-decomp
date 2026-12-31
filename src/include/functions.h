@@ -728,7 +728,7 @@ bool buffered_read(void *, int, void *); // 0x435997
 int buffered_seek(int, void *); // 0x435a52
 gameswf::as_object *get_buffered_file(gameswf::tu_file *); // 0x435af2
 bool buffered_get_eof(void *); // 0x435b87
-char decode_next_unicode_character(const char **); // 0x435f65
+unsigned int decode_next_unicode_character(const char **); // 0x435f65
 void encode_unicode_character(char *, int *, unsigned int); // 0x4362ff
 render_handler_glitch *create_render_handler_irrlicht(void *); // 0x439231
 int free_internal(void *, unsigned long); // 0x442d52

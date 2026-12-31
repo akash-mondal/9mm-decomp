@@ -11,8 +11,8 @@ struct EventManager {
     // size 0x8
     struct EventAssociation {
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
+        unsigned int m_unk_0; // +0x0, event id
+        IEventRecv *m_unk_4; // +0x4
     };
     // size 0x40
     struct EventHolder {
@@ -27,7 +27,7 @@ struct EventManager {
     void ClearEventsFromQueue(); // 0xe6e0e
     void attach(unsigned int, IEventRecv *); // 0xe6e1c
     void detach(unsigned int, IEventRecv *); // 0xe6e46
-    int raiseSync(const IEvent &); // 0xe6eac
+    void raiseSync(const IEvent &); // 0xe6eac
     void sendEvent(const IEvent &); // 0xe6f48
     void raiseAsync(const IEvent &); // 0xe6ff6
     void internal_detach(unsigned int, IEventRecv *); // 0xe7000

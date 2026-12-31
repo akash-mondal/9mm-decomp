@@ -8,6 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x8 (never allocated alone)
 struct ISceneNodeFactory : glitch::IReferenceCounted {
+    virtual ~ISceneNodeFactory() {} // slot +0x00, only inlined in the original
     virtual glitch::scene::ISceneNode *addSceneNode(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode * = 0) = 0; // slot +0x0C
     virtual glitch::scene::ISceneNode *addSceneNode(const char *, glitch::scene::ISceneNode * = 0) = 0; // slot +0x10
     virtual unsigned int getCreatableSceneNodeTypeCount() const = 0; // slot +0x14

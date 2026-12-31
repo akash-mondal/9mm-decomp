@@ -75,3 +75,8 @@ void glitch::scene::CParticleRotationAffector::setSpeed(const glitch::core::vect
     m_speed.Y = value.Y;
     m_speed.Z = value.Z;
 }
+
+// inline in the header of the interface
+glitch::scene::IParticleAffector::~IParticleAffector()
+{
+}

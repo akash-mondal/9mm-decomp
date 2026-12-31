@@ -77,10 +77,10 @@ void CPlaneSceneNode::Init()
         NULL,
         true);
 
-    m_unk_148->setStream(&m_unk_148->m_unk_14,
+    m_unk_148->setStream(&m_unk_148->getStreams()[0],
         glitch::video::SVertexStreamData(m_unk_14C, 0, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(6), 3, 0x10), false);
 
-    m_unk_148->setStream(&m_unk_148->m_unk_24,
+    m_unk_148->setStream(&m_unk_148->getStreams()[1],
         glitch::video::SVertexStreamData(m_unk_14C, 0xc, static_cast<glitch::video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(1), 4, 0x10), false);
 
     m_unk_148->m_data = 4;

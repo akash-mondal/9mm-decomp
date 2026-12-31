@@ -9,7 +9,7 @@
 
 namespace glitch { namespace collada {
 // size about 0x168 (never allocated alone)
-struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
+struct IParticleSystemSceneNode : glitch::scene::ISceneNode, glitch::collada::IObject {
     virtual void serializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *) const; // slot +0x00 0x3d18bc
     virtual void deserializeAttributes(glitch::io::IAttributes *, glitch::io::SAttributeReadWriteOptions *); // slot +0x04 0x3d18c6
     virtual ~IParticleSystemSceneNode(); // slot +0x08 0x3d1b56
@@ -31,8 +31,6 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
     IParticleSystemSceneNode(const glitch::collada::CColladaDatabase &, glitch::res::vector<glitch::res::String> *, glitch::collada::CRootSceneNode *); // 0x3d18d0
     HEADER_INLINE void addMaterial(glitch::collada::SMaterial &, glitch::video::IVideoDriver *); // 0x2c4a72
 
-    const char *m_unk_118; // +0x118
-    glitch::collada::CColladaDatabase m_colladaDatabase; // +0x11C
     bool m_unk_124; // +0x124
     bool m_unk_125; // +0x125
     bool m_unk_126; // +0x126
@@ -50,6 +48,6 @@ struct IParticleSystemSceneNode : glitch::scene::ISceneNode {
 };
 }}
 SIZE_IS(glitch::collada::IParticleSystemSceneNode, 0x168); // estimated
-AT(glitch::collada::IParticleSystemSceneNode, m_unk_118, 0x118);
+AT(glitch::collada::IParticleSystemSceneNode, m_unk_124, 0x124);
 AT(glitch::collada::IParticleSystemSceneNode, m_unk_130, 0x130);
 AT(glitch::collada::IParticleSystemSceneNode, m_unk_15C, 0x15C);

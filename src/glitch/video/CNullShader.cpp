@@ -41,3 +41,21 @@ glitch::video::CNullShader::CNullShader(unsigned short value, const char *text, 
     m_unk_34 = 0;
     m_unk_24 = 1;
 }
+
+int glitch::video::CNullShader::getHashValue() const
+{
+    if (m_unk_34) {
+        m_unk_30 = m_unk_2C;
+        m_unk_34 = false;
+    }
+    return m_unk_30;
+}
+
+int glitch::video::CNullShader::getShaderSize() const
+{
+    if (m_unk_34) {
+        m_unk_30 = m_unk_2C;
+        m_unk_34 = false;
+    }
+    return m_unk_38;
+}

@@ -1,8 +1,7 @@
 #include "game/CComponentBuiltinCylinder.h"
 #include "game/CMemoryStream.h"
 #include "game/CCylinderNodeComponent.h"
-#include "functions.h"
-#include "globals.h"
+#include <cstdio>
 #include "game/CCylinderSceneNode.h"
 #include "game/CGameObject.h"
 #include "glitch/core/CMatrix4.h"
@@ -115,4 +114,18 @@ void CCylinderNodeComponent::Update(int value)
 
 CCylinderNodeComponent::~CCylinderNodeComponent()
 {
+}
+
+CCylinderNodeComponent::CCylinderNodeComponent(CGameObject *gameObject)
+    : IComponent(gameObject)
+{
+    if (!gameObject)
+        return;
+
+    if (gameObject->GetSceneNode()) {
+        printf("assert %s failed(%d) %s\n", "!m_pObject->GetSceneNode()", 0x10,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Debug/CylinderNodeComponent.cpp");
+    }
+
+    m_gameObject->SetSceneNode(new CCylinderSceneNode(-1));
 }

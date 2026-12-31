@@ -11,9 +11,9 @@ int DroppableItemsManager::GetRandomDroppableObjectID()
 {
     int random = getRand(0, m_unk_C);
 
-    for (unsigned int index = 0; index < m_unk_0.size(); ++index) {
+    for (unsigned int index = 0; index != m_unk_0.size(); ++index) {
         int cumulative = 0;
-        for (unsigned int current = 0; current < index + 1; ++current)
+        for (unsigned int current = 0; current != index + 1; ++current)
             cumulative += m_unk_0[current].second;
 
         if (random <= cumulative)

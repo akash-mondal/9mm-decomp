@@ -96,7 +96,7 @@ void HudRadar::Update()
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
     std::set<CGameObject *>::iterator it = m_unk_C.begin();
     for (int i = 0; i < ENEMY_COUNT; ++i) {
-        if (m_unk_C.end() == it || !m_unk_2D) {
+        if (it == m_unk_C.end() || !m_unk_2D) {
             m_unk_198[i].SetVisible(false);
         } else {
             CGameObject *target = *it;

@@ -5,6 +5,7 @@
 
 #include "glitch/video/CGLSLShaderHandler.h"
 #include "glitch/os/Printer.h"
+#include "glitch/core/SScopedProcessArray.h"
 
 extern "C" const unsigned char *glGetString(unsigned int);
 
@@ -35,17 +36,12 @@ bool CGLSLShaderHandler::doVersionCheck(unsigned int)
                                static_cast<int>(ceilf((version - floorf(version)) * 10.0f));
     m_unk_0 = versionCode;
 
-    bool supported = false;
-    if (versionCode >= 100) {
-        void *processBuffer = glitch::core::allocProcessBuffer(32);
-        glitch::os::Printer::log("    GLSL version", versionString.c_str(), glitch::ELOGL_1);
-        if (processBuffer != NULL)
-            glitch::core::releaseProcessBuffer(processBuffer);
-        processBuffer = NULL;
-        supported = true;
-    }
+    if (versionCode < 100)
+        return false;
 
-    return supported;
+    core::SScopedProcessArray<char> processBuffer(32);
+    os::Printer::log("    GLSL version", versionString.c_str(), ELOGL_1);
+    return true;
 }
 
 }}

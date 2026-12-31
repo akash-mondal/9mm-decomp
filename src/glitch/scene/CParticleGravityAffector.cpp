@@ -61,18 +61,14 @@ void CParticleGravityAffector::affect(unsigned int now, glitch::scene::SParticle
 {
 	if (!m_enabled)
 		return;
-	float d;
-
-	for (unsigned int i=0; i<count; ++i)
+	for (unsigned int i=0; i!=count; ++i)
 	{
-		d = (now - particlearray[i].m_unk_18) / m_timeForceLost;
-		if (d > 1.0f)
-			d = 1.0f;
-		if (d < 0.0f)
-			d = 0.0f;
+		float d = (now - particlearray[i].m_unk_18) / m_timeForceLost;
+		d = d > 1.0f ? 1.0f : (d < 0.0f ? 0.0f : d);
 		d = 1.0f - d;
 
-		particlearray[i].m_unk_C = particlearray[i].m_unk_28.getInterpolated(m_gravity, d);
+		const core::vector3df &start = particlearray[i].m_unk_28;
+		particlearray[i].m_unk_C = start + (m_gravity - start) * d;
 	}
 }
 

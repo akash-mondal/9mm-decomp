@@ -101,7 +101,7 @@ gameswf::player_context* RenderFX::CreateContext(RenderFX::InitializationParamet
         new (swf::MEM_HINT_0) gameswf::default_bitmap_glyph_provider(
             parameters.m_unk_14, parameters.m_unk_18, parameters.m_unk_1C);
     context->m_default_bitmap_glyph_provider = bitmapProvider;
-    context->m_unk_28 = parameters.m_unk_0;
+    context->m_unk_28 = reinterpret_cast<void *>(parameters.m_unk_0);
     return context;
 }
 

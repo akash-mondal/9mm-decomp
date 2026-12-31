@@ -76,7 +76,7 @@ struct ISceneNode : boost::intrusive::list_base_hook<boost::intrusive::tag<glitc
     virtual void notifyVisibilityChanged(bool); // slot +0xEC 0x3638f2
     virtual void onChangedSceneManager(); // slot +0xF0 0x3638f8
 
-    ISceneNode(int, const glitch::core::vector3df &, const glitch::core::quaternion &, const glitch::core::vector3df &); // 0x364442
+    ISceneNode(int id, const glitch::core::vector3df &position = glitch::core::vector3df(0, 0, 0), const glitch::core::quaternion &rotation = glitch::core::quaternion(), const glitch::core::vector3df &scale = glitch::core::vector3df(1.0f, 1.0f, 1.0f)); // 0x364442
     void setSceneManager(glitch::scene::CSceneManager *sceneManager) // 0x127eb8
     {
         m_sceneManager = sceneManager;

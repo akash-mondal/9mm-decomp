@@ -41,8 +41,8 @@ scene::CMeshBuffer *IColladaSkinTechnique::initProxyBuffer(scene::CMeshBuffer *m
 
     const video::CVertexStreams *source = meshBuffer->m_unk_8.get();
     video::CVertexStreams *target = proxy->m_unk_8.get();
-    const int texCoordCount = source->m_unk_C;
-    for (int i = 0; i < texCoordCount; ++i) {
+    unsigned char texCoordCount = source->m_unk_C;
+    for (unsigned char i = 0; i < texCoordCount; ++i) {
         const unsigned int packed = 8 << i;
         if (source->m_unk_E & packed) {
             // two vectors for each texture coordinate: offset and scale

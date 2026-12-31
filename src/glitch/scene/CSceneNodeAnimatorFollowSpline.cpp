@@ -41,7 +41,7 @@ void CSceneNodeAnimatorFollowSpline::deserializeAttributes(glitch::io::IAttribut
 	for(unsigned int i=1; true; ++i)
 	{
 		core::stringc pname = "Point";
-		pname += i;
+		pname += static_cast<char>(i);
 
 		if (in->existsAttribute(pname.c_str()))
 			m_unk_C.push_back(in->getVector3d(pname.c_str()));
@@ -53,10 +53,10 @@ void CSceneNodeAnimatorFollowSpline::deserializeAttributes(glitch::io::IAttribut
 	if ( options && (options->m_unk_0 & io::EARWF_FOR_EDITOR) &&
 		m_unk_C.size() > 2 && m_unk_C.back() == core::vector3df(0,0,0))
 	{
-		m_unk_C.erase(m_unk_C.begin() + m_unk_C.size()-1);
+		m_unk_C.erase(m_unk_C.begin() + (m_unk_C.size()-1));
 
 		if (m_unk_C.size() > 2 && m_unk_C.back() == core::vector3df(0,0,0))
-			m_unk_C.erase(m_unk_C.begin() + m_unk_C.size()-1);
+			m_unk_C.erase(m_unk_C.begin() + (m_unk_C.size()-1));
 	}
 }
 

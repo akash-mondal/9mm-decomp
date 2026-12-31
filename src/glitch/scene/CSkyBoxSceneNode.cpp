@@ -78,7 +78,7 @@ CSkyBoxSceneNode::CSkyBoxSceneNode(video::IVideoDriver *driver, const boost::int
 				textures[i]->setWrap(video::ETC_2);
 				getParameters(m_unk_134[i])->setParameter(m_unk_150, 0, textures[i]);
 				if (diffuseColor != NoParameter)
-					getParameters(m_unk_134[i])->setParameter(diffuseColor, 0, video::SColor(255, 255, 255, 255));
+					getParameters(m_unk_134[i])->setParameterCvt(diffuseColor, 0, video::SColor(255, 255, 255, 255));
 			}
 		}
 	}
@@ -188,6 +188,8 @@ CSkyBoxSceneNode *CSkyBoxSceneNode::clone(ISceneNode *newParent, CSceneManager *
 }
 
 //! renders the node.
+static inline bool isLargest(float value, float other1, float other2) { return value >= other1 && value >= other2; }
+
 void CSkyBoxSceneNode::render(void *)
 {
 	video::IVideoDriver *driver = m_sceneManager->m_unk_14;
@@ -205,9 +207,9 @@ void CSkyBoxSceneNode::render(void *)
 		driver->setTransform(video::ETS_WORLD, translate);
 
 		unsigned int firstVertex = 0;
+		unsigned int endVertex = VerticesPerSide;
 		for (unsigned int i = 0; i < SideCount; ++i)
 		{
-			const unsigned int endVertex = i * VerticesPerSide + VerticesPerSide;
 			boost::intrusive_ptr<video::ITexture> texture;
 			if (getParameters(m_unk_134[i])->getParameter(m_unk_150, 0, texture) && texture)
 			{
@@ -216,6 +218,7 @@ void CSkyBoxSceneNode::render(void *)
 					IndexTypeNone, video::EPT_TRIANGLE_FAN), 0);
 			}
 			firstVertex = endVertex;
+			endVertex += VerticesPerSide;
 		}
 	}
 	else
@@ -232,17 +235,17 @@ void CSkyBoxSceneNode::render(void *)
 
 		int idx = 0;
 
-		if (absVect.X >= absVect.Y && absVect.X >= absVect.Z)
+		if (isLargest(absVect.X, absVect.Y, absVect.Z))
 		{
 			// x direction
 			idx = lookVect.X > 0 ? 0 : 2;
 		}
-		else if (absVect.Y >= absVect.X && absVect.Y >= absVect.Z)
+		else if (isLargest(absVect.Y, absVect.X, absVect.Z))
 		{
 			// y direction
 			idx = lookVect.Y > 0 ? 4 : 5;
 		}
-		else if (absVect.Z >= absVect.X && absVect.Z >= absVect.Y)
+		else if (isLargest(absVect.Z, absVect.X, absVect.Y))
 		{
 			// z direction
 			idx = lookVect.Z > 0 ? 1 : 3;
@@ -251,9 +254,8 @@ void CSkyBoxSceneNode::render(void *)
 		boost::intrusive_ptr<video::ITexture> tex;
 		if (getParameters(m_unk_134[idx])->getParameter(m_unk_150, 0, tex) && tex)
 		{
-			const core::dimension2di targetSize = driver->m_unk_A0.back()->m_unk_C;
-			core::recti rctDest(core::position2d<int>(-1, 0), targetSize);
-			core::recti rctSrc(core::position2d<int>(0, 0), tex->getSize());
+			core::recti rctDest(core::position2d<int>(-1, 0), driver->m_unk_A0.back()->m_unk_C);
+			core::recti rctSrc(core::position2d<int>(0, 0), tex->m_unk_C);
 
 			video::C2DDriver::draw2DImage(driver, tex, rctDest, rctSrc, 0, 0, false);
 		}

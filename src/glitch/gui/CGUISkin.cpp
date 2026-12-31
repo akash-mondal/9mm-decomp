@@ -645,8 +645,8 @@ void CGUISkin::draw3DToolBar(glitch::gui::IGUIElement *element, const glitch::co
 	{
 		video::SColor c1 = getColor(EGUIDC_3_DFACE);
 		video::SColor c2 = getColor(EGUIDC_3_DSHADOW);
-		c1.setAlpha(c1.getAlpha() | 0xF0);
-		c2.setAlpha(c2.getAlpha() | 0xF0);
+		c1.Alpha |= 0xF0;
+		c2.Alpha |= 0xF0;
 
 		rect.m_unk_C += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, rect, c1, c2, c1, c2, clip);

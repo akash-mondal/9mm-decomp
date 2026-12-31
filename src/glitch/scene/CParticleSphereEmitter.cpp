@@ -8,6 +8,7 @@
 #include "glitch/scene/SParticle.h"
 #include <cfloat>
 #include "glitch/irrEnums.h"
+#include "glitch/video/SColor.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 #include "functions.h"
@@ -76,6 +77,32 @@ int CParticleSphereEmitter::emitt(unsigned int now, unsigned int timeSinceLastCa
 	}
 
 	return 0;
+}
+
+CParticleSphereEmitter::CParticleSphereEmitter(
+	const glitch::core::vector3df &center,
+	float radius,
+	const glitch::core::vector3df &direction,
+	unsigned int minParticlesPerSecond,
+	unsigned int maxParticlesPerSecond,
+	const glitch::video::SColor &minStartColor,
+	const glitch::video::SColor &maxStartColor,
+	unsigned int lifeTimeMin,
+	unsigned int lifeTimeMax,
+	int maxAngleDegrees)
+	: m_center(center),
+	m_radius(radius),
+	m_direction(direction),
+	m_minParticlesPerSecond(minParticlesPerSecond),
+	m_maxParticlesPerSecond(maxParticlesPerSecond),
+	m_minStartColor(minStartColor),
+	m_maxStartColor(maxStartColor),
+	m_minLifeTime(lifeTimeMin),
+	m_maxLifeTime(lifeTimeMax),
+	m_unk_44(0),
+	m_unk_48(0),
+	m_maxAngleDegrees(maxAngleDegrees)
+{
 }
 
 }}

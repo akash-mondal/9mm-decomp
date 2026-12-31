@@ -429,6 +429,10 @@ DS=[]
 def other_symbol(a,b): # does another data symbol of the original start in a+1..b?
     if not DS: DS.extend(sorted(set(x for x in info()['D'].values() if isinstance(x,int))))
     j=bisect.bisect_right(DS,a); return j<len(DS) and DS[j]<=b
+MASKS={struct.pack('<4I',*q) for q in((0x7fffffff,0,0,0),(0x80000000,0,0,0),(0,0x80000000,0,0),(0xffffffff,0x7fffffff,0,0))}
+def other_mask(c,a): # c, 16 bytes of ours, is a sign or absolute value mask of the compiler, and the original has something else at a
+    if c not in MASKS: return False
+    import m9; return m9.image(a,16)!=c
 def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
     I=info(); addr=[]; miss=[]; entry=None
     for n,t,se,de,v in sy:
@@ -505,7 +509,7 @@ def _link2(objf,want,weak,d,secs,ind,sy,m,rel,B,at=None):
                 k=ks.get(sn,()); j=bisect.bisect_right(k,v)
                 if j:
                     vv=k[j-1]; ad=sec[sn][vv][1]
-                    if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text' and v-vv<{'__literal4':4,'__literal8':8,'__literal16':16}.get(secs[sn-1][0],1<<30) and (vv==v or not other_symbol(ad,ad+v-vv))): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4); not beyond the next symbol of the original: that is an unnamed constant of ours
+                    if ad!=B+vv and (vv==v or secs[sn-1][0]!='__text' and v-vv<{'__literal4':4,'__literal8':8,'__literal16':16}.get(secs[sn-1][0],1<<30) and (vv==v or not other_symbol(ad,ad+v-vv) and not other_mask(bytes(m[v:v+16]),ad+v-vv))): t=ad+v-vv   # also an address in the middle of a table (vtable+8, VTT+4); not beyond the next symbol of the original: that is an unnamed constant of ours
                 struct.pack_into('<I',m,at,t&0xffffffff)
     return struct.pack('<4I',B+entry,0,0,0)+bytes(m)
 CC=['clang-18','-target','i386-apple-macosx10.7','-mdynamic-no-pic','-fno-exceptions','-fno-rtti','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-fno-builtin','-fno-stack-protector','-mno-sse4.1','-D_GLIBCXX_EXTERN_TEMPLATE=0','-w','-nostdinc','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-isystem',os.popen('clang-18 -print-resource-dir').read().strip()+'/include']

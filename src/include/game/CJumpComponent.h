@@ -30,18 +30,10 @@ struct CJumpComponent : IComponent {
     float m_unk_60; // +0x60
     float m_unk_64; // +0x64
     float m_unk_68; // +0x68
-    int m_unk_6C; // +0x6C
-    int m_unk_70; // +0x70
-    int m_unk_74; // +0x74
-    float m_unk_78; // +0x78
-    float m_unk_7C; // +0x7C
-    float m_unk_80; // +0x80
-    float m_unk_84; // +0x84
-    float m_unk_88; // +0x88
-    float m_unk_8C; // +0x8C
-    float m_unk_90; // +0x90
-    float m_unk_94; // +0x94
-    float m_unk_98; // +0x98
+    glitch::core::vector3df m_unk_6C; // +0x6C
+    glitch::core::vector3df m_unk_78; // +0x78, tangent at the start
+    glitch::core::vector3df m_unk_84; // +0x84, tangent at the end
+    glitch::core::vector3df m_unk_90; // +0x90, start point
     glitch::core::vector3df m_unk_9C; // +0x9C
     glitch::core::vector3df m_unk_A8; // +0xA8
     glitch::core::vector3df m_unk_B4; // +0xB4

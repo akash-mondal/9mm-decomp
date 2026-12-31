@@ -29,6 +29,10 @@ CGUISpriteBank::~CGUISpriteBank()
 	// drop textures
 	for (unsigned int i=0; i<m_unk_20.size(); ++i)
 		m_unk_20[i] = 0;
+
+	// drop video driver
+	if (m_videoDriver)
+		m_videoDriver->drop();
 }
 
 boost::intrusive_ptr<glitch::video::ITexture> CGUISpriteBank::getTexture(unsigned int index) const

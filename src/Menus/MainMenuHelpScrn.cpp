@@ -289,7 +289,7 @@ void MainMenuHelpScrn::GoBackward()
 
 void MainMenuHelpScrn::DisplayHelpMessage(int page)
 {
-    if (m_unk_118.begin() == m_unk_118.end())
+    if (m_unk_118.empty())
     {
         m_unk_C4.SetVisible(false);
         m_unk_EC.SetVisible(false);

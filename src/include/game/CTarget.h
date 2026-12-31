@@ -15,6 +15,13 @@ struct CTarget {
     glitch::core::vector3df m_unk_10; // +0x10
     CZone *m_zone; // +0x1C
 
+    void SetFlag(unsigned int flag) { m_unk_4 |= flag; }
+    void SetPosition(const glitch::core::vector3df &position, CZone *zone)
+    {
+        m_unk_10 = position;
+        m_zone = zone;
+    }
+
     bool operator<(const CTarget &other) const
     {
         bool visible = (m_unk_4 & 2) != 0;

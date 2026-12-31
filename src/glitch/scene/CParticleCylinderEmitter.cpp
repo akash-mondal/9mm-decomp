@@ -8,6 +8,7 @@
 #include "glitch/scene/SParticle.h"
 #include <cfloat>
 #include "glitch/irrEnums.h"
+#include "glitch/video/SColor.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 #include "functions.h"
@@ -84,6 +85,38 @@ int CParticleCylinderEmitter::emitt(unsigned int now, unsigned int timeSinceLast
 	}
 
 	return 0;
+}
+
+CParticleCylinderEmitter::CParticleCylinderEmitter(
+	const glitch::core::vector3df &center,
+	float radius,
+	const glitch::core::vector3df &normal,
+	float length,
+	bool outlineOnly,
+	const glitch::core::vector3df &direction,
+	unsigned int minParticlesPerSecond,
+	unsigned int maxParticlesPerSecond,
+	const glitch::video::SColor &minStartColor,
+	const glitch::video::SColor &maxStartColor,
+	unsigned int lifeTimeMin,
+	unsigned int lifeTimeMax,
+	int maxAngleDegrees)
+	: m_center(center),
+	m_normal(normal),
+	m_radius(radius),
+	m_length(length),
+	m_outlineOnly(outlineOnly),
+	m_direction(direction),
+	m_minParticlesPerSecond(minParticlesPerSecond),
+	m_maxParticlesPerSecond(maxParticlesPerSecond),
+	m_minStartColor(minStartColor),
+	m_maxStartColor(maxStartColor),
+	m_minLifeTime(lifeTimeMin),
+	m_maxLifeTime(lifeTimeMax),
+	m_unk_58(0),
+	m_unk_5C(0),
+	m_maxAngleDegrees(maxAngleDegrees)
+{
 }
 
 }}

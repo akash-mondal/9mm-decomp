@@ -209,9 +209,10 @@ def bytes_(path,A):
 def both(path,only=None):
     """bytes first; the slow behaviour test runs only for functions that are not identical -> [(addr,result,ret)], {addr: byte result}"""
     try:
-        with slot(): M=m9.match(path,INC[1],None)
+        d=W(); t=Path(path).read_text(); I=t9.info(); S={}; rows={x[0] for x in d.execute('select addr from fn')}
+        keep=lambda a:(only is None or a in only) and a in rows and todo.cls(a) not in('official library','std') and (a not in I['W'] or re.search(r'\b'+re.escape(depth0(dem(a)).split('(')[0].split('::')[-1].lstrip('~'))+r'(?!\w)',t))
+        with slot(): M=m9.match(path,INC[1],None,keep=keep)
     except m9.GccError: M={}
-    d=W(); t=Path(path).read_text(); I=t9.info(); S={}
     for a,m in M.items():
         if not m[0] or only is not None and a not in only or todo.cls(a) in('official library','std'): continue
         r=d.execute('select ret from fn where addr=?',(a,)).fetchone()

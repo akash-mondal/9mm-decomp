@@ -15,7 +15,7 @@ struct CPool {
     void Init(); // 0x101110
     void FreeElement(CGameObject *); // 0x101136
     void FreeElementsInArea(glitch::core::aabbox3df &); // 0x101216
-    int GetElement(bool, bool); // 0x1012b8
+    CGameObject *GetElement(bool, bool); // 0x1012b8
 
     int m_unk_0; // +0x0
     int m_unk_4; // +0x4

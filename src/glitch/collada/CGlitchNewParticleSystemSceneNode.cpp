@@ -393,7 +393,7 @@ CGlitchNewParticleSystemSceneNode::CGlitchNewParticleSystemSceneNode(const CColl
     m_unk_125 = emitter.m_unk_4C != 0;
     m_unk_126 = emitter.m_unk_80 != 0;
     m_unk_127 = emitter.m_unk_C0 != 0;
-    m_unk_118 = emitter.m_unk_0;
+    collada::IObject::m_id = emitter.m_unk_0;
     m_rootSceneNode->addParticleSystem(this);
     setAutomaticCulling(scene::ECT_FRUSTUM_BOX);
 }

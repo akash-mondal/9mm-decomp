@@ -9,7 +9,7 @@
 struct CComponentPickableItem : IComponentBase {
     HEADER_INLINE virtual ~CComponentPickableItem() HEADER_EMPTY_BODY // slot +0x00 0xb6dd6
 
-    HEADER_INLINE CComponentPickableItem(); // 0xb6cf6
+    HEADER_INLINE __attribute__((nothrow)) CComponentPickableItem(); // 0xb6cf6
     HEADER_INLINE void Load(CMemoryStream *); // 0xb6d20
 
     int m_unk_4; // +0x4

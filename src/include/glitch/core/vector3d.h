@@ -148,7 +148,28 @@ template<typename T0> struct vector3d {
     }
     glitch::core::vector3d<T0> operator/(const glitch::core::vector3d<T0> &other) const { return vector3d<T0>(X / other.X, Y / other.Y, Z / other.Z); } // 0x34e3d0
     void operator/=(const glitch::core::vector3d<T0> &other) { X /= other.X; Y /= other.Y; Z /= other.Z; } // 0x362a3e
-    HEADER_INLINE glitch::core::vector3d<T0> getHorizontalAngle() const; // 0x362c90
+    HEADER_INLINE glitch::core::vector3d<T0> getHorizontalAngle() const // 0x362c90
+    {
+        vector3d<T0> angle;
+
+        angle.Y = (T0)(atan2(X, Z) * RADTODEG64);
+
+        if (angle.Y < 0.0f)
+            angle.Y += 360.0f;
+        if (angle.Y >= 360.0f)
+            angle.Y -= 360.0f;
+
+        const double z1 = sqrt(X*X + Z*Z);
+
+        angle.X = (T0)(atan2(z1, (double)Y) * RADTODEG64 - 90.0);
+
+        if (angle.X < 0.0f)
+            angle.X += 360.0f;
+        if (angle.X >= 360.0f)
+            angle.X -= 360.0f;
+
+        return angle;
+    }
 
     T0 X; // +0x0
     T0 Y; // +0x4

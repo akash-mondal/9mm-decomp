@@ -56,12 +56,7 @@ void CGUIImage::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SA
 
 void CGUIImage::setImage(const boost::intrusive_ptr<glitch::video::ITexture> &image)
 {
-	if (image == m_texture)
-		return;
-
-
 	m_texture = image;
-
 }
 
 CGUIImage::CGUIImage(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle)
@@ -87,13 +82,13 @@ void CGUIImage::draw()
 			const video::SColor Colors[] = {m_unk_BC,m_unk_BC,m_unk_BC,m_unk_BC};
 
 			video::C2DDriver::draw2DImage(driver, m_texture, m_unk_24, 
-				core::recti(core::position2d<int>(0,0), m_texture->getSize()),
+				core::recti(core::position2d<int>(0,0), m_texture->m_unk_C),
 				&m_unk_34, Colors, m_useAlphaChannel);
 		}
 		else
 		{
-			video::C2DDriver::draw2DImage(driver, m_texture, core::position2d<int>(m_unk_24.m_unk_0, m_unk_24.m_unk_4), 
-				core::recti(core::position2d<int>(0,0), m_texture->getSize()),
+			video::C2DDriver::draw2DImage(driver, m_texture, reinterpret_cast<const core::position2d<int> &>(m_unk_24), 
+				core::recti(core::position2d<int>(0,0), m_texture->m_unk_C),
 				&m_unk_34, m_unk_BC, m_useAlphaChannel);
 		}
 	}

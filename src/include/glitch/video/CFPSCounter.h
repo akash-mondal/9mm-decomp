@@ -20,8 +20,8 @@ struct CFPSCounter {
     int m_fps; // +0x0
     unsigned int m_primitive; // +0x4
     unsigned int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
+    unsigned int m_unk_C; // +0xC, frames counted
+    unsigned int m_unk_10; // +0x10, primitives counted
     int m_primitiveAverage; // +0x14
     int m_primitiveTotal; // +0x18
     unsigned int m_drawCalls; // +0x1C

@@ -76,6 +76,8 @@ struct CTerrainSceneNode : glitch::scene::ISceneNode {
     void smoothTerrain(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, int); // 0x3612ba
     bool loadHeightMap(glitch::io::IReadFile *, glitch::video::SColor = video::SColor ( 255, 255, 255, 255 ), int = 0); // 0x3613c2
     template<typename M0> void preRenderIndicesCalculationsDirect(M0 *); // 0x36265e
+    float getHeight(float x, float z) const; // not in the program: the linker removed it
+    int getCurrentLODOfPatches(std::vector<int, glitch::core::SAllocator<int> > &) const; // not in the program: the linker removed it
 
     glitch::scene::CTerrainSceneNode::STerrainData m_terrainData; // +0x118
     boost::intrusive_ptr<glitch::scene::CMesh> m_mesh; // +0x194

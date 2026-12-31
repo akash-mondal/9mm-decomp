@@ -102,7 +102,12 @@ def compare(a,z,bl):
             tables=T==U and w[T[0]:T[1]]==m[o+U[0]:o+U[1]] # the entries count from the same place in both
             if T: w=w[:T[0]]+b'\x90'*(T[1]-T[0])+w[T[1]:]
             if U: m=m[:o+U[0]]+b'\x90'*(U[1]-U[0])+m[o+U[1]:]
-    X=list(md.disasm(w,a)); Y=list(md.disasm(m[o:o+z+4096],e))
+    X=list(md.disasm(w,a))
+    # Most comparisons need only a prefix. Keep the entire PIC search window
+    # and fall back whenever the end of a mismatch could have been truncated.
+    limit = min(len(m), o+z+4096)
+    stop = limit if b'\xe8\0\0\0\0' in w else min(limit, o+z+32)
+    Y=list(md.disasm(m[o:stop],e))
     while len(X)>1 and X[-1].mnemonic=='nop' : X.pop()
     n=X[-1].address+len(X[-1].bytes)-a
     def data(ao,ac,i,imm=False):
@@ -134,13 +139,17 @@ def compare(a,z,bl):
             if b[:f]==c[:f] and b[f+4:]==c[f+4:] and data(struct.unpack_from('<I',b,f)[0],struct.unpack_from('<I',c,f)[0],x,f==x.imm_offset and x.imm_size==4): return True
         return False
     if tables and len(Y)>=len(X) and all(same(x,y) for x,y in zip(X,Y)): return True,1.0,[]
-    # end of our function: the first ret/jmp that no earlier branch jumps over
-    far=0; k=0
-    for k,y in enumerate(Y):
-        if y.mnemonic[0]=='j' and y.operands and y.operands[0].type==X86.X86_OP_IMM:
-            t=y.operands[0].imm-e
-            if 0<=t<n*3+400: far=max(far,t)
-        if (y.mnemonic in('ret','jmp') and not (y.mnemonic=='jmp' and k+1<len(Y) and Y[k+1].mnemonic=='nop' and len(y.bytes)==2 and y.operands[0].type==X86.X86_OP_REG) or y.mnemonic=='ud2') and y.address+len(y.bytes)-e>far: break
+    while True:
+        # end of our function: the first ret/jmp that no earlier branch jumps over
+        far=0; k=0
+        for k,y in enumerate(Y):
+            if y.mnemonic[0]=='j' and y.operands and y.operands[0].type==X86.X86_OP_IMM:
+                t=y.operands[0].imm-e
+                if 0<=t<n*3+400: far=max(far,t)
+            if (y.mnemonic in('ret','jmp') and not (y.mnemonic=='jmp' and k+1<len(Y) and Y[k+1].mnemonic=='nop' and len(y.bytes)==2 and y.operands[0].type==X86.X86_OP_REG) or y.mnemonic=='ud2') and y.address+len(y.bytes)-e>far: break
+        if stop == limit or k+1 < len(Y): break
+        stop = limit
+        Y=list(md.disasm(m[o:limit],e))
     Y=Y[:k+1]
     def key(i,base):
         s=i.mnemonic
@@ -201,15 +210,16 @@ def defined(path,inc,extra=()):
     d=compile_(path,inc,extra); I=t9.info()
     try: return sorted({I['N2A'][n] for n in re.findall(r'^"?([^\s":]+)"?:',open(d+'/x.s').read(),re.M) if n in I['N2A']})
     finally: shutil.rmtree(d,ignore_errors=True)
-def match1(path,inc,A,extra=(),start=None,fix=None):  # A None: every original function the file defines
+def match1(path,inc,A,extra=(),start=None,fix=None,mid=None):  # A None: every original function the file defines
     """{address: (identical, score, differences or text)} for the functions A of a file"""
     I=t9.info(); o={}
     if A is None: A=defined(path,inc,extra)
     if A: # every function with the options of its own place in the program: a file of the engine also defines weak copies that the linker took from a game file, and the reverse
         G={fix:list(A)} if fix is not None else {}
         for a in sorted(A) if fix is None else (): G.setdefault((*options(a),*pic_options(a)),[]).append(a)
+        if mid is not None and fix is None: G.setdefault((*options(mid),*pic_options(mid)),[]) # A is a selection: the main part is that of the whole file
         if len(G)>1:
-            y=sorted(A)[len(A)//2]; y=(*options(y),*pic_options(y)) # with the options of the main part every function is compared too: some copies come from a library with other options
+            y=sorted(A)[len(A)//2] if mid is None else mid; y=(*options(y),*pic_options(y)) # with the options of the main part every function is compared too: some copies come from a library with other options
             J=[(start,path,inc,B,extra,k) for k,B in G.items() if k!=y]+[(start,path,inc,sorted(A),extra,y)]
             if multiprocessing.current_process().name=='MainProcess' and not os.environ.get('SERIAL'):
                 with multiprocessing.get_context('fork').Pool(len(J)) as p: R=p.map(_m2,J,1)
@@ -252,12 +262,15 @@ def loose(v): # without addresses: only used to decide whether another start sta
     return re.sub(r"0x[0-9a-f]{6,}|\+[0-9a-f]+$|(?<=^call ).*","A",v)
 STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
 def _m2(x): return match1(*x[1:5],x[0],x[5])
-def _m1(x): return x[0],match1(*x[1:],x[0])
-def match(path,inc,A,extra=(),starts=STARTS):
+def _m1(x): return x[0],match1(*x[1:5],x[0],None,x[5])
+def match(path,inc,A,extra=(),starts=STARTS,keep=None):
     """the best result over the possible states of the scratch register search at the start of the function"""
-    if A is None: A=defined(path,inc,extra)
+    mid=None
+    if A is None:
+        A=defined(path,inc,extra)
+        if keep and A: mid=A[len(A)//2]; A=[a for a in A if keep(a)] # the headers bring hundreds of functions along that nobody asked for
     if not A: return {}
-    o=match1(path,inc,A,extra,starts[0]); o={a:r+(starts[0],) for a,r in o.items()}
+    o=match1(path,inc,A,extra,starts[0],None,mid); o={a:r+(starts[0],) for a,r in o.items()}
     g=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x))
     # another start can only help where the same instruction uses another register
     pick=lambda:[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [g(v) for v in x]==[g(v) for v in y] for _,x,y in r[2]) or sorted(loose(g(v)) for d in r[2] for v in d[1])==sorted(loose(g(v)) for d in r[2] for v in d[2]))]
@@ -268,13 +281,13 @@ def match(path,inc,A,extra=(),starts=STARTS):
         L=pick()
         if L:
             tree(inc)
-            with multiprocessing.get_context('fork').Pool(max(2,min(len(starts)-1,(os.cpu_count() or 4)*5//8))) as p: R=p.map(_m1,[(k,path,inc,L,extra) for k in starts[1:]],1)
+            with multiprocessing.get_context('fork').Pool(max(2,min(len(starts)-1,(os.cpu_count() or 4)*5//8))) as p: R=p.map(_m1,[(k,path,inc,L,extra,mid) for k in starts[1:]],1)
             for k,m in R: take(k,m)
     else:
         for k in starts[1:]:
             L=pick()
             if not L: break
-            take(k,match1(path,inc,L,extra,k))
+            take(k,match1(path,inc,L,extra,k,None,mid))
     return {a:r[:3] for a,r in o.items()}
 # compiler with the qsort of Mac OS X since 30 December 18:43 UTC (gcc42/b/gcc/applesort.so)
 # 31 Dec: both machines use the same tools again (t9.py: live_names, other_symbol, imported)

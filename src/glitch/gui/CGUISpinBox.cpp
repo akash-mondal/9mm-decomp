@@ -15,6 +15,7 @@
 #include "glitch/gui/IGUISpriteBank.h"
 #include "glitch/io/SAttributeReadWriteOptions.h"
 #include "glitch/SEvent.h"
+#include "glitch/core/fast_atof.h"
 #include "glitch/irrEnums.h"
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
@@ -253,9 +254,7 @@ float CGUISpinBox::getValue() const
 	const wchar_t* val = m_unk_BC->getText();
 	if ( !val )
 		return 0.f;
-	float value;
-	core::fast_atof_move(core::stringw2stringc(val).c_str(), value);
-	return value;
+	return core::fast_atof(core::stringw2stringc(val).c_str());
 }
 
 }}

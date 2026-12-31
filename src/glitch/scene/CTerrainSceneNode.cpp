@@ -34,8 +34,6 @@ namespace glitch { namespace scene {
 
 namespace
 {
-	const unsigned short INDEX_TYPE_NONE = 0xff;
-
 	const unsigned int TEX_COORD0_BIT = 1 << video::EVA_TEX_COORD0;
 	const unsigned int TEX_COORD1_BIT = 1 << video::EVA_TEX_COORD1;
 	const unsigned int ALL_TEX_COORD_BITS = 0x1fffe;
@@ -62,18 +60,36 @@ typedef video::SVertexStream::SMapBuffer<core::vector3df> Vector3Stream;
 typedef video::SVertexStream::SMapBuffer<core::vector2df> Vector2Stream;
 typedef video::SVertexStream::SMapBuffer<video::SColor> ColorStream;
 
+// reads the vertices that the buffer keeps in main memory, without mapping it
+struct SVertexData
+{
+	SVertexData(const video::SVertexStream &stream)
+		: m_stream(&stream), m_data(reinterpret_cast<const unsigned char *>(stream.m_unk_0->m_vertex) + stream.m_unk_4) {}
+	~SVertexData() {} // nothing to unmap
+
+	const video::SVertexStream *m_stream;
+	const unsigned char *m_data;
+};
+
+template<typename T>
+struct SVertexReader : SVertexData
+{
+	SVertexReader(const video::SVertexStream &stream) : SVertexData(stream) {}
+
+	const T &operator[](unsigned int index) const { return *reinterpret_cast<const T *>(m_data + m_stream->m_unk_E * index); }
+};
+
 template<typename INDEX_TYPE>
 void CTerrainSceneNode::preRenderIndicesCalculationsDirect(INDEX_TYPE *buffer)
 {
 	m_unk_1A0 = 0;
 
-	int index = 0;
 	// Then generate the indices for all patches that are visible.
 	for (int i = 0; i < m_terrainData.m_unk_4C; ++i)
 	{
 		for (int j = 0; j < m_terrainData.m_unk_4C; ++j)
 		{
-			index = i * m_terrainData.m_unk_4C + j;
+			const int index = i * m_terrainData.m_unk_4C + j;
 			if (m_terrainData.m_unk_78[index].m_currentLOD >= 0)
 			{
 				int x = 0;
@@ -113,6 +129,59 @@ void CTerrainSceneNode::preRenderIndicesCalculationsDirect(INDEX_TYPE *buffer)
 
 	if (m_unk_1A4 && m_triangleSelector)
 		static_cast<ITerrainTriangleSelector *>(m_triangleSelector)->setTriangleData(this, -1);
+}
+
+float CTerrainSceneNode::getHeight(float x, float z) const
+{
+	if (!m_mesh->getMeshBufferCount())
+		return 0;
+
+	float height = -999999.9f;
+
+	core::matrix4 rotMatrix(core::matrix4::EM4CONST_IDENTITY);
+	rotMatrix = m_terrainData.m_quaternion.getMatrix();
+	core::vector3df pos(x, 0.0f, z);
+	rotMatrix.rotateVect(pos);
+	pos -= m_terrainData.m_unk_4;
+	pos /= m_terrainData.m_unk_2C;
+
+	const int X = core::floor32(pos.X);
+	const int Z = core::floor32(pos.Z);
+	const int size = m_terrainData.m_unk_0;
+
+	if (X >= 0 && X < size - 1 && Z >= 0 && Z < size - 1)
+	{
+		const SVertexReader<core::vector3df> positions(m_mesh->getMeshBuffer(0)->m_unk_8->getStreams()[0]);
+		const core::vector3df &a = positions[X * size + Z];
+		const core::vector3df &b = positions[(X + 1) * size + Z];
+		const core::vector3df &c = positions[X * size + (Z + 1)];
+		const core::vector3df &d = positions[(X + 1) * size + (Z + 1)];
+
+		// offset from integer position
+		const float offsetX = pos.X - X;
+		const float offsetZ = pos.Z - Z;
+
+		if (offsetX > offsetZ)
+			height = a.Y + (d.Y - b.Y) * offsetZ + (b.Y - a.Y) * offsetX;
+		else
+			height = a.Y + (d.Y - c.Y) * offsetX + (c.Y - a.Y) * offsetZ;
+
+		height *= m_terrainData.m_unk_2C.Y;
+		height += m_terrainData.m_unk_4.Y;
+	}
+
+	return height;
+}
+
+int CTerrainSceneNode::getCurrentLODOfPatches(std::vector<int, core::SAllocator<int> > &LODs) const
+{
+	LODs.clear();
+
+	const int count = m_terrainData.m_unk_4C * m_terrainData.m_unk_4C;
+	for (int numLODs = 0; numLODs < count; ++numLODs)
+		LODs.push_back(m_terrainData.m_unk_78[numLODs].m_currentLOD);
+
+	return LODs.size();
 }
 
 void CTerrainSceneNode::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
@@ -242,7 +311,7 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	// --- Generate vertex data from heightmap ----
 	const int numVertices = m_terrainData.m_unk_0 * m_terrainData.m_unk_0;
 
-	boost::intrusive_ptr<CMeshBuffer> mb = boost::static_pointer_cast<CMeshBuffer>(m_mesh->getMeshBuffer(0));
+	boost::intrusive_ptr<CMeshBuffer> mb = m_mesh->getMeshBuffer(0);
 	boost::intrusive_ptr<video::CVertexStreams> streams = mb->m_unk_8;
 	boost::intrusive_ptr<video::IBuffer> buffer = streams->getStreams()[0].m_unk_0;
 	boost::intrusive_ptr<video::CVertexStreams> renderStreams = m_meshBuffer->m_unk_8;
@@ -298,26 +367,17 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 			float fz2=0.f;
 			for (int z = 0; z < m_terrainData.m_unk_0; ++z)
 			{
-				core::vector3df& position = positions[index];
-				position.X = fx;
-				position.Y = heightMap->getPixel(m_terrainData.m_unk_0-x,z).getLuminance();
-				position.Z = fz;
+				positions[index] = core::vector3df(fx, heightMap->getPixel(m_terrainData.m_unk_0-x,z).getLuminance(), fz);
 
 				if (attributes & (TEX_COORD0_BIT | TEX_COORD1_BIT))
 				{
-					core::vector2df& texCoord = texCoords[index];
-					texCoord.X = 1.f-fx2;
-					texCoord.Y = fz2;
+					texCoords[index] = core::vector2df(1.f-fx2, fz2);
 					if (texCoords2.m_unk_4)
-					{
-						core::vector2df& texCoord2 = texCoords2[index];
-						texCoord2.X = 1.f-fx2;
-						texCoord2.Y = fz2;
-					}
+						texCoords2[index] = core::vector2df(1.f-fx2, fz2);
 				}
 
 				if (normals.m_unk_4)
-					normals[index].set(0.0f, 1.0f, 0.0f);
+					normals[index] = core::vector3df(0.0f, 1.0f, 0.0f);
 
 				if (colors.m_unk_4)
 					colors[index] = vertexColor;
@@ -341,11 +401,9 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 
 	// We copy the data to the renderBuffer, after the normals have been calculated.
 	{
-		Vector3Stream positions;
-		positions.m_vertexStream = &streams->getStreams()[0];
-		positions.m_unk_4 = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->getStreams()[0].m_unk_0->m_vertex)) + streams->getStreams()[0].m_unk_4;
+		const SVertexReader<core::vector3df> positions(streams->getStreams()[0]);
 		Vector3Stream renderPositions(renderStreams->getStreams()[0], MAP_WRITE);
-		memcpy(renderPositions.m_unk_4, const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(streams->getStreams()[0].m_unk_0->m_vertex)) + streams->getStreams()[0].m_unk_4, size);
+		memcpy(renderPositions.m_unk_4, positions.m_data, size);
 
 		for (int i = 0; i < numVertices; ++i)
 			renderPositions[i] = positions[i] * m_terrainData.m_unk_2C + m_terrainData.m_unk_4;
@@ -434,7 +492,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[x*m_terrainData.m_unk_0+z];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -443,7 +501,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[x*m_terrainData.m_unk_0+z];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -458,7 +516,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[x*m_terrainData.m_unk_0+z+1];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -467,7 +525,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[x*m_terrainData.m_unk_0+z];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -482,7 +540,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[(x+1)*m_terrainData.m_unk_0+z+1];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -491,7 +549,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[(x+1)*m_terrainData.m_unk_0+z];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -506,7 +564,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[(x+1)*m_terrainData.m_unk_0+z];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -515,7 +573,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 					c = positions[(x+1)*m_terrainData.m_unk_0+z-1];
 					b -= a;
 					c -= a;
-					t = b.crossProduct(c);
+					t = c.crossProduct(b);
 					t.normalize();
 					normal += t;
 
@@ -546,11 +604,11 @@ CTerrainSceneNode::CTerrainSceneNode(const boost::intrusive_ptr<glitch::io::IFil
 	m_textureScale1(1.0f), m_textureScale2(1.0f), m_heightmap_1DC(fs)
 {
 	boost::intrusive_ptr<CMeshBuffer> mb(new CMeshBuffer(vertexAttributes,
-		video::CPrimitiveStream(0, 0, 0, 0, 0, INDEX_TYPE_NONE, video::EPT_TRIANGLES), false));
+		video::CPrimitiveStream(), false));
 	m_mesh->addMeshBuffer(mb, 0, 0);
 
 	m_meshBuffer = new CMeshBuffer(vertexAttributes,
-		video::CPrimitiveStream(0, 0, 0, 0, 0, INDEX_TYPE_NONE, video::EPT_TRIANGLES), false);
+		video::CPrimitiveStream(), false);
 
 	setAutomaticCulling(ECT_FALSE);
 }
@@ -593,12 +651,10 @@ void CTerrainSceneNode::applyTransformation()
 
 	Vector3Stream renderPositions(m_meshBuffer->m_unk_8->getStreams()[0], MAP_WRITE);
 
-	Vector3Stream positions;
-	positions.m_vertexStream = static_cast<CMeshBuffer *>(m_mesh->getMeshBuffer(0).get())->m_unk_8->getStreams();
-	positions.m_unk_4 = const_cast<unsigned char *>(reinterpret_cast<const unsigned char *>(positions.m_vertexStream->m_unk_0->m_vertex)) + positions.m_vertexStream->m_unk_4;
+	const SVertexReader<core::vector3df> positions(m_mesh->getMeshBuffer(0)->m_unk_8->getStreams()[0]);
 
 	const core::vector3df offset = m_terrainData.m_unk_4 - m_terrainData.m_unk_20;
-	const unsigned int vtxCount = boost::intrusive_ptr<video::CVertexStreams>(static_cast<CMeshBuffer *>(m_mesh->getMeshBuffer(0).get())->m_unk_8)->m_data;
+	const unsigned int vtxCount = boost::intrusive_ptr<video::CVertexStreams>(m_mesh->getMeshBuffer(0)->m_unk_8)->m_data;
 
 	for (unsigned int i = 0; i != vtxCount; ++i)
 	{
@@ -635,8 +691,7 @@ void CTerrainSceneNode::scaleTexture(float resolution, float resolution2)
 		float z2val=0.f;
 		for (int z=0; z<m_terrainData.m_unk_0; ++z)
 		{
-			texCoords[index].X = 1.f-xval;
-			texCoords[index].Y = zval;
+			texCoords[index] = core::vector2df(1.f-xval, zval);
 
 			if (texCoords2.m_unk_4)
 			{
@@ -727,17 +782,20 @@ void CTerrainSceneNode::calculatePatchData()
 
 void CTerrainSceneNode::render(void *data)
 {
-	if ((m_unk_108 & 1) && m_sceneManager->m_cameraSceneNode && m_mesh->getMeshBufferCount())
+	if (!(m_unk_108 & 1) || !m_sceneManager->m_cameraSceneNode)
+		return;
+
+	if (!m_mesh->getMeshBufferCount())
+		return;
+
+	video::IVideoDriver* driver = m_sceneManager->m_unk_14;
+
+	driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
+
+	if (data)
 	{
-		video::IVideoDriver* driver = m_sceneManager->m_unk_14;
-
-		driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
-
-		if (data)
-		{
-			driver->setMaterial(m_mesh->getMaterial(0), m_mesh->getMaterialVertexAttributeMap(0));
-			driver->drawMeshBuffer(m_meshBuffer);
-		}
+		driver->setMaterial(m_mesh->getMaterial(0), m_mesh->getMaterialVertexAttributeMap(0));
+		driver->drawMeshBuffer(m_meshBuffer);
 	}
 }
 
@@ -850,7 +908,8 @@ void CTerrainSceneNode::preRenderIndicesCalculations()
 {
 	const video::CPrimitiveStream& indices = m_meshBuffer->m_primitiveStream;
 
-	switch (static_cast<video::E_INDEX_TYPE>(indices.m_unk_14))
+	const int indexType = indices.m_unk_14;
+	switch (indexType)
 	{
 		case video::EIT_16BIT:
 		{
@@ -935,5 +994,40 @@ const glitch::core::aabbox3df &CTerrainSceneNode::getBoundingBox() const
 {
 		return m_terrainData.m_unk_54;
 	}
+
+const glitch::core::vector3df &CTerrainSceneNode::getScale() const
+{
+	return m_terrainData.m_unk_2C;
+}
+
+const glitch::core::quaternion &CTerrainSceneNode::getRotation() const
+{
+	return m_terrainData.m_quaternion;
+}
+
+const glitch::core::vector3df &CTerrainSceneNode::getPosition() const
+{
+	return m_terrainData.m_unk_4;
+}
+
+E_SCENE_NODE_TYPE CTerrainSceneNode::getType() const
+{
+	return static_cast<E_SCENE_NODE_TYPE>(0x72726574);
+}
+
+boost::intrusive_ptr<glitch::scene::CMeshBuffer> CTerrainSceneNode::getRenderBuffer() const
+{
+	return m_meshBuffer;
+}
+
+unsigned int CTerrainSceneNode::getMaterialCount() const
+{
+	return m_mesh->getMeshBufferCount();
+}
+
+boost::intrusive_ptr<glitch::video::CMaterial> CTerrainSceneNode::getMaterial(unsigned int index) const
+{
+	return m_mesh->getMaterial(index);
+}
 
 }}

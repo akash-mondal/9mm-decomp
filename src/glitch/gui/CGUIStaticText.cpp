@@ -190,7 +190,7 @@ void CGUIStaticText::breakText()
 		if (c == L'\r') // Mac or Windows breaks
 		{
 			lineBreak = true;
-			if (m_text[i+1] == L'\n') // Windows breaks
+			if (m_text.begin()[i+1] == L'\n') // Windows breaks
 			{
 				m_text.erase(i+1);
 				--size;
