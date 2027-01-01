@@ -277,6 +277,8 @@ inline const char *getName(const core::detail::SSharedStringHeapEntry::SData *da
 }
 
 inline const char *getMaterialName(const video::CMaterialRenderer &renderer) { return renderer.m_unk_8; }
+
+template<typename T, typename U> inline bool hIsEqual(T a, U b) { return a == b; }
 inline const char *getMaterialName(const video::CMaterial &material) { return reinterpret_cast<const core::SSharedString &>(material.m_data).c_str(); }
 
 // the values stand behind the object, IMaterialParameters works on them
@@ -533,7 +535,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                                     globalId = driver->m_globalMaterialParameterManager->addParameter(bind.m_globalName, isLight ? video::ESPT_LIGHT : type, isLight ? video::ESPVT_LIGHT : def.getValueType(), def.m_arraySize, def.m_subID);
                                 }
                                 manager->bindGlobalParameter(globalId, techniqueIds[i], passIndex, id, stage);
-                            } else if (profile.m_parameters[bind.m_parameterIndex].m_type == EPT_LIGHT) {
+                            } else if (hIsEqual(profile.m_parameters[bind.m_parameterIndex].m_type, EPT_LIGHT)) {
                                 manager->bindParameter(parameterIds[bind.m_parameterIndex], shader->m_parameterLists[stage].m_parameters[id].getType(), techniqueIds[i], passIndex, id, stage);
                             } else {
                                 manager->bindParameter(parameterIds[bind.m_parameterIndex], techniqueIds[i], passIndex, id, stage);

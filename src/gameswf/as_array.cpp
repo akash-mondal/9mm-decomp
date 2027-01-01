@@ -53,7 +53,9 @@ bool as_array::get_member(const tu_stringi &name, as_value *out)
     if (as_object::get_member(name, out))
         return true;
 
-    return is_index_name(name) && get_member(std::atoi(name.m_string.c_str()), out);
+    if (!is_index_name(name))
+        return false;
+    return get_member(std::atoi(name.m_string.c_str()), out) && true;
 }
 
 bool as_array::set_member(const tu_stringi &name, const as_value &value)

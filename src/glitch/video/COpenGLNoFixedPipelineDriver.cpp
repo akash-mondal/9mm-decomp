@@ -533,10 +533,10 @@ template<bool DisableUnused, typename State, typename Driver> void apply(const S
     driver->applyRenderStateNonGrouped(state);
 }
 
+static unsigned char lastTechnique;
+static unsigned char lastPass;
 template<typename Driver> void applyRenderStates(CMaterial *material, unsigned char technique, unsigned char pass, Driver *driver)
 {
-    static unsigned char lastTechnique;
-    static unsigned char lastPass;
 
     CMaterialRenderer *renderer = material->m_unk_4.get();
     bool need = !driver->m_unk_C8 || renderer != driver->m_unk_C8->m_unk_4.get()

@@ -36,10 +36,10 @@ namespace gameswf
 
 	void	as_transform::init()
 	{
-		builtin_member("colorTransform", new (swf::MEM_HINT_0) as_color_transform(get_player(), &m_movie->get_cxform()));
-		builtin_member("concatenatedColorTransform", new (swf::MEM_HINT_0) as_color_transform(get_player(), &m_movie->get_world_cxform()));
-		builtin_member("matrix", new (swf::MEM_HINT_0) as_matrix(get_player(), &m_movie->get_matrix()));
-		builtin_member("concatenatedMatrix", new (swf::MEM_HINT_0) as_matrix(get_player(), &m_movie->get_world_matrix()));
+		{ as_value val(new (swf::MEM_HINT_0) as_color_transform(get_player(), &m_movie->get_cxform())); builtin_member("colorTransform", val); }
+		{ as_value val(new (swf::MEM_HINT_0) as_color_transform(get_player(), &m_movie->get_world_cxform())); builtin_member("concatenatedColorTransform", val); }
+		{ as_value val(new (swf::MEM_HINT_0) as_matrix(get_player(), &m_movie->get_matrix())); builtin_member("matrix", val); }
+		{ as_value val(new (swf::MEM_HINT_0) as_matrix(get_player(), &m_movie->get_world_matrix())); builtin_member("concatenatedMatrix", val); }
 	}
 
 	bool	as_transform::set_member(const tu_stringi& name, const as_value& val)

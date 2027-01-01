@@ -171,6 +171,10 @@ def compare(a,z,bl):
     def value(x,y):
         """a constant with another value: show both"""
         try:
+            if x.mnemonic==y.mnemonic=='jmp' and x.operands[0].type==y.operands[0].type==X86.X86_OP_MEM and x.operands[0].mem.scale==y.operands[0].mem.scale==4: # message only: where the cases of a switch go
+                u=[struct.unpack('<I',image((x.disp&0xffffffff)+4*k,4) or bytes(4))[0]-a for k in range(400)]; q=(y.disp&0xffffffff)-B; v=[struct.unpack_from('<I',m+bytes(4),q+4*k)[0]-e if 0<=q+4*k<len(m) else -1 for k in range(400)]
+                c=next((k for k in range(400) if not 0<=v[k]<n),400); w_=[k for k in range(c) if u[k]!=v[k]]
+                return ' {the switch sends cases to other places: '+', '.join(f'case {k} original +{u[k]:x} yours +{v[k]:x}' for k in w_[:12])+' (case numbers count from the lowest case; check the case labels)}' if w_ else ''
             if x.imm_size==4 and y.imm_size==4 and x.mnemonic==y.mnemonic: # the address of a text
                 ao=struct.unpack_from('<I',bytes(x.bytes),x.imm_offset)[0]; ac=struct.unpack_from('<I',bytes(y.bytes),y.imm_offset)[0]
                 if 0x44e000<=ao<0x514000 and B<=ac<B+len(m):

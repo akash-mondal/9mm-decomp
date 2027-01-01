@@ -396,12 +396,13 @@ bool GLXPlayerMPLobby::mpProcessIncomingMessages()
             NETWORK_ERROR("Msg error 2\n");
         if (error == 0) {
             m_unk_50 = 0;
-            if (type == 0x81)
+            if (type != 0x81) {
+                if (type == 0x61)
+                    m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
+                else
+                    m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
+            } else
                 m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(2));
-            else if (type == 0x61)
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
-            else
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
         } else {
             FUNCTION_ERROR();
         }
@@ -420,12 +421,13 @@ bool GLXPlayerMPLobby::mpProcessIncomingMessages()
             NETWORK_ERROR("Msg error 2\n");
         if (error == 0) {
             m_unk_50 = 0;
-            if (type == 0x83)
+            if (type != 0x83) {
+                if (type == 0x62)
+                    m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
+                else
+                    m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
+            } else
                 m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(2));
-            else if (type == 0x62)
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
-            else
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
         } else {
             FUNCTION_ERROR();
         }
@@ -445,11 +447,11 @@ bool GLXPlayerMPLobby::mpProcessIncomingMessages()
         if (error == 0) {
             m_unk_50 = 0;
             if (type == 0x85)
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(2));
-            else if (type == 100)
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
+            m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(2));
+            else if (type != 100)
+            m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
             else
-                m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(0));
+            m_glxPlayerMPBaseObserver->OnMPListSessionSuccess(m_dataPacket, static_cast<LobbyVersion>(1));
         } else {
             FUNCTION_ERROR();
         }

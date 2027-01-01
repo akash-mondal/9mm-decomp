@@ -308,7 +308,8 @@ NativePlaylist::NativePlaylist(NativePlaylist &other)
 
     std::vector<PlaylistElement *, SAllocator<PlaylistElement *> >::iterator lastElement = other.m_unk_30.end();
     for (std::vector<PlaylistElement *, SAllocator<PlaylistElement *> >::iterator it = other.m_unk_30.begin(); it != lastElement;) {
-        PlaylistElement *source = *it++;
+        PlaylistElement *source = *it;
+        ++it;
         m_unk_30.push_back(new ((VoxMemHint)0, _VoxNewTag()) PlaylistElement(*source));
     }
 }

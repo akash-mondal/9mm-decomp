@@ -39,7 +39,7 @@ static inline void setStencilMaskV(video::SRenderPass *pass, unsigned char mask)
 {
     const unsigned int word = pass->m_unk_0;
     pass->m_unk_0 = (static_cast<unsigned int>(mask) << 8) | (word & 0xFFFF00FFu);
-    if (mask != static_cast<unsigned char>(word >> 8)) pass->m_unk_30 = true;
+    if (mask != static_cast<unsigned char>((word & 0xFF00u) >> 8)) pass->m_unk_30 = true;
 }
 void IShadowVolumeSceneNode::setupMaterials(video::IVideoDriver *driver)
 {

@@ -489,7 +489,7 @@ gameswf::as_object *flash_init(gameswf::player *); // 0x3d90fa
 gameswf::as_object *geom_init(gameswf::player *); // 0x3d921d
 void as_global_get_active_controller(const gameswf::fn_call &); // 0x3d9410
 void as_global_clearinterval(const gameswf::fn_call &); // 0x3d943d
-int as_global_trace(const gameswf::fn_call &); // 0x3d948f
+void as_global_trace(const gameswf::fn_call &); // 0x3d948f
 void as_global_setinterval(const gameswf::fn_call &); // 0x3d9520
 int as_global_get_version(const gameswf::fn_call &); // 0x3d9725
 void as_global_assetpropflags(const gameswf::fn_call &); // 0x3d9795

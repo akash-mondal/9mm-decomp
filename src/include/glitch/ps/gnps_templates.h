@@ -1,3 +1,4 @@
+#include "compare.h"
 #pragma once
 // The bodies of the models that only the newer particle systems use. The other models are in particle_templates.h.
 #include "glitch/ps/GNPSColorModel.h"
@@ -186,7 +187,7 @@ template<typename T0> bool GNPSColorModel<T0>::hasColorAnimationTrack()
 
 template<typename T0> void GNPSColorModel<T0>::initPColor(typename IParticleContext<T0>::ParticleItt begin, typename IParticleContext<T0>::ParticleItt end)
 {
-    for (typename IParticleContext<T0>::ParticleItt it = begin; it != end; ++it) {
+    for (typename IParticleContext<T0>::ParticleItt it = begin; isDifferentRef(it, end); ++it) {
         if (m_unk_38 > 1 || m_unk_3C > 1) {
             // one cell of the texture
             int cell;
@@ -219,7 +220,7 @@ template<typename T0> void GNPSColorModel<T0>::initPColor(typename IParticleCont
 
     if (m_unk_34) {
         PSRandom *random = this->getPRand();
-        for (typename IParticleContext<T0>::ParticleItt it = begin; it != end; ++it) {
+        for (typename IParticleContext<T0>::ParticleItt it = begin; end != it; ++it) {
             const float red = randomFloat(random);
             const float green = randomFloat(random);
             const float blue = randomFloat(random);

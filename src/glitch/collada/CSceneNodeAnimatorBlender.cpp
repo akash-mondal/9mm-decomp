@@ -9,6 +9,8 @@
 #include "globals.h"
 #include <cstring>
 
+template<typename T> inline bool hIsSet(T a) { return a ? true : false; }
+
 namespace glitch { namespace collada {
 
 CSceneNodeAnimatorBlender::~CSceneNodeAnimatorBlender()
@@ -31,12 +33,13 @@ void CSceneNodeAnimatorBlender::compile(std::vector<unsigned char, core::SAlloca
     for (int i = 0, count = m_unk_34.size(); i != count; ++i)
         m_unk_34[i] = 0.0f;
     m_unk_4C.resize(targetCount);
+    int offset;
 
-    int offset = 0;
     ISceneNodeAnimator *first = m_unk_28[0];
-    if (values->size())
+    if (hIsSet(values->size()))
         memset(&(*values)[0], 0, values->size());
-    for (int i = 0; i < targetCount; ++i) {
+    offset = 0;
+    for (int i = 0; i < targetCount; ++i, offset += animatorCount * size) {
         size = getTargetSize(i);
         m_unk_4C[i] = &(*values)[offset];
         char *value = static_cast<char *>(m_unk_4C[i]);
@@ -47,12 +50,11 @@ void CSceneNodeAnimatorBlender::compile(std::vector<unsigned char, core::SAlloca
             m_unk_28[k]->setCompatibleTarget(*channel, value);
             value += size;
         }
-        offset += animatorCount * size;
     }
     m_unk_58.resize(targetCount);
     m_unk_64.resize(targetCount);
     m_unk_24 = false;
-    if (m_unk_28.size())
+    if (hIsSet(m_unk_28.size()))
         forceBind();
 }
 

@@ -641,8 +641,8 @@ bool CSceneCollisionManager::getCollisionPoint(const glitch::core::line3df &ray,
 	bool found = false;
 	const float raylength = ray.getLengthSQ();
 
-	const float minX = core::min_(ray.end.X, ray.start.X);
-	const float maxX = core::max_(ray.end.X, ray.start.X);
+	const float minX = core::min_(ray.start.X, ray.end.X);
+	const float maxX = core::max_(ray.start.X, ray.end.X);
 	const float minY = core::min_(ray.start.Y, ray.end.Y);
 	const float maxY = core::max_(ray.start.Y, ray.end.Y);
 	const float minZ = core::min_(ray.start.Z, ray.end.Z);
@@ -656,11 +656,11 @@ bool CSceneCollisionManager::getCollisionPoint(const glitch::core::line3df &ray,
 			continue;
 		if(maxX < triangle.pointA.X && maxX < triangle.pointB.X && maxX < triangle.pointC.X)
 			continue;
-		if(minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z)
-			continue;
 		if(minY > triangle.pointA.Y && minY > triangle.pointB.Y && minY > triangle.pointC.Y)
 			continue;
 		if(maxY < triangle.pointA.Y && maxY < triangle.pointB.Y && maxY < triangle.pointC.Y)
+			continue;
+		if(minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z)
 			continue;
 		const bool outMaxZ = maxZ < triangle.pointA.Z && maxZ < triangle.pointB.Z && maxZ < triangle.pointC.Z;
 		if(outMaxZ)

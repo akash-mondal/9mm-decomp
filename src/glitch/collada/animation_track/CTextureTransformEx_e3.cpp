@@ -137,9 +137,9 @@ void CTextureTransformEx::getValueEx(const SAnimationAccessor &accessor, int fir
         switch (accessor.getType(channel)) {
         case 0x57: data->m_unk_0 = value; break;
         case 0x58: data->m_unk_4 = value; break;
-        case 0x59: data->m_unk_C = value; break;
-        case 0x5a: data->m_unk_10 = value; break;
-        case 0x5b: data->m_unk_8 = value; break;
+        case 0x5a: data->m_unk_C = value; break;
+        case 0x5b: data->m_unk_10 = value; break;
+        case 0x59: data->m_unk_8 = value; break;
         }
     }
 }
@@ -161,9 +161,9 @@ void CTextureTransformEx::getValueEx(const SAnimationAccessor &accessor, int tim
         switch (accessor.getType(channel)) {
         case 0x57: data->m_unk_0 = value; break;
         case 0x58: data->m_unk_4 = value; break;
-        case 0x59: data->m_unk_C = value; break;
-        case 0x5a: data->m_unk_10 = value; break;
-        case 0x5b: data->m_unk_8 = value; break;
+        case 0x5a: data->m_unk_C = value; break;
+        case 0x5b: data->m_unk_10 = value; break;
+        case 0x59: data->m_unk_8 = value; break;
         }
     }
 }

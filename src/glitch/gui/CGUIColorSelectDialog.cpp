@@ -213,10 +213,9 @@ void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim
 		}
 	}
 
-	boost::intrusive_ptr<video::CImage> filter;
+	boost::intrusive_ptr<video::CImage> filter(supersample > 1 ? new video::CImage(video::EPF_A8_R8_G8_B8, dim) : 0);
 	if ( supersample > 1 )
 	{
-		filter = new video::CImage(video::EPF_A8_R8_G8_B8, dim);
 		RawTexture->copyToScalingBoxFilter(filter, 0);
 		RawTexture = filter;
 	}

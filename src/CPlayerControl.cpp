@@ -884,6 +884,8 @@ static inline bool IsUp(int delta)
     return delta > 0;
 }
 
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void CPlayerControl::onEvent(const IEvent *event, const EventManager *)
 {
     PlayerComponent *player = static_cast<PlayerComponent *>(m_unk_4->GetComponent(COMPONENT_PLAYER));
@@ -1248,7 +1250,7 @@ void CPlayerControl::onEvent(const IEvent *event, const EventManager *)
                 }
                 break;
             case MOUSE_BUTTON_RIGHT:
-                if (CGameSettings::GetInstance()->m_unk_6D) {
+                if (hIsSetRef(CGameSettings::GetInstance()->m_unk_6D)) {
                     if (Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(GAME_STATE_LEVEL) && FlashManager::GetInstance()->GetCurrentMenuName() == "Hud" && m_controlEnabled[CONTROL_ROLL]) {
                         if ((m_unk_14 != 0.0f || m_unk_18 != 0.0f) && !(player->WasSprinting() && MpManager::GetInstance()->IsMultiplayerGame()) &&
                             !IsMelee(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent()))) {
@@ -1377,7 +1379,7 @@ void CPlayerControl::onEvent(const IEvent *event, const EventManager *)
                 case CONTROL_LEFT:
                     if (canMove)
                         m_unk_14 = -MOVE_SPEED;
-                    if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
+                    if (hIsSetRef(CMinigameControls::GetInstance()->started()) && CMinigameControls::GetInstance()->m_unk_4C == MINIGAME_CRANE)
                         CMinigameControls::GetInstance()->moveCrane(m_unk_14, m_unk_18);
                     if (CMinigameControls::GetInstance()->started() && CMinigameControls::GetInstance()->m_unk_10 == "line" &&
                         std::string(CMinigameControls::GetInstance()->m_unk_18) == "left") {

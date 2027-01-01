@@ -13,7 +13,7 @@ void gameswf::as_global_get_active_controller(const gameswf::fn_call &a_fn_call)
     a_fn_call.m_unk_0->set_double(static_cast<double>(a_fn_call.get_root()->m_unk_50));
 }
 
-int gameswf::as_global_trace(const gameswf::fn_call& fn)
+void gameswf::as_global_trace(const gameswf::fn_call& fn)
 {
 	tu_string s;
 	const char* msg = fn.arg(0).to_string(s);

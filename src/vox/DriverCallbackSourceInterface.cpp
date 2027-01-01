@@ -166,7 +166,7 @@ void DriverCallbackSourceInterface::FreeDisposableData(int byteCount, int &freeB
 
 void DriverCallbackSourceInterface::FillBuffer(int *output, int sampleCount)
 {
-    m_mutex.Lock();
+    ScopedLock lock(m_mutex);
     if (m_unk_7C == STATE_PLAYING && !m_unk_8C[m_unk_78].m_unk_14) {
         const int cur = m_unk_64;
         const int target = m_unk_60;
@@ -208,7 +208,6 @@ void DriverCallbackSourceInterface::FillBuffer(int *output, int sampleCount)
             }
         }
     }
-    m_mutex.Unlock();
 }
 
 void DriverCallbackSourceInterface::Init()

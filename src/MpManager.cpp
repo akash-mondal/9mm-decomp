@@ -896,7 +896,7 @@ void MpManager::MP_ServerSyncPlayers()
     if (m_unk_4C == 0)
         m_unk_4C = S_GetTime();
 
-    for (int device = 0; device < MP_MAX_DEVICES; ++device) {
+    for (unsigned int device = 0; device < MP_MAX_DEVICES; ++device) {
         int sample = m_unk_3408[device];
         if (sample < 0)
             continue;
@@ -2495,31 +2495,43 @@ void MpManager::MP_AddStartJumpMessage(const glitch::core::vector2df &direction,
     m_unk_3504->addFloat16(direction.Y);
 }
 
+static inline int asInt(int value)
+{
+    return (int)value;
+}
+
+static inline int zoneValue(int zone)
+{
+    int result = asInt(zone);
+    return result;
+}
+
 void MpManager::MP_ServerSyncReplicatedObjects(int device)
 {
-    unsigned char buffer[MP_BUFFER_SIZE];
     const std::deque<ReplicatedObject> &objects = CLevel::GetLevel()->GetReplicatedObjects();
+    unsigned char buffer[MP_BUFFER_SIZE];
     UDPPacket *packet = new UDPPacket(buffer, MP_BUFFER_SIZE);
 
-    for (std::deque<ReplicatedObject>::const_iterator it = objects.begin(); it != objects.end(); ++it) {
+    std::deque<ReplicatedObject>::const_iterator it = objects.begin();
+    while (it != objects.end()) {
         CGameObject *object = CLevel::GetLevel()->FindObject(it->m_replicatedObject);
         int zone = CLevel::GetLevel()->GetZonesManager()->FindZoneIndex(object->m_unk_CC->m_unk_44);
         packet->addByte(MP_MESSAGE_CREATE_OBJECT);
         packet->addShort(object->m_unk_7C);
         packet->addShort(object->m_unk_54);
-        packet->addByte(zone);
+        packet->addByte((zoneValue(zone)));
         packet->addFloat16(object->m_unk_58.X);
         packet->addFloat16(object->m_unk_58.Y);
         packet->addFloat16(object->m_unk_58.Z);
+        ++it;
     }
 
     packet->packMessage();
     if (packet->isPacketError())
         m_comms->CommsLog(3, "MP_SyncReplicatedObjects: replicatedObjects memory overflow\n");
-    if (packet->getMessageLen() > MP_EMPTY_MESSAGE_LENGTH) {
-        if (m_comms->PutMessageInQueue(packet->m_messageBody, packet->getMessageLen(), device, true, false, false) < 0)
-            m_comms->CommsLog(3, "MP_SyncReplicatedObjects: replicatedObjects message failed\n");
-    }
+    if (packet->getMessageLen() > MP_EMPTY_MESSAGE_LENGTH &&
+        m_comms->PutMessageInQueue(packet->m_messageBody, packet->getMessageLen(), device, true, false, false) < 0)
+        m_comms->CommsLog(3, "MP_SyncReplicatedObjects: replicatedObjects message failed\n");
     delete packet;
 }
 

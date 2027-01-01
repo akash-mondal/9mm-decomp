@@ -42,8 +42,7 @@ CMatrix4Base<T> *CMatrix4Base<T>::multEq(const CMatrix4Base<T> &other)
     if (other.definitelyIdentityMatrix)
         return this;
     if (definitelyIdentityMatrix) {
-        *this = other;
-        return this;
+        return &(*this = other);
     }
     const CMatrix4Base<T> temp(*this);
     return setbyproduct_nocheck(temp, other);

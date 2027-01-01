@@ -352,7 +352,7 @@ void CCollisionComponent::SelectColTris(const glitch::core::aabbox3df &box,
                 ++write;
             }
         }
-        triangles.erase(write, read);
+        triangles.erase(write, triangles.end());
         return;
     }
 

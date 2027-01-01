@@ -104,9 +104,11 @@ static inline bool matrices_equal(const glitch::core::CMatrix4<float> &a, const 
 {
     if (a.definitelyIdentityMatrix && b.definitelyIdentityMatrix)
         return true;
-    for (int i = 0; i < 16; ++i)
-        if (b.M[i] != a.M[i])
+    for (int i = 0; i < 16; ++i) {
+        const float bv = b.M[i];
+        if (bv != a.M[i])
             return false;
+    }
     return true;
 }
 

@@ -29,6 +29,18 @@
 #include <cctype>
 #include <cstdio>
 
+namespace std {
+template<> template<>
+inline boost::intrusive_ptr<glitch::video::IImageLoader> *__copy_backward<false, random_access_iterator_tag>::__copy_b<boost::intrusive_ptr<glitch::video::IImageLoader> *, boost::intrusive_ptr<glitch::video::IImageLoader> *>(boost::intrusive_ptr<glitch::video::IImageLoader> *first, boost::intrusive_ptr<glitch::video::IImageLoader> *last, boost::intrusive_ptr<glitch::video::IImageLoader> *result)
+{
+    for (ptrdiff_t n = last - first; n > 0; --n) {
+        boost::intrusive_ptr<glitch::video::IImageLoader> &dst = *--result;
+        dst = *--last;
+    }
+    return result;
+}
+}
+
 template struct glitch::core::detail::SIDedCollection<boost::intrusive_ptr<glitch::video::ITexture>, unsigned short, false, glitch::video::detail::texturemanager::STextureProperties, glitch::core::detail::sidedcollection::SValueTraits>;
 
 namespace glitch { namespace video {

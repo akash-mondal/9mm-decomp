@@ -24,7 +24,7 @@ struct as_value {
     FORCE_INLINE explicit as_value(float v) : m_unk_0(0), m_unk_1(2) { double d = static_cast<double>(v); __builtin_memcpy(&m_number, &d, sizeof(d)); }
     FORCE_INLINE explicit as_value(double v) : m_unk_0(0), m_unk_1(2) { __builtin_memcpy(&m_number, &v, sizeof(v)); }
     FORCE_INLINE explicit as_value(const char *s) : m_unk_0(0), m_unk_1(0) { set_string(s); }
-    FORCE_INLINE explicit as_value(const tu_string *s) : m_unk_0(0), m_unk_1(4), m_tu_string(const_cast<tu_string *>(s)) {}
+    FORCE_INLINE explicit as_value(const tu_string *s) : m_unk_0(0), m_unk_1(3), m_tu_string(const_cast<tu_string *>(s)) { m_as_property = 0; }
     FORCE_INLINE as_value(gameswf::as_s_function *function) : m_unk_0(0), m_unk_1(0) { set_as_object(reinterpret_cast<gameswf::as_object *>(function)); }
     FORCE_INLINE bool is_undefined() const { return m_unk_1 == 0; }
     FORCE_INLINE bool is_number() const { if (m_unk_1 != 2) return false; const double number = get_number(); return number == number; }

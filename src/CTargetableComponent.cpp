@@ -191,6 +191,8 @@ void CTargetableComponent::Load(CMemoryStream *stream)
     m_unk_48 = new CFpsParticleSizeAffector(200.0f, 200.0f, 0, 0.0f, 1.0f);
 }
 
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
 {
     if (!m_unk_24)
@@ -298,7 +300,7 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
             if (MpManager::GetInstance()->GetMpPlayer(m_gameObject)) {
                 MpPlayer *attacker = MpManager::GetInstance()->GetMpPlayer(shooter);
                 if (attacker) {
-                    if (IsLocalPeer(attacker->m_unk_C)) {
+                    if (hIsSetRef(IsLocalPeer(attacker->m_unk_C))) {
                         damage.m_unk_0 *= attacker->GetDamageFactor();
                         damage.m_unk_8 = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponID();
                     } else {

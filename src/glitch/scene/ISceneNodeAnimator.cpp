@@ -1,3 +1,4 @@
+#define IAE_BASE_DTOR_OUT_OF_LINE
 #include "glitch/scene/ISceneNodeAnimator.h"
 #include "glitch/scene/ITimelineController.h"
 #include "glitch/scene/ISceneNode.h"

@@ -99,8 +99,9 @@ bool SAnimationAccessor::findKeyFrameNoEx(int channel, const res::vector<int> &t
 {
 	const bool between = findKeyFrameNoEx<T, KeysPerSecond>(channel, times, time, index);
 	if (between) {
+		const int end = getKeyMilliseconds<T, KeysPerSecond>(times, index + 1);
 		const int start = getKeyMilliseconds<T, KeysPerSecond>(times, index);
-		fraction = static_cast<float>(time - start) / static_cast<float>(getKeyMilliseconds<T, KeysPerSecond>(times, index + 1) - start);
+		fraction = static_cast<float>(time - start) / static_cast<float>(end - start);
 		fraction = core::clamp(fraction, 0.0f, 1.0f);
 	}
 	return between;

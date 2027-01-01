@@ -55,7 +55,7 @@ struct ITexture : glitch::IReferenceCounted {
     void unmap() const; // 0x3c6e60
     void setData(void *, bool, bool); // 0x3c6ea2
     int map(glitch::video::E_BUFFER_MAP_ACCESS, glitch::video::E_TEXTURE_CUBE_MAP_FACE, unsigned char); // 0x3c72a6
-    HEADER_INLINE void setDataDirty(unsigned char, bool) const; // 0x3c74fa
+    __attribute__((__noinline__)) void setDataDirty(unsigned char, bool) const; // 0x3c74fa
     HEADER_INLINE void setDataDirty(bool) const; // 0x3c7580
 
     glitch::core::stringc m_unk_8; // +0x8

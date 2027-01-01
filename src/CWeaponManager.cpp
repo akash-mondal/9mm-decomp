@@ -848,6 +848,8 @@ void CWeaponManager::PickUpWeapon(int weaponId, bool dropCurrent)
         static_cast<WeaponSwitcher *>(static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->GetWeaponSwitcher())->UpdateInstantly();
 }
 
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void CWeaponManager::PickUpWeaponMP(int weaponId)
 {
     if (GetWeaponObjectFromID(weaponId))
@@ -863,7 +865,7 @@ void CWeaponManager::PickUpWeaponMP(int weaponId)
         && weaponId != 0x238e && weaponId != 0x23c2 && weaponId != 0x238f && weaponId != 0x23c3;
     const int count = m_unk_28.size();
     for (int i = 0; i != count; ++i) {
-        if ((isLargeWeapon && !IsPistol(m_unk_28[i]->m_unk_7C)) || (!isLargeWeapon && IsPistol(m_unk_28[i]->m_unk_7C))) {
+        if ((isLargeWeapon && !IsPistol(m_unk_28[i]->m_unk_7C)) || (!isLargeWeapon && hIsSetRef(IsPistol(m_unk_28[i]->m_unk_7C)))) {
             RestoreLoadedAmmo(static_cast<CWeaponComponent *>(m_unk_28[i]->GetComponent(COMPONENT_WEAPON)));
             ReplaceWeapon(m_unk_28[i], newWeapon);
             if (GetCurrentWeaponComponent()->GetWeaponID() == weaponId) {

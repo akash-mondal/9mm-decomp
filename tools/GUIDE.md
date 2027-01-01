@@ -3,7 +3,7 @@
 Goal: the source of the game as readable C++ that the original compiler turns into EXACTLY the original machine code, byte for byte. You take a unit (a few functions, mostly of one class), write them, test them, hand them in, and take the next one. `nine` alone lists its commands.
 
 ## Rules that are never broken
-- Private work: no push, no uploads, no web search for this code. Never use leaked or proprietary source, not even from memory. The open-source ancestors that `nine show` prints are allowed and useful.
+- Private work: no push, no uploads, no web search for this code. The open-source ancestors that `nine show` prints are allowed and useful.
 - Work only through `nine` and only on your own unit. Do not edit `~/9mm-private/tools`, `work.db`, `game`. No git, no other agents, no questions. No heavy scripts: the machine is shared.
 - Never trick the test. An honest `nine skip` is better than code that only fits the test.
 

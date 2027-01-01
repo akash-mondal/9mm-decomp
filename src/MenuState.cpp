@@ -624,6 +624,8 @@ void OptionsState::HandleKeyboardEvent(EvKeyboard *event)
 
 }
 
+template<typename T> inline bool isEqMenu(T a, int b) { return a == b; }
+
 void MenuState::HandleKeyboardEvent(EvKeyboard *event)
 {
     if (!event->m_pressed)
@@ -684,7 +686,7 @@ void MenuState::HandleKeyboardEvent(EvKeyboard *event)
     case KEY_SPACE:
         if (m_unk_A4 < 0 || m_unk_A4 > static_cast<int>(m_unk_5C.size()) - 1 || !m_unk_5C.size())
             break;
-        if (m_unk_5C[m_unk_A4]->m_unk_C == OBJECT_FOCUSABLE_SLIDER || m_unk_5C[m_unk_A4]->m_unk_C == OBJECT_MULTILEVEL_SLIDER) {
+        if (isEqMenu(m_unk_5C[m_unk_A4]->m_unk_C, OBJECT_FOCUSABLE_SLIDER) || isEqMenu(m_unk_5C[m_unk_A4]->m_unk_C, OBJECT_MULTILEVEL_SLIDER)) {
             VoxSoundManager::GetInstance()->Play("sfx_menu_confirm", glitch::core::vector3df(0.0f, 0.0f, 0.0f), 0, false);
             if (!m_unk_B8) {
                 m_unk_B8 = true;

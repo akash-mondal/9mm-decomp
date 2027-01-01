@@ -8,6 +8,16 @@
 #include "vox/StreamInterface.h"
 
 
+namespace vox { struct _VoxNewTag {}; }
+inline void *operator new(size_t, void *p, vox::_VoxNewTag)
+{
+    return p;
+}
+inline void *operator new(size_t size, vox::VoxMemHint hint, vox::_VoxNewTag)
+{
+    return VoxAlloc(size, hint);
+}
+
 namespace vox {
 
 StreamMemoryBuffer::StreamMemoryBuffer(StreamMemoryBufferParams *params)
@@ -38,6 +48,7 @@ StreamCursorInterface *StreamMemoryBuffer::CreateNewCursor()
         return 0;
     StreamMemoryBufferCursor *cursor = static_cast<StreamMemoryBufferCursor *>(VoxAlloc(sizeof(StreamMemoryBufferCursor), static_cast<VoxMemHint>(0)));
     cursor->m_streamInterface = this;
+    new (cursor, vox::_VoxNewTag()) StreamMemoryBufferCursor;
     cursor->m_fileInterface = 0;
     return cursor;
 }
@@ -55,11 +66,8 @@ bool StreamMemoryBuffer::GetType()
     return false;
 }
 
-} namespace vox { struct _VoxNewTag {}; }
-inline void *operator new(size_t size, vox::VoxMemHint hint, vox::_VoxNewTag)
-{
-    return VoxAlloc(size, hint);
 }
+
 namespace vox {
 StreamInterface *StreamMemoryBufferFactory(void *params)
 {

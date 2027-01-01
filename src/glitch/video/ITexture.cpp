@@ -82,8 +82,7 @@ ITexture::ITexture(const char *name, IVideoDriver *driver, const STextureDesc &d
 void ITexture::setDataDirty(bool force) const
 {
     if (m_unk_2B & 2) {
-        typedef void (*DirtyFn)(const ITexture *, unsigned char, bool);
-        reinterpret_cast<DirtyFn>(0x3c74fa)(this, 0, force);
+        setDataDirty(0, force);
     } else if (m_unk_18 || force) {
         m_unk_2C |= 1;
         const unsigned int dirtyCount = m_unk_2A;

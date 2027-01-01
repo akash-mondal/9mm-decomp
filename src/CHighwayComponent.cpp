@@ -169,6 +169,8 @@ void CHighwayComponent::Load(CMemoryStream *stream)
     m_unk_44 = -1.0f;
 }
 
+static inline bool inl0(const float signDistance, float nearestDistance) { return signDistance < nearestDistance; }
+
 void CHighwayComponent::Update(int dt)
 {
     m_unk_2C += dt;
@@ -184,12 +186,12 @@ void CHighwayComponent::Update(int dt)
         isBehind = m_gameObject->m_unk_A8.dotProduct(camera->getViewFrustum().m_planes[glitch::scene::SViewFrustum::PLANE_FAR].Normal) < 0.0f;
     float maxDistance;
     float minDistance;
-    if (isBehind) {
-        maxDistance = 1000.0f;
-        minDistance = -100000.0f;
-    } else {
+    if (!isBehind) {
         maxDistance = 100000.0f;
         minDistance = -1000.0f;
+    } else {
+        maxDistance = 1000.0f;
+        minDistance = -100000.0f;
     }
 
     int first = m_unk_30;
@@ -225,7 +227,7 @@ void CHighwayComponent::Update(int dt)
                 node->setPosition(offset + m_componentHighway->m_unk_18);
                 for (unsigned int i = 0; i < signNodes.size(); ++i) {
                     const float signDistance = offset.Y + signNodes[i]->getPosition().Y;
-                    if (signDistance > -200.0f && signDistance < nearestDistance) {
+                    if (signDistance > -200.0f && inl0(signDistance, nearestDistance)) {
                         nearestType = signTypes[i];
                         nearestDistance = signDistance;
                     }
@@ -234,7 +236,7 @@ void CHighwayComponent::Update(int dt)
         }
         current = segment.m_unk_4 + offset.Y;
         index = WrapIndex(index + 1, m_unk_20);
-    } while (IsDifferent(index, first));
+    } while (IsDifferent(((int)index), first));
 
     if (m_unk_44 > 0.0f && m_unk_44 > nearestDistance && m_unk_44 < m_unk_3C) {
         GlobalEventManager::GetInstance()->raiseSync(EvGeneric(0x23));
