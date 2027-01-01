@@ -8,6 +8,8 @@
 #include "glitch/io/CXMLWriter.h"
 #include "glitch/io/CAttributes.h"
 
+template<typename T, typename U> inline bool isEqualRef(const T &a, const U &b) { return a == b; }
+
 namespace glitch { namespace core {
 glitch::core::stringc stringw2stringc(const glitch::core::stringw &);
 glitch::core::stringc stringw2stringc(const wchar_t *);
@@ -163,7 +165,7 @@ glitch::gui::IGUIFont *CGUIEnvironment::getFont(const char *filename)
 		bool found=false;
 		while(xml->read() && !found)
 		{
-			if (xml->getNodeType() == io::EXN_ELEMENT)
+			if (isEqualRef(io::EXN_ELEMENT, xml->getNodeType()))
 			{
 				if (core::stringw(L"font") == xml->getNodeName())
 				{
@@ -1479,3 +1481,4 @@ const boost::intrusive_ptr<glitch::io::IFileSystem> &glitch::gui::CGUIEnvironmen
 {
     return m_fileSystem;
 }
+

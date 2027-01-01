@@ -393,7 +393,10 @@ bool CGUIContextMenu::highlight(const glitch::core::position2d<int> &p, bool can
 
 	// highlight myself
 	for (i=0; i<(int)m_unk_C0.size(); ++i)
-		if (getHRect(m_unk_C0[i], m_unk_24).isPointInside(p))
+	{
+		const core::rect<int> area = getHRect(m_unk_C0[i], m_unk_24);
+		if (area.UpperLeftCorner.X > p.X || area.UpperLeftCorner.Y > p.Y || area.LowerRightCorner.X < p.X || area.LowerRightCorner.Y < p.Y)
+			continue;
 		{
 			m_unk_BC = i;
 			m_unk_D4 = os::Timer::getTime();
@@ -409,6 +412,7 @@ bool CGUIContextMenu::highlight(const glitch::core::position2d<int> &p, bool can
 					}
 			return true;
 		}
+	}
 
 	m_unk_BC = openmenu;
 	return false;

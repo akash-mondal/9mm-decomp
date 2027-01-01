@@ -23,6 +23,7 @@
 #include "glitch/video/SVertexStreamData.h"
 #include "glitch/video/detail/IMaterialParameters.h"
 #include <cfloat>
+#include "glitch/scene/CMesh.h"
 #include <cstring>
 
 namespace glitch {
@@ -212,14 +213,14 @@ dual_quaternion &dual_quaternion::operator=(const matrix4 &matrix)
 
 dual_quaternion &dual_quaternion::fromQuatAndTrans(const quaternion &rotation, const vector3df &translation)
 {
-    m_quaternion.W = rotation.W;
-    m_quaternion.X = rotation.X;
-    m_quaternion.Y = rotation.Y;
-    m_quaternion.Z = rotation.Z;
-    m_dual.W = -0.5f * (translation.X * m_quaternion.X + translation.Y * m_quaternion.Y + translation.Z * m_quaternion.Z);
-    m_dual.X = 0.5f * (translation.X * m_quaternion.W + translation.Y * m_quaternion.Z - translation.Z * m_quaternion.Y);
-    m_dual.Y = 0.5f * (-translation.X * m_quaternion.Z + translation.Y * m_quaternion.W + translation.Z * m_quaternion.X);
-    m_dual.Z = 0.5f * (translation.X * m_quaternion.Y - translation.Y * m_quaternion.X + translation.Z * m_quaternion.W);
+    m_parts[0].W = rotation.W;
+    m_parts[0].X = rotation.X;
+    m_parts[0].Y = rotation.Y;
+    m_parts[0].Z = rotation.Z;
+    m_parts[1].W = -0.5f * (translation.X * m_parts[0].X + translation.Y * m_parts[0].Y + translation.Z * m_parts[0].Z);
+    m_parts[1].X = 0.5f * (translation.X * m_parts[0].W + translation.Y * m_parts[0].Z - translation.Z * m_parts[0].Y);
+    m_parts[1].Y = 0.5f * (-translation.X * m_parts[0].Z + translation.Y * m_parts[0].W + translation.Z * m_parts[0].X);
+    m_parts[1].Z = 0.5f * (translation.X * m_parts[0].Y - translation.Y * m_parts[0].X + translation.Z * m_parts[0].W);
     return *this;
 }
 

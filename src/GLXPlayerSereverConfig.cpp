@@ -127,22 +127,33 @@ void GLXPlayerSereverConfig::Update()
             if (!m_glxPlayerHttp->IsSendByPost() && XP_API_GET_TIME() - m_unk_34 > REQUEST_TIMEOUT) {
                 int requestId = m_unk_38;
                 Cancel();
-                if (requestId != 1 || !loadConfigFromLocal())
+                switch (requestId) {
+                case 1:
+                    if (loadConfigFromLocal()) {
+                        m_glxPlayerObserver->OnRequestSuccess(1, 0, 0);
+                        break;
+                    }
+                default:
                     m_glxPlayerObserver->OnRequestTimeout(requestId);
-                else
-                    m_glxPlayerObserver->OnRequestSuccess(1, 0, 0);
+                }
             }
         } else {
             m_unk_2C = false;
             if (m_glxPlayerHttp->IsErrorOccurred()) {
                 int requestId = m_unk_38;
                 Cancel();
-                if (requestId == 1 && loadConfigFromLocal())
-                    m_glxPlayerObserver->OnRequestSuccess(1, 0, 0);
-                else
+                switch (requestId) {
+                case 1:
+                    if (loadConfigFromLocal()) {
+                        m_glxPlayerObserver->OnRequestSuccess(1, 0, 0);
+                        break;
+                    }
+                default:
                     m_glxPlayerObserver->OnNetworkError();
+                    break;
+                }
             } else {
-                return OnUpdateParse();
+                OnUpdateParse();
             }
         }
     }

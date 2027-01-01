@@ -15,15 +15,6 @@ struct CWeaponManager {
     struct WeaponsState;
     // size 0x34
     struct WeaponsState {
-        __attribute__((__always_inline__)) WeaponsState() { Reset(); }
-        WeaponsState(const WeaponsState &);
-        WeaponsState &operator=(const WeaponsState &other)
-        {
-            m_unk_0 = other.m_unk_0;
-            for (int i = 0; i < 10; ++i)
-                m_unk_C[i] = other.m_unk_C[i];
-            return *this;
-        }
         void Reset(); // 0x13094
         void Save(CMemoryStream *); // 0x132c8
         void Load(CMemoryStream *); // 0x136d6

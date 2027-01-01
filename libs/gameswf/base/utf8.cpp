@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // utf8.cpp	-- Thatcher Ulrich 2004   -*- coding: utf-8;-*-
 
 // This source code has been donated to the Public Domain.  Do

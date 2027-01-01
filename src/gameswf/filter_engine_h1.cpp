@@ -166,10 +166,8 @@ void filter_engine::apply(params &p)
     {
         unsigned char *dst = reinterpret_cast<unsigned char *>(p.m_unk_4.m_unk_0);
         std::swap(p.m_unk_4, p.m_unk_20);
-        for (int y = 0; y < p.m_unk_20.m_unk_10; ++y) {
+        for (int y = 0; y < p.m_unk_20.m_unk_10; ++y, dst += p.m_unk_20.m_unk_14)
             memset(dst, 0, p.m_unk_20.m_unk_14);
-            dst += p.m_unk_20.m_unk_14;
-        }
     }
         break;
     case 1:

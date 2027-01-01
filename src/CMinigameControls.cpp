@@ -636,8 +636,8 @@ void CMinigameControls::updateTouch(bool isTouched, glitch::core::position2d<int
         } else if (m_unk_10 == "words") {
             for (int i = 0; i != m_unk_A0.size(); ++i) {
                 SWordSlot &slot = m_unk_A0[i];
-                if (slot.m_unk_0 != WORD_SHOWN || !slot.m_unk_1C.isPointInside(position))
-                    continue;
+                const bool isHit = slot.m_unk_0 == WORD_SHOWN && (slot.m_unk_1C.UpperLeftCorner.X <= position.X && slot.m_unk_1C.UpperLeftCorner.Y <= position.Y && slot.m_unk_1C.LowerRightCorner.X >= position.X && slot.m_unk_1C.LowerRightCorner.Y >= position.Y);
+                if (isHit) {
                     if (slot.m_unk_2C) {
                         SetWordIcon(slot, ICON_RIGHT);
                         ++m_usefulWordsCount;
@@ -669,6 +669,7 @@ void CMinigameControls::updateTouch(bool isTouched, glitch::core::position2d<int
                     slot.m_unk_48 = slot.m_unk_10;
                     slot.m_unk_4C = slot.m_unk_8;
                     break;
+                }
             }
         } else if (m_unk_10 == "button") {
             if (static_cast<MinigameArea *>(GetFlashEventManager()->GetObject(MINIGAME_AREA_ID))->GetBadgeButtonRect().isPointInside(position)) {

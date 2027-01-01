@@ -498,15 +498,17 @@ void XPlayerLeaderBoard::Base64_decode(const char *text, int length, char *&data
     if (data)
         delete data;
 
-    unsigned char values[256];
-    memset(values, 0, sizeof(values));
+    unsigned char values[256] = {0};
     values[0] = 0xff;
     for (int i = 0; i < 64; i++)
         values[BASE64_STRING[i]] = i;
 
-    int padding = (text[length - 1] == '=') ? 1 : 0;
-    padding += (text[length - 2] == '=') ? 1 : 0;
-    const int count = length - padding;
+    int count;
+    int padding = 0;
+    for (int i = 1; i <= 2; i++)
+        if (text[length - i] == '=')
+            padding++;
+    count = length - padding;
     char *sextets = new char[count];
     memcpy(sextets, text, count);
     for (int i = 0; i < count; i++)
@@ -514,17 +516,16 @@ void XPlayerLeaderBoard::Base64_decode(const char *text, int length, char *&data
 
     dataLength = length * 3 / 4 - padding;
     data = new char[dataLength];
-    int in = 0;
-    for (int out = 0; out < dataLength - 2 && in < count - 3; out += 3, in += 4) {
-        data[out] = (sextets[in] << 2) | ((sextets[in + 1] >> 4) & 3);
-        data[out + 1] = (sextets[in + 1] << 4) | ((sextets[in + 2] >> 2) & 0xf);
-        data[out + 2] = (sextets[in + 2] << 6) | (sextets[in + 3] & 0x3f);
+    for (int out = 0, in = 0; out < dataLength - 2 && in < count - 3; out += 3, in += 4) {
+        data[out] = ((sextets[in] & 0x3f) << 2) | ((sextets[in + 1] >> 4) & 3);
+        data[out + 1] = ((sextets[in + 1] & 0x3f) << 4) | ((sextets[in + 2] >> 2) & 0xf);
+        data[out + 2] = ((sextets[in + 2] & 0x3f) << 6) | (sextets[in + 3] & 0x3f);
     }
-    if (padding > 0 && padding <= 2) {
+    if (padding > 0) if (padding <= 2) {
         int rest = 3 - padding;
-        data[dataLength - rest] = (sextets[count - 4 + padding] << 2) | ((sextets[count - rest] >> 4) & 3);
+        data[dataLength - rest] = ((sextets[count - (4 - padding)] & 0x3f) << 2) | ((sextets[count - rest] >> 4) & 3);
         if (padding == 1)
-            data[dataLength - 1] = (sextets[count - 2] << 4) | ((sextets[count - 1] >> 2) & 0xf);
+            data[dataLength - 1] = ((sextets[count - 2] & 0x3f) << 4) | ((sextets[count - 1] >> 2) & 0xf);
     }
     delete sextets;
 }

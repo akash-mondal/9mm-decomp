@@ -760,8 +760,8 @@ void PlayerAnimationComponent::Update(int dt)
         if (length > MAX_HEAD_OFFSET) {
             offset *= (length - MAX_HEAD_OFFSET) / length;
             offset.rotateBy(-IComponent::m_gameObject->m_unk_64.Z);
-            glitch::core::vector3df correction(offset.X, offset.Y, 0.0f);
-            m_unk_13C->setPosition(m_unk_13C->getPosition() + correction);
+            distance.set(offset.X, offset.Y, 0.0f);
+            m_unk_13C->setPosition(m_unk_13C->getPosition() + distance);
         }
     }
 
@@ -798,12 +798,9 @@ void PlayerAnimationComponent::Update(int dt)
         m_unk_180 = glitch::core::clamp(m_unk_180, -maxAngle, maxAngle);
     }
 
-    if (m_unk_17C != m_unk_180) {
-        const bool passed = m_unk_17C < m_unk_180 ? (m_unk_17C += dt * m_unk_184) > m_unk_180
-                                                  : (m_unk_17C -= dt * m_unk_184) < m_unk_180;
-        if (passed)
-            m_unk_17C = m_unk_180;
-    }
+    if (m_unk_17C != m_unk_180
+        && (m_unk_17C < m_unk_180 ? (m_unk_17C += dt * m_unk_184) > m_unk_180 : (m_unk_17C -= dt * m_unk_184) < m_unk_180))
+        m_unk_17C = m_unk_180;
 
     glitch::core::matrix4 transformation(m_unk_178->getRelativeTransformation());
     glitch::core::vector3df rotation = transformation.getRotationDegrees();
@@ -923,9 +920,15 @@ void BlendController::updateSync(int time)
     }
 }
 
+template<typename T> inline bool hIsSet(T a) { bool ret0;
+ret0 = a ? true : false;
+int tmp0 = ((bool)ret0);
+bool ret1 = (tmp0);
+return ret1; }
+
 void BlendController::syncWith(CustomSceneNodeAnimatorSet *animatorSet, int time)
 {
-    if (animatorSet)
+    if (hIsSet(animatorSet))
         m_unk_40 = static_cast<glitch::collada::CTimelineController *>(animatorSet->getTimelineCtrl())->getProgress();
     else
         m_unk_40 = -1.0f;
@@ -933,11 +936,11 @@ void BlendController::syncWith(CustomSceneNodeAnimatorSet *animatorSet, int time
     for (int i = 0; i < m_unk_8; ++i) {
         if (getWeight(i) > 0.0f || m_rootAnimator->m_unk_34[i] > 0.0f) {
             CustomSceneNodeAnimatorSet *animator = getSetAnimator(i);
-            if (animator) {
+            if (hIsSet(animator)) {
                 animator->syncTo(animatorSet, time);
             } else {
                 CustomSceneNodeAnimatorBlender *blender = getBlendAnimator(i);
-                if (blender && blender->hasBlendController())
+                if (hIsSet(blender) && hIsSet(blender->hasBlendController()))
                     blender->m_blendController->syncWith(animatorSet, time);
             }
         }

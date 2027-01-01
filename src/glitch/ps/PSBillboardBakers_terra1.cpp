@@ -1,5 +1,9 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSHalf.h"
+#include "glitch/ps/PSBillboardColorBaker.h"
+#include "glitch/ps/PSBillboardNormalBaker.h"
 #include "glitch/ps/PSBillboardPositionBaker.h"
+#include "glitch/ps/PSBillboardShaderParametersBaker.h"
 #include "glitch/ps/PSBillboardTexCoordsBaker.h"
 #include "glitch/ps/GNPSParticle.h"
 #include "glitch/ps/IParticleContext.h"
@@ -10,12 +14,33 @@
 
 namespace glitch { namespace ps {
 
-template<> core::vector2df PSBillboardTexCoordsBaker<GNPSParticle>::TexCoords[4] = {};
-template<> core::vector2df PSBillboardTexCoordsBaker<SParticle>::TexCoords[4] = {};
-template<> core::vector3df PSBillboardPositionBaker<GNPSParticle>::Position[9] = {};
-template<> core::vector3df PSBillboardPositionBaker<GNPSParticle>::Pivot = core::vector3df();
-template<> core::vector3df PSBillboardPositionBaker<SParticle>::Position[9] = {};
-template<> core::vector3df PSBillboardPositionBaker<SParticle>::Pivot = core::vector3df();
+// the corners of a billboard in its texture: a particle of the new system brings its own
+template<typename T> struct SDefaultTexCoords { static const int Max = 1; };
+template<> struct SDefaultTexCoords<GNPSParticle> { static const int Max = 0; };
+
+template<typename T> video::SColor PSBillboardColorBaker<T>::Color(255, 255, 255, 255);
+template<typename T> core::vector2df PSBillboardTexCoordsBaker<T>::TexCoords[4] = {
+    core::vector2df(0.0f, 0.0f),
+    core::vector2df(0.0f, static_cast<float>(SDefaultTexCoords<T>::Max)),
+    core::vector2df(static_cast<float>(SDefaultTexCoords<T>::Max), static_cast<float>(SDefaultTexCoords<T>::Max)),
+    core::vector2df(static_cast<float>(SDefaultTexCoords<T>::Max), 0.0f),
+};
+template<typename T> core::vector3df PSBillboardNormalBaker<T>::Normal(0.0f, 1.0f, 0.0f);
+template<typename T> core::vector3df PSBillboardPositionBaker<T>::Position[9];
+template<typename T> core::vector3df PSBillboardPositionBaker<T>::Pivot(0.0f, 0.0f, 0.0f);
+
+template video::SColor PSBillboardColorBaker<SParticle>::Color;
+template video::SColor PSBillboardColorBaker<GNPSParticle>::Color;
+template core::vector2df PSBillboardTexCoordsBaker<GNPSParticle>::TexCoords[4];
+template core::vector2df PSBillboardTexCoordsBaker<SParticle>::TexCoords[4];
+template core::vector3df PSBillboardNormalBaker<SParticle>::Normal;
+template core::vector3df PSBillboardNormalBaker<GNPSParticle>::Normal;
+template core::vector3df PSBillboardPositionBaker<SParticle>::Position[9];
+template core::vector3df PSBillboardPositionBaker<GNPSParticle>::Position[9];
+template core::vector3df PSBillboardPositionBaker<SParticle>::Pivot;
+template core::vector3df PSBillboardPositionBaker<GNPSParticle>::Pivot;
+
+video::SColor PSBillboardShaderParametersBaker::DiffuseColor(255, 255, 255, 255);
 
 template<>
 void PSBillboardPositionBaker<GNPSParticle>::getPerParticlePosition(

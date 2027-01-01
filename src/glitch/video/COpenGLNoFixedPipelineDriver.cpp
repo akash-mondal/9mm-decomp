@@ -33,6 +33,10 @@
 #include <stdio.h>
 #include <string.h>
 
+template<typename T, typename U> inline bool isLess(T a, U b) { return a < b; }
+
+template<typename T, typename U> inline bool isDifferent(T a, U b) { return a != b; }
+
 enum {
     GL_FRONT = 0x0404, GL_BACK = 0x0405,
     GL_LINE_SMOOTH_STIPPLE_POLYGON = 0x0b41, // GL_POLYGON_SMOOTH
@@ -346,6 +350,8 @@ inline void setGLBlendColor(const float *channels)
 {
     glBlendColor(channels[0], channels[1], channels[2], channels[3]);
 }
+
+inline bool isChanged(bool a, bool b) { return a != b; }
 
 void setGLEnable(unsigned int capability, bool enable)
 {
@@ -735,10 +741,14 @@ template<typename Driver, typename Functions> boost::intrusive_ptr<IBuffer> CCom
         clone = new CBuffer(driver, type, usage, size, data, true);
     } else {
         CCommonGLDriverBase *driver = m_commonGLDriverBase;
-        const E_BUFFER_TYPE type = static_cast<E_BUFFER_TYPE>(m_unk_10);
+        E_BUFFER_TYPE type;
+        {
+            const E_BUFFER_TYPE t = static_cast<E_BUFFER_TYPE>(m_unk_10);
+            type = t;
+        }
         const E_BUFFER_USAGE usage = static_cast<E_BUFFER_USAGE>(m_unk_11);
         const unsigned int size = m_unk_C;
-        const bool ownsData = (m_unk_12 & EBF_OWNS_DATA) != 0;
+        const int ownsData = (m_unk_12 & EBF_OWNS_DATA) != 0;
         clone = new CBuffer(driver, type, usage, size, vertices, ownsData);
     }
     return clone;
@@ -1498,12 +1508,12 @@ template<typename Driver, typename Functions> template<typename State> void CCom
 template<typename Driver, typename Functions> template<typename State> void CCommonGLDriver<Driver, Functions>::applyRenderStateScissor(const State &state)
 {
     bool enable = (state.m_unk_0 & 0x200000) >> 21;
-    if (m_blendEnable.m_unk_F != enable) {
+    if (isChanged(enable, m_blendEnable.m_unk_F)) {
         setGLEnable(GL_SCISSOR_TEST, enable);
         m_blendEnable.m_unk_F = enable;
     }
     const E_ORIENTATION orientation = getTargetOrientation(this);
-    if (orientation != m_blendEnable.m_unk_78 || !(state.m_unk_14 == m_blendEnable.m_unk_68)) {
+    if (orientation != m_blendEnable.m_unk_78 || state.m_unk_14 != m_blendEnable.m_unk_68) {
         int x, y, width, height;
         fixUpScreenArea(state.m_unk_14, x, y, width, height, true, false);
         glScissor(x, y, width, height);
@@ -1565,12 +1575,15 @@ template<> template<> void CCommonGLDriver<CProgrammableGLDriver<CGLSLShaderHand
 template<> template<> void CCommonGLDriver<CProgrammableGLDriver<CGLSLShaderHandler>, detail::CProgrammableGLFunctionPointerSet>::applyRenderStateNonGrouped(const detail::renderpass::SRenderState &state)
 {
     const E_FACE_WINDING winding = static_cast<E_FACE_WINDING>((state.m_unk_4 & 0x40000) >> 18);
-    if (winding != m_blendEnable.m_unk_18) {
-        glFrontFace(FaceWindingMap[m_unk_478 ? 1 - winding : winding]);
+    if (isDifferent(winding, m_blendEnable.m_unk_18)) {
+        E_FACE_WINDING mapped = winding;
+        if (m_unk_478)
+            mapped = static_cast<E_FACE_WINDING>(1 - mapped);
+        glFrontFace(FaceWindingMap[mapped]);
         m_blendEnable.m_unk_18 = winding;
     }
-    const bool depthMask = (state.m_unk_4 & 0x100000) >> 20;
-    if (m_blendEnable.m_unk_3 != depthMask) {
+    bool depthMask = (state.m_unk_4 & 0x100000) >> 20;
+    if (isChanged(depthMask, m_blendEnable.m_unk_3)) {
         m_blendEnable.m_unk_3 = depthMask;
         glDepthMask(depthMask);
     }
@@ -1919,7 +1932,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Functions>::setScissor(const core::recti &area)
 {
     const E_ORIENTATION orientation = getTargetOrientation(this);
-    if (orientation != m_blendEnable.m_unk_78 || !(area == m_blendEnable.m_unk_68)) {
+    if (orientation != m_blendEnable.m_unk_78 || area != m_blendEnable.m_unk_68) {
         flush();
         int x, y, width, height;
         fixUpScreenArea(area, x, y, width, height, true, false);
@@ -2032,7 +2045,7 @@ template<typename Driver, typename Functions> void CCommonGLDriver<Driver, Funct
 {
     flush();
     const E_ORIENTATION orientation = getTargetOrientation(this);
-    if (orientation == m_blendEnable.m_unk_8C && m_blendEnable.m_unk_7C == area)
+    if (orientation == m_blendEnable.m_unk_8C && !(m_blendEnable.m_unk_7C != area))
         return;
     int x, y, width, height;
     if (!fixUpScreenArea(area, x, y, width, height, false, false))
@@ -2284,6 +2297,17 @@ inline void enableFeatures(int &features, unsigned int added)
     features = static_cast<int>(static_cast<unsigned int>(features) | added);
 }
 
+// like SPixelFormat::set, but -1 stands for a render buffer format that is not there
+inline void setWithRenderBuffer(CCommonGLDriverBase::SPixelFormat &f, E_PIXEL_FORMAT textureFormat, E_PIXEL_FORMAT renderTargetFormat, int internalFormat, int format, int type, unsigned int renderBufferFormat)
+{
+    f.m_textureFormat = textureFormat;
+    f.m_renderTargetFormat = renderTargetFormat;
+    f.m_internalFormat = internalFormat;
+    f.m_format = format;
+    f.m_type = type;
+    f.m_renderBufferFormat = renderBufferFormat != static_cast<unsigned int>(-1) ? renderBufferFormat : 0;
+}
+
 template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Functions>::genericDriverInit(const core::dimension2di &size, bool)
 {
     {
@@ -2394,19 +2418,19 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
 
     m_unk_484[EPF_RGB16_F].set((hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGB16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
         hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8,
-        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_NV_HALF_FLOAT) || hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL))) ? GL_RGB16F : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGB16F : 0,
         (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGB : 0,
-        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_HALF_FLOAT : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) ? GL_HALF_FLOAT : hasExtension(EGE_GL_NV_HALF_FLOAT) ? GL_HALF_FLOAT : 0 : 0,
         0);
     m_unk_484[EPF_RGBA16_F].set((hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) || hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
         hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGBA32_F : EPF_R8_G8_B8_A8,
-        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_NV_HALF_FLOAT) || hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL))) ? GL_RGBA16F : 0,
+        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGBA16F : 0,
         (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_RGBA : 0,
-        (hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) && (hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) || hasExtension(EGE_GL_NV_HALF_FLOAT))) ? GL_HALF_FLOAT : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? hasExtension(EGE_GL_ARB_HALF_FLOAT_PIXEL) ? GL_HALF_FLOAT : hasExtension(EGE_GL_NV_HALF_FLOAT) ? GL_HALF_FLOAT : 0 : 0,
         0);
     m_unk_484[EPF_RGB32_F].set(hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? EPF_RGBA32_F : hasExtension(EGE_GL_OES_TEXTURE_HALF_FLOAT) ? EPF_RGBA16_F : EPF_R8_G8_B8_A8,
         hasExtension(EGE_GL_EXT_FRAMEBUFFER_OBJECT) ? EPF_RGB32_F : EPF_R8_G8_B8_A8,
-        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? GL_RGB32F : 0 : 0,
+        hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || !hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) ? GL_RGB32F : 0 : 0,
         hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_RGB : 0,
         hasExtension(EGE_GL_ARB_TEXTURE_FLOAT) || hasExtension(EGE_GL_OES_TEXTURE_FLOAT) ? GL_FLOAT : 0,
         0);
@@ -2420,13 +2444,12 @@ template<typename Driver, typename Functions> bool CCommonGLDriver<Driver, Funct
     m_unk_484[EPF_DEPTH16].set(EPF_DEPTH16, EPF_DEPTH16, GL_DEPTH_COMPONENT16, GL_DEPTH_COMPONENT, GL_UNSIGNED_SHORT, GL_DEPTH_COMPONENT16);
     m_unk_484[EPF_DEPTH24].set(EPF_DEPTH24, EPF_DEPTH24, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_DEPTH_COMPONENT24);
     m_unk_484[EPF_DEPTH32].set(EPF_DEPTH32, EPF_DEPTH32, GL_DEPTH_COMPONENT32, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_DEPTH_COMPONENT32);
-    const int packedBuffer = hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : -1;
-    m_unk_484[EPF_DEPTH24_STENCIL8].set((hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
-        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL)) ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
-        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_DEPTH24_STENCIL8 : 0,
-        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_DEPTH_STENCIL : 0,
-        (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? GL_UNSIGNED_INT_24_8 : 0,
-        packedBuffer != -1 ? packedBuffer : 0);
+    setWithRenderBuffer(m_unk_484[EPF_DEPTH24_STENCIL8], (hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) && ((hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) || !hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL)) ? EPF_DEPTH24_STENCIL8 : UnknownPixelFormat,
+        !(hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL)) ? UnknownPixelFormat : EPF_DEPTH24_STENCIL8,
+        hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : 0,
+        !(hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL)) ? 0 : GL_DEPTH_STENCIL,
+        hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) ? GL_UNSIGNED_INT_24_8 : hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) ? GL_UNSIGNED_INT_24_8 : 0,
+        hasExtension(EGE_GL_EXT_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_NV_PACKED_DEPTH_STENCIL) || hasExtension(EGE_GL_OES_PACKED_DEPTH_STENCIL) ? GL_DEPTH24_STENCIL8 : -1);
     m_unk_484[EPF_STENCIL1].set(UnknownPixelFormat, EPF_STENCIL1, 0, 0, 0, GL_STENCIL_INDEX1);
     m_unk_484[EPF_STENCIL4].set(UnknownPixelFormat, EPF_STENCIL4, 0, 0, 0, GL_STENCIL_INDEX4);
     m_unk_484[EPF_STENCIL8].set(UnknownPixelFormat, EPF_STENCIL8, 0, 0, 0, GL_STENCIL_INDEX8);
@@ -2545,7 +2568,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::restoreShadowSta
     if (this->m_cglslShader) {
         glUseProgram(this->m_cglslShader->m_unk_38);
         const unsigned short count = std::min(32, m_unk_794);
-        for (unsigned short index = 0; index != count; ++index) {
+        for (unsigned short index = 0; isDifferent(index, count); ++index) {
             if (this->m_commonState.m_unk_248 & (1 << index))
                 glEnableVertexAttribArray(index);
             else
@@ -2784,7 +2807,9 @@ template<typename Handler> bool CProgrammableGLDriver<Handler>::commitCurrentMat
     const SShaderParameterBinding *globalBindings = bindings + renderPass.m_unk_2E;
     const CGLSLShader *shader = this->m_cglslShader;
     commitCurrentMaterialParametersAux(shader, this->m_unk_C4, bindings, globalBindings);
-    const int count = getMaterialParameterCount(*shader, 1) + getMaterialParameterCount(*shader, 0);
+    unsigned short count = 0;
+    for (int i = 0; isLess(i, 2); ++i)
+        count += getMaterialParameterCount(*shader, i);
     commitCurrentMaterialParametersAux(shader, this->m_globalMaterialParameterManager, globalBindings, allBindings + (unsigned short)count);
     commitCurrentMaterialAutomaticParameters(shader, streams, attributeMap);
     return false;
@@ -2813,7 +2838,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
     const bool compressedPositions = component <= streams->m_unk_C && (streams->m_unk_E & (4 << component)) != 0;
     if (compressedPositions) {
         const core::vector3df *scaling = reinterpret_cast<const core::vector3df *>(streams->m_unk_10);
-        const core::vector3df &offset = scaling[component * 2 + 1];
+        const core::vector3df &offset = scaling[static_cast<unsigned int>(component) * 2 + 1];
         const float x = offset.X * m_unk_798[ETS_WORLD].M[0] + offset.Y * m_unk_798[ETS_WORLD].M[4] + offset.Z * m_unk_798[ETS_WORLD].M[8] + m_unk_798[ETS_WORLD].M[12];
         const float y = offset.X * m_unk_798[ETS_WORLD].M[1] + offset.Y * m_unk_798[ETS_WORLD].M[5] + offset.Z * m_unk_798[ETS_WORLD].M[9] + m_unk_798[ETS_WORLD].M[13];
         const float z = offset.X * m_unk_798[ETS_WORLD].M[2] + offset.Y * m_unk_798[ETS_WORLD].M[6] + offset.Z * m_unk_798[ETS_WORLD].M[10] + m_unk_798[ETS_WORLD].M[14];
@@ -2821,15 +2846,14 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
         m_unk_798[ETS_WORLD].M[12] = x;
         m_unk_798[ETS_WORLD].M[13] = y;
         m_unk_798[ETS_WORLD].M[14] = z;
+        m_unk_798[ETS_WORLD].setDefinitelyIdentityMatrix(false);
         m_unk_798[ETS_WORLD].postScale(getPositionScaling(*streams)[component].m_scale);
         m_unk_D2C |= WorldDependentMatrices;
     }
 
-    int stage = ESL_VERTEX;
-    int next = stage + 1;
-    do {
-        unsigned short count = shader->m_parameterLists[stage].m_automaticCount;
-        for (unsigned short i = 0; i < count; ++i) {
+    for (E_SHADER_LIST stage = ESL_VERTEX; stage < ESL_COUNT; stage = static_cast<E_SHADER_LIST>(stage + 1)) {
+        const int next = stage + 1;
+        for (unsigned short i = 0, count = shader->m_parameterLists[stage].m_automaticCount; i < count; ++i) {
             const SShaderParameterDef &uniform = shader->m_parameterLists[next - 1].m_parameters[i];
             const E_SHADER_PARAMETER_TYPE type = static_cast<E_SHADER_PARAMETER_TYPE>(uniform.m_type);
             switch (type) {
@@ -3074,8 +3098,7 @@ template<typename Handler> void CProgrammableGLDriver<Handler>::commitCurrentMat
                 break;
             }
         }
-        stage = next++;
-    } while (stage != ESL_COUNT);
+    }
 
     if (compressedPositions) {
         m_unk_798[ETS_WORLD] = this->m_unk_260[ETS_WORLD];

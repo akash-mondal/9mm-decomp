@@ -324,6 +324,16 @@ CLobbySkin::~CLobbySkin()
     SAFE_DELETE(m_unk_160);
 }
 
+static inline bool HasFreeSlot(const _ROOM_INFO *room, int count)
+{
+    return count < room->m_unk_E;
+}
+
+static inline void DeletePlayer(_PLAYER_INFO **&players, const int &index)
+{
+    SAFE_DELETE(players[index]);
+}
+
 void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
 {
     m_unk_44 = message;
@@ -355,7 +365,8 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
         packet->getShortLenString(name, length);
         int count = m_unk_16C;
         if (count > 0) {
-            for (int i = 0; i < count; ++i) {
+            int i;
+            for (i = 0; i < count; ++i) {
                 _PLAYER_INFO *player = m_unk_164[i];
                 if (XP_API_STRCMP(player->m_unk_0, name) == 0) {
                     SAFE_DELETE(name);
@@ -363,11 +374,11 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
                     SAFE_DELETE(name);
                     if (!packet->getByte(player->m_unk_8))
                         XP_DEBUG_OUT("OnMPProcessPushMessages: error get status failed");
-                    SAFE_DELETE(name);
-                    return;
+                    break;
                 }
             }
-            XP_DEBUG_OUT("OnMPProcessPushMessages: no find this player");
+            if (i >= count)
+                XP_DEBUG_OUT("OnMPProcessPushMessages: no find this player");
         } else {
             XP_DEBUG_OUT("OnMPProcessPushMessages: error get list failed");
         }
@@ -377,18 +388,18 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
 
     case MESSAGE_PLAYER_LEFT:
     case MESSAGE_PLAYER_KICKED: {
-        if (m__ROOM_INFO && m__ROOM_INFO->m_unk_4) {
+        const bool isOutside = !m__ROOM_INFO || !m__ROOM_INFO->m_unk_4;
+        if (!isOutside) {
             short length = -1;
             char *name;
             packet->getShortLenString(name, length);
-            if (m__ROOM_INFO->m_unk_4 == 0 || XP_API_STRCMP(name, m__ROOM_INFO->m_unk_4) != 0) {
+            if (XP_API_STRCMP(name, m__ROOM_INFO->m_unk_4) != 0) {
                 // the room has a new master
                 if (XP_API_STRCMP(name, &m_unk_AC) == 0) {
                     m_unk_190 = ENTERED_AS_MASTER;
-                }
-                if (m_unk_190 == ENTERED_AS_MASTER) {
                     m_glxPlayerMPLobby->m_unk_81 = true;
                 }
+                SAFE_DELETE(m__ROOM_INFO->m_unk_4);
                 m__ROOM_INFO->m_unk_4 = XP_API_STRNEW(name);
                 SAFE_DELETE(m__ROOM_INFO->m_unk_8);
                 m__ROOM_INFO->m_unk_8 = XP_API_STRNEW(&m_unk_BC);
@@ -464,7 +475,8 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
         m_unk_222 = port;
         int room = -1;
         packet->getInt(room);
-        if (m__ROOM_INFO && m__ROOM_INFO->m_unk_0 == room) {
+        const bool isWrongRoom = !m__ROOM_INFO || m__ROOM_INFO->m_unk_0 != room;
+        if (!isWrongRoom) {
             SetOnlineState(static_cast<LobbyState>(0x14), static_cast<LobbyState>(3));
             m_unk_228 = 0;
         } else {
@@ -534,26 +546,34 @@ void CLobbySkin::OnMPProcessPushMessages(DataPacket *packet, int message)
         packet->getByte(player->m_unk_8);
         packet->getShortLenString(player->m_unk_C, length);
 
+        int i = 0;
+        bool isRemoved = false;
         if (player->m_unk_8 == PLAYER_STATUS_SPECTATOR) {
-            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; ++it) {
+            for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); it != m__SPECTATOR_LIST.m_unk_0.end(); ++it) {
                 _PLAYER_INFO *spectator = *it;
                 if (XP_API_STRCMP(spectator->m_unk_0, player->m_unk_0) == 0) {
                     delete spectator;
                     m__SPECTATOR_LIST.m_unk_0.erase(it);
+                    isRemoved = true;
                     break;
                 }
             }
+            if (isRemoved) {
+                m__SPECTATOR_LIST.PushBack(player);
+                return;
+            }
             m__SPECTATOR_LIST.PushBack(player);
-            return;
         } else {
-            for (int i = 0; i < m_unk_16C && m_unk_164[i]; ++i) {
-                if (XP_API_STRCMP(m_unk_164[i]->m_unk_0, player->m_unk_0) == 0) {
-                    SAFE_DELETE(m_unk_164[i]);
+            _PLAYER_INFO *other;
+            for (; i < m_unk_16C && (other = m_unk_164[i]) != 0; ++i) {
+                if (XP_API_STRCMP(other->m_unk_0, player->m_unk_0) == 0) {
+                    DeletePlayer(m_unk_164, i);
                     m_unk_164[i] = player;
-                    return;
+                    isRemoved = true;
+                    break;
                 }
             }
-            if (m_unk_16C < m__ROOM_INFO->m_unk_E) {
+            if (!isRemoved && HasFreeSlot(m__ROOM_INFO, m_unk_16C)) {
                 SAFE_DELETE(m_unk_164[m_unk_16C]);
                 m_unk_164[m_unk_16C] = player;
                 ++m_unk_16C;
@@ -788,7 +808,7 @@ void CLobbySkin::OnMPKickOutPlayerSuccess()
         return;
     }
 
-    for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; ++it) {
+    for (std::list<_PLAYER_INFO *>::iterator it = m__SPECTATOR_LIST.m_unk_0.begin(); m__SPECTATOR_LIST.m_unk_0.end() != it; it++) {
         _PLAYER_INFO *player = *it;
         if (XP_API_STRCMP(player->m_unk_0, m__SPECTATOR_LIST.m_unk_8) == 0) {
             delete player;

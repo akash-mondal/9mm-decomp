@@ -66,6 +66,8 @@ void CZipWriter::close()
     m_writeFile->flush();
 }
 
+inline unsigned int sum(unsigned int a, unsigned int b) { return a + b; }
+
 void CZipWriter::addNewFile(const core::stringc &name, const void *data, unsigned long size)
 {
     boost::crc_32_type crcCalc;
@@ -101,8 +103,8 @@ void CZipWriter::addNewFile(const core::stringc &name, const void *data, unsigne
     m_unk_18.push_back(record);
     m_unk_24.push_back(name);
 
-    m_unk_14 += sizeof(SZIPCDFileHeader) + name.size();
-    m_unk_10 += sizeof(SZIPFileHeaderLocal) + name.size() + size;
+    m_unk_14 += sum(sizeof(SZIPCDFileHeader), name.size());
+    m_unk_10 += sum(sum(sizeof(SZIPFileHeaderLocal), name.size()), size);
     m_writeFile->write(&header, sizeof(header));
     m_writeFile->write(name.c_str(), name.size());
     m_writeFile->write(data, size);

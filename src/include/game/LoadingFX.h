@@ -8,7 +8,7 @@
 // size 0x12C
 struct LoadingFX : RenderFX, RenderFX::EventListener {
     HEADER_INLINE virtual ~LoadingFX(); // slot +0x00 0x2610c
-    HEADER_INLINE virtual int Load(const char *, gameswf::player_context *); // slot +0x08 0x2607a
+    HEADER_INLINE virtual void Load(const char *, gameswf::player_context *); // slot +0x08 0x2607a
     HEADER_INLINE virtual void Unload(); // slot +0x0C 0x26046
     HEADER_INLINE virtual void OnEvent(RenderFX::Event &); // slot +0x18 0x25f42
     HEADER_INLINE virtual void OnFSCommand(const char *, const char *); // slot +0x1C 0x25f54

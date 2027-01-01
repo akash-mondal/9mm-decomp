@@ -290,6 +290,7 @@ template<typename T0> struct CMatrix4 {
 
     // real functions of the program
     HEADER_INLINE __attribute__((nothrow)) CMatrix4(const glitch::core::CMatrix4<T0> &, typename glitch::core::CMatrix4<T0>::eConstructor constructor = EM4CONST_COPY); // 0x2396a
+    FORCE_INLINE void *operator new(std::size_t, void *p) { return p; }
     CMatrix4() : definitelyIdentityMatrix(false)
     {
         __builtin_memset(M, 0, 16 * sizeof(T0));

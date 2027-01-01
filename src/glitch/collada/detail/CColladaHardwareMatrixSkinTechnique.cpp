@@ -154,10 +154,12 @@ bool CColladaHardwareMatrixSkinTechnique::checkAvailability(const video::STechni
     return available;
 }
 
+template<typename T, typename U> inline bool hIsLessRef(const T &a, const U &b) { return a < b; }
+
 bool CColladaHardwareMatrixSkinTechnique::checkAvailabilityStatic(const video::STechnique &technique)
 {
     unsigned int attributes = 0;
-    for (unsigned char i = 0; i < technique.getPassCount(); ++i) {
+    for (unsigned char i = 0; hIsLessRef(i, technique.getPassCount()); ++i) {
         attributes |= technique.m_renderPass[i].m_shader->m_unk_24;
     }
     return technique.m_renderPass[0].m_shader->getParameterID(static_cast<video::E_SHADER_PARAMETER_TYPE>(PARAMETER_MATRICES), static_cast<video::E_SHADER_STAGE>(0), 0) != NO_PARAMETER

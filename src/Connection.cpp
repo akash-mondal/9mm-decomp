@@ -352,18 +352,19 @@ int Connection::receiveDataLen()
             result = -1;
         } else if (!m_ciPhoneSocket->IsReadyForRW()) {
         } else {
-            result = m_ciPhoneSocket->Recv(
+            int length = m_ciPhoneSocket->Recv(
                 recvBuffer + m_unk_2044, m_unk_2048 - m_unk_2044);
-            if (result < 0) {
+            if (length < 0) {
                 XP_DEBUG_OUT("Connection::receiveDataLen-- error, receive error\n");
                 result = -2;
-            } else if (result == 0) {
-                XP_DEBUG_OUT("Connection::receiveDataLen-- error, receive empty\n");
+            } else if (length == 0) {
                 disconnect();
+                XP_DEBUG_OUT("Connection::receiveDataLen-- error, receive empty\n");
                 result = 0;
             } else {
+                result = length;
                 if (m_unk_2044 < m_unk_2048) {
-                    m_unk_2044 += result;
+                    m_unk_2044 += length;
                 }
                 if (m_unk_2044 == m_unk_2048) {
                     DefaultDataPacket *packet = new DefaultDataPacket();

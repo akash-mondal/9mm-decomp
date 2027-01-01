@@ -64,12 +64,19 @@ void CAIController::Reset()
     m_unk_54 = true;
 }
 
+static inline bool helper_12998c_1(CGameObject*obj) { return !obj; }
+
+static inline CGameObject* helper_12998c_2(CGameObject*obj) { return (CGameObject*)obj; }
+
+static inline bool helper_12998c_0(CGameObject*obj) { return helper_12998c_1((helper_12998c_2(obj))); }
+
 void CAIController::RegisterEnemy(CGameObject *obj)
 {
-    if (!obj) {
+    if (helper_12998c_0(obj)) {
         printf("assert %s failed(%d) %s\n", "obj", 0x4f, kAIControllerFile);
     }
-    if (m_unk_4.end() == m_unk_4.find(obj)) {
+    CAIGroup *group;
+    if (m_unk_4.find(obj) == m_unk_4.end()) {
         m_unk_4[obj] = obj;
         const int scaled = static_cast<int>((static_cast<unsigned int>(static_cast<SAISettings *>(m_unk_50)->m_unk_4) * static_cast<unsigned int>(m_unk_4.size())) / 100U);
         m_unk_4C = scaled > 0 ? scaled : 1;

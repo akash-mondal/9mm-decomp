@@ -339,6 +339,8 @@ void MainMenuConfirm::Update()
 
 }
 
+template<typename T, typename U> inline bool hIsDifferent(T a, U b) { return a != b; }
+
 void MenuState::TakeBounds()
 {
     glitch::core::recti bounds(0, 0, 0, 0);
@@ -356,7 +358,7 @@ void MenuState::TakeBounds()
                 backgroundBounds.LowerRightCorner.Y = bounds.LowerRightCorner.Y;
                 slider->SetBounds(backgroundBounds);
             }
-        } else if (object->m_unk_C != 2) {
+        } else if (hIsDifferent(object->m_unk_C, 2)) {
             FlashButton *button = static_cast<FlashButton *>(object);
             if (button->m_unk_10) {
                 std::string name(button->m_unk_14.GetName());
@@ -1691,11 +1693,13 @@ bool MenuState::WidgetAnimationPlaying() const
     return playing;
 }
 
+template<typename T, typename U> inline bool hIsLessRef(const T &a, const U &b) { return a < b; }
+
 void MenuState::HideAllElements()
 {
     gameswf::character *rootMovie = FlashManager::GetInstance()->GetFlashRoot()->m_root_movie.get_ptr();
     gameswf::array<gameswf::character *> &characters = *FlashManager::GetInstance()->FindCharacters(rootMovie, NULL, 0);
-    for (int i = 0; i < characters.size(); ++i) {
+    for (int i = 0; hIsLessRef(i, characters.size()); ++i) {
         if (characters[i]->is(2) || characters[i]->is(0x20)) {
             gameswf::character *character = characters[i];
             const gameswf::tu_string &name = *character->m_tu_string;

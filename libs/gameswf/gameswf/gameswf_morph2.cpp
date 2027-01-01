@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_morph2.cpp
 // -- Thatcher Ulrich <tu@tulrich.com>, Mike Shaver <shaver@off.net> 2003, Vitalij Alexeev <tishka92@mail.ru> 2004.
 

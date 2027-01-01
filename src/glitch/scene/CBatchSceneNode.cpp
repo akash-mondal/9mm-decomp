@@ -373,7 +373,7 @@ void CBatchSceneNode::postCompile()
     }
 
     unsigned int segmentCount = 0;
-    for (i = 0; i != batchCount; ++i)
+    for (unsigned int i = 0; i != batchCount; ++i)
         segmentCount += m_batchMesh->m_unk_20[i].getSegmentCount();
 
     if (m_unk_140) {
@@ -521,8 +521,9 @@ void CBatchSceneNode::invalidateVisibleIndexCache(unsigned int batch)
 
     const unsigned int batchCount = m_unk_12C;
     if (batchCount) {
+        unsigned int i = 0;
         unsigned int indexCount = 0;
-        for (unsigned int i = 0; i < batchCount; ++i)
+        for (; i < batchCount; ++i)
             indexCount += m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
 
         const unsigned int firstIndex = batchCount * sizeof(SVisibleIndices) / sizeof(unsigned short);

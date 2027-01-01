@@ -25,9 +25,9 @@ void XP_DEBUG_OUT(const char *format, ...);
 
 bool GLXPlayerLogin::OnUpdateSuccess(int request)
 {
+    char token[4096];
     if (request == 0xf) {
         std::map<std::string, std::string> values;
-        char token[4096];
         char key[4096];
         while (XP_API_STRLEN(GetNextResponseToken(token)) != 0) {
             XP_API_MEMSET(key, 0, sizeof(key));
@@ -83,7 +83,6 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
         m_unk_40 = false;
         m_glxPlayerObserver->OnRequestSuccess(0x11, m_unk_24, XP_API_STRLEN(m_unk_24));
     } else if (request == 0x10) {
-        char token[4096];
         GetNextResponseToken(token);
         m_unk_3C = XP_API_ATOI(GetNextResponseToken(token));
         return GLXPlayerWebComponent::OnUpdateSuccess(request);

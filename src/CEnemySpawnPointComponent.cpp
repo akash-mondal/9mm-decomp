@@ -25,7 +25,6 @@ struct EnemySpawnPointEvent : IEvent {
     CGameObject *m_enemy;
 };
 extern glitch::IDevice *g_device;
-extern float g_00474fb0;
 extern void fn_004448de(std::vector<int>::iterator, std::vector<int>::iterator);
 
 void CComponentEnemySpawnPoint::Load(CMemoryStream *stream)
@@ -260,7 +259,6 @@ void CEnemySpawnPointComponent::Load(CMemoryStream *stream)
         m_unk_34.push_back(m_componentEnemySpawnPoint->m_unk_24[i].m_unk_0);
 }
 
-extern float g_00474fb0 __attribute__((visibility("hidden")));
 
 bool CEnemySpawnPointComponent::CameraIsLookingAtSpawnpoint() const
 {
@@ -276,7 +274,7 @@ bool CEnemySpawnPointComponent::CameraIsLookingAtSpawnpoint() const
     const float dot =
         (cameraX - (cameraX + cosValue)) * (m_gameObject->m_unk_58.X - cameraX) +
         (cameraY - (cameraY + sinValue)) * (m_gameObject->m_unk_58.Y - cameraY);
-    return !(g_00474fb0 < dot);
+    return !(dot > 0.0f);
 }
 
 int CEnemySpawnPointComponent::GetAliveEnemiesCount() const

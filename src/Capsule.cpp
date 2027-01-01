@@ -175,6 +175,7 @@ bool Capsule::TestSphereIntersection(const Sphere &sphere, glitch::core::vector3
     return (amount5 * amount5 + amount4 * amount4 + amount3 * amount3) < (amount2 * amount2);
 }
 
+// closest points of two segments, the well-known method (C. Ericson, Real-Time Collision Detection, 5.1.9)
 float ClosestPointSegmentSegment(const glitch::core::vector3df &p1,
                                  const glitch::core::vector3df &q1,
                                  const glitch::core::vector3df &p2,
@@ -184,64 +185,50 @@ float ClosestPointSegmentSegment(const glitch::core::vector3df &p1,
                                  glitch::core::vector3df &c1,
                                  glitch::core::vector3df &c2)
 {
-    float d1x = q1.X - p1.X;
-    float d1y = q1.Y - p1.Y;
-    float d1z = q1.Z - p1.Z;
-
-    float d2x = q2.X - p2.X;
-    float d2y = q2.Y - p2.Y;
-    float d2z = q2.Z - p2.Z;
-
-    float rx = p1.X - p2.X;
-    float ry = p1.Y - p2.Y;
-    float rz = p1.Z - p2.Z;
-
-    float a = d1x * d1x + d1y * d1y + d1z * d1z;
-    float e = d2x * d2x + d2y * d2y + d2z * d2z;
-    float f = d2x * rx + d2y * ry + d2z * rz;
+    float f;
+    const glitch::core::vector3df d1 = q1 - p1;
+    const glitch::core::vector3df d2 = q2 - p2;
+    const glitch::core::vector3df r = p1 - p2;
+    const float a = d1.getLengthSQ();
+    const float e = d2.getLengthSQ();
 
     if (a <= 0.001f && e <= 0.001f) {
         s = 0.0f;
         t = 0.0f;
-    } else if (a <= 0.001f) {
-        s = 0.0f;
-        t = Clamp01(f / e);
     } else {
-        float c = d1x * rx + d1y * ry + d1z * rz;
+        const float c = d1.dotProduct(r);
+    if (a <= 0.001f) {
+        s = 0.0f;
+        f = d2.dotProduct(r);
+        t = glitch::core::clamp(f / e, 0.0f, 1.0f);
+    } else {
         if (e <= 0.001f) {
             t = 0.0f;
-            s = Clamp01(-c / a);
+            s = glitch::core::clamp(-c / a, 0.0f, 1.0f);
         } else {
-            float b = d1x * d2x + d1y * d2y + d1z * d2z;
-            float denom = a * e - b * b;
-            if (denom != 0.0f) {
-                s = Clamp01((b * f - c * e) / denom);
-            } else {
+            f = d2.dotProduct(r);
+            const float b = d1.dotProduct(d2);
+            const float denominator = a * e - b * b;
+            if (denominator != 0.0f)
+                s = glitch::core::clamp((b * f - c * e) / denominator, 0.0f, 1.0f);
+            else
                 s = 0.0f;
-            }
-            t = b * s + f;
-            if (t < 0.0f) {
+
+            const float numerator = b * s + f;
+            if (numerator < 0.0f) {
                 t = 0.0f;
-                s = Clamp01(-c / a);
-            } else if (t > e) {
+                s = glitch::core::clamp(-c / a, 0.0f, 1.0f);
+            } else if (numerator > e) {
                 t = 1.0f;
-                s = Clamp01((b - c) / a);
+                s = glitch::core::clamp((b - c) / a, 0.0f, 1.0f);
             } else {
-                t = t / e;
+                t = numerator / e;
             }
         }
     }
 
-    c1.X = p1.X + d1x * s;
-    c1.Y = p1.Y + d1y * s;
-    c1.Z = p1.Z + d1z * s;
-
-    c2.X = p2.X + d2x * t;
-    c2.Y = p2.Y + d2y * t;
-    c2.Z = p2.Z + d2z * t;
-
-    float diffX = c1.X - c2.X;
-    float diffY = c1.Y - c2.Y;
-    float diffZ = c1.Z - c2.Z;
-    return diffX * diffX + diffY * diffY + diffZ * diffZ;
+    }
+    c1 = p1 + d1 * s;
+    c2 = p2 + d2 * t;
+    return (c1 - c2).getLengthSQ();
 }

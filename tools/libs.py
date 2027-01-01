@@ -44,4 +44,7 @@ def main():
         print(f'{l}: {len(k)} of {len(R)} functions, {sum(map(z,k))} of {sum(map(z,R))} bytes; {sum(R[a][2] for a in k)} in the natural order of the file')
     print('all:',len(S),'functions,',sum(z(int(a)) for a in S),'bytes')
     if v: [print('  ',hex(a),I['F'][a][0],q[4],z(a),round(q[1],3),str(q[6][0] if q[6] and not isinstance(q[6],str) else q[6])[:170]) for a,q in sorted(B.items(),key=lambda x:-z(x[0])) if not q[0]]
-if __name__=='__main__': main()
+if __name__=='__main__':
+    main()
+    if not Q: # the strict whole-file comparison counts more functions than the one above: put those back
+        import subprocess; A=[x for x in sys.argv[1:] if x!='-v']; subprocess.run([sys.executable,'-W','ignore',t9.R+'/tools/linklib.py',A[0] if A else ','.join(RECIPE)],check=True)

@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_movie_def.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -434,7 +437,7 @@ namespace gameswf
 	// given name.	A copy of the name string is made and
 	// kept in this object.
 	{
-		const tu_string*	n = get_player()->m_string_cache.get(name);
+		stringi_pointer	n = get_player()->m_string_cache.get(name);
 		assert(m_named_frames.get(n, NULL) == false);	// frame should not already have a name (?)
 		m_named_frames.add(n, get_loading_frame());	// stores 0-based frame #
 	}

@@ -1,4 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "compare.h"
 #include "vox/NativePlaylistsManager.h"
 #include "functions.h"
 #include "globals.h"
@@ -362,19 +363,20 @@ void NativePlaylist::AddPlaylistElement(PlaylistElementInfos *infos)
     element->m_unk_0 = infos->m_unk_C;
     element->m_unk_8 = infos->m_unk_10;
     element->m_unk_C = infos->m_unk_14;
-    int seqId = infos->m_unk_4;
     element->m_unk_10 = infos->m_unk_18;
     m_unk_30.push_back(element);
 
     if (m_unk_24[infos->m_unk_8]->m_unk_8 == 0) {
-        static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8])->m_unk_24.push_back(seqId);
+        SequentialGroup *group = static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8]);
+        int seqId = infos->m_unk_4;
+        group->m_unk_24.push_back(seqId);
     } else {
         RandomGroupElement randomElement;
         randomElement.m_unk_0 = infos->m_unk_4;
         randomElement.m_unk_4 = infos->m_unk_1C;
         static_cast<RandomGroup *>(m_unk_24[infos->m_unk_8])->AddElement(&randomElement);
     }
-    if (!m_unk_24[infos->m_unk_8]->m_unk_4)
+    if (!m_unk_24.begin()[infos->m_unk_8]->m_unk_4)
         m_unk_0 = false;
 }
 
@@ -440,7 +442,7 @@ NativePlaylistsManager::~NativePlaylistsManager()
 NativePlaylist::~NativePlaylist()
 {
     int groupCount = m_unk_24.size();
-    for (int i = 0; i < groupCount; ++i) {
+    for (int i = 0; isLessRef(i, groupCount); ++i) {
         if (m_unk_24[i]->m_unk_8 == 0) {
             static_cast<SequentialGroup *>(m_unk_24[i])->~SequentialGroup();
             VoxFree(m_unk_24[i]);
@@ -631,12 +633,9 @@ PlaylistElement *NativePlaylist::GetPlaylistElement()
                     elementIndex = m_unk_24[m_unk_C]->GetGroupElementPosition();
                 }
             }
-            m_unk_18 = m_unk_C;
-            if (!(m_unk_C + groupCount > 1)) {
+            m_unk_18 = m_unk_C++;
+            if (m_unk_C >= groupCount)
                 m_unk_C = 0;
-            } else {
-                m_unk_C = m_unk_C + 1;
-            }
         }
     }
 

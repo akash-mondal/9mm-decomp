@@ -18,7 +18,7 @@ void setMatrixParameter(core::matrix4 **parameter, const core::matrix4 &value, c
 {
     if (!*parameter) {
         if (!value.definitelyIdentityMatrix)
-            *parameter = new (memory::Matrix4Pool) core::matrix4(value, core::matrix4::EM4CONST_COPY);
+            *parameter = ::new (memory::Matrix4Pool) core::matrix4(value, core::matrix4::EM4CONST_COPY);
     } else if (value.definitelyIdentityMatrix) {
         memory::Matrix4Pool.free(*parameter);
         *parameter = 0;

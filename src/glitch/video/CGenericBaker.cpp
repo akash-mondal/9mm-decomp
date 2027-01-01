@@ -1,4 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "compare.h"
 #include "glitch/core/STransformPositionComponent.h"
 #include "glitch/video/CGenericBaker.h"
 #include "glitch/core/copyComponents.h"
@@ -67,7 +68,7 @@ void CGenericBaker::configureAppendBuffer(const boost::intrusive_ptr<scene::CApp
     buffer->reset();
     unsigned int position = 0;
     unsigned short offset = 0;
-    for (const SShaderVertexAttributeDef *def = m_shader->m_unk_10; def != m_shader->m_unk_10 + m_shader->m_unk_28; ++def) {
+    for (const SShaderVertexAttributeDef *def = m_shader->m_unk_10; isDifferent(def, m_shader->m_unk_10 + m_shader->m_unk_28); ++def) {
         const E_VERTEX_ATTRIBUTE attribute = static_cast<E_VERTEX_ATTRIBUTE>(def->m_type);
         switch (attribute) {
         case 1:

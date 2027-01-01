@@ -1,5 +1,7 @@
 // glitch/io/CReadFile.cpp
 // A file on the disk. After CReadFile.cpp of the Irrlicht Engine 1.5 (zlib licence).
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/io/CReadFile.h"
 #include "glitch/io/CFileSystem.h"
 #include "functions.h"
@@ -16,7 +18,10 @@ struct CReadFile::SAsyncReadDesc {
     aiocb control;
 };
 
-std::deque<CReadFile::SAsyncReadDesc *> CReadFile::AioReadInQueue;
+// a std::queue in the original: its constructor copies an empty deque
+static inline const std::deque<CReadFile::SAsyncReadDesc *> &container(const std::deque<CReadFile::SAsyncReadDesc *> &container = std::deque<CReadFile::SAsyncReadDesc *>()) { return container; }
+
+std::deque<CReadFile::SAsyncReadDesc *> CReadFile::AioReadInQueue(container());
 CReadFile::SAsyncReadDesc *CReadFile::AioReadInProgress = 0;
 struct sigaction CReadFile::OriginalSigAction;
 

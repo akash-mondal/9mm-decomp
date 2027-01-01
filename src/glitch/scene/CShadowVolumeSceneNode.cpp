@@ -138,6 +138,14 @@ void CShadowVolumeSceneNode::updateShadowVolumes()
 	m_unk_16D = false;
 }
 
+// sets which part of the indices is drawn, the name is a guess
+static inline void setRange(video::CPrimitiveStream &stream, unsigned int indexCount, unsigned int firstVertex, unsigned int lastVertex)
+{
+	stream.m_unk_8 = indexCount;
+	stream.m_unk_C = firstVertex;
+	stream.m_unk_10 = lastVertex;
+}
+
 void CShadowVolumeSceneNode::createShadowVolume(const boost::intrusive_ptr<const CMeshBuffer> &meshBuffer, const core::vector3df &light, video::E_LIGHT_TYPE type)
 {
 	const video::CPrimitiveStream::SMapBuffer<const unsigned short> indices(meshBuffer->m_primitiveStream, video::EBRMA_1);
@@ -191,10 +199,10 @@ void CShadowVolumeSceneNode::createShadowVolume(const boost::intrusive_ptr<const
 			volume->m_unk_10[i * 2] = positions[i];
 	}
 
-	if (m_unk_16F)
-		createSilhouetteVolume(meshBuffer, indices, triangleCount, light, type, volume, m_unk_16E);
-	else
+	if (!m_unk_16F)
 		createFacingTriangleVolume(indices, triangleCount, light, type, volume, m_unk_16E);
+	else
+		createSilhouetteVolume(meshBuffer, indices, triangleCount, light, type, volume, m_unk_16E);
 
 	if (!volume->m_unk_20)
 	{
@@ -210,39 +218,38 @@ void CShadowVolumeSceneNode::createShadowVolume(const boost::intrusive_ptr<const
 		if (volume->m_unk_20->m_data != volume->m_unk_1C)
 			volume->m_unk_20->m_data = volume->m_unk_1C;
 		volume->m_unk_24->markChanged();
-		volume->m_primitiveStream.m_unk_8 = volume->m_unk_18;
-		volume->m_primitiveStream.m_unk_C = volume->m_unk_46;
-		volume->m_primitiveStream.m_unk_10 = volume->m_unk_48;
+		setRange(volume->m_primitiveStream, volume->m_unk_18, volume->m_unk_46, volume->m_unk_48);
 		volume->m_referenceCounted->markChanged();
 	}
 }
 
 void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<const CMeshBuffer> &meshBuffer, const video::CPrimitiveStream::SMapBuffer<const unsigned short> &, unsigned int, const core::vector3df &light, video::E_LIGHT_TYPE type, SShadowVolume *volume, bool withCaps)
 {
-	const SSilhouette *const silhouette = volume->m_meshConnectivity;
-	if (!silhouette)
+	if (!volume->m_meshConnectivity)
 	{
 		volume->m_meshConnectivity = new SSilhouette(meshBuffer);
 		volume->m_meshConnectivity->m_connectivity.creatEdgeList(m_unk_16C);
 	}
-	if (volume->m_unk_4 != light || m_unk_16D || !m_unk_16C)
+	bool update = volume->m_unk_4.X != light.X || volume->m_unk_4.Y != light.Y || volume->m_unk_4.Z != light.Z;
+	if (update || m_unk_16D || !m_unk_16C)
 	{
 		volume->m_meshConnectivity->m_unk_18.clear();
 		volume->m_meshConnectivity->createSilhouette(light, type, meshBuffer);
 		volume->m_unk_4 = light;
 	}
 
+	const unsigned short *triangle;
 	core::vector3df source = light;
 	if (type == video::ELT_DIRECTIONAL)
 		source = light * m_unk_168;
 
 	if (withCaps)
 	{
-		const unsigned int triangleCount = silhouette->m_connectivity.m_unk_14;
-		const unsigned short *triangle = silhouette->m_connectivity.m_unk_10->m_unk_0;
+		const unsigned int triangleCount = volume->m_meshConnectivity->m_connectivity.m_unk_14;
+		triangle = volume->m_meshConnectivity->m_connectivity.m_unk_10->m_unk_0;
 		for (unsigned int i = 0; i != triangleCount; ++i, triangle += 3)
 		{
-			if (!silhouette->m_unk_24[i])
+			if (!volume->m_meshConnectivity->m_unk_24[i])
 				continue;
 
 			const unsigned short vertex0 = triangle[0] * 2;
@@ -267,17 +274,20 @@ void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<c
 	}
 
 	typedef std::vector<std::pair<unsigned short, unsigned short>, core::SAllocator<std::pair<unsigned short, unsigned short> > > EdgeList;
-	const EdgeList &edges = volume->m_meshConnectivity->m_unk_18;
-	for (EdgeList::const_iterator it = edges.begin(); it != edges.end(); ++it)
+	EdgeList::const_iterator it = volume->m_meshConnectivity->m_unk_18.begin();
+	EdgeList::const_iterator end = volume->m_meshConnectivity->m_unk_18.end();
+	for (; it != end; ++it)
 	{
-		const unsigned int vertex0 = it->first * 2;
-		const unsigned int vertex1 = it->second * 2;
-		volume->m_unk_10[vertex0 + 1] = getProjectedVertex(volume->m_unk_10[vertex0], source, type, withCaps);
-		volume->m_unk_10[vertex1 + 1] = getProjectedVertex(volume->m_unk_10[vertex1], source, type, withCaps);
+		const int first = it->first * 2;
+		const unsigned int vertex0 = first;
+		const unsigned int next0 = first + 1;
+		const int second = it->second * 2;
+		const unsigned int vertex1 = second;
+		const unsigned int next1 = second + 1;
+		volume->m_unk_10[next0] = getProjectedVertex(volume->m_unk_10[vertex0], source, type, withCaps);
+		volume->m_unk_10[next1] = getProjectedVertex(volume->m_unk_10[vertex1], source, type, withCaps);
 		if (volume->m_unk_10)
 		{
-			const unsigned int next0 = vertex0 + 1;
-			const unsigned int next1 = vertex1 + 1;
 			volume->m_unk_14[volume->m_unk_18++] = vertex0;
 			volume->m_unk_14[volume->m_unk_18++] = next0;
 			volume->m_unk_14[volume->m_unk_18++] = vertex1;
@@ -286,7 +296,7 @@ void CShadowVolumeSceneNode::createSilhouetteVolume(const boost::intrusive_ptr<c
 			volume->m_unk_14[volume->m_unk_18++] = next1;
 		}
 		volume->m_unk_46 = core::min_<unsigned int>(core::min_<unsigned int>(volume->m_unk_46, vertex0), vertex1);
-		volume->m_unk_48 = core::max_<unsigned int>(core::max_<unsigned int>(volume->m_unk_48, vertex0 + 2), vertex1 + 2);
+		volume->m_unk_48 = core::max_<unsigned int>(core::max_<unsigned int>(volume->m_unk_48, first + 2), second + 2);
 	}
 }
 
@@ -364,7 +374,7 @@ bool CShadowVolumeSceneNode::onRegisterSceneNode()
 
 int CShadowVolumeSceneNode::save(io::IWriteFile *file, bool enabled, const core::matrix4 &transformation, os::E_ENDIAN endian)
 {
-	int written = 0;
+	unsigned int written = 0;
 	if (!enabled)
 		return written;
 
@@ -373,88 +383,63 @@ int CShadowVolumeSceneNode::save(io::IWriteFile *file, bool enabled, const core:
 
 	const char magic[] = "STSV";
 	written = file->write(magic, 4);
-	unsigned short byteOrder;
-	if (swap)
-		byteOrder = os::byteswap(static_cast<unsigned short>(0x1234));
-	else
-		byteOrder = 0x1234;
+	unsigned short byteOrder = swap ? os::byteswap(static_cast<unsigned short>(0x1234)) : 0x1234;
 	written += file->write(&byteOrder, sizeof(byteOrder));
-	written += file->write(&m_unk_16E, sizeof(m_unk_16E));
+	written += file->write(reinterpret_cast<const int *>(reinterpret_cast<const char *>(this) + 0x16e), sizeof(m_unk_16E));
 
 	float value;
-	if (swap)
-	{
-		value = os::byteswap(m_boundingBox.MinEdge.X);
-		written += file->write(&value, sizeof(value));
-		value = os::byteswap(m_boundingBox.MinEdge.Y);
-		written += file->write(&value, sizeof(value));
-		value = os::byteswap(m_boundingBox.MinEdge.Z);
-		written += file->write(&value, sizeof(value));
-		value = os::byteswap(m_boundingBox.MaxEdge.X);
-		written += file->write(&value, sizeof(value));
-		value = os::byteswap(m_boundingBox.MaxEdge.Y);
-		written += file->write(&value, sizeof(value));
-		value = os::byteswap(m_boundingBox.MaxEdge.Z);
-		written += file->write(&value, sizeof(value));
-	}
-	else
-	{
-		value = m_boundingBox.MinEdge.X;
-		written += file->write(&value, sizeof(value));
-		value = m_boundingBox.MinEdge.Y;
-		written += file->write(&value, sizeof(value));
-		value = m_boundingBox.MinEdge.Z;
-		written += file->write(&value, sizeof(value));
-		value = m_boundingBox.MaxEdge.X;
-		written += file->write(&value, sizeof(value));
-		value = m_boundingBox.MaxEdge.Y;
-		written += file->write(&value, sizeof(value));
-		value = m_boundingBox.MaxEdge.Z;
-		written += file->write(&value, sizeof(value));
-	}
+	value = swap ? os::byteswap(m_boundingBox.MinEdge.X) : m_boundingBox.MinEdge.X;
+	written += file->write(&value, sizeof(value));
+	value = swap ? os::byteswap(m_boundingBox.MinEdge.Y) : m_boundingBox.MinEdge.Y;
+	written += file->write(&value, sizeof(value));
+	value = swap ? os::byteswap(m_boundingBox.MinEdge.Z) : m_boundingBox.MinEdge.Z;
+	written += file->write(&value, sizeof(value));
+	value = swap ? os::byteswap(m_boundingBox.MaxEdge.X) : m_boundingBox.MaxEdge.X;
+	written += file->write(&value, sizeof(value));
+	value = swap ? os::byteswap(m_boundingBox.MaxEdge.Y) : m_boundingBox.MaxEdge.Y;
+	written += file->write(&value, sizeof(value));
+	value = swap ? os::byteswap(m_boundingBox.MaxEdge.Z) : m_boundingBox.MaxEdge.Z;
+	written += file->write(&value, sizeof(value));
 
 	unsigned int vertexCount = 0;
-	unsigned int vertexTotal = 0;
 	unsigned int indexTotal = 0;
 	for (unsigned int i = 0; i < m_unk_14C; ++i)
 	{
 		indexTotal += m_unk_11C[i].m_unk_18;
-		vertexTotal += m_unk_11C[i].m_unk_1C;
+		vertexCount += m_unk_11C[i].m_unk_1C;
 	}
 
 	// only the vertices that are used go into the file
-	unsigned short *newVertices = new unsigned short[vertexTotal];
-	memset(newVertices, 0xff, vertexTotal * sizeof(unsigned short));
+	unsigned short *newVertices = new unsigned short[vertexCount];
+	memset(newVertices, 0xffff, vertexCount * sizeof(unsigned short));
 	unsigned short *indices = new unsigned short[indexTotal];
 	std::vector<core::vector3df> vertices;
+	vertexCount = 0;
 	const core::matrix4 &matrix = m_parent ? m_parent->getAbsoluteTransformation() : transformation;
 
 	unsigned short index = 0;
-	unsigned short firstIndex = 0;
-	index = firstIndex;
 	unsigned int firstVertex = 0;
 	for (unsigned int i = 0; i < m_unk_14C; ++i)
 	{
-		const unsigned int indexCount = m_unk_11C[i].m_unk_18;
+		const unsigned int indexCount = m_unk_11C.begin()[i].m_unk_18;
 		for (unsigned int j = 0; j != indexCount; ++j)
 		{
 			const SShadowVolume &volume = m_unk_11C[i];
 			const unsigned short oldVertex = volume.m_unk_14[j] + firstVertex;
 			if (newVertices[oldVertex] == NO_VERTEX)
 			{
-				core::vector3df vertex;
-				matrix.transformVect(vertex, volume.m_unk_10[oldVertex - firstVertex]);
-				unsigned short newVertex;
+				core::vector3df vertex = volume.m_unk_10[oldVertex - firstVertex];
+				matrix.transformVect(vertex);
 				if (swap)
 				{
-					vertices.push_back(core::vector3df(os::byteswap(vertex.X), os::byteswap(vertex.Y), os::byteswap(vertex.Z)));
-					newVertex = os::byteswap(static_cast<unsigned short>(vertexCount));
+					vertex.X = os::byteswap(vertex.X);
+					vertex.Y = os::byteswap(vertex.Y);
+					vertex.Z = os::byteswap(vertex.Z);
 				}
-				else
-				{
-					vertices.push_back(vertex);
-					newVertex = vertexCount;
-				}
+				vertices.push_back(vertex);
+				unsigned short newVertex = vertexCount;
+				if (swap)
+					newVertex = os::byteswap(newVertex);
 				newVertices[oldVertex] = newVertex;
 				indices[index] = newVertex;
 				++vertexCount;
@@ -465,7 +450,6 @@ int CShadowVolumeSceneNode::save(io::IWriteFile *file, bool enabled, const core:
 			}
 			++index;
 		}
-		firstIndex += indexCount;
 		firstVertex += m_unk_11C[i].m_unk_1C;
 	}
 	delete[] newVertices;
@@ -550,23 +534,25 @@ void CShadowVolumeSceneNode::createFacingTriangleVolume(const video::CPrimitiveS
 	core::vector3df *vertices = volume->m_unk_10;
 	for (unsigned int i = 0; i != triangleCount; ++i)
 	{
-		const unsigned short vertex0 = indices.m_unk_4[i * 3 + 0] * 2;
-		const unsigned short vertex1 = indices.m_unk_4[i * 3 + 1] * 2;
-		const unsigned short vertex2 = indices.m_unk_4[i * 3 + 2] * 2;
+		const unsigned short vertex0 = indices[i * 3 + 0] * 2;
+		const unsigned short vertex1 = indices[i * 3 + 1] * 2;
+		const unsigned short vertex2 = indices[i * 3 + 2] * 2;
 		bool isFacing;
 		if (type == video::ELT_DIRECTIONAL)
 			isFacing = light.dotProduct((vertices[vertex1] - vertices[vertex0]).crossProduct(vertices[vertex2] - vertices[vertex0])) >= 0.0f;
 		else
-			isFacing = (light - vertices[vertex0]).dotProduct((vertices[vertex1] - vertices[vertex0]).crossProduct(vertices[vertex2] - vertices[vertex0])) >= 0.0f;
+			isFacing = (vertices[vertex1] - vertices[vertex0]).crossProduct(vertices[vertex2] - vertices[vertex0]).dotProduct(light - vertices[vertex0]) >= 0.0f;
 		if (isFacing)
 		{
 			m_unk_144[edgeCount * 2 + 0] = vertex0;
 			m_unk_144[edgeCount * 2 + 1] = vertex1;
-			m_unk_144[edgeCount * 2 + 2] = vertex1;
-			m_unk_144[edgeCount * 2 + 3] = vertex2;
-			m_unk_144[edgeCount * 2 + 4] = vertex2;
-			m_unk_144[edgeCount * 2 + 5] = vertex0;
-			edgeCount += 3;
+			++edgeCount;
+			m_unk_144[edgeCount * 2 + 0] = vertex1;
+			m_unk_144[edgeCount * 2 + 1] = vertex2;
+			++edgeCount;
+			m_unk_144[edgeCount * 2 + 0] = vertex2;
+			m_unk_144[edgeCount * 2 + 1] = vertex0;
+			++edgeCount;
 
 			if (withCaps && volume->m_unk_10 && volume->m_unk_14)
 			{
@@ -583,9 +569,7 @@ void CShadowVolumeSceneNode::createFacingTriangleVolume(const video::CPrimitiveS
 				volume->m_unk_14[volume->m_unk_18++] = vertex0 + 1;
 				volume->m_unk_14[volume->m_unk_18++] = vertex2 + 1;
 				volume->m_unk_14[volume->m_unk_18++] = vertex1 + 1;
-				unsigned int lo = core::min_<unsigned int>(volume->m_unk_46, vertex0);
-				lo = core::min_<unsigned int>(lo, vertex1);
-				volume->m_unk_46 = core::min_<unsigned int>(lo, vertex2);
+				volume->m_unk_46 = core::min_<unsigned int>(core::min_<unsigned int>(core::min_<unsigned int>(volume->m_unk_46, vertex0), vertex1), vertex2);
 				volume->m_unk_48 = core::max_<unsigned int>(core::max_<unsigned int>(core::max_<unsigned int>(volume->m_unk_48, vertex0 + 1), vertex1 + 1), vertex2 + 1);
 			}
 		}
@@ -594,19 +578,19 @@ void CShadowVolumeSceneNode::createFacingTriangleVolume(const video::CPrimitiveS
 	for (unsigned int i = 0; i != edgeCount; ++i)
 	{
 		const unsigned int vertex0 = m_unk_144[i * 2 + 0];
-		const unsigned int vertex1 = m_unk_144[i * 2 + 1];
 		const unsigned int dst0 = vertex0 + 1;
+		const unsigned int vertex1 = m_unk_144[i * 2 + 1];
 		const unsigned int dst1 = vertex1 + 1;
 		volume->m_unk_10[dst0] = getProjectedVertex(volume->m_unk_10[vertex0], source, type, withCaps);
 		volume->m_unk_10[dst1] = getProjectedVertex(volume->m_unk_10[vertex1], source, type, withCaps);
 		if (volume->m_unk_10 && volume->m_unk_14)
 		{
 			volume->m_unk_14[volume->m_unk_18++] = vertex0;
-			volume->m_unk_14[volume->m_unk_18++] = vertex0 + 1;
+			volume->m_unk_14[volume->m_unk_18++] = dst0;
 			volume->m_unk_14[volume->m_unk_18++] = vertex1;
 			volume->m_unk_14[volume->m_unk_18++] = vertex1;
-			volume->m_unk_14[volume->m_unk_18++] = vertex0 + 1;
-			volume->m_unk_14[volume->m_unk_18++] = vertex1 + 1;
+			volume->m_unk_14[volume->m_unk_18++] = dst0;
+			volume->m_unk_14[volume->m_unk_18++] = dst1;
 		}
 		volume->m_unk_46 = core::min_<unsigned int>(core::min_<unsigned int>(volume->m_unk_46, vertex0), vertex1);
 		volume->m_unk_48 = core::max_<unsigned int>(core::max_<unsigned int>(volume->m_unk_48, dst0 + 1), dst1 + 1);
@@ -639,7 +623,7 @@ bool CShadowVolumeSceneNode::load(io::IReadFile *)
 }
 
 CShadowVolumeSceneNode::SShadowVolume::SShadowVolume()
-	: m_meshConnectivity(0), m_unk_10(0), m_unk_14(0), m_unk_18(0), m_unk_1C(0), m_primitiveStream(0, 0, 0, 0, 0xff, 6), m_unk_44(0),
+	: m_meshConnectivity(0), m_unk_10(0), m_unk_14(0), m_unk_18(0), m_unk_1C(0), m_unk_20(0), m_unk_24(0), m_referenceCounted(0), m_primitiveStream(0, 0, 0, 0, 0xff, 6), m_unk_44(0),
 	m_unk_46(0xffff), m_unk_48(0)
 {
 }

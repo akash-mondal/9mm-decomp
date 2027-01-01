@@ -77,218 +77,169 @@ CHighwayComponent::~CHighwayComponent()
 
 
 extern glitch::scene::ISceneNode *ConstructColladaScene(const char *path);
-extern int k_004778f0[3];
 
 
 extern glitch::IDevice *g_device;
 
+template<class T> static inline int WrapIndex(int index, const std::vector<T> &items)
+{
+    const int count = items.size();
+    if (index < 0)
+        index += count;
+    else if (index >= count)
+        index -= count;
+    return index;
+}
+
+template<class T> static inline T &GetAt(std::vector<T> &items, int index)
+{
+    return items[index];
+}
+
+static inline bool IsDifferent(const int &a, const int &b)
+{
+    return a != b;
+}
+
 void CHighwayComponent::Load(CMemoryStream *stream)
 {
-    if (stream != 0)
-    {
-        void *memory = ::operator new(sizeof(CComponentHighway));
-        m_componentHighway = new (memory) CComponentHighway();
+    if (stream) {
+        m_componentHighway = new CComponentHighway();
         m_componentHighway->Load(stream);
-    }
-    else
-    {
+    } else {
         m_componentHighway = static_cast<CComponentHighway *>(m_unk_8);
     }
-
-    if (m_componentHighway == 0)
+    if (!m_componentHighway)
         printf("assert %s failed(%d) %s\n", "m_pLocalTemplate", 0x5f, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/HighwayComponent.cpp");
 
-    char nodeName[64];
-    glitch::scene::ISceneNode *lastNode = 0;
-    for (unsigned int i = 0; i < m_componentHighway->m_unk_4.size(); ++i)
-    {
+    for (int i = 0; i < m_componentHighway->m_unk_4.size(); ++i) {
         SegmentInfo info;
-        lastNode = 0;
-        for (int j = 0; j < m_componentHighway->m_unk_4[i].m_unk_4; ++j)
-        {
-            glitch::scene::ISceneNode *node = ConstructColladaScene(m_componentHighway->m_unk_4[i].m_unk_0.c_str());
-            lastNode = node;
+        glitch::scene::ISceneNode *node;
+        for (int j = 0; j < m_componentHighway->m_unk_4[i].m_unk_4; ++j) {
+            node = ConstructColladaScene(m_componentHighway->m_unk_4[i].m_unk_0.c_str());
             node->setVisible(false);
-            lastNode = node;
             m_gameObject->GetSceneNode()->addChild(node);
             info.m_unk_4.push_back(node);
 
             std::vector<glitch::scene::ISceneNode *> signNodes;
             std::vector<int> signTypes;
-            const char *patterns[3] = {
-                "RoadSign_Left_%03d-node",
-                "RoadSign_Right_%03d-node",
-                "RoadSign_Top_%03d-node"
-            };
-            for (int t = 0; t < 3; ++t)
-            {
-                for (int s = 0;; ++s)
-                {
+            const char *patterns[] = { "RoadSign_Left_%03d-node", "RoadSign_Right_%03d-node", "RoadSign_Top_%03d-node" };
+            static const int search_type[] = { 0, 1, 2 };
+            for (int type = 0; type < 3; ++type) {
+                for (int sign = 0;; ++sign) {
+                    char nodeName[64];
+                    sprintf(nodeName, patterns[type], sign);
                     glitch::scene::ISceneNode *signNode = node->getSceneNodeFromUID(nodeName);
-                    sprintf(nodeName, patterns[t], s);
-                    if (signNode == 0)
+                    if (!signNode)
                         break;
                     signNodes.push_back(signNode);
-                    signTypes.push_back(k_004778f0[t]);
+                    signTypes.push_back(search_type[type]);
                 }
             }
             info.m_unk_10.push_back(signNodes);
             info.m_unk_1C.push_back(signTypes);
         }
-
-        if (lastNode != 0)
-        {
-            const glitch::core::aabbox3df &bbox = lastNode->getBoundingBox();
-            info.m_unk_0 = bbox.MaxEdge.Y;
-        }
+        if (node)
+            info.m_unk_0 = node->getBoundingBox().MaxEdge.Y;
         m_unk_14.push_back(info);
     }
 
     const glitch::core::stringc &order = m_componentHighway->m_unk_10;
-    int len = static_cast<int>(order.size());
-    size_t pos = order.find_first_not_of(" ,;", 0);
-    while (pos != glitch::core::stringc::npos && static_cast<int>(pos) < len)
-    {
-        Segment seg;
-        sscanf(order.c_str() + pos, "%d", &seg.m_unk_0);
-        --seg.m_unk_0;
-        seg.m_unk_4 = m_unk_14[seg.m_unk_0].m_unk_0;
-        seg.m_unk_8 = m_unk_14[seg.m_unk_0].m_unk_4[0];
-        m_unk_20.push_back(seg);
-        pos = order.find_first_of(" ,;", pos);
-        if (pos == glitch::core::stringc::npos)
+    const int length = order.length();
+    int position = order.find_first_not_of(" ,;", 0);
+    while (position != -1 && position < length) {
+        Segment segment;
+        sscanf(order.c_str() + position, "%d", &segment.m_unk_0);
+        --segment.m_unk_0;
+        segment.m_unk_4 = m_unk_14[segment.m_unk_0].m_unk_0;
+        segment.m_unk_8 = m_unk_14[segment.m_unk_0].m_unk_4[0];
+        m_unk_20.push_back(segment);
+        position = order.find_first_of(" ,;", position);
+        if (position == -1)
             break;
-        pos = order.find_first_not_of(" ,;", pos);
+        position = order.find_first_not_of(" ,;", position);
     }
 
     m_unk_2C = 0;
     m_unk_30 = 0;
     m_unk_34 = 0.0f;
     m_unk_38 = m_componentHighway->m_unk_14;
-    m_unk_3C = 3.4028235e+38f;
+    m_unk_3C = 3.4028235e38f;
     m_unk_40 = -1;
     m_unk_44 = -1.0f;
 }
 
-void CHighwayComponent::Update(int dtMs)
+void CHighwayComponent::Update(int dt)
 {
-    m_unk_2C += dtMs;
-    m_unk_34 += static_cast<float>(dtMs) * m_unk_38 * 0.02777778f;
-
-    while (m_unk_34 >= m_unk_20[m_unk_30].m_unk_4)
-    {
+    m_unk_2C += dt;
+    m_unk_34 += dt * m_unk_38 * 0.02777778f;
+    while (m_unk_34 >= m_unk_20[m_unk_30].m_unk_4) {
         m_unk_34 -= m_unk_20[m_unk_30].m_unk_4;
-        int nextIdx = m_unk_30 + 1;
-        int numSegments = static_cast<int>(m_unk_20.size());
-        if (nextIdx < 0)
-            nextIdx += numSegments;
-        else if (nextIdx >= numSegments)
-            nextIdx -= numSegments;
-        m_unk_30 = nextIdx;
+        m_unk_30 = WrapIndex(m_unk_30 + 1, m_unk_20);
     }
 
-    float minDist = 100000.0f;
-    float backDist = -1000.0f;
     glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
-    if (camera != 0)
-    {
-        const glitch::core::vector3df &direction = camera->getViewFrustum().m_planes[glitch::scene::SViewFrustum::PLANE_FAR].Normal;
-        float dot = m_gameObject->m_unk_A8.X * direction.X +
-                    m_gameObject->m_unk_A8.Y * direction.Y +
-                    m_gameObject->m_unk_A8.Z * direction.Z;
-        if (dot < 0.0f)
-        {
-            minDist = 1000.0f;
-            backDist = -100000.0f;
-        }
+    bool isBehind = false;
+    if (camera)
+        isBehind = m_gameObject->m_unk_A8.dotProduct(camera->getViewFrustum().m_planes[glitch::scene::SViewFrustum::PLANE_FAR].Normal) < 0.0f;
+    float maxDistance;
+    float minDistance;
+    if (isBehind) {
+        maxDistance = 1000.0f;
+        minDistance = -100000.0f;
+    } else {
+        maxDistance = 100000.0f;
+        minDistance = -1000.0f;
     }
 
-    float curDist = -m_unk_34;
-    unsigned int curIdx = m_unk_30;
-    int curInt = static_cast<int>(curDist);
-    while (static_cast<float>(curInt) > backDist)
-    {
-        int prevIdx = curIdx - 1;
-        int numSegments = static_cast<int>(m_unk_20.size());
-        if (prevIdx < 0)
-            curIdx = prevIdx + numSegments;
-        else if (prevIdx >= numSegments)
-            curIdx = prevIdx - numSegments;
-        else
-            curIdx = prevIdx;
-        curDist = static_cast<float>(curInt) - m_unk_20[curIdx].m_unk_4;
-        curInt = static_cast<int>(curDist);
+    int first = m_unk_30;
+    int distance = -m_unk_34;
+    while (distance > minDistance) {
+        first = WrapIndex(first - 1, m_unk_20);
+        distance -= m_unk_20[first].m_unk_4;
     }
 
-    for (unsigned int i = 0; i < m_unk_14.size(); ++i)
-    {
-        for (unsigned int j = 0; j < m_unk_14[i].m_unk_4.size(); ++j)
-        {
+    for (unsigned int i = 0; i < m_unk_14.size(); ++i) {
+        for (unsigned int j = 0; j < m_unk_14[i].m_unk_4.size(); ++j) {
             m_unk_14[i].m_unk_4[j]->setVisible(false);
             m_unk_14[i].m_unk_28 = 0;
         }
     }
 
-    float nearestSignDist = 3.4028235e+38f;
-    int nearestSignType = -1;
-    EvGeneric ev;
-    int idx = curIdx;
-    int curDistInt = curInt;
-    while (true)
-    {
-        glitch::core::vector3df pos;
-        float distF = static_cast<float>(curDistInt);
-        Segment &seg = m_unk_20[idx];
-        if (distF < minDist)
-        {
-            SegmentInfo &info = m_unk_14[seg.m_unk_0];
-            unsigned int used = static_cast<unsigned int>(info.m_unk_28);
-            if (used < info.m_unk_4.size())
-            {
+    float nearestDistance = 3.4028235e38f;
+    int nearestType = -1;
+    int index = first;
+    int current = distance;
+    do {
+        const glitch::core::vector3df offset(0.0f, current, 0.0f);
+        const Segment &segment = m_unk_20[index];
+        SegmentInfo &info = m_unk_14[segment.m_unk_0];
+        if (offset.Y < maxDistance) {
+            if (info.m_unk_28 < info.m_unk_4.size()) {
+                const int used = info.m_unk_28;
                 glitch::scene::ISceneNode *node = info.m_unk_4[used];
                 std::vector<glitch::scene::ISceneNode *> &signNodes = info.m_unk_10[used];
                 std::vector<int> &signTypes = info.m_unk_1C[used];
-                info.m_unk_28 = static_cast<int>(used + 1);
+                ++info.m_unk_28;
                 node->setVisible(true);
-
-                pos = m_componentHighway->m_unk_18 + glitch::core::vector3df(0.0f, distF, 0.0f);
-                node->setPosition(pos);
-
-                for (unsigned int s = 0; s < signNodes.size(); ++s)
-                {
-                    const glitch::core::vector3df &signPos = signNodes[s]->getPosition();
-                    float signDist = distF + signPos.Y;
-                    const int isNearer = signDist > -200.0f && signDist < nearestSignDist;
-                    if (isNearer)
-                    {
-                        nearestSignType = signTypes[s];
-                        nearestSignDist = signDist;
+                node->setPosition(offset + m_componentHighway->m_unk_18);
+                for (unsigned int i = 0; i < signNodes.size(); ++i) {
+                    const float signDistance = offset.Y + signNodes[i]->getPosition().Y;
+                    if (signDistance > -200.0f && signDistance < nearestDistance) {
+                        nearestType = signTypes[i];
+                        nearestDistance = signDistance;
                     }
                 }
             }
         }
+        current = segment.m_unk_4 + offset.Y;
+        index = WrapIndex(index + 1, m_unk_20);
+    } while (IsDifferent(index, first));
 
-        int numSegments = static_cast<int>(m_unk_20.size());
-        int nextIdx = idx + 1;
-        if (nextIdx < 0)
-            nextIdx += numSegments;
-        else if (nextIdx >= numSegments)
-            nextIdx -= numSegments;
-        idx = nextIdx;
-        if (idx == curIdx)
-            break;
-        curDistInt = static_cast<int>(seg.m_unk_4 + distF);
-    }
-
-    if (m_unk_44 > 0.0f && nearestSignDist < m_unk_44 && m_unk_44 < m_unk_3C)
-    {
-        ev.m_unk_4 = 0x23;
-        if (GlobalEventManager::Singleton == 0)
-            printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b, "../../src/Gameplay/Core/EventsManager/EventManager.h");
-        GlobalEventManager::Singleton->raiseSync(ev);
+    if (m_unk_44 > 0.0f && m_unk_44 > nearestDistance && m_unk_44 < m_unk_3C) {
+        GlobalEventManager::GetInstance()->raiseSync(EvGeneric(0x23));
         m_unk_44 = -1.0f;
     }
-
-    m_unk_3C = nearestSignDist;
-    m_unk_40 = nearestSignType;
+    m_unk_3C = nearestDistance;
+    m_unk_40 = nearestType;
 }

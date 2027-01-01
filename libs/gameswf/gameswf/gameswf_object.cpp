@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_action.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -6,6 +9,7 @@
 // A generic bag of attributes.	 Base-class for ActionScript
 // script-defined objects.
 
+#include "compare.h"
 #include "gameswf/gameswf_object.h"
 #include "gameswf/gameswf_action.h"
 #include "gameswf/gameswf_function.h"
@@ -190,6 +194,12 @@ namespace gameswf
 		return false;
 	}
 
+	// puts a string on the stack
+	static inline void	push_string(as_environment* env, const char* str)
+	{
+		env->push(str);
+	}
+
 	bool	as_object::set_member(const tu_stringi& name, const as_value& new_val)
 	{
 		// the key must live as long as the player
@@ -207,8 +217,10 @@ namespace gameswf
 		}
 
 		member_hash::iterator it = m_members.find(key);
+		bool found = false;
 		if (it != m_members.end())
 		{
+			found = true;
 			if (it->second.is_property())
 			{
 				as_value old_val;
@@ -223,11 +235,7 @@ namespace gameswf
 		// try watch
 		if (m_watch)
 		{
-			as_value old_val;
-			if (it != m_members.end())
-			{
-				old_val = it->second;
-			}
+			as_value old_val = found ? it->second : as_value();
 
 			as_value val(new_val);
 			as_watch watch;
@@ -238,7 +246,7 @@ namespace gameswf
 				env.push(watch.m_user_data);	// params
 				env.push(val);		// newVal
 				env.push(old_val);	// oldVal
-				env.push(key->c_str());	// property
+				push_string(&env, key->c_str());	// property
 				val.set_undefined();
 				(*watch.m_func)(fn_call(&val, this, &env, 4, env.get_top_index(), key->c_str()));
 			}
@@ -246,7 +254,7 @@ namespace gameswf
 
 		notify_set_member(key->to_tu_stringi(), new_val);
 
-		if (it != m_members.end())
+		if (found)
 		{
 			// update a old members
 			// is the member read-only ?
@@ -600,7 +608,7 @@ namespace gameswf
 		{
 			// 'this' and its members is alive
 			m_player->set_alive(this);
-			for (member_hash::iterator it = m_members.begin(); it != m_members.end(); ++it)
+			for (member_hash::iterator it = m_members.begin(); isDifferent(it, m_members.end()); ++it)
 			{
 				as_object* obj = it->second.to_object();
 				if (obj)
@@ -701,7 +709,8 @@ namespace gameswf
 		m_proto = new (swf::MEM_HINT_0) as_object(get_player());
 		m_proto->m_this_ptr = m_this_ptr;
 
-		if (constructor.to_object())
+		as_object* ctor = constructor.to_object();
+		if (ctor && constructor.to_object())
 		{
 			// constructor is as_s_function
 			as_value val;
@@ -710,12 +719,14 @@ namespace gameswf
 			assert(prototype);
 
 			// members that were set before keep their values
-			member_hash old_members = m_members;
+			member_hash old_members;
+			old_members = m_members;
 			prototype->copy_to(this);
-			for (member_hash::iterator it = old_members.begin(); it != old_members.end(); ++it)
+			for (member_hash::const_iterator it = old_members.begin(); it != old_members.end(); ++it)
 			{
 				as_value new_val;
-				if (get_member(it->first.to_tu_stringi(), &new_val))
+				const tu_stringi& name = it->first.to_tu_stringi();
+				if (get_member(name, &new_val))
 				{
 					if (new_val.is_property() && it->second.is_property() == false)
 					{
@@ -723,7 +734,7 @@ namespace gameswf
 					}
 					else if (new_val != it->second)
 					{
-						set_member(it->first.to_tu_stringi(), it->second);
+						set_member(name, it->second);
 					}
 				}
 			}

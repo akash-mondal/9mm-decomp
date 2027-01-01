@@ -169,7 +169,7 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
         m_newEmitterAccess.GetReadAccess();
         HandlableMap::iterator it = m_emitters.m_objects.begin();
         HandlableMap::iterator end = m_emitters.m_objects.end();
-        for (; it != end && count < maxHandles; it++) {
+        for (; it != end && count < maxHandles; ++it) {
             EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
             if (emitter->m_dataObj == data) {
                 handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
@@ -192,6 +192,8 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
     return count;
 }
 
+template<typename T, typename U> inline bool isLess(T a, U b) { return a < b; }
+
 int VoxEngineInternal::GetAllEmitters(EmitterHandle *handles, int maxHandles)
 {
     int count = 0;
@@ -199,13 +201,13 @@ int VoxEngineInternal::GetAllEmitters(EmitterHandle *handles, int maxHandles)
     m_newEmitterAccess.GetReadAccess();
     HandlableMap::iterator it = m_emitters.m_objects.begin();
     HandlableMap::iterator end = m_emitters.m_objects.end();
-    for (; it != end && count < maxHandles; it++, ++count) {
+    for (; it != end && isLess(count, maxHandles); it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
     }
     it = m_newEmitters.m_objects.begin();
     end = m_newEmitters.m_objects.end();
-    for (; it != end && count < maxHandles; it++, ++count) {
+    for (; it != end && isLess(count, maxHandles); it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
     }

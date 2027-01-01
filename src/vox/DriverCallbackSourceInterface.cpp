@@ -35,8 +35,8 @@ const float PI_IN_DEGREES = 180.0f;
 
 int DriverCallbackSourceInterface::s_driverSampleRate;
 ListenerParameters DriverCallbackSourceInterface::s_listenerParameters;
-WorkBuffer DriverCallbackInterface::m_sWorkBuffer;
-WorkBuffer DriverCallbackInterface::m_sMixingBuffer;
+WorkBuffer DriverCallbackInterface::m_sWorkBuffer = WorkBuffer();
+WorkBuffer DriverCallbackInterface::m_sMixingBuffer = WorkBuffer();
 int DriverCallbackSourceInterface::s_distanceModel = INVERSE_DISTANCE_CLAMPED + 2;
 float DriverCallbackSourceInterface::s_dopplerFactor = 1.0f;
 float DriverCallbackSourceInterface::s_alteredSpeedOfSound = 343.3f;
@@ -547,6 +547,8 @@ void DriverCallbackSourceInterface::FillBufferMono16NoInter(int *output, int sam
     m_unk_5C = currentRight;
 }
 
+template<typename T, typename U> inline __typeof__(T() - U()) hMinus(T a, U b) { return a - b; }
+
 int DriverCallbackSourceInterface::GetDirectionalGain()
 {
     if (m_unk_CC < 360.0f && (m_unk_B0 != 0.0f || m_unk_B4 != 0.0f || m_unk_B8 != 0.0f)) {
@@ -576,7 +578,7 @@ int DriverCallbackSourceInterface::GetDirectionalGain()
                 float outerGain = m_unk_D4;
                 float range = outerAngle - innerAngle;
                 if (range > 0.0f) {
-                    float num = (outerAngle - angle) + outerGain * (angle - innerAngle);
+                    float num = (hMinus(outerAngle, angle)) + outerGain * (hMinus(angle, innerAngle));
                     return static_cast<int>((num / range) * 16384.0f);
                 }
             } else {

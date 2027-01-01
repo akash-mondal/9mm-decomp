@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_avm2.cpp	-- Vitaly Alexeev <tishka92@yahoo.com>	2008
 
 // This source code has been donated to the Public Domain.  Do

@@ -61,72 +61,69 @@ static inline Menus::HudState *getHud()
 
 void CLevel::LoadPVS()
 {
-    glitch::io::IFileSystem *fs = g_device->m_fileSystem.get();
-    typedef void (*ReadFn)(void *, void *, unsigned int);
-    typedef void (*DropFn)(void *);
-
-    glitch::core::stringc pvsPath = fs->getFileBasename(m_unk_6C, false);
-    pvsPath.append(".pvs");
-    glitch::io::IReadFile *file = fs->createAndOpenFile(pvsPath.c_str());
-    if (!file)
-    {
+    glitch::core::stringc fileName = g_device->m_fileSystem->getFileBasename(m_unk_6C, false);
+    fileName.append(".pvs");
+    glitch::io::IReadFile *file = g_device->m_fileSystem->createAndOpenFile(fileName.c_str());
+    if (!file) {
         m_unk_320 = false;
         return;
     }
-
     m_unk_320 = true;
-    ReadFn readFn = (*reinterpret_cast<ReadFn **>(file))[0x10 / 4];
 
-    glitch::core::vector3df v0 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v1 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v2 = {0.0f, 0.0f, 0.0f};
-    glitch::core::vector3df v3 = {0.0f, 0.0f, 0.0f};
-    unsigned int countX = 0, countY = 0, countZ = 0;
+    glitch::core::vector3df origin;
+    glitch::core::vector3df axisX;
+    glitch::core::vector3df axisY;
+    glitch::core::vector3df axisZ;
+    file->read(&origin, sizeof(origin));
+    file->read(&axisX, sizeof(axisX));
+    file->read(&axisY, sizeof(axisY));
+    file->read(&axisZ, sizeof(axisZ));
+    unsigned int countX, countY, countZ;
+    file->read(&countX, sizeof(countX));
+    file->read(&countY, sizeof(countY));
+    file->read(&countZ, sizeof(countZ));
+    m_cpvsCellSpace = CPVSCellSpace(origin, axisX, axisY, axisZ, countX, countY, countZ);
 
-    readFn(file, &v0, sizeof(v0));
-    readFn(file, &v1, sizeof(v1));
-    readFn(file, &v2, sizeof(v2));
-    readFn(file, &v3, sizeof(v3));
-    readFn(file, &countX, sizeof(countX));
-    readFn(file, &countY, sizeof(countY));
-    readFn(file, &countZ, sizeof(countZ));
-
-    CPVSCellSpace space(v0, v1, v2, v3, countX, countY, countZ);
-    m_cpvsCellSpace = space;
-
-    unsigned int mapCount = 0;
-    readFn(file, &mapCount, sizeof(mapCount));
+    unsigned int objectCount;
+    file->read(&objectCount, sizeof(objectCount));
     m_unk_300.clear();
-    for (unsigned int i = 0; i < mapCount; ++i)
-    {
-        unsigned long long key = 0;
-        unsigned int val = 0;
-        readFn(file, &key, sizeof(key));
-        readFn(file, &val, sizeof(val));
-        m_unk_300[key] = val;
+    unsigned int index, low, high;
+    for (unsigned int i = 0; i < objectCount; ++i) {
+        file->read(&index, sizeof(index));
+        file->read(&low, sizeof(low));
+        file->read(&high, sizeof(high));
+        const unsigned long long key = (static_cast<unsigned long long>(high) << 32) | low;
+        m_unk_300[key] = index;
     }
 
-    unsigned int arrCount = 0;
-    readFn(file, &arrCount, sizeof(arrCount));
-    m_unk_2F4.resize(arrCount);
-    for (unsigned int i = 0; i < arrCount; ++i)
-        readFn(file, &m_unk_2F4[i], sizeof(unsigned int));
-
-    if (m_unk_300.size() >= 32)
-    {
-        m_unk_2DC.resize(arrCount);
-        for (unsigned int i = 0; i < arrCount; ++i)
-            readFn(file, &m_unk_2DC[i], sizeof(unsigned long long));
+    unsigned int unused0, unused1, wordCount;
+    file->read(&unused0, sizeof(unused0));
+    file->read(&unused1, sizeof(unused1));
+    file->read(&wordCount, sizeof(wordCount));
+    m_unk_2F4.resize(wordCount);
+    for (unsigned int i = 0; i < wordCount; ++i) {
+        unsigned int value;
+        file->read(&value, sizeof(value));
+        m_unk_2F4[i] = value;
     }
-    else
-    {
-        m_unk_2E8.resize(arrCount);
-        for (unsigned int i = 0; i < arrCount; ++i)
-            readFn(file, &m_unk_2E8[i], sizeof(unsigned int));
+    if (m_unk_300.size() < 32) {
+        m_unk_2E8.resize(wordCount);
+        for (unsigned int i = 0; i < wordCount; ++i) {
+            unsigned long long value;
+            file->read(&value, sizeof(value));
+            m_unk_2E8[i] = value;
+        }
+    } else {
+        m_unk_2DC.resize(wordCount);
+        for (unsigned int i = 0; i < wordCount; ++i) {
+            unsigned long long value;
+            file->read(&value, sizeof(value));
+            m_unk_2DC[i] = value;
+        }
     }
+    file->drop();
 
-    (*reinterpret_cast<DropFn **>(file))[0x08 / 4](file);
-    m_unk_318 = 0xffffffffu;
+    m_unk_318 = -1;
     m_unk_31C = -1;
 }
 
@@ -338,68 +335,38 @@ bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &p
 
 void CLevel::Render2D()
 {
-    float flashA = m_unk_150.m_unk_C;
-    if (flashA > 0.0f)
-    {
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col;
-        col.Alpha = static_cast<unsigned char>(static_cast<int>(flashA * 255.0f));
-        col.Blue = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_8 * 255.0f));
-        col.Green = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_4 * 255.0f));
-        col.Red = static_cast<unsigned char>(static_cast<int>(m_unk_150.m_unk_0 * 255.0f));
-        Application::GetInstance()->DrawRectangle(col, full);
+    if (m_unk_150.m_unk_C > 0.0f) {
+        Application::GetInstance()->DrawRectangle(m_unk_150.toSColor(), glitch::core::recti(0, 0, g_ScreenW, g_ScreenH));
     }
 
     if (!Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(1) &&
         !Application::GetInstance()->m_gxStateStack.CurrentState()->isKindOf(0x11))
         return;
 
-    int lineH = GetCinematicLineHeight();
-    if (lineH > 0)
-    {
-        glitch::core::recti topBar = {0, 0, g_ScreenW, lineH};
-        glitch::video::SColor black = makeSColor(0xff000000u);
-        Application::GetInstance()->DrawRectangle(black, topBar);
-    }
+    const int lineHeight = GetCinematicLineHeight();
+    if (lineHeight > 0)
+        Application::GetInstance()->DrawRectangle(glitch::video::SColor(0xff, 0, 0, 0), glitch::core::recti(0, 0, g_ScreenW, lineHeight));
 
-    int fadeCur = m_unk_A0;
-    if ((fadeCur >= 1 && m_unk_A4 > 0) || m_unk_A8 == 2)
-    {
-        if (fadeCur < 0)
-        {
-            fadeCur = 0;
+    if ((m_unk_A0 > 0 && m_unk_A4 > 0) || m_unk_A8 == 2) {
+        if (m_unk_A0 < 0)
             m_unk_A0 = 0;
-        }
-        if (m_unk_A8 != 1)
-            fadeCur = m_unk_A4 - fadeCur;
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col = makeSColor(static_cast<unsigned int>((fadeCur * 255) / m_unk_A4) << 24);
-        Application::GetInstance()->DrawRectangle(col, full);
+        const int elapsed = m_unk_A8 == 1 ? m_unk_A0 : m_unk_A4 - m_unk_A0;
+        const int alpha = elapsed * 255 / m_unk_A4;
+        Application::GetInstance()->DrawRectangle(glitch::video::SColor(alpha, 0, 0, 0), glitch::core::recti(0, 0, g_ScreenW, g_ScreenH));
     }
 
-    if (m_unk_148 >= 1)
-    {
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor white = makeSColor(0xffffffffu);
-        Application::GetInstance()->DrawRectangle(white, full);
+    if (m_unk_148 > 0) {
+        Application::GetInstance()->DrawRectangle(glitch::video::SColor(0xff, 0xff, 0xff, 0xff), glitch::core::recti(0, 0, g_ScreenW, g_ScreenH));
         m_unk_148 -= Application::GetInstance()->m_unk_74;
-    }
-    else if (m_unk_14C >= 1)
-    {
+    } else if (m_unk_14C > 0) {
         m_unk_14C -= 10;
-        glitch::core::recti full = {0, 0, g_ScreenW, g_ScreenH};
-        glitch::video::SColor col = makeSColor((static_cast<unsigned int>(m_unk_14C) << 24) | 0x00ffffffu);
-        Application::GetInstance()->DrawRectangle(col, full);
+        Application::GetInstance()->DrawRectangle(glitch::video::SColor(m_unk_14C, 0xff, 0xff, 0xff), glitch::core::recti(0, 0, g_ScreenW, g_ScreenH));
     }
 
     Render2DInterface(GetCinematicAlpha());
 
-    if (lineH >= 1)
-    {
-        glitch::core::recti botBar = {0, g_ScreenH - lineH, g_ScreenW, g_ScreenH};
-        glitch::video::SColor black = makeSColor(0xff000000u);
-        Application::GetInstance()->DrawRectangle(black, botBar);
-    }
+    if (lineHeight > 0)
+        Application::GetInstance()->DrawRectangle(glitch::video::SColor(0xff, 0, 0, 0), glitch::core::recti(0, g_ScreenH - lineHeight, g_ScreenW, g_ScreenH));
 
     m_fingerSlideTrace.Draw();
 }

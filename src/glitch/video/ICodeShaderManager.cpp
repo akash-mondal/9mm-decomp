@@ -1,5 +1,7 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #define SIDED_COLLECTION_BODIES
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/ICodeShaderManager.h"
 #include "glitch/IDevice.h"
 #include "glitch/core/SScopedEnableProcessBufferHeapExcess.h"
@@ -11,14 +13,23 @@
 #include "glitch/os/Printer.h"
 #include "glitch/video/IShaderCode.h"
 #include "glitch/video/IVideoDriver.h"
-#include "functions.h"
-#include "globals.h"
+#include "glitch/video/CGlobalMaterialParameterManager.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/CMaterialRendererManager.h"
+#include "glitch/video/CTextureManager.h"
+#include "glitch/video/IShader.h"
+#include "glitch/video/IShaderManager.h"
+#include "glitch/video/ITexture.h"
 #include <string.h>
-#include <iostream>
 
 namespace glitch { namespace core { namespace detail {
 
 template struct SIDedCollection<boost::intrusive_ptr<video::IShaderCode>, unsigned short, false, sidedcollection::SEmptyProperties, sidedcollection::SValueTraits>;
+// the "Invalid" objects of the other collections of the driver
+template boost::intrusive_ptr<video::IShader> SIDedCollection<boost::intrusive_ptr<video::IShader>, unsigned short, false, video::detail::shadermanager::SShaderProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::ITexture> SIDedCollection<boost::intrusive_ptr<video::ITexture>, unsigned short, false, video::detail::texturemanager::STextureProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::CMaterialRenderer> SIDedCollection<boost::intrusive_ptr<video::CMaterialRenderer>, unsigned short, false, video::detail::materialrenderermanager::SProperties, sidedcollection::SValueTraits>::Invalid;
+template video::SShaderParameterDef SIDedCollection<video::SShaderParameterDef, unsigned short, false, video::detail::globalmaterialparametermanager::SPropeties, video::detail::globalmaterialparametermanager::SValueTraits>::Invalid;
 
 }}}
 

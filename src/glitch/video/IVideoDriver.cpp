@@ -211,7 +211,8 @@ template<typename Allocator> boost::intrusive_ptr<IBuffer> releaseProcessBuffer(
 unsigned char *makeDefaultAttributeMap(const CVertexStreams *streams, unsigned char *map)
 {
     memset(map, 0xff, 30);
-    for (const SVertexStream *stream = streams->getStreams(), *end = streams->m_unk_10; stream != end; ++stream)
+    const SVertexStream *const end = streams->m_unk_10;
+    for (const SVertexStream *stream = streams->getStreams(); stream != end; ++stream)
         map[stream->m_unk_8] = stream - streams->getStreams();
     return map;
 }
@@ -1199,11 +1200,13 @@ void IVideoDriver::setMaxTextureSize(const core::dimension2di &value)
     m_maxTextureSize.Width = number;
 }
 
+template<typename T, typename U> inline __typeof__(T() + U()) hPlusRef(const T &a, const U &b) { return a + b; }
+
 core::dimension2di IVideoDriver::setFramebufferScreenInternal(const core::recti &screen)
 {
     IFramebuffer *framebuffer = static_cast<IFramebuffer *>(m_unk_A0.front().get());
     const core::dimension2di previous = framebuffer->m_unk_C;
-    const core::dimension2di device = framebuffer->m_unk_C + framebuffer->m_unk_34;
+    const core::dimension2di device = hPlusRef(framebuffer->m_unk_C, framebuffer->m_unk_34);
     core::recti area(screen);
     area.clipAgainst(core::recti(0, 0, device.Width, device.Height));
     framebuffer->m_unk_2C.X = area.UpperLeftCorner.X;
@@ -1279,13 +1282,15 @@ void IVideoDriver::resetDefaultDynamicLight()
     m_unk_18->setCastShadows(false);
 }
 
+template<typename T, typename U> inline bool hIsDifferent(T a, U b) { return a != b; }
+
 inline void IVideoDriver::setMaterialInternal(CMaterial *material, unsigned char technique, const boost::intrusive_ptr<CVertexAttributeMap> *attributeMap)
 {
     CMaterial *committed = m_unk_C8;
     m_unk_C4 = material;
     m_unk_D0 = technique;
     m_unk_C0 = attributeMap;
-    if (committed != material || isChanged(*committed) || technique != m_unk_D1) {
+    if (committed != material || isChanged(*committed) || hIsDifferent(technique, m_unk_D1)) {
         commitCurrentMaterial();
         m_unk_C8 = material;
         m_unk_D1 = technique;

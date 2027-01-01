@@ -11,7 +11,7 @@
 struct CComponentHighway : IComponentBase {
     HEADER_INLINE virtual ~CComponentHighway() HEADER_EMPTY_BODY // slot +0x00 0xf8b20
 
-    HEADER_INLINE CComponentHighway(); // 0xf5e7e
+    HEADER_INLINE CComponentHighway() throw(); // 0xf5e7e
     HEADER_INLINE void Load(CMemoryStream *); // 0xf89cc
 
     std::vector<CContainerSegment> m_unk_4; // +0x4

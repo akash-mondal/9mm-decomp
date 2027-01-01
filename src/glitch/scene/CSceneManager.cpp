@@ -1,6 +1,7 @@
 // glitch/scene/CSceneManager.cpp
 // After CSceneManager.cpp of the Irrlicht Engine 1.5 by Nikolaus Gebhardt (zlib licence), altered.
 #include "glitch/scene/CSceneManager.h"
+#include "compare.h"
 #include <cstdlib>
 #include <sstream>
 #include <strings.h>
@@ -340,7 +341,7 @@ boost::intrusive_ptr<IAnimatedMesh> CSceneManager::getMesh(const char *fileName)
     }
 
     core::stringc name = fileName;
-    for (unsigned int i = 0; i < name.size(); ++i) {
+    for (unsigned int i = 0; isLess(i, name.size()); ++i) {
         char c = stringcCharRef(name, i);
         stringcCharRef(name, i) = toLower(c);
     }
@@ -757,7 +758,8 @@ void CSceneManager::drawShadowReceivers()
 
         for (std::vector<boost::intrusive_ptr<IShadowReceiverTarget>, core::SAllocator<boost::intrusive_ptr<IShadowReceiverTarget> > >::iterator it = m_unk_90.begin(); it != m_unk_90.end(); ++it) {
             IShadowReceiverTarget *target = it->get();
-            m_unk_14->setClearColor(target->m_color);
+            const video::SColor clearColor = target->m_color;
+            m_unk_14->setClearColor(clearColor);
             CCameraSceneNode *camera = target->m_cameraSceneNode;
             setActiveCamera(camera);
             target->begin(m_unk_14);

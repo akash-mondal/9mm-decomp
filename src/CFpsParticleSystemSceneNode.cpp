@@ -172,6 +172,8 @@ void CFpsParticleSystemSceneNode::Init()
     reallocateBuffers(true, false);
 }
 
+template<typename T, typename U> inline __typeof__(T() + U()) hPlus(T a, U b) { return a + b; }
+
 void CFpsParticleSystemSceneNode::render(void *renderData)
 {
     glitch::video::IVideoDriver *driver = m_sceneManager->m_unk_14;
@@ -256,8 +258,8 @@ void CFpsParticleSystemSceneNode::render(void *renderData)
                 project3DTo2D(particle.m_position, &position);
                 project3DTo2D(particle.m_unk_C, &lastPosition);
             } else {
-                project3DTo2D(particle.m_position + getAbsolutePosition(), &position);
-                project3DTo2D(particle.m_unk_C + getAbsolutePosition(), &lastPosition);
+                project3DTo2D(hPlus(particle.m_position, getAbsolutePosition()), &position);
+                project3DTo2D(hPlus(particle.m_unk_C, getAbsolutePosition()), &lastPosition);
             }
             const float angle = atan2(position.X - lastPosition.X, position.Y - lastPosition.Y);
             glitch::core::quaternion rotation;

@@ -10,13 +10,44 @@
 #include "game/XPlayerLeaderBoard.h"
 #define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
 #include "game/TrackingLog.h"
+#include "game/CMemoryStream.h"
+#include "anon/AchievementPerLevelData.h"
+#include "glitch/IDevice.h"
+#include "glitch/io/IFileSystem.h"
+#include "glitch/io/IWriteFile.h"
 #include <cstdio>
 
 namespace Menus {
 void OnAchievementEarned(int);
 
 }
-extern "C" void fn_0017ffe3(const std::vector<int> &);
+
+extern glitch::IDevice *g_device;
+
+bool AchievementPerLevelData::Save(const std::vector<int> &achievements)
+{
+    CMemoryStream data(0x400);
+    data.WriteInt(achievements.size());
+    if (achievements.size() != 0)
+        data.WriteData(&achievements[0], achievements.size() * sizeof(int));
+
+    glitch::io::IWriteFile *file = g_device->m_fileSystem->createAndWriteFile(FILE_NAME);
+    if (!file)
+        return false;
+    file->write(data.m_unk_0, data.m_unk_8);
+    file->drop();
+    return true;
+}
+
+void CTrophyManager::SaveCheckpoint(CMemoryStream &stream)
+{
+    stream.WriteInt(m_unk_30);
+    stream.WriteBool(m_unk_38);
+    stream.WriteBool(m_unk_39);
+    stream.WriteBool(m_unk_49);
+    stream.WriteData(&m_levelStatistics, 0x20);
+    AchievementPerLevelData::Save(m_achievementsThisLevel);
+}
 
 void CTrophyManager::OnSpLevelSuccess()
 {
@@ -152,8 +183,6 @@ void CTrophyManager::OnMpKill(bool headshot)
     TrackingLog::GetInstance()->AddEntry(0x7a0, -1, mapID, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }
 
-extern "C" void __attribute__((regparm(1))) fn_0017ffe3(const std::vector<int> &);
-
 void CTrophyManager::UnlockTrophy(int trophyID)
 {
     int id = trophyID;
@@ -169,7 +198,7 @@ void CTrophyManager::UnlockTrophy(int trophyID)
 
     m_unk_0[trophyID] = true;
     m_achievementsThisLevel.push_back(trophyID);
-    fn_0017ffe3(m_achievementsThisLevel);
+    AchievementPerLevelData::Save(m_achievementsThisLevel);
 
     CGameProgress::GetInstance()->m_upgradesManager.GiveRewardAchievement();
     Menus::OnAchievementEarned(trophyID);

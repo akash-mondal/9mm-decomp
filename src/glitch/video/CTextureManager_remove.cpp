@@ -3,6 +3,8 @@
 #include "glitch/video/ITexture.h"
 #include <algorithm>
 
+template<typename T, typename U> inline bool isDifferentRef(const T &a, const U &b) { return a != b; }
+
 namespace glitch {
 namespace video {
 
@@ -11,7 +13,7 @@ bool CTextureManager::removeTexture(ITexture *texture)
     bool removed = false;
     if (texture) {
         std::vector<ITexture *>::iterator it = std::find(m_unk_68.begin(), m_unk_68.end(), texture);
-        if (m_unk_68.end() != it)
+        if (isDifferentRef(it, m_unk_68.end()))
             m_unk_68.erase(it);
 
         const unsigned int flags = texture->m_unk_24;

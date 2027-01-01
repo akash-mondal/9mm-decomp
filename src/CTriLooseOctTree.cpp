@@ -30,9 +30,19 @@ CTriLooseOctTreeNode::CTriLooseOctTreeNode(const glitch::core::aabbox3df &box, i
     m_unk_1C = quarter + box.getExtent() * 0.5f;
 }
 
-static inline unsigned char GetSides(float value, float lower, float upper, unsigned char positive, unsigned char negative)
+static inline unsigned char GetXSides(const glitch::core::aabbox3df &box, const glitch::core::vector3df &p)
 {
-    return (value > lower ? positive : 0) | (value < upper ? negative : 0);
+    return (p.X > box.MinEdge.X ? CTriLooseOctTreeNode::FLAGS_X_POZE : 0) | (box.MaxEdge.X > p.X ? CTriLooseOctTreeNode::FLAGS_X_NEGE : 0);
+}
+
+static inline unsigned char GetYSides(const glitch::core::aabbox3df &box, const glitch::core::vector3df &p)
+{
+    return (p.Y > box.MinEdge.Y ? CTriLooseOctTreeNode::FLAGS_Y_POZE : 0) | (box.MaxEdge.Y > p.Y ? CTriLooseOctTreeNode::FLAGS_Y_NEGE : 0);
+}
+
+static inline unsigned char GetZSides(const glitch::core::aabbox3df &box, const glitch::core::vector3df &p)
+{
+    return (p.Z > box.MinEdge.Z ? CTriLooseOctTreeNode::FLAGS_Z_POZE : 0) | (box.MaxEdge.Z > p.Z ? CTriLooseOctTreeNode::FLAGS_Z_NEGE : 0);
 }
 
 inline unsigned char CTriLooseOctTreeNode::GetBoxFlags(const glitch::core::aabbox3df &box) const
@@ -60,37 +70,31 @@ unsigned char CTriLooseOctTreeNode::GetLineIntersFlags(const glitch::core::line3
     if (line.end.X != line.start.X) {
         const float inverse = 1.0f / (line.end.X - line.start.X);
         float t = (m_unk_4.MinEdge.X - line.start.X) * inverse;
-        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
-        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
-        hits |= FLAGS_X_POZE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        glitch::core::vector3df p = line.start + line.getVector() * t;
+        hits |= FLAGS_X_POZE & GetYSides(m_unk_4, p) & GetZSides(m_unk_4, p);
         t = (m_unk_4.MaxEdge.X - line.start.X) * inverse;
-        y = t * (line.end.Y - line.start.Y) + line.start.Y;
-        z = t * (line.end.Z - line.start.Z) + line.start.Z;
-        hits |= FLAGS_X_NEGE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        p = line.start + line.getVector() * t;
+        hits |= FLAGS_X_NEGE & GetYSides(m_unk_4, p) & GetZSides(m_unk_4, p);
     }
 
     if (line.start.Y != line.end.Y) {
         const float inverse = 1.0f / (line.end.Y - line.start.Y);
         float t = (m_unk_4.MinEdge.Y - line.start.Y) * inverse;
-        float x = t * (line.end.X - line.start.X) + line.start.X;
-        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
-        hits |= FLAGS_Y_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        glitch::core::vector3df p = line.start + line.getVector() * t;
+        hits |= FLAGS_Y_POZE & GetXSides(m_unk_4, p) & GetZSides(m_unk_4, p);
         t = (m_unk_4.MaxEdge.Y - line.start.Y) * inverse;
-        x = t * (line.end.X - line.start.X) + line.start.X;
-        z = t * (line.end.Z - line.start.Z) + line.start.Z;
-        hits |= FLAGS_Y_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
+        p = line.start + line.getVector() * t;
+        hits |= FLAGS_Y_NEGE & GetXSides(m_unk_4, p) & GetZSides(m_unk_4, p);
     }
 
     if (line.start.Z != line.end.Z) {
         const float inverse = 1.0f / (line.end.Z - line.start.Z);
         float t = (m_unk_4.MinEdge.Z - line.start.Z) * inverse;
-        float x = t * (line.end.X - line.start.X) + line.start.X;
-        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
-        hits |= FLAGS_Z_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
+        glitch::core::vector3df p = line.start + line.getVector() * t;
+        hits |= FLAGS_Z_POZE & GetXSides(m_unk_4, p) & GetYSides(m_unk_4, p);
         t = (m_unk_4.MaxEdge.Z - line.start.Z) * inverse;
-        x = t * (line.end.X - line.start.X) + line.start.X;
-        y = t * (line.end.Y - line.start.Y) + line.start.Y;
-        hits |= FLAGS_Z_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
+        p = line.start + line.getVector() * t;
+        hits |= FLAGS_Z_NEGE & GetXSides(m_unk_4, p) & GetYSides(m_unk_4, p);
     }
 
     glitch::core::aabbox3df box(line.start);

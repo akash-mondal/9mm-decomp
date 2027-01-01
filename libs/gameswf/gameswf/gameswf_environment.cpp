@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_value.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -10,6 +13,16 @@
 #include "gameswf/gameswf_log.h"
 #include "gameswf/gameswf_function.h"
 #include "gameswf/gameswf_render.h"
+#include "gameswf/gameswf_impl.h"
+
+// the headers of the engine carry declarations of gameswf of their own
+#define gameswf gameswf_of_engine
+#define swf swf_of_engine
+#include "glitch/video/CTextureManager.h"
+#include "glitch/video/IVideoDriver.h"
+#include "glitch/video/ITexture.h"
+#undef gameswf
+#undef swf
 
 #if TU_CONFIG_LINK_TO_LIB3DS == 1
 	#include "extensions/lib3ds/gameswf_3ds_inst.h"
@@ -94,6 +107,12 @@ namespace gameswf
 	}
 
 	// url=="" means that the load_file() works as unloadMovie(target)
+	static inline glitch::video::ITexture* load_texture(player* player, const char* name)
+	{
+		glitch::video::IVideoDriver* driver = (glitch::video::IVideoDriver*) player->m_context->m_user_data;
+		return driver->m_textureManager->getTexture(name, (const char*) NULL).get();
+	}
+
 	character* as_environment::load_file(const char* url, const as_value& target_value)
 	{
 		character* target = cast_to<character>(find_target(target_value));
@@ -104,7 +123,7 @@ namespace gameswf
 		}
 
 		// is unloadMovie() ?
-		if (strlen(url) == 0)
+		if (url[0] == 0)
 		{
 			character* parent = target->get_parent();
 			if (parent)
@@ -122,9 +141,6 @@ namespace gameswf
 		tu_string fn = get_full_url(get_player()->get_workdir(), url);
 		switch (get_file_type(fn.c_str()))
 		{
-			default:
-				break;
-
 			case SWF:
 			{
 				movie_definition*	md = get_player()->create_movie(fn.c_str());
@@ -137,46 +153,55 @@ namespace gameswf
 
 			case X3DS:
 			{
-#if TU_CONFIG_LINK_TO_LIB3DS == 0
 				log_error("gameswf is not linked to lib3ds -- can't load 3DS file\n");
-#else
-				x3ds_definition* x3ds = create_3ds_definition(get_player(), fn.c_str());
-				if (x3ds)
-				{
-					if (x3ds->is_loaded())
-					{
-						rect bound;
-						target->get_bound(&bound);
-						x3ds->set_bound(bound);
-						return target->replace_me(x3ds);
-					}
-				}
-#endif
 				break;
 			}
 
 			case JPG:
 			{
-#if TU_CONFIG_LINK_TO_JPEGLIB == 0
 				log_error("gameswf is not linked to jpeglib -- can't load jpeg image data!\n");
-#else
-				image_rgb* im = read_jpeg(fn.c_str());
-				if (im)
-				{
-					bitmap_info* bi = render::create_bitmap_info_rgb(im);
-					destruct(im);
-
-					bitmap_character*	jpeg = new (swf::MEM_HINT_0) bitmap_character(get_player(), bi);
-					return target->replace_me(jpeg);
-				}
-#endif
 				break;
+			}
+
+			default:
+			{
+				// any other file is an image for the host
+				character* parent = target->get_parent();
+				if (parent == NULL)
+				{
+					log_error("character can't replace _root\n");
+					break;
+				}
+
+				glitch::video::ITexture* texture = NULL;
+				if (s_texture_loader_callback)
+				{
+					int width = 0;
+					int height = 0;
+					texture = s_texture_loader_callback(fn.c_str(), width, height);
+				}
+				if (texture == NULL)
+				{
+					texture = load_texture(get_player(), fn.c_str());
+					if (texture == NULL)
+					{
+						break;
+					}
+				}
+
+				bitmap_info* bi = s_render_handler->create_bitmap_info_texture(texture);
+				bitmap_character* bitmap = new (swf::MEM_HINT_0) bitmap_character(get_player(), bi);
+				character* ch = get_player()->create_generic_character(bitmap, parent, 0);
+				ch->m_parent = parent;
+				parent->replace_display_object(ch, target->get_name().c_str(), target->get_depth(), NULL, NULL, NULL,
+					target->get_ratio(), target->get_clip_depth());
+				return ch;
 			}
 		}
 
 		return NULL;
-
 	}
+
 
 
 	as_value	as_environment::get_variable(const tu_string& varname, const array<with_stack_entry>& with_stack, int* with_stack_index) const

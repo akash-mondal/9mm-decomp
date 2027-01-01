@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // as_point.cpp	-- Julien Hamaide <julien.hamaide@gmail.com>	2008
 
 // This source code has been donated to the Public Domain.  Do

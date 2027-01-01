@@ -200,7 +200,7 @@ inline CComponentGrenade::CComponentGrenade()
 {
 }
 
-inline CComponentHighway::CComponentHighway()
+inline CComponentHighway::CComponentHighway() throw()
 {
 }
 

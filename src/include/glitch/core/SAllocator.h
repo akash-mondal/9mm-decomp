@@ -56,7 +56,7 @@ template<typename T, unsigned char ALIGN> struct SAlignedAllocator {
     }
     void deallocate(pointer p, size_type) { GlitchFree(reinterpret_cast<void**>(p)[-1]); }
     size_type max_size() const { return size_type(-1) / sizeof(T); }
-    void construct(pointer p, const T& v) { ::new ((void*)p) T(v); }
+    void construct(pointer p, const T& v) { new ((void*)p) T(v); }
     void destroy(pointer p) { p->~T(); }
 };
 } }

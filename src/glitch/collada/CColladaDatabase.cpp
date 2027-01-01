@@ -110,11 +110,63 @@ template<typename T> inline bool findByName(const SCollada::SLibrary<T> &library
     return false;
 }
 
-inline bool findByName(const SLibraryAnimationClips &library, const char *name, const SAnimationClip *&clip)
+// the library that holds objects of a kind
+inline const SCollada::SLibrary<SAnimation> &getLibrary(const SCollada *collada, const SAnimation *)
 {
-    const int count = library.m_unk_0;
+    return collada->m_animations;
+}
+
+inline const SLibraryAnimationClips &getLibrary(const SCollada *collada, const SAnimationClip *)
+{
+    return collada->m_animationClips;
+}
+
+inline const SCollada::SLibrary<SImage> &getLibrary(const SCollada *collada, const SImage *)
+{
+    return collada->m_images;
+}
+
+inline const SCollada::SLibrary<SEffect> &getLibrary(const SCollada *collada, const SEffect *)
+{
+    return collada->m_effects;
+}
+
+inline const SCollada::SLibrary<SMaterial> &getLibrary(const SCollada *collada, const SMaterial *)
+{
+    return collada->m_materials;
+}
+
+inline const SCollada::SLibrary<SGeometry> &getLibrary(const SCollada *collada, const SGeometry *)
+{
+    return collada->m_geometries;
+}
+
+inline const SCollada::SLibrary<SController> &getLibrary(const SCollada *collada, const SController *)
+{
+    return collada->m_controllers;
+}
+
+inline const SCollada::SLibrary<SVisualScene> &getLibrary(const SCollada *collada, const SVisualScene *)
+{
+    return collada->m_visualScenes;
+}
+
+template<typename T> inline bool findObject(const SCollada *collada, const char *name, T *&object)
+{
+    const int count = getLibrary(collada, object).m_count;
     for (int i = 0; i < count; ++i) {
-        clip = &library.m_unk_4[i];
+        object = &getLibrary(collada, object).m_items[i];
+        if (!strcmp(getObjectName(*object), name))
+            return true;
+    }
+    return false;
+}
+
+inline bool findObject(const SCollada *collada, const char *name, const SAnimationClip *&clip)
+{
+    const int count = collada->m_animationClips.m_unk_0;
+    for (int i = 0; i < count; ++i) {
+        clip = &collada->m_animationClips.m_unk_4[i];
         if (!strcmp(clip->pad_0, name))
             return true;
     }
@@ -743,6 +795,14 @@ template<typename T> inline void attachChild(CSceneNode *node, T *child)
 
 }
 
+// a position, rotation or scale of the file, copied for a call
+template<typename T> struct SFileValue {
+    SFileValue(const T &value) { reinterpret_cast<T &>(m_values) = value; }
+    operator const T &() const { return reinterpret_cast<const T &>(m_values); }
+
+    float m_values[sizeof(T) / sizeof(float)];
+};
+
 CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *description, CRootSceneNode *root) const
 {
     CSceneNode *node = 0;
@@ -831,11 +891,9 @@ CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *
     }
 
     node->setName(description->m_unk_4);
-    const core::vector3df position(description->m_unk_C);
-    node->setPosition(position);
-    const core::quaternion rotation(description->m_unk_18);
-    node->setRotation(rotation);
-    node->setScale(core::vector3df(description->m_unk_28));
+    node->setPosition(SFileValue<core::vector3df>(description->m_unk_C));
+    node->setRotation(SFileValue<core::quaternion>(description->m_unk_18));
+    node->setScale(SFileValue<core::vector3df>(description->m_unk_28));
     node->setVisible(description->m_unk_34 != 0);
 
     for (int i = 0; i < description->m_unk_38; ++i) {
@@ -928,60 +986,69 @@ void *CColladaDatabase::find(const char *name, unsigned int &kinds) const
 {
     enum { ANIMATION = 1, ANIMATION_CLIP = 2, IMAGE = 4, EFFECT = 8, MATERIAL = 0x10, GEOMETRY = 0x20, CONTROLLER = 0x40, VISUAL_SCENE = 0x80 };
 
+    void *result;
     if (kinds & ANIMATION) {
         SAnimation *animation;
-        if (findByName(getCollada()->m_animations, name, animation)) {
+        if (findObject(getCollada(), name, animation)) {
+            result = animation;
             kinds = ANIMATION;
-            return animation;
+            return result;
         }
     }
     if (kinds & ANIMATION_CLIP) {
         const SAnimationClip *clip;
-        if (findByName(getCollada()->m_animationClips, name, clip)) {
+        if (findObject(getCollada(), name, clip)) {
+            result = const_cast<SAnimationClip *>(clip);
             kinds = ANIMATION_CLIP;
-            return const_cast<SAnimationClip *>(clip);
+            return result;
         }
     }
     if (kinds & IMAGE) {
         SImage *image;
-        if (findByName(getCollada()->m_images, name, image)) {
+        if (findObject(getCollada(), name, image)) {
+            result = image;
             kinds = IMAGE;
-            return image;
+            return result;
         }
     }
     if (kinds & EFFECT) {
         SEffect *effect;
-        if (findByName(getCollada()->m_effects, name, effect)) {
+        if (findObject(getCollada(), name, effect)) {
+            result = effect;
             kinds = EFFECT;
-            return effect;
+            return result;
         }
     }
     if (kinds & MATERIAL) {
         SMaterial *material;
-        if (findByName(getCollada()->m_materials, name, material)) {
+        if (findObject(getCollada(), name, material)) {
+            result = material;
             kinds = MATERIAL;
-            return material;
+            return result;
         }
     }
     if (kinds & GEOMETRY) {
         SGeometry *geometry;
-        if (findByName(getCollada()->m_geometries, name, geometry)) {
+        if (findObject(getCollada(), name, geometry)) {
+            result = geometry;
             kinds = GEOMETRY;
-            return geometry;
+            return result;
         }
     }
     if (kinds & CONTROLLER) {
         SController *controller;
-        if (findByName(getCollada()->m_controllers, name, controller)) {
+        if (findObject(getCollada(), name, controller)) {
+            result = controller;
             kinds = CONTROLLER;
-            return controller;
+            return result;
         }
     }
     if (kinds & VISUAL_SCENE) {
         SVisualScene *scene;
-        if (findByName(getCollada()->m_visualScenes, name, scene)) {
+        if (findObject(getCollada(), name, scene)) {
+            result = scene;
             kinds = VISUAL_SCENE;
-            return scene;
+            return result;
         }
     }
     return 0;

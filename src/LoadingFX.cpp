@@ -17,11 +17,11 @@ void LoadingFX::OnFSCommand(const char *text, const char *text2)
 {
 }
 
-int LoadingFX::Load(const char *text, gameswf::player_context *a_player_context)
+void LoadingFX::Load(const char *text, gameswf::player_context *a_player_context)
 {
     gameswf::player_context *a_player_context2 = RenderFX::CreateContext(m_initializationParameters);
     m_player_context = a_player_context2;
-    return RenderFX::Load(text, a_player_context2);
+    RenderFX::Load(text, a_player_context2);
 }
 
 void LoadingFX::Unload()

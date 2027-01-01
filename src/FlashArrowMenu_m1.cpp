@@ -75,6 +75,16 @@ int FlashArrowMenu::DetermineActiveIndexAfterSlide()
     return -1;
 }
 
+static inline void SetElementPosition(FlashManager *manager, const std::vector<std::string> &names, const std::vector<glitch::core::position2d<int> > &positions, int index)
+{
+    manager->SetPosition(names[index].c_str(), positions[index].X, positions[index].Y);
+}
+
+static inline glitch::core::position2d<int> &GetPosition(std::vector<glitch::core::position2d<int> > &positions, int index)
+{
+    return positions[index];
+}
+
 void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bool showAll)
 {
     if (m_unk_10.empty() || m_unk_1C.empty())
@@ -84,67 +94,46 @@ void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bo
         return;
 
     FlashManager *manager = FlashManager::GetInstance();
-    const float yScale = manager->m_unk_B8;
     const float xScale = manager->m_unk_B4;
+    const float yScale = manager->m_unk_B8;
 
-    if (!m_unk_184)
-    {
-        for (size_t index = 0; index < m_unk_1C.size(); ++index)
-        {
-            if ((int)index == contentIndex)
-            {
-                m_unk_1C[index].X = m_unk_158;
-                m_unk_1C[index].Y = m_unk_15C;
+    if (!m_unk_184) {
+        for (int index = 0; index < m_unk_1C.size(); ++index) {
+            if (index == contentIndex) {
+                glitch::core::position2d<int> &position = GetPosition(m_unk_1C, index);
+                position.X = m_unk_158;
+                position.Y = m_unk_15C;
                 if (setPositions)
-                    manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
-                continue;
+                    SetElementPosition(manager, m_unk_10, m_unk_1C, index);
+            } else if (index < contentIndex) {
+                GetPosition(m_unk_1C, index).X = m_unk_158 - (contentIndex - index) * (m_unk_138.getWidth() + m_unk_130 / xScale);
+                GetPosition(m_unk_1C, index).Y = m_unk_15C;
+                SetElementPosition(manager, m_unk_10, m_unk_1C, index);
+            } else if (index > contentIndex) {
+                GetPosition(m_unk_1C, index).X = m_unk_158 + (index - contentIndex) * (m_unk_138.getWidth() + m_unk_130 / xScale);
+                GetPosition(m_unk_1C, index).Y = m_unk_15C;
+                SetElementPosition(manager, m_unk_10, m_unk_1C, index);
             }
-
-            const float spacing = (float)(m_unk_138.LowerRightCorner.X - m_unk_138.UpperLeftCorner.X) + (float)m_unk_130 / xScale;
-
-            if ((int)index < contentIndex)
-            {
-                m_unk_1C[index].X = (int)((float)m_unk_158 - (float)(contentIndex - (int)index) * spacing);
-            }
-            else
-            {
-                m_unk_1C[index].X = (int)((float)m_unk_158 + (float)((int)index - contentIndex) * spacing);
-            }
-
-            m_unk_1C[index].Y = m_unk_15C;
-            manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
         }
-    }
-    else
-    {
-        for (size_t index = 0; index < m_unk_1C.size(); ++index)
-        {
-            if ((int)index == contentIndex)
-            {
-                m_unk_1C[index].X = m_unk_158;
-                m_unk_1C[index].Y = m_unk_15C;
+    } else {
+        for (int index = 0; index < m_unk_1C.size(); ++index) {
+            if (index == contentIndex) {
+                glitch::core::position2d<int> &position = GetPosition(m_unk_1C, index);
+                position.X = m_unk_158;
+                position.Y = m_unk_15C;
                 if (setPositions)
-                    manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
-                continue;
+                    SetElementPosition(manager, m_unk_10, m_unk_1C, index);
+            } else if (index < contentIndex) {
+                GetPosition(m_unk_1C, index).X = m_unk_158;
+                GetPosition(m_unk_1C, index).Y = m_unk_15C - (contentIndex - index) * (m_unk_138.getHeight() + m_unk_130 / yScale);
+                SetElementPosition(manager, m_unk_10, m_unk_1C, index);
+            } else if (index > contentIndex) {
+                GetPosition(m_unk_1C, index).X = m_unk_158;
+                GetPosition(m_unk_1C, index).Y = m_unk_15C + (index - contentIndex) * (m_unk_138.getHeight() + m_unk_130 / yScale);
+                SetElementPosition(manager, m_unk_10, m_unk_1C, index);
             }
-
-            m_unk_1C[index].X = m_unk_158;
-            const float spacing = (float)(m_unk_138.LowerRightCorner.Y - m_unk_138.UpperLeftCorner.Y) + (float)m_unk_130 / yScale;
-
-            if ((int)index < contentIndex)
-            {
-                m_unk_1C[index].Y = (int)((float)m_unk_15C - (float)(contentIndex - (int)index) * spacing);
-            }
-            else
-            {
-                m_unk_1C[index].Y = (int)((float)m_unk_15C + (float)((int)index - contentIndex) * spacing);
-            }
-
-            manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
         }
-
-        if (showAll)
-        {
+        if (showAll) {
             FlashManager *visibleManager = FlashManager::GetInstance();
             for (size_t index = 0; index < m_unk_10.size(); ++index)
                 visibleManager->SetVisible(m_unk_10[index].c_str(), true, false);

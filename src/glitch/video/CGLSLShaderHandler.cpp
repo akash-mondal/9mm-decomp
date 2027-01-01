@@ -24,6 +24,8 @@ bool glitch::video::CGLSLShaderHandler::initShaderHandler(glitch::video::IShader
 
 extern "C" const unsigned char *glGetString(unsigned int);
 
+#include "glitch/core/fast_atof.h"
+
 namespace glitch { namespace core {
 const char *fast_atof_move(const char *, float &);
 }}
@@ -44,8 +46,7 @@ bool CGLSLShaderHandler::doVersionCheck(unsigned int)
             versionString = versionString.substr(dotPos - 1, versionString.length() - dotPos + 1);
     }
 
-    float version;
-    glitch::core::fast_atof_move(versionString.c_str(), version);
+    const float version = glitch::core::fast_atof(versionString.c_str());
 
     unsigned int versionCode = static_cast<int>(version) * 100 +
                                static_cast<int>(ceilf((version - floorf(version)) * 10.0f));

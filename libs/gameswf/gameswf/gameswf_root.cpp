@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_root.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -10,6 +13,7 @@
 // http://sswf.sourceforge.net/SWFalexref.html
 // http://www.openswf.org
 
+#include "gameswf/engine_constants.h"
 #include "gameswf/gameswf_movie_def.h"
 #include "gameswf/gameswf_render.h"
 #include "gameswf/gameswf_root.h"

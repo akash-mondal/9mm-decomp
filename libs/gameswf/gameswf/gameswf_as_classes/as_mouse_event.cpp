@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // as_mouse_event.cpp	-- Vitaly Alexeev <tishka92@yahoo.com> 2008
 
 // This source code has been donated to the Public Domain.  Do
@@ -18,7 +21,7 @@ namespace gameswf
 		as_mouse_event*	obj = new (swf::MEM_HINT_0) as_mouse_event(player);
 
 		// methods
-		obj->builtin_member("CLICK", "click");
+		obj->builtin_member("CLICK", *player->m_string_cache.get("click"));
 
 
 		return obj;

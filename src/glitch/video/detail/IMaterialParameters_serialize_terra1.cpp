@@ -50,7 +50,7 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
     boost::counting_iterator<unsigned short> it = first;
     const boost::counting_iterator<unsigned short> last = boost::counting_iterator<unsigned short>(self()->getParameterCount());
     boost::counting_iterator<unsigned short> end = last;
-    for (; it != end; ++it) {
+    while (it != end) {
         const SShaderParameterDef *def = self()->getParameterDef(*it);
         attributes->push(getText(def->m_data.get()));
         attributes->addEnum("Type", static_cast<E_SHADER_PARAMETER_TYPE>(def->m_type), true);
@@ -59,13 +59,14 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
 
         const char *value = self()->getParameterBlock() + def->m_index;
         stringstreamc name;
-        if (def->m_arraySize == 1)
+        if (1 == def->m_arraySize)
             name << "value";
 
-        for (unsigned int i = 0, arraySize = def->m_arraySize; i != arraySize; ++i) {
+        int i = 0, arraySize = def->m_arraySize;
+        while (i != arraySize) {
             if (def->m_arraySize > 1) {
                 name.str("");
-                name << "[" << i << "]";
+                name << "[" << ((unsigned int)i) << "]";
             }
             core::matrix4 identity;
             identity.makeIdentity();
@@ -73,7 +74,7 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
             switch (def->getValueType()) {
             case 1:
                 attributes->addInt(name.str().c_str(), *reinterpret_cast<const int *>(value));
-                value += sizeof(int);
+                value = value + (sizeof(int));
                 break;
             case 2:
                 attributes->addVector2di(name.str().c_str(), *reinterpret_cast<const core::vector2di *>(value));
@@ -84,12 +85,12 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
                 value += sizeof(core::vector3di);
                 break;
             case 4:
-                attributes->addVector4di(name.str().c_str(), *reinterpret_cast<const core::vector4d<int> *>(value));
+                attributes->addVector4di(name.str().c_str(), *reinterpret_cast<const core::vector4d<int> *>(((const char*)value)));
                 value += sizeof(core::vector4d<int>);
                 break;
             case 5:
                 attributes->addFloat(name.str().c_str(), *reinterpret_cast<const float *>(value));
-                value += sizeof(float);
+                value = (sizeof(float)) + value;
                 break;
             case 6:
                 attributes->addVector2d(name.str().c_str(), *reinterpret_cast<const core::vector2df *>(value));
@@ -108,14 +109,14 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
                     attributes->addMatrix(name.str().c_str(), *matrix);
                 else
                     attributes->addMatrix(name.str().c_str(), identity);
-                value += sizeof(core::matrix4 *);
+                value = value + (sizeof(core::matrix4 *));
                 break;
             case 12:
             case 13:
             case 14:
             case 15:
                 attributes->addTexture(name.str().c_str(), *reinterpret_cast<const boost::intrusive_ptr<ITexture> *>(value));
-                value += sizeof(boost::intrusive_ptr<ITexture>);
+                value = value + (sizeof(boost::intrusive_ptr<ITexture>));
                 break;
             case 16:
                 attributes->addColor(name.str().c_str(), *reinterpret_cast<const SColor *>(value));
@@ -126,14 +127,16 @@ void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attribute
                 value += sizeof(SColorf);
                 break;
             case 18:
-                attributes->addLight(name.str().c_str(), *reinterpret_cast<const boost::intrusive_ptr<CLight> *>(value));
+                attributes->addLight(name.str().c_str(), *reinterpret_cast<const boost::intrusive_ptr<CLight> *>(((const char*)value)));
                 value += sizeof(boost::intrusive_ptr<CLight>);
                 break;
             default:
                 break;
             }
+            i = i + 1;
         }
         attributes->pop();
+        ++it;
     }
 }
 
@@ -192,7 +195,7 @@ void IMaterialParameters<T0, T1>::deserializeAttributes(io::IAttributes *attribu
                 if (matrix.isIdentity()) {
                     *reinterpret_cast<core::matrix4 **>(value) = 0;
                 } else {
-                    *reinterpret_cast<core::matrix4 **>(value) = new (memory::Matrix4Pool) core::matrix4(matrix, core::matrix4::EM4CONST_COPY);
+                    *reinterpret_cast<core::matrix4 **>(value) = ::new (memory::Matrix4Pool) core::matrix4(matrix, core::matrix4::EM4CONST_COPY);
                 }
                 value += sizeof(core::matrix4 *);
                 break;

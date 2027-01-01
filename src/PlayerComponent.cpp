@@ -1287,19 +1287,17 @@ void PlayerComponent::OnEvent(int event, const void *data)
         } else if (strcmp(name, "RELOAD_END") == 0) {
             bool shotgun = CurrentWeaponShotgun();
             static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->IsBenelli();
-            CComponentWeapon *weapon = static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon;
+            CWeaponComponent *component = static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent());
             int shells;
-            if (shotgun) {
-                if (CGameProgress::GetInstance()->m_upgradesManager.IsXMagUnlocked(weapon->m_unk_48))
-                    shells = 8;
-                else
-                    shells = 4;
-            } else
+            if (shotgun && CGameProgress::GetInstance()->m_upgradesManager.IsXMagUnlocked(component->m_componentWeapon->m_unk_48))
+                shells = 8;
+            else
                 shells = 4;
             if (shotgun) {
                 CLevel::GetLevel()->m_weaponManager->ReloadCurrentWeapon(shells);
                 m_unk_1D6 = true;
-            } else {
+            }
+            if (!shotgun) {
                 CLevel::GetLevel()->m_weaponManager->ReloadCurrentWeapon(0);
                 m_unk_1D6 = false;
             }
@@ -1327,10 +1325,7 @@ void PlayerComponent::BeforeReload()
         static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ClearRadarTargets();
 }
 
-static inline bool IsNeighbourAt(CZone *zone, int id)
-{
-    return std::find(zone->m_unk_F8.begin(), zone->m_unk_F8.end(), id) != zone->m_unk_F8.end();
-}
+template<typename T, typename U> inline bool hIsDifferentRef(const T &a, const U &b) { return a != b; }
 
 void PlayerComponent::CheckInteract(bool active)
 {
@@ -1342,54 +1337,61 @@ void PlayerComponent::CheckInteract(bool active)
     if (active && !m_unk_1B8) {
         std::vector<CGameObject *> objects;
         CZone *zone = m_gameObject->m_unk_CC;
-        for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); ++it) {
+        for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); hIsDifferentRef(it, zone->m_unk_54.end()); ++it) {
             if ((*it)->m_interactiveComponent && (*it)->m_interactiveComponent->m_unk_D)
                 objects.push_back(*it);
         }
 
         CZonesManager *zones = CZonesManager::GetInstance();
-        for (std::vector<CZone *>::iterator other = zones->m_unk_24.begin(); other != zones->m_unk_24.end(); ++other) {
-            if (IsNeighbourAt(*other, m_gameObject->m_unk_CC->m_unk_44)) {
+        for (std::vector<CZone *>::iterator other = zones->m_unk_24.begin(); hIsDifferentRef(other, zones->m_unk_24.end()); ++other) {
+            CZone *candidate = *other;
+            if (hIsDifferentRef(std::find(candidate->m_unk_F8.begin(), candidate->m_unk_F8.end(), static_cast<int>(m_gameObject->m_unk_CC->m_unk_44)), candidate->m_unk_F8.end())) {
                 CZone *neighbour = *other;
-                for (std::vector<CGameObject *>::iterator it = neighbour->m_unk_54.begin(); it != neighbour->m_unk_54.end(); ++it) {
+                for (std::vector<CGameObject *>::iterator it = neighbour->m_unk_54.begin(); hIsDifferentRef(it, neighbour->m_unk_54.end()); ++it) {
                     if ((*it)->m_interactiveComponent && (*it)->m_interactiveComponent->m_unk_D)
                         objects.push_back(*it);
                 }
             }
         }
 
-        for (std::vector<CGameObject *>::iterator it = objects.begin(); it != objects.end(); ++it) {
+        for (std::vector<CGameObject *>::iterator it = objects.begin(); hIsDifferentRef(objects.end(), it); ++it) {
             Capsule body;
-            body.m_unk_0 = m_gameObject->GetPosition();
+            body.m_unk_0 = glitch::core::vector3df(m_gameObject->GetPosition());
             body.m_unk_C = glitch::core::vector3df(0.0f, 0.0f, m_gameObject->GetHeight()) + body.m_unk_0;
             body.m_unk_18 = m_gameObject->GetRadius();
 
             glitch::core::matrix4 transform;
-            glitch::core::quaternion rotation;
             if ((*it)->GetSceneNode()) {
                 transform = (*it)->GetSceneNode()->getAbsoluteTransformation();
             } else {
+                glitch::core::quaternion rotation;
                 (*it)->GetQuaternionRotation(rotation);
                 transform = rotation.getMatrix();
                 transform.postScale((*it)->m_scale);
-                transform.setTranslation((*it)->m_unk_58);
+                const glitch::core::vector3df &translation = (*it)->m_unk_58;
+                transform[12] = translation.X;
+                transform[13] = translation.Y;
+                transform[14] = translation.Z;
             }
             glitch::core::matrix4 inverse;
             transform.getInverse(inverse);
             inverse.transformVect(body.m_unk_0);
             inverse.transformVect(body.m_unk_C);
 
-            if ((*it)->m_interactiveComponent->CheckAngle(m_gameObject) &&
-                body.TestCapsuleIntersection((*it)->m_interactiveComponent->GetInteractCapsule())) {
-                found = *it;
-                (*it)->m_interactiveComponent->ShowInteractInterface(true);
+            if ((*it)->m_interactiveComponent->CheckAngle(m_gameObject)) {
+                if (body.TestCapsuleIntersection((*it)->m_interactiveComponent->GetInteractCapsule())) {
+                    found = *it;
+                    (*it)->m_interactiveComponent->ShowInteractInterface(true);
+                } else {
+                    (*it)->m_interactiveComponent->ShowInteractInterface(false);
+                }
             } else {
                 (*it)->m_interactiveComponent->ShowInteractInterface(false);
             }
         }
     }
 
-    if (m_unk_1B4 != found) {
+    if (hIsDifferentRef(m_unk_1B4, found)) {
         if (m_unk_1B4)
             m_unk_1B4->m_interactiveComponent->ShowInteractInterface(false);
         m_unk_1B4 = found;
@@ -1528,7 +1530,7 @@ void PlayerComponent::UpdateFire()
     bool bulletTime = CBulletTime::GetInstance()->IsActive();
     bool shotgun = CurrentWeaponShotgun();
     if (m_unk_29 && !(m_isSprinting && ControlMovementActive())) {
-        m_unk_25C = std::max(m_unk_25C, 3000);
+        RequestAiming(3000);
         if (IsCrouching() && !CLevel::GetLevel()->m_unk_71) {
             static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->SetCrouching(false, true);
             m_unk_470 = 350;

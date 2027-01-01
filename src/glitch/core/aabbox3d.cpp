@@ -4,6 +4,8 @@
 #include "glitch/core/aabbox3d.h"
 #include "glitch/core/line3d.h"
 
+template<typename T, typename U> inline bool isGreater(T a, U b) { return a > b; }
+
 namespace glitch { namespace core {
 
 template<typename T>
@@ -51,7 +53,7 @@ bool aabbox3d<T>::intersectsWithLine_impl_1d(T boxMin, T boxMax, T start, T end,
         tMin = enter;
     if (leave < tMax)
         tMax = leave;
-    return tMin <= tMax;
+    return !isGreater(tMin, tMax);
 }
 
 template<typename T>

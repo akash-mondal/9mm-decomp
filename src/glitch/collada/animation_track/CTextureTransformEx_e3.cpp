@@ -18,32 +18,36 @@ enum {
     CHANNEL_SCALE_V
 };
 
+static inline void mul(CTextureTransformEx::SData &d, float w)
+{
+    d.m_unk_0 *= w;
+    d.m_unk_4 *= w;
+    d.m_unk_8 *= w;
+    d.m_unk_C *= w;
+    d.m_unk_10 *= w;
+}
+static inline void add(CTextureTransformEx::SData &d, const CTextureTransformEx::SData &s)
+{
+    d.m_unk_0 += s.m_unk_0;
+    d.m_unk_4 += s.m_unk_4;
+    d.m_unk_8 += s.m_unk_8;
+    d.m_unk_C += s.m_unk_C;
+    d.m_unk_10 += s.m_unk_10;
+}
 void CTextureTransformEx::getBlendedValueEx(void *values, float *weights, int count, void *result)
 {
     SData *source = static_cast<SData *>(values);
-    SData *target = static_cast<SData *>(result);
-    float translateU = 0.0f;
-    float translateV = 0.0f;
-    float rotation = 0.0f;
-    float scaleU = 1.0f;
-    float scaleV = 1.0f;
-    for (int i = 0; i < count; ++i) {
-        source[i].m_unk_0 *= weights[i];
-        source[i].m_unk_4 *= weights[i];
-        source[i].m_unk_8 *= weights[i];
-        source[i].m_unk_C *= weights[i];
-        source[i].m_unk_10 *= weights[i];
-        translateU += source[i].m_unk_0;
-        translateV += source[i].m_unk_4;
-        rotation += source[i].m_unk_8;
-        scaleU += source[i].m_unk_C;
-        scaleV += source[i].m_unk_10;
+    SData data;
+    data.m_unk_0 = 0.0f;
+    data.m_unk_4 = 0.0f;
+    data.m_unk_8 = 0.0f;
+    data.m_unk_C = 1.0f;
+    data.m_unk_10 = 1.0f;
+    for (int i = 0; i < count; ++i, ++source) {
+        mul(*source, weights[i]);
+        add(data, *source);
     }
-    target->m_unk_10 = scaleV;
-    target->m_unk_C = scaleU;
-    target->m_unk_8 = rotation;
-    target->m_unk_4 = translateV;
-    target->m_unk_0 = translateU;
+    *static_cast<SData *>(result) = data;
 }
 
 void CTextureTransformEx::getIdentityValue(void *value) const

@@ -210,6 +210,10 @@ void CAwarenessComponent::DetectTarget(CTarget &target)
     CAIController::GetInstance()->RegisterLastPositionOfTarget(m_unk_68, m_gameObject, m_zone);
 }
 
+template<typename T, typename U> inline bool hIsDifferentRef(const T &a, const U &b) { return a != b; }
+
+template<typename T> inline bool kIsSet(T a) { return a ? true : false; }
+
 void CAwarenessComponent::DetectTarget()
 {
     typedef std::vector<CZone *>::const_iterator ZoneIterator;
@@ -221,7 +225,7 @@ void CAwarenessComponent::DetectTarget()
     std::vector<CTarget> targets;
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
 
-    if (m_unk_7C) {
+    if (kIsSet(m_unk_7C)) {
         CTarget target;
         target.m_gameObject = m_unk_7C;
         target.m_unk_4 = TARGET_CHECK;
@@ -257,16 +261,16 @@ void CAwarenessComponent::DetectTarget()
 
     const int count = targets.size();
     m_unk_50 = count * 5 + 5;
-    if (count != 0) {
-        for (std::vector<CTarget>::iterator it = targets.begin(); targets.end() != it; ++it)
+    if (hIsDifferentRef(count, 0)) {
+        for (std::vector<CTarget>::iterator it = targets.begin(); hIsDifferentRef(targets.end(), it); ++it)
             DetectTarget(*it);
         std::sort(targets.begin(), targets.end());
 
-        m_unk_55 = (targets[0].m_unk_4 & TARGET_VISIBLE) != 0;
-        m_unk_56 = (targets[0].m_unk_4 & TARGET_IN_VIEW) != 0;
-        m_unk_58 = (targets[0].m_unk_4 & TARGET_IN_RANGE) != 0;
-        m_unk_59 = (targets[0].m_unk_4 & TARGET_WELL_IN_RANGE) != 0;
-        m_unk_5A = (targets[0].m_unk_4 & TARGET_IN_MELEE) != 0;
+        m_unk_55 = hIsDifferentRef((targets[0].m_unk_4 & TARGET_VISIBLE), 0);
+        m_unk_56 = hIsDifferentRef((targets[0].m_unk_4 & TARGET_IN_VIEW), 0);
+        m_unk_58 = hIsDifferentRef((targets[0].m_unk_4 & TARGET_IN_RANGE), 0);
+        m_unk_59 = hIsDifferentRef((targets[0].m_unk_4 & TARGET_WELL_IN_RANGE), 0);
+        m_unk_5A = hIsDifferentRef((targets[0].m_unk_4 & TARGET_IN_MELEE), 0);
         m_unk_68 = targets[0].m_unk_10;
         m_zone = targets[0].m_zone;
         m_unk_64 = targets[0].m_unk_C;

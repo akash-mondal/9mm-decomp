@@ -1,4 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#define NO_DYNAMIC_LIGHT_BODY
 #include "glitch/ps/PSConstants.h"
 #include <iostream>
 #include "glitch/collada/CSkinnedMesh.h"
@@ -68,11 +69,13 @@ void CSkinnedMesh::skin(unsigned int index)
     m_unk_4C[index].m_unk_C->skin(m_unk_4C[index], m_mesh->getMeshBuffer(index).get());
 }
 
+template<typename T> inline bool hIsNull(T a) { return !a; }
+
 void CSkinnedMesh::instanciateMesh(video::IVideoDriver *driver, CRootSceneNode *root)
 {
     const char *name = m_skin->m_unk_70 + 1;
     boost::intrusive_ptr<IMesh> mesh = m_colladaDatabase.constructGeometry(driver, name);
-    if (!mesh) {
+    if (hIsNull(mesh)) {
         mesh = m_colladaDatabase.constructController(driver, name, root);
     }
     if (mesh) {

@@ -42,8 +42,7 @@ void setDepthMask(const boost::intrusive_ptr<CMaterial> &material, bool enable)
         pass.m_unk_4 = previous | 0x100000;
     else
         pass.m_unk_4 = previous & ~0x100000;
-    bool wasSet = (previous & 0x100000) != 0;
-    if (enable != wasSet)
+    if (static_cast<bool>((previous & 0x100000) >> 20) != enable)
         pass.m_unk_30 = true;
 }
 
@@ -60,8 +59,11 @@ void setDepthTestEnable(const boost::intrusive_ptr<CMaterial> &material, bool en
 {
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_4;
-    pass.m_unk_4 = enable ? previous | 0x80000 : previous & ~0x80000;
-    if (((previous & 0x80000) != 0) != enable)
+    if (enable)
+        pass.m_unk_4 = previous | 0x80000;
+    else
+        pass.m_unk_4 = previous & ~0x80000;
+    if (static_cast<bool>((previous & 0x80000) >> 19) != enable)
         pass.m_unk_30 = true;
 }
 
@@ -75,8 +77,11 @@ void setBlendEnable(const boost::intrusive_ptr<CMaterial> &material, bool enable
 {
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_4;
-    pass.m_unk_4 = enable ? previous | 0x10000 : previous & ~0x10000;
-    if (((previous & 0x10000) != 0) != enable)
+    if (enable)
+        pass.m_unk_4 = previous | 0x10000;
+    else
+        pass.m_unk_4 = previous & ~0x10000;
+    if (static_cast<bool>((previous & 0x10000) >> 16) != enable)
         pass.m_unk_30 = true;
 }
 

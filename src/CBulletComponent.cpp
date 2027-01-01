@@ -128,9 +128,11 @@ static inline void PlayEventAt(const char *event, glitch::core::vector3df positi
 
 namespace glitch { namespace core {
 
+template<typename T, typename U> inline __typeof__(T() + U()) hPlus(T a, U b) { return a + b; }
+
 inline void quaternion::getMatrix(matrix4 &dest) const
 {
-    const float x2 = X + X;
+    const float x2 = hPlus(X, X);
     const float xx = X * x2;
     const float y2 = Y + Y;
     const float z2 = Z + Z;

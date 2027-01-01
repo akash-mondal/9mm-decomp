@@ -195,14 +195,12 @@ void TrackingLog::SendData()
     if (m_entries[0].m_0 == 0)
         return;
 
-    const TrackingLogEntry *entry = m_entries;
-    for (int i = 1; i < 5; ++i) {
-        if (entry[1].m_0 == 0) {
+    for (int i = 0; i < 5; ++i) {
+        if (m_entries[i].m_0 == 0) {
             const int now = time(0);
             if (m_entries[0].m_4 - now < 12 * 60 * 60)
                 return;
         }
-        ++entry;
     }
 
     static unsigned int UDID;

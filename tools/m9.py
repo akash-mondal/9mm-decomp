@@ -110,6 +110,16 @@ def compare(a,z,bl):
     Y=list(md.disasm(m[o:stop],e))
     while len(X)>1 and X[-1].mnemonic=='nop' : X.pop()
     n=X[-1].address+len(X[-1].bytes)-a
+    def pointers(ao,q):
+        """a table of texts (static const char* const names[]): the linker chose the addresses, so every text it points to is compared, to the end of our table"""
+        k=0
+        while k<1000 and q+4*k+4<=len(m):
+            c=struct.unpack_from('<I',m,q+4*k)[0]-B; w_=image(ao+4*k,4)
+            if not 0<c<len(m): break
+            o=struct.unpack('<I',w_)[0] if w_ and len(w_)==4 else 0; x=m.find(b'\0',c)
+            if not 0x44e000<=o<0x514000 or x<0 or bytes(m[c:x+1])!=bytes(image(o,x+1-c) or b''): return False
+            k+=1
+        return k>0
     def data(ao,ac,i,imm=False):
         if not B<=ac<B+len(m): return False
         q=ac-B; M=[k.size for k in i.operands if k.type==X86.X86_OP_MEM]
@@ -119,8 +129,8 @@ def compare(a,z,bl):
                 if not 0<=C<n: return k>0
                 if struct.unpack('<I',image(ao+4*k,4) or bytes(4))[0]-a!=C: return False
             return True
-        if M and not imm and i.mnemonic!='lea': return image(ao,max(M))==m[q:q+max(M)]
-        x=m.find(b'\0',q); t=m[q:x+1]; return image(ao,len(t))==t
+        if M and not imm and i.mnemonic!='lea': return image(ao,max(M))==m[q:q+max(M)] or max(M)==4 and pointers(ao,q)
+        x=m.find(b'\0',q); t=m[q:x+1]; return image(ao,len(t))==t or pointers(ao,q)
     def pic(L): # address in the register of position independent code: call next; next: pop REG
         return next((v.address for u,v in zip(L,L[1:]) if u.bytes==b'\xe8\0\0\0\0' and v.mnemonic=='pop'),0)
     px=pic(X); py=pic(Y)
@@ -187,7 +197,7 @@ def compare(a,z,bl):
     if not out: out.append(('position',[f'{len(X)} instructions, {n} bytes'],[f'{len(Y)} instructions; same instructions, but another encoding, jump target or placement']))
     return False,min(.999,2*eq/max(1,len(X)+len(Y))),out
 class GccError(Exception): pass
-CC=G+'/cc1plus' # patched: PEEP_START sets the state of the scratch register search at the start of every function (TESTER_ISSUES 15)
+CC=os.environ.get('M9CC') or os.path.expanduser('~/9mm-private/gcc42/p/cc1plus') # tuned, same output as gcc42/b; patched: PEEP_START sets the state of the scratch register search at the start of every function (TESTER_ISSUES 15)
 def tables_in_text(s):
     """position independent code: the original compiler had HAVE_AS_GOTOFF_IN_DATA 0, so the jump tables stand in the code behind their jmp; ours writes them to .const"""
     if '@GOTOFF' not in s: return s
@@ -212,7 +222,7 @@ def compile_(path,inc,extra=(),start=None):
         r=subprocess.run([CC,'-quiet',*fl,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
         s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(tables_in_text(s)))
-        r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
+        r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj','--no-warn',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
         if r.returncode: raise GccError('assembler: '+r.stderr[:600])
         return d
     except BaseException: shutil.rmtree(d,ignore_errors=True); raise
@@ -288,6 +298,90 @@ def loose(v): # without addresses: only used to decide whether another start sta
 # numbers of all declarations, and GCC orders some tables by those: some functions fit only with it, others only without
 FLIP=100
 STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
+CCA=os.environ.get('M9CC') or os.path.expanduser('~/9mm-private/gcc42/p/cc1plus') # the tuned compiler: the same output, and with PEEP_ALL all start states in one run
+def _text(s):
+    s=s.replace('___stack_chk_fail_local','___stack_chk_fail'); return t9.as_apple(tables_in_text(re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s))))
+def _asm(s,o):
+    open(o[:-1]+'s','w',errors='surrogateescape').write(s); r=subprocess.run(['llvm-mc-18','-triple=i386-apple-macosx10.7','-filetype=obj','--no-warn',o[:-1]+'s','-o',o],capture_output=True,text=True,timeout=60)
+    if r.returncode: raise GccError('assembler: '+r.stderr[:600])
+def compile_all(path,inc,extra=(),flip=False):
+    """one compiler run for all start states -> folder with x.o (start 0), raw text, {function: (from, to, [(start, text)])} for those where other starts give other code"""
+    d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc); fl=[x for x in FL if x!='-msse3'] if flip else FL
+    try:
+        open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(open(src,errors='replace').read()))
+        I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(os.path.abspath(src))]
+        r=subprocess.run([CCA,'-quiet',*fl,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START='0',PEEP_ALL=','.join(map(str,STARTS[1:]))))
+        if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
+        raw=open(d+'/x.s','rb').read(); V={}
+        for l in open(d+'/x.pidx') if os.path.exists(d+'/x.pidx') else ():
+            k,a,b,n=l.split(None,3); a=int(a); b=int(b); seen={raw[a:b]}; u=[]
+            for st in STARTS[1:]:
+                if not os.path.exists(f'{d}/x.p{k}.{st}'): continue # the same as an earlier state
+                x=open(f'{d}/x.p{k}.{st}','rb').read()
+                if x not in seen: seen.add(x); u.append((st,x))
+            if u: n=n.strip(); V[n[1:] if n[0]=='*' else '_'+n]=(a,b,u)
+        _asm(_text(raw.decode(errors='surrogateescape')),d+'/x.o'); return d,raw,V
+    except BaseException: shutil.rmtree(d,ignore_errors=True); raise
+PAR=1 # mm.py sets it when only a few files are checked: copies of this process that compare at the same time
+def side(fn,L):
+    """[fn(x) for x in L], up to PAR at a time in copies of this process"""
+    if PAR<2 or len(L)<2: return [fn(x) for x in L]
+    import pickle,signal; o=[None]*len(L); run={}; i=0; left=list(range(len(L)))
+    def start(i):
+        a,b=os.pipe(); p=os.fork()
+        if p==0:
+            try: os.close(a); f=os.fdopen(b,'wb'); pickle.dump((1,fn(L[i])),f); f.close()
+            except BaseException as e:
+                try: pickle.dump((0,repr(e)[:400]),f); f.close()
+                except BaseException: pass
+            finally: os._exit(0)
+        os.close(b); run[i]=(p,os.fdopen(a,'rb'))
+    while left or run:
+        while left and len(run)<PAR: start(left.pop(0))
+        k=next(iter(run)); p,f=run.pop(k); x=f.read(); f.close(); os.waitpid(p,0); ok,v=pickle.loads(x) if x else (0,'a comparing copy died')
+        if not ok: raise RuntimeError(v)
+        o[k]=v
+    return o
+def compared_par(d,B):
+    if PAR<2 or len(B)<4: return compared(d,B)
+    I=t9.info(); z=sorted(B,key=lambda a:a-I['NEXT'][a]); n=min(PAR,len(B)); G=[z[i::n] for i in range(n)]; o={}
+    for x in side(lambda g:compared(d,g),G): o.update(x)
+    return o
+def matchall(path,inc,A,extra=(),flip=False,mid=None,names_=None,least=0.):
+    """{address: (identical, score, differences, best start)} over all start states with one compiler run per set of options. A None: names_(names in the file) chooses"""
+    I=t9.info(); o={}; f0=FLIP if flip else 0; C={}; op=lambda a:(*options(a),*pic_options(a))
+    try:
+        y=op(mid) if mid is not None else None
+        if A is None: C[y]=compile_all(path,inc,(*extra,*y),flip); A=names_(names(C[y][0]))
+        if not A: return {}
+        A=sorted(A); y=y if y is not None else op(A[len(A)//2]); Q={}
+        for a in A: Q.setdefault(op(a),[]).append(a)
+        for k in [*(k for k in Q if k!=y),y]:
+            B=[a for a in (A if k==y else Q[k]) if a not in o or not o[a][0]]; d=None
+            if not B: continue
+            try:
+                if k not in C: C[k]=compile_all(path,inc,(*extra,*k),flip)
+                d,raw,V=C[k]
+            except GccError as e: m={a:(False,0.0,'does not compile with GCC 4.2: '+str(e),f0) for a in B}
+            except subprocess.TimeoutExpired: m={a:(False,0.0,'GCC 4.2 took too long',f0) for a in B}
+            if d:
+                m={a:(*r[:3],f0) for a,r in compared_par(d,B).items()}
+                W={a:next((n for n in I['F'][a] if n in V),None) for a,r in m.items() if not r[0] and not isinstance(r[2],str) and r[1]>=least}; W={a:n for a,n in W.items() if n}
+                def turn(r):
+                    w=[a for a,n in W.items() if r<len(V[n][2])]; L=sorted({V[W[a]][:2]+(W[a],) for a in w}); s=[]; p=0
+                    for a,b,n in L: s+=[raw[p:a],V[n][2][r][1]]; p=b
+                    e=d+'/r%d'%r; os.mkdir(e); _asm(_text(b''.join([*s,raw[p:]]).decode(errors='surrogateescape')),e+'/x.o'); return r,compared(e,w)
+                N=range(max((len(V[n][2]) for n in W.values()),default=0))
+                for r in [N] if PAR>1 and N else [[x] for x in N]:
+                    for r,q in side(turn,list(r)):
+                        for a,v in q.items():
+                            if (bool(v[0]),v[1])>(bool(m[a][0]),m[a][1]): m[a]=(*v[:3],V[W[a]][2][r][0]+f0)
+                    W={a:n for a,n in W.items() if not m[a][0]}
+            for a,v in m.items():
+                if a not in o or (bool(v[0]),v[1])>(bool(o[a][0]),o[a][1]): o[a]=v
+        return o
+    finally:
+        for c in C.values(): shutil.rmtree(c[0],ignore_errors=True)
 def _m2(x): return match1(*x[1:5],x[0],x[5])
 def _m1(x): return x[0],match1(*x[1:5],x[0],None,x[5])
 def match(path,inc,A,extra=(),starts=STARTS,keep=None,guess=None):

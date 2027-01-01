@@ -1,10 +1,20 @@
 #include "game/CLevel.h"
 #include "functions.h"
+#include <algorithm>
 #include "game/C9mmSceneManager.h"
 #include "game/CPVSCellSpace.h"
 #include "glitch/scene/CCameraSceneNode.h"
 
 extern C9mmSceneManager *g_sceneManager;
+
+template<typename Iterator, typename Value>
+Iterator binary_find(Iterator first, Iterator last, Value value)
+{
+    Iterator it = std::lower_bound(first, last, value);
+    if (it != last && *it == value)
+        return it;
+    return last;
+}
 
 unsigned long long CLevel::PackLOMAP(unsigned int low, unsigned int high)
 {

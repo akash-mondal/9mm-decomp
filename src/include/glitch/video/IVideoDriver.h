@@ -259,7 +259,8 @@ struct IVideoDriver : glitch::IReferenceCounted {
 };
 template<> struct IVideoDriver::SIdValidScreenPosCoordType<int> { enum { value = true }; };
 
-#ifndef __clang__ // in the header of the original: its static object takes ___tcf_1 in every file that includes this
+// In the original not every file with the driver sees this: a file that does not defines NO_DYNAMIC_LIGHT_BODY (its static object would take a ___tcf_N)
+#if !defined(__clang__) && !defined(NO_DYNAMIC_LIGHT_BODY)
 inline const boost::intrusive_ptr<CLight> &IVideoDriver::getDynamicLight(unsigned short index) const
 {
     static const boost::intrusive_ptr<CLight> nullLight;

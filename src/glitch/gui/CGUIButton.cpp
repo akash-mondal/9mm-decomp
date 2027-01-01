@@ -196,7 +196,8 @@ bool CGUIButton::onEvent(const glitch::SEvent &event)
 			bool wasPressed = m_unk_BC;
 			//Environment->removeFocus(this);
 
-			if ( !m_unk_34.isPointInside( core::position2d<int>(event.m_mouseX, event.m_mouseY ) ) )
+			const core::position2d<int> point(event.m_mouseX, event.m_mouseY);
+			if (m_unk_34.UpperLeftCorner.X > point.X || m_unk_34.UpperLeftCorner.Y > point.Y || m_unk_34.LowerRightCorner.X < point.X || m_unk_34.LowerRightCorner.Y < point.Y)
 			{
 				if (!m_unk_BD)
 					setPressed(false);

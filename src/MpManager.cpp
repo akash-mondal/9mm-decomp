@@ -1358,16 +1358,18 @@ void MpManager::MP_UpdatePlayerStatistics()
     }
 
     CGameProgress::GetInstance()->m_trophyManager.OnMpMatchEnded(won, m_unk_C);
+    const int victory = won ? 1 : 0;
     int totalHeadshots = 0;
     int bestStreak = 0;
     CGameProgress::GetInstance()->m_trophyManager.SaveMp(totalHeadshots, bestStreak);
 
     if (m_unk_0 == MP_CONNECTION_ONLINE) {
-        int xp = m_unk_4510[m_unk_4]->m_unk_34;
+        int self = m_unk_4;
+        int xp = m_unk_4510[self]->m_unk_34;
         int matches = GetInstance()->m_unk_34F8;
-        int kills = m_unk_4510[m_unk_4]->m_unk_38;
+        int kills = m_unk_4510[self]->m_unk_38;
+        int deaths = m_unk_4510[self]->m_unk_3C;
         totalHeadshots -= XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardHeadshots();
-        int deaths = m_unk_4510[m_unk_4]->m_unk_3C;
 
         int wins, headshots, streak, money, level;
         int armors[3];
@@ -1381,17 +1383,17 @@ void MpManager::MP_UpdatePlayerStatistics()
         CGameProgress::GetInstance()->SetUid(&XPlayerManager::GetInstance()->m_cglLive->m_unk_48);
 
         if (progressChanged)
-            XPlayerManager::GetInstance()->m_online->m_unk_4->UploadAll(xp, matches, kills, deaths, won, headshots, streak, money, level,
+            XPlayerManager::GetInstance()->m_online->m_unk_4->UploadAll(xp, matches, kills, deaths, victory, headshots, streak, money, level,
                 armors[0], armors[1], armors[2], upgrades[0], upgrades[1], upgrades[2], upgrades[3], upgrades[4], upgrades[5], upgrades[6],
                 upgrades[7], upgrades[8], upgrades[9], upgrades[10], upgrades[11], 0);
         else
-            XPlayerManager::GetInstance()->m_online->m_unk_4->UploadScore(xp, matches, kills, deaths, won, headshots, streak, 0);
+            XPlayerManager::GetInstance()->m_online->m_unk_4->UploadScore(xp, matches, kills, deaths, victory, headshots, streak, 0);
 
         MpProfile::GetInstance()->m_unk_20 = xp;
         MpProfile::GetInstance()->m_unk_2C = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardMatches() + matches;
         MpProfile::GetInstance()->m_unk_24 = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardKills() + kills;
         MpProfile::GetInstance()->m_unk_28 = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardDeaths() + deaths;
-        MpProfile::GetInstance()->m_unk_30 = wins + won;
+        MpProfile::GetInstance()->m_unk_30 = wins + victory;
         MpProfile::GetInstance()->m_unk_38 = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardHeadshots() + headshots;
         MpProfile::GetInstance()->m_unk_34 = streak;
         MpProfile::GetInstance()->SaveProfile(false);
@@ -1405,7 +1407,7 @@ void MpManager::MP_UpdatePlayerStatistics()
         MpProfile::GetInstance()->m_unk_2C += GetInstance()->m_unk_34F8;
         MpProfile::GetInstance()->m_unk_24 += player->m_unk_38;
         MpProfile::GetInstance()->m_unk_28 += player->m_unk_3C;
-        MpProfile::GetInstance()->m_unk_30 += won;
+        MpProfile::GetInstance()->m_unk_30 += victory;
         MpProfile::GetInstance()->m_unk_34 = bestStreak;
         MpProfile::GetInstance()->m_unk_38 = totalHeadshots;
         MpProfile::GetInstance()->SaveProfile(false);
@@ -1944,13 +1946,15 @@ void MpManager::MP_GetNumberOfPlayersPerTeam(int &team1, int &team2)
     }
 }
 
+template<typename T, typename U> inline bool hIsEqual(T a, U b) { return a == b; }
+
 void MpManager::MP_GetClosestEnemyAndFriendDistTo(int team, const glitch::core::vector3df &position, float &friendDistance, float &enemyDistance)
 {
     enemyDistance = 3.4028235e+38f;
     friendDistance = 3.4028235e+38f;
 
     int i;
-    if (m_unk_C == MP_MODE_TEAM) {
+    if (hIsEqual(m_unk_C, MP_MODE_TEAM)) {
         int enemyTeam = team == 1 ? 2 : 1;
         for (i = 0; i < MP_MAX_PLAYERS; ++i) {
             if (!MP_IsPlayerAssigned(i))

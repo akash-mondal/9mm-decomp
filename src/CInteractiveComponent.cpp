@@ -99,9 +99,14 @@ void CInteractiveComponent::UpdateIconAnimation()
         timeline->setClip(clip);
 }
 
+static inline bool IsEvent(int event, int expected)
+{
+    return event == expected;
+}
+
 void CInteractiveComponent::OnEvent(int event, const void *data)
 {
-    if (event == EVENT_SET_PROPERTY) {
+    if (IsEvent(event, EVENT_SET_PROPERTY)) {
         const SetPropertyEvent *property = static_cast<const SetPropertyEvent *>(data);
         if (strcmp(property->m_name, "Interactive") == 0)
             Enable(*property->m_value);
@@ -305,9 +310,9 @@ void CInteractiveComponent::Load(CMemoryStream *stream)
             m_sceneNodeAnimator = m_sceneNode->getAnimators().front();
 
             glitch::core::matrix4 rotation;
-            m_sceneNode->setRotation(glitch::core::quaternion(rotation));
-            m_sceneNode->setPosition(m_gameObject->m_unk_58);
             rotation.setRotationDegrees(m_gameObject->m_unk_64);
+            m_sceneNode->setRotation(rotation);
+            m_sceneNode->setPosition(m_gameObject->m_unk_58);
             g_sceneManager->m_globalRootSceneNode->addChild(m_sceneNode);
         } else {
             m_unk_4C = 0;

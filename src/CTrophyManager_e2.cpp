@@ -108,16 +108,6 @@ void CTrophyManager::OnBulletTimeEnd()
     m_unk_7C = startTime + Application::GetInstance()->m_unk_70 - m_unk_84;
 }
 
-void CTrophyManager::SaveCheckpoint(CMemoryStream &stream)
-{
-    stream.WriteInt(m_unk_30);
-    stream.WriteBool(m_unk_38);
-    stream.WriteBool(m_unk_39);
-    stream.WriteBool(m_unk_49);
-    stream.WriteData(&m_levelStatistics, 0x20);
-    AchievementPerLevelData::Save(m_achievementsThisLevel);
-}
-
 void CTrophyManager::Load(CMemoryStream &stream)
 {
     stream.ReadData(this, 0x26);

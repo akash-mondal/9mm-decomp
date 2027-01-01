@@ -116,12 +116,13 @@ int getValue(const char *data, char *out, int index, char sep)
 {
     out[0] = '\0';
     int outLen = 0;
-    for (int i = 0; data[i] != '\0'; ++i) {
-        if (data[i] == sep) {
+    for (int i = 1; data[i - 1]; i++) {
+        if (data[i - 1] == sep) {
             --index;
         } else if (index == 0) {
-            out[outLen++] = data[i];
-            out[outLen] = '\0';
+            out[outLen] = data[i - 1];
+            out[outLen + 1] = '\0';
+            outLen++;
         } else if (index < 0) {
             break;
         }
@@ -129,19 +130,51 @@ int getValue(const char *data, char *out, int index, char sep)
     return 0;
 }
 
+// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+char *XP_API_ITOA(int value, char *out, int base)
+{
+    const char digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (value == 0) {
+        out[0] = '0';
+        out[1] = '\0';
+        return out;
+    }
+    char *end = out;
+    bool isNegative = false;
+    if (value < 0) {
+        *end++ = '-';
+        value = -value;
+        isNegative = true;
+    }
+    do {
+        *end++ = digits[value % base];
+        value /= base;
+    } while (value != 0);
+    *end = '\0';
+    char *first = isNegative ? out + 1 : out;
+    --end;
+    while (end > first) {
+        char c = *first;
+        *first++ = *end;
+        *end-- = c;
+    }
+    return out;
+}
+
 int XP_API_PARSE_DATA(const char *data, char *out, int index, char sep)
 {
     out[0] = '\0';
     int outLen = 0;
     int start = -1;
-    for (int i = 0; data[i] != '\0'; ++i) {
-        if (data[i] == sep) {
+    for (int i = 1; data[i - 1]; i++) {
+        if (data[i - 1] == sep) {
             --index;
         } else if (index == 0) {
             if (start < 0)
-                start = i;
-            out[outLen++] = data[i];
-            out[outLen] = '\0';
+                start = i - 1;
+            out[outLen] = data[i - 1];
+            out[outLen + 1] = '\0';
+            outLen++;
         } else if (index < 0) {
             break;
         }
@@ -152,18 +185,18 @@ int XP_API_PARSE_DATA(const char *data, char *out, int index, char sep)
 int XP_API_PARSE_DATA_NEW(const char *data, char **out, int index, char sep)
 {
     int start = -1;
-    int i = 0;
-    for (; data[i] != '\0'; ++i) {
-        if (data[i] == sep) {
+    int i;
+    for (i = 1; data[i - 1]; i++) {
+        if (data[i - 1] == sep) {
             --index;
         } else if (index == 0) {
             if (start < 0)
-                start = i;
+                start = i - 1;
         } else if (index < 0) {
             break;
         }
     }
-    int len = i - start;
+    int len = i - 1 - start;
     *out = new char[len + 1];
     memset(*out, 0, len + 1);
     memcpy(*out, data + start, len);
@@ -245,7 +278,7 @@ char *SSEncDec_ByteArray2Blob(unsigned char *data, int len)
 				}
 			}
 			int c = v & 0x3f;
-			char ch;
+			int ch;
 			if (c <= 25) {
 				ch = (char)(c + 0x61);
 			} else if (c <= 51) {

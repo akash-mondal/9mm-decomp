@@ -14,7 +14,15 @@
 // size about 0x100 (never allocated alone)
 struct RenderFX {
     struct Controller;
-    struct Cursor;
+    // size about 0x10 (never allocated alone)
+    struct Cursor {
+        Cursor() : m_unk_0(0.0f), m_unk_4(0.0f), m_unk_8(0.0f), m_unk_C(0) {}
+
+        float m_unk_0; // +0x0
+        float m_unk_4; // +0x4
+        float m_unk_8; // +0x8
+        int m_unk_C; // +0xC
+    };
     struct DepthSearchData;
     struct DepthSearchEntry;
     struct Event;
@@ -29,14 +37,11 @@ struct RenderFX {
     };
     // size about 0x28 (never allocated alone)
     struct Controller {
-        Controller() : m_unk_0(0), m_unk_4(0), m_unk_8(0), m_unk_C(0), m_unk_24(true) { Reset(); }
+        Controller() : m_unk_24(true) { Reset(); }
         HEADER_INLINE ~Controller(); // 0x4353c8
         HEADER_INLINE void Reset(); // 0x434d98
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
+        RenderFX::Cursor m_unk_0; // +0x0
         gameswf::smart_ptr<gameswf::character> m_unk_10; // +0x10
         gameswf::smart_ptr<gameswf::character> m_unk_14; // +0x14
         gameswf::smart_ptr<gameswf::character> m_unk_18; // +0x18
@@ -44,14 +49,6 @@ struct RenderFX {
         gameswf::smart_ptr<gameswf::character> m_unk_20; // +0x20
         bool m_unk_24; // +0x24
         char pad_25[3]; // +0x25
-    };
-    // size about 0x10 (never allocated alone)
-    struct Cursor {
-
-        float m_unk_0; // +0x0
-        float m_unk_4; // +0x4
-        float m_unk_8; // +0x8
-        int m_unk_C; // +0xC
     };
     // size about 0x8 (never allocated alone)
     struct DepthSearchEntry {
@@ -67,21 +64,20 @@ struct RenderFX {
         gameswf::array<int> m_unk_0; // +0x0
         gameswf::array<RenderFX::DepthSearchEntry> m_unk_10; // +0x10
     };
-    // size about 0x28 (never allocated alone)
+    // size about 0x128 (never allocated alone)
     struct Event {
 
         gameswf::character *m_character; // +0x0
         const char *m_name; // +0x4
         unsigned int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
-        int m_unk_10; // +0x10
-        int m_unk_14; // +0x14
+        float m_unk_C; // +0xC
+        float m_unk_10; // +0x10
+        float m_unk_14; // +0x14
         int m_unk_18; // +0x18
         int m_unk_1C; // +0x1C
         int m_unk_20; // +0x20
         bool m_unk_24; // +0x24
-        bool m_unk_25; // +0x25
-        char pad_26[2]; // +0x26
+        char m_unk_25[256]; // +0x25
     };
     // size about 0x4 (never allocated alone)
     struct EventListener {
@@ -104,10 +100,10 @@ struct RenderFX {
         float m_unk_20; // +0x20
     };
     virtual ~RenderFX(); // slot +0x00 0x431ce4
-    virtual int Load(const char *, gameswf::player_context *); // slot +0x08 0x4320ca
+    virtual void Load(const char *, gameswf::player_context *); // slot +0x08 0x4320ca
     virtual void Unload(); // slot +0x0C 0x430a14
     virtual void Update(int, bool); // slot +0x10 0x433bbe
-    virtual int UpdateCursor(RenderFX::Cursor &, int); // slot +0x14 0x432ca0
+    virtual void UpdateCursor(RenderFX::Cursor &, int); // slot +0x14 0x432ca0
 
     RenderFX(); // 0x4306b6
     void SetInputBehavior(int); // 0x430524
@@ -179,7 +175,7 @@ AT(RenderFX::DepthSearchData, m_unk_10, 0x10);
 SIZE_IS(RenderFX::DepthSearchEntry, 0x8); // estimated
 AT(RenderFX::DepthSearchEntry, m_unk_0, 0x0);
 AT(RenderFX::DepthSearchEntry, m_unk_4, 0x4);
-SIZE_IS(RenderFX::Event, 0x28); // estimated
+SIZE_IS(RenderFX::Event, 0x128); // estimated
 AT(RenderFX::Event, m_character, 0x0);
 AT(RenderFX::Event, m_unk_24, 0x24);
 SIZE_IS(RenderFX::EventListener, 0x4); // estimated

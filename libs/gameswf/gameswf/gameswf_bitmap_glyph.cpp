@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_bitmap_glyph.cpp
 
 // This source code has been donated to the Public Domain.  Do
@@ -5,6 +8,7 @@
 
 // Fonts made of colored bitmaps
 
+#include <stddef.h>
 #include "gameswf/gameswf_bitmap_glyph.h"
 #include "gameswf/gameswf_render.h"
 #include "gameswf/gameswf_log.h"
@@ -15,14 +19,15 @@ bool get_fontfile(const char* font_name, bool is_bold, bool is_italic, char* fil
 namespace gameswf
 {
 
-	static inline Uint32	read_be32(const Uint8* p)
+	// big endian values, at a place in a buffer
+	static inline Uint32	read_be32(const Uint8* p, int offset)
 	{
-		return (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
+		return (p[offset] << 24) | ((p + 1)[offset] << 16) | ((p + 2)[offset] << 8) | (p + 3)[offset];
 	}
 
-	static inline Uint16	read_be16(const Uint8* p)
+	static inline Uint16	read_be16(const Uint8* p, int offset)
 	{
-		return (p[0] << 8) | p[1];
+		return (p[offset] << 8) | (p + 1)[offset];
 	}
 
 	// big endian, followed by the offsets of the glyphs and one more offset for the end
@@ -138,7 +143,7 @@ namespace gameswf
 		m_height = 1.0f;
 
 		m_file = new (swf::MEM_HINT_0) tu_file(filename.c_str(), "rb");
-		if (m_file->get_error() == TU_FILE_NO_ERROR)
+		if (m_file->get_app_data_DEBUG())
 		{
 			m_file->go_to_end();
 			int	size = m_file->get_position();
@@ -147,12 +152,12 @@ namespace gameswf
 			m_header.resize(sizeof(bitmap_font_header) - 4);
 			m_file->read_fully(&m_header);
 
-			const bitmap_font_header*	header = (const bitmap_font_header*) m_header.data();
-			float	line_height = read_be32(header->m_line_height);
-			m_height = line_height * (1024.0f / (line_height * 20.0f));
+			float	line_height = read_be32((const Uint8*) m_header.data(), offsetof(bitmap_font_header, m_line_height));
+			float	scale = 1024.0f / (line_height * 20.0f);
+			m_height = line_height * scale;
 
 			// now with all offsets
-			m_header.resize(read_be32(header->m_glyph_count) * 4 + sizeof(bitmap_font_header));
+			m_header.resize(read_be32((const Uint8*) m_header.data(), offsetof(bitmap_font_header, m_glyph_count)) * 4 + sizeof(bitmap_font_header));
 			m_file->set_position(0);
 			m_file->read_fully(&m_header);
 
@@ -233,88 +238,94 @@ namespace gameswf
 	bool	default_bitmap_font_entity::get_char_image(bitmap_glyph_data* data, Uint16 code, int fontsize,
 		bitmap_glyph_metrics* metrics)
 	{
-		const bitmap_font_header	header = *(const bitmap_font_header*) m_header.data();
+		const Uint8*	header = (const Uint8*) m_header.data();
+		int	magic = read_be32(header, offsetof(bitmap_font_header, m_magic));
+		int	version = read_be32(header, offsetof(bitmap_font_header, m_version));
+		int	reserved = read_be32(header, offsetof(bitmap_font_header, m_reserved));
+		int	glyph_count = read_be32(header, offsetof(bitmap_font_header, m_glyph_count));
+		int	width = read_be32(header, offsetof(bitmap_font_header, m_width));
+		int	height = read_be32(header, offsetof(bitmap_font_header, m_height));
+		int	bearing_y = read_be32(header, offsetof(bitmap_font_header, m_bearing_y));
+		int	line_height = read_be32(header, offsetof(bitmap_font_header, m_line_height));
+		int	total_width = read_be32(header, offsetof(bitmap_font_header, m_advance));
+		int	first_code = read_be32(header, offsetof(bitmap_font_header, m_first_code));
 
-		int	index = code - read_be32(header.m_first_code);
-		if (index < 0 || index >= (int) read_be32(header.m_glyph_count))
+		int	index = code - first_code;
+		int	position = offsetof(bitmap_font_header, m_offsets) + index * 4;
+		if (index >= 0 && index < glyph_count)
 		{
-			return false;
-		}
-
-		const Uint8*	offsets = (const Uint8*) m_header.data() + sizeof(bitmap_font_header) - 4;
-		int	offset = read_be32(offsets + index * 4);
-		int	next_offset = read_be32(offsets + (index + 1) * 4);
-		int	size = next_offset - offset;
-		if (size == 0)
-		{
-			return false;
-		}
-
-		const Uint8*	p;
-		if (m_data)
-		{
-			p = (const Uint8*) m_data->data() + offset - m_header.size();
-		}
-		else
-		{
-			if (m_buffer.size() < size)
+			int	offset = read_be32(header, position);
+			int	next_offset = read_be32(header, position + 4);
+			int	size = next_offset - offset;
+			if (size != 0)
 			{
-				m_buffer.resize(size);
-			}
-			m_file->set_position(offset);
-			m_file->read_fully(&m_buffer, size);
-			p = (const Uint8*) m_buffer.data();
-		}
-
-		int	width = read_be32(header.m_width);
-		int	height = read_be32(header.m_height);
-		int	bearing_x = read_be16(p);
-		int	advance = read_be16(p + 2);
-
-		if (data)
-		{
-			// run length encoded pixels
-			int	count = height * width;
-			if (m_pixels.size() < count)
-			{
-				m_pixels.resize(count);
-			}
-
-			int	pos = 4;
-			int	i = 0;
-			while (i < count)
-			{
-				int	code = p[pos++];
-				bool	is_repeated = (code & 0x80) != 0;
-				int	n = (code & 0x7F) + 1;
-				Uint32	color = 0;
-				for (int j = 0; j < n; j++)
+				const Uint8*	p;
+				if (m_data)
 				{
-					if (is_repeated == false || j == 0)
-					{
-						color = __builtin_bswap32(read_be32(p + pos));
-						pos += 4;
-					}
-					m_pixels[i++] = color;
+					p = (const Uint8*) m_data->data() + offset - m_header.size();
 				}
+				else
+				{
+					if (m_buffer.size() < size)
+					{
+						m_buffer.resize(size);
+					}
+					m_file->set_position(offset);
+					m_file->read_fully(&m_buffer, size);
+					p = (const Uint8*) m_buffer.data();
+				}
+
+				int	bearing_x = read_be16(p, 0);
+				int	advance = read_be16(p, 2);
+
+				if (data)
+				{
+					// run length encoded pixels
+					int	count = height * width;
+					if (m_pixels.size() < count)
+					{
+						m_pixels.resize(count);
+					}
+
+					int	pos = 4;
+					int	i = 0;
+					while (i < count)
+					{
+						int	code = p[pos++];
+						bool	is_repeated = (code & 0x80) != 0;
+						int	n = (code & 0x7F) + 1;
+						Uint32	color = 0;
+						for (int j = 0; j < n; j++)
+						{
+							if (is_repeated == false || j == 0)
+							{
+								color = __builtin_bswap32(read_be32(p, pos));
+								pos += 4;
+							}
+							m_pixels[i] = color;
+						i++;
+						}
+					}
+
+					data->m_pitch = width * 4;
+					data->m_data = (Uint8*) &m_pixels[0];
+					data->m_width = width;
+					data->m_height = height;
+				}
+
+				if (metrics)
+				{
+					metrics->m_bearing_x = bearing_x;
+					metrics->m_bearing_y = bearing_y;
+					metrics->m_width = width;
+					metrics->m_height = height;
+					metrics->m_advance = int(int(total_width - bearing_x + advance + 1)
+						* (1024.0f / (fontsize * 20.0f)));
+				}
+				return true;
 			}
-
-			data->m_pitch = width * 4;
-			data->m_data = (Uint8*) &m_pixels[0];
-			data->m_width = width;
-			data->m_height = height;
 		}
-
-		if (metrics)
-		{
-			metrics->m_bearing_x = bearing_x;
-			metrics->m_bearing_y = read_be32(header.m_bearing_y);
-			metrics->m_width = width;
-			metrics->m_height = height;
-			metrics->m_advance = int(int(read_be32(header.m_advance) - bearing_x + advance + 1)
-				* (1024.0f / (fontsize * 20.0f)));
-		}
-		return true;
+		return false;
 	}
 
 	bitmap_font_entity::~bitmap_font_entity()
@@ -367,7 +378,7 @@ namespace gameswf
 					if (loaded && loaded->m_filename == filename)
 					{
 						m_font_entity.add(key, loaded);
-						return fe.get_ptr();
+						return loaded;
 					}
 				}
 				fe = get_font_entity_impl(filename);

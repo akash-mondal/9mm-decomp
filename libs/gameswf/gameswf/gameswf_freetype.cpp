@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_freetype.cpp	-- Vitaly Alexeev <tishka92@yahoo.com>	2007
 
 // This source code has been donated to the Public Domain.  Do
@@ -386,10 +389,11 @@ namespace gameswf
 		}
 
 		FT_Face face = NULL;
+		bool is_loaded = false;
 		if (m_load_to_memory)
 		{
 			tu_file	file(font_filename.c_str(), "rb");
-			if (file.get_error() == TU_FILE_NO_ERROR)
+			if (file.get_app_data_DEBUG())
 			{
 				file.go_to_end();
 				int	size = file.get_position();
@@ -403,9 +407,12 @@ namespace gameswf
 				{
 					fe = new (swf::MEM_HINT_0) face_entity(face, data, font_filename);
 					m_face_entity.add(m_key, fe);
-					return fe.get_ptr();
+					is_loaded = true;
 				}
-				destruct(data);
+				else
+				{
+					destruct(data);
+				}
 			}
 		}
 		else
@@ -413,10 +420,13 @@ namespace gameswf
 			FT_New_Face(m_lib, font_filename.c_str(), 0, &face);
 			fe = new (swf::MEM_HINT_0) face_entity(face, font_filename);
 			m_face_entity.add(m_key, fe);
-			return fe.get_ptr();
+			is_loaded = true;
 		}
 
-		log_error("some error opening font '%s'\n", font_filename.c_str());
+		if (is_loaded == false)
+		{
+			log_error("some error opening font '%s'\n", font_filename.c_str());
+		}
 		return fe.get_ptr();
 	}
 
@@ -443,22 +453,7 @@ namespace gameswf
 		{
 			FT_Set_Pixel_Sizes(fe->m_face, 0, int(fontsize * m_scale));
 
-			if (m_texture_cache)
-			{
-				if (FT_Load_Char(fe->m_face, code, FT_LOAD_DEFAULT))
-				{
-					return NULL;
-				}
-
-				ge = new (swf::MEM_HINT_0) glyph_entity();
-
-				int	width = fe->m_face->glyph->metrics.width / 64 + 2;
-				int	height = fe->m_face->glyph->metrics.height / 64 + 2;
-				texture_cache::get_region_size_requirement(width, height);
-				ge->m_bounds.m_x_max = float((fe->m_face->glyph->metrics.width + 128) / 64) / float(width);
-				ge->m_bounds.m_y_max = float((fe->m_face->glyph->metrics.height + 128) / 64) / float(height);
-			}
-			else
+			if (m_texture_cache == NULL)
 			{
 				if (FT_Load_Char(fe->m_face, code, FT_LOAD_RENDER))
 				{
@@ -475,6 +470,21 @@ namespace gameswf
 					float(ge->m_bi->get_width());
 				ge->m_bounds.m_y_max = float(fe->m_face->glyph->bitmap.rows) /
 					float(ge->m_bi->get_height());
+			}
+			else
+			{
+				if (FT_Load_Char(fe->m_face, code, FT_LOAD_DEFAULT))
+				{
+					return NULL;
+				}
+
+				ge = new (swf::MEM_HINT_0) glyph_entity();
+
+				int	width = fe->m_face->glyph->metrics.width / 64 + 2;
+				int	height = fe->m_face->glyph->metrics.height / 64 + 2;
+				texture_cache::get_region_size_requirement(width, height);
+				ge->m_bounds.m_x_max = float((fe->m_face->glyph->metrics.width + 128) / 64) / float(width);
+				ge->m_bounds.m_y_max = float((fe->m_face->glyph->metrics.height + 128) / 64) / float(height);
 			}
 
 			ge->m_bounds.m_x_min = fe->m_face->glyph->metrics.width > 0 ?
@@ -493,7 +503,11 @@ namespace gameswf
 
 		*bounds = ge->m_bounds;
 		*advance = ge->m_advance;
-		return m_texture_cache ? m_texture_cache->m_bitmap.get_ptr() : ge->m_bi.get_ptr();
+		if (m_texture_cache == NULL)
+		{
+			return ge->m_bi.get_ptr();
+		}
+		return m_texture_cache->m_bitmap.get_ptr();
 	}
 
 	glyph_provider::~glyph_provider()

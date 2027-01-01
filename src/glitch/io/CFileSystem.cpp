@@ -1,5 +1,7 @@
 // glitch/io/CFileSystem.cpp
 // Files on the disk, in archives and in folders. After CFileSystem.cpp of the Irrlicht Engine 1.5 (zlib licence).
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/io/CFileSystem.h"
 #include "glitch/io/CAttributes.h"
 #include "glitch/io/CFile.h"

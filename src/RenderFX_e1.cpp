@@ -50,10 +50,10 @@ void standard_method_map_init();
 template<typename T> void destruct(const T *);
 }
 
-static gameswf::tu_file *fn_00430c14(const char *);
-static void fn_0043051e(gameswf::character *, const char *, const char *);
-static void fn_00430666(bool, const char *);
-static void fn_0043123f(gameswf::character *, const char *, const char *);
+static gameswf::tu_file *file_opener(const char *);
+static void fs_callback(gameswf::character *, const char *, const char *);
+static void log_callback(bool, const char *);
+static void fscommand_callback_handler(gameswf::character *, const char *, const char *);
 
 gameswf::player_context *RenderFX::s_default_context;
 
@@ -95,12 +95,12 @@ void RenderFX::Initialize(RenderFX::InitializationParameters& parameters)
         return;
     }
 
-    gameswf::register_file_opener_callback(fn_00430c14);
-    gameswf::register_fscommand_callback(fn_0043051e);
+    gameswf::register_file_opener_callback(file_opener);
+    gameswf::register_fscommand_callback(fs_callback);
     if (gameswf::get_verbose_parse()) {
-        gameswf::register_log_callback(fn_00430666);
+        gameswf::register_log_callback(log_callback);
     }
-    gameswf::register_fscommand_callback(fn_0043123f);
+    gameswf::register_fscommand_callback(fscommand_callback_handler);
 
     render_handler_glitch* handler =
         gameswf::create_render_handler_irrlicht(reinterpret_cast<void*>(parameters.m_unk_0));
@@ -227,7 +227,7 @@ static void message_log(char const *msg)
 
 static void message_log(const char *);
 
-static void __attribute__((used)) log_callback(bool error, const char *message)
+static void log_callback(bool error, const char *message)
 {
     if (error)
     {
@@ -242,7 +242,6 @@ static void __attribute__((used)) log_callback(bool error, const char *message)
 }
 
 
-static gameswf::tu_file *file_opener(char const *filename) __attribute__((used));
 static gameswf::tu_file *file_opener(char const *filename)
 {
     gameswf::tu_file *f = new (swf::MEM_HINT_0) gameswf::tu_file(filename, "rb");
@@ -410,17 +409,6 @@ gameswf::point GetLocalPosition(gameswf::character *character, float x, float y)
 }
 
 
-static void fscommand_callback_handler(gameswf::character *character, const char *command, const char *arg)
-{
-    gameswf::player *pl = reinterpret_cast<gameswf::weak_ptr<gameswf::player> *>(
-        &static_cast<gameswf::as_object *>(character)->m_smart_ptr_proxy)->get_ptr();
-    RenderFX *rfx = pl->m_renderFX;
-    if (rfx->m_unk_FC) {
-        rfx->m_unk_FC->OnFSCommand(command, arg);
-    }
-}
-
-
 bool sprite_can_handle_mouse_event_callback(gameswf::character *a_character)
 {
     return CanHandleMouseEvent(a_character);
@@ -449,12 +437,12 @@ static inline int TuStringLength(const gameswf::tu_string* s)
     return raw[0];
 }
 
-static inline float ClampFinite(float v)
+static inline float ClampFinite(float value)
 {
-    if (!(v >= -FLT_MAX && v <= FLT_MAX)) {
+    if (!(value >= -FLT_MAX && value <= FLT_MAX)) {
         return 0.0f;
     }
-    return v;
+    return value;
 }
 
 gameswf::character* RenderFX::DepthSearch(int level)
@@ -624,10 +612,24 @@ void RenderFX::SendEvent(RenderFX::Event& ev)
     }
 }
 
+static inline void InitEvent(RenderFX::Event &event, gameswf::character *character, unsigned int type, int controller)
+{
+    event.m_unk_C = event.m_unk_10 = 0.0f;
+    event.m_unk_14 = 0.0f;
+    event.m_unk_18 = 0;
+    event.m_unk_8 = type;
+    event.m_character = character;
+    event.m_name = character->m_tu_string->c_str();
+    event.m_unk_25[0] = 0;
+    event.m_unk_1C = 0;
+    event.m_unk_24 = false;
+    event.m_unk_20 = controller;
+}
+
+template<typename T, typename U> inline __typeof__(T() & U()) hBitsOf(T a, U b) { return a & b; }
+
 void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
 {
-    volatile char scratch[256];
-    scratch[0] = 0;
     RenderFX::Controller* controllers = m_controller;
     gameswf::character* prev = controllers[controllerIndex].m_unk_10.m_traits_info;
     if (prev == ch) {
@@ -645,7 +647,7 @@ void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
             ev.m_unk_8 = 1;
             ev.m_character = prev;
             ev.m_name = prev->m_tu_string->c_str();
-            ev.m_unk_25 = false;
+            ev.m_unk_25[0] = 0;
             ev.m_unk_1C = 0;
             ev.m_unk_24 = false;
             ev.m_unk_20 = controllerIndex;
@@ -655,7 +657,7 @@ void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
 
     controllers[controllerIndex].m_unk_10.set_ref(ch);
 
-    if ((m_inputBehavior & 0x40) == 0 && ch) {
+    if ((hBitsOf(m_inputBehavior, 0x40)) == 0 && ch) {
         RenderFX::Event ev;
         ev.m_unk_10 = 0;
         ev.m_unk_C = 0;
@@ -664,7 +666,7 @@ void RenderFX::SetFocus(gameswf::character* ch, int controllerIndex)
         ev.m_unk_8 = 0;
         ev.m_character = ch;
         ev.m_name = ch->m_tu_string->c_str();
-        ev.m_unk_25 = false;
+        ev.m_unk_25[0] = 0;
         ev.m_unk_1C = 0;
         ev.m_unk_24 = false;
         ev.m_unk_20 = controllerIndex;
@@ -895,15 +897,16 @@ void RenderFX::SetTextWithCorrection(
     }
 }
 
-int RenderFX::Load(const char* path, gameswf::player_context* context)
+void RenderFX::Load(const char* path, gameswf::player_context* context)
 {
     context = context ? context : s_default_context;
 
-    gameswf::tu_string workdirTemp;
     m_tu_string = path;
     m_unk_38.set_ref(new (swf::MEM_HINT_0) gameswf::player(context));
     m_unk_38.m_traits_info->m_renderFX = this;
 
+    {
+    gameswf::tu_string workdirTemp;
     const char* end = path + strlen(path);
     while (end >= path && *end != '/' && *end != '\\') {
         --end;
@@ -912,42 +915,25 @@ int RenderFX::Load(const char* path, gameswf::player_context* context)
     const int workdirLength = static_cast<int>(end - path) + 1;
     if (workdirLength > 0) {
         gameswf::tu_string workdir(path, workdirLength);
-        const char* p = workdir.m_unk_0 == 0xff ? workdir.m_unk_C : reinterpret_cast<const char*>(&workdir.m_unk_1);
-        m_unk_38.m_traits_info->set_workdir(p);
+        m_unk_38.m_traits_info->set_workdir(workdir.c_str());
     }
 
+    }
     m_root.set_ref(m_unk_38.m_traits_info->load_file(path).m_traits_info);
     m_character = m_root.m_traits_info->m_root_movie.m_traits_info;
-    return 0;
 }
 
-int RenderFX::InvokeASCallback(
-    gameswf::character* character,
-    const char* method,
-    const gameswf::as_value* args,
-    int argCount)
+int RenderFX::InvokeASCallback(gameswf::character *character, const char *method, const gameswf::as_value *args, int argCount)
 {
-    if (!character) {
+    if (!character)
         return 0;
-    }
 
-    gameswf::character* target = character;
+    gameswf::character *target = character;
     if (!character->is(2)) {
-        gameswf::weak_ptr<gameswf::character>& proxy =
-            character->m_smart_ptr_proxy;
-        if (!proxy.m_player) {
+        const gameswf::weak_ptr<gameswf::character> &parent = character->m_smart_ptr_proxy;
+        if (parent.get_ptr() == NULL || !parent.get_ptr()->is(2))
             return 0;
-        }
-        if (proxy.m_unk_0->m_unk_4) {
-            if (!proxy.m_player->is(2)) {
-                return 0;
-            }
-            target = proxy.m_player;
-        } else {
-            reinterpret_cast<gameswf::smart_ptr_proxy*>(&proxy)->set_ref(0);
-            proxy.m_player = 0;
-            return 0;
-        }
+        target = parent.get_ptr();
     }
 
     character->add_ref();
@@ -1161,3 +1147,14 @@ void MenuFX::SetMenu(const char *name, bool push)
     state->m_unk_58 = 1;
 }
 
+
+static void fs_callback(gameswf::character *, const char *, const char *)
+{
+}
+
+static void fscommand_callback_handler(gameswf::character *character, const char *command, const char *args)
+{
+    RenderFX::EventListener *listener = character->gameswf::as_object::m_smart_ptr_proxy->m_renderFX->m_unk_FC;
+    if (listener)
+        listener->OnFSCommand(command, args);
+}

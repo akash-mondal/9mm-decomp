@@ -16,19 +16,15 @@ namespace {
 const int notification_id[] = { 0x313, 0x312, 0x314, 0x315, 0x316, 0x522, 0x521 };
 }
 
-static void GetLocalizedString(char *out, int index)
+static inline const char *GetString(int id)
 {
-    CStrings *strings = Application::GetInstance()->m_unk_44;
-    GXCharToChar(out, strings->m_unk_0 + strings->m_unk_4[index], false);
+    const CStrings *strings = Application::GetInstance()->m_unk_44;
+    return strings->m_unk_0 + strings->m_unk_4[id];
 }
 
-static MpManager *GetMpManager()
+static inline const char *GetPlayerName(int index)
 {
-    if (!MpManager::Singleton) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110,
-               "../../src/MultiplayerManager/MpManager.h");
-    }
-    return MpManager::Singleton;
+    return reinterpret_cast<const char *>(MpManager::GetInstance()->m_playerInfos[index].m_name);
 }
 
 void MPNotifier::Update()
@@ -92,29 +88,16 @@ void MPNotifier::ShowKillNotification(const MPNotifier::KillNotification &notifi
 {
     FlashManager *flash = FlashManager::GetInstance();
     m_unk_80->SetVisible(true);
-    const int killerIndex = notification.m_unk_0;
-    m_unk_84->SetText(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[killerIndex].m_name), false);
-    const int victimIndex = notification.m_unk_4;
-    m_unk_88->SetText(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[victimIndex].m_name), false);
+    m_unk_84->SetText(GetPlayerName(notification.m_unk_0), false);
+    m_unk_88->SetText(GetPlayerName(notification.m_unk_4), false);
 
     if (Application::GetInstance()->m_unk_88 == 5 || Application::GetInstance()->m_unk_88 == 6) {
         static const int CorrectionsArray[] = { 15, 15, 15, 15, 15, 9, 8, 8, 15, 15 };
-        const char *killerFieldName = m_unk_84->GetName();
-        if (FlashManager::GetInstance()->NeedSpillOutCorrection(killerFieldName)) {
-            const int maxLen = CorrectionsArray[Application::GetInstance()->m_unk_88];
-            const std::string ellipsis("...");
-            const std::string killerName(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_0].m_name));
-            const char *nameArg = m_unk_84->GetName();
-            FlashManager::GetInstance()->CorrectTextFieldSpillOut(nameArg, killerName, ellipsis, maxLen);
-        } else {
-            const char *victimFieldName = m_unk_88->GetName();
-            if (FlashManager::GetInstance()->NeedSpillOutCorrection(victimFieldName)) {
-                const int maxLen = CorrectionsArray[Application::GetInstance()->m_unk_88];
-                const std::string ellipsis("...");
-                const std::string victimName(reinterpret_cast<const char *>(GetMpManager()->m_playerInfos[notification.m_unk_4].m_name));
-                const char *nameArg = m_unk_88->GetName();
-                FlashManager::GetInstance()->CorrectTextFieldSpillOut(nameArg, victimName, ellipsis, maxLen);
-            }
+        if (FlashManager::GetInstance()->NeedSpillOutCorrection(m_unk_84->GetName())) {
+            FlashManager::GetInstance()->CorrectTextFieldSpillOut(m_unk_84->GetName(), GetPlayerName(notification.m_unk_0), "...", CorrectionsArray[Application::GetInstance()->m_unk_88]);
+        }
+        if (FlashManager::GetInstance()->NeedSpillOutCorrection(m_unk_88->GetName())) {
+            FlashManager::GetInstance()->CorrectTextFieldSpillOut(m_unk_88->GetName(), GetPlayerName(notification.m_unk_4), "...", CorrectionsArray[Application::GetInstance()->m_unk_88]);
         }
     }
 
@@ -148,103 +131,81 @@ void MPNotifier::ShowKillNotification(const MPNotifier::KillNotification &notifi
     m_unk_88->SetPosition(newIconLeft + iconRight + 5 + posX - iconLeft - victimLeft, posY);
 }
 
-int MPNotifier::AddXPNotification(int xp, int flags)
+void MPNotifier::AddXPNotification(int xp, int flags)
 {
     Notification notification;
     notification.m_unk_100 = 2500;
-    char *text = reinterpret_cast<char *>(&notification);
 
     char reason[256];
     memset(reason, 0, sizeof(reason));
 
-    char temp[32];
-    char part[32];
-
     if (flags == 0) {
-        memset(temp, 0, sizeof(temp));
-        CStrings *s = Application::GetInstance()->m_unk_44;
-        GXCharToChar(temp, s->m_unk_0 + s->m_unk_4[0x1434 / 4], false);
-        strcat(reason, temp);
+        char part[32] = { 0 };
+        GXCharToChar(part, GetString(0x50d), false);
+        strcat(reason, part);
     } else {
-        if (flags & 1) {
-            memset(temp, 0, sizeof(temp));
-            CStrings *s = Application::GetInstance()->m_unk_44;
-            GXCharToChar(temp, s->m_unk_0 + s->m_unk_4[0x1438 / 4], false);
-            strcat(reason, temp);
-        } else if (flags & 2) {
-            memset(temp, 0, sizeof(temp));
-            CStrings *s = Application::GetInstance()->m_unk_44;
-            GXCharToChar(temp, s->m_unk_0 + s->m_unk_4[0x143c / 4], false);
-            strcat(reason, temp);
+        if ((flags & 1) || (flags & 2)) {
+            if (flags & 1) {
+                char part[32] = { 0 };
+                GXCharToChar(part, GetString(0x50e), false);
+                strcat(reason, part);
+            } else {
+                char part[32] = { 0 };
+                GXCharToChar(part, GetString(0x50f), false);
+                strcat(reason, part);
+            }
         }
-
         if (flags & 4) {
             if (reason[0] != '\0') {
                 strcat(reason, " , ");
             }
-            memset(part, 0, sizeof(part));
-            CStrings *s = Application::GetInstance()->m_unk_44;
-            GXCharToChar(part, s->m_unk_0 + s->m_unk_4[0x1444 / 4], false);
+            char part[32] = { 0 };
+            GXCharToChar(part, GetString(0x511), false);
             strcat(reason, part);
-            MpManager *mp = GetMpManager();
-            sprintf(temp, " x%d", mp->m_unk_4510[mp->m_unk_4]->m_unk_44 + 1);
-            memset(temp, 0, 8);
-            strcat(reason, temp);
+            char count[8] = { 0 };
+            const MpManager *manager = MpManager::GetInstance();
+            sprintf(count, " x%d", manager->m_unk_4510[manager->m_unk_4]->m_unk_44 + 1);
+            strcat(reason, count);
         }
-
         if (flags & 8) {
             if (reason[0] != '\0') {
                 strcat(reason, " , ");
             }
-            memset(part, 0, sizeof(part));
-            CStrings *s = Application::GetInstance()->m_unk_44;
-            GXCharToChar(part, s->m_unk_0 + s->m_unk_4[0x1440 / 4], false);
+            char part[32] = { 0 };
+            GXCharToChar(part, GetString(0x510), false);
             strcat(reason, part);
         }
     }
 
-    if (xp != 0) {
-        CStrings *strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(temp, strings->m_unk_0 + strings->m_unk_4[0xbe4 / 4], false);
-        int lang = Application::GetInstance()->m_unk_88;
-        const char *format = (lang != 3 && lang != 8 && lang != 1)
-            ? "+%d %s: %s"
-            : "+ %d %s : %s";
-        sprintf(text, format, xp, temp, reason);
+    if (xp == 0) {
+        strcpy(notification.m_text, reason);
+    } else {
+        char label[16];
+        GXCharToChar(label, GetString(0x2f9), false);
+        const int language = Application::GetInstance()->m_unk_88;
+        if (language != 3 && language != 8 && language == 1) {
+            sprintf(notification.m_text, "+ %d %s : %s", xp, label, reason);
+        } else {
+            sprintf(notification.m_text, "+%d %s: %s", xp, label, reason);
+        }
     }
 
     m_unk_28.push(notification);
 
-    MpManager *mp = GetMpManager();
-    int currentXp = mp->m_unk_4510[mp->m_unk_4]->m_unk_34;
-    if (mp->MP_CheckLevelUp(currentXp - xp, xp)) {
+    MpManager *manager = MpManager::GetInstance();
+    if (manager->MP_CheckLevelUp(manager->m_unk_4510[manager->m_unk_4]->m_unk_34 - xp, xp)) {
         notification.m_unk_100 = 2500;
-        CStrings *strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[0x1424 / 4], false);
+        GXCharToChar(notification.m_text, GetString(0x509), false);
         m_unk_28.push(notification);
     }
 
     ShowXPNotification(m_unk_28.front());
-    return 0;
-}
-
-static inline MpManager *GetMpManagerRaw()
-{
-    if (!**reinterpret_cast<MpManager ***>(0x514668))
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 110, SOURCE_ROOT "../../src/MultiplayerManager/MpManager.h");
-    return **reinterpret_cast<MpManager ***>(0x514668);
-}
-
-static inline const char *GetStringInl(int id)
-{
-    CStrings *strings = Application::GetInstance()->m_unk_44;
-    return strings->m_unk_0 + strings->m_unk_4[id];
 }
 
 void MPNotifier::ShowKillerInfo()
 {
-    MpManager *mp = GetMpManagerRaw();
-    MpPlayer *killer = mp->m_unk_4510[mp->m_unk_4]->m_unk_20;
+    MpManager *manager = MpManager::GetInstance();
+    MpPlayer *killer = manager->m_unk_4510[manager->m_unk_4]->m_unk_20;
     if (!killer) {
         return;
     }
@@ -255,30 +216,13 @@ void MPNotifier::ShowKillerInfo()
     memset(buffer, 0, sizeof(buffer));
     memset(parts, 0, sizeof(parts));
 
-    {
-        CStrings *cs = Application::GetInstance()->m_unk_44;
-        GXCharToChar(parts[0], cs->m_unk_0 + cs->m_unk_4[0xc5c / 4], false);
-    }
-    {
-        CStrings *cs = Application::GetInstance()->m_unk_44;
-        GXCharToChar(parts[1], cs->m_unk_0 + cs->m_unk_4[0xc60 / 4], false);
-    }
-    {
-        CStrings *cs = Application::GetInstance()->m_unk_44;
-        GXCharToChar(parts[2], cs->m_unk_0 + cs->m_unk_4[0xc64 / 4], false);
-    }
-    {
-        CStrings *cs = Application::GetInstance()->m_unk_44;
-        GXCharToChar(parts[3], cs->m_unk_0 + cs->m_unk_4[0xc68 / 4], false);
-    }
+    GXCharToChar(parts[0], GetString(0x317), false);
+    GXCharToChar(parts[1], GetString(0x318), false);
+    GXCharToChar(parts[2], GetString(0x319), false);
+    GXCharToChar(parts[3], GetString(0x31a), false);
 
-    int level = killer->GetPlayerLevel();
-    MpManager *mp2 = GetMpManagerRaw();
-    int playerSlot = killer->m_unk_C;
-    const char *killerName =
-        reinterpret_cast<const char *>(mp2->m_playerInfos[playerSlot].m_name);
     sprintf(buffer, "%s %s %s%d%s %s",
-            parts[0], killerName, parts[1], level, parts[2], parts[3]);
+            parts[0], GetPlayerName(killer->m_unk_C), parts[1], killer->GetPlayerLevel(), parts[2], parts[3]);
 
     m_unk_7C->SetVisible(true);
     m_unk_7C->SetText(buffer, false);
@@ -292,24 +236,15 @@ void MPNotifier::AddNotification(int playerIndex, int notificationType)
 
     Notification notification;
     notification.m_unk_100 = 2500;
-    char *text = reinterpret_cast<char *>(&notification);
 
     if (notificationType == 0 || notificationType == 5) {
-        const int id = notification_id[notificationType];
-        CStrings *strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[id], false);
+        GXCharToChar(notification.m_text, GetString(notification_id[notificationType]), false);
     } else {
         char prefix[32];
         char message[256];
-        CStrings *strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(prefix, strings->m_unk_0 + strings->m_unk_4[0x1218 / 4], false);
-        const int id = notification_id[notificationType];
-        strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(message, strings->m_unk_0 + strings->m_unk_4[id], false);
-        MpManager *mp = GetMpManager();
-        const char *playerName =
-            reinterpret_cast<const char *>(mp->m_playerInfos[playerIndex].m_name);
-        snprintf(text, 256, "%s %s %s", prefix, playerName, message);
+        GXCharToChar(prefix, GetString(0x486), false);
+        GXCharToChar(message, GetString(notification_id[notificationType]), false);
+        snprintf(notification.m_text, sizeof(notification.m_text), "%s %s %s", prefix, GetPlayerName(playerIndex), message);
     }
 
     m_unk_0.push(notification);

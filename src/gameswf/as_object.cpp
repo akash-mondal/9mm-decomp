@@ -104,7 +104,7 @@ as_object *as_object::create_proto(const as_value &constructor)
     as_object *ctorObj = constructor.to_object();
     if (ctorObj && constructor.to_object()) {
         as_value val;
-        constructor.to_object()->get_member(tu_string("prototype").to_tu_stringi(), &val);
+        constructor.to_object()->get_member("prototype", &val);
         as_object *prototype = val.to_object();
 
         typedef hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> > MemberHash;
@@ -113,8 +113,7 @@ as_object *as_object::create_proto(const as_value &constructor)
 
         prototype->copy_to(this);
 
-        const MemberHash::iterator endIt = old_members.end();
-        for (MemberHash::iterator it = old_members.begin(); it != endIt; ++it) {
+        for (MemberHash::iterator it = old_members.begin(); it != old_members.end(); ++it) {
             as_value cur;
             const tu_stringi &name = *reinterpret_cast<const tu_stringi *>(it->first.m_tu_string);
             if (get_member(name, &cur)) {
@@ -173,8 +172,8 @@ void as_object::enumerate(as_environment *env) throw()
     typedef hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> > MemberHash;
     MemberHash::const_iterator it = m_unk_C.begin();
     while (it != m_unk_C.end()) {
-        if (it->second.is_enum()) {
-            env->m_as_value.push_back(*it->first.m_tu_string);
+        if ((*it).second.is_enum()) {
+            (*env).m_as_value.push_back(*it->first.m_tu_string);
         }
         ++it;
     }

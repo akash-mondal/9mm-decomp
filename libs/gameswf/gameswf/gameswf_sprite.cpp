@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_sprite.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -177,15 +180,15 @@ namespace gameswf
 	void sprite_instance::get_bound(rect* bound)
 	{
 		int i, n = m_display_list.size();
-		if (n == 0)
-		{
-			return;
-		}
 
 		bound->m_x_min = FLT_MAX;
 		bound->m_x_max = - FLT_MAX;
 		bound->m_y_min = FLT_MAX;
 		bound->m_y_max = - FLT_MAX;
+		if (n == 0)
+		{
+			return;
+		}
 
 		const matrix&	m = get_matrix();
 		for (i = 0; i < n; i++)
@@ -259,7 +262,13 @@ namespace gameswf
 		"onRollover",
 	};
 
-	bool	sprite_can_handle_mouse_event_callback(character* ch);
+}
+
+// in the game
+bool	sprite_can_handle_mouse_event_callback(gameswf::character* ch);
+
+namespace gameswf
+{
 
 	bool sprite_instance::can_handle_mouse_event()
 	// Return true if we have any mouse event handlers.
@@ -787,20 +796,20 @@ namespace gameswf
 			advance(1);
 		}
 
-		if (m_display_list.size() > 0)
+		if (m_display_list.size() != 0)
 		{
 			blend_mode::id	mode = get_effect().m_blend_mode;
-			if (mode != blend_mode::NORMAL && get_player()->m_blend_modes.size() == 0)
+			bool blend = mode != blend_mode::NORMAL && get_player()->m_blend_modes.size() == 0;
+			if (blend)
 			{
 				get_player()->m_blend_modes.push_back(mode);
 				render::set_blend_mode(mode);
-				m_display_list.display();
+			}
+			m_display_list.display();
+			if (blend)
+			{
 				get_player()->m_blend_modes.pop_back();
 				render::set_blend_mode(blend_mode::NORMAL);
-			}
-			else
-			{
-				m_display_list.display();
 			}
 		}
 
@@ -1463,22 +1472,27 @@ namespace gameswf
 				for (int i = 0; i < m_display_list.size(); i++)
 				{
 					character*	ch = m_display_list.get_character(i);
-					if (ch && ch->get_visible() && ch->hit_test(p.m_x, p.m_y))
+					if (ch && ch->get_visible())
 					{
-						return true;
+						if (ch->hit_test(p.m_x, p.m_y))
+						{
+							return true;
+						}
 					}
 				}
 			}
 			return false;
 		}
-
-		rect	bound;
-		get_bound(&bound);
-		if (get_parent())
+		else
 		{
-			get_parent()->get_world_matrix().transform(&bound);
+			rect	bound;
+			get_bound(&bound);
+			if (get_parent())
+			{
+				get_parent()->get_world_matrix().transform(&bound);
+			}
+			return bound.point_test(x, y);
 		}
-		return bound.point_test(x, y);
 	}
 
 	bool	sprite_instance::hit_test(float x, float y)
@@ -1502,7 +1516,11 @@ namespace gameswf
 			ch->get_parent()->get_world_matrix().transform(&ch_r);
 		}
 
-		return r.bound_test(ch_r);
+		if (ch_r.m_y_min > r.m_y_max || r.m_y_min > ch_r.m_y_max || ch_r.m_x_min > r.m_x_max || r.m_x_min > ch_r.m_x_max)
+		{
+			return false;
+		}
+		return true;
 	}
 
 	uint32	sprite_instance::get_file_bytes() const

@@ -92,8 +92,8 @@ void CCoronasSceneNode::render(void *userData)
         return;
     }
 
-    const core::matrix4 &projection = *driver->getTransform(video::ETS_PROJECTION);
-    const core::matrix4 &view = *driver->getTransform(video::ETS_VIEW);
+    core::matrix4 &projection = *driver->getTransform(video::ETS_PROJECTION);
+    core::matrix4 &view = *driver->getTransform(video::ETS_VIEW);
     core::matrix4 inverseProjection;
     projection.getInverse(inverseProjection);
     core::matrix4 inverseView;

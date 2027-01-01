@@ -1,4 +1,6 @@
 // glitch/collada/CGlitchNewParticleSystemSceneNode.cpp
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/collada/CGlitchNewParticleSystemSceneNode.h"
 
 #include "globals.h"
@@ -96,8 +98,8 @@ inline boost::intrusive_ptr<video::CVertexStreams> share(const boost::intrusive_
     return streams;
 }
 
-boost::intrusive_ptr<scene::CMeshBuffer> CGlitchNewParticleSystemSceneNode::BillboardMeshBuffer;
-boost::intrusive_ptr<video::IBuffer> CGlitchNewParticleSystemSceneNode::OutBillboardIndexBuffer;
+boost::intrusive_ptr<scene::CMeshBuffer> CGlitchNewParticleSystemSceneNode::BillboardMeshBuffer(0);
+boost::intrusive_ptr<video::IBuffer> CGlitchNewParticleSystemSceneNode::OutBillboardIndexBuffer(0);
 int CGlitchNewParticleSystemSceneNode::BillboardMaxParticles = 0;
 
 const core::aabbox3df &CGlitchNewParticleSystemSceneNode::getBoundingBox() const

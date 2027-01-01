@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // tu_timer.cpp	-- by Thatcher Ulrich <tu@tulrich.com>
 
 // This source code has been donated to the Public Domain.  Do

@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_tesselate.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -116,6 +119,7 @@
 
 #include "gameswf/gameswf_tesselate.h"
 #include "gameswf/gameswf_types.h"
+#include "gameswf/gameswf_value.h"
 #include "base/utility.h"
 #include "base/container.h"
 #include <stdlib.h>

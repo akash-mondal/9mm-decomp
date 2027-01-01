@@ -16,23 +16,27 @@ void *funcUpdate(void *self)
 }
 
 VoxThread::VoxThread(void (*callback)(void *, void *), void *first, void *second, const char *name)
-    : m_unk_0(callback), m_unk_4(first), m_unk_8(second), m_mutex(), m_unk_38(true), m_unk_39(true), m_unk_3C(0.0)
+    : m_unk_0(callback), m_unk_4(first), m_unk_8(second)
 {
-    if (!m_unk_0) {
-        std::printf("[VOX W%d] Assertion failed (%s:%d): No callback defined, no thread created\n\n", 1, "VoxThread", 0x3e);
+    m_unk_38 = true;
+    m_unk_39 = true;
+    m_unk_3C = 0.0;
+    if (m_unk_0 == 0) {
+        printf("[VOX W%d] Assertion failed (%s:%d): No callback defined, no thread created\n", 1, __FUNCTION__, 62);
+        if (m_unk_0 == 0) {
+            m_unk_39 = false;
+            return;
+        }
     }
-    if (!m_unk_0) {
-        m_unk_39 = false;
-        return;
-    }
-    char *dst = reinterpret_cast<char *>(&m_unk_44);
-    if (name) {
-        std::strncpy(dst, name, 63);
-        dst[63] = '\0';
+    if (name != 0) {
+        strncpy((char *)&m_unk_44, name, 63);
+        m_unk_83 = false;
     } else {
-        std::strcpy(dst, "VoxThread");
+        strcpy((char *)&m_unk_44, "VoxThread");
     }
-    pthread_create(reinterpret_cast<pthread_t *>(&m_unk_84), 0, funcUpdate, this);
+    if (pthread_create((pthread_t *)&m_unk_84, 0, funcUpdate, this)) {
+        printf("[VOX W%d] Error in Creating thread\n\n", 1, 0);
+    }
 }
 
 VoxThread::~VoxThread()

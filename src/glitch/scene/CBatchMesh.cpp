@@ -1,4 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "compare.h"
 #include "glitch/scene/CBatchMesh.h"
 #include "glitch/collada/CColladaDatabase.h"
 #include "glitch/core/SScopedProcessArray.h"
@@ -20,6 +21,14 @@
 #include <cfloat>
 #include <cstring>
 #include <memory>
+
+namespace glitch { namespace io {
+
+inline CMemoryWriteFile::~CMemoryWriteFile()
+{
+}
+
+}}
 
 namespace glitch { namespace io {
 int getVertexStreamsStride(const boost::intrusive_ptr<const glitch::video::CVertexStreams> &);
@@ -147,7 +156,7 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
     header.magic[0] = 'B';
     header.magic[1] = 'A';
     header.magic[2] = 'T';
-    if (endian == 2)
+    if (isEqualRef(endian, 2))
         endian = os::EE_0;
     header.endian = endian;
     header.dynamicBatchCount = m_unk_68;
@@ -184,8 +193,8 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
     unsigned int position = 0;
     for (unsigned int i = 0; i < m_unk_20.size(); ++i) {
         const SBatch &batch = m_unk_20[i];
-        unsigned long indexStart = 0;
         unsigned long vertexStart = 0;
+        unsigned long indexStart = 0;
         io::save(batch.m_referenceCounted, &batchData, swap, &vertexStart, &indexStart);
         const unsigned int vertexStride = io::getVertexStreamsStride(batch.m_referenceCounted->m_unk_8);
         unsigned int vertexOffset = position + vertexStart;
@@ -315,7 +324,7 @@ void CBatchMesh::load(io::IReadFile *file, video::IVideoDriver *driver, io::IFil
             batch.m_unk_4 = database->constructMaterial(driver, batchHeader.material, rootSceneNode);
 
         batch.m_unk_8 = video::CMaterialVertexAttributeMap::allocate(batch.m_unk_4->m_unk_4);
-        for (unsigned char technique = 0; batch.m_unk_8->m_materialRenderer->getTechniqueCount() > technique; ++technique) {
+        for (unsigned char technique = 0; isGreaterRef(batch.m_unk_8->m_materialRenderer->getTechniqueCount(), technique); ++technique) {
             for (unsigned char pass = 0; batch.m_unk_8->m_materialRenderer->getTechnique(technique).getPassCount() > pass; ++pass) {
                 batch.m_unk_8->set(technique, pass, new video::CVertexAttributeMap(0));
                 for (unsigned int j = 0; j != VERTEX_ATTRIBUTE_COUNT; ++j) {

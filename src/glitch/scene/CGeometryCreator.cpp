@@ -43,6 +43,8 @@ enum
 	MAX_SPHERE_POLYS = 32767 // prevents an overflow of the 16 bit indices
 };
 
+template<typename T> inline bool isSetRef(const T &a) { return a ? true : false; }
+
 boost::intrusive_ptr<IMesh> createHillPlaneMesh(unsigned int attributes, video::IVideoDriver *driver,
 	const core::dimension2df &tileSize, const core::dimension2d<unsigned int> &tc,
 	const boost::intrusive_ptr<video::CMaterial> &material,
@@ -97,7 +99,7 @@ boost::intrusive_ptr<IMesh> createHillPlaneMesh(unsigned int attributes, video::
 				positions[i] = core::vector3df(x3, height, z3);
 				if (texCoords.isMapped())
 					texCoords[i] = core::vector2df(tsx, 1.0f - tsy);
-				if (colors.isMapped())
+				if (isSetRef(colors.isMapped()))
 				{
 					video::SColor &color = colors[i];
 					color.setAlpha(255);

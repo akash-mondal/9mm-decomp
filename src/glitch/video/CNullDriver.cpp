@@ -1,4 +1,6 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/CNullDriver.h"
 #include "game/Vertex.h"
 #include "glitch/IDevice.h"
@@ -10,7 +12,6 @@
 #include "glitch/video/IRenderTarget.h"
 #include "glitch/video/ITexture.h"
 #include "glitch/video/IVideoDriver.h"
-#include "glitch/ps/PSHalf.h"
 #include "functions.h"
 #include "globals.h"
 

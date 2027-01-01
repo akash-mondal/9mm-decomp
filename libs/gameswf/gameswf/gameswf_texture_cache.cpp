@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_texture_cache.cpp
 
 // This source code has been donated to the Public Domain.  Do

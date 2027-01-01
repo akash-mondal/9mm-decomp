@@ -433,10 +433,12 @@ std::string OnlineInviteFriendsMenu::IntToString(int value)
     return std::string(text);
 }
 
+template<typename T, typename U> inline bool hIsLess(T a, U b) { return a < b; }
+
 void OnlineInviteFriendsMenu::ClearScreen()
 {
     FlashManager *flash = FlashManager::GetInstance();
-    for (int i = 0; i < m_unk_C4.size(); ++i)
+    for (int i = 0; hIsLess(i, m_unk_C4.size()); ++i)
     {
         const char *const spot = m_unk_C4[i].m_unk_0.c_str();
         flash->SetVisible(spot, false, false);

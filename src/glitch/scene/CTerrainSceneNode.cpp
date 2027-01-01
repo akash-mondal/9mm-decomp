@@ -846,7 +846,7 @@ void CTerrainSceneNode::preRenderLODCalculations()
 		// Determine each patches LOD based on distance from camera (and whether or not they are in
 		// the view frustum).
 		const int count = m_terrainData.m_unk_4C * m_terrainData.m_unk_4C;
-		for( int j = 0; j < count; ++j )
+		for( unsigned int j = 0; static_cast<int>(j) < count; ++j )
 		{
 			if( frustum.m_unk_6C.intersectsWithBox( m_terrainData.m_unk_78[j].m_boundingBox ) )
 			{

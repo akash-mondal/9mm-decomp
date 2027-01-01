@@ -1,3 +1,5 @@
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/collada/animation_track/CVisibilityEx.h"
 #include "functions.h"
 #include "globals.h"

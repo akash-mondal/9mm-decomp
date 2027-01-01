@@ -65,13 +65,15 @@ CSceneNodeAnimator::CSceneNodeAnimator(const CColladaDatabase &database, SLibrar
     timeline->drop();
 }
 
+template<typename T> inline bool hIsSet(T a) { return a ? true : false; }
+
 void CSceneNodeAnimator::computeAnimationValues(unsigned int time)
 {
     if (!m_unk_44.size() && !m_unk_50)
         return;
     ISceneNodeAnimator::updateTime(time);
     scene::ITimelineController *timeline = getTimelineCtrl();
-    const int position = timeline ? timeline->m_unk_4 : time % m_length + m_unk_38;
+    const int position = hIsSet(timeline) ? timeline->m_unk_4 : time % m_length + m_unk_38;
     const bool isInterpolated = m_unk_C != EIM_STEP;
     SAnimationData *data = reinterpret_cast<SAnimationData *>(getAnimationData(position));
     SAnimationCache cache(m_unk_34);
@@ -105,17 +107,19 @@ void CSceneNodeAnimator::updateTime(unsigned int time)
         ISceneNodeAnimator::updateTime(time);
 }
 
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void CSceneNodeAnimator::applyAnimationValues(unsigned int time)
 {
     if (!m_unk_44.size() && !m_unk_50)
         return;
     ISceneNodeAnimator::updateTime(time);
     scene::ITimelineController *timeline = getTimelineCtrl();
-    const int position = timeline ? timeline->m_unk_4 : time % m_length + m_unk_38;
+    const int position = hIsSetRef(timeline) ? timeline->m_unk_4 : time % m_length + m_unk_38;
     const bool isInterpolated = m_unk_C != EIM_STEP;
     SAnimationData *data = reinterpret_cast<SAnimationData *>(getAnimationData(position));
     SAnimationCache cache(m_unk_34);
-    for (int i = 0; i < (int)m_unk_44.size(); ++i) {
+    for (unsigned int i = 0; i < (int)m_unk_44.size(); ++i) {
         void *target = m_unk_44[i].m_unk_4;
         if (target) {
             const SAnimationAccessor accessor(m_unk_44[i].m_unk_0, data, &cache);

@@ -240,6 +240,8 @@ core::position2d<int> CSceneCollisionManager::getScreenCoordinatesFrom3DPosition
 			dim.Height - core::round32(dim.Height * (transformedPos[1] * zDiv)));
 }
 
+template<typename T> inline bool isNull(T pointer) { return !pointer; }
+
 glitch::core::line3df CSceneCollisionManager::getRayFromScreenCoordinates(glitch::core::position2d<int> pos, glitch::scene::ICameraSceneNode *camera)
 {
 	core::line3d<float> ln(0,0,0,0,0,0);
@@ -247,7 +249,7 @@ glitch::core::line3df CSceneCollisionManager::getRayFromScreenCoordinates(glitch
 	if (!m_sceneManager)
 		return ln;
 
-	if (!camera)
+	if (isNull(camera))
 		camera = m_sceneManager->m_cameraSceneNode;
 
 	if (!camera)

@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_function.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -65,6 +68,7 @@ namespace gameswf
 	{
 	}
 
+	// runs a function that was defined in ActionScript
 	void	as_s_function::operator()(const fn_call& fn)
 	// Dispatch.
 	{

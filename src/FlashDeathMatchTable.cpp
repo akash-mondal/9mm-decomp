@@ -270,11 +270,13 @@ void FlashDeathMatchTable::SetMode(int mode)
     m_unk_C4 = 1;
 }
 
+template<typename T> inline bool hIsSetRef(const T &a) { if (a) return true; else return false; }
+
 void FlashDeathMatchTable::DetectSelection(int x, int y, bool click)
 {
     int row = -1;
     for (unsigned int i = 0; i < m_unk_58.size(); ++i) {
-        if (m_unk_58[i].isPointInside(glitch::core::position2d<int>(x, y))) {
+        if (hIsSetRef(m_unk_58[i].isPointInside(glitch::core::position2d<int>(x, y)))) {
             row = static_cast<int>(i);
             FLASH_DBG(8, "SELECTED ROW %d", row);
             break;

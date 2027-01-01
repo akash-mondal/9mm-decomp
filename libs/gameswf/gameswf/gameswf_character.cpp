@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_character.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -6,14 +9,21 @@
 // Some implementation code for the gameswf SWF player library.
 
 
+#include "gameswf/engine_constants.h"
 #include "gameswf/gameswf_character.h"
 #include "gameswf/gameswf_render.h"
 
 namespace gameswf
 {
 
+	// a name that is never freed
+	struct permanent_name : public tu_string
+	{
+		permanent_name(const char* str) : tu_string(str) { set_permanent(); }
+	};
+
 	// name of characters without a name
-	static const tu_string	s_empty_name;
+	static const permanent_name	s_empty_name("");
 
 	character::character(player* player, character* parent, int id, int instance_class)	:
 		as_object(player),
@@ -166,7 +176,7 @@ namespace gameswf
 		switch (std_member)
 		{
 			default:
-				return false;
+				break;
 
 			case M_GLOBAL:
 				val->set_as_object(get_global());
@@ -365,6 +375,7 @@ namespace gameswf
 				return true;
 			}
 		}	// end switch
+		return false;
 	}
 
 	bool	character::set_member(const tu_stringi& name, const as_value& val)
@@ -546,3 +557,4 @@ namespace gameswf
 	}
 
 }
+// edit

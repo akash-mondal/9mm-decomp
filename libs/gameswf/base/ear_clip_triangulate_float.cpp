@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // ear_clip_triangulate_float.cpp	-- Thatcher Ulrich 2006
 
 // This source code has been donated to the Public Domain.  Do

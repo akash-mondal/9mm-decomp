@@ -2,7 +2,8 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 // Gangstar Vegas decompilation: github.com/Jaiden051/gangstar-vegas-decomp
 #define SIDED_COLLECTION_BODIES
-#include "glitch/ps/PSHalf.h"
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/CGlobalMaterialParameterManager.h"
 #include "glitch/os/Printer.h"
 #include "glitch/video/ITexture.h"
@@ -11,6 +12,15 @@
 #include "glitch/video/detail/globalmaterialparametermanager.h"
 #include "functions.h"
 #include "globals.h"
+#include "glitch/core/detail/sidedcollection/SEmptyProperties.h"
+#include "glitch/core/detail/sidedcollection/SValueTraits.h"
+#include "glitch/video/CMaterialRenderer.h"
+#include "glitch/video/CMaterialRendererManager.h"
+#include "glitch/video/CTextureManager.h"
+#include "glitch/video/ICodeShaderManager.h"
+#include "glitch/video/IShader.h"
+#include "glitch/video/IShaderCode.h"
+#include "glitch/video/IShaderManager.h"
 
 namespace glitch { namespace core { namespace detail {
 
@@ -19,6 +29,11 @@ template video::SShaderParameterDef GlobalParameterCollection::Invalid;
 template GlobalParameterCollection::~SIDedCollection();
 template unsigned short GlobalParameterCollection::getId(const char *) const;
 template unsigned short GlobalParameterCollection::insert(const char *, const video::SShaderParameterDef &, bool);
+// the "Invalid" objects of the other collections of the driver
+template boost::intrusive_ptr<video::IShader> SIDedCollection<boost::intrusive_ptr<video::IShader>, unsigned short, false, video::detail::shadermanager::SShaderProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::ITexture> SIDedCollection<boost::intrusive_ptr<video::ITexture>, unsigned short, false, video::detail::texturemanager::STextureProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::CMaterialRenderer> SIDedCollection<boost::intrusive_ptr<video::CMaterialRenderer>, unsigned short, false, video::detail::materialrenderermanager::SProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::IShaderCode> SIDedCollection<boost::intrusive_ptr<video::IShaderCode>, unsigned short, false, sidedcollection::SEmptyProperties, sidedcollection::SValueTraits>::Invalid;
 
 }}}
 

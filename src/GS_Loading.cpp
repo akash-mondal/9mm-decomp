@@ -465,15 +465,16 @@ void GS_Loading::HandleDisconnect()
 void GS_Loading::onEvent(const IEvent *event, const EventManager *)
 {
     enum { BUTTON_UP = 20, BUTTON_DOWN, BUTTON_LEFT, BUTTON_RIGHT };
-    const bool wasActive = m_unk_58;
 
-    bool doSet;
-    if (event->m_unk_4 == EVENT_TOUCH_PRESS || event->m_unk_4 == EVENT_KEYBOARD) {
-        if (wasActive && !static_cast<const EvTouchScreenPress *>(event)->m_isPressed)
+    if (event->m_unk_4 == EVENT_TOUCH_PRESS) {
+        if (m_unk_58 && !static_cast<const EvTouchScreenPress *>(event)->m_isPressed)
+            m_unk_59 = true;
+    } else if (event->m_unk_4 == EVENT_KEYBOARD) {
+        if (m_unk_58 && !static_cast<const EvKeyboard *>(event)->m_pressed)
             m_unk_59 = true;
     } else if (event->m_unk_4 == EVENT_JOYSTICK && Application::GetInstance()->CanUseGamepad()) {
         const EvJoystick *joystick = static_cast<const EvJoystick *>(event);
-        int button = CGameSettings::GetInstance()->GetBtnIDfromCurrentGamepad(joystick->m_control);
+        const int button = CGameSettings::GetInstance()->GetBtnIDfromCurrentGamepad(joystick->m_control);
         if (m_unk_58 && joystick->m_value == 1.0f) {
             if (button == BUTTON_UP)
                 return;
@@ -483,11 +484,9 @@ void GS_Loading::onEvent(const IEvent *event, const EventManager *)
                 return;
             if (button == BUTTON_RIGHT)
                 return;
-            doSet = true;
+            m_unk_59 = true;
         }
     }
-    if (doSet)
-        m_unk_59 = true;
 }
 
 void GS_Loading::Release()

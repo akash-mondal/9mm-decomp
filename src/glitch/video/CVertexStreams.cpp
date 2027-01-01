@@ -77,10 +77,15 @@ boost::intrusive_ptr<CVertexStreams> CVertexStreams::allocate(unsigned char text
     return allocate(0, attributes, textureCoordinates, countBits(attributes), 0, 0);
 }
 
+// every stream set has positions
+static inline unsigned int withPosition(unsigned int attributes) { return attributes | 1; }
+
 boost::intrusive_ptr<CVertexStreams> CVertexStreams::allocate(unsigned int attributes)
 {
-    attributes |= 1;
-    const unsigned char streamCount = countBits(attributes);
+    attributes = withPosition(attributes);
+    unsigned char bits;
+    bits = countBits(attributes);
+    const unsigned char streamCount = bits;
     unsigned char textureCoordinates = 0;
     unsigned int remaining = attributes;
     for (unsigned int bit = 2; remaining & 0x1fffe; bit *= 2) {

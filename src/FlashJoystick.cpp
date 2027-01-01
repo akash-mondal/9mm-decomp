@@ -174,7 +174,6 @@ extern int g_ScreenH;
 void FlashJoystick::RaiseReleaseEvent()
 {
     EvStickReleased event;
-    event.m_unk_4 = EVENT_STICK_RELEASED;
     if (GlobalEventManager::Singleton == 0)
     {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 107,

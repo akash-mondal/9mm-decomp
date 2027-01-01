@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_action.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -102,6 +105,13 @@ namespace gameswf
 		}
 
 		return val;
+	}
+
+	// puts an argument on the stack
+	template<class T>
+	static inline void	push_argument(as_environment* env, T val)
+	{
+		env->push(val);
 	}
 
 	const char*	call_method_parsed(
@@ -211,17 +221,17 @@ namespace gameswf
 				if (c == 'd')
 				{
 					// Integer.
-					env->push(va_arg(args, int));
+					push_argument(env, va_arg(args, int));
 				}
 				else if (c == 'f')
 				{
 					// Double
-					env->push(va_arg(args, double));
+					push_argument(env, va_arg(args, double));
 				}
 				else if (c == 's')
 				{
 					// String
-					env->push(va_arg(args, const char *));
+					push_argument(env, va_arg(args, const char *));
 				}
 				else if (c == 'l')
 				{
@@ -230,7 +240,7 @@ namespace gameswf
 					if (c == 's')
 					{
 						// Wide string.
-						env->push(va_arg(args, const wchar_t *));
+						push_argument(env, va_arg(args, const wchar_t *));
 					}
 					else
 					{
@@ -284,7 +294,7 @@ namespace gameswf
 		}
 
 		// Do the call.
-		as_value	result = call_method(method, env, this_ptr, nargs, env->get_top_index(), method_name);
+		as_value	result = call_method(method, env, this_ptr, nargs, env->get_top_index(), "???");
 		env->drop(nargs);
 
 		// Return pointer to static string for return value.
@@ -319,7 +329,11 @@ namespace gameswf
 		as_value	result = call_method(method, env, this_ptr, nargs, env->get_top_index(), method_name);
 		env->drop(nargs);
 
-		return result.to_tu_string();
+		if (result.is_undefined() == false)
+		{
+			return result.to_tu_string();
+		}
+		return tu_string();
 	}
 
 	//
@@ -438,6 +452,11 @@ namespace gameswf
 	}
 
 
+	static inline const tu_string*	get_permanent_string(player* player, const tu_string& str)
+	{
+		return player->m_string_cache.get(str);
+	}
+
 	void	action_buffer::process_decl_dict(int start_pc, int stop_pc, player* player)
 	// Interpret the decl_dict opcode.  Don't read stop_pc or
 	// later.  A dictionary is some static strings embedded in the
@@ -501,8 +520,7 @@ namespace gameswf
 		// Index the strings.
 		for (int ct = 0; ct < count; ct++)
 		{
-			// Point into the current action buffer.
-			buffer.m_dictionary[ct] = player->m_string_cache.get((const char*) &buffer[3 + i]);
+			buffer.m_dictionary[ct] = get_permanent_string(player, (const char*) &buffer[3 + i]);
 
 			while (buffer[3 + i])
 			{
@@ -514,7 +532,7 @@ namespace gameswf
 					// Jam something into the remaining (invalid) entries.
 					while (ct < count)
 					{
-						buffer.m_dictionary[ct] = player->m_string_cache.get("<invalid>");
+						buffer.m_dictionary[ct] = get_permanent_string(player, "<invalid>");
 						ct++;
 					}
 					return;

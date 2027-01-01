@@ -502,6 +502,11 @@ void CZone::AddCoverPoints(const std::vector<CCoverPoint *> &coverPoints)
     }
 }
 
+static inline bool IsLess(int a, size_t b)
+{
+    return a < b;
+}
+
 CZone *CZone::CheckChangedZone(const std::vector<glitch::core::vector3df> &points)
 {
     CZone *zone = this;
@@ -641,7 +646,7 @@ CZone *CZone::CheckChangedZone(const glitch::core::vector3df &start, const glitc
         glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
         if (portal->PassedTroughPortal(start, end, &point)) {
             if ((start - point).getLengthSQ() < FLT_MAX) {
-                while (count < zones.size()) {
+                while (IsLess(count, zones.size())) {
                     zones.pop_back();
                     points.pop_back();
                 }

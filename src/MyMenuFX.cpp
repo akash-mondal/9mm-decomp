@@ -17,6 +17,11 @@ bool MyMenuFX::GetPosition(gameswf::character *character, int &x, int &y)
     return true;
 }
 
+bool MyMenuFX::GetPosition(const std::string &name, int &x, int &y)
+{
+    return GetPosition(Find(name.c_str()), x, y);
+}
+
 bool MyMenuFX::GetBounds(glitch::core::recti &recti2, const char *text)
 {
     gameswf::edit_text_character *a_edit_text_character = Find(text);

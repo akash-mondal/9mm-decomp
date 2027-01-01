@@ -52,12 +52,16 @@ CZipReader::~CZipReader()
     }
 }
 
+template<typename T, typename U> inline bool hIsEqual(T a, U b) { return a == b; }
+
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void CZipReader::deletePathFromFilename(VoxString &name)
 {
     const char *begin = name.c_str();
     const char *p = begin + name.size();
     while (true) {
-        if (*p == '/' || *p == '\\')
+        if (hIsEqual(*p, '/') || hIsSetRef(hIsEqual(*p, '\\')))
             break;
         if (p == begin)
             return;

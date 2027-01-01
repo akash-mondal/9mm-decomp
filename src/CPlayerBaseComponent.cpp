@@ -71,6 +71,7 @@ void CPlayerBaseComponent::StartRandomHurtEffect()
 {
     if (static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_DA || IsHudHidden())
         return;
+    {
 
     switch (m_unk_2C) {
     case 0: {
@@ -97,21 +98,24 @@ void CPlayerBaseComponent::StartRandomHurtEffect()
         m_unk_2C = 2;
         break;
     }
-    case 2:
-    case 3: {
+    case 2: {
         for (int i = 0; i != HURT_EFFECTS; ++i) {
             if (m_hurtEffects[i].m_time == 0) {
                 m_hurtEffects[i].m_time = HURT_EFFECT_TIME;
                 m_hurtEffects[i].m_character.SetVisible(true);
                 m_hurtEffects[i].m_character.GotoFrame(0, true);
                 m_unk_2C = 3;
-                return;
+                break;
             }
         }
+        break;
+    }
+    case 3: {
         int index = getRand(0, 2);
         m_hurtEffects[index].m_time = HURT_EFFECT_TIME;
         m_unk_2C = 3;
         break;
+    }
     }
     }
 }

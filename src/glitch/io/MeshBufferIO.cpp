@@ -18,6 +18,8 @@
 #include "glitch/video/SVertexStreamData.h"
 #include "glitch/video/detail/SVertexAttributeTypeInspection.h"
 
+template<typename T> inline T getValue(const T &value) { return value; }
+
 namespace glitch {
 
 namespace os {
@@ -197,6 +199,13 @@ boost::intrusive_ptr<scene::CMeshBuffer> loadMB(IReadFile *file, bool swapEndian
     return new scene::CMeshBuffer(vertexStreams, primitiveStream, flag);
 }
 
+inline void setPacked(video::CVertexStreams *streams, unsigned int flag, bool packed)
+{
+    if (packed)
+        streams->m_unk_E |= flag;
+    else
+        streams->m_unk_E &= ~flag;
+}
 boost::intrusive_ptr<video::CVertexStreams> loadVS(IReadFile *file, bool swapEndian, video::IVideoDriver *driver)
 {
     std::vector<SVertexStreamHeader> headers;
@@ -287,12 +296,10 @@ boost::intrusive_ptr<video::CVertexStreams> loadVS(IReadFile *file, bool swapEnd
         streams->setStream(streams->getStreams() + index, stream, false);
     }
 
-    if (streams->getStreams()[0].m_unk_A != ValueTypeFloat)
-        streams->m_unk_E |= 4;
-    else
-        streams->m_unk_E &= ~4;
+    setPacked(streams.get(), 4, streams->getStreams()[0].m_unk_A != ValueTypeFloat);
     for (unsigned char i = 0; i < streams->m_unk_C;) {
-        const unsigned int bit = i++;
+        const unsigned int bit = i;
+        ++i;
         if (streams->getStreams()[i].m_unk_A != ValueTypeFloat)
             streams->m_unk_E |= 8 << bit;
         else
@@ -316,14 +323,19 @@ void save(const boost::intrusive_ptr<const scene::CMeshBuffer> &meshBuffer, IWri
 }
 
 // The result is the size of everything in front of the vertices.
+template<typename T, typename U> inline bool hIsLessRef(const T &a, const U &b) { return a < b; }
+
+template<typename T> inline bool kIsSetRef(const T &a) { return a ? true : false; }
+template<typename T, typename U> inline __typeof__(T() + U()) kPlusRef(const T &a, const U &b) { return a + b; }
+
 int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWriteFile *file, bool swapEndian)
 {
     std::vector<SVertexStreamHeader> headers;
     std::vector<SStreamItrWriter> writers;
 
-    unsigned int offset = 0;
+    int offset = 0;
     for (const video::SVertexStream *stream = streams->getStreams(); stream != streams->m_unk_10; ++stream) {
-        if (stream->m_unk_0) {
+        if (kIsSetRef(stream->m_unk_0)) {
             const unsigned int valueSize = getValueSize(stream->m_unk_A);
             SVertexStreamHeader header;
             offset += getPadding(offset, valueSize);
@@ -378,7 +390,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
             file->write(&*header, sizeof(*header));
     }
 
-    int size = sizeof(streamCount) + headers.size() * sizeof(SVertexStreamHeader);
+    int size = kPlusRef(sizeof(streamCount), headers.size() * sizeof(SVertexStreamHeader));
     core::vector3df value(0.0f, 0.0f, 0.0f);
     value = getOffset(streams.get());
     if (swapEndian)
@@ -390,7 +402,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
     file->write(&value, sizeof(value));
     size += 2 * sizeof(value);
 
-    for (unsigned char i = 0; i < streams->m_unk_C; ++i) {
+    for (unsigned char i = 0; hIsLessRef(i, streams->m_unk_C); ++i) {
         value = getAttributeOffset(streams.get(), i);
         if (swapEndian)
             value = os::byteswap(value);
@@ -411,7 +423,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
     }
 
     int position = 0;
-    for (unsigned int vertex = 0; vertex < vertexCount; ++vertex) {
+    for (unsigned int vertex = 0; hIsLessRef(vertex, vertexCount); ++vertex) {
         for (std::vector<SStreamItrWriter>::iterator writer = writers.begin(); writer != writers.end(); ++writer) {
             const unsigned int padding = (writer->m_unk_16 - position % writer->m_unk_16) % static_cast<unsigned int>(writer->m_unk_16);
             if (padding)
@@ -533,7 +545,7 @@ int save(const video::CPrimitiveStream &stream, IWriteFile *file, bool swapEndia
 
     if (stream.m_buffer) {
         const unsigned char *const indices = reinterpret_cast<const unsigned char *>(stream.m_buffer->m_vertex) + stream.m_unk_4;
-        if (swapEndian && stream.m_unk_14 != IndexTypeByte) {
+        if (swapEndian && getValue(stream.m_unk_14) != IndexTypeByte) {
             const video::E_INDEX_TYPE indexType = static_cast<video::E_INDEX_TYPE>(stream.m_unk_14);
             switch (static_cast<int>(indexType)) {
             case IndexTypeShort: {

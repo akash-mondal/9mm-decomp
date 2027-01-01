@@ -21,7 +21,7 @@ template<typename T0> struct rect {
     FORCE_INLINE rect<T0> operator-(const position2d<T0>& pos) const { rect<T0> ret(*this); return ret-=pos; }
     FORCE_INLINE rect<T0> &operator-=(const position2d<T0> &pos) { UpperLeftCorner.X -= pos.X; UpperLeftCorner.Y -= pos.Y; LowerRightCorner.X -= pos.X; LowerRightCorner.Y -= pos.Y; return *this; }
     FORCE_INLINE bool operator==(const rect<T0> &other) const { return UpperLeftCorner.X == other.UpperLeftCorner.X && UpperLeftCorner.Y == other.UpperLeftCorner.Y && LowerRightCorner.X == other.LowerRightCorner.X && LowerRightCorner.Y == other.LowerRightCorner.Y; }
-    FORCE_INLINE bool operator!=(const rect<T0> &other) const { return !(*this == other); }
+    FORCE_INLINE bool operator!=(const rect<T0> &other) const { return UpperLeftCorner != other.UpperLeftCorner || LowerRightCorner != other.LowerRightCorner; }
     FORCE_INLINE bool operator<(const rect<T0>& other) const { return getArea() < other.getArea(); }
     FORCE_INLINE T0 getArea() const { return getWidth() * getHeight(); }
     FORCE_INLINE bool isPointInside(const position2d<T0>& pos) const

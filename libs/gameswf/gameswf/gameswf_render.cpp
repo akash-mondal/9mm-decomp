@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_render.cpp	-- Willem Kokke <willem@mindparity.com> 2003
 
 // This source code has been donated to the Public Domain.  Do

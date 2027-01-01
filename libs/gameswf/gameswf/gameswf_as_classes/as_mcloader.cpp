@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // as_mcloader.cpp	-- Vitaly Alexeev <tishka92@yahoo.com>	2007
 
 // This source code has been donated to the Public Domain.  Do
@@ -91,7 +94,8 @@ namespace gameswf
 	{
 		if (fn.nargs == 1)
 		{
-			sprite_instance* m = cast_to<sprite_instance>(fn.arg(0).to_object());
+			as_object* obj = fn.arg(0).to_object();
+			sprite_instance* m = cast_to<sprite_instance>(obj);
 			if (m)
 			{
 				as_object* info = new (swf::MEM_HINT_0) as_object(fn.get_player());

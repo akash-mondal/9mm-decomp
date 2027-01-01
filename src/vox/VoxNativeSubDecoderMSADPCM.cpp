@@ -243,11 +243,13 @@ int VoxNativeSubDecoderMSADPCM::Seek(int samplePosition, SegmentState *segment)
     return result;
 }
 
+inline unsigned int getQuotient(unsigned int a, unsigned int b) { return a / b; }
+
 void VoxNativeSubDecoderMSADPCM::SetDecodingBufferToSegmentPosition(SegmentState *segment)
 {
     int buffer = segment->m_decodingBuffer;
     unsigned int samplePosition = segment->m_samplePosition;
-    unsigned int blockStart = samplePosition / m_formatInfos->m_samplesPerBlock * m_formatInfos->m_samplesPerBlock;
+    unsigned int blockStart = getQuotient(samplePosition, m_formatInfos->m_samplesPerBlock) * m_formatInfos->m_samplesPerBlock;
     segment->m_samplePosition = blockStart;
     segment->m_bytePosition = blockStart / m_formatInfos->m_samplesPerBlock * m_format.m_blockAlign;
     m_decodedSamples[buffer] = DecodeBlock(m_decodingBuffers[buffer], segment);

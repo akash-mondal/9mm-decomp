@@ -1,6 +1,8 @@
 // glitch/video/CMaterialRendererManager.cpp
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 #define SIDED_COLLECTION_BODIES // this file creates the collection of the renderers
+#define NO_DYNAMIC_LIGHT_BODY
+#include "glitch/ps/PSConstants.h"
 #include "glitch/video/CMaterialRendererManager.h"
 #include "functions.h"
 #include "globals.h"
@@ -26,8 +28,25 @@
 #include "glitch/core/detail/createUniqueName.h"
 #include "glitch/video/SShaderParameterDef.h"
 #include "glitch/video/detail/globalmaterialparametermanager.h"
+#include "glitch/core/detail/sidedcollection/SEmptyProperties.h"
+#include "glitch/core/detail/sidedcollection/SValueTraits.h"
+#include "glitch/video/CTextureManager.h"
+#include "glitch/video/ICodeShaderManager.h"
+#include "glitch/video/IShaderCode.h"
+#include "glitch/video/IShaderManager.h"
+#include "glitch/video/ITexture.h"
 
 template struct glitch::core::detail::SIDedCollection<boost::intrusive_ptr<glitch::video::CMaterialRenderer>, unsigned short, false, glitch::video::detail::materialrenderermanager::SProperties, glitch::core::detail::sidedcollection::SValueTraits>;
+
+namespace glitch { namespace core { namespace detail {
+
+// the "Invalid" objects of the other collections of the driver
+template boost::intrusive_ptr<video::IShader> SIDedCollection<boost::intrusive_ptr<video::IShader>, unsigned short, false, video::detail::shadermanager::SShaderProperties, sidedcollection::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::ITexture> SIDedCollection<boost::intrusive_ptr<video::ITexture>, unsigned short, false, video::detail::texturemanager::STextureProperties, sidedcollection::SValueTraits>::Invalid;
+template video::SShaderParameterDef SIDedCollection<video::SShaderParameterDef, unsigned short, false, video::detail::globalmaterialparametermanager::SPropeties, video::detail::globalmaterialparametermanager::SValueTraits>::Invalid;
+template boost::intrusive_ptr<video::IShaderCode> SIDedCollection<boost::intrusive_ptr<video::IShaderCode>, unsigned short, false, sidedcollection::SEmptyProperties, sidedcollection::SValueTraits>::Invalid;
+
+}}}
 
 namespace glitch {
 
@@ -462,6 +481,10 @@ static inline std::list<STechnique, core::SProcessBufferAllocator<STechnique> >:
 {
     return m->m_creationState->m_unk_8.end();
 }
+template<typename T, typename U> inline bool isDifferentRef(const T &a, const U &b) { return a != b; }
+template<typename T, typename U> inline bool isDifferent(T a, U b) { return a != b; }
+template<typename T> inline bool isSet(T pointer) { return pointer ? true : false; }
+
 CMaterialRendererManager::~CMaterialRendererManager()
 {
     if (m_creationState) {
@@ -475,9 +498,10 @@ CMaterialRendererManager::~CMaterialRendererManager()
         }
         clearCreationState();
     }
-    for (Names::const_iterator it = m_names.begin(), end = m_names.end(); it != end; ++it) {
+    for (Names::const_iterator it = m_names.begin(), end = m_names.end(); isDifferentRef(it, end); ++it) {
         CMaterialRenderer *renderer = getMaterialRenderer(it->second.m_id).get();
-        renderer->m_videoDriver = 0;
+        if (isSet(renderer))
+            renderer->m_videoDriver = 0;
     }
 }
 

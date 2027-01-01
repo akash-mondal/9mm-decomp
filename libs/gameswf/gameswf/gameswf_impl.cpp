@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_impl.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -10,6 +13,7 @@
 // http://sswf.sourceforge.net/SWFalexref.html
 // http://www.openswf.org
 
+#include "gameswf/engine_constants.h"
 #include "base/tu_file.h"
 #include "base/utility.h"
 #include "gameswf/gameswf_action.h"
@@ -842,7 +846,9 @@ namespace gameswf
 			height));
 
 		bitmap_info*	bi = NULL;
-		if (m->get_create_bitmaps() == DO_LOAD_BITMAPS && in->get_position() < in->get_tag_end_position())
+		if (m->get_create_bitmaps() == DO_LOAD_BITMAPS)
+		{
+		if (in->get_position() < in->get_tag_end_position())
 		{
 #if TU_CONFIG_LINK_TO_ZLIB == 0
 			log_error("gameswf is not linked to zlib -- can't load zipped image data!\n");
@@ -1069,6 +1075,11 @@ namespace gameswf
 				//				m->add_bitmap_character(character_id, ch);
 			}
 #endif // TU_CONFIG_LINK_TO_ZLIB
+		}
+		else
+		{
+			bi = render::create_bitmap_info_empty();
+		}
 		}
 		else
 		{
@@ -1337,7 +1348,13 @@ namespace gameswf
 	// place_object_2
 	//
 
-	static tu_string	s_empty_name("");
+	// a name that is never freed
+	struct permanent_name : public tu_string
+	{
+		permanent_name(const char* str) : tu_string(str) { set_permanent(); }
+	};
+
+	static const permanent_name	s_empty_name("");
 
 	// Most place tags set few of the fields, therefore the optional ones
 	// are stored behind the object.  Their offsets are 0 if they are absent.

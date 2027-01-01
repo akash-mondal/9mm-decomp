@@ -155,7 +155,7 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 				else
 				{
 					m_unk_F0 = L" ";
-					m_unk_F0[0] = event.m_keyChar;
+					*m_unk_F0.begin() = event.m_keyChar;
 				}
 				m_unk_F4 = now;
 
@@ -194,7 +194,8 @@ bool CGUIListBox::onEvent(const glitch::SEvent &event)
 				{
 					if (m_unk_BC[current].m_unk_0.size() >= m_unk_F0.size())
 					{
-						if (core::wcsicmp(m_unk_F0.c_str(), m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size()).c_str()) == 0)
+						// the original has the comparison the wrong way round here
+						if (core::wcsicmp(m_unk_F0.c_str(), m_unk_BC[current].m_unk_0.substr(0,m_unk_F0.size()).c_str()) != 0)
 						{
 							if (m_iguiElement && m_selected != current && !m_unk_E4 && !m_moveOverSelect)
 							{

@@ -18,12 +18,9 @@ struct MPNotifier {
     };
     // size about 0x104 (never allocated alone)
     struct Notification {
+        const char *c_str() const { return m_text; }
 
-        int m_unk_0; // +0x0
-        int m_unk_4; // +0x4
-        int m_unk_8; // +0x8
-        int m_unk_C; // +0xC
-        char pad_10[240]; // +0x10
+        char m_text[256]; // +0x0
         int m_unk_100; // +0x100
     };
     ~MPNotifier(); // 0x137526
@@ -33,7 +30,7 @@ struct MPNotifier {
     void ShowXPNotification(const MPNotifier::Notification &); // 0x13734c
     void AddNotification(int, int); // 0x13738a
     void ShowKillerInfo(); // 0x13787a
-    int AddXPNotification(int, int); // 0x137ad0
+    void AddXPNotification(int, int); // 0x137ad0
     void ShowKillNotification(const MPNotifier::KillNotification &); // 0x137f8c
     void AddKillNotification(int, int, int, bool); // 0x1384f2
     void Update(); // 0x138542
@@ -57,6 +54,5 @@ AT(MPNotifier::KillNotification, m_unk_0, 0x0);
 AT(MPNotifier::KillNotification, m_unk_8, 0x8);
 AT(MPNotifier::KillNotification, m_unk_10, 0x10);
 SIZE_IS(MPNotifier::Notification, 0x104); // estimated
-AT(MPNotifier::Notification, m_unk_0, 0x0);
-AT(MPNotifier::Notification, m_unk_8, 0x8);
+AT(MPNotifier::Notification, m_text, 0x0);
 AT(MPNotifier::Notification, m_unk_100, 0x100);

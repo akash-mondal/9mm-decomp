@@ -2,7 +2,7 @@
 // Memory for buffers of short life: a stack of blocks. The size of a block, in words, stands before and behind it, negative when it is free.
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
 // Gangstar Vegas decompilation: github.com/Jaiden051/gangstar-vegas-decomp
-#include "glitch/ps/PSHalf.h"
+#include "glitch/ps/PSConstants.h"
 #include "glitch/CLogger.h"
 #include "glitch/core/SAllocator.h"
 #include "glitch/os/Printer.h"

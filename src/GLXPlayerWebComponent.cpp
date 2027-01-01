@@ -213,22 +213,22 @@ bool GLXPlayerWebComponent::IsNextResponseStringToken(const char *expectedToken)
 
 char *GLXPlayerWebComponent::GetNextResponseToken(char *output)
 {
-    char *cursor = m_unk_24;
+    char *start = m_unk_24;
     int tokenLength = 0;
 
-    while (*cursor != '\0') {
-        if (*cursor == '|') {
-            m_unk_24 = ++cursor;
+    while (*m_unk_24 != '\0') {
+        if (*m_unk_24 == '|') {
+            ++m_unk_24;
             break;
         }
-        m_unk_24 = ++cursor;
+        ++m_unk_24;
         ++tokenLength;
     }
 
     if (tokenLength == 0) {
         output[0] = '\0';
     } else {
-        XP_API_STRNCPY(output, cursor, tokenLength);
+        XP_API_STRNCPY(output, start, tokenLength);
         output[tokenLength] = '\0';
     }
     return output;
@@ -252,7 +252,7 @@ int GLXPlayerWebComponent::LoadConfig()
     XP_API_PARSE_DATA(path, host, 0, '/');
 
     int hostLength;
-    int pathLength;
+    unsigned int pathLength;
     pathLength = XP_API_STRLEN(path);
     hostLength = XP_API_STRLEN(host);
 

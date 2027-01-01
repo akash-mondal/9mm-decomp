@@ -1123,7 +1123,7 @@ void IMaterialParameters<T0, T1>::grabParameters()
             core::matrix4 **parameter = reinterpret_cast<core::matrix4 **>(self()->getParameterBlock() + def->m_index);
             for (core::matrix4 **end = parameter + def->m_arraySize; parameter != end; ++parameter) {
                 if (const core::matrix4 *matrix = *parameter)
-                    *parameter = new (memory::Matrix4Pool) core::matrix4(*matrix, core::matrix4::EM4CONST_COPY);
+                    *parameter = ::new (memory::Matrix4Pool) core::matrix4(*matrix, core::matrix4::EM4CONST_COPY);
             }
             break;
         }

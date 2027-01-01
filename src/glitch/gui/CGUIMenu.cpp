@@ -45,7 +45,7 @@ bool CGUIMenu::onEvent(const glitch::SEvent &event)
 		case EET_MOUSE_INPUT_EVENT:
 			switch(event.m_mouseEvent)
 			{
-			case EMIE_LMOUSE_PRESSED_DOWN:
+			case EMIE_LMOUSE_LEFT_UP:
 			{
 				if (!m_cguiEnvironment->hasFocus(this))
 				{
@@ -57,7 +57,7 @@ bool CGUIMenu::onEvent(const glitch::SEvent &event)
 
 				core::position2d<int> p(event.m_mouseX, event.m_mouseY);
 				bool shouldCloseSubMenu = hasOpenSubMenu();
-				if (!m_unk_34.isPointInside(p))
+				if (m_unk_34.UpperLeftCorner.X > p.X || m_unk_34.UpperLeftCorner.Y > p.Y || m_unk_34.LowerRightCorner.X < p.X || m_unk_34.LowerRightCorner.Y < p.Y)
 				{
 					shouldCloseSubMenu = false;
 					int t = sendClick(p);

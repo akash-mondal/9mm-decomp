@@ -144,11 +144,13 @@ bool CGameObject::IsVisible()
     return m_isVisible;
 }
 
+template<typename T> inline bool hIsNullRef(const T &a) { return !a; }
+
 void CGameObject::InitComponentMesh(CComponentMesh *mesh)
 {
     m_unk_88 = mesh->m_unk_4;
 
-    if (!mesh->m_unk_10.empty()) {
+    if (hIsNullRef(mesh->m_unk_10.empty())) {
         m_unk_1E8.clear();
         int start = 0;
         int end;
@@ -170,7 +172,7 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
         return;
 
     m_sceneNode = ConstructColladaScene(mesh->m_unk_4.c_str());
-    if (!m_sceneNode) {
+    if (hIsNullRef(m_sceneNode)) {
         return;
     }
 
@@ -182,7 +184,7 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
     {
         glitch::core::matrix4 matrix;
         matrix.setRotationDegrees(m_unk_64);
-        m_sceneNode->setRotation(glitch::core::quaternion(matrix));
+        m_sceneNode->setRotation(matrix);
     }
 
     m_unk_12C.clear();
@@ -218,29 +220,33 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
     }
 }
 
+static inline const boost::intrusive_ptr<glitch::video::CVertexStreams> & GetVertexStreams(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &buffer)
+{
+    return buffer->m_unk_8;
+}
+
 void CGameObject::InitMaterials(glitch::scene::ISceneNode *node)
 {
     if (node->getType() == 0x6d656164 || node->getType() == 0x73656164 || node->getType() == 0x4d656164) {
         glitch::scene::IMesh *mesh = static_cast<glitch::scene::CMeshSceneNode *>(node)->getMesh().get();
-        int i = 0;
         const int count = mesh->getMeshBufferCount();
-        for (; i < count; ++i) {
+        for (int i = 0; i < count; ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = mesh->getMaterial(i);
-            if ((m_unk_98 & 6) && material->m_unk_4->getParameterID("FadeFactor", 0) != INVALID_PARAMETER) {
-                int found = -1;
-                for (int j = 0; j != static_cast<int>(m_unk_12C.size()); ++j) {
-                    if (m_unk_12C[j].m_unk_0.get() == material.get()) {
-                        found = j;
+            if (m_unk_98 & 6) {
+              if (material->m_unk_4->getParameterID("FadeFactor", 0) != INVALID_PARAMETER) {
+                int original = -1;
+                for (unsigned int j = 0; j != m_unk_12C.size(); ++j) {
+                    if (m_unk_12C[j].m_unk_0 == material) {
+                        original = j;
                         break;
                     }
                 }
-                const int original = found;
                 if (original >= 0) {
                     TMaterial entry;
                     entry.m_unk_0 = material->clone(NULL);
                     entry.m_unk_4 = reinterpret_cast<int>(node);
                     entry.m_unk_C = original;
-                    entry.m_unk_8 = glitch::video::CMaterialVertexAttributeMap::allocate(entry.m_unk_0->m_unk_4, mesh->getMeshBuffer(i)->m_unk_8);
+                    entry.m_unk_8 = glitch::video::CMaterialVertexAttributeMap::allocate(entry.m_unk_0->m_unk_4, GetVertexStreams(mesh->getMeshBuffer(i)));
                     m_unk_12C.push_back(entry);
                     mesh->setMaterial(i, entry.m_unk_0, entry.m_unk_8);
                     node->notifyMaterialChanged();
@@ -252,18 +258,33 @@ void CGameObject::InitMaterials(glitch::scene::ISceneNode *node)
                     entry.m_unk_8 = NULL;
                     m_unk_12C.push_back(entry);
                 }
-            } else if ((m_unk_98 & 1) && (material->m_unk_4->getParameterID("TexFactorX", 0) != INVALID_PARAMETER || material->m_unk_4->getParameterID("TexFactorY", 0) != INVALID_PARAMETER)) {
+                continue;
+              }
+            }
+            if (m_unk_98 & 1) {
+              if (material->m_unk_4->getParameterID("TexFactorX", 0) != INVALID_PARAMETER || material->m_unk_4->getParameterID("TexFactorY", 0) != INVALID_PARAMETER) {
                 TMaterial entry;
                 entry.m_unk_0 = material;
                 entry.m_unk_4 = reinterpret_cast<int>(node);
                 entry.m_unk_C = -1;
                 m_unk_12C.push_back(entry);
-            } else if ((m_unk_98 & 0x10) && (material->m_unk_4->getParameterID("inPLightPos", 0) != INVALID_PARAMETER || material->m_unk_4->getParameterID("inPLightColor", 0) != INVALID_PARAMETER)) {
+                continue;
+              }
+            }
+            if (m_unk_98 & 0x10) {
+              if (material->m_unk_4->getParameterID("inPLightPos", 0) != INVALID_PARAMETER) {
                 TMaterial entry;
                 entry.m_unk_0 = material;
                 entry.m_unk_4 = reinterpret_cast<int>(node);
                 entry.m_unk_C = -1;
                 m_unk_12C.push_back(entry);
+              } else if (material->m_unk_4->getParameterID("inPLightColor", 0) != INVALID_PARAMETER) {
+                TMaterial entry;
+                entry.m_unk_0 = material;
+                entry.m_unk_4 = reinterpret_cast<int>(node);
+                entry.m_unk_C = -1;
+                m_unk_12C.push_back(entry);
+              }
             }
         }
     }
@@ -318,7 +339,10 @@ void CGameObject::Update(int elapsed)
     if (isLit) {
         std::vector<SLightData> lights;
         glitch::core::vector3df position = m_unk_58;
-        position.Z += (m_actorsCollisionComponent ? m_actorsCollisionComponent->GetHeight() : 0.0f) * 0.7f;
+        float height = 0.0f;
+        if (m_actorsCollisionComponent)
+            height = m_actorsCollisionComponent->GetHeight();
+        position.Z += height * 0.7f;
         for (int i = 0; i < CLevel::GetLevel()->getLightsCount(); ++i) {
             CLightComponent *light = CLevel::GetLevel()->getLight(i);
             SLightData data;
@@ -334,18 +358,18 @@ void CGameObject::Update(int elapsed)
             }
         }
 
+        {
         SLightData sun;
-        const glitch::core::vector3df direction = CLevel::GetLevel()->GenDirectionToSun();
-        sun.m_position = m_unk_58 + direction * 1000.0f;
+        sun.m_position = m_unk_58 + CLevel::GetLevel()->GenDirectionToSun() * 1000.0f;
         sun.m_color = glitch::core::vector3df(1.0f, 1.0f, 1.0f);
         sun.m_intensity = 0.02f;
         lights.push_back(sun);
+        }
 
         if (lights.size()) {
-            const int lightCount = lights.size();
             float totalIntensity = 0.0f;
             glitch::core::vector3df sum(0.0f, 0.0f, 0.0f);
-            for (int i = 0; i < lightCount; ++i) {
+            for (unsigned int i = 0; i < lights.size(); ++i) {
                 sum += lights[i].m_position * lights[i].m_intensity;
                 totalIntensity += lights[i].m_intensity;
             }
@@ -360,8 +384,7 @@ void CGameObject::Update(int elapsed)
                 GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, lightPosition);
             id = m_unk_12C[i].m_unk_0->m_unk_4->getParameterID("inPLightColor", 0);
             if (id != INVALID_PARAMETER) {
-                glitch::core::vector3df color(1.0f, 1.0f, 1.0f);
-                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, color);
+                GetParameters(m_unk_12C[i].m_unk_0)->setParameter(id, 0, glitch::core::vector3df(1.0f, 1.0f, 1.0f));
             }
         }
         if (m_unk_98 & 1) {
@@ -374,12 +397,10 @@ void CGameObject::Update(int elapsed)
             if (fadeId != INVALID_PARAMETER) {
                 const float fadeNear = CLevel::GetLevel()->GetFadeNear();
                 const float fadeFar = CLevel::GetLevel()->GetFadeFar();
-                glitch::core::vector3df normal;
+                glitch::core::vector3df normal(0.0f, 0.0f, 0.0f);
                 GetMaterialNode(m_unk_12C[i])->getAbsoluteTransformation().rotateVect(normal, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
-                const glitch::core::vector3df nodePosition = GetMaterialNode(m_unk_12C[i])->getAbsolutePosition();
-                const glitch::core::plane3df plane(nodePosition, normal);
-                const glitch::core::vector3df cameraPosition = g_sceneManager->m_cameraSceneNode->getAbsolutePosition();
-                float distance = plane.getDistanceTo(cameraPosition);
+                const glitch::core::plane3df plane(GetMaterialNode(m_unk_12C[i])->getAbsolutePosition(), normal);
+                float distance = plane.getDistanceTo(g_sceneManager->m_cameraSceneNode->getAbsolutePosition());
                 if (distance < 0.0f)
                     distance = -distance;
                 float fade = 1.0f;
@@ -747,29 +768,28 @@ int CGameObject::AddMaterialToAllNodes(const char *colladaFile, const char *mate
 
     glitch::collada::CColladaDatabase database(colladaFile, &glitch::collada::CColladaDatabase::DefaultFactory);
     int index = -1;
-    if (database.m_resFile) {
-        boost::intrusive_ptr<glitch::video::CMaterial> material = database.constructMaterial(reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver), materialName, NULL);
-        if (material) {
-            if (m_unk_200) {
-                ++m_unk_204;
-            } else {
-                CollectNodesWithMaterial_(m_sceneNode);
-                m_unk_200 = true;
-                m_unk_204 = 2;
-            }
-
-            for (int i = 0; m_unk_1F4.size() > i; ++i) {
-                TMaterialNode &node = m_unk_1F4[i];
-                for (int j = 0; node.m_unk_C.size() > j; ++j) {
-                    TMaterialPack pack;
-                    pack.m_unk_0 = material;
-                    boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer = reinterpret_cast<glitch::scene::IMesh *>(m_unk_1F4[i].m_unk_4)->getMeshBuffer(j);
-                    pack.m_unk_4 = glitch::video::CMaterialVertexAttributeMap::allocate(material->m_unk_4, buffer->m_unk_8);
-                    node.m_unk_C[j].push_back(pack);
-                }
-            }
-            index = m_unk_204 - 1;
+    if (!database.m_resFile)
+        return index;
+    boost::intrusive_ptr<glitch::video::CMaterial> material = database.constructMaterial(reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver), materialName, NULL);
+    if (material) {
+        if (!m_unk_200) {
+            CollectNodesWithMaterial_(m_sceneNode);
+            m_unk_200 = true;
+            m_unk_204 = 1;
         }
+        ++m_unk_204;
+
+        for (int i = 0; m_unk_1F4.size() > i; ++i) {
+            TMaterialNode &node = m_unk_1F4[i];
+            for (int j = 0; node.m_unk_C.size() > j; ++j) {
+                std::vector<TMaterialPack> &packs = node.m_unk_C[j];
+                TMaterialPack pack;
+                pack.m_unk_0 = material;
+                pack.m_unk_4 = glitch::video::CMaterialVertexAttributeMap::allocate(material->m_unk_4, reinterpret_cast<glitch::scene::IMesh *>(m_unk_1F4[i].m_unk_4)->getMeshBuffer(j)->m_unk_8);
+                packs.push_back(pack);
+            }
+        }
+        index = m_unk_204 - 1;
     }
     return index;
 }

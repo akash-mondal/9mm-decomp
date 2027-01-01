@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **11,414** | **1,949 KB** |
-| Rewritten, every branch tested or bytes identical | 11,559 | 1,993 KB |
-| Rewritten, some branches not reached by the test | 753 | 528 KB |
-| Rewritten, cannot be run by the test yet | 117 | 131 KB |
+| **Byte for byte the original** | **11,539** | **2,053 KB** |
+| Rewritten, every branch tested or bytes identical | 11,713 | 2,093 KB |
+| Rewritten, some branches not reached by the test | 734 | 511 KB |
+| Rewritten, cannot be run by the test yet | 64 | 74 KB |
 | **To write in all** | **13,522** | **2,879 KB** |
 
-Of the original's 716 source files, **333 are fully linked**: 182 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 91 of the open-source C libraries and 26 of gameswf. Another 6,944 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **342 are fully linked**: 189 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 91 of the open-source C libraries and 28 of gameswf. Another 6,573 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **91.1 %** of the functions, **87.6 %** of the code.
+Tested so far: **92.0 %** of the functions, **90.5 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,24 +26,24 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 422 | 717 |
-| `glitch::video::detail::IMaterialParameters` | 192 | 193 |
+| `(free functions)` | 462 | 717 |
+| `glitch::video::detail::IMaterialParameters` | 193 | 193 |
 | `glitch::io::CAttributes` | 192 | 192 |
 | `CLevel` | 119 | 121 |
 | `glitch::video::CNullDriver` | 115 | 115 |
 | `MpManager` | 94 | 98 |
 | `PlayerComponent` | 88 | 89 |
 | `CGameObject` | 81 | 85 |
-| `gameswf` | 77 | 284 |
+| `gameswf` | 80 | 284 |
 | `CLobbySkin` | 76 | 76 |
 | `>` | 74 | 74 |
+| `CWeaponManager` | 72 | 75 |
 | `glitch::scene::ISceneNode` | 72 | 74 |
-| `CWeaponManager` | 71 | 75 |
-| `glitch::gui::CGUIEnvironment` | 69 | 70 |
+| `glitch::gui::CGUIEnvironment` | 70 | 70 |
+| `gameswf::character` | 69 | 85 |
 | `Comms` | 69 | 69 |
-| `gameswf::character` | 68 | 85 |
-| `glitch::video::CCommonGLDriver` | 66 | 68 |
-| `FlashManager` | 66 | 67 |
+| `glitch::video::CCommonGLDriver` | 68 | 68 |
+| `FlashManager` | 67 | 67 |
 | `vox::VoxEngineInternal` | 65 | 65 |
 | `glitch::io::IAttribute` | 64 | 64 |
 | `Menus::HudState` | 63 | 63 |
@@ -123,6 +123,7 @@ Parts of the game's engine descend from open-source projects, and the rewritten 
 - `libs/tinyxml`: TinyXML by Lee Thomason, Yves Berquin and Andrew Ellerton, zlib licence
 - Some menu, Flash and app classes (`RenderFX`, `MenuFX`, `MenuState`, `MenuWidget`, `Application`, `PostEffects`): the [OpenGangstar](https://github.com/OpenGangstar) decompilations of other games on the same engine served as a guide. MIT licence, Copyright (c) 2026 the Gangstar: Miami Vindication, Gangstar Rio: City of Saints and Gangstar: West Coast Hustle decompilation contributors. The licence text is in `LICENSE.OpenGangstar`
 - Parts of the engine, sound and Flash code (`glitch`, `vox`, `gameswf`): the [Dungeon Hunter 2 reconstruction](https://github.com/AdamCelermajer/DH_sc) by AdamCelermajer and the [Gangstar Vegas decompilation](https://github.com/Jaiden051/gangstar-vegas-decomp) by Jaiden051
+- Reference for the engine's classes and file formats: [OpenLoft](https://github.com/OpenGangstar/OpenLoft) (formerly OpenGangstar), [N3-U](https://github.com/DuIslingr/N3-U) and [TDKR-U](https://github.com/DuIslingr/TDKR-U) by DuIslingr, the [Gameloft file format templates](https://github.com/lOlbas/Game-Engines-Filetypes-Reverse-Engineering) by lOlbas, and the engine part of [nova3-reconstruction](https://github.com/N-O-V-A-3-RE-Contributors/nova3-reconstruction)
 
 - `tools/mutate.py`: from [Byte Tactics](https://github.com/gibbo101/ra2-decomp), MIT licence, Copyright (c) 2026 Hector Bailey. The licence text is in the file
 

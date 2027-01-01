@@ -3,6 +3,8 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/CMatrix4.h"
+#include "glitch/core/vector3d.h"
 #include "glitch/video/SVertexStream.h"
 
 namespace glitch { namespace ps {
@@ -15,7 +17,7 @@ template<typename T0> struct PSGenericPositionBaker {
     static const glitch::core::matrix4 *SceneNodeWorldMat; // 0x51d2c8
     static glitch::core::matrix4 RotMat; // 0x598fc0
     static glitch::core::matrix4 SpinMat; // 0x598f00
-    static unsigned char Position[20]; // 0x598e8c
+    static glitch::core::vector3df Position; // 0x598e8c
 
 };
 }}

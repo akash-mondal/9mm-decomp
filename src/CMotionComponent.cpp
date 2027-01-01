@@ -777,13 +777,15 @@ static inline void StopMotionBody(CMotionComponent *self)
     }
 }
 
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
 void CMotionComponent::JumpLeft()
 {
     const int objectId = IComponent::m_gameObject->m_unk_54;
     m_unk_20 = false;
     if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh() || !IComponent::m_gameObject->m_npcAnimationComponent) {
         m_unk_20 = true;
-        StopMotionBody(this);
+        StopMotion(false);
         return;
     }
 
@@ -805,32 +807,27 @@ void CMotionComponent::JumpLeft()
     closestY = closest.Y;
     closestZ = closest.Z;
 
-    const float z = m_unk_7C.Z;
-    if (objectId != 7324) {
-        const float difference =
-            (m_unk_7C - glitch::core::vector3df(closestX, closestY, z)).getLengthSQ() - m_unk_88 * m_unk_88;
-        if (__builtin_fabsf(difference) > 3.0f) {
-            m_unk_20 = true;
-            StopMotionBody(this);
-            return;
-        }
+    const bool isFree = objectId != 7324;
+    float difference;
+    if (isFree) {
+        difference = (glitch::core::vector3df(closestX, closestY, m_unk_7C.Z) - m_unk_7C).getLengthSQ() - m_unk_88 * m_unk_88;
     } else if ((m_unk_7C - glitch::core::vector3df(closestX, closestY, closestZ)).getLengthSQ() < m_unk_88 * m_unk_88) {
         m_unk_20 = true;
-        StopMotionBody(this);
+        StopMotion(false);
+        return;
+    }
+    if (isFree && ABS(difference) > 3.0f) {
+        m_unk_20 = true;
+        StopMotion(false);
         return;
     }
 
     glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
     glitch::core::triangle3df triangle;
     ECollisionTypes type;
-    glitch::core::vector3df end;
-    if (objectId != 7324)
-        end = m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88;
-    else
-        end = glitch::core::vector3df(closestX, closestY, closestZ);
-    if (CLevel::GetLevel()->RayCollision(m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f), end, hit, triangle, type, false, false)) {
+    if (CLevel::GetLevel()->RayCollision(glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_7C, isFree ? m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88 : glitch::core::vector3df(closestX, closestY, closestZ), hit, triangle, type, false, false)) {
         m_unk_20 = true;
-        StopMotionBody(this);
+        StopMotion(false);
         return;
     }
 
@@ -868,16 +865,16 @@ void CMotionComponent::JumpRight()
     closestY = closest.Y;
     closestZ = closest.Z;
 
-    const float curZ = m_unk_7C.Z;
-    if (objectId != 7324) {
-        const float difference =
-            (m_unk_7C - glitch::core::vector3df(closestX, closestY, curZ)).getLengthSQ() - m_unk_88 * m_unk_88;
-        if ((difference < 0.0f ? -difference : difference) > 3.0f) {
-            m_unk_20 = true;
-            StopMotion(false);
-            return;
-        }
+    const bool isFree = objectId != 7324;
+    float difference;
+    if (isFree) {
+        difference = (glitch::core::vector3df(closestX, closestY, m_unk_7C.Z) - m_unk_7C).getLengthSQ() - m_unk_88 * m_unk_88;
     } else if ((m_unk_7C - glitch::core::vector3df(closestX, closestY, closestZ)).getLengthSQ() < m_unk_88 * m_unk_88) {
+        m_unk_20 = true;
+        StopMotion(false);
+        return;
+    }
+    if (isFree && ABS(difference) > 3.0f) {
         m_unk_20 = true;
         StopMotion(false);
         return;
@@ -886,7 +883,7 @@ void CMotionComponent::JumpRight()
     glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
     glitch::core::triangle3df triangle;
     ECollisionTypes type;
-    if (CLevel::GetLevel()->RayCollision(glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_7C, objectId != 7324 ? m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88 : glitch::core::vector3df(closestX, closestY, closestZ), hit, triangle, type, false, false)) {
+    if (CLevel::GetLevel()->RayCollision(glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_7C, isFree ? m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88 : glitch::core::vector3df(closestX, closestY, closestZ), hit, triangle, type, false, false)) {
         m_unk_20 = true;
         StopMotion(false);
         return;
@@ -1555,8 +1552,8 @@ void CMotionComponent::UnpauseRotation()
 
 void CMotionComponent::LookInDirection(const glitch::core::vector3df &direction)
 {
-    float yaw = static_cast<float>(glitch::core::vector2df(direction.X, direction.Y).getAngleTrig());
-    yaw -= 90.0f;
+    const float angle = static_cast<float>(glitch::core::vector2df(direction.X, direction.Y).getAngleTrig());
+    const float yaw = angle - 90.0f;
     IComponent::m_gameObject->SetRotation(glitch::core::vector3df(0.0f, 0.0f, yaw));
 }
 

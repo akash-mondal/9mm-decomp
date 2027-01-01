@@ -7,13 +7,21 @@
 
 namespace glitch { namespace collada {
 
+// a position, rotation or scale of the file, copied for a call
+template<typename T> struct SFileValue {
+    SFileValue(const T &value) { reinterpret_cast<T &>(m_values) = value; }
+    operator const T &() const { return reinterpret_cast<const T &>(m_values); }
+
+    float m_values[sizeof(T) / sizeof(float)];
+};
+
 CSceneNode::CSceneNode(const CColladaDatabase &database, SNode *node) : scene::CEmptySceneNode(-1), collada::IObject(database), m_node(node)
 {
     if (m_node) {
         setName(m_node->m_unk_4);
-        scene::ISceneNode::setPosition(m_node->getPosition());
-        scene::ISceneNode::setRotation(m_node->getRotation());
-        scene::ISceneNode::setScale(m_node->getScale());
+        scene::ISceneNode::setPosition(SFileValue<core::vector3df>(m_node->m_unk_C));
+        scene::ISceneNode::setRotation(SFileValue<core::quaternion>(m_node->m_unk_18));
+        scene::ISceneNode::setScale(SFileValue<core::vector3df>(m_node->m_unk_28));
     }
 }
 
@@ -44,9 +52,9 @@ void CSceneNode::resetTransform(bool isRecursive)
     const bool recurse = isRecursive;
     SNode *node = m_node;
     if (node) {
-        setPosition(node->getPosition());
-        setRotation(m_node->getRotation());
-        setScale(node->getScale());
+        setPosition(SFileValue<core::vector3df>(node->m_unk_C));
+        setRotation(SFileValue<core::quaternion>(m_node->m_unk_18));
+        setScale(SFileValue<core::vector3df>(m_node->m_unk_28));
     }
     if (recurse) {
         for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it)

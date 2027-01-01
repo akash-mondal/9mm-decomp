@@ -162,11 +162,15 @@ bool CCommonGLDriverBase::fixUpScreenArea(const core::recti &area, int &x, int &
         core::recti deviceArea(area);
         screen2Device<int>(deviceArea);
         int screenHeight;
-        if (m_unk_A0.size() <= 1 && (m_unk_114 & 1)) {
+        if (m_unk_A0.size() <= 1) {
+        if (m_unk_114 & 1) {
             screenHeight = getFramebuffer(m_unk_A0).m_unk_C.Width + getFramebuffer(m_unk_A0).m_unk_34.Width;
             const int oldWidth = width;
             width = height;
             height = oldWidth;
+        } else {
+            screenHeight = getFramebuffer(m_unk_A0).m_unk_C.Height + getFramebuffer(m_unk_A0).m_unk_34.Height;
+        }
         } else {
             screenHeight = getFramebuffer(m_unk_A0).m_unk_C.Height + getFramebuffer(m_unk_A0).m_unk_34.Height;
         }
@@ -365,7 +369,7 @@ unsigned int CCommonGLDriverBase::CRenderTargetBase::getTargetCount(E_ATTACHMENT
     case 2:
         return m_unk_58.m_referenceCounted != 0;
     case 3:
-        return m_unk_50.m_referenceCounted && m_unk_50.m_referenceCounted == m_unk_58.m_referenceCounted;
+        return m_unk_50.m_referenceCounted ? m_unk_50.m_referenceCounted == m_unk_58.m_referenceCounted : 0;
     }
     return 0;
 }

@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_as_sprite.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -578,10 +581,9 @@ namespace gameswf
 		{
 			// _parent local coords ==> global coords
 			rect	r = bound;
-			character* parent = sprite->get_parent();
-			if (parent)
+			if (sprite->get_parent())
 			{
-				parent->get_world_matrix().transform(&r);
+				sprite->get_parent()->get_world_matrix().transform(&r);
 			}
 
 			// global coords ==> target local coords

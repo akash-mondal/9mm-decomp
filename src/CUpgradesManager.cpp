@@ -377,9 +377,15 @@ void CUpgradesManager::Init()
 
 namespace {
 
+inline const char *GetText(int id)
+{
+    const CStrings *strings = Application::GetInstance()->m_unk_44;
+    return strings->m_unk_0 + strings->m_unk_4[id];
+}
+
 void CalculateCosts()
 {
-    static const int ID[69] = {
+    static const int ITEM_COST_ID[69] = {
     989, 990, 991, 992, 993, 994, 964, 965, 966, 967, 968, 969, 970, 971, 987,
     988, 972, 973, 974, 975, 976, 977, 978, 979, 980, 982, 981, 983, 984, 985,
     986, 995, 1013, 996, 1002, 998, 1007, 1000, 1009, 1017, 1014, 1016, 1001, 1010, 1004,
@@ -388,19 +394,17 @@ void CalculateCosts()
 };
     for (int i = 0; i < 69; ++i) {
         char text[32];
-        const CStrings* strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[ID[i]], false);
+        GXCharToChar(text, GetText(ITEM_COST_ID[i]), false);
         sscanf(text, "%d", &ITEM_COST[i]);
     }
 }
 
 void CalculateMonies()
 {
-    static const int ID[5] = { 959, 960, 961, 962, 963 };
+    static const int ITEM_COST_ID[5] = { 959, 960, 961, 962, 963 };
     for (int i = 0; i < 5; ++i) {
         char text[32];
-        const CStrings* strings = Application::GetInstance()->m_unk_44;
-        GXCharToChar(text, strings->m_unk_0 + strings->m_unk_4[ID[i]], false);
+        GXCharToChar(text, GetText(ITEM_COST_ID[i]), false);
         sscanf(text, "%d", &MONEY_PACK_PRICES[i][1]);
     }
 }

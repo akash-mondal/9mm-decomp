@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // triangulate_float.cpp	-- Thatcher Ulrich 2004
 
 // This source code has been donated to the Public Domain.  Do

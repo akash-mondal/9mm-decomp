@@ -168,7 +168,8 @@ bool CGUIScrollBar::onEvent(const glitch::SEvent &event)
 
 					if (!m_unk_D6)
 					{
-						if (m_unk_34.isPointInside(core::position2d<int>(event.m_mouseX, event.m_mouseY)))
+						const core::position2d<int> point(event.m_mouseX, event.m_mouseY);
+						if (m_unk_34.UpperLeftCorner.X <= point.X && m_unk_34.UpperLeftCorner.Y <= point.Y && m_unk_34.LowerRightCorner.X >= point.X && m_unk_34.LowerRightCorner.Y >= point.Y)
 						{
 							m_unk_D6 = m_unk_C4.isPointInside(core::position2d<int>(event.m_mouseX, event.m_mouseY));
 							m_unk_D7 = !m_unk_D6;

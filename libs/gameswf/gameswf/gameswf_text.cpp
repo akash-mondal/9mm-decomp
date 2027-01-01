@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_text.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -10,6 +13,7 @@
 //	therefore make new base class for text_def & edit_text_def
 //	and move csm_textsetting() to it.
 
+#include "compare.h"
 #include "gameswf/gameswf_text.h"
 #include "gameswf/gameswf_sprite.h"
 #include "gameswf/gameswf_filters.h"
@@ -184,8 +188,8 @@ namespace gameswf
 						else
 						if (g.m_bounds.m_x_max > 0 && g.m_bounds.m_y_max > 0)
 						{
-							bounds.m_x_max = g.m_bounds.m_x_max - g.m_bounds.m_x_min;
 							bounds.m_y_max = g.m_bounds.m_y_max - g.m_bounds.m_y_min;
+							bounds.m_x_max = g.m_bounds.m_x_max - g.m_bounds.m_x_min;
 							bounds.m_x_min = - g.m_bounds.m_x_min;
 							bounds.m_y_min = - g.m_bounds.m_y_min;
 
@@ -1798,6 +1802,7 @@ namespace gameswf
 				break;
 
 			case M_TEXT:
+			case M_HTMLTEXT:
 				val->set_tu_string(m_text);
 				break;
 
@@ -1813,6 +1818,10 @@ namespace gameswf
 				//
 				// In local coords.  Verified against Macromedia Flash.
 				val->set_double(TWIPS_TO_PIXELS(m_text_bounding_box.width()));
+				break;
+
+			case M_TEXTHEIGHT:
+				val->set_double(TWIPS_TO_PIXELS(m_text_bounding_box.height()));
 				break;
 
 			case M_BORDER:
@@ -1838,7 +1847,7 @@ namespace gameswf
 
 		}
 
-		return character::get_member(name, val);
+		return get_builtin(BUILTIN_EDIT_TEXT_METHOD, name, val) ? true : character::get_member(name, val);
 	}
 
 	void	edit_text_character::preload_glyphs(const filter* f)
@@ -1908,7 +1917,7 @@ namespace gameswf
 		{
 			// a single line that has been wrapped is centered around its first record
 			float	max_y = 0.0f;
-			for (int i = 0; i < m_text_glyph_records.size(); i++)
+			for (int i = 0; isLessRef(i, m_text_glyph_records.size()); i++)
 			{
 				if (m_text_glyph_records[i].m_style.m_has_y_offset)
 				{
@@ -2036,8 +2045,7 @@ namespace gameswf
 		}
 
 		float	units_per_em = attr.m_font->get_units_per_em();
-		float	line_height = attr.m_size;
-		line_height *= attr.m_font->get_height() / units_per_em;
+		float	line_height = attr.m_size * (attr.m_font->get_height() / units_per_em);
 		if (line_height == 0.0f)
 		{
 			line_height = attr.m_size;
@@ -2052,12 +2060,8 @@ namespace gameswf
 			if (y_offset > rec.m_style.m_y_offset)
 			{
 				// the whole line gets the height of its biggest text
-				for (int i = m_text_glyph_records.size() - 1; i >= 0; i--)
+				for (int i = m_text_glyph_records.size() - 1; i >= 0 && m_text_glyph_records[i].m_style.m_y_offset == rec.m_style.m_y_offset; i--)
 				{
-					if (m_text_glyph_records[i].m_style.m_y_offset != rec.m_style.m_y_offset)
-					{
-						break;
-					}
 					m_text_glyph_records[i].m_style.m_y_offset = y_offset;
 				}
 				rec.m_style.m_y_offset = y_offset;
@@ -2077,11 +2081,11 @@ namespace gameswf
 		rec.m_style.m_has_y_offset = true;
 		rec.m_style.m_has_font = true;
 
-		float	x = rec.m_style.m_x_offset + m_xpen;
-		rec.m_style.m_x_offset = x;
-		float	y = rec.m_style.m_y_offset;
-		float	start_x = x;
-		float	start_y = y;
+		float	start_x = rec.m_style.m_x_offset + m_xpen;
+		rec.m_style.m_x_offset = start_x;
+		float	start_y = rec.m_style.m_y_offset;
+		float	x = start_x;
+		float	y = start_y;
 
 		float	leading = attr.m_font->get_leading() * scale + m_leading;
 
@@ -2091,8 +2095,14 @@ namespace gameswf
 		m_ycursor = y; 
 
 		const char*	p = text.c_str();
-		while (Uint32 code = decode_next_unicode_character(&p))
+		Uint32	code;
+		while (true)
 		{
+			code = decode_next_unicode_character(&p);
+			if (code == 0)
+			{
+				break;
+			}
 			x += attr.m_font->get_kerning_adjustment(last_code, (int) code) * scale;
 
 			if (code == 13 || code == 10)
@@ -2107,8 +2117,6 @@ namespace gameswf
 					last_code = code;
 					continue;
 				}
-				last_code = code;
-
 				// Close out this stretch of glyphs.
 				m_text_glyph_records.push_back(rec);
 				align_line(m_alignment, m_last_line_start_record, x);
@@ -2132,10 +2140,9 @@ namespace gameswf
 				m_last_space_record = m_text_glyph_records.size();
 				m_last_line_start_record = m_text_glyph_records.size();
 
+				last_code = code;
 				continue;
 			}
-			last_code = code;
-
 			if (code == 8)
 			{
 				// backspace (ASCII BS).
@@ -2159,17 +2166,17 @@ namespace gameswf
 					x -= advance;	// maintain formatting
 					rec.m_glyphs.back().m_glyph_advance = 0;	// do the BS effect
 				}
-				continue;
 			}
+			else
+			{
 
 			// Remember where word breaks occur.
-			float	width = 0.0f;
+			float	width = 1.0f;
 			if (code == '|' || code == ' ')
 			{
-				// '|' is a possible break without a width
-				if (code == ' ')
+				if (code == '|')
 				{
-					width = 1.0f;
+					width = 0.0f;
 				}
 				m_last_space_glyph = rec.m_glyphs.size();
 				m_last_space_record = m_text_glyph_records.size();
@@ -2178,20 +2185,13 @@ namespace gameswf
 			else
 			if (code == 0xA0)
 			{
-				// no break here
 				code = ' ';
-				width = 1.0f;
 			}
 			else
 			if (code == '&' && html && memcmp(p, "nbsp;", 5) == 0)
 			{
 				p += 5;
 				code = ' ';
-				width = 1.0f;
-			}
-			else
-			{
-				width = 1.0f;
 			}
 
 			// find glyph
@@ -2243,7 +2243,8 @@ namespace gameswf
 				rec.m_style.m_has_x_offset = true;
 				rec.m_style.m_has_y_offset = true;
 
-				text_glyph_record&	last_line = m_text_glyph_records.back();
+				int	last_record = m_text_glyph_records.size() - 1;
+				text_glyph_record&	last_line = m_text_glyph_records[last_record];
 				if (m_last_space_glyph == -1)
 				{
 					// Pull the previous glyph down onto the
@@ -2262,8 +2263,8 @@ namespace gameswf
 
 					previous_x -= m_text_glyph_records[m_last_space_record].m_glyphs[m_last_space_glyph].m_glyph_advance;
 
-					for (int i = m_last_space_record == m_text_glyph_records.size() - 1 ? m_last_space_glyph + 1 : 0;
-						i < last_line.m_glyphs.size(); i++)
+					int	first = m_last_space_record == last_record ? m_last_space_glyph + 1 : 0;
+					for (int i = first; i < last_line.m_glyphs.size(); i++)
 					{
 						rec.m_glyphs.push_back(last_line.m_glyphs[i]);
 						x += last_line.m_glyphs[i].m_glyph_advance;
@@ -2289,6 +2290,8 @@ namespace gameswf
 			// Expand the bounding-box to the lower-right corner of each glyph as
 			// we generate it.
 			m_text_bounding_box.expand_to_point(x, y + attr.m_font->get_descent() * scale);
+			}
+			last_code = code;
 		}
 		m_xcursor += attr.m_font->get_leading() * scale; 
 		m_ycursor -= attr.m_size + (attr.m_font->get_leading() - attr.m_font->get_descent()) * scale; 
@@ -2344,3 +2347,4 @@ namespace gameswf
 // tab-width: 8
 // indent-tabs-mode: t
 // End:
+// edit

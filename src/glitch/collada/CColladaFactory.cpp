@@ -285,10 +285,14 @@ template<typename T0> inline video::detail::IMaterialParameters<T0, ISharedMemor
     return reinterpret_cast<video::detail::IMaterialParameters<T0, ISharedMemoryBlockHeader<T0> > *>(material.get());
 }
 
-const char *const ParameterTypeNames[] = {
-    "int", "int2", "int3", "int4", "float", "float2", "float3", "float4", "float2x2", "float3x3", "float4x4",
-    "sampler2D", "sampler3D", "samplerCube", "samplerRect", "color", "colorf", "light", "surface", "url", "technique"
-};
+inline const char *getParameterTypeName(int type)
+{
+    static const char *const strings[] = {
+        "int", "int2", "int3", "int4", "float", "float2", "float3", "float4", "float2x2", "float3x3", "float4x4",
+        "sampler2D", "sampler3D", "samplerCube", "samplerRect", "color", "colorf", "light", "surface", "url", "technique", 0
+    };
+    return strings[type];
+}
 
 const video::E_SHADER_PARAMETER_VALUE_TYPE ParameterValueTypes[] = {
     video::ESPVT_INT, video::ESPVT_INT2, video::ESPVT_INT3, video::ESPVT_INT3, video::ESPVT_FLOAT, video::ESPVT_FLOAT2, video::ESPVT_FLOAT3, video::ESPVT_FLOAT4,
@@ -309,7 +313,8 @@ inline bool isParameterTypeValidSourceFor(int type, int source)
 inline int getValueTypeSize(int valueType)
 {
     typedef video::detail::SShaderParameterTypeInspection Inspection;
-    return Inspection::ValueTypeSize[Inspection::ValueTypeBaseType[valueType]] * Inspection::ValueTypeArraySize[valueType];
+    const unsigned int size = Inspection::ValueTypeSize[Inspection::ValueTypeBaseType[valueType]] * Inspection::ValueTypeArraySize[valueType];
+    return size;
 }
 
 inline int getParameterSize(int type)
@@ -355,7 +360,7 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
 
     const int type = def->getValueType();
     if (!isParameterTypeValidSourceFor(type, param.m_type)) {
-        const char *source = ParameterTypeNames[param.m_type];
+        const char *source = getParameterTypeName(param.m_type);
         const char *wanted = getValueTypeName(type);
         os::Printer::logf(ELOGL_3, "parameter type mismatch when setting \"%s/%s\": want %s, got %s", getMaterialName(*material), getName(def->m_data.get()), wanted, source);
         return false;

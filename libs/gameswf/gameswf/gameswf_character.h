@@ -590,13 +590,11 @@ namespace gameswf
 		// This and all its parents must be advanced.
 		void	notify_need_advance()
 		{
-			character* ch = this;
-			do
+			m_need_advance = true;
+			if (get_parent())
 			{
-				ch->m_need_advance = true;
-				ch = ch->get_parent();
+				get_parent()->notify_need_advance();
 			}
-			while (ch);
 		}
 
 		// Movie interfaces.  By default do nothing.  sprite_instance and some others override these.
@@ -658,7 +656,7 @@ namespace gameswf
 		virtual	bool is_enabled() const { return true; }
 
 		// still on a display list, or a root movie
-		bool is_alive() const { return m_depth != 0 || (get_parent() == NULL && m_id == -1); }
+		bool is_alive() const;
 
 		// mouse position, seen through the 3D node that shows us
 	};

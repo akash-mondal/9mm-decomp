@@ -11,11 +11,12 @@ fn_00444578(std::vector<std::string> *, const std::vector<std::string> &);
 void FlashArrowMenu::LoadNewContent(std::vector<std::string> &items,
                                     int index, std::string activeSpot)
 {
-    if (items.begin() == items.end())
+    if (items.empty())
         return;
 
     FlashManager *manager = FlashManager::GetInstance();
-    if (!m_unk_10.empty())
+    bool empty = m_unk_10.empty();
+    if (!empty)
     {
         for (int i = 0; i < m_unk_10.size(); ++i)
             manager->SetVisible(m_unk_10[i].c_str(), false, false);
@@ -26,7 +27,8 @@ void FlashArrowMenu::LoadNewContent(std::vector<std::string> &items,
     m_currentMenuIndex = index;
     InitMenu(true, false, false);
 
-    if (!activeSpot.empty())
+    bool noSpot = activeSpot.empty();
+    if (!noSpot)
         SetActiveSpot(activeSpot);
 }
 

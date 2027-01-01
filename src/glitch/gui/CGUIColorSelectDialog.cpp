@@ -354,7 +354,7 @@ bool CGUIColorSelectDialog::onEvent(const glitch::SEvent &event)
 				case EGET_SCROLL_BAR_CHANGED:
 				{
 					
-					for ( int i = 0; i != m_unk_D4.size(); ++i )
+					for ( unsigned int i = 0; i != m_unk_D4.size(); ++i )
 					{
 						SBatteryItem &item = m_unk_D4[i];
 						if ( event.m_iguiElement == item.m_scrollbar )

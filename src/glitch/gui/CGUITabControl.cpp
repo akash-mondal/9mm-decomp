@@ -672,7 +672,8 @@ bool CGUITabControl::selectTab(glitch::core::position2d<int> p)
 			text = m_unk_BC[i]->getText();
 
 		// get text length
-		int len = font->getDimension(text).Width + m_tabExtraWidth;
+		int len = font->getDimension(text).Width;
+		len += m_tabExtraWidth;
 		frameRect.UpperLeftCorner.X = pos;
 		frameRect.LowerRightCorner.X = frameRect.UpperLeftCorner.X + len;
 
@@ -681,7 +682,7 @@ bool CGUITabControl::selectTab(glitch::core::position2d<int> p)
 
 		pos += len;
 
-		if (!frameRect.isPointInside(p))
+		if (frameRect.UpperLeftCorner.X > p.X || frameRect.UpperLeftCorner.Y > p.Y || frameRect.LowerRightCorner.X < p.X || frameRect.LowerRightCorner.Y < p.Y)
 			continue;
 		setActiveTab(i);
 		return true;

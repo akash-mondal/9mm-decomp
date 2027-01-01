@@ -1,3 +1,5 @@
+#include "glitch/ps/PSHalf.h"
+#include "glitch/core/CMatrix4.h"
 #include "functions.h"
 #include "globals.h"
 
@@ -25,3 +27,23 @@ glitch::CMacOSXDevice *glitch::createDevice(glitch::video::E_DRIVER_TYPE driverT
 	params.m_unk_14 = 2;
 	return createDeviceEx(params);
 }
+
+namespace glitch { namespace core {
+
+template<typename T> inline CMatrix4<T>::CMatrix4(typename CMatrix4<T>::eConstructor constructor) : definitelyIdentityMatrix(false)
+{
+    switch (constructor) {
+    case EM4CONST_NOTHING:
+    case EM4CONST_COPY:
+        break;
+    default:
+        makeIdentity();
+        break;
+    }
+}
+
+}}
+
+namespace glitch { namespace core {
+matrix4 IdentityMatrix(matrix4::EM4CONST_IDENTITY);
+}}

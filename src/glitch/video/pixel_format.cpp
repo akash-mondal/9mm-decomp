@@ -4,7 +4,12 @@
 #include "glitch/core/SScopedProcessArray.h"
 #include "glitch/os/Printer.h"
 #include "glitch/video/pixel_format/detail.h"
+#include "glitch/io/CAttributes.h"
+#include "glitch/video/S3DVertex.h"
+// The set of headers decides the numbers of the declarations, and these the order of some stack slots.
 #include <algorithm>
+#include "glitch/IObject.h"
+#include "glitch/irrString.h"
 #include <string.h>
 
 void PVRTCDecompress(const void *, int, int, int, unsigned char *);
@@ -221,6 +226,13 @@ enum E_COMPONENT {
     EC_ALPHA
 };
 
+inline unsigned int getAlphaFill(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat)
+{
+    return !(getDescription(dstFormat).Flags & detail::EFF_ALPHA) || (getDescription(srcFormat).Flags & detail::EFF_ALPHA) ? 0 : 0xffffffff;
+}
+
+inline unsigned int getFill(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat) { return getAlphaFill(srcFormat, dstFormat); }
+
 struct SPackedConverterBase {
     static const unsigned short OneBitCvtTable[2];
     static const unsigned short TwoBitsCvtTable[4];
@@ -238,7 +250,7 @@ struct SPackedConverterBase {
     }
 
     SPackedConverterBase(E_PIXEL_FORMAT srcFormat, E_PIXEL_FORMAT dstFormat)
-        : AlphaFill(!(getDescription(dstFormat).Flags & detail::EFF_ALPHA) || (getDescription(srcFormat).Flags & detail::EFF_ALPHA) ? 0 : 0xffffffff)
+        : AlphaFill(getFill(srcFormat, dstFormat))
     {
         const detail::SPixelFormatDescription &src = getDescription(srcFormat);
         const detail::SPixelFormatDescription &dst = getDescription(dstFormat);
@@ -546,6 +558,15 @@ template<typename T> struct SPixelReader {
     static unsigned int read(const void *pixel) { return *static_cast<const T *>(pixel); }
 };
 
+template<> struct SPixelReader<unsigned int> {
+    typedef unsigned int Type;
+    static unsigned int read(const void *pixel)
+    {
+        const unsigned int value = *static_cast<const unsigned int *>(pixel);
+        return value;
+    }
+};
+
 struct SPixelReader24 {
     typedef unsigned char Type;
     static unsigned int read(const void *pixel)
@@ -660,9 +681,32 @@ __attribute__((__always_inline__)) inline void convertRows(const Converter &conv
 }
 
 template<typename Converter>
+__attribute__((__always_inline__)) inline void convertMixedRows(const Converter &convert, const typename Converter::Src *src, unsigned int srcPitch, typename Converter::Dst *dst, unsigned int dstPitch, unsigned int width, unsigned int height, const bool &flip, unsigned int pixelSize)
+{
+    typedef typename Converter::Src Src;
+    typedef typename Converter::Dst Dst;
+    int step = dstPitch;
+    if (flip) {
+        step = -step;
+        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + (height - 1) * dstPitch);
+    }
+    for (; height != 0; --height) {
+        const Src *srcPixel = src;
+        Dst *dstPixel = dst;
+        for (unsigned int i = width; i != 0; --i) {
+            dstPixel = convert(srcPixel, dstPixel);
+            srcPixel = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(srcPixel) + pixelSize);
+        }
+        src = reinterpret_cast<const Src *>(reinterpret_cast<const unsigned char *>(src) + srcPitch);
+        dst = reinterpret_cast<Dst *>(reinterpret_cast<unsigned char *>(dst) + step);
+    }
+}
+
+template<typename Converter>
 bool convertPixels(const Converter &convert, E_PIXEL_FORMAT srcFormat, const typename Converter::Src *src, unsigned int srcPitch, typename Converter::Dst *dst, unsigned int dstPitch,
     unsigned int width, unsigned int height, bool flip)
 {
+    if (sizeof(typename Converter::Src) == sizeof(typename Converter::Dst)) {
     const unsigned int pixelSize = getDescription(srcFormat).BytesPerBlock;
 
     if (sizeof(typename Converter::Src) == sizeof(typename Converter::Dst) && static_cast<const void *>(src) == static_cast<const void *>(dst)) {
@@ -672,6 +716,9 @@ bool convertPixels(const Converter &convert, E_PIXEL_FORMAT srcFormat, const typ
             convertPixelsInPlace(convert, src, srcPitch, dst, dstPitch, width, height, pixelSize);
     } else {
         convertRows(convert, src, srcPitch, dst, dstPitch, width, height, flip, pixelSize);
+    }
+    } else {
+        convertMixedRows(convert, src, srcPitch, dst, dstPitch, width, height, flip, getDescription(srcFormat).BytesPerBlock);
     }
     return true;
 }

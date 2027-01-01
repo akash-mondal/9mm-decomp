@@ -63,14 +63,12 @@ void CSpotTriggerComponent::Init()
 
 void CSpotTriggerComponent::Update(int)
 {
-    int screenY;
-    int screenX = 0;
-    screenY = 0;
+    int screen[2] = {0, 0};
     const glitch::core::vector3df &position = m_gameObject->m_unk_58;
     CLevel *level = CLevel::GetLevel();
 
-    if (level->GetScreenCoordinatesFrom3DPosition(position, screenX, screenY)) {
-        if (screenX > 20 && screenX < g_ScreenW - 20 && screenY > 20 && screenY < g_ScreenH - 20) {
+    if (level->GetScreenCoordinatesFrom3DPosition(position, screen[0], screen[1])) {
+        if (screen[0] > 20 && screen[0] < g_ScreenW - 20 && screen[1] > 20 && screen[1] < g_ScreenH - 20) {
             if (!m_unk_1C) {
                 ExecuteOnEnterScript();
                 --m_unk_18;

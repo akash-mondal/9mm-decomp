@@ -139,8 +139,6 @@ CNavMesh::CNavMesh()
 }
 
 
-extern float g_00475ffc;
-
 void CNavMesh::Create(CMemoryStream *stream)
 {
     if (m_unk_28)
@@ -168,16 +166,15 @@ void CNavMesh::Create(CMemoryStream *stream)
     m_unk_40 = new short *[m_unk_2C];
     m_unk_3C = new short[m_unk_2C];
     for (unsigned int cell = 0; cell < static_cast<unsigned int>(m_unk_2C); ++cell) {
-        unsigned short neighborCount = static_cast<unsigned short>(stream->ReadShort());
-        m_unk_3C[cell] = static_cast<short>(neighborCount);
+        int neighborCount = stream->ReadShort();
+        m_unk_3C[cell] = neighborCount;
         if (!neighborCount)
             printf("assert %s failed(%d) %s\n", "neighCnt > 0", 0x61,
                    "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/PathFind/NavMesh.cpp");
 
-        short *neighbors = new short[neighborCount];
-        m_unk_40[cell] = neighbors;
-        for (unsigned int neighbor = 0; neighbor < neighborCount; ++neighbor)
-            neighbors[neighbor] = static_cast<short>(stream->ReadShort());
+        m_unk_40[cell] = new short[static_cast<unsigned short>(neighborCount)];
+        for (unsigned int neighbor = 0; neighbor < static_cast<unsigned short>(neighborCount); ++neighbor)
+            m_unk_40[cell][neighbor] = stream->ReadShort();
     }
 
     short indexCount = static_cast<short>(m_unk_28 * 3);
@@ -199,10 +196,9 @@ int CNavMesh::GetCell(const glitch::core::vector3df &point,
                       glitch::core::vector3df &closest,
                       bool useClosestPoint)
 {
-    float bestDistance = g_00475ffc;
-    short bestCell = -1;
-
     if (useClosestPoint) {
+        short bestCell = -1;
+        float bestDistance = 3.402823466e+38f;
         for (int cell = m_unk_28 - 1; cell >= 0; --cell) {
             unsigned short base = cell * 3;
             const glitch::core::vector3df &v0 = m_unk_30[m_unk_34[base]];
@@ -217,21 +213,20 @@ int CNavMesh::GetCell(const glitch::core::vector3df &point,
             } else if (!isOnSameSide(point, v2, v0, v1)) {
                 candidate = glitch::core::line3df(v0, v1).getClosestPoint(point);
             } else {
-                glitch::core::plane3df plane(v0, v1, v2);
-                plane.getIntersectionWithLine(point, m_unk_0, candidate);
+                glitch::core::plane3df(v0, v1, v2).getIntersectionWithLine(point, m_unk_0, candidate);
             }
 
-            float deltaX = candidate.X - point.X;
-            float deltaY = candidate.Y - point.Y;
-            float deltaZ = candidate.Z - point.Z;
-            float distance = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
+            float distance = candidate.getDistanceFromSQ(point);
             if (distance < bestDistance) {
                 bestCell = static_cast<short>(cell);
                 closest = candidate;
                 bestDistance = distance;
             }
         }
+        return bestCell;
     } else {
+        short bestCell = -1;
+        float bestDistance = 3.402823466e+38f;
         for (int cell = m_unk_28 - 1; cell >= 0; --cell) {
             unsigned short base = cell * 3;
             const glitch::core::vector3df &v0 = m_unk_30[m_unk_34[base]];
@@ -250,11 +245,11 @@ int CNavMesh::GetCell(const glitch::core::vector3df &point,
                 bestDistance = distance;
             }
         }
+        return bestCell;
     }
-
-    return bestCell;
 }
 
+// The route from cell to cell as portals (common edges), then drawn tight.
 void CNavMesh::ConstructPath(const glitch::core::vector3df &start,
                              const glitch::core::vector3df &end,
                              const std::vector<glitch::core::line3df> &restrictions,
@@ -265,84 +260,58 @@ void CNavMesh::ConstructPath(const glitch::core::vector3df &start,
     if (first >= last)
         return;
 
-    glitch::core::vector3df offset(start.X + m_unk_0.X, start.Y + m_unk_0.Y, start.Z + m_unk_0.Z);
-    glitch::core::plane3df plane(start, end, offset);
-
+    glitch::core::plane3df plane(start, end, start + m_unk_0);
     glitch::core::vector3df bestPoint(0.0f, 0.0f, 0.0f);
-    glitch::core::vector3df candidate(0.0f, 0.0f, 0.0f);
     int bestIndex = -1;
     float bestDistance = 0.0f;
 
     for (unsigned int index = first; index != last; ++index) {
         const glitch::core::line3df &line = restrictions[index];
-        glitch::core::vector3df direction(line.start.X - line.end.X,
-                                          line.start.Y - line.end.Y,
-                                          line.start.Z - line.end.Z);
-        candidate = glitch::core::vector3df(0.0f, 0.0f, 0.0f);
-
-        if (plane.getIntersectionWithLine(line.start, direction, candidate)) {
-            float segmentZ = line.start.Z - line.end.Z;
-            float segmentY = line.start.Y - line.end.Y;
-            float segmentX = line.start.X - line.end.X;
-            float segmentDistance = segmentX * segmentX + segmentY * segmentY + segmentZ * segmentZ;
-            float startDistance = (candidate.X - line.start.X) * (candidate.X - line.start.X)
-                                + (candidate.Y - line.start.Y) * (candidate.Y - line.start.Y)
-                                + (candidate.Z - line.start.Z) * (candidate.Z - line.start.Z);
-            float endDistance = (candidate.X - line.end.X) * (candidate.X - line.end.X)
-                              + (candidate.Y - line.end.Y) * (candidate.Y - line.end.Y)
-                              + (candidate.Z - line.end.Z) * (candidate.Z - line.end.Z);
-
+        glitch::core::vector3df candidate(0.0f, 0.0f, 0.0f);
+        if (plane.getIntersectionWithLine(line.start, line.start - line.end, candidate)) {
+            float segmentDistance = (line.start - line.end).getLengthSQ();
+            float startDistance = candidate.getDistanceFromSQ(line.start);
+            float endDistance = candidate.getDistanceFromSQ(line.end);
             if (startDistance > endDistance && startDistance > segmentDistance) {
                 candidate = line.end;
-                float distance = __builtin_fabsf(line.end.X * plane.Normal.X
-                                                 + line.end.Y * plane.Normal.Y
-                                                 + line.end.Z * plane.Normal.Z + plane.D);
+                float distance = __builtin_fabsf(plane.getDistanceTo(candidate));
                 if (distance > bestDistance) {
                     bestPoint = candidate;
-                    bestIndex = static_cast<int>(index);
+                    bestIndex = index;
                     bestDistance = distance;
                 }
             } else if (endDistance > startDistance && endDistance > segmentDistance) {
                 candidate = line.start;
-                float distance = __builtin_fabsf(line.start.X * plane.Normal.X
-                                                 + line.start.Y * plane.Normal.Y
-                                                 + line.start.Z * plane.Normal.Z + plane.D);
+                float distance = __builtin_fabsf(plane.getDistanceTo(candidate));
                 if (distance > bestDistance) {
                     bestPoint = candidate;
-                    bestIndex = static_cast<int>(index);
+                    bestIndex = index;
                     bestDistance = distance;
                 }
             }
         } else {
-            candidate = glitch::core::vector3df(0.5f * (line.start.X + line.end.X),
-                                                0.5f * (line.start.Y + line.end.Y),
-                                                0.5f * (line.start.Z + line.end.Z));
-            float distance = __builtin_fabsf(candidate.X * plane.Normal.X
-                                             + candidate.Y * plane.Normal.Y
-                                             + candidate.Z * plane.Normal.Z + plane.D);
-            if (distance > bestDistance) {
-                bestPoint = candidate;
-                bestIndex = static_cast<int>(index);
-                bestDistance = distance;
-            }
+            candidate = line.getMiddle();
+                float distance = __builtin_fabsf(plane.getDistanceTo(candidate));
+                if (distance > bestDistance) {
+                    bestPoint = candidate;
+                    bestIndex = index;
+                    bestDistance = distance;
+                }
         }
     }
 
     if (bestIndex >= 0) {
-        ConstructPath(start, bestPoint, restrictions, first, static_cast<unsigned int>(bestIndex), path);
+        ConstructPath(start, bestPoint, restrictions, first, bestIndex, path);
         path.push_back(bestPoint);
-        ConstructPath(bestPoint, end, restrictions, static_cast<unsigned int>(bestIndex + 1), last, path);
+        ConstructPath(bestPoint, end, restrictions, bestIndex + 1, last, path);
         return;
     }
 
-    for (int index = first; index != last; ++index) {
+    for (unsigned int index = first; index != last; ++index) {
         const glitch::core::line3df &line = restrictions[index];
-        glitch::core::vector3df direction(line.start.X - line.end.X,
-                                          line.start.Y - line.end.Y,
-                                          line.start.Z - line.end.Z);
-        glitch::core::vector3df intersection(0.0f, 0.0f, 0.0f);
-        if (plane.getIntersectionWithLine(line.start, direction, intersection))
-            path.push_back(intersection);
+        glitch::core::vector3df candidate(0.0f, 0.0f, 0.0f);
+        if (plane.getIntersectionWithLine(line.start, line.start - line.end, candidate))
+            path.push_back(candidate);
     }
 }
 

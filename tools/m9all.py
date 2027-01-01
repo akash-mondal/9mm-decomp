@@ -15,26 +15,13 @@ def pre(f,A):
         return hashlib.md5(b'\n'.join(l for l in r.stdout.split(b'\n') if l.strip() and not re.match(rb'# \d+ ',l))+repr(sorted(A)).encode()).digest()
     finally: shutil.rmtree(d,ignore_errors=True)
 def match(f,A,known,was):
-    """m9.match, but first only with the start states that fitted before; the full search follows for new functions and for those that would be lost"""
-    o={a:r+(0,) for a,r in m9.match1(g.SRC/f,INC,A,(),0).items()}; F=lambda x:re.sub(r'\b(e?[abcd]x|[abcd]l|e?[sd]i)\b','R',re.sub(r'^\S+ ','',x)); lo=m9.loose
-    def open_(): return [a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (any(len(x)==len(y) and [F(v) for v in x]==[F(v) for v in y] for _,x,y in r[2]) or sorted(lo(F(v)) for d in r[2] for v in d[1])==sorted(lo(F(v)) for d in r[2] for v in d[2]))]
-    def go(k,L):
-        for a,r in m9.match1(g.SRC/f,INC,L,(),k).items():
-            if (r[0],r[1])>(o[a][0],o[a][1]): o[a]=r+(k,)
-    for k in sorted({known[a] for a in A if known.get(a)}):
-        L=[a for a in open_() if known.get(a)==k]
-        if L: go(k,L)
-    for k in m9.STARTS[1:]:
-        L=[a for a in open_() if a not in known or a in was]
+    """all start states, with and without -msse3 (m9.matchall)"""
+    p=str(g.SRC/f); k=sorted(A); mid=k[len(k)//2]; X=('-I',os.path.dirname(p)); o={}
+    for fl in(False,True):
+        L=[a for a in A if a not in o or not o[a][0]]
         if not L: break
-        go(k,L)
-    L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and r[1]>.5]
-    if L:
-        go(m9.FLIP,L)
-        for k in m9.STARTS[1:]:
-            w=set(open_()); L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (r[1]>.95 or a in w and r[1]>.8)]
-            if not L: break
-            go(k+m9.FLIP,L)
+        for a,r in m9.matchall(p,INC,L,X,fl,mid).items():
+            if a not in o or (bool(r[0]),r[1])>(bool(o[a][0]),o[a][1]): o[a]=(bool(r[0]),r[1],r[2],r[3])
     return {a:r[:3] for a,r in o.items()},{a:r[3] for a,r in o.items()}
 def one(x):
     f,A,old,was=x

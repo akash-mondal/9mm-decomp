@@ -90,6 +90,13 @@ CCollisionComponent::CCollisionComponent(CGameObject *gameObject)
     m_unk_50 = false;
 }
 
+static inline bool IntersectsBox(const glitch::core::aabbox3df &box, const glitch::core::line3df &line)
+{
+    float nearT;
+    float farT;
+    return box.intersectsWithSegment(line, nearT, farT);
+}
+
 void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
                                         std::vector<int> &triangles,
                                         bool filter)
@@ -113,12 +120,8 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
         return;
     }
 
-    {
-        float farT;
-        float nearT;
-        if (!m_unk_10.intersectsWithSegment(line, nearT, farT))
-            return;
-    }
+    if (!IntersectsBox(m_unk_10, line))
+        return;
 
     if (filter) {
         for (int i = static_cast<int>(m_unk_38.size()) - 1; i >= 0; --i) {
@@ -239,47 +242,29 @@ static void ExpandBounds(glitch::core::aabbox3df &box, const glitch::core::vecto
 
 void CCollisionComponent::UpdateDinamicCollision()
 {
-    if (m_componentCollision->m_unk_4 || !m_unk_58) {
+    if (m_componentCollision->m_unk_4 || !m_unk_58)
         return;
-    }
 
     m_unk_58->updateAbsolutePosition(false);
     const glitch::core::matrix4 &world = m_unk_58->getAbsoluteTransformation();
-
-    if (world.definitelyIdentityMatrix && m_unk_5C.definitelyIdentityMatrix) {
+    if (world == m_unk_5C)
         return;
-    }
 
-    bool changed = false;
-    for (int i = 0; i < 16; ++i) {
-        if (world.M[i] != m_unk_5C.M[i]) {
-            changed = true;
-            break;
-        }
-    }
-    if (!changed) {
-        return;
-    }
+    m_unk_5C = world;
+    m_unk_10.reset(m_unk_58->getAbsolutePosition());
 
-    memcpy(&m_unk_5C, &world, 0x41);
-    glitch::core::vector3df origin = m_unk_58->getAbsolutePosition();
-    m_unk_10.MaxEdge = origin;
-    m_unk_10.MinEdge = origin;
+    for (unsigned int i = 0; i < m_unk_2C.size(); ++i) {
+        glitch::core::triangle3df triangle = m_unk_2C[i];
+        world.transformVect(triangle.pointA);
+        world.transformVect(triangle.pointB);
+        world.transformVect(triangle.pointC);
 
-    unsigned int i = 0;
-    for (std::vector<glitch::core::triangle3df>::const_iterator it = m_unk_2C.begin(); it != m_unk_2C.end(); ++it, ++i) {
-        glitch::core::triangle3df transformed;
-        transformed.pointA = TransformPoint(world, it->pointA);
-        transformed.pointB = TransformPoint(world, it->pointB);
-        transformed.pointC = TransformPoint(world, it->pointC);
+        m_unk_10.addInternalPoint(triangle.pointA);
+        m_unk_10.addInternalPoint(triangle.pointB);
+        m_unk_10.addInternalPoint(triangle.pointC);
 
-        ExpandBounds(m_unk_10, transformed.pointA);
-        ExpandBounds(m_unk_10, transformed.pointB);
-        ExpandBounds(m_unk_10, transformed.pointC);
-
-        m_unk_38[i] = transformed;
-        glitch::core::vector3df normal = transformed.getNormal();
-        m_unk_44[i].m_unk_0 = normal;
+        m_unk_38[i] = triangle;
+        m_unk_44[i].m_unk_0 = triangle.getNormal();
     }
 }
 

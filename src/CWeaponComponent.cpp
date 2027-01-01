@@ -534,14 +534,9 @@ bool CWeaponComponent::OwnerIsRemotePlayer() const
 {
     bool result = false;
     if (m_gameObject != 0) {
-        if (m_gameObject->GetComponent(0x22) != 0)
-            result = true;
-        else if (MpManager::GetInstance() != 0) {
-            if (MpManager::Singleton->IsMultiplayerGame()) {
-                if (m_gameObject->m_unk_175 == 0)
-                    result = true;
-            }
-        }
+        result = true;
+        if (m_gameObject->GetComponent(0x22) == 0)
+            result = MpManager::GetInstance() != 0 && MpManager::Singleton->IsMultiplayerGame() && m_gameObject->m_unk_175 == 0;
     }
     return result;
 }
@@ -564,17 +559,15 @@ struct WeaponDequeAccess : std::deque<int> {
     using std::deque<int>::_M_impl;
 };
 
+template<typename T> inline bool hIsNull(T a) { return !a; }
+
 void CWeaponComponent::Update(int deltaTime)
 {
-    if (!OwnerIsRemotePlayer()) {
-        typedef std::_Deque_iterator<int, int &, int *> DequeIter;
-        WeaponDequeAccess &d = reinterpret_cast<WeaponDequeAccess &>(m_unk_44);
-        DequeIter &start = d._M_impl._M_start;
-        DequeIter &finish = d._M_impl._M_finish;
-        for (int i = 0; i != finish - start; ++i)
-            start[i] -= deltaTime;
+    if (hIsNull(OwnerIsRemotePlayer())) {
+        for (int i = 0; i != m_unk_44.size(); ++i)
+            m_unk_44[i] -= deltaTime;
 
-        if (!m_unk_44.empty() && m_unk_44[0] < 0) {
+        if (hIsNull(m_unk_44.empty()) && m_unk_44[0] < 0) {
             const glitch::core::vector3df position = static_cast<IComponent *>(this)->m_gameObject->GetSceneNode()->getAbsolutePosition();
             if (VoxSoundManager::Singleton == NULL)
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/IO/Audio/VoxSoundManager.h");

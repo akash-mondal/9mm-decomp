@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf_dlist.cpp	-- Thatcher Ulrich <tu@tulrich.com> 2003
 
 // This source code has been donated to the Public Domain.  Do
@@ -156,7 +159,8 @@ namespace gameswf
 		remove_keypress_listener(di.m_character.get_ptr());
 
 		smart_ptr<character>	ch = di.m_character;
-		m_characters_by_name.erase(&di.m_character->get_name());
+		stringi_pointer name(&di.m_character->get_name());
+		m_characters_by_name.erase(name);
 
 		di.set_character(NULL);
 		m_display_object_array.remove(index);
@@ -464,13 +468,13 @@ namespace gameswf
 		{
 			// scripts may change the list, therefore we go through a copy
 			array<smart_ptr<character> >&	stack = get_character(0)->get_player()->m_character_stack;
-			int	n = size();
-			for (int i = n - 1; i >= 0; i--)
+			int	i, n = size();
+			for (i = n - 1; i >= 0; i--)
 			{
 				stack.push_back(get_character(i));
 			}
 
-			for (int i = 0; i < n; i++)
+			for (i = 0; i < n; i++)
 			{
 				character*	ch = stack.back().get_ptr();
 				if (ch)
@@ -490,13 +494,13 @@ namespace gameswf
 		{
 			// scripts may change the list, therefore we go through a copy
 			array<smart_ptr<character> >&	stack = get_character(0)->get_player()->m_character_stack;
-			int	n = size();
-			for (int i = n - 1; i >= 0; i--)
+			int	i, n = size();
+			for (i = n - 1; i >= 0; i--)
 			{
 				stack.push_back(get_character(i));
 			}
 
-			for (int i = 0; i < n; i++)
+			for (i = 0; i < n; i++)
 			{
 				character*	ch = stack.back().get_ptr();
 				if (ch && ch->m_need_advance)

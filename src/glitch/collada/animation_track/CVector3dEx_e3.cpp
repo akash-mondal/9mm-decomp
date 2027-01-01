@@ -81,7 +81,7 @@ void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key
     core::vector3df value(0.0f, 0.0f, 0.0f);
     getKeyBasedValueEx(accessor, key, nextKey, ratio, &value);
     core::vector3df *target = static_cast<core::vector3df *>(result);
-    *target = value * weight + *target * (1.0f - weight);
+    *target = *target * (1.0f - weight) + value * weight;
 }
 
 }}}

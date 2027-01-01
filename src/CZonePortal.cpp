@@ -166,21 +166,6 @@ void CZonePortal::Init()
     m_unk_6C.clear();
 }
 
-static inline void RecalculateBoundingBox(glitch::scene::SViewFrustum &frustum)
-{
-    glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
-    glitch::core::aabbox3df &box = reinterpret_cast<FrustumView &>(frustum).boundingBox;
-    box.reset(frustum.m_unk_0);
-    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_TOP], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_LEFT], point))
-        box.addInternalPoint(point);
-    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_TOP], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_RIGHT], point))
-        box.addInternalPoint(point);
-    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_BOTTOM], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_LEFT], point))
-        box.addInternalPoint(point);
-    if (frustum.m_planes[glitch::scene::SViewFrustum::PLANE_FAR].getIntersectionWithPlanes(frustum.m_planes[glitch::scene::SViewFrustum::PLANE_BOTTOM], frustum.m_planes[glitch::scene::SViewFrustum::PLANE_RIGHT], point))
-        box.addInternalPoint(point);
-}
-
 bool CZonePortal::IntersectsFrustum(glitch::scene::SViewFrustum &frustum) const
 {
     if (!m_unk_C)
@@ -214,7 +199,7 @@ bool CZonePortal::IntersectsFrustum(glitch::scene::SViewFrustum &frustum) const
         portalPlanes[i].Normal = normal;
         portalPlanes[i].setPlane(frustum.m_unk_0, normal);
         if (portalPlanes[i].classifyPointRelation(m_center) == glitch::core::ISREL3D_FRONT)
-            portalPlanes[i].setPlane(frustum.m_unk_0, -portalPlanes[i].Normal);
+            portalPlanes[i].setPlane(frustum.m_unk_0, -normal);
         isUsed[i] = false;
     }
 
@@ -236,9 +221,17 @@ bool CZonePortal::IntersectsFrustum(glitch::scene::SViewFrustum &frustum) const
             isUsed[best] = true;
         }
     }
-    glitch::core::aabbox3df &box = frustum.m_unk_6C;
+    glitch::core::vector3df point(0.0f, 0.0f, 0.0f);
+    glitch::core::aabbox3df &box = *reinterpret_cast<glitch::core::aabbox3df *>(&frustum.m_planes[6]);
     box.reset(frustum.m_unk_0);
-    box.addInternalPoint(frustum.getFarLeftUp());
+    if (GetView(frustum).planes[0].getIntersectionWithPlanes(GetView(frustum).planes[5], GetView(frustum).planes[2], point))
+        box.addInternalPoint(point);
+    if (GetView(frustum).planes[0].getIntersectionWithPlanes(GetView(frustum).planes[5], GetView(frustum).planes[3], point))
+        box.addInternalPoint(point);
+    if (GetView(frustum).planes[0].getIntersectionWithPlanes(GetView(frustum).planes[4], GetView(frustum).planes[2], point))
+        box.addInternalPoint(point);
+    if (GetView(frustum).planes[0].getIntersectionWithPlanes(GetView(frustum).planes[4], GetView(frustum).planes[3], point))
+        box.addInternalPoint(point);
     return true;
 }
 

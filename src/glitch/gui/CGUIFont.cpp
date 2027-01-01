@@ -32,6 +32,8 @@ glitch::core::stringw stringc2stringw(const char *);
 
 namespace glitch { namespace gui {
 
+template<typename T> inline T getValue(const T &value) { return value; }
+
 namespace {
 
 const unsigned int CREATE_MIP_MAPS = 0x10; // option of the video driver
@@ -61,7 +63,7 @@ void CGUIFont::draw(const wchar_t *text, const glitch::core::recti &position, gl
 		textDimension = getDimension(text);
 
 	if (hcenter)
-		offset.X = ((position.getWidth() - textDimension.Width)>>1) + offset.X;
+		offset.X = ((getValue(position.getWidth()) - textDimension.Width)>>1) + offset.X;
 
 	if (vcenter)
 		offset.Y = ((position.getHeight() - textDimension.Height)>>1) + offset.Y;

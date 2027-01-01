@@ -19,6 +19,7 @@ void rss::read(const slim::XmlNode *node)
 #line 32 "extern/GLXPlayer/platform/macosx/libGLXPlayer/../../../src/Online/3rdParty/XMLParser/rss.cpp"
 void channel::read(const slim::XmlNode *node) {
     assert(node != NULL);
+    std::_List_const_iterator<slim::XmlNode *> cursor;
     if (const slim::XmlNode *child = node->findChild("title")) {
         m_unk_0.assign(child->m_unk_4.c_str());
     }
@@ -28,7 +29,6 @@ void channel::read(const slim::XmlNode *node) {
     if (const slim::XmlNode *child = node->findChild("description")) {
         m_unk_8.assign(child->m_unk_4.c_str());
     }
-    std::_List_const_iterator<slim::XmlNode *> cursor;
     for (const slim::XmlNode *entry = node->findFirstChild("item", cursor); entry != 0;
          entry = node->findNextChild("item", cursor)) {
         m_unk_C.resize(m_unk_C.size() + 1, item());

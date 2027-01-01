@@ -1,3 +1,4 @@
+#define SOURCE_ROOT "/Developer/Gameloft/9mm/trunk/prj/MacOsx/"
 #include "glitch/ps/PSConstants.h"
 #include "game/CGameProgress.h"
 #include "game/CLevel.h"
@@ -10,20 +11,12 @@
 #include "glitch/io/IFileSystem.h"
 
 
-CWeaponManager::WeaponsState::WeaponsState(const WeaponsState &other)
-    : m_unk_0(other.m_unk_0)
-{
-    for (int i = 0; i < 10; ++i)
-        m_unk_C[i] = other.m_unk_C[i];
-}
-
-struct AddLevelWeaponsCopy { std::vector<int> v; int a0, a1, a2, a3, a4, a5, a6, a7, a8, a9; };
-typedef void (CWeaponManager::*AddLevelWeaponsFn)(AddLevelWeaponsCopy);
 void CGameProgress::AddLevelWeapons()
 {
-    AddLevelWeaponsFn fn = reinterpret_cast<AddLevelWeaponsFn>(&CWeaponManager::AddWeaponsAndAmmoFromWeaponsState);
-    (CLevel::GetLevel()->m_weaponManager->*fn)(*reinterpret_cast<const AddLevelWeaponsCopy *>(&m_weaponStates[m_unk_0]));
+    CLevel::GetLevel()->m_weaponManager->AddWeaponsAndAmmoFromWeaponsState(m_weaponStates[m_unk_0]);
 }
+
+CGameProgress *CGameProgress::Singleton[6] = {0};
 
 CGameProgress::CGameProgress()
 {
@@ -77,43 +70,14 @@ void CGameProgress::UpdateNextLevelStartingWeapons()
         return;
 
     if (m_unk_0 != 3) {
-        CWeaponManager::WeaponsState state =
-            CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponsState();
-        CWeaponManager::WeaponsState &dst = m_weaponStates[m_unk_0 + 1];
-        dst.m_unk_0 = state.m_unk_0;
-        dst.m_unk_C[0] = state.m_unk_C[0];
-        dst.m_unk_C[1] = state.m_unk_C[1];
-        dst.m_unk_C[2] = state.m_unk_C[2];
-        dst.m_unk_C[3] = state.m_unk_C[3];
-        dst.m_unk_C[4] = state.m_unk_C[4];
-        dst.m_unk_C[5] = state.m_unk_C[5];
-        dst.m_unk_C[6] = state.m_unk_C[6];
-        dst.m_unk_C[7] = state.m_unk_C[7];
-        dst.m_unk_C[8] = state.m_unk_C[8];
-        dst.m_unk_C[9] = state.m_unk_C[9];
+        m_weaponStates[m_unk_0 + 1] = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponsState();
         return;
     }
 
-    m_weaponStates[4].m_unk_0 = m_weaponStates[3].m_unk_0;
-    m_weaponStates[4].m_unk_C[0] = m_weaponStates[3].m_unk_C[0];
-    m_weaponStates[4].m_unk_C[1] = m_weaponStates[3].m_unk_C[1];
-    m_weaponStates[4].m_unk_C[2] = m_weaponStates[3].m_unk_C[2];
-    m_weaponStates[4].m_unk_C[3] = m_weaponStates[3].m_unk_C[3];
-    m_weaponStates[4].m_unk_C[4] = m_weaponStates[3].m_unk_C[4];
-    m_weaponStates[4].m_unk_C[5] = m_weaponStates[3].m_unk_C[5];
-    m_weaponStates[4].m_unk_C[6] = m_weaponStates[3].m_unk_C[6];
-    m_weaponStates[4].m_unk_C[7] = m_weaponStates[3].m_unk_C[7];
-    m_weaponStates[4].m_unk_C[8] = m_weaponStates[3].m_unk_C[8];
-    m_weaponStates[4].m_unk_C[9] = m_weaponStates[3].m_unk_C[9];
+    m_weaponStates[4] = m_weaponStates[3];
 
     int weaponType = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType();
-    unsigned int ammo = m_weaponStates[m_unk_0 + 1].m_unk_C[1];
-    if (!Singleton[0]) {
-        printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x1b,
-               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/GameProgress.h");
-    }
-    m_weaponStates[m_unk_0 + 1].m_unk_C[1] =
-        ammo - Singleton[0]->m_trophyManager.GetLevelStatistics()[2];
+    m_weaponStates[m_unk_0 + 1].m_unk_C[1] -= CGameProgress::GetInstance()->m_trophyManager.GetLevelStatistics()[2];
 
     if (m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] < 0)
         m_weaponStates[m_unk_0 + 1].m_unk_C[weaponType] = 0;

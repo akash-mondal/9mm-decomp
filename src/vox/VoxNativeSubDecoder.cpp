@@ -180,13 +180,13 @@ void VoxNativeSubDecoder::UpdateSegmentsStates()
             m_currentSegment.m_needsSeek = true;
 
         PlaylistElement *next;
-        if (!(m_currentSegment.m_loopsLeft == 1 && (next = m_playlistsManager->PeekAtNextPlaylistElement(playlist)) != 0)) {
-            m_nextUpdatePosition = -1;
-        } else {
+        if (!(!(m_currentSegment.m_loopsLeft == 1 && (next = m_playlistsManager->PeekAtNextPlaylistElement(playlist)) != 0))) {
             if (next->m_unk_8 == 1)
                 m_nextUpdatePosition = (*m_segmentCues)[m_currentSegment.m_segmentIndex][2] - (*m_segmentCues)[next->m_unk_0][1];
             else if (m_currentElement.m_unk_C == 1)
                 m_nextUpdatePosition = (*m_segmentCues)[m_currentSegment.m_segmentIndex][2];
+        } else {
+            m_nextUpdatePosition = -1;
         }
     } else if (m_currentElement.m_unk_0 == -1) {
         UpdateCurrentSegmentState(rule, false);
@@ -288,7 +288,7 @@ void VoxNativeSubDecoder::UpdateOldSegmentState(TransitionRule *rule)
                 case 4:
                     position = m_oldSegment.m_samplePosition;
                     for (int i = 0; i < cueCount; ++i) {
-                        if (cues[i] > position) {
+                        if (cues[i] > static_cast<unsigned int>(position)) {
                             position = cues[i];
                             break;
                         }
@@ -297,7 +297,7 @@ void VoxNativeSubDecoder::UpdateOldSegmentState(TransitionRule *rule)
                 case 5:
                     position = m_oldSegment.m_samplePosition;
                     for (int i = 3; i < cueCount; ++i) {
-                        if (cues[i] > position) {
+                        if (cues[i] > static_cast<unsigned int>(position)) {
                             position = cues[i];
                             break;
                         }

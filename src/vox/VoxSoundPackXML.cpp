@@ -360,7 +360,8 @@ bool VoxSoundPackXML::LoadXML(const char *path)
                     if (m_unk_24[uid].m_unk_28[0]) {
                         strcpy(m_unk_24[uid].m_unk_28[0], attr);
                         for (int i = 1; i < m_unk_24[uid].m_unk_24; ++i) {
-                            char *sep = strchr(m_unk_24[uid].m_unk_28[i - 1], ';');
+                            int previous = i - 1;
+                            char *sep = strchr(m_unk_24[uid].m_unk_28[previous], ';');
                             m_unk_24[uid].m_unk_28[i] = sep + 1;
                             *sep = '\0';
                         }

@@ -487,6 +487,8 @@ void log_msg(const char *fmt, ...);
 as_value call_method(const as_value &method, as_environment *env, const as_value &this_ptr,
                      int nargs, int first_arg_bottom_index, const char *name);
 
+template<typename T> inline bool hIsSetRef(const T &a) { return a ? true : false; }
+
 void sprite_instance::advance(float delta_time)
 {
     if (!m_unk_EC) {
@@ -572,7 +574,7 @@ void sprite_instance::advance(float delta_time)
 
     do_actions();
 
-    if (m_display_list.advance(delta_time)) {
+    if (hIsSetRef(m_display_list.advance(delta_time))) {
         m_unk_9D = true;
     }
     m_unk_EC = true;

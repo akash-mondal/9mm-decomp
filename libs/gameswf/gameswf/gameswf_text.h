@@ -348,7 +348,8 @@ namespace gameswf
 		{
 			// @@ WIDTH_FUDGE is a total fudge to make it match the Flash player!  Maybe
 			// we have a bug?
-			float	extra_space = (m_def->m_rect.width() - m_right_margin) - x - WIDTH_FUDGE;
+			const rect &	r = m_def->m_rect;
+			float	extra_space = r.m_x_max - r.m_x_min - m_right_margin - x - WIDTH_FUDGE;
 
 			// extra_space may be < 0
 			float	shift_right = 0.0f;

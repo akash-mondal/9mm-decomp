@@ -71,7 +71,7 @@ void C2DDriver::draw2DRectangle(IVideoDriver *driver, SColor color, const core::
 
 void C2DDriver::draw2DRectangle(SColor color, const core::recti &position, const core::recti *clip)
 {
-    set2DTexture(boost::intrusive_ptr<ITexture>(), false);
+    set2DTexture(0, false);
     const SColor colors[4] = {color, color, color, color};
     const core::recti source;
     m_videoDriver->draw2DRectangle(position, source, colors, clip);
@@ -84,7 +84,7 @@ void C2DDriver::draw2DRectangle(IVideoDriver *driver, const core::recti &positio
 
 void C2DDriver::draw2DRectangle(const core::recti &position, SColor colorLeftUp, SColor colorRightUp, SColor colorLeftDown, SColor colorRightDown, const core::recti *clip)
 {
-    set2DTexture(boost::intrusive_ptr<ITexture>(), false);
+    set2DTexture(0, false);
     const SColor colors[4] = {colorLeftUp, colorRightUp, colorRightDown, colorLeftDown};
     const core::recti source;
     m_videoDriver->draw2DRectangle(position, source, colors, clip);

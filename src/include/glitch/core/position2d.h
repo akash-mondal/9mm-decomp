@@ -12,7 +12,7 @@ template<typename T0> struct position2d {
     // inlined everywhere in the original (from Irrlicht 1.5.1)
     FORCE_INLINE position2d() : X(0), Y(0) {}
     FORCE_INLINE position2d(T0 x, T0 y) : X(x), Y(y) {}
-    FORCE_INLINE position2d(const position2d<T0>& other) : X(other.X), Y(other.Y) {}
+    FORCE_INLINE position2d(const position2d<T0>& other) { *this = other; }
     FORCE_INLINE bool operator == (const position2d<T0>& other) const { return X == other.X && Y == other.Y; }
     FORCE_INLINE bool operator != (const position2d<T0>& other) const { return X != other.X || Y != other.Y; }
     FORCE_INLINE const position2d<T0>& operator+=(const position2d<T0>& other) { X += other.X; Y += other.Y; return *this; }

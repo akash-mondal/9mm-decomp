@@ -11,18 +11,15 @@ namespace vox {
 void VoxMSWavSubDecoder::GoToNextDataChunk()
 {
     if (m_waveChunk && m_streamCursorInterface) {
-        DataNode *node;
         if (!m_unk_C) {
-            node = m_waveChunk->m_unk_38;
+            m_unk_C = m_waveChunk->m_unk_38;
+        } else if (m_unk_C->m_unk_8) {
+            m_unk_C = m_unk_C->m_unk_8;
         } else {
-            node = m_unk_C->m_unk_8;
-            if (!node) {
-                m_unk_C = 0;
-                m_waveChunk->m_unk_28 = 0;
-                return;
-            }
+            m_unk_C = 0;
+            m_waveChunk->m_unk_28 = 0;
+            return;
         }
-        m_unk_C = node;
         m_streamCursorInterface->Seek(m_unk_C->m_offset + 8, 0);
         m_waveChunk->m_unk_28 = m_unk_C->m_size;
         m_unk_20 = 0;

@@ -1,3 +1,6 @@
+#ifndef NDEBUG
+#define NDEBUG 1
+#endif
 // gameswf.cpp	-- Vitaly Alexeev <tishka92@yahoo.com>	2007
 
 // This source code has been donated to the Public Domain.  Do
@@ -259,6 +262,7 @@ namespace gameswf
 		return &s_shared_libs;
 	}
 
+#ifdef GAMESWF_UNUSED	// the program does not have this function
 	void clear_shared_libs()
 	{
 		for (string_hash<tu_loadlib*>::iterator it = s_shared_libs.begin();
@@ -268,6 +272,7 @@ namespace gameswf
 		}
 		s_shared_libs.clear();
 	}
+#endif
 
 	// External interface.
 
@@ -368,7 +373,7 @@ namespace gameswf
 		tu_string("_highquality"),
 		tu_string("_focusrect"),
 		tu_string("_soundbuftime"),
-		tu_string("@@ mystery quality member"),
+		tu_string("@@ mystery"),
 		tu_string("_xmouse"),
 		tu_string("_ymouse"),
 	};
@@ -494,7 +499,8 @@ namespace gameswf
 
 		for (int i = 0, n = m_context->m_players.size(); i < n; i++)
 		{
-			if (this == m_context->m_players[i])
+			player* p = m_context->m_players[i];
+			if (this == p)
 			{
 				m_context->m_players.remove(i);
 				break;
@@ -597,7 +603,7 @@ namespace gameswf
 				break;
 
 			case AS_EDIT_TEXT:
-				cast_to<edit_text_character>(ch)->set_text_value(tu_string(""), false);
+				cast_to<edit_text_character>(ch)->set_text_value("", false);
 				m_unused_edit_texts.push_back(ch);
 				break;
 
@@ -624,15 +630,19 @@ namespace gameswf
 		m_flash_vars = param;
 	}
 
+#ifdef GAMESWF_UNUSED	// the program does not have this function
 	void player::verbose_action(bool val)
 	{
 		set_verbose_action(val);
 	}
+#endif
 
+#ifdef GAMESWF_UNUSED	// the program does not have this function
 	void player::verbose_parse(bool val)
 	{
 		set_verbose_parse(val);
 	}
+#endif
 
 	void	as_global_trace(const fn_call& fn);
 	void	player::action_init()
@@ -698,6 +708,7 @@ namespace gameswf
 		return m_stage.get_ptr();
 	}
 
+#ifdef GAMESWF_UNUSED	// the program does not have this function
 	void player::notify_key_object(key::code k, bool down)
 	{
 		as_value	kval;
@@ -714,6 +725,7 @@ namespace gameswf
 			log_error("gameswf::notify_key_event(): no Key built-in\n");
 		}
 	}
+#endif
 
 	root* player::get_root()
 	{

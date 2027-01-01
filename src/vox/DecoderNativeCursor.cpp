@@ -145,6 +145,10 @@ DecoderNativeCursor::DecoderNativeCursor(DecoderInterface *decoder, StreamCursor
     m_trackParams.Reset();
 }
 
+static inline bool isNull(const TransitionRule *rule) { return !rule; }
+
+static inline unsigned int getArraySize(ChunkHeader header) { return header.m_size - sizeof(int); }
+
 bool DecoderNativeCursor::ParseFile()
 {
     if (!m_streamCursor)
@@ -182,7 +186,7 @@ bool DecoderNativeCursor::ParseFile()
     while (position < dataSize) {
         memcpy(&header, data + position, sizeof(header));
         position += static_cast<int>(sizeof(header));
-        if (header.m_id == CHUNK_FORMAT) {
+        if (({ __typeof__(header.m_id) v_ = header.m_id; v_; }) == CHUNK_FORMAT) {
             m_nativeChunks->m_formatId = header.m_id;
             m_nativeChunks->m_formatSize = header.m_size;
             memcpy(&m_nativeChunks->m_format, data + position, header.m_size);
@@ -250,7 +254,7 @@ bool DecoderNativeCursor::ParseFile()
             static_cast<DecoderNative *>(m_decoderInterface)->CreateTransitionRulesContainer(ruleCount, recordSize);
             m_transitionRules = &static_cast<DecoderNative *>(m_decoderInterface)->m_transitionRules;
             TransitionRule *rule = m_transitionRules->m_rules;
-            if (!rule)
+            if (isNull(rule))
                 return false;
             position += static_cast<int>(sizeof(int));
             for (int i = 0; i < ruleCount; ++i) {
@@ -278,7 +282,7 @@ bool DecoderNativeCursor::ParseFile()
             }
         } else if (header.m_id == CHUNK_STATES) {
             stateCount = *reinterpret_cast<int *>(data + position);
-            int recordSize = (header.m_size - sizeof(int)) / stateCount;
+            int recordSize = getArraySize(header) / stateCount;
             static_cast<DecoderNative *>(m_decoderInterface)->CreateStatesContainer(stateCount);
             m_states = &static_cast<DecoderNative *>(m_decoderInterface)->m_states;
             if (!m_states->m_playlists)
@@ -291,7 +295,7 @@ bool DecoderNativeCursor::ParseFile()
                 memcpy(&state, data + position, recordSize);
                 position += recordSize;
                 m_states->m_playlists[i] = state.m_playlist;
-                name = state.m_name;
+                name += state.m_name;
                 (*m_stateIndices)[name] = i;
                 name.clear();
             }

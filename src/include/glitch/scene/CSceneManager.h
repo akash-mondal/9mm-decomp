@@ -18,6 +18,8 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     struct SRenderDataSortNodeEntry;
     struct STransparentNodeEntry;
     struct SUnsortedNodeEntry;
+    // the nodes that are to be deleted, the name is a guess
+    struct SNodeList : boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > {};
     // a node of the render lists with what its render function gets, the name is a guess
     struct SRenderedNode {
         SRenderedNode() : m_sceneNode(0), m_unk_4(0), m_unk_8(0) {}
@@ -146,7 +148,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     void registerSceneNodeAnimatorFactory(ISceneNodeAnimatorFactory * factoryToAdd); // only inlined in the original
 
     glitch::scene::CEmptySceneNode *m_name; // +0x4
-    boost::intrusive::list_impl<boost::intrusive::listopt<boost::intrusive::detail::base_hook_traits<glitch::scene::ISceneNode, boost::intrusive::list_node_traits<void *>, (boost::intrusive::link_mode_type)1, glitch::scene::ISceneNode, 1>, unsigned long, true> > m_unk_8; // +0x8
+    SNodeList m_unk_8; // +0x8
     glitch::video::IVideoDriver *m_unk_14; // +0x14
     glitch::video::IVideoDriver *m_unk_18; // +0x18
     glitch::video::CBatchDriver *m_batchDriver; // +0x1C
