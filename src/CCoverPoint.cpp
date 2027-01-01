@@ -4,7 +4,7 @@
 #include "game/CNavMesh.h"
 #include "game/CZone.h"
 #include "glitch/core/CMatrix4.h"
-#include <math.h>
+#include <cmath>
 
 void CCoverPoint::InitFrom(const CContainerCoverPoint *point, const glitch::core::matrix4 &coverMatrix, const glitch::core::matrix4 &directionMatrix)
 {
@@ -17,7 +17,7 @@ void CCoverPoint::InitFrom(const CContainerCoverPoint *point, const glitch::core
     m_unk_18.rotateXYBy(point->m_unk_C);
     directionMatrix.rotateVect(m_unk_18);
 
-    m_unk_28 = cosf(point->m_unk_1C);
+    m_unk_28 = std::cos(point->m_unk_1C);
     m_unk_24 = 0;
     if (point->m_unk_18)
         m_unk_24 = 1;

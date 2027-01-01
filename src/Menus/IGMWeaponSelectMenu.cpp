@@ -626,15 +626,18 @@ void IGMWeaponSelectMenu::SetWeaponData()
             if ((skill.m_unk_10 >= 10 && skill.m_unk_10 <= 12) || skill.m_unk_10 == 1 || skill.m_unk_10 == 2 ||
                 skill.m_unk_10 == 3)
                 nameScale = 0.7f;
-            else if (skill.m_unk_10 >= 4 && skill.m_unk_10 <= 6)
+            else if (skill.m_unk_10 >= 4 && skill.m_unk_10 <= 6) {
                 nameScale = 0.6f;
+            }
             else
                 nameScale = 0.8f;
         } else if (Application::GetInstance()->m_unk_88 == LANGUAGE_4) {
-            if (skill.m_unk_10 == 16 || skill.m_unk_10 == 17)
+            if (skill.m_unk_10 == 16 || skill.m_unk_10 == 17) {
                 nameScale = 0.8f;
-            else if (skill.m_unk_10 == 18)
+            }
+            else if (skill.m_unk_10 == 18) {
                 nameScale = 0.75f;
+            }
         }
 
         const CArmorManager *armorManager = CGameProgress::GetInstance()->m_upgradesManager.m_armorManager;
@@ -654,9 +657,12 @@ void IGMWeaponSelectMenu::SetWeaponData()
         }
         flash->SetText("txt_skillname_igm", text, false);
 
-        if (skill.m_unk_C > -1)
+        if (skill.m_unk_C > -1) {
+
             GXCharToChar(text, GetString(skill.m_unk_C), false);
-        flash->SetText("txt_skill_info_igm", text, false);
+
+            flash->SetText("txt_skill_info_igm", text, false);
+        }
         break;
     }
 
@@ -664,6 +670,7 @@ void IGMWeaponSelectMenu::SetWeaponData()
         break;
     }
 }
+
 
 void IGMWeaponSelectMenu::ShowUnlockButtonIfNeeded()
 {

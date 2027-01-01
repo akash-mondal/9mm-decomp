@@ -69,7 +69,7 @@ void CAIController::RegisterEnemy(CGameObject *obj)
     if (!obj) {
         printf("assert %s failed(%d) %s\n", "obj", 0x4f, kAIControllerFile);
     }
-    if (m_unk_4.find(obj) == m_unk_4.end()) {
+    if (m_unk_4.end() == m_unk_4.find(obj)) {
         m_unk_4[obj] = obj;
         const int scaled = static_cast<int>((static_cast<unsigned int>(static_cast<SAISettings *>(m_unk_50)->m_unk_4) * static_cast<unsigned int>(m_unk_4.size())) / 100U);
         m_unk_4C = scaled > 0 ? scaled : 1;
@@ -85,7 +85,7 @@ void CAIController::UnregisterEnemy(CGameObject *obj)
     if (!obj) {
         printf("assert %s failed(%d) %s\n", "obj", 0x74, kAIControllerFile);
     }
-    if (m_unk_48 == reinterpret_cast<int>(obj)) {
+    if (read_again(m_unk_48) == reinterpret_cast<int>(obj)) {
         m_unk_48 = 0;
     }
     if (m_unk_4.find(obj) != m_unk_4.end()) {
@@ -121,6 +121,7 @@ CAIGroup *CAIController::GetGroupById(int id)
 
 void CAIController::AlertEnemies(CGameObject *exclude)
 {
+    __typeof__(m_unk_4.begin()) first_5 = m_unk_4.begin(), last_5 = m_unk_4.end();
     for (std::map<void *, CGameObject *>::iterator it = m_unk_4.begin(); it != m_unk_4.end(); ++it) {
         CGameObject *obj = it->second;
         if (obj && exclude != obj && obj->m_awarenessComponent && !obj->m_awarenessComponent->m_unk_54) {
@@ -128,6 +129,7 @@ void CAIController::AlertEnemies(CGameObject *exclude)
         }
     }
 }
+
 
 CAIGroup *CAIController::CreateGroup(int value)
 {

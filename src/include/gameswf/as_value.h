@@ -25,10 +25,16 @@ struct as_value {
     FORCE_INLINE explicit as_value(double v) : m_unk_0(0), m_unk_1(2) { __builtin_memcpy(&m_number, &v, sizeof(v)); }
     FORCE_INLINE explicit as_value(const char *s) : m_unk_0(0), m_unk_1(0) { set_string(s); }
     FORCE_INLINE explicit as_value(const tu_string *s) : m_unk_0(0), m_unk_1(4), m_tu_string(const_cast<tu_string *>(s)) {}
-    FORCE_INLINE explicit as_value(gameswf::as_s_function *function) : m_unk_0(0), m_unk_1(0) { set_as_object(reinterpret_cast<gameswf::as_object *>(function)); }
+    FORCE_INLINE as_value(gameswf::as_s_function *function) : m_unk_0(0), m_unk_1(0) { set_as_object(reinterpret_cast<gameswf::as_object *>(function)); }
     FORCE_INLINE bool is_undefined() const { return m_unk_1 == 0; }
     FORCE_INLINE bool is_number() const { if (m_unk_1 != 2) return false; const double number = get_number(); return number == number; }
     FORCE_INLINE bool is_property() const { return m_unk_1 == 6; }
+    enum { DONT_ENUM = 1, DONT_DELETE = 2, READ_ONLY = 4 };
+    FORCE_INLINE bool is_enum() const { return m_unk_0 & DONT_ENUM ? false : true; }
+    FORCE_INLINE bool is_readonly() const { return m_unk_0 & READ_ONLY ? true : false; }
+    FORCE_INLINE bool is_protected() const { return m_unk_0 & DONT_DELETE ? true : false; }
+    FORCE_INLINE int get_flags() const { return m_unk_0; }
+    FORCE_INLINE void set_flags(int flags) const { m_unk_0 = flags; }
     FORCE_INLINE void set_undefined() { drop_refs(); m_unk_1 = 0; }
     FORCE_INLINE int to_int() const { return static_cast<int>(to_number()); }
     FORCE_INLINE float to_float() const { return static_cast<float>(to_number()); }
@@ -71,7 +77,7 @@ struct as_value {
     bool operator==(const gameswf::as_value &) const; // 0x42fbfe
     bool operator!=(const gameswf::as_value &) const; // 0x43001c
 
-    unsigned char m_unk_0; // +0x0
+    mutable char m_unk_0; // +0x0 flags: DONT_ENUM, DONT_DELETE, READ_ONLY
     char m_unk_1; // +0x1 type of the value: 0 undefined, 1 bool, 2 number, 3 and 4 string, 5 object, 6 property
     // which of these is valid depends on the type in m_unk_1
     union {

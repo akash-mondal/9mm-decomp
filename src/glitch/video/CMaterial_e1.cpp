@@ -1,3 +1,4 @@
+#define COPIES_OF_HEADER_BODIES // the functions named here stand in the header; this file carries their copies: CMaterial::operator==
 #include "glitch/video/CMaterial.h"
 #include "functions.h"
 #include "globals.h"
@@ -5,13 +6,6 @@
 #include "glitch/ISharedMemoryBlockHeader.h"
 #include "glitch/video/CMaterialRenderer.h"
 #include "glitch/video/detail/IMaterialParameters.h"
-
-bool glitch::video::CMaterial::operator==(const glitch::video::CMaterial &material) const
-{
-    unsigned char otherTechnique = material.getTechnique();
-    unsigned char technique = getTechnique();
-    return equals(technique, material, otherTechnique);
-}
 
 void glitch::video::CMaterial::reset(const glitch::video::detail::material::SRenderState *renderState)
 {

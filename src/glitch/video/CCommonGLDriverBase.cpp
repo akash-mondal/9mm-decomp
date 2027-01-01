@@ -89,12 +89,11 @@ template<typename State> void CCommonGLDriverBase::SShadowRenderState::getRender
         state.m_unk_0 |= 0x100000;
     else
         state.m_unk_0 &= ~0x100000;
-    unsigned int word = state.m_unk_0;
+    const unsigned int word = state.m_unk_0;
     if (m_unk_F)
-        word |= 0x200000;
+        state.m_unk_0 = word | 0x200000;
     else
-        word &= ~0x200000;
-    state.m_unk_0 = word;
+        state.m_unk_0 = word & ~0x200000;
     state.m_stencilMask = m_unk_34;
     state.m_clearStencil = m_unk_35;
     state.m_unk_4 = m_unk_44;
@@ -109,15 +108,15 @@ void CCommonGLDriverBase::CRenderTargetBase::copyAttachment(SAttachment &destina
         destination.~SAttachment();
     if (source.m_referenceCounted) {
         if (source.m_unk_0 == 0)
-            new (&destination) SAttachment(boost::intrusive_ptr<ITexture>(static_cast<ITexture *>(source.m_referenceCounted)), source.m_unk_2, source.m_unk_3);
+            new (&destination) SAttachment(static_cast<ITexture *>(source.m_referenceCounted), source.m_unk_2, source.m_unk_3);
         else
-            new (&destination) SAttachment(boost::intrusive_ptr<IRenderBuffer>(static_cast<IRenderBuffer *>(source.m_referenceCounted)));
+            new (&destination) SAttachment(static_cast<IRenderBuffer *>(source.m_referenceCounted));
     }
 }
 
 inline bool CCommonGLDriverBase::CRenderTargetBase::setTargetInternal(E_ATTACHMENT_TYPE type, const boost::intrusive_ptr<ITexture> &texture, E_TEXTURE_CUBE_MAP_FACE face, unsigned int level, unsigned int index)
 {
-    if (!texture || (texture->m_unk_24 & 3) == 1 || (type != 0 && !(m_videoDriver->m_unk_74 & MultipleRenderTargetsCapability)))
+    if (!texture || (type != 0 && !(m_videoDriver->m_unk_74 & MultipleRenderTargetsCapability)) || (texture->m_unk_24 & 3) == 1)
         return false;
 
     SAttachment *attachment = setTarget(type, static_cast<E_PIXEL_FORMAT>((texture->m_unk_24 >> 4) & 0x3f), texture->m_unk_C, texture.get(), index);
@@ -132,17 +131,19 @@ inline bool CCommonGLDriverBase::CRenderTargetBase::setTargetInternal(E_ATTACHME
 
 inline bool CCommonGLDriverBase::CRenderTargetBase::setTargetInternal(E_ATTACHMENT_TYPE type, const boost::intrusive_ptr<IRenderBuffer> &renderBuffer, unsigned int index)
 {
-    if (!renderBuffer || !(m_videoDriver->m_unk_74 & MultipleRenderTargetsCapability))
+    if (!renderBuffer)
+        return false;
+    if (!(m_videoDriver->m_unk_74 & MultipleRenderTargetsCapability))
         return false;
 
     SAttachment *attachment = setTarget(type, renderBuffer->m_unk_8, renderBuffer->m_unk_C, renderBuffer.get(), index);
-    if (!attachment)
-        return false;
-
-    new (attachment) SAttachment(renderBuffer);
-    if (type == 3)
-        copyAttachment(m_unk_58, m_unk_50);
-    return true;
+    if (attachment) {
+        new (attachment) SAttachment(renderBuffer);
+        if (type == 3)
+            copyAttachment(m_unk_58, m_unk_50);
+        return true;
+    }
+    return false;
 }
 
 template<typename Targets> static inline const IVideoDriver::IFramebuffer &getFramebuffer(const Targets &targets)
@@ -152,8 +153,8 @@ template<typename Targets> static inline const IVideoDriver::IFramebuffer &getFr
 
 bool CCommonGLDriverBase::fixUpScreenArea(const core::recti &area, int &x, int &y, int &width, int &height, bool allowEmpty, bool isScreen) const
 {
-    width = area.m_unk_8 - area.m_unk_0;
-    height = area.m_unk_C - area.m_unk_4;
+    width = area.LowerRightCorner.X - area.UpperLeftCorner.X;
+    height = area.LowerRightCorner.Y - area.UpperLeftCorner.Y;
     if (!allowEmpty && (width <= 0 || height <= 0))
         return false;
 
@@ -169,11 +170,11 @@ bool CCommonGLDriverBase::fixUpScreenArea(const core::recti &area, int &x, int &
         } else {
             screenHeight = getFramebuffer(m_unk_A0).m_unk_C.Height + getFramebuffer(m_unk_A0).m_unk_34.Height;
         }
-        x = deviceArea.m_unk_0;
-        y = screenHeight - deviceArea.m_unk_4 - height;
+        x = deviceArea.UpperLeftCorner.X;
+        y = screenHeight - deviceArea.UpperLeftCorner.Y - height;
     } else {
-        x = area.m_unk_0;
-        y = area.m_unk_4;
+        x = area.UpperLeftCorner.X;
+        y = area.UpperLeftCorner.Y;
     }
     return true;
 }
@@ -253,69 +254,69 @@ CCommonGLDriverBase::CRenderTargetBase::SAttachment *CCommonGLDriverBase::CRende
         if (index != static_cast<unsigned int>(AppendTarget)) {
             if (index >= m_unk_61) {
                 os::Printer::log("color attachment index out of bounds", ELOGL_1);
-                return 0;
+                break;
             }
             if (m_unk_61 == 1)
                 m_colorFormat = format;
             else if (m_colorFormat != format)
-                return 0;
+                break;
             attachment = &m_unk_30[index];
         } else {
             if (m_unk_61 < static_cast<CCommonGLDriverBase *>(m_videoDriver)->m_unk_479) {
                 if (m_unk_61) {
                     if (m_colorFormat != format)
-                        return 0;
+                        break;
                 } else {
                     m_colorFormat = format;
                 }
                 attachment = &m_unk_30[m_unk_61++];
             } else {
                 os::Printer::log("Color attachment overflow!", ELOGL_2);
-                return 0;
+                break;
             }
         }
         break;
     case 1:
         if (m_unk_50.m_referenceCounted && index == static_cast<unsigned int>(AppendTarget)) {
             os::Printer::log("depth attachement already added", ELOGL_3);
-            return 0;
+            break;
         }
         if (format == PackedDepthStencilFormat) {
             if (m_unk_58.m_referenceCounted && m_unk_58.m_referenceCounted != object) {
                 os::Printer::log("invalid packed depth stencil attachment (does not match added stencil attachment)", ELOGL_3);
-                return 0;
+                break;
             }
         } else if (m_unk_58.m_referenceCounted && getFormat(m_unk_58) == PackedDepthStencilFormat) {
             os::Printer::log("invalid depth attachment (does not match added packed depth stencil attachment)", ELOGL_3);
-            return 0;
+            break;
         }
         attachment = &m_unk_50;
         break;
     case 2:
         if (m_unk_58.m_referenceCounted && index == static_cast<unsigned int>(AppendTarget)) {
             os::Printer::log("depth attachement already added", ELOGL_3);
-            return 0;
+            break;
         }
         if (format == PackedDepthStencilFormat) {
             if (m_unk_50.m_referenceCounted && object != m_unk_50.m_referenceCounted) {
                 os::Printer::log("invalid packed depth stencil attachment (does not match added depth attachment)", ELOGL_3);
-                return 0;
+                break;
             }
         } else if (m_unk_50.m_referenceCounted && getFormat(m_unk_50) == PackedDepthStencilFormat) {
             os::Printer::log("invalid stencil attachment (does not match added packed depth stencil attachment)", ELOGL_3);
-            return 0;
+            break;
         }
         attachment = &m_unk_58;
         break;
     case 3:
         if (format != PackedDepthStencilFormat) {
             os::Printer::log("invalid depth stencil pixel format", ELOGL_3);
-            return 0;
+            break;
         }
         if (m_unk_50.m_referenceCounted || m_unk_58.m_referenceCounted) {
             if (index == static_cast<unsigned int>(AppendTarget)) {
                 os::Printer::log("depth or stencil attachment already added", ELOGL_3);
-                return 0;
+                break;
             }
             if (m_unk_58.m_referenceCounted)
                 m_unk_58.~SAttachment();
@@ -323,18 +324,20 @@ CCommonGLDriverBase::CRenderTargetBase::SAttachment *CCommonGLDriverBase::CRende
         attachment = &m_unk_50;
         break;
     }
-    if (attachment->m_referenceCounted)
-        attachment->~SAttachment();
-    m_unk_62 = true;
+    if (attachment) {
+        if (attachment->m_referenceCounted)
+            attachment->~SAttachment();
+        m_unk_62 = true;
+    }
     return attachment;
 }
 
 void CCommonGLDriverBase::drawQuads(const core::recti &position, const core::rectf &textureCoordinates, const SColor *colors)
 {
-    m_unk_13C[0].set(core::vector3df(static_cast<float>(position.m_unk_8), static_cast<float>(position.m_unk_C), 0.0f), core::vector2df(textureCoordinates.m_unk_8, textureCoordinates.m_unk_C), colors[2]);
-    m_unk_13C[1].set(core::vector3df(static_cast<float>(position.m_unk_8), static_cast<float>(position.m_unk_4), 0.0f), core::vector2df(textureCoordinates.m_unk_8, textureCoordinates.m_unk_4), colors[3]);
-    m_unk_13C[3].set(core::vector3df(static_cast<float>(position.m_unk_0), static_cast<float>(position.m_unk_4), 0.0f), core::vector2df(textureCoordinates.m_unk_0, textureCoordinates.m_unk_4), colors[0]);
-    m_unk_13C[2].set(core::vector3df(static_cast<float>(position.m_unk_0), static_cast<float>(position.m_unk_C), 0.0f), core::vector2df(textureCoordinates.m_unk_0, textureCoordinates.m_unk_C), colors[1]);
+    m_unk_13C[0].set(core::vector3df(static_cast<float>(position.LowerRightCorner.X), static_cast<float>(position.LowerRightCorner.Y), 0.0f), core::vector2df(textureCoordinates.LowerRightCorner.X, textureCoordinates.LowerRightCorner.Y), colors[2]);
+    m_unk_13C[1].set(core::vector3df(static_cast<float>(position.LowerRightCorner.X), static_cast<float>(position.UpperLeftCorner.Y), 0.0f), core::vector2df(textureCoordinates.LowerRightCorner.X, textureCoordinates.UpperLeftCorner.Y), colors[3]);
+    m_unk_13C[3].set(core::vector3df(static_cast<float>(position.UpperLeftCorner.X), static_cast<float>(position.UpperLeftCorner.Y), 0.0f), core::vector2df(textureCoordinates.UpperLeftCorner.X, textureCoordinates.UpperLeftCorner.Y), colors[0]);
+    m_unk_13C[2].set(core::vector3df(static_cast<float>(position.UpperLeftCorner.X), static_cast<float>(position.LowerRightCorner.Y), 0.0f), core::vector2df(textureCoordinates.UpperLeftCorner.X, textureCoordinates.LowerRightCorner.Y), colors[1]);
 
     m_unk_88->reset(sizeof(m_unk_13C), m_unk_13C, false);
     if (m_unk_88->m_unk_11 != 4 && m_unk_88->m_vertex)
@@ -526,7 +529,7 @@ bool CCommonGLDriverBase::getScissorEnable() const
 
 int *CCommonGLDriverBase::getScissor() const
 {
-    return const_cast<int *>(&m_blendEnable.m_unk_68.m_unk_0);
+    return const_cast<int *>(&m_blendEnable.m_unk_68.UpperLeftCorner.X);
 }
 
 bool CCommonGLDriverBase::getStencilTestEnable() const
@@ -596,12 +599,15 @@ CCommonGLDriverBase::CTextureBase::CTextureBase(const char *name, CCommonGLDrive
 
 void *CCommonGLDriverBase::CTextureBase::mapImpl(unsigned char access, E_TEXTURE_CUBE_MAP_FACE face, unsigned char level)
 {
+    const unsigned char lev = level;
+    unsigned int acc = access;
     if (m_unk_18) {
         m_unk_2C |= 1;
-        const unsigned int image = face * m_unk_2A + level;
+        const unsigned int stride = m_unk_2A;
+        const unsigned int image = face * stride + lev;
         getDirtyBits()[image >> 5] |= 1 << (image & 31);
     }
-    if (!m_unk_18) {
+    if (!read_again(m_unk_18)) {
         const bool onlyFirstLevel = (m_unk_2B & 2) != 0;
         setData(new unsigned char[getSizeInBytes()], true, onlyFirstLevel);
         os::Printer::log("CTexture::mapImpl", "reallocating client data", ELOGL_2);
@@ -611,12 +617,12 @@ void *CCommonGLDriverBase::CTextureBase::mapImpl(unsigned char access, E_TEXTURE
     if (m_unk_2B & 2)
         offset = face * (m_unk_1C[1] - m_unk_1C[0]);
     else
-        offset = ((m_unk_1C[m_unk_2A] + 127) & ~127) * face + m_unk_1C[level];
+        offset = ((m_unk_1C[m_unk_2A] + 127) & ~127) * face + m_unk_1C[lev];
     unsigned char *data = static_cast<unsigned char *>(m_unk_18);
 
-    m_unk_2E = (((access & 1) | 4) << 5) | 1;
-    m_unk_2F = face | (level << 3);
-    if (face == 0 && level == 0)
+    m_unk_2E = (((acc & 1) | 4) << 5) | 1;
+    m_unk_2F = face | (lev << 3);
+    if (face == 0 && lev == 0)
         m_unk_2B |= 0x40;
     return data + offset;
 }
@@ -632,7 +638,7 @@ CCommonGLDriverBase::CFramebufferBase::CFramebufferBase(CCommonGLDriverBase *dri
 }
 
 CCommonGLDriverBase::CCommonGLDriverBase(IDevice *device, IShaderManager *shaderManager)
-    : IVideoDriver(device, shaderManager, 0, 0, 0, boost::intrusive_ptr<CLight>()), m_unk_138(false), m_colorFormat(10),
+    : IVideoDriver(device, shaderManager, 0, 0, 0, 0), m_unk_138(false), m_colorFormat(10),
       m_unk_478(false), m_unk_479(0), m_unk_47C(0), m_unk_480(0.0f), m_unk_754(), m_device(device)
 {
     memset(m_unk_3F8, 0, sizeof(m_unk_3F8));

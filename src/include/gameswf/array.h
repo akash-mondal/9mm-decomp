@@ -12,6 +12,7 @@ template<typename T0> struct array {
     typedef const T0 *const_iterator;
     // inlined everywhere in the original (from gameswf)
     FORCE_INLINE array() : m_unk_0(NULL), m_unk_4(0), m_unk_8(0), m_unk_C(false) {}
+    FORCE_INLINE array(T0 *buffer, int capacity) : m_unk_0(buffer), m_unk_4(0), m_unk_8(capacity), m_unk_C(true) {} // on memory of the caller
     FORCE_INLINE ~array() throw() { release_buffer(); }
     FORCE_INLINE T0 &operator[](int index) { return m_unk_0[index]; }
     FORCE_INLINE const T0 &operator[](int index) const { return m_unk_0[index]; }

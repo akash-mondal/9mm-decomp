@@ -43,7 +43,8 @@ void CTrophyManager::LoadCheckpoint(CMemoryStream &stream)
     if (file) {
         const int fileSize = file->getSize();
         CMemoryStream data(fileSize);
-        file->read(data.GetData(fileSize), fileSize);
+        void *buffer = data.GetData(fileSize);
+        file->read(buffer, fileSize);
         file->drop();
         m_achievementsThisLevel.resize(data.ReadInt());
         if (m_achievementsThisLevel.size() != 0)

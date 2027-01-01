@@ -23,6 +23,12 @@ enum
 	FLAG_ABSOLUTE_CHANGED = 0x20
 };
 
+inline float getAngle(const core::vector3df &a, const core::vector3df &b)
+{
+	const float cosine = a.dotProduct(b);
+	return acosf(core::clamp(cosine, -1.0f, 1.0f));
+}
+
 CBillboardSceneNode::~CBillboardSceneNode()
 {
 }
@@ -33,32 +39,33 @@ void CBillboardSceneNode::updateAbsolutePosition(bool updateChildren)
 	{
 		core::matrix4 parentRotation(m_parent->getAbsoluteTransformation(), core::matrix4::EM4CONST_COPY);
 		parentRotation.setTranslation(core::vector3df(0.0f, 0.0f, 0.0f));
-		core::vector3df position;
-		position = m_parent->getAbsolutePosition();
+		core::vector3df position = m_parent->getAbsolutePosition();
 
 		const scene::CCameraSceneNode *camera = m_sceneManager->m_cameraSceneNode;
-		core::vector3df cameraPosition;
-		cameraPosition = camera->getAbsolutePosition();
+		core::vector3df cameraPosition = camera->getAbsolutePosition();
 		core::matrix4 view(camera->getViewMatrix(), core::matrix4::EM4CONST_COPY);
 		core::vector3df viewUp(view[1], view[5], view[9]);
 		core::vector3df viewDirection(view[2], view[6], view[10]);
 		core::vector3df viewRight(view[0], view[4], view[8]);
 
-		core::vector3df front = m_node->m_unk_4C->m_front;
+		core::vector3df front(m_node->m_unk_4C->m_front);
 		parentRotation.transformVect(front);
 		front.normalize();
-		core::vector3df axis = m_node->m_unk_4C->m_axis;
+		core::vector3df axis(m_node->m_unk_4C->m_axis);
 		parentRotation.transformVect(axis);
 		axis.normalize();
 
 		core::vector3df right = axis.crossProduct(front).normalize();
-		core::vector3df up = front.crossProduct(right).normalize();
+		core::vector3df up;
+		up = front.crossProduct(right).normalize();
 
 		core::matrix4 rotation;
+		core::vector3df look;
+		core::vector3df lookRight;
+		core::vector3df lookUp;
 		if (m_node->m_unk_4C->m_type == SBillboard::TYPE_AXIAL)
 		{
 			// Turn around the axis only.
-			core::vector3df look;
 			if (m_node->m_unk_4C->m_facing == SBillboard::FACING_VIEW_PLANE)
 				look = -viewDirection;
 			else
@@ -67,8 +74,7 @@ void CBillboardSceneNode::updateAbsolutePosition(bool updateChildren)
 			core::vector3df target = axis.crossProduct(look).crossProduct(axis).normalize();
 			core::vector3df current = right.crossProduct(axis).normalize();
 
-			const float cosine = target.dotProduct(current);
-			float angle = acosf(core::clamp(cosine, -1.0f, 1.0f));
+			float angle = getAngle(target, current);
 			if (!(current.crossProduct(target).dotProduct(axis) < 0.0f))
 				angle = -angle;
 
@@ -78,9 +84,6 @@ void CBillboardSceneNode::updateAbsolutePosition(bool updateChildren)
 		}
 		else
 		{
-			core::vector3df lookRight;
-			core::vector3df lookUp;
-			core::vector3df look;
 			if (m_node->m_unk_4C->m_facing == SBillboard::FACING_VIEW_PLANE)
 			{
 				look = -viewDirection;
@@ -122,10 +125,10 @@ void CBillboardSceneNode::updateAbsolutePosition(bool updateChildren)
 			if (rotation.makeInverse())
 			{
 				core::detail::CMatrix4Base<float> product;
-				product.m_unk_40 = false;
+				product.definitelyIdentityMatrix = false;
 				facing.base().mult34(rotation.base(), product);
 				memcpy(rotation.M, &product, sizeof(rotation.M));
-				rotation.definitelyIdentityMatrix = product.m_unk_40;
+				rotation.definitelyIdentityMatrix = product.definitelyIdentityMatrix;
 			}
 			else
 			{
@@ -168,7 +171,7 @@ void CBillboardSceneNode::computeBoundingBox()
 	if (m_node->m_unk_4C->m_type == SBillboard::TYPE_AXIAL)
 	{
 		// The extent along the axis stays.
-		core::vector3df axis = m_node->m_unk_4C->m_axis;
+		core::vector3df axis(m_node->m_unk_4C->m_axis);
 		if (axis == core::vector3df(1.0f, 0.0f, 0.0f))
 		{
 			m_boundingBox.MinEdge = core::vector3df(m_boundingBox.MinEdge.X, -radius, -radius);

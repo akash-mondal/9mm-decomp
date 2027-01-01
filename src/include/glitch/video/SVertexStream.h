@@ -9,7 +9,7 @@ namespace glitch { namespace video {
 // size about 0x10 (never allocated alone)
 struct SVertexStream {
     template<typename T0> struct SMapBuffer;
-    // what all SMapBuffer types share: the name is a guess, that it is a base class shows in the machine code
+    // a mapped stream without a type, used where nobody reads or writes the elements; the name is a guess
     struct SMappedStream {
         SMappedStream() : m_vertexStream(0), m_unk_4(0) {}
         SMappedStream(glitch::video::SVertexStream *stream, void *data) : m_vertexStream(stream), m_unk_4(static_cast<unsigned char *>(data)) {}
@@ -39,13 +39,35 @@ struct SVertexStream {
         unsigned char *m_unk_4; // +0x4, the first element
     };
     // size about 0x8 (never allocated alone), from glitch::video::SVertexStream::SMapBuffer<void>
-    template<typename T0> struct SMapBuffer : SMappedStream {
-        SMapBuffer() {}
+    template<typename T0> struct SMapBuffer {
+        SMapBuffer() : m_vertexStream(0), m_unk_4(0) {}
         SMapBuffer(glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_MAP_ACCESS access)
-            : SMappedStream(&stream, stream.map(access)) {}
+        {
+            void *const data = stream.map(access);
+            m_vertexStream = &stream;
+            m_unk_4 = static_cast<unsigned char *>(data);
+        }
         SMapBuffer(const glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_READ_MAP_ACCESS access)
-            : SMappedStream(const_cast<glitch::video::SVertexStream *>(&stream), const_cast<void *>(stream.map(access))) {}
-        typename boost::add_reference<T0>::type operator[](unsigned int index) const { return *reinterpret_cast<T0 *>(m_unk_4 + index * m_vertexStream->m_unk_E); }
+        {
+            const void *const data = stream.map(access);
+            m_vertexStream = const_cast<glitch::video::SVertexStream *>(&stream);
+            m_unk_4 = static_cast<unsigned char *>(const_cast<void *>(data));
+        }
+        ~SMapBuffer() { release(); }
+        void release()
+        {
+            if (isMapped()) {
+                m_vertexStream->unmap();
+                m_vertexStream = 0;
+                m_unk_4 = 0;
+            }
+        }
+        bool hasData() const { return m_unk_4 != 0; }
+
+        // reads the pointer as void *: the compiler then does not merge it with the typed reads, as in the original
+        bool isMapped() const { return *reinterpret_cast<void *const *>(&m_unk_4) != 0; }
+
+        typename boost::add_reference<T0>::type operator[](unsigned int index) const { const unsigned int offset = index * m_vertexStream->m_unk_E; return *reinterpret_cast<T0 *>(m_unk_4 + offset); }
         HEADER_INLINE void reset(glitch::video::SVertexStream &stream, glitch::video::E_BUFFER_MAP_ACCESS access) // 0x3ae2a8
         {
             this->release();
@@ -58,6 +80,9 @@ struct SVertexStream {
             this->m_vertexStream = const_cast<glitch::video::SVertexStream *>(&stream);
             this->m_unk_4 = static_cast<unsigned char *>(const_cast<void *>(stream.map(access)));
         }
+
+        glitch::video::SVertexStream *m_vertexStream; // +0x0
+        unsigned char *m_unk_4; // +0x4, the first element
     };
     void unmap() const { m_unk_0->unmap(); }
     void *map(glitch::video::E_BUFFER_MAP_ACCESS access) { return reinterpret_cast<unsigned char *>(const_cast<Vertex *>(m_unk_0->map(access))) + m_unk_4; }

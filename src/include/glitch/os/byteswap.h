@@ -10,41 +10,41 @@ template<typename T0> glitch::core::vector3d<T0> byteswap(const glitch::core::ve
 FORCE_INLINE unsigned int byteswap(const unsigned int &value)
 {
     const char *source = reinterpret_cast<const char *>(&value);
-    unsigned int result = 0;
-    char *target = reinterpret_cast<char *>(&result);
+    char target[4] = {0};
     target[0] = source[3];
     target[1] = source[2];
     target[2] = source[1];
     target[3] = source[0];
-    return result;
+    return *reinterpret_cast<unsigned int *>(target);
 }
 FORCE_INLINE unsigned short byteswap(const unsigned short &value)
 {
-    unsigned short result = 0;
     const char *source = reinterpret_cast<const char *>(&value);
-    char *target = reinterpret_cast<char *>(&result);
+    char target[2] = {0};
     target[0] = source[1];
     target[1] = source[0];
-    return result;
+    return *reinterpret_cast<unsigned short *>(target);
 }
 FORCE_INLINE unsigned long long byteswap(const unsigned long long &value)
 {
-    unsigned long long result;
+    union { // numbers of eight bytes are mostly double
+        double real;
+        unsigned long long integer;
+    } result;
     const char *source = reinterpret_cast<const char *>(&value);
     char *target = reinterpret_cast<char *>(&result);
     for (unsigned int i = 0; i < sizeof(value); ++i)
         target[i] = source[sizeof(value) - 1 - i];
-    return result;
+    return result.integer;
 }
 FORCE_INLINE float byteswap(const float &value)
 {
     const char *source = reinterpret_cast<const char *>(&value);
-    float result = 0.0f;
-    char *target = reinterpret_cast<char *>(&result);
+    char target[4] = {0};
     target[0] = source[3];
     target[1] = source[2];
     target[2] = source[1];
     target[3] = source[0];
-    return result;
+    return *reinterpret_cast<float *>(target);
 }
 }}

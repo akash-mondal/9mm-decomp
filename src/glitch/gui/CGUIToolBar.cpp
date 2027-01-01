@@ -53,8 +53,8 @@ CGUIToolBar::CGUIToolBar(glitch::gui::IGUIEnvironment *environment, glitch::gui:
 {
 
 	// calculate position and find other menubars
-	int y = 0;
 	int parentwidth = 100;
+	int y = 0;
 
 	if (parent)
 	{
@@ -65,15 +65,15 @@ CGUIToolBar::CGUIToolBar(glitch::gui::IGUIEnvironment *environment, glitch::gui:
 		for (; it != children.end(); ++it)
 		{
 			core::recti r = (*it)->getAbsolutePosition();
-			if (r.m_unk_0 == 0 && r.m_unk_4 <= y &&
-				r.m_unk_8 == parentwidth)
-				y = r.m_unk_C;
+			if (r.UpperLeftCorner.X == 0 && r.UpperLeftCorner.Y <= y &&
+				r.LowerRightCorner.X == parentwidth)
+				y = r.LowerRightCorner.Y;
 		}
 	}
 
 	core::recti rr;
-	rr.m_unk_0 = 0;
-	rr.m_unk_4 = y;
+	rr.UpperLeftCorner.X = 0;
+	rr.UpperLeftCorner.Y = y;
 	int height = m_cguiEnvironment->getSkin()->getSize ( EGUIDS_MENU_HEIGHT );
 
 	/*IGUISkin* skin = Environment->getSkin();
@@ -85,8 +85,8 @@ CGUIToolBar::CGUIToolBar(glitch::gui::IGUIEnvironment *environment, glitch::gui:
 			height = t;
 	}*/
 
-	rr.m_unk_8 = parentwidth;
-	rr.m_unk_C = rr.m_unk_4 + height;
+	rr.LowerRightCorner.X = parentwidth;
+	rr.LowerRightCorner.Y = rr.UpperLeftCorner.Y + height;
 	setRelativePosition(rr);
 }
 
@@ -98,8 +98,8 @@ glitch::gui::IGUIButton *CGUIToolBar::addButton(int id, const wchar_t *text, con
 	if ( img )
 	{
 		const core::dimension2di &size = img->getSize();
-		rectangle.m_unk_8 = rectangle.m_unk_0 + size.Width + 8;
-		rectangle.m_unk_C = rectangle.m_unk_4 + size.Height + 6;
+		rectangle.LowerRightCorner.X = rectangle.UpperLeftCorner.X + size.Width + 8;
+		rectangle.LowerRightCorner.Y = rectangle.UpperLeftCorner.Y + size.Height + 6;
 	}
 
 	m_unk_BC += rectangle.getWidth();
@@ -132,8 +132,8 @@ void CGUIToolBar::updateAbsolutePosition()
 {
 	if (m_iguiElement)
 	{
-		m_rect.m_unk_0 = 0;
-		m_rect.m_unk_8 = m_iguiElement->getAbsolutePosition().getWidth();
+		m_rect.UpperLeftCorner.X = 0;
+		m_rect.LowerRightCorner.X = m_iguiElement->getAbsolutePosition().getWidth();
 	}
 
 	IGUIElement::updateAbsolutePosition();

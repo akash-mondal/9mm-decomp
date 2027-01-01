@@ -457,8 +457,6 @@ void IgmCustomizeControls::HandleEvent(const SEventInfo &event)
 }
 }
 
-// place unknown
-
 namespace Menus {
 void IgmCustomizeControls::GotFocus()
 {

@@ -1,3 +1,4 @@
+#include "glitch/ps/PSConstants.h"
 #include "game/IUpdatable.h"
 #include "game/AccelerometerBase.h"
 #include "game/GyroscopeControl.h"
@@ -6,15 +7,11 @@
 #include "globals.h"
 
 namespace {
-
 const float kEpsilon = 1e-6f;
-const float kHalfPi = 1.5707963705062866f;
-
 }
-
-DEFINED_IN_HEADER(IUpdatable::~IUpdatable()
-{
-})
+namespace {
+const float kHalfPi = 1.5707963705062866f;
+}
 
 void AccelerometerBase::update(float)
 {
@@ -64,18 +61,12 @@ void AccelerometerBase::moved(float x, float y, float z)
     m_unk_14 = y - m_unk_14;
     m_unk_18 = z - m_unk_18;
 
-    if (!(x < m_unk_28))
-        m_unk_28 = x;
-    if (!(x < m_unk_34))
-        m_unk_34 = x;
-    if (!(y < m_unk_2C))
-        m_unk_2C = y;
-    if (!(y < m_unk_38))
-        m_unk_38 = y;
-    if (!(m_unk_30 < z))
-        m_unk_30 = z;
-    if (!(z < m_unk_3C))
-        m_unk_3C = z;
+    m_unk_28 = m_unk_28 > x ? m_unk_28 : x;
+    m_unk_34 = m_unk_34 > x ? m_unk_34 : x;
+    m_unk_2C = m_unk_2C > y ? m_unk_2C : y;
+    m_unk_38 = m_unk_38 > y ? m_unk_38 : y;
+    m_unk_30 = m_unk_30 < z ? m_unk_30 : z;
+    m_unk_3C = m_unk_3C > z ? m_unk_3C : z;
 
     _calcAngles();
 

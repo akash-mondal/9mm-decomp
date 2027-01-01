@@ -54,8 +54,8 @@ void CGUIFont::draw(const wchar_t *text, const glitch::core::recti &position, gl
 
 	core::dimension2d<int> textDimension;
 	core::position2d<int> offset;
-	offset.X = position.m_unk_0;
-	offset.Y = position.m_unk_4;
+	offset.X = position.UpperLeftCorner.X;
+	offset.Y = position.UpperLeftCorner.Y;
 
 	if (hcenter || vcenter || clip)
 		textDimension = getDimension(text);
@@ -279,8 +279,8 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 
 				*p = colorBackGroundTransparent;
 				core::recti &area = m_spriteBank->getPositions()[lowerRightPositions];
-				area.m_unk_8 = pos.X;
-				area.m_unk_C = pos.Y;
+				area.LowerRightCorner.X = pos.X;
+				area.LowerRightCorner.Y = pos.Y;
 				SGUISpriteFrame f;
 				f.m_unk_4 = lowerRightPositions;
 				f.m_unk_0 = 0;
@@ -317,7 +317,7 @@ void CGUIFont::readPositions16bit(const boost::intrusive_ptr<glitch::video::CIma
 void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CImage> &image, int &lowerRightPositions)
 {
 	glitch::video::CImage *img = image.get();
-	const core::dimension2d<int> &size = img->m_unk_10;
+	const core::dimension2d<int> &size = image.get()->m_unk_10;
 
 	unsigned int *p = reinterpret_cast<unsigned int *>(img->m_unk_8);
 	if (!p)
@@ -326,7 +326,7 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 		return;
 	}
 
-	int colorTopLeft = p[0];
+	const int &colorTopLeft = p[0];
 	int colorLowerRight = *(p+1);
 	int colorBackGround = *(p+2);
 	unsigned int colorBackGroundTransparent = 0;
@@ -354,8 +354,8 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 
 				*p = colorBackGroundTransparent;
 				core::recti &area = m_spriteBank->getPositions()[lowerRightPositions];
-				area.m_unk_8 = pos.X;
-				area.m_unk_C = pos.Y;
+				area.LowerRightCorner.X = pos.X;
+				area.LowerRightCorner.Y = pos.Y;
 				SGUISpriteFrame f;
 				f.m_unk_4 = lowerRightPositions;
 				f.m_unk_0 = 0;
@@ -389,6 +389,7 @@ void CGUIFont::readPositions32bit(const boost::intrusive_ptr<glitch::video::CIma
 		}
 	}
 }
+
 
 bool CGUIFont::loadTexture(const boost::intrusive_ptr<glitch::video::CImage> &image, const char *name)
 {
@@ -485,36 +486,44 @@ bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted
 					m_spriteBank->addTexture(0);
 
 				// disable mipmaps+filtering
-				const bool mipmap = (m_videoDriver->m_unk_60 & CREATE_MIP_MAPS) != 0;
+				const unsigned int mipFlags = m_videoDriver->m_unk_60;
 				m_videoDriver->setOption(CREATE_MIP_MAPS, false);
 
 				// load texture
-				m_spriteBank->setTexture(i, m_videoDriver->m_textureManager->getTexture(fn.c_str(), static_cast<const char *>(0)));
+				const boost::intrusive_ptr<glitch::video::ITexture> tex = m_videoDriver->m_textureManager->getTexture(fn.c_str(), static_cast<const char *>(0));
+				if (tex) {
+					tex->setMinFilter(0);
+					tex->setMagFilter(0);
+				}
+				m_spriteBank->setTexture(i, tex);
 
 				// set previous mip-map+filter state
-				m_videoDriver->setOption(CREATE_MIP_MAPS, mipmap);
+				m_videoDriver->setOption(CREATE_MIP_MAPS, (mipFlags & CREATE_MIP_MAPS) != 0);
 
 				// couldn't load texture, abort.
 				if (!m_spriteBank->getTexture(i))
 				{
 					os::Printer::log("Unable to load all textures in the font, aborting", ELOGL_3);
-										return false;
+					return false;
 				}
 				else
 				{
 					// colorkey texture rather than alpha channel?
-					if (alpha == core::stringc2stringw("false"))
+					if (alpha == core::stringw(L"false"))
 						m_videoDriver->m_textureManager->makeColorKeyTexture(m_spriteBank->getTexture(i), core::position2d<int>(0,0));
 				}
 			} 
 			else if (core::stringw(L"c") == xml->getNodeName())
 			{
 				// adding a character to this font
-				SFontArea a;
+				
+				SFontArea a = SFontArea();
 				SGUISpriteFrame f;
-				SGUISprite s;
+				SGUISprite s = SGUISprite();
+				s.m_unk_C = 0;
 				core::recti rectangle;
 
+				
 				a.m_unk_0		= xml->getAttributeValueAsInt(L"u");
 				a.m_unk_4		= xml->getAttributeValueAsInt(L"o");
 				a.m_unk_C		= m_spriteBank->getSprites().size();
@@ -533,7 +542,7 @@ bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted
 					val += *c - '0'; 
 					c++;
 				}
-				rectangle.m_unk_0 = val;
+				rectangle.UpperLeftCorner.X = val;
 				while (*c == L' ' || *c == L',') c++;
 
 				val = 0;
@@ -543,7 +552,7 @@ bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted
 					val += *c - '0'; 
 					c++;
 				}
-				rectangle.m_unk_4 = val;
+				rectangle.UpperLeftCorner.Y = val;
 				while (*c == L' ' || *c == L',') c++;
 
 				val = 0;
@@ -553,7 +562,7 @@ bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted
 					val += *c - '0'; 
 					c++;
 				}
-				rectangle.m_unk_8 = val;
+				rectangle.LowerRightCorner.X = val;
 				while (*c == L' ' || *c == L',') c++;
 
 				val = 0;
@@ -563,9 +572,9 @@ bool CGUIFont::load(glitch::io::IIrrXMLReader<wchar_t, glitch::IReferenceCounted
 					val += *c - '0'; 
 					c++;
 				}
-				rectangle.m_unk_C = val;
+				rectangle.LowerRightCorner.Y = val;
 
-				m_unk_14[ch] = m_unk_8.size();
+				m_unk_14.insert(std::make_pair(ch, static_cast<int>(m_unk_8.size())));
 
 				// make frame
 				f.m_unk_4 = 	m_spriteBank->getPositions().size();

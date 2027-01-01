@@ -14,7 +14,7 @@ int gameswf::tu_string::stricmp(const char *text, const char *text2)
 
 int gameswf::tu_string::utf8_char_count(const char *text, int value)
 {
-    char *text2 = text;
+    const char *text2 = text;
     int i = 0;
     while ((text2 - text) < value) {
         if (!gameswf::decode_next_unicode_character(&text2)) {

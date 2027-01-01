@@ -90,10 +90,65 @@ template<typename T0> struct vector2d {
     }
 
     // real functions of the program
-    HEADER_INLINE double getAngle() const; // 0x199fa
+    BODY_INLINE double getAngle() const
+    {
+        if (Y == 0) // corrected thanks to a suggestion by Jox
+            return X < 0 ? 180 : 0;
+        else if (X == 0)
+            return Y < 0 ? 90 : 270;
+
+        double tmp = Y / getLength();
+        tmp = atan(sqrt(1 - tmp*tmp) / tmp) * RADTODEG64;
+
+        if (X>0 && Y>0)
+            return tmp + 270;
+        else
+        if (X>0 && Y<0)
+            return tmp + 90;
+        else
+        if (X<0 && Y<0)
+            return 90 - tmp;
+        else
+        if (X<0 && Y>0)
+            return 270 - tmp;
+
+        return tmp;
+    }
     HEADER_INLINE glitch::core::vector2d<T0> &normalize(); // 0x400e6
-    HEADER_INLINE glitch::core::vector2d<T0> &rotateBy(double, const glitch::core::vector2d<T0> &center = vector2d<T0>()); // 0xb14dc
-    HEADER_INLINE double getAngleTrig() const; // 0xb1584
+    BODY_INLINE glitch::core::vector2d<T0> &rotateBy(double degrees, const glitch::core::vector2d<T0> &center = vector2d<T0>())
+    {
+        degrees *= DEGTORAD64;
+        const T0 cs = (T0)cos(degrees);
+        const T0 sn = (T0)sin(degrees);
+
+        X -= center.X;
+        Y -= center.Y;
+
+        set((T0)(X*cs - Y*sn), (T0)(X*sn + Y*cs));
+
+        X += center.X;
+        Y += center.Y;
+        return *this;
+    }
+    BODY_INLINE double getAngleTrig() const
+    {
+        if (X == 0)
+            return Y < 0 ? 270 : 90;
+        else
+        if (Y == 0)
+            return X < 0 ? 180 : 0;
+
+        if ( Y > 0)
+            if (X > 0)
+                return atan(Y/X) * RADTODEG64;
+            else
+                return 180.0-atan(Y/-X) * RADTODEG64;
+        else
+            if (X > 0)
+                return 360.0-atan(-Y/X) * RADTODEG64;
+            else
+                return 180.0+atan(-Y/-X) * RADTODEG64;
+    }
 
     T0 X; // +0x0
     T0 Y; // +0x4

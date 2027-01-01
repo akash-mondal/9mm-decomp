@@ -10,7 +10,6 @@
 #include "game/CMemoryStream.h"
 #include "game/GameObjectState.h"
 
-extern int *g_005146cc;
 namespace {
 
 const char *const kStateAutomatComponentSource =
@@ -71,43 +70,52 @@ int CStateAutomatComponent::SA_CheckCondition(const StateAutomat::State &, int c
 {
     switch (condition) {
     case 0x13: {
-        if (m_gameObject->m_npcAnimationComponent == NULL)
+        if (m_gameObject->m_npcAnimationComponent == NULL) {
             return 1;
+            return m_gameObject->m_npcAnimationComponent->IsCurrentAnimFinished();
+        }
         return m_gameObject->m_npcAnimationComponent->IsCurrentAnimFinished();
     }
     case 0x14: {
-        if (m_gameObject->m_npcAnimationComponent == NULL)
+        if (m_gameObject->m_npcAnimationComponent == NULL) {
             return 1;
+        }
         return m_gameObject->m_npcAnimationComponent->TorsoAnimFinished();
     }
     case 0x16:
         return m_gameObject->m_npcAnimationComponent != NULL;
     case 0x87: {
-        if (m_gameObject->m_healthComponent == NULL)
+        if (m_gameObject->m_healthComponent == NULL) {
             return 0;
-        if (m_gameObject->IsDead())
+        }
+        if (m_gameObject->IsDead()) {
             return 0;
+        }
         return static_cast<int>(m_gameObject->m_healthComponent->m_unk_14) + 1;
     }
     case 0x1F: {
-        if (m_gameObject->m_awarenessComponent == NULL)
+        if (m_gameObject->m_awarenessComponent == NULL) {
             return 0;
+        }
         return m_gameObject->m_awarenessComponent->m_unk_54;
     }
     case 0x93: {
-        if (m_gameObject->m_awarenessComponent == NULL)
+        if (NULL == m_gameObject->m_awarenessComponent) {
             return 0;
+        }
         return m_gameObject->m_awarenessComponent->m_unk_56
             && m_gameObject->m_awarenessComponent->m_unk_55;
     }
     case 0x24: {
-        if (m_gameObject->m_awarenessComponent == NULL)
+        if (m_gameObject->m_awarenessComponent == NULL) {
             return 0;
+        }
         return m_gameObject->m_awarenessComponent->m_unk_58;
     }
     case 0x25: {
-        if (m_gameObject->m_awarenessComponent == NULL)
+        if (m_gameObject->m_awarenessComponent == NULL) {
             return 0;
+        }
         return m_gameObject->m_awarenessComponent->m_unk_59;
     }
     case 0x20: {
@@ -129,10 +137,11 @@ int CStateAutomatComponent::SA_CheckCondition(const StateAutomat::State &, int c
             + direction.Z * player->m_unk_A8.Z >= 0.0f;
     }
     case 0x1E:
-        return *g_005146cc > 4;
+        return CLevel::s_iDebugInfoActiveEnemies > 4;
     case 0x73: {
-        if (m_gameObject->m_healthComponent == NULL)
+        if (m_gameObject->m_healthComponent == NULL) {
             return 0;
+        }
         return static_cast<int>(100.0f * m_gameObject->m_healthComponent->m_unk_14
             / m_gameObject->m_healthComponent->GetMaxHealth());
     }
@@ -142,6 +151,7 @@ int CStateAutomatComponent::SA_CheckCondition(const StateAutomat::State &, int c
         return 0;
     }
 }
+
 
 void CStateAutomatComponent::SA_ProcessScriptInstruction(int instruction, int value)
 {
@@ -158,10 +168,26 @@ void CStateAutomatComponent::SA_ProcessScriptInstruction(int instruction, int va
             awareness->Alert(true, false);
         return;
     }
+    case 0xB6: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness != NULL)
+            awareness->Alert(true, true);
+        return;
+    }
     case 6: {
         CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
         if (awareness != NULL)
             awareness->Alert(false, false);
+        return;
+    }
+    case 9: {
+        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
+        if (awareness == NULL)
+            return;
+
+        CMotionComponent *motion = m_gameObject->m_motionComponent;
+        if (motion != NULL)
+            motion->LookAtYaw(awareness->m_unk_78, static_cast<float>(value));
         return;
     }
     case 7: {
@@ -177,25 +203,9 @@ void CStateAutomatComponent::SA_ProcessScriptInstruction(int instruction, int va
     case 8:
         m_gameObject->m_motionComponent->ReleaseTarget();
         return;
-    case 9: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness == NULL)
-            return;
-
-        CMotionComponent *motion = m_gameObject->m_motionComponent;
-        if (motion != NULL)
-            motion->LookAtYaw(awareness->m_unk_78, static_cast<float>(value));
-        return;
-    }
     case 0x20:
         m_gameObject->m_motionComponent->StopMotion(false);
         return;
-    case 0xB6: {
-        CAwarenessComponent *awareness = m_gameObject->m_awarenessComponent;
-        if (awareness != NULL)
-            awareness->Alert(true, true);
-        return;
-    }
     }
 }
 
@@ -267,16 +277,18 @@ CStateAutomatComponent::~CStateAutomatComponent()
 GameObjectState *CStateAutomatComponent::SA_CreateState(
     StateAutomat &stateAutomat, const Structs::SA_State &state)
 {
+    GameObjectState *result = 0;
     if (state.m_unk_0 == 1) {
-        return new GameObjectState(
+        GameObjectState *obj = new GameObjectState(
             stateAutomat,
             static_cast<const Structs::GameObjectState &>(state),
             IComponent::m_gameObject);
+        result = obj;
     } else {
         printf("assert %s failed(%d) %s\n", "false", 0xab,
                kStateAutomatComponentSource);
-        return 0;
     }
+    return result;
 }
 
 void CStateAutomatComponent::SA_OnFocusLost(StateAutomat::State &)

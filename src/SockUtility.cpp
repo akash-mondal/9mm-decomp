@@ -75,9 +75,9 @@ SockHostEntry *SockUtility::GetHostByName(char *hostName)
         return NULL;
 
     XP_DEBUG_OUT("SockUtility::GetHostByName start get server:%s.", hostName);
-    int startTime = XP_API_GET_TIME();
-    m_gethostbynametimeStart.m_low = startTime;
+    const int startTime = XP_API_GET_TIME();
     m_gethostbynametimeStart.m_high = startTime >> 31;
+    m_gethostbynametimeStart.m_low = startTime;
     m_gethostbynameState = 1;
 
     int result = pthread_create(

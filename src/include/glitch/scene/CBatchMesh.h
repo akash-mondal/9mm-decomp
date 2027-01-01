@@ -49,6 +49,7 @@ struct CBatchMesh : glitch::scene::IMesh {
     };
     // size about 0x2C (never allocated alone)
     struct SSegment {
+        SSegment() : m_unk_0(0), m_unk_4(0), m_meshBuffer(0), m_unk_C(0), m_unk_10(0), m_unk_14(0), m_unk_18(0), m_unk_1C(0), m_unk_20(true), m_unk_21(false), m_unk_22(0), m_unk_24(0), m_unk_26(0), m_unk_28(0) {} // only inlined in the original
         SSegment(const std::vector<glitch::scene::CBatchMesh::SSegmentInfo, glitch::core::SAllocator<glitch::scene::CBatchMesh::SSegmentInfo> > *infos, int index, unsigned short vertexBegin, unsigned short vertexEnd, unsigned int indexBegin, unsigned int indexEnd, short priority) // only inlined in the original
             : m_unk_0(infos), m_unk_4(index), m_meshBuffer(0), m_unk_C(0), m_unk_10(indexBegin), m_unk_14(indexEnd), m_unk_18(indexEnd), m_unk_1C(0), m_unk_20(true), m_unk_21(false), m_unk_24(vertexBegin), m_unk_26(vertexEnd), m_unk_28(vertexEnd) { m_unk_22 = priority; }
         ~SSegment() { releaseBoundingBox(); } // only inlined in the original

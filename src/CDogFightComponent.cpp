@@ -105,20 +105,20 @@ CDogFightComponent::~CDogFightComponent()
 
 bool CDogFightComponent::MayStartLeap()
 {
-    if (m_unk_14 == STATE_IDLE) {
-        CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        const int playerState = CLevel::GetLevel()->GetPlayerComponent()->m_unk_180;
-        if (playerState == 0 || playerState == 7) {
-            glitch::core::vector3df direction = player->m_unk_58 - m_gameObject->m_unk_58;
-            const float distance = direction.getLength();
-            if (distance >= 210.0f && distance <= 240.0f) {
-                direction /= distance;
-                if (direction.dotProduct(m_gameObject->m_unk_A8) >= 0.75f)
-                    return 0.75f <= (-direction).dotProduct(player->m_unk_A8);
-            }
-        }
-    }
-    return false;
+    if (m_unk_14 != STATE_IDLE)
+        return false;
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    glitch::core::vector3df direction = player->m_unk_58 - m_gameObject->m_unk_58;
+    const int playerState = CLevel::GetLevel()->GetPlayerComponent()->m_unk_180;
+    if (playerState != 0 && playerState != 7)
+        return false;
+    const float distance = direction.getLength();
+    if (distance < 210.0f || distance > 240.0f)
+        return false;
+    direction /= distance;
+    if (direction.dotProduct(m_gameObject->m_unk_A8) < 0.75f)
+        return false;
+    return !((-direction).dotProduct(player->m_unk_A8) < 0.75f);
 }
 
 void CDogFightComponent::AdjustPositions()

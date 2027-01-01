@@ -9,8 +9,15 @@ namespace glitch { namespace core {
 template<unsigned char ALIGN> struct SAlignedMalloc {
     typedef std::size_t size_type;
     typedef std::ptrdiff_t difference_type;
-    static char *malloc(const size_type bytes) { return static_cast<char *>(GlitchAlloc(bytes, memory::EMH_0)); }
-    static void free(char *const block) { GlitchFree(block); }
+    // the address of the real block is kept in front of the aligned one
+    static char *malloc(const size_type bytes)
+    {
+        void *const block = GlitchAlloc(bytes + sizeof(void *) + ALIGN - 1, memory::EMH_0);
+        char *const aligned = reinterpret_cast<char *>((reinterpret_cast<size_type>(block) + sizeof(void *) + ALIGN - 1) & ~(ALIGN - 1));
+        reinterpret_cast<void **>(aligned)[-1] = block;
+        return aligned;
+    }
+    static void free(char *const block) { GlitchFree(reinterpret_cast<void **>(block)[-1]); }
 };
 }}
 

@@ -6,6 +6,9 @@
 
 // size 0x4
 struct paramData {
+    paramData() {}
+    paramData(const paramData &other) : m_unk_0(other.m_unk_0) {}
+    paramData &operator=(const paramData &other) { m_unk_0 = other.m_unk_0; return *this; }
 
     union {
         int m_unk_0; // +0x0

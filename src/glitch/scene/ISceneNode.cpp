@@ -25,17 +25,17 @@ namespace detail {
 
 template<typename T> CMatrix4Base<T> *CMatrix4Base<T>::mult34(const CMatrix4Base<T> &other, CMatrix4Base<T> &out) const
 {
-    if (m_unk_40) {
+    if (definitelyIdentityMatrix) {
         memcpy(&out, &other, sizeof(T) * 16 + sizeof(bool));
         return &out;
     }
-    if (other.m_unk_40) {
+    if (other.definitelyIdentityMatrix) {
         memcpy(&out, this, sizeof(T) * 16 + sizeof(bool));
         return &out;
     }
-    const T *const a = &m_unk_0;
-    const T *const b = &other.m_unk_0;
-    T *const c = &out.m_unk_0;
+    const T *const a = M;
+    const T *const b = other.M;
+    T *const c = out.M;
     c[0] = a[0] * b[0] + a[4] * b[1] + a[8] * b[2];
     c[1] = a[1] * b[0] + a[5] * b[1] + a[9] * b[2];
     c[2] = a[2] * b[0] + a[6] * b[1] + a[10] * b[2];
@@ -52,7 +52,7 @@ template<typename T> CMatrix4Base<T> *CMatrix4Base<T>::mult34(const CMatrix4Base
     c[13] = a[1] * b[12] + a[5] * b[13] + a[9] * b[14] + a[13];
     c[14] = a[2] * b[12] + a[6] * b[13] + a[10] * b[14] + a[14];
     c[15] = 1;
-    out.m_unk_40 = false;
+    out.definitelyIdentityMatrix = false;
     return &out;
 }
 
@@ -346,11 +346,12 @@ void ISceneNode::onAnimate(unsigned int time)
         for (AnimatorList::iterator it = m_animators.begin(); it != m_animators.end(); ++it)
             (*it)->animateNode(this, time);
         updateAbsolutePosition(false);
-        for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it)
+        for (ChildList::iterator it = m_children.begin(); it != m_children.end(); it++)
             it->onAnimate(time);
         m_unk_108 &= ~ESNF_ABSOLUTE_UPDATED;
     }
 }
+
 
 void ISceneNode::onUpdateTime(unsigned int time)
 {

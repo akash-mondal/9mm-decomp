@@ -76,6 +76,11 @@ CSceneNodeAnimatorSet::~CSceneNodeAnimatorSet()
     }
 }
 
+static inline bool hasAnimationClips(const SLibraryAnimationClips *c)
+{
+    return c && c->m_unk_0;
+}
+
 void CSceneNodeAnimatorSet::setCurrentAnimation(int index)
 {
     m_length = m_animationSet->getAnimationLength(index);
@@ -83,8 +88,15 @@ void CSceneNodeAnimatorSet::setCurrentAnimation(int index)
     m_currentAnimation = index;
     const SLibraryAnimationClips *clips = m_animationSet->m_unk_24[index].getAnimationClipLibrary();
     if (getTimelineCtrl()) {
-        if (clips->m_unk_0) {
-            static_cast<CTimelineController *>(getTimelineCtrl())->setAnimationClips(clips);
+        if (read_again(clips->m_unk_0)) {
+            CTimelineController *timeline = static_cast<CTimelineController *>(getTimelineCtrl());
+            timeline->m_libraryAnimationClips = clips;
+            if (hasAnimationClips(clips)) {
+                timeline->setClip(0);
+            } else {
+                timeline->m_unk_10 = 0;
+                timeline->m_unk_14 = 1;
+            }
         } else {
             static_cast<CTimelineController *>(getTimelineCtrl())->setAnimationClips(0);
             getTimelineCtrl()->setRange(m_animationSet->getAnimationStart(index), m_animationSet->getAnimationEnd(index), true);
@@ -92,6 +104,7 @@ void CSceneNodeAnimatorSet::setCurrentAnimation(int index)
         setEventsTrack(m_animationSet->m_unk_24[index].getCollada()->m_eventsTrack);
     }
 }
+
 
 CSceneNodeAnimatorSet::CSceneNodeAnimatorSet(const boost::intrusive_ptr<CAnimationSet> &animationSet)
     : m_animationSet(animationSet), m_unk_4C(0)
@@ -123,7 +136,8 @@ void CAnimationSet::compile()
     if (m_animationSetTemplate) {
         m_animationSetTemplate->setUnAdded();
     }
-    for (unsigned int i = 0; i < m_unk_24.size(); ++i) {
+    unsigned int i;
+    for (i = 0; i < m_unk_24.size(); ++i) {
         const CColladaDatabase &database = m_unk_24[i];
         for (int j = 0; j < database.getCollada()->m_animations.m_count; ++j) {
             const SAnimation *animation = database.getAnimation(j);
@@ -140,17 +154,19 @@ void CAnimationSet::compile()
         m_animationSetTemplate->addChannels(&m_unk_C, &m_unk_18);
     }
 
-    for (unsigned int i = 0; i < m_unk_24.size(); ++i) {
-        const CColladaDatabase &database = m_unk_24[i];
-        for (unsigned int j = 0; j < m_unk_C.size(); ++j) {
-            void *value;
-            if (!database.getBlendableAnimation(m_unk_C[j])
-                && !database.getDefaultValue(m_unk_C[j], &value)
-                && !(m_animationSetTemplate && m_animationSetTemplate->getDefaultValue(m_unk_C[j], &value))
-                && m_mismatchBehavior == EMB_0) {
-                m_unk_C.erase(m_unk_C.begin() + j);
-                m_unk_18.erase(m_unk_18.begin() + j);
-                --j;
+    {
+        for (unsigned int i = 0; i < m_unk_24.size(); ++i) {
+            const CColladaDatabase &database = m_unk_24[i];
+            for (unsigned int j = 0; j < m_unk_C.size(); ++j) {
+                void *value;
+                if (!database.getBlendableAnimation(m_unk_C[j])
+                    && !database.getDefaultValue(m_unk_C[j], &value)
+                    && !(m_animationSetTemplate && m_animationSetTemplate->getDefaultValue(m_unk_C[j], &value))
+                    && m_mismatchBehavior == EMB_0) {
+                    m_unk_C.erase(m_unk_C.begin() + j);
+                    m_unk_18.erase(m_unk_18.begin() + j);
+                    --j;
+                }
             }
         }
     }
@@ -159,20 +175,23 @@ void CAnimationSet::compile()
     const unsigned int bindingCount = m_unk_24.size() * m_animatedTrackCount;
     m_unk_30.reserve(bindingCount);
     m_unk_30.resize(bindingCount);
-    int index = 0;
-    for (unsigned int i = 0; i < m_unk_24.size(); ++i) {
-        const CColladaDatabase &database = m_unk_24[i];
-        for (unsigned int j = 0; j < m_unk_C.size(); ++j, ++index) {
-            SAnimation *animation = database.getBlendableAnimation(m_unk_C[j]);
-            const bool hasDefault = database.getDefaultValue(m_unk_C[j], reinterpret_cast<void **>(&m_unk_30[index].m_unk_4));
-            if (!animation) {
-                m_unk_30[index].m_unk_0 = BINDING_CONSTANT;
-                if (!hasDefault && m_animationSetTemplate) {
-                    m_animationSetTemplate->getDefaultValue(m_unk_C[j], reinterpret_cast<void **>(&m_unk_30[index].m_unk_4));
+    {
+        unsigned int i;
+        int index = 0;
+        for (i = 0; i < m_unk_24.size(); ++i) {
+            const CColladaDatabase &database = m_unk_24[i];
+            for (unsigned int j = 0; j < m_unk_C.size(); ++j, ++index) {
+                SAnimation *animation = database.getBlendableAnimation(m_unk_C[j]);
+                const bool hasDefault = database.getDefaultValue(m_unk_C[j], reinterpret_cast<void **>(&m_unk_30[index].m_unk_4));
+                if (!animation) {
+                    m_unk_30[index].m_unk_0 = BINDING_CONSTANT;
+                    if (!hasDefault && m_animationSetTemplate) {
+                        m_animationSetTemplate->getDefaultValue(m_unk_C[j], reinterpret_cast<void **>(&m_unk_30[index].m_unk_4));
+                    }
+                } else {
+                    m_unk_30[index].m_unk_0 = BINDING_ANIMATED;
+                    m_unk_30[index].m_unk_8 = reinterpret_cast<int>(animation);
                 }
-            } else {
-                m_unk_30[index].m_unk_0 = BINDING_ANIMATED;
-                m_unk_30[index].m_unk_8 = reinterpret_cast<int>(animation);
             }
         }
     }
@@ -199,8 +218,10 @@ void CAnimationSet::CompileInternal()
 int CAnimationSet::addAnimation(const SAnimation *animation)
 {
     const SChannel *channel = animation->m_unk_10;
-    for (unsigned int i = 0, count = m_unk_C.size(); i != count; ++i) {
-        if (!isCompatible(m_unk_C[i]->m_unk_8, channel->m_unk_8)) {
+    unsigned int count = m_unk_C.size();
+    for (unsigned int i = 0; i != count; ++i) {
+        const SChannel *entry = m_unk_C[i];
+        if (!isCompatible(entry->m_unk_8, channel->m_unk_8)) {
             continue;
         }
         const SChannel *existing = m_unk_C[i];

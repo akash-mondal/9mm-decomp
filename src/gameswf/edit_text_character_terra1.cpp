@@ -74,19 +74,21 @@ void edit_text_character::format_text(bool html)
         append_text(m_tu_string, attrs, false);
     }
 
-    const float box_w = m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0;
-    align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, box_w, m_unk_1A4, m_unk_17C, m_unk_174);
+    align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0, m_unk_1A4, m_unk_17C, m_unk_174);
 
-    if (!m_character_def->m_unk_49 && m_unk_A4.size() > 1) {
+    if (!m_character_def->m_unk_49) {
+        int count = m_unk_A4.size();
+        if (count > 1) {
         float max_y = 0.0f;
-        for (int i = 0; i < m_unk_A4.size(); ++i) {
+        for (int i = 0; i < count; ++i) {
             if (m_unk_A4[i].m_unk_1D && m_unk_A4[i].m_unk_14 > max_y)
                 max_y = m_unk_A4[i].m_unk_14;
         }
-        const float shift = max_y * -0.5f + m_unk_A4[0].m_unk_18 * -0.5f + m_unk_A4[0].m_unk_14;
+        const float shift = max_y * -0.5f + (m_unk_A4[0].m_unk_18 * -0.5f + m_unk_A4[0].m_unk_14);
         for (int i = 0; i < m_unk_A4.size(); ++i) {
             if (m_unk_A4[i].m_unk_1D)
                 m_unk_A4[i].m_unk_14 += shift;
+        }
         }
     }
 
@@ -112,25 +114,24 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
 {
     static int s_log_count = 0;
 
-    const float height = static_cast<float>(attributes.m_unk_4);
+    const int raw_height = attributes.m_unk_4;
     player *pl = reinterpret_cast<weak_ptr<player> *>(&static_cast<as_object *>(this)->m_smart_ptr_proxy)->get_ptr();
+    const float height = static_cast<float>(raw_height);
     float scale = height / (pl->m_context->m_glyph_provider->m_unk_4 * 1024.0f);
     if (*reinterpret_cast<const int *>(reinterpret_cast<const char *>(attributes.m_font.get_ptr()) + 0x7C) != 0)
         scale /= 20.0f;
 
     const float units_per_em = attributes.m_font->get_units_per_em();
-    float line_height = (attributes.m_font->get_height() / units_per_em) * height;
+    float line_height = static_cast<float>(attributes.m_unk_4);
+    line_height = (attributes.m_font->get_height() / units_per_em) * line_height;
     if (line_height == 0.0f)
-        line_height = height;
+        line_height = static_cast<float>(attributes.m_unk_4);
 
-    text_style style;
     array<glyph> glyphs;
-
     font *fnt = attributes.m_font.get_ptr();
+    text_style style;
     float baseline = height + m_unk_180 + (fnt->m_unk_5C - fnt->m_unk_58) * scale;
-    if (m_unk_A4.size() <= 0) {
-        style.m_unk_14 = baseline;
-    } else {
+    if (m_unk_A4.size() > 0) {
         const text_glyph_record &prev = m_unk_A4[m_unk_A4.size() - 1];
         style.m_unk_0 = prev.m_unk_0;
         style.m_unk_4 = prev.m_ref_counted;
@@ -143,26 +144,20 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
         style.m_unk_1D = prev.m_unk_1D;
         style.m_unk_1E = prev.m_unk_1E;
         if (baseline > style.m_unk_14) {
-            const float old_y = style.m_unk_14;
             int i = m_unk_A4.size() - 1;
-            if (i >= 0 && m_unk_A4[i].m_unk_14 == old_y) {
-                for (;;) {
-                    m_unk_A4[i].m_unk_14 = baseline;
-                    if (i == 0)
-                        break;
-                    if (m_unk_A4[i - 1].m_unk_14 != old_y)
-                        break;
-                    --i;
-                }
+            while (i >= 0 && m_unk_A4[i].m_unk_14 == style.m_unk_14) {
+                m_unk_A4[i].m_unk_14 = baseline;
+                --i;
             }
             style.m_unk_14 = baseline;
         }
         fnt = attributes.m_font.get_ptr();
+    } else {
+        style.m_unk_14 = baseline;
+        fnt = attributes.m_font.get_ptr();
     }
 
-    float indent_x = m_unk_1A0 + m_unk_1A8;
-    if (indent_x <= 0.0f)
-        indent_x = 0.0f;
+    float indent_x = static_cast<float>(fmax(0.0, m_unk_1A0 + m_unk_1A8));
 
     style.m_unk_4 = attributes.m_font.get_ptr();
     std::memcpy(&style.m_unk_8, &attributes.m_unk_8, 4);
@@ -184,19 +179,17 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
     int last_code = -1;
     int char_index = 0;
     const char *text_ptr = text.c_str();
-    const float box_w = m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0;
 
     while (unsigned int c = decode_next_unicode_character(&text_ptr)) {
-        cur_x += attributes.m_font->get_kerning_adjustment(last_code, static_cast<int>(c)) * scale;
+            cur_x += attributes.m_font->get_kerning_adjustment(last_code, static_cast<int>(c)) * scale;
         int current = static_cast<int>(c);
 
-        if (c == 10 || c == 13) {
+        const bool is_lf = (c == 10);
+        if (is_lf || c == 13) {
             if (last_code != 13 || c != 10) {
                 push_record_helper(m_unk_A4, style, glyphs);
-                align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, box_w, m_unk_1A4, cur_x, m_unk_174);
-                cur_x = m_unk_1A0 + m_unk_1A8;
-                if (cur_x <= 0.0f)
-                    cur_x = 0.0f;
+                align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0, m_unk_1A4, cur_x, m_unk_174);
+                cur_x = static_cast<float>(fmax(0.0, m_unk_1A0 + m_unk_1A8));
                 cur_y += line_height + line_advance;
                 glyphs.resize(0);
                 style.m_unk_4 = attributes.m_font.get_ptr();
@@ -259,6 +252,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
             c = 32;
         }
 
+        const int fontsize = static_cast<int>(static_cast<float>(attributes.m_unk_4) / 20.0f);
         glyph g;
         g.m_unk_0 = 0.0f;
         g.m_bitmap_font_entity = 0;
@@ -266,31 +260,30 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
         g.m_unk_1E = 0xffff;
         g.m_unk_20 = 0;
         g.m_unk_22 = false;
-        const int fontsize = static_cast<int>(height / 20.0f);
         if (!attributes.m_font->get_glyph(&g, code, fontsize) && s_log_count <= 9) {
             ++s_log_count;
+            const tu_string &font_str = attributes.m_font->m_tu_string;
             log_error(
                 "edit_text_character::display() -- missing glyph for char %d -- make sure character shapes for font %s are being exported into your SWF file!\n",
                 static_cast<int>(c),
-                attributes.m_font->m_tu_string.c_str());
+                font_str.c_str());
         }
 
         g.m_unk_0 = (g.m_unk_0 + m_unk_1B0) * (scale * width_scale);
-        if (c > 0x1000)
-            g.m_unk_0 = static_cast<float>(g.m_unk_0 * 1.1);
-        g.m_unk_1C = static_cast<unsigned short>(fontsize);
+
+        g.m_unk_1C = static_cast<unsigned short>(static_cast<int>(static_cast<float>(attributes.m_unk_4) / 20.0f));
         g.m_unk_20 = code;
         glyphs.push_back(g);
 
         const float next_x = cur_x + g.m_unk_0;
-        if (box_w - m_unk_1A4 - 80.0f <= next_x) {
+        if (m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0 - m_unk_1A4 - 80.0f <= next_x) {
             push_record_helper(m_unk_A4, style, glyphs);
             cur_y += line_height + line_advance;
             cur_x = m_unk_1A0;
             glyphs.resize(0);
             style.m_unk_4 = attributes.m_font.get_ptr();
-            style.m_unk_C = attributes.m_unk_C;
             std::memcpy(&style.m_unk_8, &attributes.m_unk_8, 4);
+            style.m_unk_C = attributes.m_unk_C;
             style.m_unk_10 = cur_x;
             style.m_unk_14 = cur_y;
             style.m_unk_18 = height;
@@ -306,8 +299,9 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
                     glyphs.push_back(last_line.m_unk_20[last]);
                     const float adv = last_line.m_unk_20[last].m_unk_0;
                     cur_x += adv;
-                    last_line.m_unk_20.resize(last);
+                    
                     prev_x = next_x - adv;
+                    last_line.m_unk_20.resize(last);
                 } else {
                     prev_x = next_x;
                 }
@@ -320,11 +314,11 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
                     cur_x += adv;
                     prev_x -= adv;
                 }
-                const int keep = (last_index == m_unk_188) ? m_unk_18C : 0;
+                const int keep = (m_unk_188 == static_cast<int>(m_unk_A4.size()) - 1) ? m_unk_18C : 0;
                 last_line.m_unk_20.resize(keep);
             }
 
-            align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, box_w, m_unk_1A4, prev_x, m_unk_174);
+            align_line_helper(m_unk_A4, m_unk_19C, m_unk_184, m_character_def->m_rect.m_unk_4 - m_character_def->m_rect.m_unk_0, m_unk_1A4, prev_x, m_unk_174);
             m_unk_18C = -1;
             m_unk_184 = m_unk_A4.size();
             m_unk_188 = m_unk_A4.size();
@@ -343,7 +337,7 @@ void edit_text_character::append_text(const tu_string &text, text_attributes &at
     }
 
     m_unk_174 += scale * attributes.m_font->m_unk_5C;
-    m_unk_178 -= height + (attributes.m_font->m_unk_5C - attributes.m_font->m_unk_58) * scale;
+    m_unk_178 -= static_cast<float>(attributes.m_unk_4) + (attributes.m_font->m_unk_5C - attributes.m_font->m_unk_58) * scale;
 
     push_record_helper(m_unk_A4, style, glyphs);
 

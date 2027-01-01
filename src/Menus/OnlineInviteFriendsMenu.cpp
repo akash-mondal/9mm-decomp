@@ -383,7 +383,8 @@ void OnlineInviteFriendsMenu::LostFocus()
 
 void OnlineInviteFriendsMenu::FocusLeftControl()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    const int current = m_unk_A4;
+    if (current >= 0 && current < FRIENDS_PER_PAGE)
     {
         FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_LEFT);
         DoClickOnButton(arrow);
@@ -391,7 +392,7 @@ void OnlineInviteFriendsMenu::FocusLeftControl()
     }
 
     int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (next == current && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
@@ -402,7 +403,8 @@ void OnlineInviteFriendsMenu::FocusLeftControl()
 
 void OnlineInviteFriendsMenu::FocusRightControl()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    const int current = m_unk_A4;
+    if (current >= 0 && current < FRIENDS_PER_PAGE)
     {
         FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_RIGHT);
         DoClickOnButton(arrow);
@@ -410,7 +412,7 @@ void OnlineInviteFriendsMenu::FocusRightControl()
     }
 
     int next = m_unk_B0;
-    if (next == m_unk_A4 && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (next == current && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
@@ -436,7 +438,8 @@ void OnlineInviteFriendsMenu::ClearScreen()
     FlashManager *flash = FlashManager::GetInstance();
     for (int i = 0; i < m_unk_C4.size(); ++i)
     {
-        flash->SetVisible(m_unk_C4[i].m_unk_0.c_str(), false, false);
+        const char *const spot = m_unk_C4[i].m_unk_0.c_str();
+        flash->SetVisible(spot, false, false);
         flash->SetVisible(m_unk_C4[i].m_unk_4.c_str(), false, false);
         flash->SetVisible(m_unk_C4[i].m_unk_8.c_str(), false, false);
         flash->SetVisible(m_unk_C4[i].m_unk_C.c_str(), false, false);

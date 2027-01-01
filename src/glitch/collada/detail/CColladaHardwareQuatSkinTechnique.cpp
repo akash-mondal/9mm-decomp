@@ -50,7 +50,7 @@ inline video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHe
 }
 
 CColladaHardwareQuatSkinTechnique::CColladaHardwareQuatSkinTechnique(SSkin &skin, SSkinCache &cache)
-    : IColladaSkinTechnique(skin, cache)
+    : m_skin(&skin), m_skinCache(&cache), m_sceneNode(0)
 {
 }
 
@@ -140,13 +140,15 @@ void CColladaHardwareQuatSkinTechnique::preparePtrCache()
     }
 
     m_skinCache->m_unk_10.resize(m_skin->m_unk_74, 0);
+    int i;
     const int jointCount = m_skin->m_unk_74;
-    for (int i = 0; i < jointCount; ++i) {
+    for (i = 0; i < jointCount; ++i) {
         scene::ISceneNode *joint = m_sceneNode->getSceneNodeFromScopeID(m_skin->m_unk_78[i]);
         m_skinCache->m_unk_10[i] = joint ? &joint->getAbsoluteTransformation() : 0;
     }
     m_skinCache->m_unk_0 &= ~CACHE_POINTERS;
 }
+
 
 bool CColladaHardwareQuatSkinTechnique::checkAvailability(const video::STechnique &technique) const
 {
@@ -204,7 +206,7 @@ namespace core {
 
 dual_quaternion &dual_quaternion::operator=(const matrix4 &matrix)
 {
-    const quaternion rotation(matrix);
+    const quaternion rotation = quaternion(matrix);
     return fromQuatAndTrans(rotation, matrix.getTranslation());
 }
 

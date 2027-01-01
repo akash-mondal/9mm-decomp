@@ -60,7 +60,7 @@ IReadFile *CFileSystem::createAndOpenFile(const char *filename)
         file = createReadFile(path.c_str());
     } while (!file && slash != core::stringc::npos);
 
-    if (file && slash != core::stringc::npos) {
+    if (slash != core::stringc::npos && file) {
         if (!CZipReader::isValid(file)) {
             file->drop();
             file = 0;
@@ -105,8 +105,8 @@ bool CFileSystem::addObfuscationFileMap(const char *filename, unsigned char key,
     data[size] = 0;
 
     // each key depends on the last three decoded characters
-    const int step = key;
     int currentKey = key;
+    const int step = key;
     unsigned char history[3] = { 0, 0, 0 };
     for (unsigned int i = 0; i != size; ++i) {
         const int difference = static_cast<unsigned char>(data[i]) - currentKey;
@@ -121,9 +121,9 @@ bool CFileSystem::addObfuscationFileMap(const char *filename, unsigned char key,
         data[i] = value;
     }
 
-    bool valid = false;
-    if (strcmp(data + size - 6, "c|-|3k") == 0) {
-        char *const end = data + size - 6;
+    const bool valid = strcmp(data + size - 6, "c|-|3k") == 0;
+    char *const end = data + size - 6;
+    if (valid) {
         char *line = data;
         while (line < end) {
             char *separator = std::find(line, end, ':');
@@ -138,7 +138,6 @@ bool CFileSystem::addObfuscationFileMap(const char *filename, unsigned char key,
             ObfuscationMap[name] = prefix + line;
             line = lineEnd + 1;
         }
-        valid = true;
     }
 
     delete[] data;

@@ -170,14 +170,13 @@ int GS_IngameLoading::Create()
         int height = resolution & 0xffff;
         float aspect = static_cast<float>(width) / static_cast<float>(height);
 
+        fileName = "ingame_loading_Mac_169.swf";
         if (aspect == 4.0f / 3.0f && g_device->m_fileSystem->existFile("ingame_loading_Mac_43.swf"))
             fileName = "ingame_loading_Mac_43.swf";
-        else if (aspect == 1.5f && g_device->m_fileSystem->existFile("ingame_loading_Mac_32.swf"))
+        if (aspect == 1.5f && g_device->m_fileSystem->existFile("ingame_loading_Mac_32.swf"))
             fileName = "ingame_loading_Mac_32.swf";
-        else if (aspect == 1.25f && g_device->m_fileSystem->existFile("ingame_loading_Mac_108.swf"))
+        if (aspect == 1.25f && g_device->m_fileSystem->existFile("ingame_loading_Mac_108.swf"))
             fileName = "ingame_loading_Mac_108.swf";
-        else
-            fileName = "ingame_loading_Mac_169.swf";
         if (aspect == 1.6f && g_device->m_fileSystem->existFile("ingame_loading_Mac_85.swf"))
             fileName = "ingame_loading_Mac_85.swf";
     }
@@ -232,7 +231,8 @@ void GS_IngameLoading::Render()
     glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     driver->beginScene2D();
     glitch::core::rect<int> screen(0, 0, g_ScreenW, g_ScreenH);
-    Application::GetInstance()->DrawRectangle(glitch::video::SColor(alpha, 0, 0, 0), screen);
+    Application *app = Application::GetInstance();
+    app->DrawRectangle(glitch::video::SColor(alpha, 0, 0, 0), screen);
     driver->endScene2D();
 
     if (m_unk_20 >= FADE_TIME && m_loadingFX && m_loadingFX->GetRoot()) {

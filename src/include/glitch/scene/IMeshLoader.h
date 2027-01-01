@@ -8,6 +8,7 @@
 namespace glitch { namespace scene {
 // size about 0x8 (never allocated alone)
 struct IMeshLoader : glitch::IReferenceCounted {
+    HEADER_INLINE virtual ~IMeshLoader() HEADER_EMPTY_BODY
     virtual bool isALoadableFileExtension(const char *) const = 0; // slot +0x0C
     virtual boost::intrusive_ptr<glitch::scene::IAnimatedMesh> createMesh(glitch::io::IReadFile *) = 0; // slot +0x10
     virtual bool createScene(glitch::io::IReadFile *) = 0; // slot +0x14

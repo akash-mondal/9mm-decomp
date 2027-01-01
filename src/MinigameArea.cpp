@@ -37,10 +37,10 @@ MinigameArea::MinigameArea()
     m_unk_8 = ID_MINIGAME_AREA;
     m_unk_4 = E_STATE_0;
     static_cast<FlashEventableObject *>(this)->OnStateChange(E_STATE_N1);
-    m_bounds.m_unk_0 = 0;
-    m_bounds.m_unk_4 = 0;
-    m_bounds.m_unk_8 = g_ScreenW;
-    m_bounds.m_unk_C = g_ScreenH;
+    m_bounds.UpperLeftCorner.X = 0;
+    m_bounds.UpperLeftCorner.Y = 0;
+    m_bounds.LowerRightCorner.X = g_ScreenW;
+    m_bounds.LowerRightCorner.Y = g_ScreenH;
     m_unk_C = OBJECT_MINIGAME_AREA;
 
     m_unk_2C.push_back("minigame_right1");
@@ -145,7 +145,8 @@ void MinigameArea::ShowCircle(int index)
 void MinigameArea::ShowCraneButtons(std::string first, std::string second)
 {
     HideAll();
-    for (std::map<std::string, std::string>::iterator it = m_unk_74.begin(); m_unk_74.end() != it; ++it) {
+    std::map<std::string, std::string>::iterator it;
+    for (it = m_unk_74.begin(); m_unk_74.end() != it; ++it) {
         FlashManager::GetInstance()->SetVisible(it->second.c_str(), true, false);
         if (it->first == first || it->first == second)
             FlashManager::GetInstance()->GotoFrame(it->second.c_str(), "pressed", false);
@@ -193,7 +194,7 @@ int MinigameArea::GetCurrentDialogueTextY()
     glitch::core::recti bounds(0, 0, 0, 0);
     FlashManager::GetInstance()->GetBounds(bounds, textName);
     static int LINE_OFFSET = g_ScreenH * 25 / 320;
-    return bounds.m_unk_4 - LINE_OFFSET;
+    return bounds.UpperLeftCorner.Y - LINE_OFFSET;
 }
 
 void MinigameArea::HideAll()

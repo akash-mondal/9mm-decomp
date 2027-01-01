@@ -14,13 +14,17 @@
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/CCameraSceneNode.h"
 #include "glitch/scene/CSceneManager.h"
+#include "game/CSoldierAIComponent.h"
+#include "game/ILevelPool.h"
+#include <algorithm>
+
 
 DEFINED_IN_HEADER(CComponentEnemySpawnPoint::~CComponentEnemySpawnPoint() {})
 static const unsigned int kEnemySpawnPointEvent = 0x25;
 struct EnemySpawnPointEvent : IEvent {
     CGameObject *m_enemy;
 };
-extern glitch::IDevice **g_00514658;
+extern glitch::IDevice *g_device;
 extern float g_00474fb0;
 extern void fn_004448de(std::vector<int>::iterator, std::vector<int>::iterator);
 
@@ -132,7 +136,7 @@ void CEnemySpawnPointComponent::Update(int delta)
             m_unk_18 += delta;
 
         const int maxSpawned = m_componentEnemySpawnPoint->m_unk_C;
-        if (maxSpawned <= 0 || m_unk_1C < maxSpawned) {
+        if (m_unk_1C < maxSpawned || maxSpawned <= 0) {
             if (GetAliveEnemiesCount() < m_componentEnemySpawnPoint->m_unk_10 &&
                 m_unk_18 >= m_componentEnemySpawnPoint->m_unk_20) {
                 CLevel *level = CLevel::GetLevel();
@@ -189,8 +193,9 @@ void CEnemySpawnPointComponent::DespawnEnemies()
 
 bool CEnemySpawnPointComponent::AllSpawnedEnemiesAreDead() const
 {
-    if (!(m_gameObject->m_unk_13C && m_unk_1C < m_componentEnemySpawnPoint->m_unk_C)) {
-        for (std::list<CGameObject *>::const_iterator it = m_unk_20.begin(); m_unk_20.end() != it; ++it) {
+    const bool blocked = m_gameObject->m_unk_13C && m_unk_1C < m_componentEnemySpawnPoint->m_unk_C;
+    if (!blocked) {
+        for (std::list<CGameObject *>::const_iterator it = m_unk_20.begin(); m_unk_20.end() != it; it++) {
             if ((*it)->IsDead())
                 continue;
             return false;
@@ -255,18 +260,22 @@ void CEnemySpawnPointComponent::Load(CMemoryStream *stream)
         m_unk_34.push_back(m_componentEnemySpawnPoint->m_unk_24[i].m_unk_0);
 }
 
+extern float g_00474fb0 __attribute__((visibility("hidden")));
+
 bool CEnemySpawnPointComponent::CameraIsLookingAtSpawnpoint() const
 {
     const float cameraY =
-        (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[13];
+        g_device->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[13];
     const float cameraX =
-        (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[12];
+        g_device->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().M[12];
     const float radians =
-        (90.0f + (*g_00514658)->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().getRotationDegrees().Z) *
-        0.01745329f;
+        (90.0f + g_device->m_unk_1C->m_cameraSceneNode->getAbsoluteTransformation().getRotationDegrees().Z) *
+        0.01745329251994329576923690768489f;
+    const float cosValue = cosf(radians);
+    const float sinValue = sinf(radians);
     const float dot =
-        (cameraX - (cameraX + cosf(radians))) * (m_gameObject->m_unk_58.X - cameraX) +
-        (cameraY - (cameraY + sinf(radians))) * (m_gameObject->m_unk_58.Y - cameraY);
+        (cameraX - (cameraX + cosValue)) * (m_gameObject->m_unk_58.X - cameraX) +
+        (cameraY - (cameraY + sinValue)) * (m_gameObject->m_unk_58.Y - cameraY);
     return !(g_00474fb0 < dot);
 }
 
@@ -304,4 +313,44 @@ void CEnemySpawnPointComponent::ResetComponent()
 void CEnemySpawnPointComponent::ReInit()
 {
     Init();
+}
+
+
+CGameObject *CEnemySpawnPointComponent::SpawnEnemy()
+{
+    CGameObject *enemy = NULL;
+    int i = 0;
+
+    while (i < static_cast<int>(m_unk_28.size())) {
+        enemy = static_cast<ILevelPool *>(CLevel::GetLevel())->GetElementById(m_unk_28[i], true, true);
+        if (enemy) {
+            if (i + 1 < static_cast<int>(m_unk_28.size())) {
+                std::rotate(m_unk_28.begin() + i, m_unk_28.begin() + i + 1, m_unk_28.end());
+                break;
+            }
+        }
+        ++i;
+    }
+
+    if (enemy) {
+        m_unk_18 = 0;
+        enemy->Init(NULL);
+        enemy->ResetObject();
+        enemy->SetPosition(m_gameObject->m_unk_58);
+        enemy->SetRotation(m_gameObject->m_unk_64);
+        enemy->ResetOldPosition();
+        enemy->SetZone(m_gameObject->m_unk_CC);
+
+        if (m_componentEnemySpawnPoint->m_unk_24.size() > 0) {
+            CSoldierAIComponent *ai = static_cast<CSoldierAIComponent *>(enemy->GetComponent(0x2d));
+            ai->m_unk_7C = 1;
+            ai->StarRunningToWaypoint(m_unk_34[0]);
+            ai->SetForceCover(m_componentEnemySpawnPoint->m_unk_5);
+            if (m_componentEnemySpawnPoint->m_unk_24.size() >= 2) {
+                std::rotate(m_unk_34.begin(), m_unk_34.begin() + 1, m_unk_34.end());
+            }
+        }
+    }
+
+    return enemy;
 }

@@ -1,4 +1,5 @@
 // Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#define COPIES_OF_HEADER_BODIES // the functions named here stand in the header; this file carries their copies: CAppendMeshBuffer::copyVertexData, CAppendMeshBuffer::copyIndexData
 #include "glitch/scene/CAppendMeshBuffer.h"
 #include "glitch/video/IBuffer.h"
 #include "glitch/video/IVideoDriver.h"
@@ -78,20 +79,6 @@ void glitch::scene::CAppendMeshBuffer::beginAppend()
         buffer = m_unk_50.get();
         m_unk_48 = buffer->map(static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
     }
-}
-
-void glitch::scene::CAppendMeshBuffer::copyVertexData(void *data) const
-{
-    const Vertex *src = m_unk_4C.get()->map(static_cast<glitch::video::E_BUFFER_READ_MAP_ACCESS>(1));
-    memcpy(data, src, m_unk_30);
-    m_unk_4C.get()->unmap();
-}
-
-void glitch::scene::CAppendMeshBuffer::copyIndexData(void *data) const
-{
-    const Vertex *src = m_unk_50.get()->map(static_cast<glitch::video::E_BUFFER_READ_MAP_ACCESS>(1));
-    memcpy(data, src, m_unk_38);
-    m_unk_50.get()->unmap();
 }
 
 bool glitch::scene::CAppendMeshBuffer::hasEnoughSpace(unsigned int value, unsigned int value2) const

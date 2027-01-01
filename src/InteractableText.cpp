@@ -4,6 +4,7 @@
 #include "glitch/core/position2d.h"
 #include "game/Application.h"
 #include "game/CStrings.h"
+
 void GXCharToChar(char *, const char *, bool);
 
 InteractableText::InteractableText(const char *name, const char *text,

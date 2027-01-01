@@ -37,9 +37,11 @@ template<typename T0> struct weak_ptr {
 };
 template<typename T0> FORCE_INLINE void weak_ptr<T0>::check_proxy() const
 {
-    if (m_player && !m_unk_0->is_alive()) {
-        proxy().set_ref(NULL);
-        m_player = NULL;
+    if (m_player) {
+        if (m_unk_0->is_alive() == false) {
+            proxy().set_ref(NULL);
+            m_player = NULL;
+        }
     }
 }
 template<typename T0> FORCE_INLINE void weak_ptr<T0>::operator=(T0 *ptr)

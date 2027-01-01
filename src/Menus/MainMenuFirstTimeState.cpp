@@ -133,16 +133,16 @@ MainMenuFirstTimeState::MainMenuFirstTimeState()
     int x = 0;
     int y = 0;
     glitch::core::recti hitZone;
-    hitZone.m_unk_0 = 0;
-    hitZone.m_unk_4 = 0;
-    hitZone.m_unk_8 = 0;
-    hitZone.m_unk_C = 0;
+    hitZone.UpperLeftCorner.X = 0;
+    hitZone.UpperLeftCorner.Y = 0;
+    hitZone.LowerRightCorner.X = 0;
+    hitZone.LowerRightCorner.Y = 0;
     FlashManager::GetInstance()->GetBounds(hitZone, "multiplayer_first_hitzone");
-    int width = hitZone.m_unk_8 - hitZone.m_unk_0;
-    int height = hitZone.m_unk_C - hitZone.m_unk_4;
+    int width = hitZone.LowerRightCorner.X - hitZone.UpperLeftCorner.X;
+    int height = hitZone.LowerRightCorner.Y - hitZone.UpperLeftCorner.Y;
     FlashManager::GetInstance()->GetPosition("btn_lok_multiplayer_first", x, y);
-    x = hitZone.m_unk_0 + x + (hitZone.m_unk_8 - hitZone.m_unk_0) / 2;
-    y = hitZone.m_unk_4 + y + (hitZone.m_unk_C - hitZone.m_unk_4) / 2;
+    x = hitZone.UpperLeftCorner.X + x + (hitZone.LowerRightCorner.X - hitZone.UpperLeftCorner.X) / 2;
+    y = hitZone.UpperLeftCorner.Y + y + (hitZone.LowerRightCorner.Y - hitZone.UpperLeftCorner.Y) / 2;
     multiplayerButton->SetBounds(x, y, width, height, false);
 }
 }

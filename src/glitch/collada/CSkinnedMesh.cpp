@@ -90,8 +90,9 @@ void CSkinnedMesh::init(video::IVideoDriver *driver, bool isStatic)
 {
     m_mesh->init(driver, false);
     m_unk_20 = isStatic;
-    const unsigned int count = m_mesh->getMeshBufferCount();
-    for (unsigned int i = 0; i != count; ++i) {
+    unsigned int i = 0;
+    unsigned int count = m_mesh->getMeshBufferCount();
+    for (; i != count; ++i) {
         reverifySkinTechnique(m_unk_4C[i]);
         setBufferFlag(i, m_unk_4C[i].m_unk_C->init(m_unk_4C[i], m_mesh->getMeshBuffer(i).get(), driver, isStatic));
         m_unk_4C[i].m_unk_11 = m_unk_4C[i].m_unk_10;
@@ -109,10 +110,10 @@ void CSkinnedMesh::setIsSkinningEnabled(bool isEnabled)
             if (it->m_unk_C->needOutputBuffer()) {
                 if (isEnabled) {
                     video::CVertexStreams *streams = it->m_meshBuffer->m_unk_8.get();
-                    video::SVertexStream *stream = streams->getStreams();
-                    streams->setStreamBuffer(stream, 0, true);
+                    video::SVertexStream *stream;
+                    streams->setStreamBuffer(stream = streams->getStreams(), 0, true);
                     if (streams->m_unk_4 & ATTRIBUTE_NORMAL) {
-                        streams->setStreamBuffer(&stream[streams->m_unk_C + 1], 0, true);
+                        streams->setStreamBuffer(stream + streams->m_unk_C + 1, 0, true);
                     }
                 } else {
                     it->m_meshBuffer->m_unk_8->setStreams(m_mesh->getMeshBuffer(it - m_unk_4C.begin())->m_unk_8, SKINNED_ATTRIBUTES, 0, false);

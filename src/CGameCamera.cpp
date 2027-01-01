@@ -429,7 +429,7 @@ void CGameCamera::Update(int elapsed)
             break;
 
         glitch::core::vector3df position = m_unk_210->m_unk_58;
-        const float height = m_unk_214;
+        position.Z += m_unk_214;
         float pitch = player->GetAimPitch();
         float yaw = player->GetAimYaw();
         float roll = 0.0f;
@@ -579,7 +579,6 @@ void CGameCamera::Update(int elapsed)
                 CZonesManager::GetInstance()->SetCamPath(path, m_unk_210->m_unk_CC);
             }
         } else {
-            position.Z += height;
             m_unk_2AC = position;
             m_unk_64.Z = yaw;
             m_unk_64.X = pitch;

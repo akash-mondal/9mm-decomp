@@ -60,36 +60,36 @@ unsigned char CTriLooseOctTreeNode::GetLineIntersFlags(const glitch::core::line3
     if (line.end.X != line.start.X) {
         const float inverse = 1.0f / (line.end.X - line.start.X);
         float t = (m_unk_4.MinEdge.X - line.start.X) * inverse;
-        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
         float y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
         hits |= FLAGS_X_POZE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
         t = (m_unk_4.MaxEdge.X - line.start.X) * inverse;
-        z = t * (line.end.Z - line.start.Z) + line.start.Z;
         y = t * (line.end.Y - line.start.Y) + line.start.Y;
+        z = t * (line.end.Z - line.start.Z) + line.start.Z;
         hits |= FLAGS_X_NEGE & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
     }
 
-    if (line.end.Y != line.start.Y) {
+    if (line.start.Y != line.end.Y) {
         const float inverse = 1.0f / (line.end.Y - line.start.Y);
         float t = (m_unk_4.MinEdge.Y - line.start.Y) * inverse;
-        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
         float x = t * (line.end.X - line.start.X) + line.start.X;
+        float z = t * (line.end.Z - line.start.Z) + line.start.Z;
         hits |= FLAGS_Y_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
         t = (m_unk_4.MaxEdge.Y - line.start.Y) * inverse;
-        z = t * (line.end.Z - line.start.Z) + line.start.Z;
         x = t * (line.end.X - line.start.X) + line.start.X;
+        z = t * (line.end.Z - line.start.Z) + line.start.Z;
         hits |= FLAGS_Y_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(z, m_unk_4.MinEdge.Z, m_unk_4.MaxEdge.Z, FLAGS_Z_POZE, FLAGS_Z_NEGE);
     }
 
-    if (line.end.Z != line.start.Z) {
+    if (line.start.Z != line.end.Z) {
         const float inverse = 1.0f / (line.end.Z - line.start.Z);
         float t = (m_unk_4.MinEdge.Z - line.start.Z) * inverse;
-        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
         float x = t * (line.end.X - line.start.X) + line.start.X;
+        float y = t * (line.end.Y - line.start.Y) + line.start.Y;
         hits |= FLAGS_Z_POZE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
         t = (m_unk_4.MaxEdge.Z - line.start.Z) * inverse;
-        y = t * (line.end.Y - line.start.Y) + line.start.Y;
         x = t * (line.end.X - line.start.X) + line.start.X;
+        y = t * (line.end.Y - line.start.Y) + line.start.Y;
         hits |= FLAGS_Z_NEGE & GetSides(x, m_unk_4.MinEdge.X, m_unk_4.MaxEdge.X, FLAGS_X_POZE, FLAGS_X_NEGE) & GetSides(y, m_unk_4.MinEdge.Y, m_unk_4.MaxEdge.Y, FLAGS_Y_POZE, FLAGS_Y_NEGE);
     }
 

@@ -52,3 +52,22 @@ void glitch::collada::animation_track::CVector3dEx::applyValue(void *data, void 
 glitch::collada::animation_track::CVector3dEx::~CVector3dEx()
 {
 }
+
+struct SVec3Tmp { float x; float y; float z; };
+
+void glitch::collada::animation_track::CVector3dEx::getAddedValueEx(void *data, float *value, int value2, void *data2)
+{
+    SVec3Tmp *v = static_cast<SVec3Tmp *>(data);
+    int i = 0;
+    float z = 0.0f;
+    float y = 0.0f;
+    float x = 0.0f;
+    for (; i < value2; i = i + 1) {
+        x = value[i] * v[i].x + x;
+        y = value[i] * v[i].y + y;
+        z = value[i] * v[i].z + z;
+    }
+    static_cast<float *>(data2)[0] = x;
+    static_cast<float *>(data2)[1] = y;
+    static_cast<float *>(data2)[2] = z;
+}

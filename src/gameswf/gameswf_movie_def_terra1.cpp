@@ -41,13 +41,14 @@ const int CACHE_FILE_VERSION = 6;
 
 int movie_def_impl::add_frame_name(const char *name)
 {
-    player *p = get_player();
-    tu_string s(name);
-    const tu_string *n = p->m_permanent_string_cache.get(s);
     stringi_pointer key;
-    key.m_tu_string = const_cast<tu_string *>(n);
-    m_unk_74.add(key, m_unk_3C);
-    return 0;
+    {
+        tu_string s(name);
+        player *p = get_player();
+        key.m_tu_string = const_cast<tu_string *>(p->m_permanent_string_cache.get(s));
+    }
+    int frame = m_unk_3C;
+    m_unk_74.add(key, frame);
 }
 
 void movie_def_impl::add_init_action(int sprite_id, execute_tag *e)

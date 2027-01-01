@@ -324,7 +324,7 @@ void CGUITable::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SA
 	out->addBool ("ResizableColumns", m_resizableColumns);
 
 	// int Selected;	// runtime info - depends on user action
-	out->addInt("CellWidthPadding", m_cellWidthPadding );
+	out->addInt("CellWidthPadding", read_again(m_cellWidthPadding) );
 	out->addInt("CellHeightPadding", m_cellHeightPadding );
 	// int ActiveTab;	// runtime info - depends on user action
 	// bool Selecting;	// runtime info - depends on user action
@@ -334,133 +334,75 @@ void CGUITable::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SA
 
 bool CGUITable::onEvent(const glitch::SEvent &event)
 {
-	if (m_enabled)
-	{
-
-		switch(event.m_unk_0)
-		{
-		case EET_GUI_EVENT:
-			switch(event.m_unk_10)
-			{
-			case gui::EGET_SCROLL_BAR_CHANGED:
-				if (event.m_iguiElement == m_unk_D8)
-				{
-					// current position will get read out in draw
-					return true;
-				}
-				if (event.m_iguiElement == m_unk_DC)
-				{
-					// current position will get read out in draw
-					return true;
-				}
-				break;
-			case gui::EGET_ELEMENT_FOCUS_LOST:
-				{
-					m_unk_E4 = -1;
-					m_unk_E3 = false;
-				}
-				break;
-			default:
-				break;
-			}
-			break;
-		case EET_MOUSE_INPUT_EVENT:
-			{
-				if ( !m_enabled )
-					return false;
-
-				core::position2d<int> p(event.m_mouseX, event.m_mouseY);
-
-				switch((int)event.m_mouseEvent)
-				{
-				case EMIE_MOUSE_WHEEL:
-					m_unk_D8->setPos(m_unk_D8->getPos() + (int)event.m_wheel*-10);
-					return true;
-
-				case EMIE_LMOUSE_PRESSED_DOWN:
-
-					if (m_cguiEnvironment->hasFocus(this) &&
-						m_unk_D8->isVisible() &&
-						m_unk_D8->getAbsolutePosition().isPointInside(p) &&
-						m_unk_D8->onEvent(event))
-						return true;
-
-					if (m_cguiEnvironment->hasFocus(this) &&
-						m_unk_DC->isVisible() &&
-						m_unk_DC->getAbsolutePosition().isPointInside(p) &&
-						m_unk_DC->onEvent(event))
-						return true;
-
-					if ( dragColumnStart( event.m_mouseX, event.m_mouseY ) )
-					{
-						m_cguiEnvironment->setFocus(this);
-						return true;
-					}
-
-					if ( selectColumnHeader( event.m_mouseX, event.m_mouseY ) )
-						return true;
-
-					m_unk_E3 = true;
-					m_cguiEnvironment->setFocus(this);
-					return true;
-
-				case EMIE_LMOUSE_LEFT_UP:
-
-					m_unk_E4 = -1;
-					m_unk_E3 = false;
-					if (!getAbsolutePosition().isPointInside(p))
-					{
-						m_cguiEnvironment->removeFocus(this);
-					}
-
-					if (m_cguiEnvironment->hasFocus(this) &&
-						m_unk_D8->isVisible() &&
-						m_unk_D8->getAbsolutePosition().isPointInside(p) &&
-						m_unk_D8->onEvent(event))
-					{
-						return true;
-					}
-
-					if (m_cguiEnvironment->hasFocus(this) &&
-						m_unk_DC->isVisible() &&
-						m_unk_DC->getAbsolutePosition().isPointInside(p) &&
-						m_unk_DC->onEvent(event))
-					{
-						return true;
-					}
-
-					selectNew(event.m_mouseY);
-					selectColumn(event.m_mouseX, false);
-					return true;
-
-				case EMIE_MOUSE_MOVED:
-					if ( m_unk_E4 >= 0 )
-					{
-						if ( dragColumnUpdate(event.m_mouseX) )
-						{
-							return true;
-						}
-					}
-					if (m_unk_E3 || m_moveOverSelect)
-					{
-						if (getAbsolutePosition().isPointInside(p))
-						{
-							selectNew(event.m_mouseY);
-							return true;
-						}
-					}
-					break;
-				default:
-					break;
-				}
-			}
-			break;
-		default:
-			break;
-		}
-	}
-
-	return IGUIElement::onEvent(event);
+    if (m_enabled) {
+        switch (event.m_unk_0) {
+        case EET_GUI_EVENT:
+            switch (event.m_unk_10) {
+            case gui::EGET_SCROLL_BAR_CHANGED:
+                if (event.m_iguiElement == m_unk_D8 || event.m_iguiElement == m_unk_DC)
+                    return true;
+                break;
+            case gui::EGET_ELEMENT_FOCUS_LOST:
+                m_unk_E4 = -1;
+                m_unk_E3 = false;
+                break;
+            default:
+                break;
+            }
+            break;
+        case EET_MOUSE_INPUT_EVENT: {
+            core::position2d<int> p(event.m_mouseX, event.m_mouseY);
+            switch (static_cast<int>(event.m_mouseEvent)) {
+            case EMIE_MOUSE_WHEEL:
+                m_unk_D8->setPos(m_unk_D8->getPos() + static_cast<int>(event.m_wheel) * -10);
+                return true;
+            case EMIE_LMOUSE_PRESSED_DOWN:
+                if (m_cguiEnvironment->hasFocus(this)) {
+                    if (m_unk_D8->isVisible() && m_unk_D8->getAbsolutePosition().isPointInside(p) && m_unk_D8->onEvent(event))
+                        return true;
+                    if (m_unk_DC->isVisible() && m_unk_DC->getAbsolutePosition().isPointInside(p) && m_unk_DC->onEvent(event))
+                        return true;
+                }
+                if (dragColumnStart(event.m_mouseX, event.m_mouseY)) {
+                    m_cguiEnvironment->setFocus(this);
+                    return true;
+                }
+                if (selectColumnHeader(event.m_mouseX, event.m_mouseY))
+                    return true;
+                m_unk_E3 = true;
+                m_cguiEnvironment->setFocus(this);
+                return true;
+            case EMIE_LMOUSE_LEFT_UP:
+                m_unk_E4 = -1;
+                m_unk_E3 = false;
+                if (!getAbsolutePosition().isPointInside(p))
+                    m_cguiEnvironment->removeFocus(this);
+                if (m_cguiEnvironment->hasFocus(this)) {
+                    if (m_unk_D8->isVisible() && m_unk_D8->getAbsolutePosition().isPointInside(p) && m_unk_D8->onEvent(event))
+                        return true;
+                    if (m_unk_DC->isVisible() && m_unk_DC->getAbsolutePosition().isPointInside(p) && m_unk_DC->onEvent(event))
+                        return true;
+                }
+                selectNew(event.m_mouseY);
+                selectColumn(event.m_mouseX, false);
+                return true;
+            case EMIE_MOUSE_MOVED:
+                if (m_unk_E4 >= 0 && dragColumnUpdate(event.m_mouseX))
+                    return true;
+                if ((m_unk_E3 || m_moveOverSelect) && getAbsolutePosition().isPointInside(p)) {
+                    selectNew(event.m_mouseY);
+                    return true;
+                }
+                break;
+            default:
+                break;
+            }
+        } break;
+        default:
+            break;
+        }
+    }
+    return IGUIElement::onEvent(event);
 }
 
 CGUITable::CGUITable(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id, glitch::core::recti rectangle, bool clip, bool drawBack, bool moveOverSelect)
@@ -510,18 +452,18 @@ void CGUITable::draw()
 	// CAREFUL: near identical calculations for tableRect and clientClip are also done in checkScrollbars and selectColumnHeader
 	// Area of table used for drawing without scrollbars
 	core::recti tableRect(m_unk_24);
-	tableRect.m_unk_0 += 1;
-	tableRect.m_unk_4 += 1;
+	tableRect.UpperLeftCorner.X += 1;
+	tableRect.UpperLeftCorner.Y += 1;
 	if ( m_unk_D8 && m_unk_D8->isVisible() )
-		tableRect.m_unk_8 -= skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
+		tableRect.LowerRightCorner.X -= skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
 	if ( m_unk_DC && m_unk_DC->isVisible() )
-		tableRect.m_unk_C -= skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
+		tableRect.LowerRightCorner.Y -= skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
 
-	int headerBottom = tableRect.m_unk_4 + m_unk_F0;
+	int headerBottom = tableRect.UpperLeftCorner.Y + m_unk_F0;
 
 	// area of for the items (without header and without scrollbars)
 	core::recti clientClip(tableRect);
-	clientClip.m_unk_4 = headerBottom + 1;
+	clientClip.UpperLeftCorner.Y = headerBottom + 1;
 
 	core::recti* clipRect = 0;
 	if (m_clip)
@@ -532,40 +474,40 @@ void CGUITable::draw()
 
 	// scrolledTableClient is the area where the table items would be if it could be drawn completely
 	core::recti scrolledTableClient(tableRect);
-	scrolledTableClient.m_unk_4 = headerBottom + 1;
-	scrolledTableClient.m_unk_C = scrolledTableClient.m_unk_4 + m_unk_F4;
-	scrolledTableClient.m_unk_8 = scrolledTableClient.m_unk_0 + m_unk_F8;
+	scrolledTableClient.UpperLeftCorner.Y = headerBottom + 1;
+	scrolledTableClient.LowerRightCorner.Y = scrolledTableClient.UpperLeftCorner.Y + m_unk_F4;
+	scrolledTableClient.LowerRightCorner.X = scrolledTableClient.UpperLeftCorner.X + m_unk_F8;
 	if ( m_unk_D8 && m_unk_D8->isVisible() )
 	{
-		scrolledTableClient.m_unk_4 -= m_unk_D8->getPos();
-		scrolledTableClient.m_unk_C -= m_unk_D8->getPos();
+		scrolledTableClient.UpperLeftCorner.Y -= m_unk_D8->getPos();
+		scrolledTableClient.LowerRightCorner.Y -= m_unk_D8->getPos();
 	}
 	if ( m_unk_DC && m_unk_DC->isVisible() )
 	{
-		scrolledTableClient.m_unk_0 -= m_unk_DC->getPos();
-		scrolledTableClient.m_unk_8 -= m_unk_DC->getPos();
+		scrolledTableClient.UpperLeftCorner.X -= m_unk_DC->getPos();
+		scrolledTableClient.LowerRightCorner.X -= m_unk_DC->getPos();
 	}
 
 	// rowRect is around the scrolled row
 	core::recti rowRect(scrolledTableClient);
-	rowRect.m_unk_C = rowRect.m_unk_4 + m_unk_F0;
+	rowRect.LowerRightCorner.Y = rowRect.UpperLeftCorner.Y + m_unk_F0;
 
 	unsigned int pos;
 	for ( unsigned int i = 0 ; i < m_unk_C8.size() ; ++i )
 	{
-		if (rowRect.m_unk_C >= m_unk_24.m_unk_4 &&
-			rowRect.m_unk_4 <= m_unk_24.m_unk_C)
+		if (m_unk_24.UpperLeftCorner.Y <= rowRect.LowerRightCorner.Y &&
+			rowRect.UpperLeftCorner.Y <= m_unk_24.LowerRightCorner.Y)
 		{
 			// draw row seperator
 			if ( m_drawFlags & EGTDF_ROWS )
 			{
 				core::recti lineRect(rowRect);
-				lineRect.m_unk_4 = lineRect.m_unk_C - 1;
+				lineRect.UpperLeftCorner.Y = lineRect.LowerRightCorner.Y - 1;
 				video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DSHADOW), lineRect, &clientClip);
 			}
 
 			core::recti textRect(rowRect);
-			pos = rowRect.m_unk_0;
+			pos = rowRect.UpperLeftCorner.X;
 
 			// draw selected row background highlighted
 			if ((int)i == m_selected && m_drawFlags & EGTDF_ACTIVE_ROW )
@@ -573,8 +515,8 @@ void CGUITable::draw()
 
 			for ( unsigned int j = 0 ; j < m_unk_BC.size() ; ++j )
 			{
-				textRect.m_unk_0 = pos + m_cellWidthPadding;
-				textRect.m_unk_8 = pos + m_unk_BC[j].m_unk_8 - m_cellWidthPadding;
+				textRect.UpperLeftCorner.X = pos + m_cellWidthPadding;
+				textRect.LowerRightCorner.X = pos + m_unk_BC[j].m_unk_8 - m_cellWidthPadding;
 
 				// draw item text
 				if ((int)i == m_selected)
@@ -590,12 +532,12 @@ void CGUITable::draw()
 			}
 		}
 
-		rowRect.m_unk_4 += m_unk_F0;
-		rowRect.m_unk_C += m_unk_F0;
+		rowRect.UpperLeftCorner.Y += m_unk_F0;
+		rowRect.LowerRightCorner.Y += m_unk_F0;
 	}
 
 	core::recti columnSeparator(clientClip);
-	pos = scrolledTableClient.m_unk_0;
+	pos = scrolledTableClient.UpperLeftCorner.X;
 
 	for (unsigned int i = 0 ; i < m_unk_BC.size() ; ++i )
 	{
@@ -604,7 +546,7 @@ void CGUITable::draw()
 
 		//core::dimension2d<int > dim = font->getDimension(text);
 
-		core::recti columnrect(pos, tableRect.m_unk_4, pos + colWidth, headerBottom);
+		core::recti columnrect(pos, tableRect.UpperLeftCorner.Y, pos + colWidth, headerBottom);
 
 		// draw column background
 		skin->draw3DButtonPaneStandard(this, columnrect, &tableRect);
@@ -612,20 +554,20 @@ void CGUITable::draw()
 		// draw column seperator
 		if ( m_drawFlags & EGTDF_COLUMNS )
 		{
-			columnSeparator.m_unk_0 = pos;
-			columnSeparator.m_unk_8 = pos + 1;
+			columnSeparator.UpperLeftCorner.X = pos;
+			columnSeparator.LowerRightCorner.X = pos + 1;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DSHADOW), columnSeparator, &tableRect);
 		}
 
 		// draw the selected column highlighted
 		if ( m_selectableColumn && m_selectedColumn == (int)i )
 		{
-			core::recti selectedRect(pos, tableRect.m_unk_4, pos + colWidth, tableRect.m_unk_C);
+			core::recti selectedRect(pos, tableRect.UpperLeftCorner.Y, pos + colWidth, tableRect.LowerRightCorner.Y);
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_HIGHLIGHT), selectedRect, &tableRect);
 		}
 
 		// draw header column text
-		columnrect.m_unk_0 += m_cellWidthPadding;
+		columnrect.UpperLeftCorner.X += m_cellWidthPadding;
 		font->draw(text, columnrect, skin->getColor( m_enabled ? EGUIDC_BUTTON_TEXT : EGUIDC_GRAY_TEXT), false, true, &tableRect);
 
 		// draw icon for active column tab
@@ -633,15 +575,15 @@ void CGUITable::draw()
 		{
 			if ( m_activeColumnOrdering == EGUIOM_DESCENDING )
 			{
-				columnrect.m_unk_0 = columnrect.m_unk_8 - m_cellWidthPadding - ARROW_PAD / 2 + 2;
-				columnrect.m_unk_4 += 7;
-				skin->drawIcon(this,EGUIDI_CURSOR_UP,core::position2d<int>(columnrect.m_unk_0, columnrect.m_unk_4),0,0,false,&tableRect);
+				columnrect.UpperLeftCorner.X = columnrect.LowerRightCorner.X - m_cellWidthPadding - ARROW_PAD / 2 + 2;
+				columnrect.UpperLeftCorner.Y += 7;
+				skin->drawIcon(this,EGUIDI_CURSOR_UP,core::position2d<int>(columnrect.UpperLeftCorner.X, columnrect.UpperLeftCorner.Y),0,0,false,&tableRect);
 			}
 			else
 			{
-				columnrect.m_unk_0 = columnrect.m_unk_8 - m_cellWidthPadding - ARROW_PAD / 2 + 2;
-				columnrect.m_unk_4 += 7;
-				skin->drawIcon(this,EGUIDI_CURSOR_DOWN,core::position2d<int>(columnrect.m_unk_0, columnrect.m_unk_4),0,0,false,&tableRect);
+				columnrect.UpperLeftCorner.X = columnrect.LowerRightCorner.X - m_cellWidthPadding - ARROW_PAD / 2 + 2;
+				columnrect.UpperLeftCorner.Y += 7;
+				skin->drawIcon(this,EGUIDI_CURSOR_DOWN,core::position2d<int>(columnrect.UpperLeftCorner.X, columnrect.UpperLeftCorner.Y),0,0,false,&tableRect);
 			}
 		}
 
@@ -649,7 +591,7 @@ void CGUITable::draw()
 	}
 
 	// fill up header background up to the right side
-	core::recti columnrect(pos, tableRect.m_unk_4, tableRect.m_unk_8 , headerBottom);
+	core::recti columnrect(pos, tableRect.UpperLeftCorner.Y, tableRect.LowerRightCorner.X , headerBottom);
 	skin->draw3DButtonPaneStandard(this, columnrect, &tableRect);
 
 	IGUIElement::draw();
@@ -779,18 +721,18 @@ void CGUITable::checkScrollbars()
 	// CAREFUL: near identical calculations for tableRect and clientClip are also done in draw
 	// area of table used for drawing without scrollbars
 	core::recti tableRect(m_unk_24);
-	tableRect.m_unk_0 += 1;
-	tableRect.m_unk_4 += 1;
-	int headerBottom = tableRect.m_unk_4 + m_unk_F0;
+	tableRect.UpperLeftCorner.X += 1;
+	tableRect.UpperLeftCorner.Y += 1;
+	int headerBottom = tableRect.UpperLeftCorner.Y + m_unk_F0;
 
 	// area of for the items (without header and without scrollbars)
 	core::recti clientClip(tableRect);
-	clientClip.m_unk_4 = headerBottom + 1;
+	clientClip.UpperLeftCorner.Y = headerBottom + 1;
 
 	// needs horizontal scroll be visible?
 	if( m_unk_F8 > clientClip.getWidth() )
 	{
-		clientClip.m_unk_C -= scrollBarSize;
+		clientClip.LowerRightCorner.Y -= scrollBarSize;
 		m_unk_DC->setVisible(true);
 		m_unk_DC->setMax(m_unk_F8 - clientClip.getWidth());
 	}
@@ -798,7 +740,7 @@ void CGUITable::checkScrollbars()
 	// needs vertical scroll be visible?
 	if( m_unk_F4 > clientClip.getHeight() )
 	{
-		clientClip.m_unk_8 -= scrollBarSize;
+		clientClip.LowerRightCorner.X -= scrollBarSize;
 		m_unk_D8->setVisible(true);
 		m_unk_D8->setMax(m_unk_F4 - clientClip.getHeight());
 
@@ -807,7 +749,7 @@ void CGUITable::checkScrollbars()
 		{
 			if( m_unk_F8 > clientClip.getWidth() )
 			{
-				clientClip.m_unk_C -= scrollBarSize;
+				clientClip.LowerRightCorner.Y -= scrollBarSize;
 				m_unk_DC->setVisible(true);
 				m_unk_DC->setMax(m_unk_F8 - clientClip.getWidth());
 			}
@@ -874,12 +816,12 @@ void CGUITable::selectNew(int ypos, bool onlyHover)
 
 	int oldSelected = m_selected;
 
-	if ( ypos < ( m_unk_24.m_unk_4 + m_unk_F0 ) )
+	if ( ypos < ( m_unk_24.UpperLeftCorner.Y + m_unk_F0 ) )
 		return;
 
 	// find new selected item.
 	if (m_unk_F0!=0)
-		m_selected = ((ypos - m_unk_24.m_unk_4 - m_unk_F0 - 1) + m_unk_D8->getPos()) / m_unk_F0;
+		m_selected = ((ypos - m_unk_24.UpperLeftCorner.Y - m_unk_F0 - 1) + m_unk_D8->getPos()) / m_unk_F0;
 
 	if (m_selected >= (int)m_unk_C8.size())
 		m_selected = m_unk_C8.size() - 1;
@@ -899,10 +841,10 @@ void CGUITable::selectNew(int ypos, bool onlyHover)
 
 bool CGUITable::selectColumnHeader(int xpos, int ypos)
 {
-	if ( ypos > ( m_unk_24.m_unk_4 + m_unk_F0 ) )
+	if ( ypos > ( m_unk_24.UpperLeftCorner.Y + m_unk_F0 ) )
 		return false;
 
-	int pos = m_unk_24.m_unk_0+1;
+	int pos = m_unk_24.UpperLeftCorner.X+1;
 
 	if ( m_unk_DC && m_unk_DC->isVisible() )
 		pos -= m_unk_DC->getPos();
@@ -946,11 +888,11 @@ bool CGUITable::dragColumnStart(int xpos, int ypos)
 	if ( !m_resizableColumns )
 		return false;
 
-	if ( ypos > ( m_unk_24.m_unk_4 + m_unk_F0 ) )
+	if ( ypos > ( m_unk_24.UpperLeftCorner.Y + m_unk_F0 ) )
 		return false;
 
 	const int CLICK_AREA = 3;	// to left and right of line which can be dragged
-	int pos = m_unk_24.m_unk_0+1;
+	int pos = m_unk_24.UpperLeftCorner.X+1;
 
 	if ( m_unk_DC && m_unk_DC->isVisible() )
 		pos -= m_unk_DC->getPos();
@@ -1198,7 +1140,7 @@ void CGUITable::selectColumn(int xpos, bool onlyHover)
 	if (!m_selectableColumn)
 		return;
 
-	int pos = m_unk_24.m_unk_0 + 1;
+	int pos = m_unk_24.UpperLeftCorner.X + 1;
 
 	if (m_unk_DC && m_unk_DC->isVisible())
 		pos -= m_unk_DC->getPos();
@@ -1233,12 +1175,12 @@ void CGUITable::getRowColumn(unsigned int xpos, unsigned int ypos, int &row, int
 	if (!skin)
 		return;
 
-	if ((int)ypos < m_unk_24.m_unk_4 + m_unk_F0)
+	if ((int)ypos < m_unk_24.UpperLeftCorner.Y + m_unk_F0)
 		return;
 
 	int selected = 0;
 	if (m_unk_F0 != 0)
-		selected = ((ypos - m_unk_24.m_unk_4 - m_unk_F0 - 1) + m_unk_D8->getPos()) / m_unk_F0;
+		selected = ((ypos - m_unk_24.UpperLeftCorner.Y - m_unk_F0 - 1) + m_unk_D8->getPos()) / m_unk_F0;
 
 	if (selected >= (int)m_unk_C8.size())
 		selected = -1;
@@ -1246,7 +1188,7 @@ void CGUITable::getRowColumn(unsigned int xpos, unsigned int ypos, int &row, int
 		selected = -1;
 	row = selected;
 
-	int pos = m_unk_24.m_unk_0 + 1;
+	int pos = m_unk_24.UpperLeftCorner.X + 1;
 
 	if (m_unk_DC && m_unk_DC->isVisible())
 		pos -= m_unk_DC->getPos();

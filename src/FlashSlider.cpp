@@ -11,41 +11,41 @@ void FlashSlider::Move(int, int)
 
 void FlashSlider::SetBounds(const glitch::core::recti &bounds)
 {
-    m_bounds.m_unk_0 = bounds.m_unk_0;
-    m_bounds.m_unk_4 = bounds.m_unk_4;
-    m_bounds.m_unk_8 = bounds.m_unk_8;
-    m_bounds.m_unk_C = bounds.m_unk_C;
+    m_bounds.UpperLeftCorner.X = bounds.UpperLeftCorner.X;
+    m_bounds.UpperLeftCorner.Y = bounds.UpperLeftCorner.Y;
+    m_bounds.LowerRightCorner.X = bounds.LowerRightCorner.X;
+    m_bounds.LowerRightCorner.Y = bounds.LowerRightCorner.Y;
 
     if (static_cast<unsigned int>(m_unk_70) <= 100u) {
-        int x = static_cast<int>(static_cast<float>(m_bounds.m_unk_0) +
+        int x = static_cast<int>(static_cast<float>(m_bounds.UpperLeftCorner.X) +
                                  static_cast<float>(m_unk_70) * 0.01f *
-                                     static_cast<float>(m_bounds.m_unk_8 - m_bounds.m_unk_0));
-        int y = (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2;
+                                     static_cast<float>(m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X));
+        int y = (m_bounds.UpperLeftCorner.Y + m_bounds.LowerRightCorner.Y) / 2;
         SetPos(x, y);
     }
 }
 
 void FlashSlider::SetPos(int x, int y)
 {
-    if (m_bounds.m_unk_0 < x && x < m_bounds.m_unk_8) {
-        m_unk_20.SetPosition(x, (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
-        m_unk_70 = static_cast<int>(static_cast<float>(x - m_bounds.m_unk_0) /
-                                    static_cast<float>(m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f);
+    if (m_bounds.UpperLeftCorner.X < x && x < m_bounds.LowerRightCorner.X) {
+        m_unk_20.SetPosition(x, (m_bounds.UpperLeftCorner.Y + m_bounds.LowerRightCorner.Y) / 2);
+        m_unk_70 = static_cast<int>(static_cast<float>(x - m_bounds.UpperLeftCorner.X) /
+                                    static_cast<float>(m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X) * 100.0f);
     }
 }
 
 glitch::core::position2d<int> FlashSlider::GetPos() const
 {
-    return glitch::core::position2d<int>((m_bounds.m_unk_0 + m_bounds.m_unk_8) / 2,
-                                          (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
+    return glitch::core::position2d<int>((m_bounds.UpperLeftCorner.X + m_bounds.LowerRightCorner.X) / 2,
+                                          (m_bounds.UpperLeftCorner.Y + m_bounds.LowerRightCorner.Y) / 2);
 }
 
 void FlashSlider::SetValue(int value)
 {
     m_unk_70 = glitch::core::clamp(value, 0, 100);
     m_unk_48.SetVisible(true);
-    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
-        SetPos((int)(m_bounds.m_unk_0 + m_unk_70 * 0.01f * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
+    if (m_bounds.UpperLeftCorner.X != m_bounds.LowerRightCorner.X)
+        SetPos((int)(m_bounds.UpperLeftCorner.X + m_unk_70 * 0.01f * (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X)), (m_bounds.UpperLeftCorner.Y + m_bounds.LowerRightCorner.Y) / 2);
 }
 
 void FlashSlider::Update()
@@ -63,9 +63,9 @@ bool FlashSlider::IsPointIn(int x, int y) const
     glitch::core::recti bounds = GetBounds();
     glitch::core::recti handle;
     m_unk_20.GetBounds(handle);
-    int halfWidth = (handle.m_unk_8 - handle.m_unk_0) / 2;
-    bounds.m_unk_0 -= halfWidth;
-    bounds.m_unk_8 += halfWidth;
+    int halfWidth = (handle.LowerRightCorner.X - handle.UpperLeftCorner.X) / 2;
+    bounds.UpperLeftCorner.X -= halfWidth;
+    bounds.LowerRightCorner.X += halfWidth;
     return bounds.isPointInside(glitch::core::position2d<int>(x, y));
 }
 

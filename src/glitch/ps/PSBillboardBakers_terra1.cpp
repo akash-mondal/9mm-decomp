@@ -28,19 +28,14 @@ void PSBillboardPositionBaker<GNPSParticle>::getPerParticlePosition(
 
     if (context->m_unk_20) {
         up = particle->m_velocity;
-        up.normalize();
-        up *= 0.5f;
-        right = (-up).crossProduct(Position[1]);
-        right.normalize();
-        right *= -0.5f;
+        up = up.normalize() * 0.5f;
+        right = -Position[1].crossProduct(up).normalize() * 0.5f;
     }
 
     if (particle->m_angle != 0.0f) {
-        core::vector3df axis = up.crossProduct(right);
-        axis.normalize();
-        if (particle->m_spinAxis.X > 0.0f)
-            axis = -axis;
-        rotation.fromAngleAxis(particle->m_angle, axis);
+        core::vector3df axis = up.crossProduct(right).normalize();
+        core::vector3df spin = particle->m_spinAxis.X > 0.0f ? -axis : axis;
+        rotation.fromAngleAxis(particle->m_angle, spin);
 
         Pivot = (right * particle->m_pivot.X + up * particle->m_pivot.Y) * 2.0f;
 
@@ -66,19 +61,15 @@ void PSBillboardPositionBaker<SParticle>::getPerParticlePosition(
 
     if (context->m_unk_20) {
         up = particle->m_velocity;
-        up.normalize();
-        up *= 0.5f;
-        right = (-up).crossProduct(Position[1]);
-        right.normalize();
-        right *= -0.5f;
+        up = up.normalize() * 0.5f;
+        
+        right = -(Position[1].crossProduct(up)).normalize() * 0.5f;
     }
 
     if (particle->m_angle != 0.0f) {
-        core::vector3df axis = up.crossProduct(right);
-        axis.normalize();
-        if (particle->m_spinAxis.X > 0.0f)
-            axis = -axis;
-        rotation.fromAngleAxis(particle->m_angle, axis);
+        core::vector3df axis = up.crossProduct(right).normalize();
+        core::vector3df spin = particle->m_spinAxis.X > 0.0f ? -axis : axis;
+        rotation.fromAngleAxis(particle->m_angle, spin);
 
         right = rotation * right;
         up = rotation * up;

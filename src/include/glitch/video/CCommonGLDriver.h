@@ -38,14 +38,11 @@ template<typename T0, typename T1> struct CCommonGLDriver : glitch::video::CComm
     // size 0x1C, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
     struct CRenderBuffer : glitch::video::CCommonGLDriverBase::CRenderBufferBase {
         CRenderBuffer(glitch::video::CCommonGLDriver<T0, T1> *driver, glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size)
-            : glitch::video::CCommonGLDriverBase::CRenderBufferBase(format, size), m_unk_14(driver), m_unk_18(0) {}
+            : glitch::video::CCommonGLDriverBase::CRenderBufferBase(driver, format, size) {}
         virtual ~CRenderBuffer(); // slot +0x00
         HEADER_INLINE virtual void unbind(); // slot +0x0C 0x38266e
 
         HEADER_INLINE void bind(); // 0x382600
-
-        glitch::video::CCommonGLDriver<T0, T1> *m_unk_14; // +0x14
-        unsigned int m_unk_18; // +0x18
     };
     // size 0x64, from glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>, glitch::video::detail::CProgrammableGLFunction
     struct CRenderTarget : glitch::video::CCommonGLDriverBase::CRenderTargetBase {

@@ -58,6 +58,8 @@ template<typename T0> struct STechnique {
 
 // one way to draw an effect
 template<typename T0> struct SProfile {
+    const SNewParam &getParameter(int i) const { return m_parameters[i]; }
+
     int m_techniqueCount; // +0x0
     glitch::collada::STechnique<T0> *m_techniques; // +0x4
     int m_parameterCount; // +0x8

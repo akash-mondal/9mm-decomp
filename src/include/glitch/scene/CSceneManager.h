@@ -92,7 +92,7 @@ struct CSceneManager : glitch::IObject, virtual glitch::io::IAttributeExchanging
     virtual glitch::scene::ISceneNode *getSceneNodeFromName(const char *, glitch::scene::ISceneNode * = 0); // slot +0x18 0x34eeaa
     virtual glitch::scene::ISceneNode *getSceneNodeFromType(glitch::scene::E_SCENE_NODE_TYPE, glitch::scene::ISceneNode * = 0); // slot +0x1C 0x34f090
     virtual void getSceneNodesFromType(glitch::scene::E_SCENE_NODE_TYPE, std::vector<glitch::scene::ISceneNode *, glitch::core::SAllocator<glitch::scene::ISceneNode *> > &, glitch::scene::ISceneNode *); // slot +0x20 0x34f004
-    virtual bool registerNodeForRendering(glitch::scene::ISceneNode *, const boost::intrusive_ptr<glitch::video::CMaterial> &, void *, glitch::scene::E_SCENE_NODE_RENDER_PASS, const glitch::core::vector3df *, int); // slot +0x24 0x350abe
+    virtual unsigned int registerNodeForRendering(glitch::scene::ISceneNode *, const boost::intrusive_ptr<glitch::video::CMaterial> &, void *, glitch::scene::E_SCENE_NODE_RENDER_PASS, const glitch::core::vector3df *, int); // slot +0x24 0x350abe
     virtual void registerSceneNodes(glitch::scene::ISceneNode *); // slot +0x28 0x34f43e
     virtual void registerSceneNodes(const std::vector<glitch::scene::ISceneNode *, glitch::core::SAllocator<glitch::scene::ISceneNode *> > &); // slot +0x2C 0x34f21a
     virtual void registerSceneNodesCompile(glitch::scene::ISceneNode *); // slot +0x30 0x34f178

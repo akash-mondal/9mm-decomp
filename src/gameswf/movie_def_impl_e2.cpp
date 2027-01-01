@@ -6,12 +6,12 @@
 
 gameswf::array<gameswf::execute_tag *> *gameswf::movie_def_impl::get_init_actions(int value)
 {
-    return reinterpret_cast<void *>(value * 0x10 + reinterpret_cast<int>(m_unk_64.m_unk_0));
+    return &m_unk_64[value];
 }
 
 gameswf::array<gameswf::execute_tag *> *gameswf::movie_def_impl::get_playlist(int value)
 {
-    return reinterpret_cast<void *>(value * 0x10 + reinterpret_cast<int>(m_unk_54.m_unk_0));
+    return &m_unk_54[value];
 }
 
 float gameswf::movie_def_impl::get_width_pixels() const

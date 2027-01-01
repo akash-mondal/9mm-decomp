@@ -15,7 +15,9 @@ def resolve(n): # functions that only removed functions call: an address that no
     r=_res(n); return r if r is not None else 0x7f000000+16*(hash(n)&0xfffff)
 t9.resolve=resolve
 def run(x):
-    lib,s,st=x; cc,f=RECIPE[lib]; I=t9.info(); d,N=libm.comp(s,[*libm.LIBS[lib][1],*f],st,cc); o={}
+    lib,s,st=x; cc,f=RECIPE[lib]
+    if st=='nu': import linklib; s=linklib.altered(s); f=[*f,'-fno-unit-at-a-time']; st='' # functions in the order of the file: a second build of one Musepack file
+    I=t9.info(); d,N=libm.comp(s,[*libm.LIBS[lib][1],*f],st,cc); o={}
     if d is None: return x,{},N
     try:
         for n in dict.fromkeys(N):
@@ -27,7 +29,7 @@ def run(x):
     return x,o,None
 def main():
     v='-v' in sys.argv; A=[x for x in sys.argv[1:] if x!='-v']; L=A[0].split(',') if A else list(RECIPE); P=t9.R+"/notes/libs_same.json"+Q
-    J=[(l,s,k) for l in L for s in libm.LIBS[l][0] for k in ('',0,1,2,3,4,5)]; B={}; I=t9.info(); z=lambda a:I['NEXT'][a]-a
+    J=[(l,s,k) for l in L for s in libm.LIBS[l][0] for k in ('',0,1,2,3,4,5,*(['nu'] if l=='mpc' else []))]; B={}; I=t9.info(); z=lambda a:I['NEXT'][a]-a
     with Pool(14) as p:
         for x,o,e in p.imap_unordered(run,J):
             if e and x[2]=='': print('  does not compile:',x[0],os.path.basename(x[1]),e[:150].replace(t9.R,''))

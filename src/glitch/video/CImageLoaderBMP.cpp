@@ -267,12 +267,12 @@ boost::intrusive_ptr<CImage> CImageLoaderBMP::loadImage(io::IReadFile *file) con
         break;
 
     case 16: {
-        E_PIXEL_FORMAT format = FORMAT_A1R5G5B5;
         E_PIXEL_FORMAT imageFormat = FORMAT_R5G5B5A1;
+        E_PIXEL_FORMAT format = FORMAT_A1R5G5B5;
         unsigned int alphaMask = 0x8000;
         bool setAlpha = true;
         if (header.Compression == COMPRESSION_BIT_FIELDS) {
-            const unsigned int redMask = paletteData[0];
+            const int redMask = paletteData[0];
             const unsigned int greenMask = paletteData[1];
             const unsigned int blueMask = paletteData[2];
             alphaMask = static_cast<unsigned short>(~(redMask | greenMask | blueMask));

@@ -182,11 +182,12 @@ inline quaternion &quaternion::rotationFromTo(const vector3df &from, const vecto
     v0.normalize();
     v1.normalize();
 
-    const float d = v0.dotProduct(v1);
+    const float d = v0.X * v1.X + v0.Y * v1.Y + v0.Z * v1.Z;
     if (d >= 1.0f)
         return makeIdentity();
     if (d <= -1.0f) {
-        vector3df axis = from.crossProduct(vector3df(1.0f, 0.0f, 0.0f));
+        vector3df axis;
+        axis = from.crossProduct(vector3df(1.0f, 0.0f, 0.0f));
         if (axis.getLengthSQ() == 0.0f)
             axis = from.crossProduct(vector3df(0.0f, 1.0f, 0.0f));
         axis.normalize();
@@ -195,11 +196,10 @@ inline quaternion &quaternion::rotationFromTo(const vector3df &from, const vecto
 
     const float s = sqrtf((1.0f + d) * 2.0f);
     const float invs = 1.0f / s;
-    const vector3df c = v0.crossProduct(v1) * invs;
-
-    X = c.X;
-    Y = c.Y;
-    Z = c.Z;
+    const vector3df c(v0.Y * v1.Z - v0.Z * v1.Y, v0.Z * v1.X - v0.X * v1.Z, v0.X * v1.Y - v0.Y * v1.X);
+    X = c.X * invs;
+    Y = c.Y * invs;
+    Z = c.Z * invs;
     W = s * 0.5f;
     return *this;
 }
@@ -207,6 +207,12 @@ inline quaternion &quaternion::rotationFromTo(const vector3df &from, const vecto
 inline void quaternion::toEulerDegree(vector3df &euler) const
 {
     matrix4 matrix;
+    memset(&matrix, 0, 64);
+    matrix.M[0] = 1.0f;
+    matrix.M[5] = 1.0f;
+    matrix.M[10] = 1.0f;
+    matrix.M[15] = 1.0f;
+    matrix.definitelyIdentityMatrix = true;
     getMatrix(matrix);
     euler = matrix.getRotationDegrees();
 }
@@ -282,15 +288,16 @@ void CBulletComponent::Update(int milliseconds)
 
     if (!m_unk_C4 && !m_unk_74->m_unk_175) {
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        const float height = player->GetHeight();
-        const glitch::core::vector3df ear = player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, height * 0.8f);
+        const glitch::core::vector3df ear = player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, player->GetHeight() * 0.8f);
         const glitch::core::line3df path(m_gameObject->m_unk_C0, m_gameObject->m_unk_58);
         const glitch::core::vector3df direction = path.getVector();
-        if ((ear - path.start).dotProduct(direction) > 0.0f && (ear - path.end).dotProduct(direction) < 0.0f) {
-            const glitch::core::vector3df closest = path.getClosestPoint(ear);
-            if ((closest - ear).getLength() < 100.0f) {
-                m_unk_C4 = true;
-                PlayEventAt("env_bi_whiz", m_gameObject->GetSceneNode()->getAbsolutePosition());
+        if ((ear - path.start).dotProduct(direction) > 0.0f) {
+            if ((ear - path.end).dotProduct(direction) < 0.0f) {
+                const glitch::core::vector3df closest = path.getClosestPoint(ear);
+                if ((closest - ear).getLength() < 100.0f) {
+                    m_unk_C4 = true;
+                    PlayEventAt("env_bi_whiz", m_gameObject->GetSceneNode()->getAbsolutePosition());
+                }
             }
         }
     }
@@ -383,8 +390,7 @@ void CBulletComponent::Update(int milliseconds)
         if (!MpManager::GetInstance()->IsMultiplayerGame() || (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->IsServer())) {
             if (m_componentBullet->m_unk_2C > 0) {
                 const char *sounds[4] = {"sfx_grenade_explosion_1", "sfx_grenade_explosion_2", "sfx_grenade_explosion_3", "sfx_grenade_explosion_4"};
-                const int number = random(0, 3);
-                VoxSoundManager::GetInstance()->Play(sounds[number], m_gameObject->m_unk_58, 0, false);
+                VoxSoundManager::GetInstance()->Play(sounds[random(0, 3)], m_gameObject->m_unk_58, 0, false);
             }
             ApplySplashDamage();
         }
@@ -437,7 +443,12 @@ void CBulletComponent::ApplySplashDamage()
 
 void CBulletComponent::DamageSingleObject(CGameObject *target)
 {
-    if (m_gameObject != target && (!target || target->m_unk_13C)) {
+    if (m_gameObject == target)
+        return;
+    bool ok = false;
+    if (!target || target->m_unk_13C)
+        ok = true;
+    if (ok) {
         const float distance = (m_gameObject->m_unk_58 - target->m_unk_58).getLength();
         bool isWeak = false;
         if (target->m_unk_F0)

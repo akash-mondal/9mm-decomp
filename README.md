@@ -10,15 +10,15 @@ This repository has no game files: no program, no levels, no textures, no sound.
 
 | | Functions | Machine code |
 |---|---:|---:|
-| **Byte for byte the original** | **10,603** | **1,651 KB** |
-| Rewritten, every branch tested or bytes identical | 11,007 | 1,758 KB |
-| Rewritten, some branches not reached by the test | 710 | 574 KB |
-| Rewritten, cannot be run by the test yet | 195 | 173 KB |
-| **To write in all** | **13,060** | **2,765 KB** |
+| **Byte for byte the original** | **11,414** | **1,949 KB** |
+| Rewritten, every branch tested or bytes identical | 11,559 | 1,993 KB |
+| Rewritten, some branches not reached by the test | 753 | 528 KB |
+| Rewritten, cannot be run by the test yet | 117 | 131 KB |
+| **To write in all** | **13,522** | **2,879 KB** |
 
-Of the original's 716 source files, **272 are fully linked**: 123 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 89 of the open-source C libraries and 26 of gameswf. Another 7,007 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
+Of the original's 716 source files, **333 are fully linked**: 182 files of the game and its engine, 34 more of which only the start-up routine is left in the program, 91 of the open-source C libraries and 26 of gameswf. Another 6,944 start-up routines and template functions, not counted in the table, come out identical when whole files are compiled.
 
-Tested so far: **89.7 %** of the functions, **84.3 %** of the code.
+Tested so far: **91.1 %** of the functions, **87.6 %** of the code.
 
 The program has 23,534 functions. The ones not counted above come from the compiler, from the C++ library, from templates that are still to do, or from open-source libraries whose official releases can be used: FreeType 2.3.7, libpng 1.2.16, Lua 5.1, zlib, TinyXML, Musepack, stb_vorbis and DDHidLib.
 
@@ -26,31 +26,31 @@ Classes with the most finished functions:
 
 | Class | Done | Of |
 |---|---:|---:|
-| `(free functions)` | 414 | 717 |
+| `(free functions)` | 422 | 717 |
 | `glitch::video::detail::IMaterialParameters` | 192 | 193 |
 | `glitch::io::CAttributes` | 192 | 192 |
-| `CLevel` | 115 | 117 |
-| `glitch::video::CNullDriver` | 114 | 115 |
+| `CLevel` | 119 | 121 |
+| `glitch::video::CNullDriver` | 115 | 115 |
 | `MpManager` | 94 | 98 |
-| `PlayerComponent` | 85 | 87 |
-| `CGameObject` | 76 | 81 |
+| `PlayerComponent` | 88 | 89 |
+| `CGameObject` | 81 | 85 |
+| `gameswf` | 77 | 284 |
 | `CLobbySkin` | 76 | 76 |
-| `glitch::scene::ISceneNode` | 71 | 73 |
+| `>` | 74 | 74 |
+| `glitch::scene::ISceneNode` | 72 | 74 |
+| `CWeaponManager` | 71 | 75 |
 | `glitch::gui::CGUIEnvironment` | 69 | 70 |
 | `Comms` | 69 | 69 |
 | `gameswf::character` | 68 | 85 |
-| `CWeaponManager` | 67 | 71 |
 | `glitch::video::CCommonGLDriver` | 66 | 68 |
-| `FlashManager` | 66 | 66 |
+| `FlashManager` | 66 | 67 |
+| `vox::VoxEngineInternal` | 65 | 65 |
 | `glitch::io::IAttribute` | 64 | 64 |
-| `gameswf` | 62 | 284 |
-| `Menus::HudState` | 62 | 63 |
-| `glitch::collada::CColladaDatabase` | 62 | 63 |
+| `Menus::HudState` | 63 | 63 |
+| `glitch::collada::CColladaDatabase` | 63 | 63 |
 | `PlayerAnimationComponent` | 60 | 61 |
-| `vox::VoxEngineInternal` | 59 | 65 |
-| `CSoldierAIComponent` | 56 | 58 |
-| `CFpsParticleSystemSceneNode` | 55 | 56 |
-| `CMotionComponent` | 55 | 55 |
+| `CMotionComponent` | 57 | 57 |
+| `glitch::video::IVideoDriver` | 57 | 57 |
 
 Also on [ByteMatch](https://bytematch.dev/akash-mondal/9mm-decomp).
 
@@ -63,8 +63,8 @@ These are not rewritten. The official releases, compiled as whole files with the
 | FreeType 2.3.7 | GCC 4.0.1 | `-O3 -mdynamic-no-pic -msse3` | 686 | 373 KB |
 | Lua 5.1.4 | GCC 4.2.1 | `-O3 -fno-regmove -mdynamic-no-pic -mtune=core2 -msse3` | 454 | 160 KB |
 | libpng 1.2.16 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 123 | 51 KB |
+| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 31 | 26 KB |
 | TinyXML 2.5.3, altered | GCC 4.2.1 | `-O3 -fPIC -fno-exceptions -fno-rtti -msse3 -mtune=core2` | 107 | 21 KB |
-| Musepack r475 | GCC 4.2.1 | `-Os -mdynamic-no-pic -mtune=core2 -msse3` | 30 | 20 KB |
 | DDHidLib 1.1 (Objective-C) | GCC 4.2.1 | `-Os -fno-regmove -fnext-runtime -fobjc-exceptions -mdynamic-no-pic -mtune=core2 -msse3` | 198 | 19 KB |
 | zlib 1.2.3 | GCC 4.2.1 | `-Os -fPIC -mtune=core2 -msse3` | 12 | 13 KB |
 

@@ -24,6 +24,7 @@ void std::basic_string<char, std::char_traits<char>,
 
 void CComponentDestroyable::Load(CMemoryStream *stream)
 {
+    int soundCount;
     m_unk_4 = stream->ReadInt();
 
     const int objectCount = stream->ReadInt();
@@ -51,7 +52,7 @@ void CComponentDestroyable::Load(CMemoryStream *stream)
     m_unk_34 = stream->ReadInt();
     stream->ReadString(m_unk_38);
 
-    const int soundCount = stream->ReadInt();
+    soundCount = stream->ReadInt();
     m_unk_3C.clear();
 
     for (int i = 0; i < soundCount; ++i)

@@ -186,14 +186,6 @@ inline CComponentCollision::CComponentCollision()
 {
 }
 
-inline CComponentDestroyable::CComponentDestroyable()
-{
-}
-
-inline CComponentDoor::CComponentDoor()
-{
-}
-
 inline CComponentDoorAI::CComponentDoorAI()
 {
 }
@@ -228,15 +220,7 @@ inline CComponentPickableItem::CComponentPickableItem()
 {
 }
 
-inline CComponentRollingBarrel::CComponentRollingBarrel()
-{
-}
-
 inline CComponentSoldierAI::CComponentSoldierAI()
-{
-}
-
-inline CComponentSoundPortal::CComponentSoundPortal()
 {
 }
 
@@ -245,10 +229,6 @@ inline CComponentSpawnManager::CComponentSpawnManager()
 }
 
 inline CComponentTrigger::CComponentTrigger()
-{
-}
-
-inline CComponentWeapon::CComponentWeapon()
 {
 }
 

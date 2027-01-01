@@ -43,17 +43,23 @@ const SColor PlaceHolderColors[] = { SColor(255, 255, 0, 128), SColor(255, 55, 2
 
 inline const char *getName(E_TEXTURE_TYPE type)
 {
-    return static_cast<short>(type) == 0xff ? "unknown" : getStringsInternal(static_cast<E_TEXTURE_TYPE *>(0))[type];
+    if (static_cast<short>(type) == 0xff)
+        return "unknown";
+    return getStringsInternal(static_cast<E_TEXTURE_TYPE *>(0))[type];
 }
 
 inline const char *getName(E_TEXTURE_LAYOUT layout)
 {
-    return static_cast<short>(layout) == 0xff ? "unknown" : getStringsInternal(static_cast<E_TEXTURE_LAYOUT *>(0))[layout];
+    if (static_cast<short>(layout) == 0xff)
+        return "unknown";
+    return getStringsInternal(static_cast<E_TEXTURE_LAYOUT *>(0))[layout];
 }
 
 inline const char *getName(E_PIXEL_FORMAT format)
 {
-    return static_cast<short>(format) == EPF_36 ? "unknown" : getStringsInternal(static_cast<E_PIXEL_FORMAT *>(0))[format];
+    if (static_cast<short>(format) == EPF_36)
+        return "unknown";
+    return getStringsInternal(static_cast<E_PIXEL_FORMAT *>(0))[format];
 }
 
 inline int log2(int value)
@@ -86,7 +92,7 @@ SMapTextureWrite::~SMapTextureWrite()
 
 core::stringc CTextureManager::getHashName(const char *name) const
 {
-    if (m_unk_74 & 8) {
+    if (getTextureCreationFlag(8)) {
         io::IReadFile *file = m_fileSystem->createAndOpenFile(name);
         if (file) {
             core::stringc fileName(file->getFileName());
@@ -95,7 +101,7 @@ core::stringc CTextureManager::getHashName(const char *name) const
         }
         return name;
     }
-    if (m_unk_74 & 4)
+    if (getTextureCreationFlag(4))
         return m_fileSystem->getAbsolutePath(name);
     return name;
 }
@@ -112,10 +118,12 @@ void CTextureManager::markTextureAsUnloadable(const boost::intrusive_ptr<ITextur
         m_unk_68.push_back(unloadable);
 }
 
+DEFINED_IN_HEADER(
 SMapTextureWrite::SMapTextureWrite(const boost::intrusive_ptr<ITexture> &texture, unsigned char level, E_TEXTURE_CUBE_MAP_FACE face, E_BUFFER_MAP_ACCESS access)
     : m_texture(texture), m_unk_4(texture ? texture->map(access, face, level) : 0)
 {
 }
+)
 
 boost::intrusive_ptr<ITexture> CTextureManager::getTexture(const char *fileName, const char *hashName)
 {
@@ -187,8 +195,6 @@ boost::intrusive_ptr<ITexture> CTextureManager::addTexture(const char *name, con
         lookup.m_texture = createTextureFromImage(lookup.m_name, image, layout);
         if (lookup.m_texture) {
             addTexture(lookup.m_texture, image->m_unk_20, 0);
-        } else {
-            return 0;
         }
     }
     return lookup.m_texture;
@@ -216,8 +222,9 @@ ITexture *CTextureManager::getPlaceHolder(E_PLACE_HOLDER placeHolder, E_TEXTURE_
         const unsigned short previousCount = m_count;
         boost::intrusive_ptr<ITexture> texture = addTexture(name, desc, true);
         if (texture && m_count > previousCount) {
-            for (int face = 0, faceCount = texture->getFaceCount(); face < faceCount; ++face) {
-                SMapTextureWrite map(texture, 0, static_cast<E_TEXTURE_CUBE_MAP_FACE>(face), EBMA_4);
+            const unsigned char faceCount = texture->getFaceCount();
+            for (E_TEXTURE_CUBE_MAP_FACE face = ETCMF_0; face < faceCount; face = static_cast<E_TEXTURE_CUBE_MAP_FACE>(face + 1)) {
+                SMapTextureWrite map(texture, 0, face, EBMA_4);
                 *reinterpret_cast<SColor *>(map.m_unk_4) = PlaceHolderColors[placeHolder];
             }
             texture->setMinFilter(0);
@@ -233,13 +240,14 @@ ITexture *CTextureManager::getPlaceHolder(E_PLACE_HOLDER placeHolder, E_TEXTURE_
 boost::intrusive_ptr<ITexture> CTextureManager::addTexture(const core::dimension2di &size, const char *name, E_PIXEL_FORMAT format, bool mustBeNew)
 {
     STextureDesc desc;
-    desc.m_unk_10 = size.Width;
+    const int w = size.Width;
     desc.m_unk_14 = size.Height;
+    desc.m_unk_10 = w;
     desc.m_unk_4 = format;
     desc.m_unk_1C = m_videoDriver->getOption(0x10);
-    if (m_unk_74 & 0x20)
+    if (getTextureCreationFlag(0x20))
         desc.m_unk_C = 3;
-    else if (m_unk_74 & 0x10)
+    else if (getTextureCreationFlag(0x10))
         desc.m_unk_C = 1;
     return addTexture(name, desc, mustBeNew);
 }
@@ -296,24 +304,27 @@ boost::intrusive_ptr<ITexture> CTextureManager::loadTextureFromFile(io::IReadFil
             format = desc.m_unk_4;
 
             const bool fileHasMipmaps = desc.m_unk_1C;
-            const bool useMipmaps = fileHasMipmaps ? ((m_unk_74 & 0x40) ? true : false) : false;
-            desc.m_unk_1C = (m_videoDriver->m_unk_60 & 0x10) ? true : useMipmaps;
-            if (m_unk_74 & 0x20)
+            const bool useMipmaps = fileHasMipmaps && getTextureCreationFlag(0x40);
+            desc.m_unk_1C = m_videoDriver->getOption(0x10) || useMipmaps;
+            if (getTextureCreationFlag(0x20))
                 desc.m_unk_C = 3;
-            else if (m_unk_74 & 0x10)
+            else if (getTextureCreationFlag(0x10))
                 desc.m_unk_C = 1;
 
             texture = m_videoDriver->createTexture(name, desc);
             desc.m_unk_1C = fileHasMipmaps;
+            if (!texture)
+                return 0;
             if (texture) {
                 texture->setData(0, true, !useMipmaps);
 
-                if ((m_videoDriver->m_unk_74 & 0x2000) && (m_unk_74 & 2) && !(m_unk_74 & 1)
+                if (m_videoDriver->queryFeature(0x2000) && getTextureCreationFlag(2) && !getTextureCreationFlag(1)
                     && (!(pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8) || (texture->m_unk_2B & 2)
-                        || ((m_videoDriver->m_unk_74 & 0x4000) && ((texture->m_unk_24 >> 2) & 3) == 1)
+                        || (m_videoDriver->queryFeature(0x4000) && ((texture->m_unk_24 >> 2) & 3) == 1)
                         || (isPowerOfTwo(texture->m_unk_C.Width) && isPowerOfTwo(texture->m_unk_C.Height) && isPowerOfTwo(texture->m_unk_14)))) {
                     SScopedDriverOption option(m_videoDriver, static_cast<E_VIDEO_DRIVER_OPTION>(0x2000), false);
                     texture->bind(false);
+                    option.restore();
                 }
 
                 if (!loader->loadTextureData(file, texture, desc)) {
@@ -322,10 +333,10 @@ boost::intrusive_ptr<ITexture> CTextureManager::loadTextureFromFile(io::IReadFil
                 }
 
                 if (texture->m_unk_2B & 8) {
-                    if (texture->m_unk_18 && !(m_unk_74 & 1))
+                    if (texture->m_unk_18 && !getTextureCreationFlag(1))
                         texture->bind(true);
-                } else if (m_unk_74 & 2) {
-                    texture->bind(!(m_unk_74 & 1));
+                } else if (getTextureCreationFlag(2)) {
+                    texture->bind(!getTextureCreationFlag(1));
                 }
             } else {
                 return 0;
@@ -375,14 +386,16 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
 {
     STextureDesc desc;
     desc.m_unk_4 = image->m_unk_20;
-    desc.m_unk_10 = image->m_unk_10.Width;
-    desc.m_unk_14 = image->m_unk_10.Height;
+    const int imgWidth = image->m_unk_10.Width;
+    const int imgHeight = image->m_unk_10.Height;
+    desc.m_unk_14 = imgHeight;
+    desc.m_unk_10 = imgWidth;
 
-    const bool useMipmaps = image->m_unk_28 && (m_unk_74 & 0x40);
-    desc.m_unk_1C = (m_videoDriver->m_unk_60 & 0x10) ? true : useMipmaps;
-    if (m_unk_74 & 0x20)
+    const bool useMipmaps = image->m_unk_28 && getTextureCreationFlag(0x40);
+    desc.m_unk_1C = m_videoDriver->getOption(0x10) || useMipmaps;
+    if (getTextureCreationFlag(0x20))
         desc.m_unk_C = 3;
-    else if (m_unk_74 & 0x10)
+    else if (getTextureCreationFlag(0x10))
         desc.m_unk_C = 1;
 
     if (layout == ETL_LINEAR_UNIFORM_PITCH) {
@@ -401,24 +414,24 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
         bool onlyFirstLevel = true;
         if (levelCount == image->m_unk_24)
             onlyFirstLevel = !useMipmaps;
-        void *const imageData = image->m_unk_8;
+        unsigned char *const imageData = image->m_unk_8;
 
         if (imageData
-            && !(getFormat(texture) == image->m_unk_20 && !(m_unk_74 & 1) && (m_unk_74 & 2)
+            && !(getFormat(texture) == image->m_unk_20 && !getTextureCreationFlag(1) && getTextureCreationFlag(2)
                 && pixel_format::computePitch(getFormat(texture), texture->m_unk_C.Width) == image->m_unk_18
-                && (texture->m_unk_2A <= 1 || onlyFirstLevel || texture->getSizeInBytes() == image->m_unk_1C))) {
+                && (texture->m_unk_2A <= 1 || onlyFirstLevel || image->m_unk_1C == texture->getSizeInBytes()))) {
             unsigned char *data = new unsigned char[onlyFirstLevel ? texture->m_unk_1C[1] - texture->m_unk_1C[0] : texture->getSizeInBytes()];
             texture->setData(data, imageData != data, onlyFirstLevel);
             if (imageData != data) {
                 if (getFormat(texture) != image->m_unk_20) {
                     os::Printer::logf(ELOGL_2, "adding texture %s: slow path pixel format conversion from %s to %s", name, getName(image->m_unk_20), getName(getFormat(texture)));
-                } else if (!(m_unk_74 & 1)
+                } else if (!getTextureCreationFlag(1)
                     && (pixel_format::computePitch(getFormat(texture), texture->m_unk_C.Width) != image->m_unk_18
                         || (texture->m_unk_2A > 1 && texture->getSizeInBytes() != image->m_unk_1C))) {
                     os::Printer::logf(ELOGL_2, "adding texture %s: repacking", name);
                 }
 
-                void *const *mipmaps = reinterpret_cast<void *const *>(image->m_unk_C);
+                unsigned char *const *mipmaps = image->m_unk_C;
                 core::dimension2di size = texture->getSize();
                 unsigned char count = 1;
                 if (!onlyFirstLevel)
@@ -438,8 +451,8 @@ boost::intrusive_ptr<ITexture> CTextureManager::createTextureFromImage(const cha
             texture->setData(imageData, false, onlyFirstLevel);
         }
 
-        if (m_unk_74 & 2)
-            texture->bind(~m_unk_74 & 1);
+        if (getTextureCreationFlag(2))
+            texture->bind(!getTextureCreationFlag(1));
         return texture;
 }
 
@@ -448,14 +461,13 @@ void CTextureManager::makeColorKeyTexture(const boost::intrusive_ptr<ITexture> &
     if (!texture)
         return;
 
-    const E_PIXEL_FORMAT format = getFormat(texture);
-    if (format != EPF_A1_R5_G5_B5 && format != EPF_A8_R8_G8_B8) {
+    if (getFormat(texture) != EPF_A1_R5_G5_B5 && getFormat(texture) != EPF_A8_R8_G8_B8) {
         os::Printer::log("Error: Unsupported texture color format for making color key channel.", ELOGL_3);
         return;
     }
 
     SMapTextureWrite map(texture, 0, ETCMF_0, EBMA_4);
-    void *const data = reinterpret_cast<void *>(map.m_unk_4);
+    void *data = reinterpret_cast<void *>(map.m_unk_4);
     if (!data) {
         os::Printer::log("Could not lock texture for making color key channel.", ELOGL_3);
         return;
@@ -466,26 +478,28 @@ void CTextureManager::makeColorKeyTexture(const boost::intrusive_ptr<ITexture> &
         const unsigned int pitch = static_cast<unsigned int>(pixel_format::computePitch(EPF_A1_R5_G5_B5, target->m_unk_C.Width)) / sizeof(unsigned short);
         unsigned short *pixels = static_cast<unsigned short *>(data);
         const unsigned short key = pixels[position.Y * target->m_unk_C.Width + position.X] | 0x8000;
+        const unsigned int stride = pitch * sizeof(unsigned short);
         for (int y = 0; y < target->m_unk_C.Height; ++y) {
             unsigned short *pixel = pixels;
             for (unsigned int x = 0; x != pitch; ++x) {
                 const unsigned short value = *pixel | 0x8000;
                 *pixel++ = value == key ? 0 : value;
             }
-            pixels += pitch;
+            pixels = reinterpret_cast<unsigned short *>(reinterpret_cast<char *>(pixels) + stride);
         }
     } else {
         const unsigned int pitch = static_cast<unsigned int>(pixel_format::computePitch(getFormat(texture), target->m_unk_C.Width)) / sizeof(unsigned int);
         const unsigned int alphaMask = pixel_format::detail::PFDTable[EPF_A8_R8_G8_B8].Masks[3];
         unsigned int *pixels = static_cast<unsigned int *>(data);
         const unsigned int key = pixels[position.Y * target->m_unk_C.Width + position.X] | alphaMask;
+        unsigned int *pixel = pixels;
         for (int y = 0; y < target->m_unk_C.Height; ++y) {
-            unsigned int *pixel = pixels;
             for (unsigned int x = 0; x != pitch; ++x) {
                 const unsigned int value = *pixel | alphaMask;
                 *pixel++ = value == key ? 0 : value;
             }
             pixels += pitch;
+            pixel = pixels;
         }
     }
 }
@@ -497,10 +511,10 @@ CTextureManager::CTextureManager(IVideoDriver *driver)
     , m_unk_78(0)
 {
     std::memset(m_unk_48, 0, sizeof(m_unk_48));
-    m_unk_30.push_back(boost::intrusive_ptr<IImageLoader>((createImageLoaderBMP())));
-    m_unk_30.push_back(boost::intrusive_ptr<IImageLoader>((createImageLoaderTGA())));
-    m_unk_30.push_back(boost::intrusive_ptr<IImageLoader>((createImageLoaderPNG())));
-    m_unk_30.push_back(boost::intrusive_ptr<IImageLoader>((createImageLoaderPVR(driver))));
+    m_unk_30.push_back(createImageLoaderBMP());
+    m_unk_30.push_back(createImageLoaderTGA());
+    m_unk_30.push_back(createImageLoaderPNG());
+    m_unk_30.push_back(createImageLoaderPVR(driver));
 }
 
 boost::intrusive_ptr<CImage> CTextureManager::createImageFromFile(const char *fileName)

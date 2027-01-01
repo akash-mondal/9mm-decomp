@@ -349,7 +349,7 @@ void PostEffects::PostDraw(bool isFirstPass)
 
     const bool depthMask = driver->getDepthMask();
     driver->setDepthMask(false);
-    driver->draw(m_unk_60, glitch::video::CPrimitiveStream(boost::intrusive_ptr<glitch::video::IBuffer>(), 0, 4, 0, 4, 0xff, 4), NULL);
+    driver->draw(m_unk_60, glitch::video::CPrimitiveStream(0, 4, 0, 4, 0xff, 4), NULL);
     driver->setDepthMask(depthMask);
     driver->endScene2D();
 
@@ -393,14 +393,14 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
     copyTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(0), copyTexture, static_cast<glitch::video::E_TEXTURE_CUBE_MAP_FACE>(0), 0);
     copyTarget->addTarget(static_cast<glitch::video::IRenderTarget::E_ATTACHMENT_TYPE>(1), m_unk_58);
 
-    m_unk_78.m_unk_0 = 0;
-    m_unk_78.m_unk_4 = 0;
-    m_unk_78.m_unk_8 = k_srcSize.Width;
-    m_unk_78.m_unk_C = k_srcSize.Height;
-    m_unk_68.m_unk_0 = 0;
-    m_unk_68.m_unk_4 = 0;
-    m_unk_68.m_unk_8 = k_dstSize.Width;
-    m_unk_68.m_unk_C = k_dstSize.Height;
+    m_unk_78.UpperLeftCorner.X = 0;
+    m_unk_78.UpperLeftCorner.Y = 0;
+    m_unk_78.LowerRightCorner.X = k_srcSize.Width;
+    m_unk_78.LowerRightCorner.Y = k_srcSize.Height;
+    m_unk_68.UpperLeftCorner.X = 0;
+    m_unk_68.UpperLeftCorner.Y = 0;
+    m_unk_68.LowerRightCorner.X = k_dstSize.Width;
+    m_unk_68.LowerRightCorner.Y = k_dstSize.Height;
 
     m_unk_60 = glitch::video::CVertexStreams::allocate(1, 0);
     {
@@ -413,14 +413,14 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
         SQuadVertex *vertices = reinterpret_cast<SQuadVertex *>(vertexMap.m_vertex);
         const float scaleX = 1.0f / k_srcSize.Width;
         const float scaleY = 1.0f / k_srcSize.Height;
-        const float bottomV = m_unk_78.m_unk_C * scaleY;
-        const float rightU = m_unk_78.m_unk_8 * scaleX;
-        const float topV = m_unk_78.m_unk_4 * scaleY;
-        const float leftU = m_unk_78.m_unk_0 * scaleX;
-        const float bottom = static_cast<float>(m_unk_68.m_unk_C);
-        const float right = static_cast<float>(m_unk_68.m_unk_8);
-        const float top = static_cast<float>(m_unk_68.m_unk_4);
-        const float left = static_cast<float>(m_unk_68.m_unk_0);
+        const float bottomV = m_unk_78.LowerRightCorner.Y * scaleY;
+        const float rightU = m_unk_78.LowerRightCorner.X * scaleX;
+        const float topV = m_unk_78.UpperLeftCorner.Y * scaleY;
+        const float leftU = m_unk_78.UpperLeftCorner.X * scaleX;
+        const float bottom = static_cast<float>(m_unk_68.LowerRightCorner.Y);
+        const float right = static_cast<float>(m_unk_68.LowerRightCorner.X);
+        const float top = static_cast<float>(m_unk_68.UpperLeftCorner.Y);
+        const float left = static_cast<float>(m_unk_68.UpperLeftCorner.X);
         vertices[0].Pos.set(right, bottom, 0.0f);
         vertices[0].TCoords.set(rightU, bottomV);
         vertices[1].Pos.set(right, top, 0.0f);
@@ -446,14 +446,14 @@ PostEffects::PostEffects(glitch::scene::CSceneManager *sceneManager)
         SQuadVertex *vertices = reinterpret_cast<SQuadVertex *>(vertexMap.m_vertex);
         const float scaleX = 1.0f / k_srcSize.Width;
         const float scaleY = 1.0f / k_srcSize.Height;
-        const float bottomV = m_unk_78.m_unk_C * scaleY;
-        const float rightU = m_unk_78.m_unk_8 * scaleX;
-        const float topV = m_unk_78.m_unk_4 * scaleY;
-        const float leftU = m_unk_78.m_unk_0 * scaleX;
-        const float bottom = static_cast<float>(m_unk_68.m_unk_C);
-        const float right = static_cast<float>(m_unk_68.m_unk_8);
-        const float top = static_cast<float>(m_unk_68.m_unk_4);
-        const float left = static_cast<float>(m_unk_68.m_unk_0);
+        const float bottomV = m_unk_78.LowerRightCorner.Y * scaleY;
+        const float rightU = m_unk_78.LowerRightCorner.X * scaleX;
+        const float topV = m_unk_78.UpperLeftCorner.Y * scaleY;
+        const float leftU = m_unk_78.UpperLeftCorner.X * scaleX;
+        const float bottom = static_cast<float>(m_unk_68.LowerRightCorner.Y);
+        const float right = static_cast<float>(m_unk_68.LowerRightCorner.X);
+        const float top = static_cast<float>(m_unk_68.UpperLeftCorner.Y);
+        const float left = static_cast<float>(m_unk_68.UpperLeftCorner.X);
         vertices[0].Pos.set(right, bottom, 0.0f);
         vertices[0].TCoords.set(rightU, bottomV);
         vertices[1].Pos.set(right, top, 0.0f);

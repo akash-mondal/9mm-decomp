@@ -39,6 +39,13 @@ FingerSlideTrace::FingerSlideTrace()
     m_unk_8 = g_device->m_nullDriver->m_textureManager->getTexture("spot.tga", 0);
 }
 
+static inline std::deque<glitch::core::position2d<int> >::iterator EndMinusOne(std::deque<glitch::core::position2d<int> > &d)
+{
+    std::deque<glitch::core::position2d<int> >::iterator e = d.end();
+    --e;
+    return e;
+}
+
 void FingerSlideTrace::Draw()
 {
     if (m_unk_C.empty())
@@ -46,7 +53,7 @@ void FingerSlideTrace::Draw()
 
     int color = 3;
     for (std::deque<glitch::core::position2d<int> >::iterator current = m_unk_C.begin();
-         current != m_unk_C.end() - 1;
+         current != EndMinusOne(m_unk_C);
          ++current)
     {
         std::deque<glitch::core::position2d<int> >::iterator next = current + 1;
@@ -59,21 +66,23 @@ void FingerSlideTrace::DrawCircle(float radius, int x, int y)
 {
     glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
     glitch::core::recti source;
-    source.m_unk_0 = 0;
-    source.m_unk_4 = 0;
-    source.m_unk_8 = 0x20;
-    source.m_unk_C = 0x20;
+    source.UpperLeftCorner.X = 0;
+    source.UpperLeftCorner.Y = 0;
+    source.LowerRightCorner.X = 0x20;
+    source.LowerRightCorner.Y = 0x20;
     float diameter = radius + radius;
     float verticalScale = GetDeviceScaleFactor();
     float horizontalScale = GetDeviceScaleFactor();
-    int top = static_cast<int>((static_cast<float>(y) - radius) * GetDeviceScaleFactor());
-    int left = static_cast<int>((static_cast<float>(x) - radius) * GetDeviceScaleFactor());
+    float topScale = GetDeviceScaleFactor();
+    int top = static_cast<int>((static_cast<float>(y) - radius) * topScale);
+    float leftScale = GetDeviceScaleFactor();
+    int left = static_cast<int>((static_cast<float>(x) - radius) * leftScale);
 
     glitch::core::recti destination;
-    destination.m_unk_0 = left;
-    destination.m_unk_4 = top;
-    destination.m_unk_8 = left + static_cast<int>(diameter * horizontalScale);
-    destination.m_unk_C = top + static_cast<int>(diameter * verticalScale);
+    destination.UpperLeftCorner.X = left;
+    destination.UpperLeftCorner.Y = top;
+    destination.LowerRightCorner.X = left + static_cast<int>(diameter * horizontalScale);
+    destination.LowerRightCorner.Y = top + static_cast<int>(diameter * verticalScale);
 
     glitch::video::C2DDriver::draw2DImage(
         driver, m_unk_8, destination, source, 0, 0, true);
@@ -84,6 +93,4 @@ void FingerSlideTrace::SetFadingOut(bool fadingOut)
     m_fadingOut = fadingOut;
 }
 
-FingerSlideTrace::~FingerSlideTrace()
-{
-}
+DEFINED_IN_HEADER(FingerSlideTrace::~FingerSlideTrace() {})

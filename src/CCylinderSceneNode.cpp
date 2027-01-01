@@ -15,18 +15,6 @@ typedef glitch::video::detail::SMapBufferBase<glitch::video::E_BUFFER_MAP_ACCESS
 
 enum { FACE_NONE, FACE_FRONT, FACE_BACK, FACE_BOTH };
 
-static inline bool HasFront(int faceType)
-{
-    return faceType == FACE_FRONT || faceType == FACE_BOTH;
-}
-
-static inline bool HasBack(int faceType)
-{
-    return faceType == FACE_BACK || faceType == FACE_BOTH;
-}
-
-
-
 const glitch::core::aabbox3df &CCylinderSceneNode::getBoundingBox() const
 {
     return m_boundingBox;
@@ -168,6 +156,23 @@ void CCylinderSceneNode::ChangeNoSectors(int sectors)
 
 struct CylinderVertex
 {
+    void setPosition(float x, float y, float z)
+    {
+        position = glitch::core::vector3df(x, y, z);
+    }
+
+    void setColor(const glitch::video::SColor &c)
+    {
+        color = c;
+    }
+
+    void setPosition(const glitch::core::vector3df &p)
+    {
+        position.X = p.X;
+        position.Y = p.Y;
+        position.Z = p.Z;
+    }
+
     glitch::core::vector3df position;
     glitch::video::SColor color;
 };
@@ -194,49 +199,56 @@ void CCylinderSceneNode::GenerateCylinderVertices()
 
     CylinderVertex *vertices = reinterpret_cast<CylinderVertex *>(mapBuf.m_vertex);
 
-    const glitch::core::vector3df topCenter(0.0f, 0.0f, m_unk_13C);
-    const float topRadius = m_unk_138;
-    vertices[0].position = topCenter;
-    vertices[0].color = m_unk_118;
     int index = 1;
-    for (int i = 0; i < m_unk_140; i++) {
-        glitch::core::vector3df position(topRadius, 0.0f, topCenter.Z);
-        position.rotateXYBy(i * 360.0f / m_unk_140, topCenter);
-        vertices[index].position = position;
-        vertices[index].color = m_unk_118;
-        index++;
+    {
+        const float topHeight = m_unk_13C;
+        const glitch::core::vector3df topCenter(0.0f, 0.0f, topHeight);
+        const float topRadius = m_unk_138;
+        vertices[0].setPosition(0.0f, 0.0f, topHeight);
+        vertices[0].setColor(m_unk_118);
+
+        for (int i = 0; i < m_unk_140; i++) {
+            glitch::core::vector3df position(topRadius, 0.0f, topHeight);
+            position.rotateXYBy(i * 360.0f / m_unk_140, topCenter);
+            vertices[index].setPosition(position);
+            vertices[index].setColor(m_unk_118);
+            index++;
+        }
     }
 
-    const glitch::core::vector3df bottomCenter(0.0f, 0.0f, 0.0f);
-    const float bottomRadius = m_unk_138;
-    vertices[index].position = bottomCenter;
-    vertices[index].color = m_unk_11C;
-    index++;
-    for (int i = 0; i < m_unk_140; i++) {
-        glitch::core::vector3df position(bottomRadius, 0.0f, 0.0f);
-        position.rotateXYBy(i * 360.0f / m_unk_140, bottomCenter);
-        vertices[index].position = position;
-        vertices[index].color = m_unk_11C;
+    {
+        const glitch::core::vector3df bottomCenter(0.0f, 0.0f, 0.0f);
+        const float bottomRadius = m_unk_138;
+        vertices[index].setPosition(0.0f, 0.0f, 0.0f);
+        vertices[index].setColor(m_unk_11C);
         index++;
+        for (int i = 0; i < m_unk_140; i++) {
+            glitch::core::vector3df position(bottomRadius, 0.0f, 0.0f);
+            position.rotateXYBy(i * 360.0f / m_unk_140, bottomCenter);
+            vertices[index].setPosition(position);
+            vertices[index].setColor(m_unk_11C);
+            index++;
+        }
     }
 
+    int current = 1;
     for (int i = 0; i < m_unk_140; i++) {
-        vertices[index].position = vertices[i + 1].position;
+        vertices[index].position = vertices[current].position;
         vertices[index].color = (i & 1) ? m_unk_124 : m_unk_120;
         index++;
-        vertices[index].position = vertices[i == m_unk_140 - 1 ? 1 : i + 2].position;
+        vertices[index].position = vertices[i == m_unk_140 - 1 ? 1 : current + 1].position;
         vertices[index].color = (i & 1) ? m_unk_124 : m_unk_120;
         index++;
-        vertices[index].position = vertices[m_unk_140 + 1 + (i == m_unk_140 - 1 ? 1 : i + 2)].position;
+        vertices[index].position = vertices[m_unk_140 + 1 + (i == m_unk_140 - 1 ? 1 : current + 1)].position;
         vertices[index].color = (i & 1) ? m_unk_124 : m_unk_120;
         index++;
-        vertices[index].position = vertices[m_unk_140 + 1 + i + 1].position;
+        vertices[index].position = vertices[m_unk_140 + 1 + current].position;
         vertices[index].color = (i & 1) ? m_unk_124 : m_unk_120;
         index++;
+        current++;
     }
 
-    mapBuf.reset(boost::intrusive_ptr<glitch::video::IBuffer>(NULL),
-                 static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    mapBuf.reset(NULL, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
 }
 
 void CCylinderSceneNode::SetTopFaceType(int faceType)
@@ -371,7 +383,9 @@ void CCylinderSceneNode::GenerateCylinderIndices()
 
     const int capTriangles = m_unk_140 * 2;
     const int sideTriangles = m_unk_140 * 4;
-    const int indexCount = (capTriangles + m_unk_140) * 4 + (capTriangles + sideTriangles) * 2;
+    const int capIndices = (capTriangles + m_unk_140) * 4;
+    const int sideIndices = (capTriangles + sideTriangles) * 2;
+    const int indexCount = capIndices + sideIndices;
     if (indexCount <= 0)
         return;
 
@@ -391,155 +405,130 @@ void CCylinderSceneNode::GenerateCylinderIndices()
     m_unk_17C = 0;
     m_unk_180 = 0;
 
+    int vertex;
     if (m_unk_128 > FACE_NONE) {
-        int *count;
-        unsigned short *indices;
-        if (m_unk_118.Alpha == 0xff) {
-            count = &m_unk_17C;
-            indices = opaqueIndices;
-        } else {
-            count = &m_unk_180;
-            indices = transparentIndices;
-        }
+        unsigned short *const indices = m_unk_118.Alpha == 0xff ? opaqueIndices : transparentIndices;
+        int &count = m_unk_118.Alpha == 0xff ? m_unk_17C : m_unk_180;
+        vertex = 1;
         for (int i = 0; i < m_unk_144; i++) {
-            if (HasBack(m_unk_128)) {
-                indices[(*count)++] = 0;
-                indices[(*count)++] = i == m_unk_140 - 1 ? 1 : i + 2;
-                indices[(*count)++] = i + 1;
+            if (m_unk_128 == FACE_BACK || m_unk_128 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = i == m_unk_140 - 1 ? 1 : vertex + 1;
+                indices[count++] = vertex;
             }
-            if (HasFront(m_unk_128)) {
-                indices[(*count)++] = 0;
-                indices[(*count)++] = i + 1;
-                indices[(*count)++] = i == m_unk_140 - 1 ? 1 : i + 2;
+            if (m_unk_128 == FACE_FRONT || m_unk_128 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = vertex;
+                indices[count++] = i == m_unk_140 - 1 ? 1 : vertex + 1;
             }
+            vertex++;
         }
     }
 
     if (m_unk_12C > FACE_NONE) {
-        int *count;
-        unsigned short *indices;
-        if (m_unk_11C.Alpha == 0xff) {
-            count = &m_unk_17C;
-            indices = opaqueIndices;
-        } else {
-            count = &m_unk_180;
-            indices = transparentIndices;
-        }
+        unsigned short *const indices = m_unk_11C.Alpha == 0xff ? opaqueIndices : transparentIndices;
+        int &count = m_unk_11C.Alpha == 0xff ? m_unk_17C : m_unk_180;
+        vertex = m_unk_140 + 2;
         for (int i = 0; i < m_unk_144; i++) {
-            if (HasBack(m_unk_12C)) {
-                indices[(*count)++] = m_unk_140 + 1;
-                indices[(*count)++] = m_unk_140 + 2 + i;
-                indices[(*count)++] = i == m_unk_140 - 1 ? m_unk_140 + 2 : m_unk_140 + 3 + i;
+            if (m_unk_12C == FACE_BACK || m_unk_12C == FACE_BOTH) {
+                indices[count++] = m_unk_140 + 1;
+                indices[count++] = vertex;
+                indices[count++] = i == m_unk_140 - 1 ? m_unk_140 + 2 : vertex + 1;
             }
-            if (HasFront(m_unk_12C)) {
-                indices[(*count)++] = m_unk_140 + 1;
-                indices[(*count)++] = i == m_unk_140 - 1 ? m_unk_140 + 2 : m_unk_140 + 3 + i;
-                indices[(*count)++] = m_unk_140 + 2 + i;
+            if (m_unk_12C == FACE_FRONT || m_unk_12C == FACE_BOTH) {
+                indices[count++] = m_unk_140 + 1;
+                indices[count++] = i == m_unk_140 - 1 ? m_unk_140 + 2 : vertex + 1;
+                indices[count++] = vertex;
             }
+            vertex++;
         }
     }
 
-    int vertex = (m_unk_140 + 1) * 2;
+    vertex = (m_unk_140 + 1) * 2;
     for (int i = 0; i < m_unk_144; i++) {
         const glitch::video::SColor &color = (i & 1) ? m_unk_124 : m_unk_120;
-        int *count;
-        unsigned short *indices;
-        if (color.Alpha == 0xff) {
-            count = &m_unk_17C;
-            indices = opaqueIndices;
-        } else {
-            count = &m_unk_180;
-            indices = transparentIndices;
+        unsigned short *const indices = color.Alpha == 0xff ? opaqueIndices : transparentIndices;
+        int &count = color.Alpha == 0xff ? m_unk_17C : m_unk_180;
+        if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+            indices[count++] = vertex;
+            indices[count++] = vertex + 1;
+            indices[count++] = vertex + 2;
         }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = vertex;
-            indices[(*count)++] = vertex + 1;
-            indices[(*count)++] = vertex + 2;
+        if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+            indices[count++] = vertex;
+            indices[count++] = vertex + 2;
+            indices[count++] = vertex + 1;
         }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = vertex;
-            indices[(*count)++] = vertex + 2;
-            indices[(*count)++] = vertex + 1;
+        if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+            indices[count++] = vertex + 2;
+            indices[count++] = vertex + 3;
+            indices[count++] = vertex;
         }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = vertex + 2;
-            indices[(*count)++] = vertex + 3;
-            indices[(*count)++] = vertex;
-        }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = vertex + 2;
-            indices[(*count)++] = vertex;
-            indices[(*count)++] = vertex + 3;
+        if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+            indices[count++] = vertex + 2;
+            indices[count++] = vertex;
+            indices[count++] = vertex + 3;
         }
         vertex += 4;
     }
 
     if (isOpen) {
-        int *count;
-        unsigned short *indices;
-
         vertex -= 4;
-        const glitch::video::SColor &color = (m_unk_144 & 1) ? m_unk_120 : m_unk_124;
-        if (m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && color.Alpha == 0xff) {
-            count = &m_unk_17C;
-            indices = opaqueIndices;
-        } else {
-            count = &m_unk_180;
-            indices = transparentIndices;
-        }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = vertex + 1;
-            indices[(*count)++] = 0;
-            indices[(*count)++] = vertex + 2;
-        }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = vertex + 1;
-            indices[(*count)++] = vertex + 2;
-            indices[(*count)++] = 0;
-        }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = 0;
-            indices[(*count)++] = m_unk_140 + 1;
-            indices[(*count)++] = vertex + 2;
-        }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = 0;
-            indices[(*count)++] = vertex + 2;
-            indices[(*count)++] = m_unk_140 + 1;
+        const glitch::video::SColor &color = (m_unk_144 & 1) == 0 ? m_unk_124 : m_unk_120;
+        {
+            unsigned short *const indices = m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && color.Alpha == 0xff ? opaqueIndices : transparentIndices;
+            int &count = m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && color.Alpha == 0xff ? m_unk_17C : m_unk_180;
+            if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+                indices[count++] = vertex + 1;
+                indices[count++] = 0;
+                indices[count++] = vertex + 2;
+            }
+            if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+                indices[count++] = vertex + 1;
+                indices[count++] = vertex + 2;
+                indices[count++] = 0;
+            }
+            if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = m_unk_140 + 1;
+                indices[count++] = vertex + 2;
+            }
+            if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = vertex + 2;
+                indices[count++] = m_unk_140 + 1;
+            }
         }
 
         vertex = (m_unk_140 + 1) * 2;
-        if (m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && m_unk_120.Alpha == 0xff) {
-            count = &m_unk_17C;
-            indices = opaqueIndices;
-        } else {
-            count = &m_unk_180;
-            indices = transparentIndices;
-        }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = vertex;
-            indices[(*count)++] = vertex + 3;
-            indices[(*count)++] = 0;
-        }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = vertex;
-            indices[(*count)++] = 0;
-            indices[(*count)++] = vertex + 3;
-        }
-        if (HasBack(m_unk_130)) {
-            indices[(*count)++] = 0;
-            indices[(*count)++] = vertex + 3;
-            indices[(*count)++] = m_unk_140 + 1;
-        }
-        if (HasFront(m_unk_130)) {
-            indices[(*count)++] = 0;
-            indices[(*count)++] = m_unk_140 + 1;
-            indices[(*count)++] = vertex + 3;
+        {
+            unsigned short *const indices = m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && m_unk_120.Alpha == 0xff ? opaqueIndices : transparentIndices;
+            int &count = m_unk_118.Alpha == 0xff && m_unk_11C.Alpha == 0xff && m_unk_120.Alpha == 0xff ? m_unk_17C : m_unk_180;
+            if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+                indices[count++] = vertex;
+                indices[count++] = vertex + 3;
+                indices[count++] = 0;
+            }
+            if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+                indices[count++] = vertex;
+                indices[count++] = 0;
+                indices[count++] = vertex + 3;
+            }
+            if (m_unk_130 == FACE_BACK || m_unk_130 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = vertex + 3;
+                indices[count++] = m_unk_140 + 1;
+            }
+            if (m_unk_130 == FACE_FRONT || m_unk_130 == FACE_BOTH) {
+                indices[count++] = 0;
+                indices[count++] = m_unk_140 + 1;
+                indices[count++] = vertex + 3;
+            }
         }
     }
 
-    opaqueBuffer.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
-    transparentBuffer.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    opaqueBuffer.reset(0, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
+    transparentBuffer.reset(0, static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4));
 }
 
 CCylinderSceneNode::~CCylinderSceneNode()

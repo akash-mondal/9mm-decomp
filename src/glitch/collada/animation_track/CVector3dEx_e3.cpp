@@ -33,10 +33,16 @@ void CVector3dEx::getBlendedValueEx(void *values, float *weights, int count, voi
 
 void CVector3dEx::getBlendedValueEx(void *values, float *weights, int count, void *result, float ratio)
 {
+    const float r = ratio;
     core::vector3df value(0.0f, 0.0f, 0.0f);
     getBlendedValueEx(values, weights, count, &value);
     core::vector3df *target = static_cast<core::vector3df *>(result);
-    *target = value * ratio + *target * (1.0f - ratio);
+    const float z = value.Z * r + target->Z * (1.0f - r);
+    const float y = value.Y * r + target->Y * (1.0f - r);
+    const float x = value.X * r + target->X * (1.0f - r);
+    target->X = x;
+    target->Y = y;
+    target->Z = z;
 }
 
 void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKey, int key, void *result)
@@ -59,7 +65,9 @@ void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key
     core::vector3df value(0.0f, 0.0f, 0.0f);
     getKeyBasedValueEx(accessor, key, &value);
     core::vector3df *target = static_cast<core::vector3df *>(result);
-    *target = value * ratio + *target * (1.0f - ratio);
+    const core::vector3df a = value * ratio;
+    const core::vector3df b = *target * (1.0f - ratio);
+    *target = a + b;
 }
 
 void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *result)
@@ -77,3 +85,8 @@ void CVector3dEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key
 }
 
 }}}
+
+void glitch::collada::animation_track::CVector3dEx::getIdentityValue(void *value) const
+{
+    static_cast<core::vector3df *>(value)->set(0.0f, 0.0f, 0.0f);
+}

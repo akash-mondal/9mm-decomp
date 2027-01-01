@@ -97,11 +97,28 @@ bool default_bitmap_font_entity::get_char_image(bitmap_glyph_data *data, unsigne
         if (count > m_unk_2C.size())
             m_unk_2C.resize(count);
         if (count > 0)
-            decode_pixels(glyph, count, &m_unk_2C[0]);
-        data->m_unk_8 = 4 * width;
-        data->m_unk_0 = width;
-        data->m_unk_4 = height;
+        {
+            unsigned int *out = &m_unk_2C[0];
+            int pos = 0;
+            int i = 0;
+            unsigned int value = 0;
+            while (i < count) {
+                const int control = glyph[pos++];
+                const int run = (control & 0x7f) + 1;
+                const int repeat = control & 0x80;
+                for (int j = 0; j < run; ++j) {
+                    if (repeat == 0 || j == 0) {
+                        value = be32(glyph + pos);
+                        pos += 4;
+                    }
+                    out[i++] = value;
+                }
+            }
+        }
+        data->m_unk_0 = 4 * width;
         data->m_unk_C = m_unk_2C.size() > 0 ? reinterpret_cast<const char *>(&m_unk_2C[0]) : NULL;
+        data->m_unk_4 = width;
+        data->m_unk_8 = height;
     }
 
     if (metrics) {
@@ -120,6 +137,10 @@ static inline tu_stringi make_stringi(const tu_string &s)
     return *reinterpret_cast<const tu_stringi *>(&copy);
 }
 
+static inline tu_stringi mk_key(const tu_string &s)
+{
+    return s;
+}
 bitmap_font_entity *bitmap_glyph_provider::get_font_entity(const tu_string &name, bool is_bold, bool is_italic)
 {
     tu_string key(name);
@@ -129,7 +150,7 @@ bitmap_font_entity *bitmap_glyph_provider::get_font_entity(const tu_string &name
         key += "I";
 
     smart_ptr<bitmap_font_entity> entity;
-    if (!m_unk_4.get(make_stringi(key), &entity)) {
+    if (!m_unk_4.get(key, &entity)) {
         char fontfile[256];
         std::memset(fontfile, 0, sizeof(fontfile));
         const char *name_str = name.c_str();
@@ -142,14 +163,14 @@ bitmap_font_entity *bitmap_glyph_provider::get_font_entity(const tu_string &name
                     default_bitmap_font_entity *def_loaded = static_cast<default_bitmap_font_entity *>(loaded);
                     if (std::strcmp(def_loaded->m_tu_string.c_str(), fontfile) == 0) {
                         smart_ptr<bitmap_font_entity> shared(loaded);
-                        m_unk_4.add(make_stringi(key), shared);
+                        m_unk_4.add(key, shared);
                         return loaded;
                     }
                 }
             }
-            entity = get_font_entity_impl(tu_string(fontfile));
+            entity = get_font_entity_impl(fontfile);
         }
-        m_unk_4.set(make_stringi(key), entity);
+        m_unk_4[key] = entity;
     }
     return entity.get_ptr();
 }

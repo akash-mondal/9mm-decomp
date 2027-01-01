@@ -442,8 +442,8 @@ void Application::_Update(int time)
 
     if (CLevel::s_bDebugInfo) {
         glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
-        const int textureBindings = driver->getTextureBindingCount();
-        const int drawCalls = driver->getDrawCallCount();
+        const unsigned int textureBindings = driver->getTextureBindingCount();
+        const unsigned int drawCalls = driver->getDrawCallCount();
         const int drawCalls2D = driver->getDrawCall2DCount();
 
         float fov = 0.0f;
@@ -681,7 +681,7 @@ void Application::LoadStrings(const char *name)
     }
 
     path = name;
-    glitch::io::IReadFile *mapFile = GetFileSystem()->createAndOpenFile((path + "_map.bin").c_str());
+    glitch::io::IReadFile *mapFile = g_device->m_fileSystem->createAndOpenFile((path + "_map.bin").c_str());
     if (!mapFile) {
         (path + "_map.bin").c_str();
         printf("assert %s failed(%d) %s\n", "false", 956, APPLICATION_CPP);
@@ -866,8 +866,8 @@ void Application::DrawRectangle(glitch::video::SColor color, const glitch::core:
     glitch::video::IVideoDriver *driver = g_device->m_nullDriver;
     glitch::video::SColor colors[4] = { color, color, color, color };
     glitch::video::C2DDriver::set2DTexture(driver, 0, false);
-    glitch::core::recti area(rect.m_unk_0 * GetDeviceScaleFactor(), rect.m_unk_4 * GetDeviceScaleFactor(),
-                             rect.m_unk_8 * GetDeviceScaleFactor(), rect.m_unk_C * GetDeviceScaleFactor());
+    glitch::core::recti area(rect.UpperLeftCorner.X * GetDeviceScaleFactor(), rect.UpperLeftCorner.Y * GetDeviceScaleFactor(),
+                             rect.LowerRightCorner.X * GetDeviceScaleFactor(), rect.LowerRightCorner.Y * GetDeviceScaleFactor());
     glitch::video::C2DDriver::draw2DRectangle(driver, area, area, colors, 0);
 }
 

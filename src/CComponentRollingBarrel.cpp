@@ -26,10 +26,6 @@ void std::basic_string<char, std::char_traits<char>,
 #include "game/CComponentRollingBarrel.h"
 #include "game/CMemoryStream.h"
 
-CComponentRollingBarrel::CComponentRollingBarrel()
-{
-}
-
 void CComponentRollingBarrel::Load(CMemoryStream *stream)
 {
     stream->ReadString(m_unk_4);

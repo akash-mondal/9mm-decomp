@@ -20,7 +20,6 @@ GyroscopeMacOSX::~GyroscopeMacOSX()
     Singleton = 0;
 }
 
-// place unknown
 bool GyroscopeMacOSX::onEvent(const glitch::SEvent &)
 {
     return false;

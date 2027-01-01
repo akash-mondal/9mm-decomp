@@ -53,12 +53,6 @@ struct ITerrainTriangleSelector : ITriangleSelector
 	virtual void setTriangleData(CTerrainSceneNode *node, int lod) = 0;
 };
 
-static inline unsigned int getIndexTypeSize(video::E_INDEX_TYPE type)
-{
-	static const int sizes[] = { 1, 2, 4 };
-	return sizes[type];
-}
-
 typedef video::SVertexStream::SMapBuffer<core::vector3df> Vector3Stream;
 typedef video::SVertexStream::SMapBuffer<core::vector2df> Vector2Stream;
 typedef video::SVertexStream::SMapBuffer<video::SColor> ColorStream;
@@ -163,7 +157,7 @@ float CTerrainSceneNode::getHeight(float x, float z) const
 
 	if (X >= 0 && X < size - 1 && Z >= 0 && Z < size - 1)
 	{
-		const SVertexReader<core::vector3df> positions(m_mesh->getMeshBuffer(0)->m_unk_8->getStreams()[0]);
+		const SVertexReader<core::vector3df> positions = SVertexReader<core::vector3df>(getPositions(m_mesh->getMeshBuffer(0)->m_unk_8));
 		const core::vector3df &a = positions[X * size + Z];
 		const core::vector3df &b = positions[(X + 1) * size + Z];
 		const core::vector3df &c = positions[X * size + (Z + 1)];
@@ -431,7 +425,7 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 	const unsigned long indexCount = m_terrainData.m_unk_4C * m_terrainData.m_unk_4C * 6 *
 		m_terrainData.m_unk_48 * m_terrainData.m_unk_48;
 	const video::E_INDEX_TYPE indexType = numVertices < 65535 ? video::EIT_16BIT : video::EIT_32BIT;
-	const unsigned int indexSize = indexCount * getIndexTypeSize(indexType);
+	const unsigned int indexSize = indexCount * video::getIndexTypeSize(indexType);
 	indexBuffer->reset(indexSize, new unsigned char[indexSize], true);
 
 	video::CPrimitiveStream &primitives = m_meshBuffer->m_primitiveStream;
@@ -452,20 +446,17 @@ bool CTerrainSceneNode::loadHeightMap(glitch::io::IReadFile *file, glitch::video
 
 void CTerrainSceneNode::smoothTerrain(const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &mb, int smoothFactor)
 {
-	Vector3Stream positions(mb->m_unk_8->getStreams()[0], MAP_READ_WRITE);
+	Vector3Stream positions(getPositions(mb->m_unk_8), MAP_READ_WRITE);
 
 	for (int run = 0; run < smoothFactor; ++run)
 	{
 		int yd = m_terrainData.m_unk_0;
 		for (int y = 1; y < m_terrainData.m_unk_0 - 1; ++y)
 		{
-			for (int x = 1; x < m_terrainData.m_unk_0 - 1; ++x)
+			int i = yd;
+			for (int x = 1; x < m_terrainData.m_unk_0 - 1; ++x, ++i)
 			{
-				positions[x + yd].Y =
-					(positions[x-1 + yd].Y +
-					positions[x+1 + yd].Y +
-					positions[x   + yd - m_terrainData.m_unk_0].Y +
-					positions[x   + yd - m_terrainData.m_unk_0].Y) * 0.25f;
+				positions[i+1].Y = (positions[i].Y + positions[i+2].Y + positions[i+1 - m_terrainData.m_unk_0].Y + positions[i+1 - m_terrainData.m_unk_0].Y) * 0.25f;
 			}
 			yd += m_terrainData.m_unk_0;
 		}
@@ -477,7 +468,7 @@ void CTerrainSceneNode::calculateNormals(const boost::intrusive_ptr<glitch::scen
 		if (!(mb->m_unk_8->m_unk_4 & NORMAL_BIT))
 			return;
 
-		Vector3Stream positions(mb->m_unk_8->getStreams()[0], MAP_READ_WRITE);
+		Vector3Stream positions(getPositions(mb->m_unk_8), MAP_READ_WRITE);
 		Vector3Stream normals(mb->m_unk_8->getStreams()[static_cast<unsigned char>(mb->m_unk_8->m_unk_C + 1)], MAP_READ_WRITE);
 
 		int count;
@@ -689,8 +680,8 @@ void CTerrainSceneNode::scaleTexture(float resolution, float resolution2)
 	const float resBySize = resolution / (float)(m_terrainData.m_unk_0-1);
 	const float res2BySize = resolution2 / (float)(m_terrainData.m_unk_0-1);
 	unsigned int index = 0;
-	float xval = 0.f;
 	float x2val = 0.f;
+	float xval = 0.f;
 	for (int x=0; x<m_terrainData.m_unk_0; ++x)
 	{
 		float zval=0.f;
@@ -788,22 +779,24 @@ void CTerrainSceneNode::calculatePatchData()
 
 void CTerrainSceneNode::render(void *data)
 {
-	if (!(m_unk_108 & 1) || !m_sceneManager->m_cameraSceneNode)
+	if (!(read_again(m_unk_108) & 1) || !m_sceneManager->m_cameraSceneNode)
 		return;
 
-	if (!m_mesh->getMeshBufferCount())
-		return;
-
-	video::IVideoDriver* driver = m_sceneManager->m_unk_14;
-
-	driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
-
-	if (data)
+	for (; m_mesh->getMeshBufferCount(); )
 	{
-		driver->setMaterial(m_mesh->getMaterial(0), m_mesh->getMaterialVertexAttributeMap(0));
-		driver->drawMeshBuffer(m_meshBuffer);
+		video::IVideoDriver* driver = m_sceneManager->m_unk_14;
+
+		driver->setTransform(video::ETS_WORLD, core::IdentityMatrix);
+
+		if (data)
+		{
+			driver->setMaterial(m_mesh->getMaterial(0), m_mesh->getMaterialVertexAttributeMap(0));
+			driver->drawMeshBuffer(m_meshBuffer);
+		}
+		break;
 	}
 }
+
 
 bool CTerrainSceneNode::onRegisterSceneNode()
 {
@@ -914,7 +907,7 @@ void CTerrainSceneNode::preRenderIndicesCalculations()
 {
 	const video::CPrimitiveStream& indices = m_meshBuffer->m_primitiveStream;
 
-	const int indexType = indices.m_unk_14;
+	const video::E_INDEX_TYPE indexType = static_cast<video::E_INDEX_TYPE>(indices.m_unk_14);
 	switch (indexType)
 	{
 		case video::EIT_16BIT:

@@ -227,12 +227,11 @@ CSceneNodeAnimator *CColladaDatabase::constructAnimator() const
             ++animatedImageCount;
     }
 
-    if (!collada->m_animations.m_count && !animatedImageCount && !collada->m_eventsTrack)
-        return 0;
-    CSceneNodeAnimator *animator;
-    {
+    CSceneNodeAnimator *animator = 0;
+    if (collada->m_animations.m_count || animatedImageCount || collada->m_eventsTrack) {
         animator = m_colladaFactory->createAnimator(*this, &collada->m_animationClips);
-        for (int i = 0; i < getCollada()->m_animations.m_count; ++i) {
+        const int animCount = getCollada()->m_animations.m_count;
+        for (int i = 0; i < animCount; ++i) {
             SAnimation *animation = &getCollada()->m_animations.m_items[i];
             if (animation->m_unk_14)
                 animator->addAnimationTrack(animation);
@@ -256,7 +255,8 @@ CLightSceneNode *CColladaDatabase::constructLight(SLight *light, CRootSceneNode 
 {
     CLightSceneNode *node = 0;
     if (light) {
-        node = m_colladaFactory->createLight(*this, light);
+        CLightSceneNode *created = m_colladaFactory->createLight(*this, light);
+        node = created;
         root->addLight(node);
     }
     return node;
@@ -492,10 +492,10 @@ SAnimation *CColladaDatabase::getAnimation(const char *target, SChannel::Type ty
     for (int i = 0; i < collada->m_animations.m_count; ++i) {
         SAnimation *animation = &collada->m_animations.m_items[i];
         const SChannel *channel = animation->m_unk_10;
-        if (channel->m_unk_8 != type)
-            continue;
-        if (!strcasecmp(channel->m_parameterName, parameterName) && !strcmp(channel->m_unk_4, target))
+        const bool isFlag6 = channel->m_unk_8 == type && !strcasecmp(channel->m_parameterName, parameterName) && !strcmp(channel->m_unk_4, target);
+        if (isFlag6) {
             return animation;
+        }
     }
     return 0;
 }
@@ -539,8 +539,9 @@ SNode *CColladaDatabase::getNode(const char *name) const
 SAnimation *CColladaDatabase::getAnimation(const char *target, SChannel::Type type, unsigned char index) const
 {
     const unsigned char flag = index;
+    int count;
     SCollada *collada = getCollada();
-    const int count = collada->m_animations.m_count;
+    count = collada->m_animations.m_count;
     for (int i = 0; i < count; ++i) {
         SAnimation *animation = &collada->m_animations.m_items[i];
         const SChannel *channel = animation->m_unk_10;
@@ -697,7 +698,7 @@ boost::intrusive_ptr<IMesh> CColladaDatabase::constructController(video::IVideoD
             SMaterial *description = instanceMaterial.m_unk_0 ? getMaterial(instanceMaterial.m_unk_0, instanceMaterial.m_unk_4 + 1)
                                                               : &getCollada()->m_materials.m_items[instanceMaterial.m_unk_8];
             boost::intrusive_ptr<video::CMaterial> material = root->getMaterial(description, driver);
-            mesh->setMaterial(i, material, boost::intrusive_ptr<video::CMaterialVertexAttributeMap>());
+            mesh->setMaterial(i, material, 0);
         }
         mesh->init(driver, keepBuffers);
         for (int i = 0; i < instance->m_unk_C; ++i) {
@@ -832,7 +833,8 @@ CSceneNode *CColladaDatabase::constructNode(video::IVideoDriver *driver, SNode *
     node->setName(description->m_unk_4);
     const core::vector3df position(description->m_unk_C);
     node->setPosition(position);
-    node->setRotation(core::quaternion(description->m_unk_18));
+    const core::quaternion rotation(description->m_unk_18);
+    node->setRotation(rotation);
     node->setScale(core::vector3df(description->m_unk_28));
     node->setVisible(description->m_unk_34 != 0);
 
@@ -869,11 +871,12 @@ CRootSceneNode *CColladaDatabase::constructVisualScene(video::IVideoDriver *driv
 CRootSceneNode *CColladaDatabase::constructScene(video::IVideoDriver *driver) const
 {
     CRootSceneNode *root = 0;
-    if (m_resFile) {
+    CResFile *resFile = m_resFile;
+    if (resFile) {
         root = m_colladaFactory->createScene(*this);
-        for (int i = 0; i < getCollada()->m_scenes.m_count; ++i) {
-            if (getCollada()->m_scenes.m_items[i].m_type == SNode::SInstance::VISUAL_SCENE)
-                constructVisualScene(driver, getCollada()->m_scenes.m_items[i].m_url->m_url + 1, root);
+        for (int i = 0; i < static_cast<SCollada **>(resFile->m_file.m_unk_0)[8]->m_scenes.m_count; ++i) {
+            if (static_cast<SCollada **>(resFile->m_file.m_unk_0)[8]->m_scenes.m_items[i].m_type == SNode::SInstance::VISUAL_SCENE)
+                constructVisualScene(driver, static_cast<SCollada **>(resFile->m_file.m_unk_0)[8]->m_scenes.m_items[i].m_url->m_url + 1, root);
         }
         root->onPostLoad();
         root->resolveURLs();
@@ -909,7 +912,16 @@ CRootSceneNode *CColladaDatabase::constructScene(video::IVideoDriver *driver, co
 
 boost::intrusive_ptr<video::CMaterialRenderer> CColladaDatabase::constructEffect(video::IVideoDriver *driver, const char *name, CRootSceneNode *root) const
 {
-    return constructEffect(driver, findByName(getCollada()->m_effects, name), root);
+    CResFile *resFile = m_resFile;
+    const int count = getCollada()->m_effects.m_count;
+    SEffect *effect = 0;
+    for (int i = 0; i < count; ++i) {
+        if (strcmp(getCollada()->m_effects.m_items[i].m_unk_0, name) == 0) {
+            effect = &getCollada()->m_effects.m_items[i];
+            break;
+        }
+    }
+    return constructEffect(driver, effect, root);
 }
 
 void *CColladaDatabase::find(const char *name, unsigned int &kinds) const
@@ -988,13 +1000,12 @@ boost::intrusive_ptr<video::CMaterial> CColladaDatabase::constructMaterial(video
         if (directory[directory.size() - 1] != '\\' && directory[directory.size() - 1] != '/')
             directory.append("/");
         const bool added = fileSystem->addFolderFileArchive(directory.c_str(), true, true);
-        boost::intrusive_ptr<video::CMaterial> result = m_colladaFactory->createMaterial(*this, driver, material, root);
+        const boost::intrusive_ptr<video::CMaterial> built = m_colladaFactory->createMaterial(*this, driver, material, root);
         if (added)
             fileSystem->removeFileArchive(directory.c_str());
-        return result;
+        return built;
     }
-    boost::intrusive_ptr<video::CMaterial> result = m_colladaFactory->createMaterial(*this, driver, material, root);
-    return result;
+    return m_colladaFactory->createMaterial(*this, driver, material, root);
 }
 
 boost::intrusive_ptr<video::CMaterial> CColladaDatabase::constructMaterial(video::IVideoDriver *driver, const char *name, CRootSceneNode *root) const
@@ -1046,7 +1057,8 @@ bool CColladaDatabase::getDefaultValue(const char *target, SChannel::Type type, 
         break;
     case SChannel::TYPE_86: {
         SMaterial *material;
-        if (findByName(getCollada()->m_materials, target, material)) {
+        const SCollada *collada = getCollada();
+        if (findByName(collada->m_materials, target, material)) {
             const int parameterCount = material->m_parameterCount;
             for (int i = 0; i < parameterCount; ++i) {
                 if (*static_cast<const char **>(parameter) == material->m_parameters[i].m_unk_4)

@@ -54,8 +54,8 @@ void CAnimatedMeshSceneNode::render(void *)
 
 	++m_unk_144;
 
-	const int frame = static_cast<int>(getFrameNr());
-	boost::intrusive_ptr<IMesh> mesh = m_unk_118->getMesh(frame, 255, m_startFrame, m_endFrame);
+	float frameNr = getFrameNr();
+	boost::intrusive_ptr<IMesh> mesh = m_unk_118->getMesh(static_cast<int>(frameNr), 255, m_startFrame, m_endFrame);
 
 	driver->setTransform(static_cast<video::E_TRANSFORMATION_STATE>(1), m_absoluteTransformation);
 
@@ -104,9 +104,9 @@ ISceneNode *CAnimatedMeshSceneNode::clone()
 bool CAnimatedMeshSceneNode::onRegisterSceneNode()
 {
 	m_unk_144 = 0;
-	const unsigned int count = getMaterialCount();
-	int solidCount = 0;
 	int transparentCount = 0;
+	int solidCount = 0;
+	const unsigned int count = getMaterialCount();
 
 	// Count transparent and solid materials in this scene node.
 	for (unsigned int i = 0; i < count; ++i)
@@ -131,6 +131,7 @@ bool CAnimatedMeshSceneNode::onRegisterSceneNode()
 
 	return true;
 }
+
 
 void CAnimatedMeshSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
@@ -196,12 +197,16 @@ CShadowVolumeSceneNode *CAnimatedMeshSceneNode::addShadowVolumeSceneNode(const b
 	return m_shadowVolumeSceneNode;
 }
 
+static inline const CMeshCache *getMeshCacheOf(const CAnimatedMeshSceneNode *node)
+{
+	return node->m_sceneManager->m_meshCache;
+}
+
 void CAnimatedMeshSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
 	ISceneNode::serializeAttributes(out, options);
 
-	const CMeshCache *meshCache = m_sceneManager->m_meshCache;
-	out->addString("Mesh", meshCache->getMeshFilename(boost::intrusive_ptr<const IAnimatedMesh>(m_unk_118)));
+	out->addString("Mesh", getMeshCacheOf(this)->getMeshFilename(boost::intrusive_ptr<const IAnimatedMesh>(m_unk_118)));
 	out->addBool("Looping", m_looping);
 	out->addFloat("FramesPerSecond", m_framesPerSecond);
 }

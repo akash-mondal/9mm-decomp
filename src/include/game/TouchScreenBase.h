@@ -4,6 +4,7 @@
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
 #include "game/IUpdatable.h"
+#include "glitch/core/rect.h"
 
 // size about 0x14 (never allocated alone)
 struct TouchScreenBase : IUpdatable {
@@ -21,14 +22,11 @@ struct TouchScreenBase : IUpdatable {
     TouchScreenBase(E_TouchPriority); // 0x7d5e
 
     E_TouchPriority m_unk_4; // +0x4
-    short m_rect; // +0x8
-    short m_unk_A; // +0xA
-    short m_unk_C; // +0xC
-    short m_unk_E; // +0xE
+    glitch::core::rect<short> m_rect; // +0x8
     bool m_unk_10; // +0x10
     char pad_11[3]; // +0x11
 };
 SIZE_IS(TouchScreenBase, 0x14); // estimated
 AT(TouchScreenBase, m_unk_4, 0x4);
-AT(TouchScreenBase, m_unk_C, 0xC);
+AT(TouchScreenBase, m_rect, 0x8);
 AT(TouchScreenBase, m_unk_10, 0x10);

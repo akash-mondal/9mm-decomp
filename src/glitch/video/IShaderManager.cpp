@@ -25,7 +25,7 @@ namespace glitch { namespace video {
 void IShaderManager::init(IVideoDriver *driver, bool addDefaultSearchPath)
 {
     m_videoDriver = driver;
-    boost::intrusive_ptr<io::IFileSystem> fileSystem = driver->m_device->m_fileSystem;
+    const boost::intrusive_ptr<io::IFileSystem> fileSystem = driver->m_device->m_fileSystem;
     m_unk_3C = fileSystem->getWorkingDirectory();
     if (addDefaultSearchPath) {
         addShaderSearchPath(m_unk_3C.c_str(), false);

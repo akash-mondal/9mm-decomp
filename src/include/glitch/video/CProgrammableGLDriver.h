@@ -8,7 +8,7 @@
 
 namespace glitch { namespace video {
 // size about 0xD30 (never allocated alone), from glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler>
-template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<T0>, glitch::video::detail::CProgrammableGLFunctionPointerSet> {
+template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDriver<glitch::video::CProgrammableGLDriver<T0>, glitch::video::detail::CProgrammableGLFunctionPointerSet> , T0 {
     typedef glitch::video::detail::driver::SRenderState SRenderState;
     virtual ~CProgrammableGLDriver(); // slot +0x00
     virtual glitch::video::E_DRIVER_TYPE getDriverType() const; // slot +0x3C 0x37fd54
@@ -28,7 +28,7 @@ template<typename T0> struct CProgrammableGLDriver : glitch::video::CCommonGLDri
     bool commitCurrentMaterialIndirectParameters(unsigned char, const glitch::video::CVertexStreams *, const unsigned char *); // 0x3812c8
     template<typename M0> void commitCurrentMaterialParametersAux(const glitch::video::CGLSLShader *, const M0 *, const glitch::video::SShaderParameterBinding *, const glitch::video::SShaderParameterBinding *); // 0x385906
 
-    T0 m_cglslShaderHandler; // +0x790
+    // the shader handler is the second base class // +0x790
     int m_unk_794; // +0x794
     glitch::core::matrix4 m_unk_798[3]; // +0x798, by E_TRANSFORMATION_STATE
     glitch::core::matrix4 m_unk_864[18]; // +0x864, products, inverse and transposed matrices of the three

@@ -101,6 +101,7 @@ int VoxMSWavSubDecoderPCM::Decode(void *out, int size)
     return decoded;
 }
 
+
 int VoxMSWavSubDecoderPCM::Seek(unsigned int position)
 {
     if (m_unk_1C < position) {

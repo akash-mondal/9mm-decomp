@@ -55,7 +55,7 @@ default_bitmap_font_entity::default_bitmap_font_entity(bitmap_glyph_provider *pr
         m_tu_file->set_position(0);
         m_tu_file->read_fully(&m_unk_4C, -1);
 
-        if (provider->m_unk_8) {
+        if (m_bitmap_glyph_provider->m_unk_8) {
             m_unk_5C = new (swf::MEM_HINT_0) membuf();
             m_unk_5C->resize(file_size - m_unk_4C.m_unk_0);
             m_tu_file->read_fully(m_unk_5C, -1);

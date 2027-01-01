@@ -30,6 +30,12 @@ static inline void env_drop(as_environment *env, int count)
     env->m_as_value.resize(env->m_as_value.size() - count);
 }
 
+static inline as_value get_method_value(as_environment *env, const char *method_name, array<with_stack_entry> &dummy_with_stack)
+{
+    tu_string name(method_name);
+    return env->get_variable(name, dummy_with_stack, NULL);
+}
+
 tu_string call_method(
     as_environment *env,
     as_object *this_ptr,
@@ -37,17 +43,17 @@ tu_string call_method(
     const as_value *arguments,
     int argument_count)
 {
-    int starting_index = env_get_top_index(env);
+    int starting_index = env->m_as_value.size();
     for (int i = argument_count - 1; i >= 0; --i) {
         env->push(arguments[i]);
     }
 
     array<with_stack_entry> dummy_with_stack;
-    tu_string name(method_name);
-    as_value method = env->get_variable(name, dummy_with_stack, NULL);
+    as_value method = get_method_value(env, method_name, dummy_with_stack);
 
-    int nargs = env_get_top_index(env) - starting_index;
-    as_value result = ::gameswf::call_method(method, env, as_value(this_ptr), nargs, env_get_top_index(env), method_name);
+    int nargs = env->m_as_value.size() - starting_index;
+    const as_value this_value(this_ptr);
+    as_value result = ::gameswf::call_method(method, env, this_value, nargs, env->m_as_value.size() - 1, method_name);
     env_drop(env, nargs);
 
     if (result.m_unk_1 != 0) {

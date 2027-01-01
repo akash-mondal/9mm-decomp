@@ -224,39 +224,39 @@ static inline bool hasFeature(const glitch::video::IVideoDriver *driver, unsigne
 
 void bitmap_info_ogl::layout()
 {
-    if (m_unk_10)
-        return;
+    if (!m_unk_10) {
+        char name[64];
+        sprintf(name, "bitmap_info_ogl_0x%x", this);
 
-    char name[64];
-    sprintf(name, "bitmap_info_ogl_0x%x", this);
+        glitch::video::SScopedDriverOption option(m_videoDriver, glitch::video::EVDO_16, false);
 
-    glitch::video::SScopedDriverOption option(m_videoDriver, glitch::video::EVDO_16, false);
+        glitch::video::CTextureManager *textureManager = m_videoDriver->m_textureManager;
+        ScopedTiling tiling(textureManager, m_unk_C);
 
-    ScopedTiling tiling(m_videoDriver->m_textureManager, m_unk_C);
-
-    if (m_unk_18) {
-        if (m_unk_C && hasFeature(m_videoDriver, 0x2000) && hasFeature(m_videoDriver, 0x4000)
-            && !(g_00514238[m_unk_18->m_unk_20][0] & 8) && !m_unk_18->m_unk_28) {
-            m_unk_10 = m_videoDriver->m_textureManager->addTexture(name, m_unk_18, false,
-                glitch::video::ETL_LINEAR_UNIFORM_PITCH);
-        } else {
-            m_unk_10 = m_videoDriver->m_textureManager->addTexture(name, m_unk_18, false,
-                glitch::video::ETL_LINEAR);
+        if (m_unk_18) {
+            if (m_unk_C && hasFeature(m_videoDriver, 0x2000) && hasFeature(m_videoDriver, 0x4000)
+                && !(g_00514238[m_unk_18->m_unk_20][0] & 8) && !m_unk_18->m_unk_28) {
+                m_unk_10 = m_videoDriver->m_textureManager->addTexture(name, m_unk_18, false,
+                    glitch::video::ETL_LINEAR_UNIFORM_PITCH);
+            } else {
+                m_unk_10 = m_videoDriver->m_textureManager->addTexture(name, m_unk_18, false,
+                    glitch::video::ETL_LINEAR);
+            }
+            m_unk_D = true;
+            m_unk_10->setMinFilter(s_filter_map[m_unk_2C]);
+            m_unk_10->setMagFilter(s_filter_map[m_mag_filter]);
+            m_unk_18 = NULL;
+        } else if (m_membuf) {
+            glitch::io::IReadFile *file = glitch::io::createMemoryReadFile(
+                m_membuf->m_unk_8, m_membuf->m_unk_0, name, false);
+            m_unk_10 = m_videoDriver->m_textureManager->getTexture(file, NULL, false);
+            m_unk_10->setMinFilter(s_filter_map[m_unk_2C]);
+            m_unk_10->setMagFilter(s_filter_map[m_mag_filter]);
+            m_unk_D = true;
+            file->drop();
+            gameswf::destruct(m_membuf);
+            m_membuf = NULL;
         }
-        m_unk_D = true;
-        m_unk_10->setMinFilter(s_filter_map[m_unk_2C]);
-        m_unk_10->setMagFilter(s_filter_map[m_mag_filter]);
-        m_unk_18 = NULL;
-    } else if (m_membuf) {
-        glitch::io::IReadFile *file = glitch::io::createMemoryReadFile(
-            m_membuf->m_unk_8, m_membuf->m_unk_0, name, false);
-        m_unk_10 = m_videoDriver->m_textureManager->getTexture(file, NULL, false);
-        m_unk_10->setMinFilter(s_filter_map[m_unk_2C]);
-        m_unk_10->setMagFilter(s_filter_map[m_mag_filter]);
-        m_unk_D = true;
-        file->drop();
-        gameswf::destruct(m_membuf);
-        m_membuf = NULL;
     }
 }
 
@@ -495,6 +495,7 @@ static inline void getPosition(const Vertex &vertex, glitch::core::vector2df &po
     position.Y = vertex.m_unk_10;
 }
 
+static inline void positionTo(const Vertex &v, glitch::core::vector2df &out) { out.X = v.m_unk_C; out.Y = v.m_unk_10; }
 bool render_handler_glitch::process_mask_intersection(Vertex *vertices, int vertexCount,
     const unsigned short *indices, int indexCount, glitch::video::E_PRIMITIVE_TYPE primitiveType)
 {
@@ -502,37 +503,37 @@ bool render_handler_glitch::process_mask_intersection(Vertex *vertices, int vert
         return false;
 
     int triangleCount;
+    glitch::core::vector2df a, b, c;
+    glitch::core::vector2df la, lb, lc;
+    glitch::core::vector2df ia;
+    glitch::core::vector2df ea;
     m_unk_380.resize(0);
     if (primitiveType == TRIANGLE_STRIP) {
-        glitch::core::vector2df a, b, c;
-        getPosition(vertices[0], a);
+        positionTo(vertices[0], a);
         m_unk_380.push_back(a);
-        getPosition(vertices[1], b);
+        positionTo(vertices[1], b);
         m_unk_380.push_back(b);
-        getPosition(vertices[2], c);
+        positionTo(vertices[2], c);
         m_unk_380.push_back(c);
         for (int i = 3; i != vertexCount; ++i) {
-            glitch::core::vector2df a, b, c;
-            getPosition(vertices[i - 2], a);
-            m_unk_380.push_back(a);
-            getPosition(vertices[i - 1], b);
-            m_unk_380.push_back(b);
-            getPosition(vertices[i], c);
-            m_unk_380.push_back(c);
+            positionTo(vertices[i - 2], la);
+            m_unk_380.push_back(la);
+            positionTo(vertices[i - 1], lb);
+            m_unk_380.push_back(lb);
+            positionTo(vertices[i], lc);
+            m_unk_380.push_back(lc);
         }
         triangleCount = vertexCount - 2;
     } else if (indices) {
         for (int i = 0; i < indexCount; ++i) {
-            glitch::core::vector2df a;
-            getPosition(vertices[indices[i]], a);
-            m_unk_380.push_back(a);
+            positionTo(vertices[indices[i]], ia);
+            m_unk_380.push_back(ia);
         }
         triangleCount = indexCount / 3;
     } else {
         for (int i = 0; i != vertexCount; ++i) {
-            glitch::core::vector2df a;
-            getPosition(vertices[i], a);
-            m_unk_380.push_back(a);
+            positionTo(vertices[i], ea);
+            m_unk_380.push_back(ea);
         }
         triangleCount = vertexCount / 3;
     }
@@ -734,10 +735,10 @@ void render_handler_glitch::begin_display(gameswf::rgba, int x, int y,
         static_cast<glitch::video::E_TRANSFORMATION_STATE>(1));
 
     glitch::video::IRenderTarget *renderTarget = m_videoDriver->m_unk_A0.back().get();
-    m_unk_34.m_unk_CC.m_unk_0 = renderTarget->m_unk_14.X;
-    m_unk_34.m_unk_CC.m_unk_4 = renderTarget->m_unk_14.Y;
-    m_unk_34.m_unk_CC.m_unk_8 = renderTarget->m_unk_1C.m_unk_0;
-    m_unk_34.m_unk_CC.m_unk_C = renderTarget->m_unk_1C.m_unk_4;
+    m_unk_34.m_unk_CC.UpperLeftCorner.X = renderTarget->m_unk_14.X;
+    m_unk_34.m_unk_CC.UpperLeftCorner.Y = renderTarget->m_unk_14.Y;
+    m_unk_34.m_unk_CC.LowerRightCorner.X = renderTarget->m_unk_1C.UpperLeftCorner.X;
+    m_unk_34.m_unk_CC.LowerRightCorner.Y = renderTarget->m_unk_1C.UpperLeftCorner.Y;
     m_unk_325 = ((m_videoDriver->m_unk_60 >> 8) & 1) != 0;
     m_videoDriver->getRenderState(m_renderState);
 
@@ -1146,7 +1147,7 @@ void render_handler_glitch::draw_bitmap(const gameswf::matrix &matrix, gameswf::
 void render_handler_glitch::draw(gameswf::render_cache *cache, gameswf::character *character)
 {
     const int vertexCount = cache->m_unk_10.size();
-    if (cache->m_unk_30.size() != vertexCount) {
+    if (cache->m_unk_30.size() != cache->m_unk_10.size()) {
         cache->m_unk_30.resize(vertexCount);
         for (int i = 0; i < cache->m_unk_20.size(); ++i)
             *reinterpret_cast<gameswf::vector2df *>(&cache->m_unk_30[i].m_unk_0) = cache->m_unk_20[i];
@@ -1171,12 +1172,13 @@ void render_handler_glitch::draw(gameswf::render_cache *cache, gameswf::characte
         for (int i = 0; i < cache->m_unk_4; ++i) {
             gameswf::render_cache::entry &entry = cache->m_unk_0[i];
             entry.m_unk_8 = transform.transform(entry.m_unk_4);
+            const int start = entry.m_unk_C;
+            const int end = entry.m_unk_C + entry.m_unk_10;
             const unsigned char blue = entry.m_unk_8.pad_0[2];
             const unsigned char green = entry.m_unk_8.pad_0[1];
             const unsigned char red = entry.m_unk_8.pad_0[0];
             const unsigned char alpha = entry.m_unk_8.pad_0[3];
-            const int end = entry.m_unk_C + entry.m_unk_10;
-            for (int j = entry.m_unk_C; j < end; ++j)
+            for (int j = start; j < end; ++j)
                 cache->m_unk_30[j].m_unk_8.set(red, green, blue, alpha);
         }
         cache->m_unk_62 = false;
@@ -1202,14 +1204,19 @@ void render_handler_glitch::draw(gameswf::render_cache *cache, gameswf::characte
     }
 }
 
+static inline unsigned char rgba_byte(const gameswf::rgba &c, int k)
+{
+    return c.pad_0[k];
+}
+
 void render_handler_glitch::fill_style::apply(glitch::video::IVideoDriver *, BufferedRenderer &renderer,
     const gameswf::matrix &matrix, float z, const gameswf::point *coords, Vertex *vertices, int count) const
 {
     bitmap_info_ogl *bitmap = static_cast<bitmap_info_ogl *>(m_bitmap_info);
-    const unsigned char blue = m_unk_4.pad_0[2];
-    const unsigned char green = m_unk_4.pad_0[1];
-    const unsigned char red = m_unk_4.pad_0[0];
-    const unsigned char alpha = m_unk_4.pad_0[3];
+    const unsigned char alpha = rgba_byte(m_unk_4, 3);
+    const unsigned char blue = rgba_byte(m_unk_4, 2);
+    const unsigned char green = rgba_byte(m_unk_4, 1);
+    const unsigned char red = rgba_byte(m_unk_4, 0);
 
     if (m_unk_0 == FILL_COLOR) {
         bitmap->layout();
@@ -1235,14 +1242,16 @@ void render_handler_glitch::fill_style::apply(glitch::video::IVideoDriver *, Buf
         const float vx = m_matrix.m_unk_C * inverseHeight;
         const float vy = m_matrix.m_unk_10 * inverseHeight;
         const float v0 = m_matrix.m_unk_14 * inverseHeight;
-        for (int i = 0; i < count; ++i, ++vertices, ++coords) {
-            vertices->m_unk_C = matrix.m_unk_0 * coords->m_unk_0 + matrix.m_unk_4 * coords->m_unk_4 + matrix.m_unk_8;
-            vertices->m_unk_10 = matrix.m_unk_C * coords->m_unk_0 + matrix.m_unk_10 * coords->m_unk_4 + matrix.m_unk_14;
-            vertices->m_unk_14 = z;
-            vertices->setTextureCoords(
-                ux * coords->m_unk_0 + uy * coords->m_unk_4 + u0,
-                vx * coords->m_unk_0 + vy * coords->m_unk_4 + v0);
-            vertices->m_unk_8.set(alpha, red, green, blue);
+        Vertex *v = vertices;
+        const gameswf::point *c = coords;
+        for (int i = 0; i < count; ++i, ++v, ++c) {
+            v->m_unk_C = matrix.m_unk_0 * c->m_unk_0 + matrix.m_unk_4 * c->m_unk_4 + matrix.m_unk_8;
+            v->m_unk_10 = matrix.m_unk_C * c->m_unk_0 + matrix.m_unk_10 * c->m_unk_4 + matrix.m_unk_14;
+            v->m_unk_14 = z;
+            v->setTextureCoords(
+                ux * c->m_unk_0 + uy * c->m_unk_4 + u0,
+                vx * c->m_unk_0 + vy * c->m_unk_4 + v0);
+            v->m_unk_8.set(alpha, red, green, blue);
         }
     }
 }

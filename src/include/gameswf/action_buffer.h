@@ -3,6 +3,8 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "gameswf/counted_buffer.h"
+#include "gameswf/smart_ptr.h"
 
 namespace gameswf {
 // size 0xC
@@ -16,7 +18,7 @@ struct action_buffer {
     void execute(gameswf::as_environment *, int, int, gameswf::as_value *, const gameswf::array<gameswf::with_stack_entry> &, bool) const throw(); // 0x3e7c0a
     void execute(gameswf::as_environment *); // 0x3ec644
 
-    gameswf::counted_buffer *m_membuf; // +0x0
+    gameswf::smart_ptr<gameswf::counted_buffer> m_membuf; // +0x0
     int m_unk_4; // +0x4
     int m_unk_8; // +0x8
 };

@@ -30,9 +30,9 @@ bool MyMenuFX::GetBounds(glitch::core::recti &recti2, gameswf::character *a_char
         return 0;
     }
     a_character->get_bound(&a_rect);
-    recti2.m_unk_0 = static_cast<int>(a_rect.m_unk_0 / 2e+01f);
-    recti2.m_unk_4 = static_cast<int>(a_rect.m_unk_8 / 2e+01f);
-    recti2.m_unk_8 = static_cast<int>(a_rect.m_unk_4 / 2e+01f);
-    recti2.m_unk_C = static_cast<int>(a_rect.m_unk_C / 2e+01f);
+    recti2.UpperLeftCorner.X = static_cast<int>(a_rect.m_unk_0 / 2e+01f);
+    recti2.UpperLeftCorner.Y = static_cast<int>(a_rect.m_unk_8 / 2e+01f);
+    recti2.LowerRightCorner.X = static_cast<int>(a_rect.m_unk_4 / 2e+01f);
+    recti2.LowerRightCorner.Y = static_cast<int>(a_rect.m_unk_C / 2e+01f);
     return 1;
 }

@@ -85,13 +85,27 @@ void FlashArrowMenu::GoForward(int a1)
     }
     else
     {
-        unsigned int count = m_unk_10.size();
-
-        if (m_unk_12C < 0 || (unsigned int)m_unk_12C >= count - 1)
+        if (m_unk_12C >= 0 && (unsigned int)m_unk_12C < m_unk_10.size() - 1)
         {
-            if ((unsigned int)m_unk_12C == count - 1)
+            m_unk_12C += 1;
+        }
+        else
+        {
+            if ((unsigned int)m_unk_12C == m_unk_10.size() - 1)
             {
-                m_unk_A4.SetState(FlashEventableObject::E_STATE_0);
+                int bit = 1;
+                if (static_cast<unsigned int>(m_unk_A4.m_unk_8) <= 0x11)
+                    bit <<= m_unk_A4.m_unk_8;
+                if (static_cast<unsigned int>(m_unk_A4.m_unk_8) <= 0x11 && (bit & 0x3a806))
+                {
+                    m_unk_A4.m_unk_4 = (FlashEventableObject::eState)4;
+                }
+                else if (m_unk_A4.m_unk_4 != 0)
+                {
+                    const int oldState = m_unk_A4.m_unk_4;
+                    m_unk_A4.m_unk_4 = (FlashEventableObject::eState)0;
+                    static_cast<FlashEventableObject *>(&m_unk_A4)->OnStateChange((FlashEventableObject::eState)oldState);
+                }
                 if (m_isSlideingNow)
                 {
                     SetContentPositions(m_currentMenuIndex, true, false);
@@ -103,8 +117,6 @@ void FlashArrowMenu::GoForward(int a1)
             }
             return;
         }
-
-        m_unk_12C += 1;
     }
 
     InterpolateTo();
@@ -126,32 +138,51 @@ void FlashArrowMenu::GoBackward(int a1)
         }
         m_unk_12C = a1;
     }
-    else
+    else if (m_unk_12C > 0)
     {
-        if (m_unk_12C <= 0)
-        {
-            if (m_unk_12C == 0)
-            {
-                m_unk_28.SetState(FlashEventableObject::E_STATE_0);
-                if (m_isSlideingNow)
-                {
-                    SetContentPositions(m_currentMenuIndex, true, false);
-                }
-            }
-            else
-            {
-                RefreshMenuButtons();
-            }
-            return;
-        }
-
         if ((unsigned int)m_unk_12C >= m_unk_10.size())
         {
             RefreshMenuButtons();
             return;
         }
-
         m_unk_12C -= 1;
+    }
+    else
+    {
+        if (m_unk_12C == 0)
+        {
+            switch (m_unk_28.m_unk_8)
+            {
+            case 1:
+            case 2:
+            case 11:
+            case 13:
+            case 15:
+            case 16:
+            case 17:
+                m_unk_28.m_unk_4 = FlashEventableObject::E_STATE_4;
+                break;
+            default:
+            {
+                FlashEventableObject::eState previousState = m_unk_28.m_unk_4;
+                if (previousState != FlashEventableObject::E_STATE_0)
+                {
+                    m_unk_28.m_unk_4 = FlashEventableObject::E_STATE_0;
+                    FlashEventableObject *o = &m_unk_28;
+                    o->OnStateChange(previousState);
+                }
+            }
+            }
+            if (m_isSlideingNow)
+            {
+                SetContentPositions(m_currentMenuIndex, true, false);
+            }
+        }
+        else
+        {
+            RefreshMenuButtons();
+        }
+        return;
     }
 
     InterpolateTo();
@@ -182,9 +213,7 @@ void FlashArrowMenu::Update()
 
 void FlashArrowMenu::InterpolateToPos(int a1)
 {
-    if (m_unk_10.empty())
-        return;
-    if (m_unk_1C.empty())
+    if (m_unk_10.empty() || m_unk_1C.begin() == m_unk_1C.end())
         return;
     if (m_unk_10.size() != m_unk_1C.size())
         return;
@@ -192,23 +221,7 @@ void FlashArrowMenu::InterpolateToPos(int a1)
     int pos;
     int target;
 
-    if (m_unk_184)
-    {
-        pos = m_unk_1C[m_unk_12C].Y;
-        target = m_unk_15C;
-
-        if (pos < target)
-        {
-            UpdateContentPositions(a1);
-            target = m_unk_15C;
-        }
-        else if (pos > target)
-        {
-            UpdateContentPositions(-a1);
-            target = m_unk_15C;
-        }
-    }
-    else
+    if (!m_unk_184)
     {
         pos = m_unk_1C[m_unk_12C].X;
         target = m_unk_158;
@@ -222,6 +235,22 @@ void FlashArrowMenu::InterpolateToPos(int a1)
         {
             UpdateContentPositions(-a1);
             target = m_unk_158;
+        }
+    }
+    else
+    {
+        pos = m_unk_1C[m_unk_12C].Y;
+        target = m_unk_15C;
+
+        if (pos < target)
+        {
+            UpdateContentPositions(a1);
+            target = m_unk_15C;
+        }
+        else if (pos > target)
+        {
+            UpdateContentPositions(-a1);
+            target = m_unk_15C;
         }
     }
 
@@ -242,7 +271,7 @@ void FlashArrowMenu::SetWantedContent(int a1)
 
 bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 {
-    if (m_unk_10.size() == 0)
+    if (m_unk_10.begin() == m_unk_10.end())
         return false;
 
     if (m_currentMenuIndex < 0 || (unsigned int)m_currentMenuIndex >= m_unk_10.size() || a3)
@@ -256,8 +285,9 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
     if (a2)
     {
         m_unk_148 = m_unk_138;
-        m_unk_158 = (m_unk_138.m_unk_0 + m_unk_138.m_unk_8) / 2;
-        m_unk_15C = (m_unk_138.m_unk_4 + m_unk_138.m_unk_C) / 2;
+        const int y = (m_unk_138.UpperLeftCorner.Y + m_unk_138.LowerRightCorner.Y) / 2;
+        m_unk_158 = (m_unk_138.UpperLeftCorner.X + m_unk_138.LowerRightCorner.X) / 2;
+        m_unk_15C = y;
     }
 
     m_unk_1C.clear();
@@ -271,12 +301,12 @@ bool FlashArrowMenu::InitMenu(bool a1, bool a2, bool a3)
 
 glitch::core::position2d<int> FlashArrowMenu::GetPos() const
 {
-    if (m_unk_10.begin() == m_unk_10.end())
+    if (m_unk_10.end() == m_unk_10.begin())
         return glitch::core::position2d<int>(-1, -1);
 
     glitch::core::recti bounds;
     FlashManager::GetInstance()->GetBounds(bounds, m_unk_10[m_currentMenuIndex].c_str());
-    return glitch::core::position2d<int>((bounds.m_unk_0 + bounds.m_unk_8) / 2, (bounds.m_unk_4 + bounds.m_unk_C) / 2);
+    return glitch::core::position2d<int>((bounds.UpperLeftCorner.X + bounds.LowerRightCorner.X) / 2, (bounds.UpperLeftCorner.Y + bounds.LowerRightCorner.Y) / 2);
 }
 
 void FlashArrowMenu::AddMenuBtnsForEvents()
@@ -293,15 +323,16 @@ void FlashArrowMenu::AddMenuBtnsForEvents()
 
 void FlashArrowMenu::UpdateMenu(bool a1)
 {
-    if (m_unk_10.begin() == m_unk_10.end())
+    const bool show = a1;
+    if (m_unk_10.empty())
         return;
 
-    if (a1)
+    if (show)
     {
         m_unk_A4.m_unk_14.SetVisible(true);
         m_unk_28.m_unk_14.SetVisible(true);
 
-        for (unsigned int i = 0; i < m_unk_10.size(); ++i)
+        for (int i = 0; i < m_unk_10.size(); ++i)
         {
             FlashManager::GetInstance()->SetVisible(m_unk_10[i].c_str(), true, false);
         }
@@ -328,7 +359,7 @@ void FlashArrowMenu::RefreshMenuButtons()
         prevButton = &m_unk_A4;
     }
 
-    if (m_currentMenuIndex >= (int)m_unk_10.size() - m_unk_18C - 1)
+    if (m_currentMenuIndex >= (int)m_unk_10.size() - (m_unk_18C + 1))
     {
         nextButton->SetEnable(false);
         nextButton->SetVisible(false);

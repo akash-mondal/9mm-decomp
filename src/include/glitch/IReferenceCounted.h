@@ -20,6 +20,16 @@ struct IReferenceCounted : SReferenceCount {
     HEADER_INLINE bool drop() const; // 0x5f0e
     void grab() const { ++m_refCounter; }
 };
+
+inline void intrusive_ptr_add_ref(const IReferenceCounted *object)
+{
+    object->grab();
+}
+
+inline void intrusive_ptr_release(const IReferenceCounted *object)
+{
+    object->drop();
+}
 }
 SIZE_IS(glitch::IReferenceCounted, 0x8); // estimated
 AT(glitch::IReferenceCounted, m_refCounter, 0x4);

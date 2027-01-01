@@ -12,10 +12,10 @@ typedef std::vector<InitStep, core::SAllocator<InitStep> > InitSteps;
 namespace glitch {
 int InitializationCount = 0;
 }
-
 namespace glitch {
 InitSteps &getInitializationSteps();
 }
+
 namespace glitch {
 int registerInitStep(InitStep step)
 {

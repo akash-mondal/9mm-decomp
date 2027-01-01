@@ -314,7 +314,7 @@ void CGUIButton::draw()
 	{
 		rect = m_unk_24;
         if (m_unk_BC)
-			rect.m_unk_4 += 2;
+			rect.UpperLeftCorner.Y += 2;
 
 		if (font)
 			font->draw(m_text.c_str(), rect,

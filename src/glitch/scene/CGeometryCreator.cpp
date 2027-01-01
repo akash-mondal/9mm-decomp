@@ -58,11 +58,12 @@ boost::intrusive_ptr<IMesh> createHillPlaneMesh(unsigned int attributes, video::
 		countHills.Height = 1.0f;
 
 	// center
-	const core::vector2df center((tileSize.Width * tileCount.Width) * 0.5f, (tileSize.Height * tileCount.Height) * 0.5f);
+	core::vector2df center;
+	center.set((tileSize.Width * tileCount.Width) * 0.5f, (tileSize.Height * tileCount.Height) * 0.5f);
 
 	// texture coord step
-	const float stepV = textureRepeatCount.Height / tileCount.Height;
-	const float stepU = textureRepeatCount.Width / tileCount.Width;
+	core::dimension2df step;
+	step.set(textureRepeatCount.Width / tileCount.Width, textureRepeatCount.Height / tileCount.Height);
 
 	// one more point in each direction for proper tile count
 	++tileCount.Height;
@@ -86,28 +87,36 @@ boost::intrusive_ptr<IMesh> createHillPlaneMesh(unsigned int attributes, video::
 			float sy = 0.0f, tsy = 0.0f;
 			for (unsigned int y = 0; y < tileCount.Height; ++y)
 			{
-				core::vector3df pos(sx - center.X, 0.0f, sy - center.Y);
+				const float x3 = sx - center.X;
+				const float z3 = sy - center.Y;
+				float height = 0.0f;
 				if (hillHeight != 0.0f)
-					pos.Y = sinf(pos.X * countHills.Width * core::PI / center.X) *
-						cosf(pos.Z * countHills.Height * core::PI / center.Y) *
+					height = sinf(x3 * countHills.Width * core::PI / center.X) *
+						cosf(z3 * countHills.Height * core::PI / center.Y) *
 						hillHeight;
-				positions[i] = pos;
+				positions[i] = core::vector3df(x3, height, z3);
 				if (texCoords.isMapped())
 					texCoords[i] = core::vector2df(tsx, 1.0f - tsy);
 				if (colors.isMapped())
-					colors[i] = video::SColor(255, 255, 255, 255);
+				{
+					video::SColor &color = colors[i];
+					color.setAlpha(255);
+					color.setRed(255);
+					color.setGreen(255);
+					color.setBlue(255);
+				}
 				++i;
 				sy += tileSize.Height;
-				tsy += stepV;
+				tsy += step.Height;
 			}
 			sx += tileSize.Width;
-			tsx += stepU;
+			tsx += step.Width;
 		}
 	}
 
 	{
 		// create indices
-		IndexMap indices(buffer->m_primitiveStream, video::EBMA_2);
+		IndexMap indices(buffer->getPrimitiveStream(), video::EBMA_2);
 		unsigned int i = 0;
 		for (unsigned int x = 0; x < tileCount.Width - 1; ++x)
 		{
@@ -135,7 +144,7 @@ boost::intrusive_ptr<IMesh> createHillPlaneMesh(unsigned int attributes, video::
 		mapMeshBuffer(buffer, &positions, 0, &normals, 0, video::EBMA_3);
 
 		const unsigned short *indices = reinterpret_cast<const unsigned short *>(
-			reinterpret_cast<const char *>(buffer->m_primitiveStream.m_buffer->m_vertex) + buffer->m_primitiveStream.m_unk_4);
+			reinterpret_cast<const char *>(buffer->getPrimitiveStream().m_buffer->m_vertex) + buffer->getPrimitiveStream().m_unk_4);
 		for (unsigned int i = 0; i < indexCount; i += 3)
 		{
 			const core::vector3df normal = core::plane3df(positions[indices[i + 0]], positions[indices[i + 1]], positions[indices[i + 2]]).Normal;
@@ -167,7 +176,7 @@ boost::intrusive_ptr<IMesh> createCubeMesh(unsigned int attributes, video::IVide
 	boost::intrusive_ptr<CMeshBuffer> buffer = createMeshBuffer(attributes, driver, 24, 36);
 
 	{
-		IndexMap indices(buffer->m_primitiveStream, video::EBMA_4);
+		IndexMap indices(buffer->getPrimitiveStream(), video::EBMA_4);
 		memcpy(indices.m_unk_4, Indices, sizeof(Indices));
 	}
 
@@ -281,7 +290,7 @@ boost::intrusive_ptr<IMesh> createSphereMesh(unsigned int attributes, video::IVi
 	boost::intrusive_ptr<CMeshBuffer> buffer = createMeshBuffer(attributes, driver, (polyCountXPitch * polyCountY) + 2, (polyCountX * polyCountY) * 6);
 	video::CVertexStreams *streams = buffer->m_unk_8.get();
 
-	IndexMap indices(buffer->m_primitiveStream, video::EBMA_2);
+	IndexMap indices(buffer->getPrimitiveStream(), video::EBMA_2);
 
 	const video::SColor clr(100, 255, 255, 255);
 
@@ -547,7 +556,7 @@ boost::intrusive_ptr<IMesh> createCylinderMesh(unsigned int attributes, video::I
 			colors[top] = color;
 	}
 
-	IndexMap indices(buffer->m_primitiveStream, video::EBMA_5);
+	IndexMap indices(buffer->getPrimitiveStream(), video::EBMA_5);
 	unsigned int count = 0;
 	unsigned int j;
 
@@ -667,7 +676,7 @@ boost::intrusive_ptr<IMesh> createConeMesh(unsigned int attributes, video::IVide
 	if (colors.isMapped())
 		colors[index + 1] = colorBottom;
 
-	IndexMap indices(buffer->m_primitiveStream, video::EBMA_5);
+	IndexMap indices(buffer->getPrimitiveStream(), video::EBMA_5);
 	unsigned int count = 0;
 
 	for (i = 0; i != nonWrappedSize; i += 1)

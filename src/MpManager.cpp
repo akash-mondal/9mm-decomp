@@ -12,7 +12,6 @@
 #include "game/CArmorManager.h"
 #include "game/CBulletComponent.h"
 #include "game/CBulletsManager.h"
-#include "game/CComponentWeapon.h"
 #include "game/CDamage.h"
 #include "game/CEffectComponent.h"
 #include "game/CGLLive.h"
@@ -54,6 +53,7 @@
 #include <cstring>
 #include <deque>
 #include <vector>
+#include "game/CComponentWeapon.h"
 
 #define MP_ASSERT(condition, line)                                                 \
     if (!(condition))                                                              \
@@ -1366,8 +1366,8 @@ void MpManager::MP_UpdatePlayerStatistics()
         int xp = m_unk_4510[m_unk_4]->m_unk_34;
         int matches = GetInstance()->m_unk_34F8;
         int kills = m_unk_4510[m_unk_4]->m_unk_38;
-        int deaths = m_unk_4510[m_unk_4]->m_unk_3C;
         totalHeadshots -= XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardHeadshots();
+        int deaths = m_unk_4510[m_unk_4]->m_unk_3C;
 
         int wins, headshots, streak, money, level;
         int armors[3];
@@ -1872,7 +1872,7 @@ int MpManager::MP_GetPlayerDefaultTeam(int playerId)
 {
     int team1 = 0;
     int team2 = 0;
-    int defaultTeam = 0;
+    unsigned int defaultTeam = 0;
     if (m_unk_C == MP_MODE_TEAM) {
         MP_GetNumberOfPlayersPerTeam(team1, team2);
         if (playerId > 0) {
@@ -2089,9 +2089,11 @@ int MpManager::insertSorted(std::vector<PlayerPosition> &positions, PlayerPositi
         positions.insert(positions.end(), position);
         index = 0;
     } else {
+        int time = 0;
         int i = 1;
         for (std::vector<PlayerPosition>::iterator it = positions.begin(); it < positions.end(); ++it, ++i) {
-            if (position.m_unk_C > it->m_unk_C && position.m_unk_C < (it + 1)->m_unk_C) {
+            time = it->m_unk_C;
+            if (position.m_unk_C < (it + 1)->m_unk_C && position.m_unk_C > time) {
                 positions.insert(it + 1, position);
                 index = i;
                 break;

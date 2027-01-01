@@ -91,8 +91,11 @@ bool plane3d<T>::getIntersectionWithPlanes(const plane3d<T> &o1, const plane3d<T
 bool CZonePortal::isOnSameSide(const glitch::core::vector3df &p1, const glitch::core::vector3df &p2, const glitch::core::vector3df &a, const glitch::core::vector3df &b)
 {
     const glitch::core::vector3df bminusa = b - a;
-    const glitch::core::vector3df cp1 = (-bminusa).crossProduct(p1 - a);
-    const glitch::core::vector3df cp2 = (-bminusa).crossProduct(p2 - a);
+    const glitch::core::vector3df n = -bminusa;
+    const glitch::core::vector3df ap1 = p1 - a;
+    const glitch::core::vector3df ap2 = p2 - a;
+    const glitch::core::vector3df cp1(n.Y * ap1.Z - n.Z * ap1.Y, n.Z * ap1.X - n.X * ap1.Z, n.X * ap1.Y - n.Y * ap1.X);
+    const glitch::core::vector3df cp2(n.Y * ap2.Z - n.Z * ap2.Y, n.Z * ap2.X - n.X * ap2.Z, n.X * ap2.Y - n.Y * ap2.X);
     return cp1.dotProduct(cp2) >= 0.0f;
 }
 
@@ -207,7 +210,9 @@ bool CZonePortal::IntersectsFrustum(glitch::scene::SViewFrustum &frustum) const
         const int next = i == 3 ? 0 : i + 1;
         const glitch::core::vector3df toNext = m_vertices[next] - frustum.m_unk_0;
         const glitch::core::vector3df toVertex = m_vertices[i] - frustum.m_unk_0;
-        portalPlanes[i].setPlane(frustum.m_unk_0, toNext.crossProduct(toVertex).normalize());
+        glitch::core::vector3df normal = toNext.crossProduct(toVertex).normalize();
+        portalPlanes[i].Normal = normal;
+        portalPlanes[i].setPlane(frustum.m_unk_0, normal);
         if (portalPlanes[i].classifyPointRelation(m_center) == glitch::core::ISREL3D_FRONT)
             portalPlanes[i].setPlane(frustum.m_unk_0, -portalPlanes[i].Normal);
         isUsed[i] = false;
@@ -231,7 +236,9 @@ bool CZonePortal::IntersectsFrustum(glitch::scene::SViewFrustum &frustum) const
             isUsed[best] = true;
         }
     }
-    RecalculateBoundingBox(frustum);
+    glitch::core::aabbox3df &box = frustum.m_unk_6C;
+    box.reset(frustum.m_unk_0);
+    box.addInternalPoint(frustum.getFarLeftUp());
     return true;
 }
 

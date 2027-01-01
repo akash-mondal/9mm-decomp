@@ -34,7 +34,7 @@ struct CSceneCollisionManager : glitch::scene::ISceneCollisionManager {
     virtual bool getCollisionPoint(const glitch::core::line3df &, glitch::scene::ITriangleSelector *, glitch::core::vector3df &, glitch::core::triangle3df &); // slot +0x0C 0x34b98a
     virtual glitch::core::vector3df getCollisionResultPosition(glitch::scene::ITriangleSelector *, const glitch::core::vector3df &, const glitch::core::vector3df &, const glitch::core::vector3df &, glitch::core::triangle3df &, bool &, float, const glitch::core::vector3df &); // slot +0x10 0x34e2d2
     virtual glitch::core::line3df getRayFromScreenCoordinates(glitch::core::position2d<int>, glitch::scene::ICameraSceneNode * = 0); // slot +0x14 0x34d36e
-    virtual glitch::core::position2d<int> getScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &, glitch::scene::ICameraSceneNode * = 0); // slot +0x18 0x34d652
+    virtual glitch::core::position2d<int> getScreenCoordinatesFrom3DPosition(glitch::core::vector3df, glitch::scene::ICameraSceneNode * = 0); // slot +0x18 0x34d652
     virtual glitch::scene::ISceneNode *getSceneNodeFromScreenCoordinatesBB(glitch::core::position2d<int>, int = 0, bool = false); // slot +0x1C 0x34b88c
     virtual glitch::scene::ISceneNode *getSceneNodeFromRayBB(glitch::core::line3df, int, bool, glitch::scene::ISceneNode *); // slot +0x20 0x34c538
     virtual glitch::scene::ISceneNode *getSceneNodeFromCameraBB(glitch::scene::ICameraSceneNode *, int = 0, bool = false); // slot +0x24 0x34bf86

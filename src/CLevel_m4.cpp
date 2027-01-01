@@ -300,19 +300,21 @@ bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &p
     outX = -1;
     outY = -1;
 
+    glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     void *cam = reinterpret_cast<SceneMgrCamLike *>(g_sceneManager)->activeCam;
     if (!cam)
         return false;
 
-    glitch::video::IRenderTarget *target = g_device->m_nullDriver->m_unk_A0.back().get();
-    int w = target->m_unk_C.Width;
+    float zDiv;
+    glitch::video::IRenderTarget *target = driver->m_unk_A0.back().get();
     int h = target->m_unk_C.Height;
+    int w = target->m_unk_C.Width;
 
     typedef const glitch::core::matrix4 &(*GetMatFn)(void *);
     const glitch::core::matrix4 &proj = (*reinterpret_cast<GetMatFn **>(cam))[0xf8 / 4](cam);
     glitch::core::matrix4 trans(proj, glitch::core::matrix4::E_CONSTRUCTOR_1);
     const glitch::core::matrix4 &view = (*reinterpret_cast<GetMatFn **>(cam))[0xfc / 4](cam);
-    trans = trans * view;
+    trans *= view;
 
     float v[4] = {pos.X, pos.Y, pos.Z, 1.0f};
     trans.multiplyWith1x4Matrix(v);
@@ -320,9 +322,9 @@ bool CLevel::GetScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &p
     if (v[3] < 0.0f)
         return false;
 
-    float zDiv = 1.0f;
+    zDiv = 1.0f;
     if (v[3] != 0.0f)
-        zDiv = 0.5f / v[3];
+        zDiv = 1.0f / v[3];
 
     int halfW = static_cast<int>(static_cast<float>(w) * 0.5f);
     int halfH = static_cast<int>(static_cast<float>(h) * 0.5f);

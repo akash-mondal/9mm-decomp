@@ -8,15 +8,15 @@ namespace gameswf { namespace tesselate {
 // size about 0x18 (never allocated alone)
 struct trapezoid {
 
-    int m_unk_0; // +0x0
-    int m_unk_4; // +0x4
-    int m_unk_8; // +0x8
-    int m_unk_C; // +0xC
-    int m_unk_10; // +0x10
-    int m_unk_14; // +0x14
+    float m_y0; // +0x0
+    float m_y1; // +0x4
+    float m_lx0; // +0x8
+    float m_lx1; // +0xC
+    float m_rx0; // +0x10
+    float m_rx1; // +0x14
 };
 }}
 SIZE_IS(gameswf::tesselate::trapezoid, 0x18); // estimated
-AT(gameswf::tesselate::trapezoid, m_unk_0, 0x0);
-AT(gameswf::tesselate::trapezoid, m_unk_C, 0xC);
-AT(gameswf::tesselate::trapezoid, m_unk_14, 0x14);
+AT(gameswf::tesselate::trapezoid, m_y0, 0x0);
+AT(gameswf::tesselate::trapezoid, m_lx1, 0xC);
+AT(gameswf::tesselate::trapezoid, m_rx1, 0x14);

@@ -108,10 +108,10 @@ template<typename T0> CMatrix4<T0> buildCameraLookAtMatrix(const vector3d<T0>& p
 	vector3d<T0> zaxis = target - position;
 	zaxis.normalize();
 
-	vector3d<T0> xaxis = upVector.crossProduct(zaxis);
+	vector3d<T0> xaxis = zaxis.crossProduct(upVector);
 	xaxis.normalize();
 
-	const vector3d<T0> yaxis = zaxis.crossProduct(xaxis);
+	const vector3d<T0> yaxis = xaxis.crossProduct(zaxis);
 
 	CMatrix4<T0> M(CMatrix4<T0>::EM4CONST_NOTHING);
 	M[0] = xaxis.X;
@@ -141,9 +141,9 @@ namespace detail {
 template<typename T0> void CMatrix4Base<T0>::setbyproduct(const CMatrix4Base<T0>& a, const CMatrix4Base<T0>& b)
 {
 	CMatrix4<T0>& result = *reinterpret_cast<CMatrix4<T0>*>(this);
-	if (a.m_unk_40)
+	if (a.definitelyIdentityMatrix)
 		result = reinterpret_cast<const CMatrix4<T0>&>(b);
-	else if (b.m_unk_40)
+	else if (b.definitelyIdentityMatrix)
 		result = reinterpret_cast<const CMatrix4<T0>&>(a);
 	else
 		setbyproduct_nocheck(a, b);
@@ -482,10 +482,16 @@ void CCameraSceneNode::recalculateMatrices()
 	recalculateViewArea();
 }
 
+static inline bool isSameCamera(const glitch::scene::ICameraSceneNode *a, const glitch::scene::ICameraSceneNode *b)
+{
+	return a == b;
+}
+
 bool CCameraSceneNode::onRegisterSceneNode()
 {
 	recalculateMatrices();
-	if (this == m_sceneManager->m_cameraSceneNode)
+	const ICameraSceneNode *const activeCamera = m_sceneManager->m_cameraSceneNode;
+	if (isSameCamera(this, activeCamera))
 		m_sceneManager->registerNodeForRendering(this, 0, 0, ESNRP_0, 0, 0x7fffffff);
 	return true;
 }

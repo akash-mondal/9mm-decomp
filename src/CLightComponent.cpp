@@ -34,11 +34,7 @@ void CLightComponent::Load(CMemoryStream *stream)
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Light/LightComponent.cpp");
 
     const float channelScale = 1.0f / 255.0f;
-    glitch::video::SColorf color;
-    color.m_unk_0 = m_componentLight->m_unk_8 * channelScale;
-    color.m_unk_4 = m_componentLight->m_unk_9 * channelScale;
-    color.m_unk_8 = m_componentLight->m_unk_A * channelScale;
-    color.m_unk_C = m_componentLight->m_unk_B * channelScale;
+    const glitch::video::SColorf color(*reinterpret_cast<const glitch::video::SColor *>(&m_componentLight->m_unk_8));
     m_customLightSceneNode = new CCustomLightSceneNode(-1, color);
     m_customLightSceneNode->setRenderingLayer(20000);
     m_customLightSceneNode->setAutomaticCulling(static_cast<glitch::scene::E_CULLING_TYPE>(0));
@@ -46,9 +42,12 @@ void CLightComponent::Load(CMemoryStream *stream)
         m_gameObject->GetSceneNode()->addChild(m_customLightSceneNode);
     else
         m_gameObject->SetNode(m_customLightSceneNode);
-    m_color.X = m_componentLight->m_unk_8 * channelScale;
-    m_color.Y = m_componentLight->m_unk_9 * channelScale;
-    m_color.Z = m_componentLight->m_unk_A * channelScale;
+    const float colY = m_componentLight->m_unk_9 * channelScale;
+    const float colZ = m_componentLight->m_unk_A * channelScale;
+    const float colX = m_componentLight->m_unk_8 * channelScale;
+    m_color.X = colX;
+    m_color.Y = colY;
+    m_color.Z = colZ;
 }
 
 CLightComponent::~CLightComponent()

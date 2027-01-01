@@ -14,7 +14,25 @@ struct _PLAYER_INFO {
         m_unk_8 = 0;
         m_unk_10 = 0xFF;
     }
-    HEADER_INLINE ~_PLAYER_INFO(); // 0x131980
+    BODY_INLINE ~_PLAYER_INFO() // 0x131980
+    {
+        if (m_unk_0)
+        {
+            operator delete(reinterpret_cast<void *>(m_unk_0));
+            m_unk_0 = 0;
+        }
+        if (m_unk_4)
+        {
+            operator delete(reinterpret_cast<void *>(m_unk_4));
+            m_unk_4 = 0;
+        }
+        if (m_unk_C)
+        {
+            operator delete(reinterpret_cast<void *>(m_unk_C));
+            m_unk_C = 0;
+        }
+        m_unk_8 = 0;
+    }
 
     char *m_unk_0; // +0x0
     char *m_unk_4; // +0x4

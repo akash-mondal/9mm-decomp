@@ -152,17 +152,20 @@ void CInteractiveComponent::ShowInteractInterface(bool isShown)
 
 void CInteractiveComponent::SaveLoad(CMemoryStream *stream)
 {
-    m_unk_D = stream->ReadBool();
-    m_state = stream->ReadInt();
-    Enable(m_unk_D);
+    try {
+        m_unk_D = stream->ReadBool();
+        m_state = stream->ReadInt();
+        Enable(m_unk_D);
+    } catch (...) {
+    }
 }
 
 bool CInteractiveComponent::CheckAngle(CGameObject *object)
 {
     if (m_unk_3C > 0.0f) {
+        const glitch::core::vector3df offset = m_gameObject->m_unk_58 - object->m_unk_58;
         const float viewX = object->m_unk_A8.X;
         const float viewY = object->m_unk_A8.Y;
-        const glitch::core::vector3df offset = m_gameObject->m_unk_58 - object->m_unk_58;
         float directionX = offset.X;
         float directionY = offset.Y;
         if (m_gameObject->m_unk_7C == DOOR_OBJECT) {
@@ -302,9 +305,9 @@ void CInteractiveComponent::Load(CMemoryStream *stream)
             m_sceneNodeAnimator = m_sceneNode->getAnimators().front();
 
             glitch::core::matrix4 rotation;
-            rotation.setRotationDegrees(m_gameObject->m_unk_64);
             m_sceneNode->setRotation(glitch::core::quaternion(rotation));
             m_sceneNode->setPosition(m_gameObject->m_unk_58);
+            rotation.setRotationDegrees(m_gameObject->m_unk_64);
             g_sceneManager->m_globalRootSceneNode->addChild(m_sceneNode);
         } else {
             m_unk_4C = 0;

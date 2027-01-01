@@ -115,18 +115,21 @@ void CSceneNodeAnimatorTexture::animateNode(ISceneNode *node, unsigned int timeM
 		const unsigned int t = timeMs - m_unk_1C;
 
 		unsigned int index;
-		if (!m_loop && timeMs >= static_cast<unsigned int>(m_unk_20))
+		if (!m_loop && timeMs >= static_cast<unsigned int>(m_unk_20)) {
 			index = count - 1;
-		else
+		} else {
 			index = t / m_timePerFrame % count;
+		}
 
 		if (index < count)
 		{
 			const boost::intrusive_ptr<video::CMaterial> &material = node->getMaterial(0);
-			const unsigned short id = material->m_unk_4->getParameterID(static_cast<video::E_SHADER_PARAMETER_TYPE>(2), 0);
-			getParameters(material)->setParameter(id, 0, m_unk_C[index]);
+			const unsigned short id = read_again(material->m_unk_4)->getParameterID(static_cast<video::E_SHADER_PARAMETER_TYPE>(2), 0);
+			const boost::intrusive_ptr<video::ITexture> &texture = m_unk_C[index];
+			getParameters(material)->setParameter(id, 0, texture);
 		}
 	}
 }
+
 
 }}

@@ -33,7 +33,7 @@ HEADER_INLINE IGUIElement::IGUIElement(EGUI_ELEMENT_TYPE type, IGUIEnvironment* 
 	if (m_iguiElement)
 	{
 		m_unk_54 = m_iguiElement->getAbsolutePosition();
-		m_unk_24 += core::position2d<int>(m_unk_54.m_unk_0, m_unk_54.m_unk_4);
+		m_unk_24 += core::position2d<int>(m_unk_54.UpperLeftCorner.X, m_unk_54.UpperLeftCorner.Y);
 		m_unk_34 = m_unk_24;
 		m_unk_34.clipAgainst(m_iguiElement->m_unk_34);
 	}
@@ -53,13 +53,13 @@ HEADER_INLINE void IGUIElement::setRelativePosition(const core::rect<int>& r)
 		core::dimension2d<float> d((float)(r2.getSize().Width), (float)(r2.getSize().Height));
 
 		if (m_leftAlign   == EGUIA_SCALE)
-			m_unk_64.m_unk_0 = (float)r.m_unk_0 / d.Width;
+			m_unk_64.UpperLeftCorner.X = (float)r.UpperLeftCorner.X / d.Width;
 		if (m_rightAlign  == EGUIA_SCALE)
-			m_unk_64.m_unk_8 = (float)r.m_unk_8 / d.Width;
+			m_unk_64.LowerRightCorner.X = (float)r.LowerRightCorner.X / d.Width;
 		if (m_topAlign    == EGUIA_SCALE)
-			m_unk_64.m_unk_4 = (float)r.m_unk_4 / d.Height;
+			m_unk_64.UpperLeftCorner.Y = (float)r.UpperLeftCorner.Y / d.Height;
 		if (m_bottomAlign == EGUIA_SCALE)
-			m_unk_64.m_unk_C = (float)r.m_unk_C / d.Height;
+			m_unk_64.LowerRightCorner.Y = (float)r.LowerRightCorner.Y / d.Height;
 	}
 
 	m_rect = r;
@@ -80,13 +80,13 @@ HEADER_INLINE void IGUIElement::setAlignment(EGUI_ALIGNMENT left, EGUI_ALIGNMENT
 		core::dimension2d<float> d((float)r.getSize().Width, (float)r.getSize().Height);
 
 		if (m_leftAlign   == EGUIA_SCALE)
-			m_unk_64.m_unk_0 = (float)m_rect.m_unk_0 / d.Width;
+			m_unk_64.UpperLeftCorner.X = (float)m_rect.UpperLeftCorner.X / d.Width;
 		if (m_rightAlign  == EGUIA_SCALE)
-			m_unk_64.m_unk_8 = (float)m_rect.m_unk_8 / d.Width;
+			m_unk_64.LowerRightCorner.X = (float)m_rect.LowerRightCorner.X / d.Width;
 		if (m_topAlign    == EGUIA_SCALE)
-			m_unk_64.m_unk_4 = (float)m_rect.m_unk_4 / d.Height;
+			m_unk_64.UpperLeftCorner.Y = (float)m_rect.UpperLeftCorner.Y / d.Height;
 		if (m_bottomAlign == EGUIA_SCALE)
-			m_unk_64.m_unk_C = (float)m_rect.m_unk_C / d.Height;
+			m_unk_64.LowerRightCorner.Y = (float)m_rect.LowerRightCorner.Y / d.Height;
 	}
 }
 
@@ -126,13 +126,13 @@ HEADER_INLINE void IGUIElement::updateAbsolutePosition()
 		case EGUIA_UPPER_LEFT:
 			break;
 		case EGUIA_LOWER_RIGHT:
-			m_rect.m_unk_0 += diffx;
+			m_rect.UpperLeftCorner.X += diffx;
 			break;
 		case EGUIA_CENTER:
-			m_rect.m_unk_0 += diffx/2;
+			m_rect.UpperLeftCorner.X += diffx/2;
 			break;
 		case EGUIA_SCALE:
-			m_rect.m_unk_0 = (int)(m_unk_64.m_unk_0 * fw);
+			m_rect.UpperLeftCorner.X = (int)(m_unk_64.UpperLeftCorner.X * fw);
 			break;
 	}
 
@@ -141,13 +141,13 @@ HEADER_INLINE void IGUIElement::updateAbsolutePosition()
 		case EGUIA_UPPER_LEFT:
 			break;
 		case EGUIA_LOWER_RIGHT:
-			m_rect.m_unk_8 += diffx;
+			m_rect.LowerRightCorner.X += diffx;
 			break;
 		case EGUIA_CENTER:
-			m_rect.m_unk_8 += diffx/2;
+			m_rect.LowerRightCorner.X += diffx/2;
 			break;
 		case EGUIA_SCALE:
-			m_rect.m_unk_8 = (int)(m_unk_64.m_unk_8 * fw);
+			m_rect.LowerRightCorner.X = (int)(m_unk_64.LowerRightCorner.X * fw);
 			break;
 	}
 
@@ -156,13 +156,13 @@ HEADER_INLINE void IGUIElement::updateAbsolutePosition()
 		case EGUIA_UPPER_LEFT:
 			break;
 		case EGUIA_LOWER_RIGHT:
-			m_rect.m_unk_4 += diffy;
+			m_rect.UpperLeftCorner.Y += diffy;
 			break;
 		case EGUIA_CENTER:
-			m_rect.m_unk_4 += diffy/2;
+			m_rect.UpperLeftCorner.Y += diffy/2;
 			break;
 		case EGUIA_SCALE:
-			m_rect.m_unk_4 = (int)(m_unk_64.m_unk_4 * fh);
+			m_rect.UpperLeftCorner.Y = (int)(m_unk_64.UpperLeftCorner.Y * fh);
 			break;
 	}
 
@@ -171,13 +171,13 @@ HEADER_INLINE void IGUIElement::updateAbsolutePosition()
 		case EGUIA_UPPER_LEFT:
 			break;
 		case EGUIA_LOWER_RIGHT:
-			m_rect.m_unk_C += diffy;
+			m_rect.LowerRightCorner.Y += diffy;
 			break;
 		case EGUIA_CENTER:
-			m_rect.m_unk_C += diffy/2;
+			m_rect.LowerRightCorner.Y += diffy/2;
 			break;
 		case EGUIA_SCALE:
-			m_rect.m_unk_C = (int)(m_unk_64.m_unk_C * fh);
+			m_rect.LowerRightCorner.Y = (int)(m_unk_64.LowerRightCorner.Y * fh);
 			break;
 	}
 
@@ -188,17 +188,17 @@ HEADER_INLINE void IGUIElement::updateAbsolutePosition()
 
 	// make sure the desired rectangle is allowed
 	if (w < m_unk_7C.Width)
-		m_unk_14.m_unk_8 = m_unk_14.m_unk_0 + m_unk_7C.Width;
+		m_unk_14.LowerRightCorner.X = m_unk_14.UpperLeftCorner.X + m_unk_7C.Width;
 	if (h < m_unk_7C.Height)
-		m_unk_14.m_unk_C = m_unk_14.m_unk_4 + m_unk_7C.Height;
+		m_unk_14.LowerRightCorner.Y = m_unk_14.UpperLeftCorner.Y + m_unk_7C.Height;
 	if (m_maxSize.Width && w > m_maxSize.Width)
-		m_unk_14.m_unk_8 = m_unk_14.m_unk_0 + m_maxSize.Width;
+		m_unk_14.LowerRightCorner.X = m_unk_14.UpperLeftCorner.X + m_maxSize.Width;
 	if (m_maxSize.Height && h > m_maxSize.Height)
-		m_unk_14.m_unk_C = m_unk_14.m_unk_4 + m_maxSize.Height;
+		m_unk_14.LowerRightCorner.Y = m_unk_14.UpperLeftCorner.Y + m_maxSize.Height;
 
 	m_unk_14.repair();
 
-	m_unk_24 = m_unk_14 + core::position2d<int>(parentAbsolute.m_unk_0, parentAbsolute.m_unk_4);
+	m_unk_24 = m_unk_14 + core::position2d<int>(parentAbsolute.UpperLeftCorner.X, parentAbsolute.UpperLeftCorner.Y);
 
 	if (!m_iguiElement)
 		parentAbsoluteClip = m_unk_24;

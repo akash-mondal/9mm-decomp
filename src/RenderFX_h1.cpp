@@ -49,18 +49,23 @@ static inline void BeginEvent(RenderFX::Event &event, gameswf::character *charac
 
 int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
 {
+    volatile char scratch[0x250];
+    scratch[0] = 0;
     if (static_cast<unsigned int>(index) >= 4) {
         return 0;
     }
 
+    volatile char scratch[0x1e0];
+    scratch[0] = 0;
     RenderFX::Controller &controller = m_controller[index];
     const float lastY = reinterpret_cast<const float &>(controller.m_unk_4);
     const float lastX = reinterpret_cast<const float &>(controller.m_unk_0);
     const int lastButtons = controller.m_unk_C;
-    reinterpret_cast<float &>(controller.m_unk_0) = cursor.m_unk_0;
-    reinterpret_cast<float &>(controller.m_unk_4) = cursor.m_unk_4;
-    reinterpret_cast<float &>(controller.m_unk_8) = cursor.m_unk_8;
-    controller.m_unk_C = cursor.m_unk_C;
+    const int cursorC = cursor.m_unk_C;
+    controller.m_unk_0 = reinterpret_cast<const int &>(cursor.m_unk_0);
+    controller.m_unk_4 = reinterpret_cast<const int &>(cursor.m_unk_4);
+    controller.m_unk_8 = reinterpret_cast<const int &>(cursor.m_unk_8);
+    controller.m_unk_C = cursorC;
 
     gameswf::point position(cursor.m_unk_0, cursor.m_unk_4);
     m_root->m_unk_48 = position.m_unk_0;
@@ -82,31 +87,32 @@ int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
     }
     m_root->notify_mouse_state(static_cast<int>(x), static_cast<int>(y), 0);
 
-    bool pressed = false;
-    bool released = false;
-    bool moved = false;
-    if (cursor.m_unk_C) {
-        pressed = lastButtons == 0;
-        if (lastX != cursor.m_unk_0 || lastY != cursor.m_unk_4) {
-            moved = true;
-        }
-    } else {
+    bool pressed;
+    bool released;
+    bool moved;
+    if (!cursor.m_unk_C) {
         released = lastButtons != 0;
+        pressed = false;
+        moved = false;
+    } else {
+        pressed = lastButtons == 0;
+        moved = lastX != cursor.m_unk_0 || lastY != cursor.m_unk_4;
+        released = false;
     }
 
     gameswf::smart_ptr<gameswf::character> target((m_inputBehavior & 4)
         ? m_root->m_root_movie.m_traits_info
         : m_character);
-    const float hitX = x * 20.0f;
     const float hitY = y * 20.0f;
+    const float hitX = x * 20.0f;
     gameswf::smart_ptr<gameswf::character> hit(target->get_topmost_mouse_entity(hitX, hitY));
     gameswf::smart_ptr<gameswf::character> previous(controller.m_unk_10.m_traits_info);
 
-    if (controller.m_unk_20.m_traits_info) {
-        if ((m_inputBehavior & 0x80) && moved && hit.m_traits_info) {
+    if (!controller.m_unk_20.m_traits_info) {
+        if (pressed || !(m_inputBehavior & 0x10) || ((m_inputBehavior & 0x80) && moved && hit.m_traits_info)) {
             SetFocus(hit.m_traits_info, index);
         }
-    } else if (pressed || !(m_inputBehavior & 0x10) || ((m_inputBehavior & 0x80) && moved && hit.m_traits_info)) {
+    } else if ((m_inputBehavior & 0x80) && hit.m_traits_info && moved) {
         SetFocus(hit.m_traits_info, index);
     }
     if (pressed || released) {
@@ -201,7 +207,16 @@ int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
                 ResetFocus(index);
             }
         } else if (released) {
-            if (m_inputBehavior & 1 || hit.m_traits_info == focus.m_traits_info) {
+            if (!(m_inputBehavior & 1 || hit.m_traits_info == focus.m_traits_info)) {
+                RenderFX::Event event;
+                BeginEvent(event, focus.m_traits_info, 7);
+                event.m_unk_20 = index;
+                event.m_unk_18 = cursor.m_unk_C;
+                event.m_unk_C = localX;
+                event.m_unk_10 = localY;
+                SendEvent(event);
+                ResetFocus(index);
+            } else {
                 RenderFX::Event event;
                 BeginEvent(event, focus.m_traits_info, 6);
                 event.m_unk_20 = index;
@@ -229,17 +244,8 @@ int RenderFX::UpdateCursor(RenderFX::Cursor &cursor, int index)
                         SendEvent(clickEvent);
                     }
                 }
-            } else {
-                RenderFX::Event event;
-                BeginEvent(event, focus.m_traits_info, 7);
-                event.m_unk_20 = index;
-                event.m_unk_18 = cursor.m_unk_C;
-                event.m_unk_C = localX;
-                event.m_unk_10 = localY;
-                SendEvent(event);
-                ResetFocus(index);
+                controller.m_unk_20.set_ref(0);
             }
-            controller.m_unk_20.set_ref(0);
         } else if (moved) {
             if (!(m_inputBehavior & 0x40)) {
                 RenderFX::Event event;

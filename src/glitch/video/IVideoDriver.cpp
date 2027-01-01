@@ -421,7 +421,7 @@ void IVideoDriver::clearImplementationDependentData()
         }
         m_globalMaterialParameterManager->clearParameters();
     }
-    if (m_unk_110 & EDS_OWNS_MANAGERS)
+    if (static_cast<unsigned int>(m_unk_110) & EDS_OWNS_MANAGERS)
         m_textureManager->clearDriverSpecificResources();
     m_shaderManager->clearDriverSpecificResources();
 }
@@ -487,7 +487,7 @@ IVideoDriver::~IVideoDriver()
         delete m_unk_B4;
     if (m_unk_110 & EDS_OWNS_MANAGERS)
         delete m_textureManager;
-    if (m_unk_110 & EDS_OWNS_MANAGERS)
+    if (static_cast<unsigned int>(m_unk_110) & EDS_OWNS_MANAGERS)
         delete m_globalMaterialParameterManager;
 }
 
@@ -673,7 +673,7 @@ void IVideoDriver::init(unsigned short value, unsigned short maxLights, unsigned
         sprintf(name, "%s0", "DynamicLight");
         m_unk_10 = manager->addParameter(name, ESPT_LIGHT, ESPVT_LIGHT, 1, 0);
         manager->grabInternal(m_unk_10);
-        parameters(manager)->setParameter(m_unk_10, 0, m_unk_18);
+        parameters(manager)->setParameter(m_unk_10, 0, getEmptyLight());
         for (unsigned short i = 1; i != maxLights; ++i) {
             sprintf(name, "%s%u", "DynamicLight", i);
             const unsigned short id = manager->addParameter(name, ESPT_LIGHT, ESPVT_LIGHT, 1, i);
@@ -703,6 +703,7 @@ void IVideoDriver::init(unsigned short value, unsigned short maxLights, unsigned
     }
 }
 
+
 void IVideoDriver::deleteAllDynamicLights()
 {
     unsigned short id = m_unk_10;
@@ -727,8 +728,8 @@ void IVideoDriver::onResize(const core::dimension2di &size)
     if (framebuffer->m_unk_34.Width != 0 || framebuffer->m_unk_34.Height != 0) {
         core::recti area(framebuffer->m_unk_2C, framebuffer->m_unk_C);
         area.clipAgainst(core::recti(0, 0, width, height));
-        framebuffer->m_unk_2C.X = area.m_unk_0;
-        framebuffer->m_unk_2C.Y = area.m_unk_4;
+        framebuffer->m_unk_2C.X = area.UpperLeftCorner.X;
+        framebuffer->m_unk_2C.Y = area.UpperLeftCorner.Y;
         framebuffer->m_unk_34.Height = height - area.getHeight();
         framebuffer->m_unk_34.Width = width - area.getWidth();
     }
@@ -792,44 +793,44 @@ void IVideoDriver::removeUnused()
 
 bool IVideoDriver::clip(core::recti &target, core::rectf &texture, const core::recti &clipRect, SColor *colors)
 {
-    if (target.m_unk_0 > clipRect.m_unk_8 || target.m_unk_4 > clipRect.m_unk_C || target.m_unk_8 < clipRect.m_unk_0 || target.m_unk_C < clipRect.m_unk_4)
+    if (target.UpperLeftCorner.X > clipRect.LowerRightCorner.X || target.UpperLeftCorner.Y > clipRect.LowerRightCorner.Y || target.LowerRightCorner.X < clipRect.UpperLeftCorner.X || target.LowerRightCorner.Y < clipRect.UpperLeftCorner.Y)
         return false;
 
-    if (clipRect.m_unk_8 < target.m_unk_8) {
-        const float t = static_cast<float>(target.m_unk_8 - clipRect.m_unk_8) / static_cast<float>(target.getWidth());
-        texture.m_unk_8 += (texture.m_unk_0 - texture.m_unk_8) * t;
+    if (clipRect.LowerRightCorner.X < target.LowerRightCorner.X) {
+        const float t = static_cast<float>(target.LowerRightCorner.X - clipRect.LowerRightCorner.X) / static_cast<float>(target.getWidth());
+        texture.LowerRightCorner.X += (texture.UpperLeftCorner.X - texture.LowerRightCorner.X) * t;
         if (colors) {
             colors[3] = colors[0].getInterpolated(colors[3], t);
             colors[2] = colors[1].getInterpolated(colors[2], t);
         }
-        target.m_unk_8 = clipRect.m_unk_8;
+        target.LowerRightCorner.X = clipRect.LowerRightCorner.X;
     }
-    if (clipRect.m_unk_C < target.m_unk_C) {
-        const float t = static_cast<float>(target.m_unk_C - clipRect.m_unk_C) / static_cast<float>(target.getHeight());
-        texture.m_unk_C += (texture.m_unk_4 - texture.m_unk_C) * t;
+    if (clipRect.LowerRightCorner.Y < target.LowerRightCorner.Y) {
+        const float t = static_cast<float>(target.LowerRightCorner.Y - clipRect.LowerRightCorner.Y) / static_cast<float>(target.getHeight());
+        texture.LowerRightCorner.Y += (texture.UpperLeftCorner.Y - texture.LowerRightCorner.Y) * t;
         if (colors) {
             colors[1] = colors[0].getInterpolated(colors[1], t);
             colors[2] = colors[3].getInterpolated(colors[2], t);
         }
-        target.m_unk_C = clipRect.m_unk_C;
+        target.LowerRightCorner.Y = clipRect.LowerRightCorner.Y;
     }
-    if (clipRect.m_unk_0 > target.m_unk_0) {
-        const float t = static_cast<float>(clipRect.m_unk_0 - target.m_unk_0) / static_cast<float>(target.getWidth());
-        texture.m_unk_0 += (texture.m_unk_8 - texture.m_unk_0) * t;
+    if (clipRect.UpperLeftCorner.X > target.UpperLeftCorner.X) {
+        const float t = static_cast<float>(clipRect.UpperLeftCorner.X - target.UpperLeftCorner.X) / static_cast<float>(target.getWidth());
+        texture.UpperLeftCorner.X += (texture.LowerRightCorner.X - texture.UpperLeftCorner.X) * t;
         if (colors) {
             colors[0] = colors[3].getInterpolated(colors[0], t);
             colors[1] = colors[2].getInterpolated(colors[1], t);
         }
-        target.m_unk_0 = clipRect.m_unk_0;
+        target.UpperLeftCorner.X = clipRect.UpperLeftCorner.X;
     }
-    if (clipRect.m_unk_4 > target.m_unk_4) {
-        const float t = static_cast<float>(clipRect.m_unk_4 - target.m_unk_4) / static_cast<float>(target.getHeight());
-        texture.m_unk_4 += (texture.m_unk_C - texture.m_unk_4) * t;
+    if (clipRect.UpperLeftCorner.Y > target.UpperLeftCorner.Y) {
+        const float t = static_cast<float>(clipRect.UpperLeftCorner.Y - target.UpperLeftCorner.Y) / static_cast<float>(target.getHeight());
+        texture.UpperLeftCorner.Y += (texture.LowerRightCorner.Y - texture.UpperLeftCorner.Y) * t;
         if (colors) {
             colors[0] = colors[1].getInterpolated(colors[0], t);
             colors[3] = colors[2].getInterpolated(colors[3], t);
         }
-        target.m_unk_4 = clipRect.m_unk_4;
+        target.UpperLeftCorner.Y = clipRect.UpperLeftCorner.Y;
     }
     return true;
 }
@@ -949,28 +950,28 @@ template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCo
 template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCoordType<T>, void>::type IVideoDriver::screen2Device(core::rect<T> &area) const
 {
     if (m_unk_114 != EO_0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width != 0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height != 0) {
-        T x = area.m_unk_0;
-        T y = area.m_unk_4;
+        T x = area.UpperLeftCorner.X;
+        T y = area.UpperLeftCorner.Y;
         screen2DevicePos(x, y);
-        area.m_unk_0 = x;
-        area.m_unk_4 = y;
-        y = area.m_unk_8;
-        x = area.m_unk_C;
+        area.UpperLeftCorner.X = x;
+        area.UpperLeftCorner.Y = y;
+        y = area.LowerRightCorner.X;
+        x = area.LowerRightCorner.Y;
         screen2DevicePos(y, x);
         const T bottom = x;
         const T right = y;
-        area.m_unk_8 = right;
-        area.m_unk_C = bottom;
+        area.LowerRightCorner.X = right;
+        area.LowerRightCorner.Y = bottom;
         switch (m_unk_114) {
         case EO_1:
-            std::swap(area.m_unk_4, area.m_unk_C);
+            std::swap(area.UpperLeftCorner.Y, area.LowerRightCorner.Y);
             break;
         case EO_2:
-            std::swap(area.m_unk_0, area.m_unk_8);
-            std::swap(area.m_unk_4, area.m_unk_C);
+            std::swap(area.UpperLeftCorner.X, area.LowerRightCorner.X);
+            std::swap(area.UpperLeftCorner.Y, area.LowerRightCorner.Y);
             break;
         case EO_3:
-            std::swap(area.m_unk_0, area.m_unk_8);
+            std::swap(area.UpperLeftCorner.X, area.LowerRightCorner.X);
             break;
         default:
             break;
@@ -981,28 +982,28 @@ template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCo
 template<typename T> typename boost::enable_if<IVideoDriver::SIdValidScreenPosCoordType<T>, void>::type IVideoDriver::device2Screen(core::rect<T> &area) const
 {
     if (m_unk_114 != EO_0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Width != 0 || static_cast<const IFramebuffer *>(m_unk_A0.front().get())->m_unk_34.Height != 0) {
-        T x = area.m_unk_0;
-        T y = area.m_unk_4;
+        T x = area.UpperLeftCorner.X;
+        T y = area.UpperLeftCorner.Y;
         device2ScreenPos(x, y);
-        area.m_unk_0 = x;
-        area.m_unk_4 = y;
-        y = area.m_unk_8;
-        x = area.m_unk_C;
+        area.UpperLeftCorner.X = x;
+        area.UpperLeftCorner.Y = y;
+        y = area.LowerRightCorner.X;
+        x = area.LowerRightCorner.Y;
         device2ScreenPos(y, x);
         const T bottom = x;
         const T right = y;
-        area.m_unk_8 = right;
-        area.m_unk_C = bottom;
+        area.LowerRightCorner.X = right;
+        area.LowerRightCorner.Y = bottom;
         switch (m_unk_114) {
         case EO_1:
-            std::swap(area.m_unk_0, area.m_unk_8);
+            std::swap(area.UpperLeftCorner.X, area.LowerRightCorner.X);
             break;
         case EO_2:
-            std::swap(area.m_unk_0, area.m_unk_8);
-            std::swap(area.m_unk_4, area.m_unk_C);
+            std::swap(area.UpperLeftCorner.X, area.LowerRightCorner.X);
+            std::swap(area.UpperLeftCorner.Y, area.LowerRightCorner.Y);
             break;
         case EO_3:
-            std::swap(area.m_unk_4, area.m_unk_C);
+            std::swap(area.UpperLeftCorner.Y, area.LowerRightCorner.Y);
             break;
         default:
             break;
@@ -1205,8 +1206,8 @@ core::dimension2di IVideoDriver::setFramebufferScreenInternal(const core::recti 
     const core::dimension2di device = framebuffer->m_unk_C + framebuffer->m_unk_34;
     core::recti area(screen);
     area.clipAgainst(core::recti(0, 0, device.Width, device.Height));
-    framebuffer->m_unk_2C.X = area.m_unk_0;
-    framebuffer->m_unk_2C.Y = area.m_unk_4;
+    framebuffer->m_unk_2C.X = area.UpperLeftCorner.X;
+    framebuffer->m_unk_2C.Y = area.UpperLeftCorner.Y;
     const core::dimension2di size(area.getSize());
     framebuffer->m_unk_34.Width = device.Width - size.Width;
     framebuffer->m_unk_34.Height = device.Height - size.Height;

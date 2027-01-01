@@ -85,7 +85,8 @@ int CUpgradesManager::GetFakeMoneyGainFromRealMoneyPack(int pack) const
 
 bool CUpgradesManager::CanAffordItem(int itemID) const
 {
-    return m_unk_0 >= ITEM_COST[itemID];
+    const int *costs = reinterpret_cast<const int *>(0x55ac80);
+    return m_unk_0 >= costs[itemID];
 }
 
 int CUpgradesManager::GetItemCost(int itemID) const
@@ -186,15 +187,14 @@ bool CUpgradesManager::IsItemUnlocked(int itemID, int level) const
     }
 
     if (level <= 0) {
-        MpManager* mp = GetMpManager();
-        int xp;
-        if (mp->m_unk_0 == 0) {
-            xp = GetMpProfile()->m_unk_20;
-            mp = GetMpManager();
+        if (GetMpManager()->m_unk_0 == 0) {
+            int xp = GetMpProfile()->m_unk_20;
+            level = GetMpManager()->MP_GetPlayerLevel(xp);
         } else {
-            xp = mp->m_unk_4510[mp->m_unk_4]->m_unk_34;
+            MpManager* mp = GetMpManager();
+            int xp = mp->m_unk_4510[mp->m_unk_4]->m_unk_34;
+            level = mp->MP_GetPlayerLevel(xp);
         }
-        level = mp->MP_GetPlayerLevel(xp);
     }
 
     if (IsPurchasedItem(this, itemID)) {
@@ -322,11 +322,11 @@ void CUpgradesManager::BuyExplosiveBullets(int category, int count)
             case 0:
                 matches = (weaponId == 1 || weaponId == 2);
                 break;
-            case 1:
-                matches = (weaponId == 7);
-                break;
             case 2:
                 matches = (weaponId >= 3 && weaponId <= 6);
+                break;
+            case 1:
+                matches = (weaponId == 7);
                 break;
             case 3:
                 matches = (weaponId == 9);

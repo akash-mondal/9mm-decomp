@@ -79,7 +79,7 @@ void CColladaSoftwareSkinTechnique::prepareCache()
 }
 
 CColladaSoftwareSkinTechnique::CColladaSoftwareSkinTechnique(SSkin &skin, SSkinCache &cache)
-    : IColladaSkinTechnique(skin, cache), m_unk_10(false)
+    : m_skin(&skin), m_skinCache(&cache), m_sceneNode(0), m_unk_10(false)
 {
 }
 
@@ -92,9 +92,9 @@ void CColladaSoftwareSkinTechnique::skin(SSkinBuffer &skinBuffer, scene::CMeshBu
 
     video::CVertexStreams *inStreams = meshBuffer->m_unk_8.get();
     const video::SVertexStream &inPositionStream = inStreams->getStreams()[0];
-    const unsigned int inPositionStride = inPositionStream.m_unk_E;
     video::SVertexStream::SMapBuffer<const core::vector3df> inPositions(inPositionStream, READ);
     const core::vector3df *inPosition = &inPositions[firstVertex];
+    const unsigned int inPositionStride = inPositionStream.m_unk_E;
     const video::SVertexStream *inNormalStream = inStreams->m_unk_4 & ATTRIBUTE_NORMAL ? &inStreams->getStreams()[1 + inStreams->m_unk_C] : inStreams->m_unk_10;
 
     video::CVertexStreams *outStreams = skinBuffer.m_meshBuffer->m_unk_8.get();
@@ -124,22 +124,27 @@ void CColladaSoftwareSkinTechnique::skin(SSkinBuffer &skinBuffer, scene::CMeshBu
         const core::vector3df *inNormal = &inNormals[firstVertex];
 
         for (unsigned int i = firstVertex; i < endVertex; ++i) {
-            const unsigned char weightCount = m_skin->m_unk_98;
+            const unsigned int weightCount = m_skin->m_unk_98;
             const float *weights = reinterpret_cast<const float *>(joints + 4);
             core::vector3df position(0.0f, 0.0f, 0.0f);
             core::vector3df normal(0.0f, 0.0f, 0.0f);
-            for (unsigned char j = 0; j < weightCount; ++j) {
+            unsigned int j = 0;
+            while (j != weightCount) {
                 const float weight = weights[j];
                 if (weight == 0.0f) {
                     break;
                 }
                 const float *m = m_skinCache->m_unk_4[joints[j]].M;
-                position.X += weight * (inPosition->X * m[0] + inPosition->Y * m[4] + inPosition->Z * m[8] + m[12]);
-                position.Y += weight * (inPosition->X * m[1] + inPosition->Y * m[5] + inPosition->Z * m[9] + m[13]);
-                position.Z += weight * (inPosition->X * m[2] + inPosition->Y * m[6] + inPosition->Z * m[10] + m[14]);
+                const float sx = inPosition->X * m[0] + inPosition->Y * m[4] + inPosition->Z * m[8] + m[12];
+                const float sy = inPosition->X * m[1] + inPosition->Y * m[5] + inPosition->Z * m[9] + m[13];
+                const float sz = inPosition->X * m[2] + inPosition->Y * m[6] + inPosition->Z * m[10] + m[14];
+                position.X += weight * sx;
+                position.Y += weight * sy;
+                position.Z += weight * sz;
                 normal.X += weight * (inNormal->X * m[0] + inNormal->Y * m[4] + inNormal->Z * m[8]);
                 normal.Y += weight * (inNormal->X * m[1] + inNormal->Y * m[5] + inNormal->Z * m[9]);
                 normal.Z += weight * (inNormal->X * m[2] + inNormal->Y * m[6] + inNormal->Z * m[10]);
+                ++j;
             }
             joints += jointStride;
             *outPosition = position;
@@ -151,10 +156,10 @@ void CColladaSoftwareSkinTechnique::skin(SSkinBuffer &skinBuffer, scene::CMeshBu
         }
     } else {
         for (unsigned int i = firstVertex; i < endVertex; ++i) {
-            const unsigned char weightCount = m_skin->m_unk_98;
+            const unsigned int weightCount = m_skin->m_unk_98;
             const float *weights = reinterpret_cast<const float *>(joints + 4);
             core::vector3df position(0.0f, 0.0f, 0.0f);
-            for (unsigned char j = 0; j < weightCount; ++j) {
+            for (unsigned int j = 0; j != weightCount; ++j) {
                 const float weight = weights[j];
                 if (weight == 0.0f) {
                     break;
@@ -239,13 +244,15 @@ void CColladaSoftwareSkinTechnique::preparePtrCache()
     }
 
     m_skinCache->m_unk_10.resize(m_skin->m_unk_74, 0);
+    int i;
     const int jointCount = m_skin->m_unk_74;
-    for (int i = 0; i < jointCount; ++i) {
+    for (i = 0; i < jointCount; ++i) {
         scene::ISceneNode *joint = m_sceneNode->getSceneNodeFromScopeID(m_skin->m_unk_78[i]);
         m_skinCache->m_unk_10[i] = joint ? &joint->getAbsoluteTransformation() : 0;
     }
     m_skinCache->m_unk_0 &= ~CACHE_POINTERS;
 }
+
 
 void CColladaSoftwareSkinTechnique::attach(scene::ISceneNode *sceneNode)
 {

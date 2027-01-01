@@ -134,7 +134,8 @@ void CCoronasSceneNode::render(void *userData)
     core::vector3df nearPoint(viewPosition.X * scale * 2.0f, viewPosition.Y * scale * 2.0f, 0.0f);
     inverseProjection.transformVect(nearPoint);
     inverseView.transformVect(nearPoint);
-    const core::vector3df center = nearPoint - direction;
+    core::vector3df center = nearPoint;
+    center -= direction;
 
     core::matrix4 rotation;
     const float angle = (getAbsolutePosition() - cameraPosition).getLength() / DISTANCE_FOR_TURN * core::PI * m_unk_11C + m_unk_120;

@@ -198,8 +198,9 @@ void CTriggerComponent::Update(int)
     if (!m_unk_D || !m_gameObject || !m_triggerShapeCylinder)
         return;
 
-    Capsule previous;
+    Capsule path;
     Capsule current;
+    Capsule previous;
     previous.m_unk_0 = m_gameObject->m_unk_C0;
     previous.m_unk_C = m_gameObject->m_unk_C0 + m_gameObject->GetHeight();
     previous.m_unk_18 = m_gameObject->GetRadius();
@@ -210,30 +211,30 @@ void CTriggerComponent::Update(int)
     const bool wasInside = m_triggerShapeCylinder->IntersectWith(previous);
     const bool isInside = m_triggerShapeCylinder->IntersectWith(current);
 
-    if (!wasInside) {
-        if (!isInside) {
-            // fast objects can cross the whole trigger in one frame
-            Capsule path;
-            path.m_unk_0 = m_gameObject->m_unk_C0;
-            path.m_unk_C = m_gameObject->m_unk_58;
-            if (m_triggerShapeCylinder->IntersectWith(path)) {
-                if (m_unk_20 >= 0)
-                    DoAction(ACTION_ENTER);
-                if (m_unk_24 >= 0)
-                    DoAction(ACTION_EXIT);
-            } else if (m_unk_2C >= 0) {
-                DoAction(ACTION_WHILE_OUT);
-            }
-        } else if (m_unk_20 >= 0) {
-            DoAction(ACTION_ENTER);
-        }
-    } else {
+    if (wasInside) {
         if (!isInside) {
             if (m_unk_24 >= 0)
                 DoAction(ACTION_EXIT);
         } else if (m_unk_28 >= 0) {
             DoAction(ACTION_WHILE_IN);
         }
+        return;
+    }
+    if (isInside) {
+        if (m_unk_20 >= 0)
+            DoAction(ACTION_ENTER);
+        return;
+    }
+    // fast objects can cross the whole trigger in one frame
+    path.m_unk_0 = m_gameObject->m_unk_C0;
+    path.m_unk_C = m_gameObject->m_unk_58;
+    if (m_triggerShapeCylinder->IntersectWith(path)) {
+        if (m_unk_20 >= 0)
+            DoAction(ACTION_ENTER);
+        if (m_unk_24 >= 0)
+            DoAction(ACTION_EXIT);
+    } else if (m_unk_2C >= 0) {
+        DoAction(ACTION_WHILE_OUT);
     }
 }
 

@@ -132,12 +132,17 @@ void CMorphingMesh::morph(unsigned int index)
     core::vector3df *firstNormal;
     setWeightedVertex(firstPosition, stride, &sourcePositions[firstVertex], sourceStride, m_unk_24[target].m_unk_4, vertexCount);
 
-    if ((source->m_unk_4 & destination->m_unk_4 & ATTRIBUTE_NORMAL) && streams[getNormalIndex(*destination)].m_unk_0 && sourceStreams[getNormalIndex(*source)].m_unk_0) {
-        normals.reset(streams[getNormalIndex(*destination)], video::EBMA_4);
-        firstNormal = &normals[firstVertex];
+    if (source->m_unk_4 & destination->m_unk_4 & ATTRIBUTE_NORMAL) {
+        video::SVertexStream &destinationNormal = streams[getNormalIndex(*destination)];
         const video::SVertexStream &normalStream = sourceStreams[getNormalIndex(*source)];
-        video::SVertexStream::SMapBuffer<const core::vector3df> sourceNormals(normalStream, video::EBRMA_1);
-        setWeightedVertex(firstNormal, stride, &sourceNormals[firstVertex], normalStream.m_unk_E, m_unk_24[target].m_unk_4, vertexCount);
+        if (destinationNormal.m_unk_0 && normalStream.m_unk_0) {
+            normals.reset(destinationNormal, video::EBMA_4);
+            firstNormal = &normals[firstVertex];
+            video::SVertexStream::SMapBuffer<const core::vector3df> sourceNormals(normalStream, video::EBRMA_1);
+            setWeightedVertex(firstNormal, stride, &sourceNormals[firstVertex], normalStream.m_unk_E, m_unk_24[target].m_unk_4, vertexCount);
+        } else {
+            firstNormal = 0;
+        }
     } else {
         firstNormal = 0;
     }
@@ -174,10 +179,9 @@ void CMorphingMesh::init(video::IVideoDriver *driver, bool isStatic)
         video::CVertexStreams *streams = meshBuffer->m_unk_8.get();
         streams->m_data = countVertices(*source);
         streams->setStreams(source->m_unk_8, ~MORPHED_ATTRIBUTES, 0, true);
-        video::SVertexStream *stream = streams->getStreams();
-        streams->setStream(stream, video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
+        streams->setStream(streams->getStreams(), video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
         if (streams->m_unk_4 & ATTRIBUTE_NORMAL) {
-            streams->setStream(stream + streams->m_unk_C + 1, video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
+            streams->setStream(streams->getStreams() + streams->m_unk_C + 1, video::SVertexStreamData(0, 0, video::EVAVT_6, 3, 0), true);
         }
 
         if (isStatic) {
@@ -203,7 +207,7 @@ void CMorphingMesh::instanciateMesh(video::IVideoDriver *driver, CRootSceneNode 
 
     for (int i = 0, count = m_unk_30->m_targetCount; i < count; ++i) {
         boost::intrusive_ptr<IMesh> target;
-        target = m_colladaDatabase.constructGeometry(driver, m_unk_30->m_targets[i].m_geometry);
+        target = m_colladaDatabase.constructGeometry(driver, m_unk_30->m_targets[i]);
         m_unk_24.push_back(STarget(target, m_unk_30->m_weights[i]));
     }
 

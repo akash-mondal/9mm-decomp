@@ -49,10 +49,10 @@ RotateJoystick::RotateJoystick()
 {
     m_unk_8 = 5;
     SetState(E_STATE_0);
-    m_unk_20.m_unk_0 = 0;
-    m_unk_20.m_unk_4 = 0;
-    m_unk_20.m_unk_8 = g_ScreenW;
-    m_unk_20.m_unk_C = g_ScreenH;
+    m_unk_20.UpperLeftCorner.X = 0;
+    m_unk_20.UpperLeftCorner.Y = 0;
+    m_unk_20.LowerRightCorner.X = g_ScreenW;
+    m_unk_20.LowerRightCorner.Y = g_ScreenH;
     m_unk_C = 2;
 }
 
@@ -83,8 +83,11 @@ void RotateJoystick::onEvent(float x, float y, float z, float rotationX, float r
     }
 
     if (this == FlashManager::GetInstance()->GetEvManager()->GetObject(5)) {
-        SAxes rotation = { rotationX, rotationY, rotationZ };
+        SAxes rotation;
         EvAcceleration event(m_unk_14, rotation);
+        rotation.X = rotationX;
+        rotation.Y = rotationY;
+        rotation.Z = rotationZ;
         if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                    "../../src/Gameplay/Core/EventsManager/EventManager.h");

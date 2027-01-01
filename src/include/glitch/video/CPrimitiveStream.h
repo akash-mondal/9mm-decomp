@@ -6,6 +6,13 @@
 #include "glitch/video/IBuffer.h"
 
 namespace glitch { namespace video {
+// the size of one index of the type; only inlined in the original
+inline unsigned int getIndexTypeSize(unsigned int type)
+{
+    static unsigned int sizes[] = { 1, 2, 4 };
+    return sizes[type];
+}
+
 // size about 0x18 (never allocated alone)
 struct CPrimitiveStream {
     template<typename T0> struct SMapBuffer;
@@ -30,6 +37,7 @@ struct CPrimitiveStream {
         : m_unk_4(offset), m_unk_8(indexCount), m_unk_C(minVertex), m_unk_10(vertexCount), m_unk_14(indexType), m_unk_16(primitiveType) {}
     CPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &indexBuffer, int offset, unsigned long indexCount, int minVertex, unsigned long vertexCount, unsigned short indexType, unsigned short primitiveType)
         : m_buffer(indexBuffer), m_unk_4(offset), m_unk_8(indexCount), m_unk_C(minVertex), m_unk_10(vertexCount), m_unk_14(indexType), m_unk_16(primitiveType) {}
+    unsigned int getVertexCount() const { return m_unk_10 - m_unk_C; } // only inlined in the original
     glitch::video::E_PRIMITIVE_TYPE getPrimitiveType() const { return static_cast<glitch::video::E_PRIMITIVE_TYPE>(m_unk_16); } // only inlined in the original
     void setShortIndices(unsigned long indexCount, int minVertex, unsigned long vertexCount) // only inlined in the original
     {

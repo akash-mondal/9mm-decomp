@@ -92,34 +92,39 @@ void CRootSceneNode::attachSkin()
 // Lights were not known yet when the materials that use them were made.
 void CRootSceneNode::resolveURLs()
 {
-	for (std::list<SURLLink, core::SAllocator<SURLLink> >::iterator it = m_unk_19C.begin(); it != m_unk_19C.end(); ++it) {
+	std::list<SURLLink, core::SAllocator<SURLLink> >::iterator it, end;
+	for (it = m_unk_19C.begin(), end = m_unk_19C.end(); static_cast<__typeof__(end)>(it) != end; ++it) {
 		switch (it->m_targetType) {
 		case SURLLink::ET_MATERIAL:
 		case SURLLink::ET_MATERIAL_RENDERER:
 			{
 				CLightSceneNode *light = 0;
-				if (it->m_url[0] == '#')
+				if (it->m_url[0] == '#') {
 					light = getLight(it->m_url + 1);
-
-				if (!light) {
-					if (it->m_targetType == SURLLink::ET_MATERIAL)
-						light = m_colladaDatabase.getExternalLightSceneNode(it->m_material, it->m_parameter, it->m_arrayIndex, it->m_url);
-					else
-						light = m_colladaDatabase.getExternalLightSceneNode(it->m_materialRenderer, it->m_parameter, it->m_arrayIndex, it->m_url);
 				}
 
-				if (!light)
+				if (!light) {
+					if (it->m_targetType == SURLLink::ET_MATERIAL) {
+						light = m_colladaDatabase.getExternalLightSceneNode(it->m_material, it->m_parameter, it->m_arrayIndex, it->m_url);
+					} else {
+						light = m_colladaDatabase.getExternalLightSceneNode(it->m_materialRenderer, it->m_parameter, it->m_arrayIndex, it->m_url);
+					}
+				}
+
+				if (!light) {
 					os::Printer::log("failed to resolve light parameter", ELOGL_3);
-				else if (it->m_targetType == SURLLink::ET_MATERIAL)
+				} else if (it->m_targetType == SURLLink::ET_MATERIAL) {
 					getParameters(it->m_material)->setParameter(it->m_parameter, it->m_arrayIndex, light->m_unk_11C);
-				else
+				} else {
 					getParameters(it->m_materialRenderer)->setParameter(it->m_parameter, it->m_arrayIndex, light->m_unk_11C);
+				}
 			}
 			break;
 		}
 	}
 	m_unk_19C.clear();
 }
+
 
 void CRootSceneNode::addURLToResolve(const boost::intrusive_ptr<video::CMaterialRenderer> &materialRenderer, unsigned short parameter, unsigned int arrayIndex, const res::String &url)
 {
@@ -140,11 +145,16 @@ boost::intrusive_ptr<video::CMaterial> CRootSceneNode::hasMaterial(const char *n
 	return 0;
 }
 
+static inline bool sameId(const CMorphingMesh *mesh, const char *name)
+{
+	return !strcmp(mesh->m_id, name);
+}
+
 CMorphingMesh *CRootSceneNode::getMorphingMesh(const char *name)
 {
 	for (std::list<CMorphingMesh *, core::SAllocator<CMorphingMesh *> >::iterator it = m_unk_150.begin(); it != m_unk_150.end(); ++it) {
 		CMorphingMesh *mesh = *it;
-		if (!strcmp(mesh->m_id, name))
+		if (sameId(mesh, name))
 			return mesh;
 	}
 	return 0;

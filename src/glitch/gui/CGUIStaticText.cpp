@@ -54,7 +54,7 @@ void CGUIStaticText::draw()
 	if (m_drawBorder)
 	{
 		skin->draw3DSunkenPane(this, video::SColor(0, 0, 0, 0), true, false, frameRect, &m_unk_34);
-		frameRect.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
+		frameRect.UpperLeftCorner.X += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
 	}
 
 	// draw the text
@@ -70,12 +70,12 @@ void CGUIStaticText::draw()
 			{
 				if (m_vTextAlign == EGUIA_LOWER_RIGHT)
 				{
-					frameRect.m_unk_4 = frameRect.m_unk_C - 
+					frameRect.UpperLeftCorner.Y = frameRect.LowerRightCorner.Y - 
 						font->getDimension(L"A").Height - font->getKerningHeight();
 				}
 				if (m_hTextAlign == EGUIA_LOWER_RIGHT)
 				{
-					frameRect.m_unk_0 = frameRect.m_unk_8 - 
+					frameRect.UpperLeftCorner.X = frameRect.LowerRightCorner.X - 
 						font->getDimension(m_text.c_str()).Width;
 				}
 
@@ -93,18 +93,18 @@ void CGUIStaticText::draw()
 				int totalHeight = height * m_unk_BC.size() + font->getTracking() * (m_unk_BC.size() - 1);
 				if (m_vTextAlign == EGUIA_CENTER)
 				{
-					r.m_unk_4 = r.getCenter().Y - (totalHeight / 2);
+					r.UpperLeftCorner.Y = r.getCenter().Y - (totalHeight / 2);
 				}
 				else if (m_vTextAlign == EGUIA_LOWER_RIGHT)
 				{
-					r.m_unk_4 = r.m_unk_C - totalHeight;
+					r.UpperLeftCorner.Y = r.LowerRightCorner.Y - totalHeight;
 				}
 
 				for (unsigned int i=0; i<m_unk_BC.size(); ++i)
 				{
 					if (m_hTextAlign == EGUIA_LOWER_RIGHT)
 					{
-						r.m_unk_0 = frameRect.m_unk_8 - 
+						r.UpperLeftCorner.X = frameRect.LowerRightCorner.X - 
 							font->getDimension(m_unk_BC[i].c_str()).Width;
 					}
 
@@ -112,8 +112,8 @@ void CGUIStaticText::draw()
 						m_isOverrideColorEnabled ? m_overrideColor : skin->getColor(m_enabled ? EGUIDC_BUTTON_TEXT : EGUIDC_GRAY_TEXT),
 						m_hTextAlign == EGUIA_CENTER, false, &m_unk_34);
 
-					r.m_unk_C += height + font->getTracking();
-					r.m_unk_4 += height + font->getTracking();
+					r.LowerRightCorner.Y += height + font->getTracking();
+					r.UpperLeftCorner.Y += height + font->getTracking();
 				}
 			}
 		}

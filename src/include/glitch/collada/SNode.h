@@ -12,8 +12,8 @@ struct SBillboard {
     enum { TYPE_AXIAL = 2, FACING_VIEW_PLANE = 2 };
     int m_type; // +0x0
     int m_facing; // +0x4
-    glitch::core::vector3df m_front; // +0x8
-    glitch::core::vector3df m_axis; // +0x14
+    float m_front[3]; // +0x8
+    float m_axis[3]; // +0x14
 };
 // size about 0x50 (never allocated alone)
 struct SNode {

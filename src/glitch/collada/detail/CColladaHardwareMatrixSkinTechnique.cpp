@@ -66,7 +66,7 @@ void CColladaHardwareMatrixSkinTechnique::prepareCache()
 }
 
 CColladaHardwareMatrixSkinTechnique::CColladaHardwareMatrixSkinTechnique(SSkin &skin, SSkinCache &cache)
-    : IColladaSkinTechnique(skin, cache)
+    : m_skin(&skin), m_skinCache(&cache), m_sceneNode(0)
 {
 }
 
@@ -135,13 +135,15 @@ void CColladaHardwareMatrixSkinTechnique::preparePtrCache()
     }
 
     m_skinCache->m_unk_10.resize(m_skin->m_unk_74, 0);
+    int i;
     const int jointCount = m_skin->m_unk_74;
-    for (int i = 0; i < jointCount; ++i) {
+    for (i = 0; i < jointCount; ++i) {
         scene::ISceneNode *joint = m_sceneNode->getSceneNodeFromScopeID(m_skin->m_unk_78[i]);
         m_skinCache->m_unk_10[i] = joint ? &joint->getAbsoluteTransformation() : 0;
     }
     m_skinCache->m_unk_0 &= ~CACHE_POINTERS;
 }
+
 
 bool CColladaHardwareMatrixSkinTechnique::checkAvailability(const video::STechnique &technique) const
 {

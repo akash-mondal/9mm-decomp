@@ -26,6 +26,9 @@ struct CColladaSoftwareSkinTechnique : glitch::collada::detail::IColladaSkinTech
     CColladaSoftwareSkinTechnique(glitch::collada::SSkin &, glitch::collada::SSkinCache &); // 0x3a246c
     void preparePtrCache(); // 0x3a18a4
 
+    glitch::collada::SSkin *m_skin; // +0x4
+    glitch::collada::SSkinCache *m_skinCache; // +0x8
+    glitch::scene::ISceneNode *m_sceneNode; // +0xC
     bool m_unk_10; // +0x10
     std::map<unsigned int, glitch::collada::detail::CColladaSoftwareSkinTechnique::SSoftwareColorGenData, std::less<unsigned int>, glitch::core::SAllocator<std::pair<const unsigned int, glitch::collada::detail::CColladaSoftwareSkinTechnique::SSoftwareColorGenData> > > m_unk_14; // +0x14
 };

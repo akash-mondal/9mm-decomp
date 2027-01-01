@@ -235,7 +235,7 @@ void action_buffer::execute(
             case 0x25: { // remove clip
                 character *target = cast_to<character>(env->find_target(env->top(0)));
                 if (target) {
-                    sprite_instance *parent = cast_to<sprite_instance>(target->m_smart_ptr_proxy.get_ptr());
+                    sprite_instance *parent = cast_to<sprite_instance>(target->get_parent());
                     if (parent)
                         parent->remove_display_object(target);
                 }
@@ -406,7 +406,7 @@ void action_buffer::execute(
                     if (function.is_object()) {
                         as_object *obj = function.to_object();
                         if (obj && obj->get_ctor(&function) && function_name == "super") {
-                            this_value = as_value(obj);
+                            this_value = obj;
                             obj->create_proto(function);
                         }
                     }
@@ -457,10 +457,10 @@ void action_buffer::execute(
                     (*c_constructor)(fn_call(&new_obj, null_value, env, nargs, env->get_top_index(), "new"));
                 } else if (as_s_function *s_constructor = cast_to<as_s_function>(constructor.to_object())) {
                     smart_ptr<as_object> new_obj_ptr = new (static_cast<swf::MemHint>(0)) as_object(env->get_player());
-                    as_object *proto = new_obj_ptr->create_proto(as_value(s_constructor));
+                    as_object *proto = new_obj_ptr->create_proto(s_constructor);
                     proto->m_unk_20 = new_obj_ptr.get_ptr();
-                    call_method(as_value(s_constructor), env, new_obj_ptr.get_ptr(), nargs, env->get_top_index(), name.c_str());
-                    new_obj_ptr->set_ctor(as_value(s_constructor));
+                    call_method(s_constructor, env, new_obj_ptr.get_ptr(), nargs, env->get_top_index(), name.c_str());
+                    new_obj_ptr->set_ctor(s_constructor);
                     new_obj.set_as_object(new_obj_ptr.get_ptr());
                 } else {
                     // maybe a class of a shared library
@@ -622,7 +622,7 @@ void action_buffer::execute(
                 int nargs = env->top(2).to_int();
                 const as_value &method = env->top(0);
                 as_value result;
-                tu_string method_name(method.is_string() ? tu_string(method.to_string(last_varname)) : tu_string());
+                const tu_string method_name = method.is_string() ? method.to_string(last_varname) : tu_string();
                 as_value func;
 
                 if (env->top(1).get_member(method_name, &func)) {
@@ -668,9 +668,9 @@ void action_buffer::execute(
                     if (obj && obj->get_member(constructor.to_tu_string()->to_tu_stringi(), &val)) {
                         if (as_s_function *s_function = cast_to<as_s_function>(val.to_object())) {
                             new_obj = new (static_cast<swf::MemHint>(0)) as_object(env->get_player());
-                            as_object *proto = new_obj->create_proto(as_value(s_function));
+                            as_object *proto = new_obj->create_proto(s_function);
                             proto->m_unk_20 = new_obj.get_ptr();
-                            call_method(as_value(s_function), env, new_obj.get_ptr(), nargs, env->get_top_index(), "???");
+                            call_method(s_function, env, new_obj.get_ptr(), nargs, env->get_top_index(), "???");
                         } else if (as_c_function *c_function = cast_to<as_c_function>(val.to_object())) {
                             new_obj = call_method(static_cast<as_object *>(c_function), env, null_value, nargs, env->get_top_index(), "???").to_object();
                         }

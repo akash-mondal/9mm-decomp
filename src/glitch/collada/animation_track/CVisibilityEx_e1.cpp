@@ -86,8 +86,7 @@ namespace glitch { namespace collada { namespace animation_track {
 
 void CVisibilityEx::applyKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int, float, void *target, CApplicatorInfo *)
 {
-    float visibility;
-    copyKey<1>(getKeys(accessor) + key, &visibility);
+    const float visibility = getKeys(accessor)[key];
     static_cast<scene::ISceneNode *>(target)->setVisible(visibility >= 1.0f);
 }
 
@@ -136,14 +135,14 @@ CVisibilityEx::~CVisibilityEx()
 void CVisibilityEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int, float, void *value)
 {
     float visibility;
-    copyKey<1>(getKeys(accessor) + key, &visibility);
+    memcpy(&visibility, getKeys(accessor) + key, sizeof(float));
     *static_cast<int *>(value) = visibility >= 1.0f;
 }
 
 void CVisibilityEx::getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, void *value)
 {
     float visibility;
-    copyKey<1>(getKeys(accessor) + key, &visibility);
+    memcpy(&visibility, getKeys(accessor) + key, sizeof(float));
     *static_cast<int *>(value) = visibility >= 1.0f;
 }
 

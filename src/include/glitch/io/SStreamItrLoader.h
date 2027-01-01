@@ -12,7 +12,11 @@ struct SStreamItrLoader {
     HEADER_INLINE void loadAndAdvance(glitch::io::IReadFile *, bool); // 0x3b1b22
     HEADER_IMPLICIT(glitch::io::SStreamItrLoader &operator=(const glitch::io::SStreamItrLoader &);) // 0x3b2294
 
-    long long m_unk_0; // +0x0, one value
+    union {
+        unsigned short m_short;
+        unsigned int m_int;
+        unsigned long long m_long;
+    } m_value; // +0x0, one value
     boost::intrusive_ptr<glitch::video::IBuffer> m_buffer; // +0x8
     bool m_unk_C; // +0xC
     unsigned char *m_unk_10; // +0x10, the next element
@@ -22,6 +26,6 @@ struct SStreamItrLoader {
 };
 }}
 SIZE_IS(glitch::io::SStreamItrLoader, 0x1C);
-AT(glitch::io::SStreamItrLoader, m_unk_0, 0x0);
+AT(glitch::io::SStreamItrLoader, m_value, 0x0);
 AT(glitch::io::SStreamItrLoader, m_unk_10, 0x10);
 AT(glitch::io::SStreamItrLoader, m_unk_18, 0x18);

@@ -38,16 +38,19 @@ XmlNode *XmlNode::findNextChild(const char *name,
 {
     XML_ASSERT(name != NULL, 0x3e);
 
-    if (it != m_unk_18.end()) {
-        while (++it != m_unk_18.end()) {
-            XmlNode *child = *it;
-            XML_ASSERT(child != NULL, 0x44);
-            if (!child->m_unk_0.compare(name))
-                return child;
+    if (!(it != m_unk_18.end())) {
+        return NULL;
+    }
+    while (++it != m_unk_18.end()) {
+        XmlNode *child = *it;
+        XML_ASSERT(child != NULL, 0x44);
+        if (!child->m_unk_0.compare(name)) {
+            return child;
         }
     }
     return NULL;
 }
+
 
 XmlNode *XmlNode::findChild(const char *name) const
 {

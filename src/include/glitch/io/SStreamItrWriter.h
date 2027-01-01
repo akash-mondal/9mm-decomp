@@ -7,6 +7,17 @@
 namespace glitch { namespace io {
 // size 0x1C
 struct SStreamItrWriter {
+    FORCE_INLINE SStreamItrWriter &operator=(const SStreamItrWriter &other)
+    {
+        m_unk_0[0] = other.m_unk_0[0];
+        m_unk_0[1] = other.m_unk_0[1];
+        m_unk_10 = other.m_unk_10;
+        m_unk_14 = other.m_unk_14;
+        m_unk_16 = other.m_unk_16;
+        m_unk_18 = other.m_unk_18;
+        return *this;
+    }
+
     HEADER_INLINE void writeAndAdvance(glitch::io::IWriteFile *, bool); // 0x3b199e
 
     long long m_unk_0[2]; // +0x0, one value in the byte order of the file

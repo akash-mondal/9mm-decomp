@@ -18,6 +18,34 @@ enum {
     CHANNEL_SCALE_V
 };
 
+void CTextureTransformEx::getBlendedValueEx(void *values, float *weights, int count, void *result)
+{
+    SData *source = static_cast<SData *>(values);
+    SData *target = static_cast<SData *>(result);
+    float translateU = 0.0f;
+    float translateV = 0.0f;
+    float rotation = 0.0f;
+    float scaleU = 1.0f;
+    float scaleV = 1.0f;
+    for (int i = 0; i < count; ++i) {
+        source[i].m_unk_0 *= weights[i];
+        source[i].m_unk_4 *= weights[i];
+        source[i].m_unk_8 *= weights[i];
+        source[i].m_unk_C *= weights[i];
+        source[i].m_unk_10 *= weights[i];
+        translateU += source[i].m_unk_0;
+        translateV += source[i].m_unk_4;
+        rotation += source[i].m_unk_8;
+        scaleU += source[i].m_unk_C;
+        scaleV += source[i].m_unk_10;
+    }
+    target->m_unk_10 = scaleV;
+    target->m_unk_C = scaleU;
+    target->m_unk_8 = rotation;
+    target->m_unk_4 = translateV;
+    target->m_unk_0 = translateU;
+}
+
 void CTextureTransformEx::getIdentityValue(void *value) const
 {
     SData *data = static_cast<SData *>(value);
@@ -30,10 +58,7 @@ void CTextureTransformEx::getIdentityValue(void *value) const
 
 void CTextureTransformEx::applyValueEx(void *target, SData &data, CApplicatorInfo *applicatorInfo)
 {
-    const core::vector2d<float> center(0.5f, 0.5f);
-    const core::vector2d<float> translation(data.m_unk_0, data.m_unk_4);
-    const core::vector2d<float> scale(data.m_unk_C, data.m_unk_10);
-    const core::matrix4 matrix = core::buildTextureTransform<float>(data.m_unk_8 / 180.0f * 3.141596f, center, translation, scale);
+    const core::matrix4 matrix = core::buildTextureTransform<float>(data.m_unk_8 / 180.0f * 3.141596f, core::vector2d<float>(0.5f, 0.5f), core::vector2d<float>(data.m_unk_0, data.m_unk_4), core::vector2d<float>(data.m_unk_C, data.m_unk_10));
     typedef video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHeader<video::CMaterial> > SParameters;
     static_cast<SParameters *>(target)->setParameter(static_cast<const CMaterialApplicatorInfo *>(applicatorInfo)->m_unk_8, 0, matrix);
 }
@@ -95,17 +120,23 @@ void CTextureTransformEx::getValueEx(const SAnimationAccessor &accessor, int fir
     *data = *static_cast<const SData *>(accessor.getDefaultValue());
     const int channels = accessor.getChannelsCount();
     for (int channel = 0; channel < channels; ++channel) {
+        float value;
         int key = 0;
         float ratio;
         interpolate = accessor.findKeyFrameNo(channel, secondTime, key, ratio) & interpolate;
         int baseKey = 0;
         accessor.findKeyFrameNo(channel, firstTime, baseKey);
-        float value;
         if (interpolate)
             getKeyBasedValueEx(accessor, channel, baseKey, key, key + 1, ratio, &value);
         else
             getKeyBasedValueEx(accessor, channel, baseKey, key, &value);
-        storeChannel(accessor, channel, value, data);
+        switch (accessor.getType(channel)) {
+        case 0x57: data->m_unk_0 = value; break;
+        case 0x58: data->m_unk_4 = value; break;
+        case 0x59: data->m_unk_C = value; break;
+        case 0x5a: data->m_unk_10 = value; break;
+        case 0x5b: data->m_unk_8 = value; break;
+        }
     }
 }
 
@@ -115,15 +146,21 @@ void CTextureTransformEx::getValueEx(const SAnimationAccessor &accessor, int tim
     *data = *static_cast<const SData *>(accessor.getDefaultValue());
     const int channels = accessor.getChannelsCount();
     for (int channel = 0; channel < channels; ++channel) {
+        float value;
         int key = 0;
         float ratio;
         interpolate = accessor.findKeyFrameNo(channel, time, key, ratio) & interpolate;
-        float value;
         if (interpolate)
             getKeyBasedValueEx(accessor, channel, key, key + 1, ratio, &value);
         else
             getKeyBasedValueEx(accessor, channel, key, &value);
-        storeChannel(accessor, channel, value, data);
+        switch (accessor.getType(channel)) {
+        case 0x57: data->m_unk_0 = value; break;
+        case 0x58: data->m_unk_4 = value; break;
+        case 0x59: data->m_unk_C = value; break;
+        case 0x5a: data->m_unk_10 = value; break;
+        case 0x5b: data->m_unk_8 = value; break;
+        }
     }
 }
 

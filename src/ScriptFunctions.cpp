@@ -1005,21 +1005,24 @@ int SetVolume(lua_State *L)
     float volume = lua_tonumber(L, 2);
     int time = lua_tointeger(L, 3);
 
-    volume = volume > 1.0f ? 1.0f : volume < 0.0f ? 0.0f : volume;
+    if (volume > 1.0f)
+        volume = 1.0f;
+    else if (volume < 0.0f)
+        volume = 0.0f;
     time = time < 0 ? 0 : time;
 
     switch (type) {
     case 1:
-        VoxSoundManager::GetInstance()->SetMasterVolume(volume * CGameSettings::GetInstance()->m_unk_3C, time);
+        VoxSoundManager::GetInstance()->SetMasterVolume(CGameSettings::GetInstance()->m_unk_3C * volume, time);
         break;
     case 2:
-        VoxSoundManager::GetInstance()->SetSFXVolume(volume * CGameSettings::GetInstance()->m_unk_34, time);
+        VoxSoundManager::GetInstance()->SetSFXVolume(CGameSettings::GetInstance()->m_unk_34 * volume, time);
         break;
     case 3:
-        VoxSoundManager::GetInstance()->SetVFXVolume(volume * CGameSettings::GetInstance()->m_unk_40, time);
+        VoxSoundManager::GetInstance()->SetVFXVolume(CGameSettings::GetInstance()->m_unk_40 * volume, time);
         break;
     case 4:
-        VoxSoundManager::GetInstance()->SetMusicVolume(volume * CGameSettings::GetInstance()->m_unk_38, time);
+        VoxSoundManager::GetInstance()->SetMusicVolume(CGameSettings::GetInstance()->m_unk_38 * volume, time);
         break;
     }
     return 0;

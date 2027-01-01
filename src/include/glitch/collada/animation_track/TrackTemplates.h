@@ -38,13 +38,15 @@ template<typename InT, typename OutT, int Size> struct CInputReader {
     const OutT *get(int key, Key *value) const
     {
         const InT *in = static_cast<const InT *>(m_output->m_data) + key * Size;
+        OutT *out = value->m_values;
         for (int i = 0; i < Size; ++i)
-            value->m_values[i] = in[i] * m_scales[i] + m_offsets[i];
+            *out++ = in[i] * m_scales[i] + m_offsets[i];
         return value->m_values;
     }
 
-    // both keys around a moment, for interpolation; the original never inlines this one
-    HEADER_INLINE __attribute__((noinline)) const OutT *get(int key, int nextKey, Cookie *cookie)
+    // Both keys around a moment, for interpolation. Forbidden to inline in the original: it is called there although every
+    // instance has one caller and is small enough for GCC to always inline it.
+    HEADER_INLINE __attribute__((__noinline__)) const OutT *get(int key, int nextKey, Cookie *cookie)
     {
         typedef const float Factors[Size];
         const InT *in = static_cast<const InT *>(m_output->m_data) + key * Size;
@@ -232,8 +234,9 @@ template<typename Mixin, typename T, int Size, typename InT> struct CInterpreter
         typename Reader::Key baseBuffer;
         const T *base = reader.get(baseKey, &baseBuffer);
         T *out = static_cast<T *>(result);
-        for (int i = 0; i < Size; ++i)
-            *out++ = interpolate(value[i], nextValue[i], ratio) - base[i];
+        T *const end = out + Size;
+        for (; out != end; ++out, ++value, ++nextValue, ++base)
+            *out = interpolate(*value, *nextValue, ratio) - *base;
     }
 };
 
@@ -260,10 +263,10 @@ template<typename Mixin, typename T, int Size, int Component, typename InT> stru
     HEADER_INLINE static void getKeyBasedValueEx(const SAnimationAccessor &accessor, int baseKey, int key, void *result)
     {
         Reader reader(accessor);
-        typename Reader::Key valueBuffer;
-        const T *value = reader.get(key, &valueBuffer);
         typename Reader::Key baseBuffer;
         const T *base = reader.get(baseKey, &baseBuffer);
+        typename Reader::Key valueBuffer;
+        const T *value = reader.get(key, &valueBuffer);
         *static_cast<T *>(result) = value[0] - base[0];
     }
     HEADER_INLINE static void getKeyBasedValueEx(const SAnimationAccessor &accessor, int key, int nextKey, float ratio, void *result)

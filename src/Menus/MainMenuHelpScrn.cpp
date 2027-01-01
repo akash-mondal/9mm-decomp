@@ -298,7 +298,7 @@ void MainMenuHelpScrn::DisplayHelpMessage(int page)
     if (Application::GetInstance()->m_unk_88 == LANGUAGE_RUSSIAN)
         FlashManager::GetInstance()->SetTextScaled(m_unk_EC.GetName(), "", false, 0.98f);
 
-    std::string message("");
+    const std::string message("");
     char text[1024];
     for (int i = 0; i < m_unk_118[page].size(); ++i)
     {

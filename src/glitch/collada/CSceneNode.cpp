@@ -41,12 +41,14 @@ void CSceneNode::computeBoundingBox()
 
 void CSceneNode::resetTransform(bool isRecursive)
 {
-    if (m_node) {
-        setPosition(m_node->getPosition());
+    const bool recurse = isRecursive;
+    SNode *node = m_node;
+    if (node) {
+        setPosition(node->getPosition());
         setRotation(m_node->getRotation());
-        setScale(m_node->getScale());
+        setScale(node->getScale());
     }
-    if (isRecursive) {
+    if (recurse) {
         for (ChildList::iterator it = m_children.begin(); it != m_children.end(); ++it)
             it->resetTransform(true);
     }

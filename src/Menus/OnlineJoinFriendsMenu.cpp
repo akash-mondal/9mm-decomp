@@ -86,7 +86,7 @@ void OnlineJoinFriendsMenu::GotFocus()
     for (int i = 0; i < XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetFriendsCount(); ++i)
     {
         friendData.m_unk_0 = reinterpret_cast<const char *>(XPlayerManager::GetInstance()->m_cglLive->m_glxPlayerUserFriend->GetName(i));
-        friendData.m_unk_5[0] = false;
+        friendData.m_unk_5 = false;
         friendData.m_unk_4 = false;
         friendData.m_unk_8 = i % FRIENDS_PER_PAGE;
         friendData.m_unk_C = -1;
@@ -157,7 +157,7 @@ void OnlineJoinFriendsMenu::Update()
             {
                 if (XP_API_STRCMP(name, XPlayerManager::GetInstance()->m_unk_4->m_unk_150[room]->m_unk_4) == 0)
                 {
-                    m_unk_C4[i].m_unk_5[0] = true;
+                    m_unk_C4[i].m_unk_5 = true;
                     m_unk_C4[i].m_unk_C = room;
                     break;
                 }
@@ -276,7 +276,7 @@ void OnlineJoinFriendsMenu::ShowFriendsPage()
             flash->SetVisible(m_unk_D0[row].m_unk_0.c_str(), true, false);
             if (m_unk_C4[i].m_unk_4)
                 flash->SetVisible(m_unk_D0[row].m_unk_4.c_str(), true, false);
-            if (m_unk_C4[i].m_unk_5[0])
+            if (m_unk_C4[i].m_unk_5)
                 flash->SetVisible(m_unk_D0[row].m_unk_8.c_str(), true, false);
             else
                 flash->SetVisible(m_unk_D0[row].m_unk_C.c_str(), true, false);
@@ -393,7 +393,8 @@ void OnlineJoinFriendsMenu::FocusUpperControl()
 
 void OnlineJoinFriendsMenu::FocusLeftControl()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    const int current = m_unk_A4;
+    if (current >= 0 && current < FRIENDS_PER_PAGE)
     {
         FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_LEFT);
         DoClickOnButton(arrow);
@@ -401,7 +402,7 @@ void OnlineJoinFriendsMenu::FocusLeftControl()
     }
 
     int next = m_unk_B0;
-    if (m_unk_A4 == next && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (next == current && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
@@ -412,7 +413,8 @@ void OnlineJoinFriendsMenu::FocusLeftControl()
 
 void OnlineJoinFriendsMenu::FocusRightControl()
 {
-    if (m_unk_A4 >= 0 && m_unk_A4 < FRIENDS_PER_PAGE)
+    const int current = m_unk_A4;
+    if (current >= 0 && current < FRIENDS_PER_PAGE)
     {
         FlashEventableObject *arrow = GetFlashEventManager()->GetObject(BUTTON_PAGE_RIGHT);
         DoClickOnButton(arrow);
@@ -420,7 +422,7 @@ void OnlineJoinFriendsMenu::FocusRightControl()
     }
 
     int next = m_unk_B0;
-    if (m_unk_A4 == next && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
+    if (next == current && m_unk_5C[ACTION_INDEX]->m_unk_4 == 0)
         next = ACTION_INDEX;
     else if (m_unk_A4 != ACTION_INDEX)
         next = m_unk_A4;
@@ -473,10 +475,14 @@ void OnlineJoinFriendsMenu::ClearScreen()
     FlashManager *flash = FlashManager::GetInstance();
     for (int i = 0; i < m_unk_D0.size(); ++i)
     {
-        flash->SetVisible(m_unk_D0[i].m_unk_0.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_4.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_8.c_str(), false, false);
-        flash->SetVisible(m_unk_D0[i].m_unk_C.c_str(), false, false);
+        const char *a = m_unk_D0[i].m_unk_0.c_str();
+        flash->SetVisible(a, false, false);
+        const char *b = m_unk_D0[i].m_unk_4.c_str();
+        flash->SetVisible(b, false, false);
+        const char *c = m_unk_D0[i].m_unk_8.c_str();
+        flash->SetVisible(c, false, false);
+        const char *d = m_unk_D0[i].m_unk_C.c_str();
+        flash->SetVisible(d, false, false);
     }
 
     for (int i = 0; i < m_unk_5C.size(); ++i)

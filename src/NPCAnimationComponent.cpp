@@ -1,5 +1,6 @@
 // Gameplay/Core/Components/NPCAnimationComponent.cpp
 #include "game/NPCAnimationComponent.h"
+#include "glitch/core/SSharedString.h"
 #include "game/BlendController.h"
 #include "game/CComponentNPCAnimated.h"
 #include "game/CContainerAnimFile.h"

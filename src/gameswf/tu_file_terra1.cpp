@@ -17,24 +17,25 @@ struct buffered_file_data {
 int buffered_read(void *dst, int bytes, void *appdata)
 {
     buffered_file_data *bd = static_cast<buffered_file_data *>(appdata);
-    int remaining = bytes;
     int total = 0;
     unsigned char *out = static_cast<unsigned char *>(dst);
-    while (remaining > 0) {
-        if (bd->m_buf_avail == 0) {
+    while (bytes > 0) {
+        int avail = bd->m_buf_avail;
+        if (avail == 0) {
             bd->m_buf_pos = bd->m_file->get_position();
-            bd->m_buf_avail = bd->m_file->read_bytes(bd->m_buffer, 4096);
+            avail = bd->m_file->read_bytes(bd->m_buffer, 4096);
+            bd->m_buf_avail = avail;
             bd->m_buf_read = 0;
-            if (bd->m_buf_avail == 0) {
+            if (avail == 0) {
                 return total;
             }
         }
-        int n = bd->m_buf_avail <= remaining ? bd->m_buf_avail : remaining;
-        remaining -= n;
+        int n = avail <= bytes ? avail : bytes;
         std::memcpy(out, bd->m_buffer + bd->m_buf_read, static_cast<unsigned int>(n));
         out += n;
         bd->m_buf_avail -= n;
         bd->m_buf_read += n;
+        bytes -= n;
         total += n;
     }
     return total;
@@ -44,14 +45,16 @@ int buffered_seek(int pos, void *appdata)
 {
     buffered_file_data *bd = static_cast<buffered_file_data *>(appdata);
     int diff;
-    if ((bd->m_buf_avail == 0 && bd->m_buf_read == 0) || pos < bd->m_buf_pos
-        || static_cast<unsigned int>((diff = pos - bd->m_buf_pos - bd->m_buf_read) + bd->m_buf_read) > 4095) {
+    const int target = pos;
+    if ((bd->m_buf_avail == 0 && bd->m_buf_read == 0) || target < bd->m_buf_pos
+        || static_cast<unsigned int>((diff = target - bd->m_buf_read - bd->m_buf_pos) + bd->m_buf_read) > 4095) {
         bd->m_file->set_position(pos);
         bd->m_buf_pos = bd->m_file->get_position();
         bd->m_buf_avail = 0;
         bd->m_buf_read = 0;
     } else {
-        bd->m_buf_avail -= diff;
+        const int avail = bd->m_buf_avail;
+        bd->m_buf_avail = avail - diff;
         bd->m_buf_read += diff;
     }
     return bd->m_buf_pos + bd->m_buf_read;

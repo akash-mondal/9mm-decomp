@@ -13,7 +13,8 @@ int ITexture::getPitch(unsigned char level) const
 
 int ITexture::getSizeInBytes() const
 {
-    const unsigned char faceCount = getFaceCount();
+    const unsigned int flags = m_unk_24;
+    const unsigned char faceCount = (flags & 3) == ETT_CUBE_MAP ? 6 : 1;
     const int size = (m_unk_2B & 2) ? m_unk_1C[1] - m_unk_1C[0] : m_unk_1C[m_unk_2A];
     return (faceCount - 1) * ((size + 127) & ~127) + size;
 }

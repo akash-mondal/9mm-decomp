@@ -114,13 +114,13 @@ void CZonesManager::UpdateVisibility(const glitch::scene::SViewFrustum *frustum)
         m_unk_0->SetInvisible();
         if (m_unk_11) {
             m_unk_11 = false;
-            CZone *zone = m_unk_20->CheckChangedZone(m_unk_14);
+            const CZone *zone = m_unk_20->CheckChangedZone(m_unk_14);
             if (m_unk_0 != zone)
-                m_unk_0 = zone;
+                m_unk_0 = const_cast<CZone *>(zone);
         } else if (!m_unk_10) {
-            CZone *zone = m_unk_0->CheckChangedZone(m_unk_4, frustum->m_unk_0, NULL);
+            const CZone *zone = m_unk_0->CheckChangedZone(m_unk_4, frustum->m_unk_0, NULL);
             if (m_unk_0 != zone)
-                m_unk_0 = zone;
+                m_unk_0 = const_cast<CZone *>(zone);
         }
     } else {
         m_unk_0 = GetZoneFromPos(frustum->m_unk_0);

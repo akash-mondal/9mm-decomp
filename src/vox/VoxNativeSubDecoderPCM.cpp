@@ -45,11 +45,10 @@ VoxNativeSubDecoderPCM::VoxNativeSubDecoderPCM(StreamCursorInterface *stream, Na
 
 int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *segment)
 {
-    unsigned int blockAlign = m_format.m_blockAlign;
-    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     unsigned int loopEnd = segment->m_loopEnd;
-    int dataOffset = m_dataOffset;
-    int position = segmentOffset + segment->m_bytePosition + dataOffset;
+    int blockAlign = m_format.m_blockAlign;
+    int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
+    int position = segmentOffset + segment->m_bytePosition + m_dataOffset;
     if (m_streamCursorInterface->Tell() != position)
         m_streamCursorInterface->Seek(position, 0);
 
@@ -70,7 +69,7 @@ int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *seg
             break;
         }
         decoded += bytes;
-        segment->m_samplePosition = segment->m_bytePosition / blockAlign;
+        segment->m_samplePosition = segment->m_bytePosition / static_cast<unsigned int>(blockAlign);
         if (segment->m_samplePosition > segment->m_loopEnd) {
             if (segment->m_loopCount >> 1 && segment->m_loopCount == segment->m_loopsLeft)
                 segment->m_loopStart = (*m_segmentCues)[segment->m_segmentIndex][1];
@@ -78,8 +77,9 @@ int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *seg
             if (segment->m_loopsLeft == 0) {
                 if (segment->m_playToEnd == 1) {
                     std::vector<int, SAllocator<int> > &cues = (*m_segmentCues)[segment->m_segmentIndex];
-                    segment->m_loopEnd = cues[cues.size() - 1];
-                    endPosition = (segment->m_loopEnd + 1) * blockAlign;
+                    const int last = cues[cues.size() - 1];
+                    segment->m_loopEnd = last;
+                    endPosition = (last + 1) * blockAlign;
                 }
                 if (segment->m_role == SegmentState::ROLE_CURRENT) {
                     UpdateSegmentsStates();
@@ -102,11 +102,11 @@ int VoxNativeSubDecoderPCM::DecodeSegment(void *out, int size, SegmentState *seg
 
 int VoxNativeSubDecoderPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
 {
-    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
-    unsigned int blockAlign = m_format.m_blockAlign;
+    int decoded = 0;
+    unsigned int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
+    int blockAlign = m_format.m_blockAlign;
     unsigned int loopEnd = m_currentSegment.m_loopEnd;
     int dataOffset = m_dataOffset;
-    int decoded = 0;
     if (m_updateOffset > 0) {
         decoded = m_updateOffset * blockAlign;
         m_updateOffset = 0;
@@ -133,7 +133,7 @@ int VoxNativeSubDecoderPCM::EmulateDecodeCurrentSegmentWithOffset(int size)
             break;
         }
         decoded += bytes;
-        m_currentSegment.m_samplePosition = m_currentSegment.m_bytePosition / blockAlign;
+        m_currentSegment.m_samplePosition = m_currentSegment.m_bytePosition / static_cast<unsigned int>(blockAlign);
         if (m_currentSegment.m_samplePosition > m_currentSegment.m_loopEnd) {
             if (m_currentSegment.m_loopCount >> 1 && m_currentSegment.m_loopCount == m_currentSegment.m_loopsLeft)
                 m_currentSegment.m_loopStart = (*m_segmentCues)[m_currentSegment.m_segmentIndex][1];
@@ -167,7 +167,7 @@ int VoxNativeSubDecoderPCM::EmulateDecodeSegment(int size, SegmentState *segment
     if (m_streamCursorInterface->Tell() != position)
         m_streamCursorInterface->Seek(position, 0);
 
-    int endPosition = (loopEnd + 1) * blockAlign;
+    unsigned int endPosition = (loopEnd + 1) * blockAlign;
     int decoded = 0;
     while (decoded < size) {
         int bytes;
@@ -218,10 +218,10 @@ int VoxNativeSubDecoderPCM::EmulateDecodeSegment(int size, SegmentState *segment
 
 int VoxNativeSubDecoderPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
-    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
-    unsigned int blockAlign = m_format.m_blockAlign;
-    unsigned int loopEnd = m_currentSegment.m_loopEnd;
     int dataOffset = m_dataOffset;
+    int segmentOffset = m_audioSegments->m_segments[m_currentSegment.m_segmentIndex].m_offset;
+    unsigned int loopEnd = m_currentSegment.m_loopEnd;
+    int blockAlign = m_format.m_blockAlign;
     int decoded = 0;
     if (m_updateOffset > 0) {
         decoded = m_updateOffset * blockAlign;
@@ -248,7 +248,7 @@ int VoxNativeSubDecoderPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
             break;
         }
         decoded += bytes;
-        m_currentSegment.m_samplePosition = m_currentSegment.m_bytePosition / blockAlign;
+        m_currentSegment.m_samplePosition = m_currentSegment.m_bytePosition / static_cast<unsigned int>(blockAlign);
         if (m_currentSegment.m_samplePosition > m_currentSegment.m_loopEnd) {
             if (m_currentSegment.m_loopCount >> 1 && m_currentSegment.m_loopCount == m_currentSegment.m_loopsLeft)
                 m_currentSegment.m_loopStart = (*m_segmentCues)[m_currentSegment.m_segmentIndex][1];

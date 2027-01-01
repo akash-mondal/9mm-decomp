@@ -16,6 +16,29 @@ struct GLXPlayerMessage : GLXPlayerWebComponent {
     void processMySentMsgHeaderList(char *); // 0x205b8e
     void processMsgHeaderList(char *); // 0x20604a
     bool SendOnlineMessage(char *, int, char *, char *, int, bool); // 0x206634
+    bool SendReadMessage(int messageId);
+    bool SendReadMySentMessage(int messageId);
+    bool SendDeleteMessage(int messageId);
+    bool SendDelMySentMessage(int messageId);
+    bool SendGetMySentMessageCount();
+    bool SendGetMySentMessageHeader(int first, int count);
+    char *getMsgDesUserNumber(int index, int field);
+    char *getMsgDesUserName(int index, int field);
+    void clearMsgCount();
+    int getMsgType(int index);
+    int getCurrentMsgPosition();
+    int getCurrentMsgID();
+    bool getMsgReadState(int index);
+    char *getMsgCreatedTime(int index);
+    char *getMsgDesUserNameList(int index);
+    char *getMsgDesUserNumberList(int index);
+    char *getMsgSender(int index);
+    char *getMsgSenderNumber(int index);
+    char *getMsgTitle(int index);
+    int getMsgID(int index);
+    int getMySentMsgCount();
+    int getMsgCount(int type, int box);
+    int getMsgListCount();
 
     int *m_unk_3C; // +0x3C
     char **m_unk_40; // +0x40

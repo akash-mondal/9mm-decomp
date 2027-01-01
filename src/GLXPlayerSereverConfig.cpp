@@ -276,8 +276,8 @@ int GLXPlayerSereverConfig::SaveServerConfig()
             "Date", m_unk_40->m_unk_0, m_unk_40->m_unk_4);
     XP_API_FILE_WRITE(line, 1, XP_API_STRLEN(line), file);
 
-    for (std::map<std::string, std::string>::reverse_iterator it = s_urlMap.rbegin();
-         it != s_urlMap.rend(); ++it) {
+    std::map<std::string, std::string>::reverse_iterator it;
+    for (it = s_urlMap.rbegin(); it != s_urlMap.rend(); ++it) {
         XP_API_MEMSET(line, 0, sizeof(line));
         sprintf(line, "%s: %s\r\n", it->first.c_str(), it->second.c_str());
         XP_API_FILE_WRITE(line, 1, XP_API_STRLEN(line), file);

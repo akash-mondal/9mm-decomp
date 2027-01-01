@@ -13,8 +13,10 @@ void CSpawnPointObject::Init(CZone *zone)
     if (!startPointSet[0]) {
         m_unk_20C = true;
         startPointSet[0] = 1;
-        CLevel::GetLevel()->m_unk_84 = m_unk_54;
-        CLevel::GetLevel()->m_unk_88 = m_unk_54;
+        int id = m_unk_54;
+        CLevel::GetLevel()->m_unk_84 = id;
+        id = m_unk_54;
+        CLevel::GetLevel()->m_unk_88 = id;
     }
 
     char functionName[128];

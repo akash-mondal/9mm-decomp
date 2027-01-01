@@ -42,7 +42,15 @@
 #include <boost/utility/enable_if.hpp>
 #include <boost/type_traits.hpp>
 // FORCE_INLINE: a helper that has no copy of its own in the program, so it must never become a call
-#define FORCE_INLINE __attribute__((always_inline)) inline
+// HIDDEN: the original's game code was built with -fvisibility-inlines-hidden (its inline methods are private symbols), so the compiler
+// may see that such a method is pure. The engine has no exceptions and was built with -fvisibility=hidden: everything is hidden there anyway.
+// It is an attribute of its own, because m9.py takes always_inline out only when that stands alone.
+#if defined(__EXCEPTIONS) && !defined(__clang__)
+#define HIDDEN __attribute__((visibility("hidden")))
+#else
+#define HIDDEN
+#endif
+#define FORCE_INLINE HIDDEN __attribute__((always_inline)) inline
 // SIZE_IS(X,n): object size taken from the binary.  AT(X,field,off): field offset.
 #define SIZE_IS(T,n) static_assert(sizeof(T)==(n),"size of " #T)
 #define AT(T,f,o) static_assert(__builtin_offsetof(T,f)==(o),"offset of " #T "::" #f)
@@ -50,7 +58,14 @@
 #ifdef __clang__
 #define HEADER_INLINE
 #else
-#define HEADER_INLINE __attribute__((used)) inline
+#define HEADER_INLINE HIDDEN __attribute__((used)) inline
+#endif
+// a method with its body in the header, as in the original: no copy unless somebody calls it ("used" would put one into every file)
+// The .cpp file of the class defines COPIES_OF_HEADER_BODIES first: it carries the copies.
+#ifdef COPIES_OF_HEADER_BODIES
+#define BODY_INLINE HIDDEN __attribute__((used)) inline
+#else
+#define BODY_INLINE HIDDEN inline
 #endif
 // the body {} that the original had in the header; the tester's compiler gets a declaration only, it runs the original there
 #ifdef __clang__
@@ -77,3 +92,12 @@
 #else
 #define HEADER_IMPLICIT(declaration)
 #endif
+
+// The original reads some members twice where one read would do: its compiler could not see that both give the same value.
+// How its source was written there is not known (a getter, a cast, a base class); this reads the member through another type.
+#define AGAIN_ static inline __attribute__((always_inline))
+template<class T> AGAIN_ T *read_again(T *const &p) { return (T *)*(const long *)&p; }
+template<class T> AGAIN_ T *read_again(const boost::intrusive_ptr<T> &p) { return (T *)*(const long *)&p; }
+template<class T> AGAIN_ T read_again(const T &p) { typedef char only_for_words[sizeof(T) == 4 ? 1 : -1]; return (T)*(const long *)&p; }
+template<> AGAIN_ bool read_again<bool>(const bool &p) { return *(const signed char *)&p != 0; }
+#undef AGAIN_

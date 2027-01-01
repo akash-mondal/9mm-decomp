@@ -43,6 +43,7 @@ bool CCustomFileSystem::existFile(const char *filename) const
 glitch::io::IReadFile *CCustomFileSystem::createAndOpenFile(const char *filename)
 {
     glitch::core::stringc path(filename);
+    glitch::io::IReadFile *result = 0;
 
     size_t pos = path.find(".psd");
     if (pos != glitch::core::stringc::npos ||
@@ -52,26 +53,30 @@ glitch::io::IReadFile *CCustomFileSystem::createAndOpenFile(const char *filename
         (pos = path.find(".pvx")) != glitch::core::stringc::npos)
     {
         path.replace(pos, path.size(), ".pvx");
-        return reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(path.c_str()));
+        result = reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(path.c_str()));
+        return result;
     }
 
     pos = path.find(".glsl");
     if (pos != glitch::core::stringc::npos && m_unk_2D)
     {
         path.replace(pos, path.size(), "_LOW.glsl");
-        glitch::io::IReadFile *file = reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(path.c_str()));
-        if (file)
-            return file;
+        result = reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(path.c_str()));
     }
-
-    if (path.find(".sav") != glitch::core::stringc::npos || path.find(".dat") != glitch::core::stringc::npos)
+    if (!result)
     {
-        char savePath[512];
-        GetSaveFilePath(savePath, path.c_str());
-        return reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(savePath));
+        if (path.find(".sav") != glitch::core::stringc::npos || path.find(".dat") != glitch::core::stringc::npos)
+        {
+            char savePath[512];
+            GetSaveFilePath(savePath, path.c_str());
+            result = reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(savePath));
+        }
+        else
+        {
+            result = reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(filename));
+        }
     }
-
-    return reinterpret_cast<glitch::io::IReadFile *>(customCreateAndOpenFile(filename));
+    return result;
 }
 
 bool CCustomFileSystem::removeFileArchive(const char *filename)

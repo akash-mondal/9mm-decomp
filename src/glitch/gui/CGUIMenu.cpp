@@ -89,7 +89,7 @@ bool CGUIMenu::onEvent(const glitch::SEvent &event)
 void CGUIMenu::updateAbsolutePosition()
 {
 	if (IGUIElement::m_iguiElement)
-		m_rect.m_unk_8 = IGUIElement::m_iguiElement->getAbsolutePosition().getWidth();
+		m_rect.LowerRightCorner.X = IGUIElement::m_iguiElement->getAbsolutePosition().getWidth();
 
 	IGUIElement::updateAbsolutePosition();
 }
@@ -168,8 +168,8 @@ CGUIMenu::CGUIMenu(glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIE
 glitch::core::recti CGUIMenu::getHRect(const glitch::gui::CGUIContextMenu::SItem &i, const glitch::core::recti &absolute) const
 {
 	core::recti r = absolute;
-	r.m_unk_0 += i.m_unk_10;
-	r.m_unk_8 = r.m_unk_0 + i.m_unk_8.Width;
+	r.UpperLeftCorner.X += i.m_unk_10;
+	r.LowerRightCorner.X = r.UpperLeftCorner.X + i.m_unk_8.Width;
 	return r;
 }
 
@@ -187,14 +187,14 @@ void CGUIMenu::recalculateSize()
 	{
 		if (IGUIElement::m_iguiElement && skin)
 			m_unk_14 = core::recti(0,0,
-					IGUIElement::m_iguiElement->getAbsolutePosition().m_unk_8,
+					IGUIElement::m_iguiElement->getAbsolutePosition().LowerRightCorner.X,
 					skin->getSize(EGUIDS_MENU_HEIGHT));
 		return;
 	}
 
 	core::recti rect;
-	rect.m_unk_0 = 0;
-	rect.m_unk_4 = 0;
+	rect.UpperLeftCorner.X = 0;
+	rect.UpperLeftCorner.Y = 0;
 	int height = font->getDimension(L"A").Height + 5;
 	//if (skin && height < skin->getSize ( EGDS_MENU_HEIGHT ))
 	//	height = skin->getSize(EGDS_MENU_HEIGHT);
@@ -221,8 +221,8 @@ void CGUIMenu::recalculateSize()
 	if (IGUIElement::m_iguiElement)
 		width = IGUIElement::m_iguiElement->getAbsolutePosition().getWidth();
 
-	rect.m_unk_8 = width;
-	rect.m_unk_C = height;
+	rect.LowerRightCorner.X = width;
+	rect.LowerRightCorner.Y = height;
 
 	setRelativePosition(rect);
 

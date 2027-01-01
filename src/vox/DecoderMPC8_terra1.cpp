@@ -86,7 +86,10 @@ DecoderInterface *DecoderMPC8Factory(void *params)
 {
     DecoderMPC8 *dec = new (static_cast<VoxMemHint>(0), _VoxMPC8NewTag()) DecoderMPC8();
     int *p = reinterpret_cast<int *>(dec->pad_4);
-    *p = params ? *static_cast<int *>(params) : -1;
+    if (params)
+        *p = *static_cast<int *>(params);
+    else
+        *p = -1;
     return dec;
 }
 
@@ -103,18 +106,17 @@ DecoderMPC8Cursor::DecoderMPC8Cursor(DecoderInterface *decoder, StreamCursorInte
     m_trackParams.m_bitsPerSample = 0;
     m_trackParams.m_numSamples = 0;
 
-    mpc_reader_layout *reader = reinterpret_cast<mpc_reader_layout *>(&m_unk_30);
-    reader->read = &mpc_read;
-    reader->seek = &mpc_seek;
-    reader->tell = &mpc_tell;
-    reader->canseek = &mpc_canseek;
-    reader->get_size = &mpc_getsize;
-    reader->data = stream;
+    m_unk_30 = reinterpret_cast<int>(&mpc_read);
+    m_unk_34 = reinterpret_cast<int>(&mpc_seek);
+    m_unk_38 = reinterpret_cast<int>(&mpc_tell);
+    m_unk_40 = reinterpret_cast<int>(&mpc_canseek);
+    m_unk_3C = reinterpret_cast<int>(&mpc_getsize);
+    m_streamCursorInterface = stream;
 
     void *buf = VoxAlloc(0x4800);
     m_unk_48 = static_cast<glitch::core::stringw *>(buf);
     if (buf) {
-        m_unk_2C = reinterpret_cast<int>(mpc_demux_init(reinterpret_cast<mpc_reader_t *>(reader)));
+        m_unk_2C = reinterpret_cast<int>(mpc_demux_init(reinterpret_cast<mpc_reader_t *>(&m_unk_30)));
     }
     void *demux = reinterpret_cast<void *>(m_unk_2C);
     if (demux) {
@@ -149,4 +151,81 @@ DecoderMPC8Cursor::DecoderMPC8Cursor(DecoderInterface *decoder, StreamCursorInte
 
 vox::DecoderMPC8::~DecoderMPC8()
 {
+}
+
+extern "C" int mpc_demux_decode(int demux, void *info);
+extern "C" int mpc_demux_seek_sample(int demux, long long sample);
+
+static inline void CopyFramesMpc(unsigned char *out, int dst_frame, int channels, int bits, const float *src, int frames)
+{
+    if (bits == 32) {
+        memcpy(out + dst_frame * channels * 4, src, frames * channels * 4);
+    } else {
+        short *dst = reinterpret_cast<short *>(out) + dst_frame * channels;
+        const int count = frames * channels;
+        for (int i = 0; i < count; ++i) {
+            const int s = static_cast<int>(src[i] * 32768.0f);
+            if (static_cast<unsigned int>(s + 0x8000) <= 0xffff)
+                dst[i] = static_cast<short>(s);
+            else
+                dst[i] = s < 0 ? -32768 : 32767;
+        }
+    }
+}
+
+struct LocalFrameInfo {
+    int samples;
+    int pad;
+};
+
+int vox::DecoderMPC8Cursor::Decode(void *dst, int bytes)
+{
+    const int channels = m_trackParams.m_numChannels;
+    const int bits = m_trackParams.m_bitsPerSample;
+    const int wanted = bytes / ((bits >> 3) * channels);
+    int remaining = wanted;
+
+    if (m_unk_28 < m_unk_24) {
+        const int avail = m_unk_24 - m_unk_28;
+        if (wanted < avail) {
+            CopyFramesMpc(static_cast<unsigned char *>(dst), 0, channels, bits, reinterpret_cast<const float *>(m_unk_48) + channels * m_unk_28, wanted);
+            m_unk_28 += wanted;
+            m_unk_20 += wanted;
+            remaining = 0;
+        } else {
+            CopyFramesMpc(static_cast<unsigned char *>(dst), 0, channels, bits, reinterpret_cast<const float *>(m_unk_48) + channels * m_unk_28, avail);
+            m_unk_28 += avail;
+            m_unk_20 += avail;
+            remaining = wanted - avail;
+        }
+    }
+
+    for (;;) {
+        if (remaining <= 0)
+            break;
+        LocalFrameInfo info;
+        mpc_demux_decode(m_unk_2C, &info);
+        const int decoded = info.samples;
+        m_unk_28 = 0;
+        m_unk_24 = decoded;
+        const int dst_frame = wanted - remaining;
+        if (decoded <= remaining) {
+            CopyFramesMpc(static_cast<unsigned char *>(dst), dst_frame, m_trackParams.m_numChannels, m_trackParams.m_bitsPerSample, reinterpret_cast<const float *>(m_unk_48), decoded);
+            remaining -= m_unk_24;
+            m_unk_28 += m_unk_24;
+            m_unk_20 += m_unk_24;
+        } else {
+            CopyFramesMpc(static_cast<unsigned char *>(dst), dst_frame, m_trackParams.m_numChannels, m_trackParams.m_bitsPerSample, reinterpret_cast<const float *>(m_unk_48), remaining);
+            m_unk_28 += remaining;
+            m_unk_20 += remaining;
+            remaining = 0;
+        }
+        if (static_cast<int>(m_unk_20) != m_trackParams.m_numSamples)
+            continue;
+        if (!m_loop || mpc_demux_seek_sample(m_unk_2C, 0LL) != 0)
+            break;
+        m_unk_20 = 0;
+    }
+
+    return (m_trackParams.m_bitsPerSample >> 3) * m_trackParams.m_numChannels * (wanted - remaining);
 }

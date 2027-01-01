@@ -13,43 +13,79 @@ void computeBoundingBox(const void *positions, video::E_VERTEX_ATTRIBUTE_VALUE_T
     case VALUE_BYTE: {
         aabbox3d<signed char> valueBox;
         computeBoundingBox(static_cast<const signed char *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_UBYTE: {
         aabbox3d<unsigned char> valueBox;
         computeBoundingBox(static_cast<const unsigned char *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_SHORT: {
         aabbox3d<short> valueBox;
         computeBoundingBox(static_cast<const short *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_USHORT: {
         aabbox3d<unsigned short> valueBox;
         computeBoundingBox(static_cast<const unsigned short *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_INT: {
         aabbox3d<int> valueBox;
         computeBoundingBox(static_cast<const int *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_UINT: {
         aabbox3d<unsigned int> valueBox;
         computeBoundingBox(static_cast<const unsigned int *>(positions), componentCount, stride, count, valueBox);
-        box.MinEdge = vector3df(valueBox.MinEdge.X, valueBox.MinEdge.Y, valueBox.MinEdge.Z);
-        box.MaxEdge = vector3df(valueBox.MaxEdge.X, valueBox.MaxEdge.Y, valueBox.MaxEdge.Z);
+        const float minY = valueBox.MinEdge.Y;
+        const float minZ = valueBox.MinEdge.Z;
+        const float minX = valueBox.MinEdge.X;
+        box.MinEdge = vector3df(minX, minY, minZ);
+        const float maxY = valueBox.MaxEdge.Y;
+        const float maxZ = valueBox.MaxEdge.Z;
+        const float maxX = valueBox.MaxEdge.X;
+        box.MaxEdge = vector3df(maxX, maxY, maxZ);
         break;
     }
     case VALUE_FLOAT:

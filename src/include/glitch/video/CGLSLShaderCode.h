@@ -15,6 +15,7 @@ struct CGLSLShaderCode : glitch::video::IShaderCode {
     CGLSLShaderCode(const char *, const char **, glitch::video::E_SHADER_TYPE, glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *, bool); // 0x3686b2
     void createShader(int, const char **, int); // 0x368440
     bool compileShader() const; // 0x3684f2
+    bool isCompiled() const { return m_unk_14; } // only inlined in the original
 
     glitch::video::CProgrammableGLDriver<glitch::video::CGLSLShaderHandler> *m_unk_C; // +0xC
     int m_unk_10; // +0x10

@@ -4,6 +4,10 @@
 
 void GXCharToChar(char *, const char *, bool);
 
+FlashMultiTextButton::~FlashMultiTextButton()
+{
+}
+
 FlashMultiTextButton::FlashMultiTextButton(const char *name, int frame, std::string text,
                                            std::vector<int> &ids, int initialIndex, bool flag)
     : FlashButton(name, frame, text.c_str(), -1, flag, false),
@@ -37,9 +41,10 @@ void FlashMultiTextButton::GoForward()
     if (m_unk_94.empty())
         return;
 
-    if (m_unk_90 >= 0 && static_cast<unsigned int>(m_unk_90) < m_unk_94.size() - 1) {
+    const int current = m_unk_90;
+    if (current >= 0 && static_cast<unsigned int>(current) < m_unk_94.size() - 1) {
         ++m_unk_90;
-    } else if (m_unk_90 == static_cast<int>(m_unk_94.size()) - 1) {
+    } else if (m_unk_90 == m_unk_94.size() - 1) {
         m_unk_90 = 0;
     } else {
         return;

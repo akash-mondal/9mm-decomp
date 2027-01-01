@@ -53,3 +53,33 @@ bool gameswf::edit_text_character::hit_test(float value, float value2)
 {
     return get_topmost_mouse_entity(value, value2) != 0;
 }
+
+gameswf::tu_string *gameswf::as_value::to_tu_string() const
+{
+	const int type = m_unk_1;
+	if (type == 3)
+	{
+		return m_tu_string;
+	}
+	if (type == 4)
+	{
+		return m_tu_string;
+	}
+	static gameswf::tu_string s_dummy;
+	return &s_dummy;
+}
+
+namespace gameswf {
+static void display_glyph_records(character *inst, array<text_glyph_record> &records, movie_definition_sub *root_def, const point &offset, rgba *color, unsigned char gblur, unsigned char a, unsigned char b, render_cache *cache)
+{
+    if (s_render_handler == NULL) return;
+    fill_style fs;
+    line_style ls;
+    array<fill_style> fills;
+    fills.resize(1);
+    for (int i = 0; i < records.size(); i++) {
+        text_style *style = reinterpret_cast<text_style *>(&records[i]);
+        style->resolve_font(root_def);
+    }
+}
+}

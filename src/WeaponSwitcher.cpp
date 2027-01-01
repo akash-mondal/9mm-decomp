@@ -83,8 +83,8 @@ void WeaponSwitcher::UpdateInstantly()
         weapon.m_unk_2C = 0;
         weapon.m_unk_30 = weaponIDs[i];
 
-        const int width = m_unk_10.m_unk_8 - m_unk_10.m_unk_0;
-        weapon.m_unk_28 = m_unk_10.m_unk_0 + width / 2 - width * m_unk_A8;
+        const int width = m_unk_10.LowerRightCorner.X - m_unk_10.UpperLeftCorner.X;
+        weapon.m_unk_28 = m_unk_10.UpperLeftCorner.X + width / 2 - width * m_unk_A8;
         weapon.m_unk_28 += width * i;
         weapon.pad_0 = m_weaponManager->GetWeaponFlashIconFromID(weapon.m_unk_30).c_str();
         weapon.pad_0.SetPosition(weapon.m_unk_28, m_unk_B8);
@@ -142,21 +142,21 @@ int WeaponSwitcher::FindIndexAfterRelease() const
 {
     glitch::core::position2d<int> first(0, 0);
     m_unk_98.front().pad_0.GetPosition(first.X, first.Y);
-    if (first.X > m_unk_10.m_unk_0)
+    if (first.X > m_unk_10.UpperLeftCorner.X)
         return 0;
 
     glitch::core::position2d<int> last(0, 0);
     m_unk_98.back().pad_0.GetPosition(last.X, last.Y);
-    last.X += m_unk_10.m_unk_8 - m_unk_10.m_unk_0;
-    last.Y += m_unk_10.m_unk_C - m_unk_10.m_unk_4;
-    if (last.X < m_unk_10.m_unk_8)
+    last.X += m_unk_10.LowerRightCorner.X - m_unk_10.UpperLeftCorner.X;
+    last.Y += m_unk_10.LowerRightCorner.Y - m_unk_10.UpperLeftCorner.Y;
+    if (last.X < m_unk_10.LowerRightCorner.X)
         return static_cast<int>(m_unk_98.size()) - 1;
 
     glitch::core::position2d<int> position(0, 0);
     int index = 0;
     for (std::vector<SWeapon>::const_iterator weapon = m_unk_98.begin(); weapon != m_unk_98.end(); ++index, ++weapon) {
         weapon->pad_0.GetPosition(position.X, position.Y);
-        if (m_unk_10.m_unk_0 <= position.X && m_unk_10.m_unk_4 <= position.Y && position.X <= m_unk_10.m_unk_8 && position.Y <= m_unk_10.m_unk_C)
+        if (m_unk_10.UpperLeftCorner.X <= position.X && m_unk_10.UpperLeftCorner.Y <= position.Y && position.X <= m_unk_10.LowerRightCorner.X && position.Y <= m_unk_10.LowerRightCorner.Y)
             break;
     }
     return index;
@@ -264,8 +264,8 @@ void WeaponSwitcher::InterpolateTo(int weaponIndex)
     int positionX;
     int positionY;
     m_unk_98[weaponIndex].pad_0.GetPosition(positionX, positionY);
-    m_unk_AC = m_unk_10.m_unk_0 - positionX +
-               (m_unk_10.m_unk_8 - m_unk_10.m_unk_0) / 2;
+    m_unk_AC = m_unk_10.UpperLeftCorner.X - positionX +
+               (m_unk_10.LowerRightCorner.X - m_unk_10.UpperLeftCorner.X) / 2;
     UpdatePositions();
 }
 
@@ -287,7 +287,7 @@ bool WeaponSwitcher::IsPointIn(int x, int y) const
 void WeaponSwitcher::Init(CWeaponManager *weaponManager)
 {
     m_weaponManager = weaponManager;
-    m_unk_B8 = m_unk_10.m_unk_4 + (m_unk_10.m_unk_C - m_unk_10.m_unk_4) / 2;
+    m_unk_B8 = m_unk_10.UpperLeftCorner.Y + (m_unk_10.LowerRightCorner.Y - m_unk_10.UpperLeftCorner.Y) / 2;
 }
 
 void WeaponSwitcher::ProcessRelease(int, int)

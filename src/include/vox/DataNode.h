@@ -7,6 +7,7 @@
 namespace vox {
 // size about 0xC (never allocated alone)
 struct DataNode {
+    DataNode(int offset, int size) : m_offset(offset), m_size(size), m_unk_8(0) {} // only inlined in the original
     HEADER_INLINE void AddNode(int, int); // 0x1e12b2
     HEADER_INLINE void DropNodes(); // 0x1e12f6
 

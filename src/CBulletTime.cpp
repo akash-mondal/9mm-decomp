@@ -229,7 +229,10 @@ void CBulletTime::Activate(bool useCharge)
 
 void CBulletTime::Deactivate()
 {
-    if (m_unk_0 == INACTIVE || m_unk_0 == STOPPING)
+    bool stopping = false;
+    if (m_unk_0 == STOPPING)
+        stopping = true;
+    if (m_unk_0 == INACTIVE || stopping)
         return;
 
     m_unk_4 = 0;

@@ -32,7 +32,7 @@ void gameswf::sprite_definition::export_resource(const gameswf::tu_string &a_tu_
 
 gameswf::array<gameswf::execute_tag *> *gameswf::sprite_definition::get_playlist(int value)
 {
-    return reinterpret_cast<void *>(value * 0x10 + reinterpret_cast<int>(m_unk_48.m_unk_0));
+    return &m_unk_48[value];
 }
 
 void gameswf::sprite_definition::add_bitmap_character(int value, gameswf::bitmap_character_def *a_bitmap_character_def)

@@ -196,7 +196,9 @@ bool CSceneManager::STransparentNodeEntry::operator<(const STransparentNodeEntry
                         return m_unk_0->getRenderVertexCount(m_unk_4) < other.m_unk_0->getRenderVertexCount(other.m_unk_4);
                     return *m_material < *otherMaterial;
                 }
-            } else if (!otherMaterial) {
+            } else {
+                if (otherMaterial)
+                    return m_material < otherMaterial;
                 return m_unk_0 < other.m_unk_0;
             }
             return m_material < otherMaterial;
@@ -320,6 +322,11 @@ static inline char toLower(char c)
 }
 
 // The mesh with this name, loaded with the first loader that can read the file
+static inline char &stringcCharRef(core::stringc &s, unsigned int i)
+{
+    return s.begin()[i];
+}
+
 boost::intrusive_ptr<IAnimatedMesh> CSceneManager::getMesh(const char *fileName)
 {
     boost::intrusive_ptr<IAnimatedMesh> mesh = m_meshCache->getMeshByFilename(fileName);
@@ -334,7 +341,8 @@ boost::intrusive_ptr<IAnimatedMesh> CSceneManager::getMesh(const char *fileName)
 
     core::stringc name = fileName;
     for (unsigned int i = 0; i < name.size(); ++i) {
-        name.at(i) = toLower(name.at(i));
+        char c = stringcCharRef(name, i);
+        stringcCharRef(name, i) = toLower(c);
     }
 
     for (int i = static_cast<int>(m_unk_B4.size()) - 1; i >= 0; --i) {
@@ -409,9 +417,11 @@ void CSceneManager::clearDeletionList()
 bool CSceneManager::postEventFromUser(const SEvent &event)
 {
     ICameraSceneNode *camera = m_cameraSceneNode;
-    if (camera)
-        return camera->onEvent(event);
-    return false;
+    bool ret = false;
+    if (camera) {
+        ret = camera->onEvent(event);
+    }
+    return ret;
 }
 
 const char *CSceneManager::getSceneNodeTypeName(E_SCENE_NODE_TYPE type) const
@@ -424,7 +434,7 @@ const char *CSceneManager::getSceneNodeTypeName(E_SCENE_NODE_TYPE type) const
 
 const char *CSceneManager::getAnimatorTypeName(E_SCENE_NODE_ANIMATOR_TYPE type) const
 {
-    for (unsigned int i = 0;; ++i) {
+    for (int i = 0;; ++i) {
         const unsigned int count = m_unk_D8.size();
         if (count <= i)
             return 0;
@@ -502,8 +512,7 @@ void CSceneManager::update(float time, bool updateTimeOnly)
         time += m_unk_174;
     m_unk_174 = time;
 
-    const float positiveTime = time > 0.0f ? time : 0.0f;
-    const unsigned int now = static_cast<unsigned int>(positiveTime);
+    const unsigned int now = static_cast<unsigned int>(time);
     if (updateTimeOnly)
         m_name->onUpdateTime(now);
     else
@@ -661,28 +670,23 @@ bool CSceneManager::isCulled(const ISceneNode *node) const
     if (!camera)
         return false;
 
-    bool visible;
     switch (node->m_automaticCulling) {
     case ECT_BOX: {
         const core::aabbox3df &nodeBox = node->getTransformedBoundingBox();
         const core::aabbox3df box(nodeBox.MinEdge, nodeBox.MaxEdge);
-        visible = box.intersectsWithBox(camera->getViewFrustum().m_unk_6C);
-        break;
+        return !box.intersectsWithBox(camera->getViewFrustum().m_unk_6C);
     }
     case ECT_FRUSTUM_BOX: {
         const core::aabbox3df &box = node->getTransformedBoundingBox();
-        visible = camera->getViewFrustum().intersects(box);
-        break;
+        return !camera->getViewFrustum().intersects(box);
     }
     case ECT_FRUSTUM_BOX_3: {
         const core::aabbox3df &box = node->getTransformedBoundingBox();
-        visible = camera->getViewFrustum().intersects3(box);
-        break;
+        return !camera->getViewFrustum().intersects3(box);
     }
     default:
         return false;
     }
-    return !visible;
 }
 
 // Like registerSceneNodesCompile, but leaves out what the camera cannot see
@@ -888,7 +892,7 @@ void CSceneManager::compile(const std::vector<ISceneNode *, core::SAllocator<ISc
 }
 
 // Puts a node into the render list of its pass; false if it is not drawn
-bool CSceneManager::registerNodeForRendering(ISceneNode *node, const boost::intrusive_ptr<video::CMaterial> &material, void *data, E_SCENE_NODE_RENDER_PASS pass, const core::vector3df *position, int layer)
+unsigned int CSceneManager::registerNodeForRendering(ISceneNode *node, const boost::intrusive_ptr<video::CMaterial> &material, void *data, E_SCENE_NODE_RENDER_PASS pass, const core::vector3df *position, int layer)
 {
     bool taken = true;
 
@@ -993,11 +997,13 @@ void CSceneManager::renderLists(video::IVideoDriver *driver)
 
 void CSceneManager::writeSceneNode(io::IXMLWriter *writer, const ISceneNode *node, ISceneUserDataSerializer *userDataSerializer)
 {
-    if (!writer || !node || node->isDebugObject())
+    const int isSkipped = !writer || !node || node->isDebugObject();
+    if (isSkipped)
         return;
 
     const wchar_t *name;
-    if (node == m_name) {
+    const ISceneNode *root = m_name;
+    if (node == root) {
         name = m_unk_164.c_str();
         writer->writeElement(name, false);
     } else {
@@ -1330,13 +1336,14 @@ void SDefaultEndOfBatchCallback::finalize()
     for (std::map<unsigned int, SBatchConfig>::iterator it = m_unk_14.begin(); it != m_unk_14.end(); ++it) {
         const unsigned int batch = it->first;
         SBatchConfig &config = it->second;
-        boost::intrusive_ptr<video::CMaterialRenderer> sourceRenderer = config.m_unk_0->m_unk_4;
+        const boost::intrusive_ptr<video::CMaterialRenderer> sourceRenderer = config.m_unk_0->m_unk_4;
         const video::SRenderPass &sourcePass = sourceRenderer->getRenderPass(config.m_unk_0->getTechnique(), 0);
+        const boost::intrusive_ptr<const video::IShader> &shader = reinterpret_cast<const boost::intrusive_ptr<const video::IShader> &>(sourcePass.m_shader);
 
         core::stringc name = core::randomString(20);
         rendererManager->beginMaterialRenderer(name.c_str(), true);
         rendererManager->beginTechnique("ZeTechnique", true);
-        rendererManager->addRenderPass(reinterpret_cast<const boost::intrusive_ptr<const video::IShader> &>(sourcePass.m_shader), config.m_unk_4, config.m_unk_24);
+        rendererManager->addRenderPass(shader, config.m_unk_4, config.m_unk_24);
         rendererManager->endTechnique(true, sourceRenderer->getBindedLightCount(config.m_unk_0->getTechnique(), 0));
         rendererManager->endMaterialRenderer();
 

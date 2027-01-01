@@ -38,14 +38,6 @@ namespace glitch {
 namespace res {
 
 #ifndef __clang__
-inline File::File(void *data, unsigned int *offsetTable, void **externalData, bool isSplit, void *a5, void *a6)
-    : m_unk_0(data), m_unk_4(false), m_unk_8(a5), m_unk_C(a6), m_unk_30(offsetTable), m_unk_34(externalData), m_unk_38(isSplit)
-{
-    if (data) {
-        m_unk_4 = Init() == 0;
-    }
-}
-
 inline int File::Init(void *data)
 {
     *this = File(data, 0, 0, false, 0, 0);
@@ -248,7 +240,8 @@ int CResFileManager::postLoadProcess(CResFile *resFile, io::IReadFile *readFile)
         collada->m_sourceName = 0;
     }
 
-    for (int i = 0, count = collada->m_animations.m_count; i < count; ++i) {
+    const int animationCount = collada->m_animations.m_count;
+    for (int i = 0; i < animationCount; ++i) {
         SAnimation &animation = collada->m_animations.m_items[i];
         animation.m_trackEx = CColladaDatabase::getAnimationTrackEx(&animation);
     }
@@ -271,7 +264,8 @@ int CResFileManager::postLoadProcess(CResFile *resFile, io::IReadFile *readFile)
         }
     }
 
-    for (int i = 0, count = collada->m_materials.m_count; i < count; ++i) {
+    const int materialCount = collada->m_materials.m_count;
+    for (int i = 0; i < materialCount; ++i) {
         SMaterial &material = collada->m_materials.m_items[i];
         if (material.m_effectIndex > collada->m_effects.m_count) {
             material.m_effect = 0;
@@ -305,7 +299,8 @@ int CResFileManager::postLoadProcess(CResFile *resFile, io::IReadFile *readFile)
         }
     }
 
-    for (int i = 0, count = collada->m_effects.m_count; i < count; ++i) {
+    const int effectCount = collada->m_effects.m_count;
+    for (int i = 0; i < effectCount; ++i) {
         SEffect *effect = &collada->m_effects.m_items[i];
         resolveImages(&effect->m_profileGLES, collada);
         resolveImages(&effect->m_profileGLES2, collada);
@@ -313,20 +308,21 @@ int CResFileManager::postLoadProcess(CResFile *resFile, io::IReadFile *readFile)
         resolveImages(&effect->m_unk_58, collada);
     }
 
-    for (int i = 0, count = database.getCollada()->m_controllers.m_count; i < count; ++i) {
+    const int controllerCount = database.getCollada()->m_controllers.m_count;
+    for (int i = 0; i < controllerCount; ++i) {
         const SController *controller = database.getController(i);
         if (controller->m_unk_0 == 1) {
             const SController::SMorph *morph = controller->m_morph;
-            for (int j = 0, targetCount = morph->m_targetCount; j < targetCount; ++j) {
-                if (morph->m_targets[j].m_index <= static_cast<unsigned int>(database.getCollada()->m_geometries.m_count)) {
-                    SController::SMorph::SGeometryReference &target = morph->m_targets[j];
-                    target.m_geometry = database.getGeometry(target.m_index);
-                }
+            const int targetCount = morph->m_targetCount;
+            for (int j = 0; j < targetCount; ++j) {
+                if (morph->m_targetIndices[j] <= static_cast<unsigned int>(database.getCollada()->m_geometries.m_count))
+                    morph->m_targets[j] = database.getGeometry(morph->m_targetIndices[j]);
             }
         }
     }
 
-    for (int i = 0, count = database.getCollada()->m_emitters.m_count; i < count; ++i) {
+    const int emitterCount = database.getCollada()->m_emitters.m_count;
+    for (int i = 0; i < emitterCount; ++i) {
         SEmitter *emitter = database.getEmitter(i);
         if (emitter->m_unk_50 == 2) {
             emitter->m_shape->m_instanceGeometry = database.getNode(emitter->m_shape->m_nodeUrl + 1)->m_unk_44->m_geometry;
@@ -360,8 +356,7 @@ void CResFileManager::updateExternalResources(CResFile *resFile, io::IReadFile *
 
 int CResFileManager::unload(const char *fileName, bool isForced)
 {
-    const io::IFileSystem *fileSystem = m_device->m_fileSystem.get();
-    return unload(m_unk_8.find(fileSystem->getAbsolutePath(fileName)), isForced);
+    return unload(m_unk_8.find(m_device->m_fileSystem.get()->getAbsolutePath(fileName)), isForced);
 }
 
 boost::intrusive_ptr<video::ITexture> CResFactory::getTexture(CResFile *resFile, const core::stringc &directory, io::IReadFile *readFile,
@@ -537,7 +532,8 @@ io::IReadFile *CResFileManager::getReadFile(io::IReadFile *readFile)
         zipReader->drop();
         return contents;
     }
-    if (m_unk_2B && m_unk_2A) {
+    const bool isFlag9 = m_unk_2B && m_unk_2A;
+    if (isFlag9) {
         m_unk_2A = false;
     }
     readFile->grab();

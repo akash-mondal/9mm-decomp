@@ -99,8 +99,9 @@ void LeaderBoardMenu::Update()
             }
         }
 
+        int i = first;
         float xpCorrection = 1.0f;
-        for (int i = first, row = 0; i < end; ++i, ++row) {
+        for (int row = 0; i < end; ++i, ++row) {
             char *name;
             int position;
             int xp;

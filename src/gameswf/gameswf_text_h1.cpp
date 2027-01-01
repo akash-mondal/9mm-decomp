@@ -20,13 +20,12 @@ namespace gameswf {
 
 void removeHTML(tu_string &str)
 {
-    const char *base = str.c_str();
-    const char *close_tag = std::strstr(base, "</");
+    const char *begin = str.c_str();
+    const char *close_tag = std::strstr(begin, "</");
     if (str.length() < 0)
         return;
 
-    const char *begin = base - 1;
-    for (const char *p = close_tag; p > begin; --p) {
+    for (const char *p = close_tag; p > --begin; --p) {
         if (*p == '>') {
             const char *start = p + 1;
             int out_len = static_cast<int>(close_tag - start);
@@ -67,34 +66,40 @@ bool preload_glyph_codes(
 
         glyph_texture_cache *glyph_cache =
             static_cast<glyph_texture_cache *>(context->m_glyph_provider->m_texture_cache);
-        bitmap_glyph_texture_cache *bitmap_cache =
-            context->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache;
-
-        if (glyph_cache == NULL && bitmap_cache == NULL) {
-            continue;
-        }
 
         rect uv;
-        if (glyph_cache != NULL && g.m_unk_4.get_ptr() == glyph_cache->m_unk_34.get_ptr()) {
-            glyph_texture_cache::filter_info fi;
-            fi.m_unk_0 = 0;
-            fi.m_unk_1 = 0;
-            fi.m_unk_2 = 0;
-            if (flt != NULL) {
-                if (flt->m_unk_0 == 2) {
-                    float blur_x = flt->m_unk_20;
-                    float blur_y = flt->m_unk_24;
-                    int iblur_x = static_cast<int>(blur_x);
-                    int iblur_y = static_cast<int>(blur_y);
-                    fi.m_unk_0 = static_cast<unsigned char>((blur_x > blur_y) ? iblur_x : iblur_y);
-                } else if (flt->m_unk_0 <= 1) {
-                    fi.m_unk_1 = static_cast<unsigned char>(static_cast<int>(flt->m_unk_20));
-                    fi.m_unk_2 = static_cast<unsigned char>(static_cast<int>(flt->m_unk_24));
+        if (glyph_cache != NULL) {
+            if (g.m_unk_4.get_ptr() == glyph_cache->m_unk_34.get_ptr()) {
+                glyph_texture_cache::filter_info fi;
+                fi.m_unk_0 = 0;
+                fi.m_unk_1 = 0;
+                fi.m_unk_2 = 0;
+                if (flt != NULL) {
+                    if (flt->m_unk_0 == 2) {
+                        float blur_x = flt->m_unk_20;
+                        float blur_y = flt->m_unk_24;
+                        int iblur_x = static_cast<int>(blur_x);
+                        int iblur_y = static_cast<int>(blur_y);
+                        fi.m_unk_0 = static_cast<unsigned char>((blur_x > blur_y) ? iblur_x : iblur_y);
+                    } else if (flt->m_unk_0 <= 1) {
+                        fi.m_unk_1 = static_cast<unsigned char>(static_cast<int>(flt->m_unk_20));
+                        fi.m_unk_2 = static_cast<unsigned char>(static_cast<int>(flt->m_unk_24));
+                    }
+                }
+                glyph_cache->get_glyph_region(g.m_unk_20, g.m_bitmap_font_entity, g.m_unk_1C, fi, uv);
+            } else {
+                bitmap_glyph_texture_cache *bitmap_cache =
+                    context->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache;
+                if (bitmap_cache != NULL) {
+                    bitmap_cache->get_glyph_region(g.m_unk_20, g.m_bitmap_font_entity, g.m_unk_1C, uv);
                 }
             }
-            glyph_cache->get_glyph_region(g.m_unk_20, g.m_bitmap_font_entity, g.m_unk_1C, fi, uv);
         } else {
-            bitmap_cache->get_glyph_region(g.m_unk_20, g.m_bitmap_font_entity, g.m_unk_1C, uv);
+            bitmap_glyph_texture_cache *bitmap_cache =
+                context->m_default_bitmap_glyph_provider->m_bitmap_glyph_texture_cache;
+            if (bitmap_cache != NULL) {
+                bitmap_cache->get_glyph_region(g.m_unk_20, g.m_bitmap_font_entity, g.m_unk_1C, uv);
+            }
         }
     }
 

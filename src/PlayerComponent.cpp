@@ -763,7 +763,7 @@ void PlayerComponent::CheckJumpZones()
     const int JUMP_ZONE_ID = 20004;
 
     CZone *zone = m_gameObject->m_unk_CC;
-    for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); ++it) {
+    for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); it = it + 1) {
         if ((*it)->m_unk_7C == JUMP_ZONE_ID) {
             CJumpZoneComponent *jumpZone = static_cast<CJumpZoneComponent *>((*it)->GetComponent(60));
             glitch::core::vector3df direction;
@@ -888,7 +888,8 @@ void PlayerComponent::UpdateVelocity(int time)
             m_unk_2E4.Z = 0.0f;
     }
 
-    if (velocity.X != 0.0f || velocity.Y != 0.0f || velocity.Z != 0.0f) {
+    const int isMoving = velocity.X != 0.0f || velocity.Y != 0.0f || velocity.Z != 0.0f;
+    if (isMoving) {
         m_unk_1D4 = true;
         glitch::core::vector3df position = m_gameObject->GetPosition() + velocity * (float)time;
         if (MoveTo(position)) {
@@ -916,6 +917,11 @@ void PlayerComponent::UpdateVelocity(int time)
     }
 }
 
+static inline bool IsDamageBlocked(const PlayerComponent *p)
+{
+    return p->m_unk_244 > 0 || p->m_unk_3E8 || p->m_unk_180 == PLAYER_STATE_CINEMATIC;
+}
+
 void PlayerComponent::ReceiveDamage(const CDamage &damage)
 {
     CGameObject *attacker = damage.m_gameObject;
@@ -933,9 +939,7 @@ void PlayerComponent::ReceiveDamage(const CDamage &damage)
     else
         m_gameCamera->StartShakeEffect(250, 0.33f, 0.75f);
 
-    if (m_unk_244 > 0 || m_unk_3E8)
-        return;
-    if (m_unk_180 == PLAYER_STATE_CINEMATIC)
+    if (IsDamageBlocked(this))
         return;
 
     if (m_gameCamera->IsActiveCamera())
@@ -1179,7 +1183,8 @@ void PlayerComponent::OnEvent(int event, const void *data)
         if (MpManager::GetInstance()->IsMultiplayerGame() && MpManager::GetInstance()->IsTeamGame()) {
             CHealthComponent *health = m_gameObject->m_healthComponent;
             if (health->m_unk_14 < health->GetMaxHealth() * 0.5f) {
-                int voice = CLevel::GetLevel()->m_unk_E0[m_unk_480];
+                const int voiceIndex = m_unk_480;
+                int voice = CLevel::GetLevel()->m_unk_E0[voiceIndex];
                 int sound = EnemySoundsManager::GetInstance()->GetRandomHelpSoundIndex(voice);
                 MpManager::GetInstance()->MP_ClientSendHelpTauntMessage(m_unk_170, voice, sound);
             }
@@ -1240,7 +1245,7 @@ void PlayerComponent::OnEvent(int event, const void *data)
         } else if (strcmp(name, "SPECIAL_JUMP_START_CAMERA_ROTATE") == 0) {
             if (m_unk_460 == JUMP_PHASE_BEGIN && m_unk_180 == PLAYER_STATE_SPECIAL_JUMP) {
                 if (SPECIAL_JUMPS_FIRST_PHASE_ROTATIONS[m_unk_464].m_angle)
-                    RotateTo(SPECIAL_JUMPS_FIRST_PHASE_ROTATIONS[m_unk_464].m_angle + m_gameObject->m_unk_64.Z,
+                    RotateTo(m_gameObject->m_unk_64.Z + SPECIAL_JUMPS_FIRST_PHASE_ROTATIONS[m_unk_464].m_angle,
                              SPECIAL_JUMPS_FIRST_PHASE_ROTATIONS[m_unk_464].m_time);
                 if (m_unk_464 == 3)
                     m_aimYawOffset = NormalizeAngle(m_aimYawOffset - 60.0f);
@@ -1264,10 +1269,10 @@ void PlayerComponent::OnEvent(int event, const void *data)
                 }
             }
             if (m_isSprinting) {
-                if (static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 == 1 && !static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_C)
-                    CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(true);
-                else
+                if (!(static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_4 == 1 && !static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon->m_unk_C))
                     CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(false);
+                else
+                    CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(true);
             } else {
                 CLevel::GetLevel()->m_weaponManager->SetWeaponVisible(true);
             }
@@ -1283,7 +1288,14 @@ void PlayerComponent::OnEvent(int event, const void *data)
             bool shotgun = CurrentWeaponShotgun();
             static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->IsBenelli();
             CComponentWeapon *weapon = static_cast<CWeaponComponent *>(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponComponent())->m_componentWeapon;
-            int shells = shotgun && CGameProgress::GetInstance()->m_upgradesManager.IsXMagUnlocked(weapon->m_unk_48) ? 8 : 4;
+            int shells;
+            if (shotgun) {
+                if (CGameProgress::GetInstance()->m_upgradesManager.IsXMagUnlocked(weapon->m_unk_48))
+                    shells = 8;
+                else
+                    shells = 4;
+            } else
+                shells = 4;
             if (shotgun) {
                 CLevel::GetLevel()->m_weaponManager->ReloadCurrentWeapon(shells);
                 m_unk_1D6 = true;
@@ -1315,9 +1327,15 @@ void PlayerComponent::BeforeReload()
         static_cast<Menus::HudState *>(FlashManager::GetInstance()->GetHud())->ClearRadarTargets();
 }
 
+static inline bool IsNeighbourAt(CZone *zone, int id)
+{
+    return std::find(zone->m_unk_F8.begin(), zone->m_unk_F8.end(), id) != zone->m_unk_F8.end();
+}
+
 void PlayerComponent::CheckInteract(bool active)
 {
-    if (!MpManager::GetInstance()->IsMultiplayerGame() || !m_gameObject->m_unk_CC)
+    const int isOffline = !MpManager::GetInstance()->IsMultiplayerGame() || !m_gameObject->m_unk_CC;
+    if (isOffline)
         CheckHitMelee(active);
 
     CGameObject *found = 0;
@@ -1331,7 +1349,7 @@ void PlayerComponent::CheckInteract(bool active)
 
         CZonesManager *zones = CZonesManager::GetInstance();
         for (std::vector<CZone *>::iterator other = zones->m_unk_24.begin(); other != zones->m_unk_24.end(); ++other) {
-            if (IsNeighbour(*other, m_gameObject->m_unk_CC->m_unk_44)) {
+            if (IsNeighbourAt(*other, m_gameObject->m_unk_CC->m_unk_44)) {
                 CZone *neighbour = *other;
                 for (std::vector<CGameObject *>::iterator it = neighbour->m_unk_54.begin(); it != neighbour->m_unk_54.end(); ++it) {
                     if ((*it)->m_interactiveComponent && (*it)->m_interactiveComponent->m_unk_D)
@@ -1347,10 +1365,10 @@ void PlayerComponent::CheckInteract(bool active)
             body.m_unk_18 = m_gameObject->GetRadius();
 
             glitch::core::matrix4 transform;
+            glitch::core::quaternion rotation;
             if ((*it)->GetSceneNode()) {
                 transform = (*it)->GetSceneNode()->getAbsoluteTransformation();
             } else {
-                glitch::core::quaternion rotation;
                 (*it)->GetQuaternionRotation(rotation);
                 transform = rotation.getMatrix();
                 transform.postScale((*it)->m_scale);
@@ -1530,7 +1548,7 @@ void PlayerComponent::UpdateFire()
                     CLevel::GetLevel()->m_weaponManager->RequestWeaponChangeWhenOutOfAmmo();
             }
 
-            int weaponType = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType();
+            unsigned int weaponType = CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType();
             if (!m_playerAnimationComponent->IsReadyToShoot() && !(CLevel::GetLevel()->m_weaponManager->GetCurrentWeaponType() == 5 && CLevel::GetLevel()->m_unk_71)) {
                 m_unk_47C = true;
             } else if (!CLevel::GetLevel()->m_weaponManager->m_unk_214 &&
@@ -1654,15 +1672,20 @@ void PlayerComponent::Draw()
     glitch::video::CNullDriver *driver = g_device->m_nullDriver;
     driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), glitch::core::matrix4());
 
-    glitch::core::vector3df low(m_gameObject->GetPosition().X - 30.0f, m_gameObject->GetPosition().Y - 30.0f, m_gameObject->GetPosition().Z);
+    const float z = m_gameObject->GetPosition().Z;
+    glitch::core::vector3df low(m_gameObject->GetPosition().X - 30.0f, m_gameObject->GetPosition().Y - 30.0f, z);
+    const float height = m_gameObject->GetHeight();
     glitch::core::vector3df high(m_gameObject->GetPosition().X + 30.0f, m_gameObject->GetPosition().Y + 30.0f,
-                                 m_gameObject->GetPosition().Z + m_gameObject->GetHeight());
-    driver->draw3DBox(glitch::core::aabbox3df(low, high), glitch::video::SColor(255, 0, 255, 0));
+                                 m_gameObject->GetPosition().Z + height);
+    glitch::core::aabbox3df innerBox = glitch::core::aabbox3df(low, high);
+    driver->draw3DBox(innerBox, glitch::video::SColor(255, 0, 255, 0));
 
     low.set(m_gameObject->GetPosition().X - 2.0f, m_gameObject->GetPosition().Y - 2.0f, m_gameObject->GetPosition().Z);
     high.set(m_gameObject->GetPosition().X + 2.0f, m_gameObject->GetPosition().Y + 2.0f, m_gameObject->GetPosition().Z + 4.0f);
-    driver->draw3DBox(glitch::core::aabbox3df(low, high), glitch::video::SColor(255, 0, 0, 255));
+    glitch::core::aabbox3df outerBox = glitch::core::aabbox3df(low, high);
+    driver->draw3DBox(outerBox, glitch::video::SColor(255, 0, 0, 255));
 }
+
 
 bool PlayerComponent::MoveTo(const glitch::core::vector3df &target)
 {
@@ -1766,7 +1789,9 @@ void PlayerComponent::UpdateAutoLeveling(int time)
     CGameSettings::GetInstance()->m_unk_1D = false;
     if (!CGameSettings::GetInstance()->m_unk_1D)
         return;
-    if (CLevel::GetLevel()->m_unk_71 || CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0)
+    if (CLevel::GetLevel()->m_unk_71)
+        return;
+    if (CLevel::GetLevel()->m_weaponManager->m_unk_104.m_unk_0)
         return;
 
     time += m_unk_114;
@@ -1785,7 +1810,12 @@ void PlayerComponent::UpdateAutoLeveling(int time)
             m_unk_288 = pitch < 0.0f ? pitch : -pitch;
         else
             m_unk_288 = pitch < 0.0f ? -pitch : pitch;
-        PitchTo(m_unk_288, (int)(m_aimPitch * (m_aimPitch < 0.0f ? -3.0f : 3.0f) + 1.0f));
+        int speed;
+        if (m_aimPitch < 0.0f)
+            speed = (int)(m_aimPitch * -3.0f + 1.0f);
+        else
+            speed = (int)(m_aimPitch * 3.0f + 1.0f);
+        PitchTo(m_unk_288, speed);
         if (IsNearZero(m_unk_288 - m_aimPitch, 10.0f))
             m_unk_114 = 0;
     }
@@ -1868,7 +1898,8 @@ void PlayerComponent::UpdateFromInput(int time)
         m_aimPitch += m_unk_68;
 
     if (m_unk_64 != 0.0f) {
-        if (m_unk_64 < 0.0f && m_aimPitch > m_unk_60) {
+        const bool isAimingTooHigh = m_unk_64 < 0.0f && m_aimPitch > m_unk_60;
+        if (isAimingTooHigh) {
             m_aimPitch += m_unk_64;
             if (m_aimPitch <= m_unk_60) {
                 m_aimPitch = m_unk_60;
@@ -2157,7 +2188,7 @@ void PlayerComponent::SetCommonAnim(const char *name, bool ignoreCollision)
 
 void PlayerComponent::UpdateMoveIntensity(glitch::core::vector2df move)
 {
-    if (move.X != 0.0f || move.Y != 0.0f) {
+    if (move != glitch::core::vector2df(0.0f, 0.0f)) {
         float sum = __builtin_fabsf(move.X) + __builtin_fabsf(move.Y);
         move.X /= sum;
         move.Y /= sum;

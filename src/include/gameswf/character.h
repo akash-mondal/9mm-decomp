@@ -15,7 +15,7 @@
 namespace gameswf {
 // size about 0xA0 (never allocated alone)
 struct character : gameswf::as_object {
-    enum play_state { PLAY_STATE_0 = 0 }; // values seen in the code, names unknown
+    enum play_state { PLAY, STOP };
     struct custom;
     struct drag_state;
     // size 0x6C
@@ -127,6 +127,8 @@ struct character : gameswf::as_object {
     HEADER_INLINE virtual bool get_movie_height(); // slot +0x168 0x402162
     HEADER_INLINE virtual float get_movie_fps(); // slot +0x16C 0x40216a
     HEADER_INLINE virtual bool is_enabled() const; // slot +0x170 0x402172
+
+    FORCE_INLINE gameswf::character *get_parent() const { return m_smart_ptr_proxy.get_ptr(); } // from gameswf
 
     character(gameswf::player *, gameswf::character *, int, int); // 0x3f2f9a
     HEADER_INLINE void set_matrix(const gameswf::matrix &); // 0x47f1e

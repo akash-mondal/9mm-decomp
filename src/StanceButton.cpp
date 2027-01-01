@@ -88,13 +88,13 @@ bool StanceButton::IsPointIn(int x, int y) const
 
 void StanceButton::SetBounds(glitch::core::recti *bounds, int centerX, int centerY)
 {
-    const int width = bounds->m_unk_8 - bounds->m_unk_0;
-    const int height = bounds->m_unk_C - bounds->m_unk_4;
+    const int width = bounds->LowerRightCorner.X - bounds->UpperLeftCorner.X;
+    const int height = bounds->LowerRightCorner.Y - bounds->UpperLeftCorner.Y;
 
-    bounds->m_unk_0 = centerX - width / 2;
-    bounds->m_unk_4 = centerY - height / 2;
-    bounds->m_unk_8 = centerX + width / 2;
-    bounds->m_unk_C = centerY + height / 2;
+    bounds->UpperLeftCorner.X = centerX - width / 2;
+    bounds->UpperLeftCorner.Y = centerY - height / 2;
+    bounds->LowerRightCorner.X = centerX + width / 2;
+    bounds->LowerRightCorner.Y = centerY + height / 2;
 }
 
 glitch::core::recti &StanceButton::GetBounds()

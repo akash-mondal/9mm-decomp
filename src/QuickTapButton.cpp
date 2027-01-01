@@ -29,13 +29,13 @@ void QuickTapButton::SetVisible(bool visible)
 
 void QuickTapButton::SetPos(int x, int y)
 {
-    int oldX = m_unk_60.m_unk_0;
-    int oldBottom = m_unk_60.m_unk_C;
-    int oldY = m_unk_60.m_unk_4;
-    m_unk_60.m_unk_0 = x;
-    m_unk_60.m_unk_4 = y;
-    m_unk_60.m_unk_8 = (m_unk_60.m_unk_8 - oldX) + x;
-    m_unk_60.m_unk_C = (oldBottom - oldY) + y;
+    int oldX = m_unk_60.UpperLeftCorner.X;
+    int oldBottom = m_unk_60.LowerRightCorner.Y;
+    int oldY = m_unk_60.UpperLeftCorner.Y;
+    m_unk_60.UpperLeftCorner.X = x;
+    m_unk_60.UpperLeftCorner.Y = y;
+    m_unk_60.LowerRightCorner.X = (m_unk_60.LowerRightCorner.X - oldX) + x;
+    m_unk_60.LowerRightCorner.Y = (oldBottom - oldY) + y;
     m_unk_10.SetPosition(x, y);
     m_unk_38.SetPosition(x, y);
 }
@@ -87,7 +87,7 @@ void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
         break;
     case E_STATE_3:
         ++m_unk_74;
-        if (m_unk_74 >= m_unk_70) {
+        if (read_again(m_unk_74) >= m_unk_70) {
             glitch::core::vector3df pos = { 0.0f, 0.0f, 0.0f };
             if (!VoxSoundManager::Singleton) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 61, "../../src/Io/Audio/VoxSoundManager.h");
@@ -108,14 +108,15 @@ void QuickTapButton::OnStateChange(FlashEventableObject::eState prevState)
     }
 }
 
+
 bool QuickTapButton::IsPointIn(int value, int value2) const
 {
     bool ok;
-    int number = m_unk_60.m_unk_8;
-    int number2 = m_unk_60.m_unk_0;
+    int number = m_unk_60.LowerRightCorner.X;
+    int number2 = m_unk_60.UpperLeftCorner.X;
     value += (number - number2) / 2;
-    int number3 = m_unk_60.m_unk_C;
-    int number4 = m_unk_60.m_unk_4;
+    int number3 = m_unk_60.LowerRightCorner.Y;
+    int number4 = m_unk_60.UpperLeftCorner.Y;
     if (number2 <= value && (value2 = (number3 - number4) / 2 + value2, number4 <= value2) && number >= value) {
         ok = number3 >= value2;
     } else {

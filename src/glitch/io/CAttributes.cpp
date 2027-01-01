@@ -529,20 +529,28 @@ CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector4d<floa
     : IAttribute(userDefined), m_unk_28(4), m_isFloat(true)
 {
     m_unk_8 = name;
-    m_unk_1C.push_back(value.X);
-    m_unk_1C.push_back(value.Y);
-    m_unk_1C.push_back(value.Z);
-    m_unk_1C.push_back(value.W);
+    float x = value.X;
+    m_unk_1C.push_back(x);
+    float y = value.Y;
+    m_unk_1C.push_back(y);
+    float z = value.Z;
+    m_unk_1C.push_back(z);
+    float w = value.W;
+    m_unk_1C.push_back(w);
 }
 
 CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector4d<int> &value, bool userDefined)
     : IAttribute(userDefined), m_unk_28(4), m_isFloat(false)
 {
     m_unk_8 = name;
-    m_unk_10.push_back(value.X);
-    m_unk_10.push_back(value.Y);
-    m_unk_10.push_back(value.Z);
-    m_unk_10.push_back(value.W);
+    int x = value.X;
+    m_unk_10.push_back(x);
+    int y = value.Y;
+    m_unk_10.push_back(y);
+    int z = value.Z;
+    m_unk_10.push_back(z);
+    int w = value.W;
+    m_unk_10.push_back(w);
 }
 
 CNumbersAttribute::CNumbersAttribute(const char *name, const core::vector3di &value, bool userDefined)
@@ -574,10 +582,10 @@ CNumbersAttribute::CNumbersAttribute(const char *name, core::recti value, bool u
     : IAttribute(userDefined), m_unk_28(4), m_isFloat(false)
 {
     m_unk_8 = name;
-    m_unk_10.push_back(value.m_unk_0);
-    m_unk_10.push_back(value.m_unk_4);
-    m_unk_10.push_back(value.m_unk_8);
-    m_unk_10.push_back(value.m_unk_C);
+    m_unk_10.push_back(value.UpperLeftCorner.X);
+    m_unk_10.push_back(value.UpperLeftCorner.Y);
+    m_unk_10.push_back(value.LowerRightCorner.X);
+    m_unk_10.push_back(value.LowerRightCorner.Y);
 }
 
 CNumbersAttribute::CNumbersAttribute(const char *name, core::matrix4 value, bool userDefined)
@@ -592,11 +600,19 @@ CNumbersAttribute::CNumbersAttribute(const char *name, core::matrix4 value, bool
 CNumbersAttribute::CNumbersAttribute(const char *name, core::quaternion value, bool userDefined)
     : IAttribute(userDefined), m_unk_28(4), m_isFloat(true)
 {
+    const float x = value.X;
+    const float y = value.Y;
     m_unk_8 = name;
-    m_unk_1C.push_back(value.X);
-    m_unk_1C.push_back(value.Y);
-    m_unk_1C.push_back(value.Z);
-    m_unk_1C.push_back(value.W);
+    const float z = value.Z;
+    const float w = value.W;
+    float tx = x;
+    m_unk_1C.push_back(tx);
+    float ty = y;
+    m_unk_1C.push_back(ty);
+    float tz = z;
+    m_unk_1C.push_back(tz);
+    float tw = w;
+    m_unk_1C.push_back(tw);
 }
 
 CNumbersAttribute::CNumbersAttribute(const char *name, core::aabbox3df value, bool userDefined)
@@ -835,11 +851,24 @@ void CStringAttribute::getBinary(void *outData, int maxLength)
 
 void CColorAttribute::setInt(int intValue)
 {
-    const video::SColorf color((video::SColor(static_cast<unsigned int>(intValue))));
-    m_unk_1C[0] = color.m_unk_0;
-    m_unk_1C[1] = color.m_unk_4;
-    m_unk_1C[2] = color.m_unk_8;
-    m_unk_1C[3] = color.m_unk_C;
+    union { unsigned int u; unsigned char b[4]; } c;
+    const unsigned int u = static_cast<unsigned int>(intValue);
+    const unsigned char b0 = static_cast<unsigned char>(u);
+    const unsigned char b1 = static_cast<unsigned char>(u >> 8);
+    const unsigned char b2 = static_cast<unsigned char>(u >> 16);
+    const unsigned char b3 = static_cast<unsigned char>(u >> 24);
+    c.b[3] = b0;
+    c.b[2] = b3;
+    c.b[1] = b2;
+    c.b[0] = b1;
+    const float r1 = static_cast<float>(c.b[1]) * 0.003921569f;
+    const float r2 = static_cast<float>(c.b[2]) * 0.003921569f;
+    const float r3 = static_cast<float>(c.b[3]) * 0.003921569f;
+    const float r0 = static_cast<float>(c.b[0]) * 0.003921569f;
+    m_unk_1C[0] = r0;
+    m_unk_1C[1] = r1;
+    m_unk_1C[2] = r2;
+    m_unk_1C[3] = r3;
 }
 
 void CNumbersAttribute::setVector4d(const core::vector4d<float> &v)
@@ -905,10 +934,12 @@ core::vector4d<float> CNumbersAttribute::getVector4d()
     core::vector4d<float> v;
     if (m_isFloat)
     {
-        v.X = m_unk_28 > 0 ? m_unk_1C[0] : 0;
-        v.Y = m_unk_28 > 1 ? m_unk_1C[1] : 0;
-        v.Z = m_unk_28 > 2 ? m_unk_1C[2] : 0;
-        v.W = m_unk_28 > 3 ? m_unk_1C[3] : 0;
+        const float *a = &m_unk_1C[0];
+        const int n = m_unk_28;
+        v.X = n > 0 ? a[0] : 0;
+        v.Y = n > 1 ? a[1] : 0;
+        v.Z = n > 2 ? a[2] : 0;
+        v.W = n > 3 ? a[3] : 0;
     }
     else
     {
@@ -1078,17 +1109,17 @@ void CNumbersAttribute::setRect(core::recti value)
     reset();
     if (m_isFloat)
     {
-        if (m_unk_28 > 0) m_unk_1C[0] = static_cast<float>(value.m_unk_0);
-        if (m_unk_28 > 1) m_unk_1C[1] = static_cast<float>(value.m_unk_4);
-        if (m_unk_28 > 2) m_unk_1C[2] = static_cast<float>(value.m_unk_8);
-        if (m_unk_28 > 3) m_unk_1C[3] = static_cast<float>(value.m_unk_C);
+        if (m_unk_28 > 0) m_unk_1C[0] = static_cast<float>(value.UpperLeftCorner.X);
+        if (m_unk_28 > 1) m_unk_1C[1] = static_cast<float>(value.UpperLeftCorner.Y);
+        if (m_unk_28 > 2) m_unk_1C[2] = static_cast<float>(value.LowerRightCorner.X);
+        if (m_unk_28 > 3) m_unk_1C[3] = static_cast<float>(value.LowerRightCorner.Y);
     }
     else
     {
-        if (m_unk_28 > 0) m_unk_10[0] = value.m_unk_0;
-        if (m_unk_28 > 1) m_unk_10[1] = value.m_unk_4;
-        if (m_unk_28 > 2) m_unk_10[2] = value.m_unk_8;
-        if (m_unk_28 > 3) m_unk_10[3] = value.m_unk_C;
+        if (m_unk_28 > 0) m_unk_10[0] = value.UpperLeftCorner.X;
+        if (m_unk_28 > 1) m_unk_10[1] = value.UpperLeftCorner.Y;
+        if (m_unk_28 > 2) m_unk_10[2] = value.LowerRightCorner.X;
+        if (m_unk_28 > 3) m_unk_10[3] = value.LowerRightCorner.Y;
     }
 }
 
@@ -1294,17 +1325,17 @@ core::recti CNumbersAttribute::getRect()
     core::recti r;
     if (m_isFloat)
     {
-        r.m_unk_0  = static_cast<int>(m_unk_28 > 0 ? m_unk_1C[0] : 0);
-        r.m_unk_4  = static_cast<int>(m_unk_28 > 1 ? m_unk_1C[1] : 0);
-        r.m_unk_8 = static_cast<int>(m_unk_28 > 2 ? m_unk_1C[2] : r.m_unk_0);
-        r.m_unk_C = static_cast<int>(m_unk_28 > 3 ? m_unk_1C[3] : r.m_unk_4);
+        r.UpperLeftCorner.X  = static_cast<int>(m_unk_28 > 0 ? m_unk_1C[0] : 0);
+        r.UpperLeftCorner.Y  = static_cast<int>(m_unk_28 > 1 ? m_unk_1C[1] : 0);
+        r.LowerRightCorner.X = static_cast<int>(m_unk_28 > 2 ? m_unk_1C[2] : r.UpperLeftCorner.X);
+        r.LowerRightCorner.Y = static_cast<int>(m_unk_28 > 3 ? m_unk_1C[3] : r.UpperLeftCorner.Y);
     }
     else
     {
-        r.m_unk_0  = m_unk_28 > 0 ? m_unk_10[0] : 0;
-        r.m_unk_4  = m_unk_28 > 1 ? m_unk_10[1] : 0;
-        r.m_unk_8 = m_unk_28 > 2 ? m_unk_10[2] : r.m_unk_0;
-        r.m_unk_C = m_unk_28 > 3 ? m_unk_10[3] : r.m_unk_4;
+        r.UpperLeftCorner.X  = m_unk_28 > 0 ? m_unk_10[0] : 0;
+        r.UpperLeftCorner.Y  = m_unk_28 > 1 ? m_unk_10[1] : 0;
+        r.LowerRightCorner.X = m_unk_28 > 2 ? m_unk_10[2] : r.UpperLeftCorner.X;
+        r.LowerRightCorner.Y = m_unk_28 > 3 ? m_unk_10[3] : r.UpperLeftCorner.Y;
     }
     return r;
 }
@@ -1389,17 +1420,25 @@ video::SColorf CNumbersAttribute::getColorf()
     video::SColorf c;
     if (m_isFloat)
     {
-        c.m_unk_0 = (m_unk_28 > 0 ? m_unk_1C[0] : 0);
-        c.m_unk_4 = (m_unk_28 > 1 ? m_unk_1C[1] : 0);
-        c.m_unk_8 = (m_unk_28 > 2 ? m_unk_1C[2] : 0);
-        c.m_unk_C = (m_unk_28 > 3 ? m_unk_1C[3] : 0);
+        c.m_unk_0 = 0;
+        if (m_unk_28 > 0) c.m_unk_0 = m_unk_1C[0];
+        c.m_unk_4 = 0;
+        if (m_unk_28 > 1) c.m_unk_4 = m_unk_1C[1];
+        c.m_unk_8 = 0;
+        if (m_unk_28 > 2) c.m_unk_8 = m_unk_1C[2];
+        c.m_unk_C = 0;
+        if (m_unk_28 > 3) c.m_unk_C = m_unk_1C[3];
     }
     else
     {
-        c.m_unk_0 = (m_unk_28 > 0 ? static_cast<float>(m_unk_10[0]) / 255.0f : 0);
-        c.m_unk_4 = (m_unk_28 > 1 ? static_cast<float>(m_unk_10[1]) / 255.0f : 0);
-        c.m_unk_8 = (m_unk_28 > 2 ? static_cast<float>(m_unk_10[2]) / 255.0f : 0);
-        c.m_unk_C = (m_unk_28 > 3 ? static_cast<float>(m_unk_10[3]) / 255.0f : 0);
+        const float b0 = static_cast<float>(m_unk_10[0]) / 255.0f;
+        const float b1 = static_cast<float>(m_unk_10[1]) / 255.0f;
+        const float b2 = static_cast<float>(m_unk_10[2]) / 255.0f;
+        const float b3 = static_cast<float>(m_unk_10[3]) / 255.0f;
+        c.m_unk_0 = (m_unk_28 > 0 ? b0 : 0);
+        c.m_unk_4 = (m_unk_28 > 1 ? b1 : 0);
+        c.m_unk_8 = (m_unk_28 > 2 ? b2 : 0);
+        c.m_unk_C = (m_unk_28 > 3 ? b3 : 0);
     }
     return c;
 }
@@ -1528,7 +1567,8 @@ void CNumbersAttribute::setString(const char *text)
 
 void CColorfAttribute::setInt(int intValue)
 {
-    const video::SColorf color((video::SColor(static_cast<unsigned int>(intValue))));
+    const unsigned int v = static_cast<unsigned int>(intValue);
+    const video::SColorf color((video::SColor(static_cast<unsigned char>(v), static_cast<unsigned char>(v >> 8), static_cast<unsigned char>(v >> 16), static_cast<unsigned char>(v >> 24))));
     m_unk_1C[0] = color.m_unk_0;
     m_unk_1C[1] = color.m_unk_4;
     m_unk_1C[2] = color.m_unk_8;
@@ -2614,11 +2654,20 @@ void CAttributes::setAttribute(const char *name, video::SColorf value)
 
 void CAttributes::setAttribute(const char *name, video::SColor value)
 {
+    const unsigned char r = static_cast<unsigned char>(value.getRed());
+    const unsigned char g = static_cast<unsigned char>(value.getGreen());
+    const unsigned char b = static_cast<unsigned char>(value.getBlue());
+    const unsigned char a = static_cast<unsigned char>(value.getAlpha());
     IAttribute *attribute = getAttributeP(name);
     if (attribute) {
+        value.setAlpha(a);
+        value.setBlue(b);
+        value.setGreen(g);
+        value.setRed(r);
         attribute->setColor(value);
     } else {
-        m_unk_34->push_back(new CColorAttribute(name, value, false));
+        video::SColorf colorf(r * (1.0f / 255.0f), g * (1.0f / 255.0f), b * (1.0f / 255.0f), a * (1.0f / 255.0f));
+        m_unk_34->push_back(new CColorfAttribute(name, colorf, false));
     }
 }
 
@@ -3813,7 +3862,9 @@ void CAttributes::pop()
 
 core::stringw CLightAttribute::getStringW()
 {
-    return core::stringc2stringw(m_light.get() ? "light" : "");
+    if (m_light.get())
+        return core::stringc2stringw("light");
+    return core::stringc2stringw("");
 }
 
 core::matrix4 CVector4DAttribute::getMatrix()
@@ -3836,11 +3887,10 @@ const char *glitch::core::fast_atof_move(const char *p, float &out)
     bool neg = false;
     if (*p == '-') { neg = true; p = p + 1; }
     unsigned int ip = 0;
-    const char *q = p;
-    for (; static_cast<unsigned char>(*q - '0') <= 9u; ++q) {
-        ip = *q + 10 * ip - '0';
+    for (; static_cast<unsigned char>(*p - '0') <= 9u; ++p) {
+        ip = *p + 10 * ip - '0';
     }
-    p = q;
+    const char *q = p;
     float f = static_cast<float>(ip);
     if (*p == '.') {
         const char *start = p + 1;

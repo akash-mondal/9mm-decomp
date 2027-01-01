@@ -67,10 +67,10 @@ CGUIEditBox::CGUIEditBox(const wchar_t *text, bool border, glitch::gui::IGUIEnvi
 	IGUISkin *skin = m_cguiEnvironment->getSkin();
 	if (m_unk_BD && skin)
 	{
-		m_unk_124.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
-		m_unk_124.m_unk_4 += skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
-		m_unk_124.m_unk_8 -= skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
-		m_unk_124.m_unk_C -= skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
+		m_unk_124.UpperLeftCorner.X += skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
+		m_unk_124.UpperLeftCorner.Y += skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
+		m_unk_124.LowerRightCorner.X -= skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
+		m_unk_124.LowerRightCorner.Y -= skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
 	}
 
 	breakText();
@@ -156,10 +156,10 @@ void CGUIEditBox::draw()
 		skin->draw3DSunkenPane(this, skin->getColor(EGUIDC_WINDOW),
 			false, true, m_unk_124, &m_unk_34);
 
-		m_unk_124.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
-		m_unk_124.m_unk_4 += skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
-		m_unk_124.m_unk_8 -= skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
-		m_unk_124.m_unk_C -= skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
+		m_unk_124.UpperLeftCorner.X += skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
+		m_unk_124.UpperLeftCorner.Y += skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
+		m_unk_124.LowerRightCorner.X -= skin->getSize(EGUIDS_TEXT_DISTANCE_X)+1;
+		m_unk_124.LowerRightCorner.Y -= skin->getSize(EGUIDS_TEXT_DISTANCE_Y)+1;
 	}
 	core::recti localClipRect = m_unk_124;
 	localClipRect.clipAgainst(m_unk_34);
@@ -271,8 +271,8 @@ void CGUIEditBox::draw()
 					else
 						mend = font->getDimension(txtLine->c_str()).Width;
 
-					m_unk_114.m_unk_0 += mbegin;
-					m_unk_114.m_unk_8 = m_unk_114.m_unk_0 + mend - mbegin;
+					m_unk_114.UpperLeftCorner.X += mbegin;
+					m_unk_114.LowerRightCorner.X = m_unk_114.UpperLeftCorner.X + mend - mbegin;
 
 					// draw mark
 					skin->draw2DRectangle(this, skin->getColor(EGUIDC_HIGHLIGHT), m_unk_114, &localClipRect);
@@ -307,7 +307,7 @@ void CGUIEditBox::draw()
 		if (focus && (os::Timer::getTime() - m_unk_D8) % 700 < 350)
 		{
 			setTextRect(cursorLine);
-			m_unk_114.m_unk_0 += charcursorpos;
+			m_unk_114.UpperLeftCorner.X += charcursorpos;
 
 			font->draw(L"_", m_unk_114,
 				m_unk_BE ? m_overrideColor : skin->getColor(EGUIDC_BUTTON_TEXT),
@@ -592,15 +592,15 @@ void CGUIEditBox::calculateScrollPos()
 		core::stringw *txtLine = m_multiLine ? &m_unk_FC[cursLine] : &m_text;
 		int cPos = m_multiLine ? m_unk_DC - m_unk_108[cursLine] : m_unk_DC;
 
-		int cStart = m_unk_114.m_unk_0 + m_unk_E0 +
+		int cStart = m_unk_114.UpperLeftCorner.X + m_unk_E0 +
 			font->getDimension(txtLine->substr(0, cPos).c_str()).Width;
 
 		int cEnd = cStart + font->getDimension(L"_ ").Width;
 
-		if (m_unk_124.m_unk_8 < cEnd)
-			m_unk_E0 = cEnd - m_unk_124.m_unk_8;
-		else if (m_unk_124.m_unk_0 > cStart)
-			m_unk_E0 = cStart - m_unk_124.m_unk_0;
+		if (m_unk_124.LowerRightCorner.X < cEnd)
+			m_unk_E0 = cEnd - m_unk_124.LowerRightCorner.X;
+		else if (m_unk_124.UpperLeftCorner.X > cStart)
+			m_unk_E0 = cStart - m_unk_124.UpperLeftCorner.X;
 		else
 			m_unk_E0 = 0;
 
@@ -609,11 +609,11 @@ void CGUIEditBox::calculateScrollPos()
 	}
 
 	// vertical scroll position
-	if (m_unk_124.m_unk_C < m_unk_114.m_unk_C + m_unk_E4)
-		m_unk_E4 = m_unk_114.m_unk_C - m_unk_124.m_unk_C + m_unk_E4;
+	if (m_unk_124.LowerRightCorner.Y < m_unk_114.LowerRightCorner.Y + m_unk_E4)
+		m_unk_E4 = m_unk_114.LowerRightCorner.Y - m_unk_124.LowerRightCorner.Y + m_unk_E4;
 
-	else if (m_unk_124.m_unk_4 > m_unk_114.m_unk_4 + m_unk_E4)
-		m_unk_E4 = m_unk_114.m_unk_4 - m_unk_124.m_unk_4 + m_unk_E4;
+	else if (m_unk_124.UpperLeftCorner.Y > m_unk_114.UpperLeftCorner.Y + m_unk_E4)
+		m_unk_E4 = m_unk_114.UpperLeftCorner.Y - m_unk_124.UpperLeftCorner.Y + m_unk_E4;
 	else
 		m_unk_E4 = 0;
 
@@ -642,8 +642,8 @@ glitch::core::dimension2d<int> CGUIEditBox::getTextDimension()
 	for (unsigned int i=1; i < m_unk_FC.size(); ++i)
 	{
 		setTextRect(i);
-		ret.addInternalPoint(core::position2d<int>(m_unk_114.m_unk_0, m_unk_114.m_unk_4));
-		ret.addInternalPoint(core::position2d<int>(m_unk_114.m_unk_8, m_unk_114.m_unk_C));
+		ret.addInternalPoint(core::position2d<int>(m_unk_114.UpperLeftCorner.X, m_unk_114.UpperLeftCorner.Y));
+		ret.addInternalPoint(core::position2d<int>(m_unk_114.LowerRightCorner.X, m_unk_114.LowerRightCorner.Y));
 	}
 
 	return ret.getSize();
@@ -683,13 +683,13 @@ int CGUIEditBox::getCursorPos(int x, int y)
 	for (unsigned int i=0; i < lineCount; ++i)
 	{
 		setTextRect(i);
-		if (i == 0 && y < m_unk_114.m_unk_4)
-			y = m_unk_114.m_unk_4;
-		if (i == lineCount - 1 && y > m_unk_114.m_unk_C )
-			y = m_unk_114.m_unk_C;
+		if (i == 0 && y < m_unk_114.UpperLeftCorner.Y)
+			y = m_unk_114.UpperLeftCorner.Y;
+		if (i == lineCount - 1 && y > m_unk_114.LowerRightCorner.Y )
+			y = m_unk_114.LowerRightCorner.Y;
 
 		// is it inside this region?
-		if (y >= m_unk_114.m_unk_4 && y <= m_unk_114.m_unk_C)
+		if (y >= m_unk_114.UpperLeftCorner.Y && y <= m_unk_114.LowerRightCorner.Y)
 		{
 			// we've found the clicked line
 			txtLine = (m_isWordWrapEnabled || m_multiLine) ? &m_unk_FC[i] : &m_text;
@@ -698,10 +698,10 @@ int CGUIEditBox::getCursorPos(int x, int y)
 		}
 	}
 
-	if (x < m_unk_114.m_unk_0)
-		x = m_unk_114.m_unk_0;
+	if (x < m_unk_114.UpperLeftCorner.X)
+		x = m_unk_114.UpperLeftCorner.X;
 
-	int idx = font->getCharacterFromPos(txtLine->c_str(), x - m_unk_114.m_unk_0);
+	int idx = font->getCharacterFromPos(txtLine->c_str(), x - m_unk_114.UpperLeftCorner.X);
 
 	// click was on or left of the line
 	if (idx != -1)
@@ -730,7 +730,7 @@ void CGUIEditBox::setTextRect(int line)
 	else
 	{
 		d = font->getDimension(m_text.c_str());
-		d.Height = m_unk_24.getHeight();
+		d.Height = getAbsolutePosition().getHeight();
 	}
 	d.Height += font->getKerningHeight();
 
@@ -739,18 +739,18 @@ void CGUIEditBox::setTextRect(int line)
 	{
 	case EGUIA_CENTER:
 		// align to h centre
-		m_unk_114.m_unk_0 = (m_unk_124.getWidth()/2) - (d.Width/2);
-		m_unk_114.m_unk_8 = (m_unk_124.getWidth()/2) + (d.Width/2);
+		m_unk_114.UpperLeftCorner.X = (m_unk_124.getWidth()/2) - (d.Width/2);
+		m_unk_114.LowerRightCorner.X = (m_unk_124.getWidth()/2) + (d.Width/2);
 		break;
 	case EGUIA_LOWER_RIGHT:
 		// align to right edge
-		m_unk_114.m_unk_0 = m_unk_124.getWidth() - d.Width;
-		m_unk_114.m_unk_8 = m_unk_124.getWidth();
+		m_unk_114.UpperLeftCorner.X = m_unk_124.getWidth() - d.Width;
+		m_unk_114.LowerRightCorner.X = m_unk_124.getWidth();
 		break;
 	default:
 		// align to left edge
-		m_unk_114.m_unk_0 = 0;
-		m_unk_114.m_unk_8 = d.Width;
+		m_unk_114.UpperLeftCorner.X = 0;
+		m_unk_114.LowerRightCorner.X = d.Width;
 
 	}
 
@@ -758,28 +758,29 @@ void CGUIEditBox::setTextRect(int line)
 	{
 	case EGUIA_CENTER:
 		// align to v centre
-		m_unk_114.m_unk_4 =
+		m_unk_114.UpperLeftCorner.Y =
 			(m_unk_124.getHeight()/2) - (lineCount*d.Height)/2 + d.Height*line;
 		break;
 	case EGUIA_LOWER_RIGHT:
 		// align to bottom edge
-		m_unk_114.m_unk_4 =
+		m_unk_114.UpperLeftCorner.Y =
 			m_unk_124.getHeight() - lineCount*d.Height + d.Height*line;
 		break;
 	default:
 		// align to top edge
-		m_unk_114.m_unk_4 = d.Height*line;
+		m_unk_114.UpperLeftCorner.Y = d.Height*line;
 		break;
 	}
 
-	m_unk_114.m_unk_0  -= m_unk_E0;
-	m_unk_114.m_unk_8 -= m_unk_E0;
-	m_unk_114.m_unk_4  -= m_unk_E4;
-	m_unk_114.m_unk_C = m_unk_114.m_unk_4 + d.Height;
+	m_unk_114.UpperLeftCorner.X  -= m_unk_E0;
+	m_unk_114.LowerRightCorner.X -= m_unk_E0;
+	m_unk_114.UpperLeftCorner.Y  -= m_unk_E4;
+	m_unk_114.LowerRightCorner.Y = m_unk_114.UpperLeftCorner.Y + d.Height;
 
-	m_unk_114 += core::position2d<int>(m_unk_124.m_unk_0, m_unk_124.m_unk_4);
+	m_unk_114 += core::position2d<int>(m_unk_124.UpperLeftCorner.X, m_unk_124.UpperLeftCorner.Y);
 
 }
+
 
 unsigned int CGUIEditBox::getMax() const
 {

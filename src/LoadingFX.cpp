@@ -37,17 +37,3 @@ LoadingFX::~LoadingFX()
 {
     LoadingFX::Unload();
 }
-
-LoadingFX::LoadingFX()
-{
-    m_player_context = 0;
-    m_initializationParameters.m_unk_0 = 0;
-    m_initializationParameters.m_unk_4 = 0;
-    m_initializationParameters.m_unk_8 = 0;
-    m_initializationParameters.m_unk_1C = 1;
-    m_initializationParameters.m_unk_20 = 1.0f;
-    m_initializationParameters.m_unk_10 = 0x100;
-    m_initializationParameters.m_unk_C = 0x100;
-    m_initializationParameters.m_unk_18 = 0x100;
-    m_initializationParameters.m_unk_14 = 0x100;
-}

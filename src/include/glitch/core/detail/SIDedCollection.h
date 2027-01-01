@@ -25,7 +25,8 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> struct SID
             if (m_owned)
                 delete[] m_string;
         }
-        bool operator<(const SName& o) const { return strcmp(m_string, o.m_string) < 0; }
+        const char *get() const { return m_string; }
+        bool operator<(const SName& o) const { return strcmp(get(), o.get()) < 0; }
 
         const char *m_string; // +0x0
         mutable bool m_owned; // +0x4
@@ -80,8 +81,8 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> T1 SIDedCo
 
 template<typename T0, typename T1, bool T2, typename T3, typename T4> T1 SIDedCollection<T0, T1, T2, T3, T4>::insert(const char *name, const T0 &value, bool takeName)
 {
-    const T1 id = m_firstFree;
     ++m_count;
+    const T1 id = m_firstFree;
     typename Names::iterator it = m_names.insert(typename Names::value_type(SName(name), SIdValue(id))).first;
     if (takeName)
         it->first.m_owned = true;
@@ -101,7 +102,7 @@ template<typename T0, typename T1, bool T2, typename T3, typename T4> T1 SIDedCo
 
 template<typename T0, typename T1, bool T2, typename T3, typename T4> bool SIDedCollection<T0, T1, T2, T3, T4>::remove(T1 id, bool force)
 {
-    if (id < m_entries.size() && T4::isSet(m_entries[id].m_value)) {
+    if (id < m_entries.size() && T4::isSet(get(id))) {
         SEntry &entry = m_entries[id];
         if (T4::isUnused(entry.m_value) || force) {
             entry.m_name->second.onRemove(*this);

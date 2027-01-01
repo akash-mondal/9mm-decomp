@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/gui/CGUIFileOpenDialog.h"
 #include "glitch/io/IFileSystem.h"
 #include "glitch/gui/IGUIElement.h"
@@ -20,46 +17,46 @@
 #include "glitch/io/IFileList.h"
 #include "glitch/gui/IGUIStaticText.h"
 
-namespace glitch { namespace core {
+namespace glitch {
+namespace core {
 glitch::core::stringw stringc2stringw(const glitch::core::stringc &);
+}
+}
+namespace glitch {
+namespace core {
 glitch::core::stringw stringc2stringw(const char *);
-}}
+}
+}
+namespace glitch {
+namespace gui {
+const int FOD_WIDTH = 350;
+}
+}
+namespace glitch {
+namespace gui {
+const int FOD_HEIGHT = 250;
+}
+}
 
-namespace glitch { namespace gui {
+namespace glitch {
+namespace gui {
+HEADER_INLINE IGUIFileOpenDialog::~IGUIFileOpenDialog()
+{
+}
+}
+}
 
-// inline in the headers of the original
+namespace glitch {
+namespace gui {
 HEADER_INLINE IGUIFileOpenDialog::IGUIFileOpenDialog(IGUIEnvironment *environment, IGUIElement *parent, int id, core::recti rectangle)
 	: IGUIElement(EGUIET_FILE_OPEN_DIALOG, environment, parent, id, rectangle)
 {
 }
-
-HEADER_INLINE IGUIFileOpenDialog::~IGUIFileOpenDialog()
-{
+}
 }
 
-const int FOD_WIDTH = 350;
-const int FOD_HEIGHT = 250;
-
-FORCE_INLINE void CGUIFileOpenDialog::sendSelectedEvent()
-{
-	SEvent event;
-	event.m_unk_0 = EET_GUI_EVENT;
-	event.m_iguiElement = this;
-	event.m_cguiModalScreen = 0;
-	event.m_unk_10 = EGET_FILE_SELECTED;
-	m_iguiElement->onEvent(event);
-}
-
-FORCE_INLINE void CGUIFileOpenDialog::sendCancelEvent()
-{
-	SEvent event;
-	event.m_unk_0 = EET_GUI_EVENT;
-	event.m_iguiElement = this;
-	event.m_cguiModalScreen = 0;
-	event.m_unk_10 = EGET_FILE_CHOOSE_DIALOG_CANCELLED;
-	m_iguiElement->onEvent(event);
-}
-
+namespace glitch {
+namespace gui {
 CGUIFileOpenDialog::~CGUIFileOpenDialog()
 {
 	if (m_unk_CC)
@@ -81,7 +78,11 @@ CGUIFileOpenDialog::~CGUIFileOpenDialog()
 	if (m_fileList)
 		m_fileList->drop();
 }
+}
+}
 
+namespace glitch {
+namespace gui {
 CGUIFileOpenDialog::CGUIFileOpenDialog(const wchar_t *title, glitch::gui::IGUIEnvironment *environment, glitch::gui::IGUIElement *parent, int id)
 : IGUIFileOpenDialog(environment, parent, id,
 		core::recti((parent->getAbsolutePosition().getWidth()-FOD_WIDTH)/2,
@@ -149,39 +150,11 @@ CGUIFileOpenDialog::CGUIFileOpenDialog(const wchar_t *title, glitch::gui::IGUIEn
 
 	fillListBox();
 }
-
-void CGUIFileOpenDialog::draw()
-{
-	if (!m_visible)
-		return;
-
-	IGUISkin* skin = m_cguiEnvironment->getSkin();
-
-	core::recti rect = m_unk_24;
-
-	rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
-		rect, &m_unk_34);
-
-	if (m_text.size())
-	{
-		rect.m_unk_0 += 2;
-		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
-
-		IGUIFont* font = skin->getFont(EGDF_WINDOW);
-		if (font)
-			font->draw(m_text.c_str(), rect,
-					skin->getColor(EGUIDC_ACTIVE_CAPTION),
-					false, true, &m_unk_34);
-	}
-
-	IGUIElement::draw();
+}
 }
 
-const wchar_t *CGUIFileOpenDialog::getFileName() const
-{
-	return m_fileName.c_str();
-}
-
+namespace glitch {
+namespace gui {
 void CGUIFileOpenDialog::fillListBox()
 {
 	IGUISkin *skin = m_cguiEnvironment->getSkin();
@@ -209,7 +182,79 @@ void CGUIFileOpenDialog::fillListBox()
 		m_cguiStaticText->setText(s.c_str());
 	}
 }
+}
+}
 
+namespace glitch {
+namespace gui {
+void CGUIFileOpenDialog::draw()
+{
+	if (!m_visible)
+		return;
+
+	IGUISkin* skin = m_cguiEnvironment->getSkin();
+
+	core::recti rect = m_unk_24;
+
+	rect = skin->draw3DWindowBackground(this, true, skin->getColor(EGUIDC_ACTIVE_BORDER),
+		rect, &m_unk_34);
+
+	if (m_text.size())
+	{
+		rect.UpperLeftCorner.X += 2;
+		rect.LowerRightCorner.X -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
+
+		IGUIFont* font = skin->getFont(EGDF_WINDOW);
+		if (font)
+			font->draw(m_text.c_str(), rect,
+					skin->getColor(EGUIDC_ACTIVE_CAPTION),
+					false, true, &m_unk_34);
+	}
+
+	IGUIElement::draw();
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+const wchar_t *CGUIFileOpenDialog::getFileName() const
+{
+	return m_fileName.c_str();
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+FORCE_INLINE void CGUIFileOpenDialog::sendSelectedEvent()
+{
+	SEvent event;
+	event.m_unk_0 = EET_GUI_EVENT;
+	event.m_iguiElement = this;
+	event.m_cguiModalScreen = 0;
+	event.m_unk_10 = EGET_FILE_SELECTED;
+	m_iguiElement->onEvent(event);
+}
+}
+}
+
+namespace glitch {
+namespace gui {
+FORCE_INLINE void CGUIFileOpenDialog::sendCancelEvent()
+{
+	SEvent event;
+	event.m_unk_0 = EET_GUI_EVENT;
+	event.m_iguiElement = this;
+	event.m_cguiModalScreen = 0;
+	event.m_unk_10 = EGET_FILE_CHOOSE_DIALOG_CANCELLED;
+	m_iguiElement->onEvent(event);
+}
+}
+}
+
+namespace glitch {
+namespace gui {
 bool CGUIFileOpenDialog::onEvent(const glitch::SEvent &event)
 {
 	if (m_enabled)
@@ -294,10 +339,10 @@ bool CGUIFileOpenDialog::onEvent(const glitch::SEvent &event)
 				{
 					// gui window should not be dragged outside its parent
 					if (m_iguiElement)
-						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().m_unk_0 +1 ||
-							event.m_mouseY < m_iguiElement->getAbsolutePosition().m_unk_4 +1 ||
-							event.m_mouseX > m_iguiElement->getAbsolutePosition().m_unk_8 -1 ||
-							event.m_mouseY > m_iguiElement->getAbsolutePosition().m_unk_C -1)
+						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().UpperLeftCorner.X +1 ||
+							event.m_mouseY < m_iguiElement->getAbsolutePosition().UpperLeftCorner.Y +1 ||
+							event.m_mouseX > m_iguiElement->getAbsolutePosition().LowerRightCorner.X -1 ||
+							event.m_mouseY > m_iguiElement->getAbsolutePosition().LowerRightCorner.Y -1)
 
 							return true;
 
@@ -317,5 +362,5 @@ bool CGUIFileOpenDialog::onEvent(const glitch::SEvent &event)
 
 	return IGUIElement::onEvent(event);
 }
-
-}}
+}
+}

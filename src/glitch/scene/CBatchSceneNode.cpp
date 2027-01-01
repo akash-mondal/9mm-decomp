@@ -113,8 +113,12 @@ template<typename T> HEADER_INLINE void CBatchSceneNode::addVisibleSegments(unsi
     const unsigned int count = m_batchMesh->m_unk_20[batch].getSegmentCount();
     for (unsigned int i = 0; i != count; ++i) {
         CBatchMesh::SSegment &segment = m_batchMesh->getSegment(batch, i);
-        if (segment.m_unk_1C != os::Timer::TickCount && isSegmentVisible(segment) && intersector.intersects(*segment.m_unk_C))
-            addVisibleSegmentRaw(segment);
+        if (segment.m_unk_1C != os::Timer::TickCount) {
+            if (isSegmentVisible(segment)) {
+                if (intersector.intersects(*segment.m_unk_C))
+                    addVisibleSegmentRaw(segment);
+            }
+        }
     }
 }
 
@@ -178,7 +182,7 @@ bool CBatchSceneNode::onRegisterSceneNode()
         const unsigned int batchCount = clearVisibleSegments();
         if (!m_sceneManager->isCulled(this)) {
             // the segments are tested here, not the node
-            const bool isCullingEnabled = m_sceneManager->m_unk_170;
+            const unsigned char isCullingEnabled = m_sceneManager->m_unk_170;
             E_CULLING_TYPE culling = ECT_FALSE;
             CCameraSceneNode *camera = 0;
             if (isCullingEnabled) {
@@ -265,12 +269,12 @@ void CBatchSceneNode::renderTransparentSegment(video::IVideoDriver *driver, CBat
 
 void CBatchSceneNode::flushTransparentBatch(video::IVideoDriver *driver)
 {
-    SVisibleBatch &visible = getVisibleBatch(m_unk_144);
-    if (visible.m_count) {
+    if (getVisibleBatch(m_unk_144).m_count) {
+        SVisibleBatch &visible = getVisibleBatch(m_unk_144);
         const CMeshBuffer *meshBuffer = m_batchMesh->m_unk_20[m_unk_144].m_referenceCounted.get();
+        unsigned int count = m_unk_128;
         const boost::intrusive_ptr<const video::CMaterialVertexAttributeMap> attributeMap = m_batchMesh->getMaterialVertexAttributeMap(m_unk_144);
         core::SScopedProcessArray<unsigned short> indices;
-        unsigned int count = m_unk_128;
         if (count == 0)
             count = computeMaxIndices(m_unk_144);
         if (count) {
@@ -282,7 +286,11 @@ void CBatchSceneNode::flushTransparentBatch(video::IVideoDriver *driver)
             const boost::intrusive_ptr<const video::IBuffer> sourceIndices = meshBuffer->m_primitiveStream.m_buffer;
             count = updateIndices(m_unk_144, m_unk_134, sourceIndices);
 
-            const video::CPrimitiveStream primitives(m_unk_134, 0, count, meshBuffer->m_primitiveStream.m_unk_C, meshBuffer->m_primitiveStream.m_unk_10, meshBuffer->m_primitiveStream.m_unk_14, meshBuffer->m_primitiveStream.m_unk_16);
+            const unsigned long vertexCount = meshBuffer->m_primitiveStream.m_unk_10;
+            const int minVertex = meshBuffer->m_primitiveStream.m_unk_C;
+            const unsigned short indexType = meshBuffer->m_primitiveStream.m_unk_14;
+            const unsigned short primitiveType = meshBuffer->m_primitiveStream.m_unk_16;
+            const video::CPrimitiveStream primitives(m_unk_134, 0, count, minVertex, vertexCount, indexType, primitiveType);
             driver->setMaterial(m_batchMesh->getMaterial(m_unk_144), attributeMap);
             driver->draw(meshBuffer->m_unk_8, primitives, 0);
         }
@@ -351,21 +359,21 @@ void CBatchSceneNode::registerTransparentBatches()
 void CBatchSceneNode::postCompile()
 {
     const unsigned int batchCount = m_batchMesh->getMeshBufferCount();
-    unsigned int solidCount = 0;
+    unsigned int i = 0;
     if (m_unk_12C == UNKNOWN_COUNT) {
         // the transparent batches are the last ones
         m_unk_12C = m_batchMesh->m_unk_20.size();
-        for (solidCount = 0; solidCount < m_unk_12C;) {
-            if (m_batchMesh->getMaterial(solidCount)->getBlendEnable())
+        for (i = 0; i < m_unk_12C;) {
+            if (m_batchMesh->getMaterial(i)->getBlendEnable())
                 --m_unk_12C;
             else
-                ++solidCount;
+                ++i;
         }
         m_unk_144 = m_unk_12C;
     }
 
     unsigned int segmentCount = 0;
-    for (unsigned int i = 0; i != batchCount; ++i)
+    for (i = 0; i != batchCount; ++i)
         segmentCount += m_batchMesh->m_unk_20[i].getSegmentCount();
 
     if (m_unk_140) {
@@ -377,14 +385,18 @@ void CBatchSceneNode::postCompile()
     m_unk_124 = 0;
     m_unk_128 = 0;
     unsigned int firstSegment = batchesSize / sizeof(CBatchMesh::SSegment *);
-    for (unsigned int i = 0; i != batchCount; ++i) {
+    for (i = 0; i != batchCount; ++i) {
         const unsigned short count = m_batchMesh->m_unk_20[i].getSegmentCount();
         SVisibleBatch &visible = getVisibleBatch(i);
         visible.m_firstSegment = firstSegment;
         visible.m_lastCount = 0;
         visible.m_count = 0;
         visible.m_isDirty = 1;
-        const unsigned int indexCount = m_batchMesh->getMeshBuffer(i)->m_primitiveStream.m_unk_8;
+        unsigned int indexCount;
+        {
+            const boost::intrusive_ptr<glitch::scene::CMeshBuffer> buffer = m_batchMesh->getMeshBuffer(i);
+            indexCount = buffer->m_primitiveStream.m_unk_8;
+        }
         if (i < m_unk_12C) {
             if (indexCount > m_unk_124)
                 m_unk_124 = indexCount;
@@ -417,10 +429,10 @@ CBatchSceneNode::CBatchSceneNode(int id)
 // Collects the indices of the visible segments; returns their number
 unsigned int CBatchSceneNode::updateIndices(unsigned int batch, const boost::intrusive_ptr<video::IBuffer> &target, const boost::intrusive_ptr<const video::IBuffer> &source)
 {
+    unsigned int count = 0;
     SVisibleBatch &visible = getVisibleBatch(batch);
     unsigned short *targetIndices = reinterpret_cast<unsigned short *>(const_cast<Vertex *>(target->map(static_cast<video::E_BUFFER_MAP_ACCESS>(2))));
     const unsigned short *sourceIndices = reinterpret_cast<const unsigned short *>(source->map(static_cast<video::E_BUFFER_READ_MAP_ACCESS>(1)));
-    unsigned int count = 0;
     CBatchMesh::SSegment **const end = getVisibleSegments(batch) + visible.m_count;
     for (CBatchMesh::SSegment **it = getVisibleSegments(batch); it != end; ++it) {
         const unsigned int segmentCount = (*it)->m_unk_14 - (*it)->m_unk_10;
@@ -514,13 +526,14 @@ void CBatchSceneNode::invalidateVisibleIndexCache(unsigned int batch)
             indexCount += m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
 
         const unsigned int firstIndex = batchCount * sizeof(SVisibleIndices) / sizeof(unsigned short);
-        delete[] m_unk_13C;
+        if (m_unk_13C)
+            delete[] m_unk_13C;
         m_unk_13C = new unsigned short[indexCount + firstIndex];
         unsigned int offset = firstIndex;
         for (unsigned int i = 0; i < batchCount; ++i) {
-            const unsigned int count = m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
-            new (reinterpret_cast<SVisibleIndices *>(m_unk_13C) + i) SVisibleIndices(count, offset);
-            offset += count;
+            new (reinterpret_cast<SVisibleIndices *>(m_unk_13C) + i) SVisibleIndices(
+                m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8, offset);
+            offset += m_batchMesh->m_unk_20[i].m_referenceCounted->m_primitiveStream.m_unk_8;
             getVisibleBatch(i).m_isDirty |= 1;
         }
     }

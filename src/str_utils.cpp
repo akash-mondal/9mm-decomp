@@ -89,7 +89,9 @@ void ToUpperUTF8(char *text)
             code = ((character & 0x1f) << 6) + (text[read + 1] & 0x3f);
             read += 1;
         } else if ((character & 0xe0) == 0xe0) {
-            code = (text[read + 2] & 0x3f) + ((character << 12) + ((text[read + 1] & 0x3f) << 6));
+            code = static_cast<unsigned char>(character) << 12;
+            code += (text[read + 1] & 0x3f) << 6;
+            code += (text[read + 2] & 0x3f);
             read += 2;
         } else {
             code = 0;
@@ -254,21 +256,21 @@ void FormatNumber(char *text, int number, int length, bool useSeparator)
 
 int itoa(int value, char *text)
 {
+    int count = 0;
     bool negative = false;
+
     if (value < 0) {
         value = -value;
         negative = true;
     }
-
     char digits[10];
-    int count = 0;
     while (value > 0) {
         if (count >= 10)
             printf("assert %s failed(%d) %s\n", "l < 10", 0x9a, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Strings/str_utils.cpp");
         digits[count++] = value % 10;
         value /= 10;
     }
-    if (count == 0) {
+    if (!count) {
         text[0] = '0';
         text[1] = 0;
         return 1;

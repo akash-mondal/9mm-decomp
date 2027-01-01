@@ -28,6 +28,13 @@ def match(f,A,known,was):
         L=[a for a in open_() if a not in known or a in was]
         if not L: break
         go(k,L)
+    L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and r[1]>.5]
+    if L:
+        go(m9.FLIP,L)
+        for k in m9.STARTS[1:]:
+            w=set(open_()); L=[a for a,r in o.items() if not r[0] and not isinstance(r[2],str) and (r[1]>.95 or a in w and r[1]>.8)]
+            if not L: break
+            go(k+m9.FLIP,L)
     return {a:r[:3] for a,r in o.items()},{a:r[3] for a,r in o.items()}
 def one(x):
     f,A,old,was=x

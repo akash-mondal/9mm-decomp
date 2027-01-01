@@ -18,6 +18,9 @@ void *operator new(unsigned long, swf::MemHint);
 
 namespace gameswf {
 
+template<> void weak_ptr<player>::check_proxy() const;
+template<> hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> >::iterator hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> >::find(const stringi_pointer &);
+
 static inline player *fn_player(const fn_call &fn)
 {
     return fn.m_as_environment->get_player();
@@ -40,7 +43,7 @@ void as_global_setinterval(const fn_call &fn)
     } else {
         this_value = fn_arg(fn, 0);
         as_value method = fn_arg(fn, 1);
-        this_value.to_object()->get_member(*reinterpret_cast<const tu_stringi *>(method.to_tu_string()), &func);
+        this_value.to_object()->get_member(tu_string(*method.to_tu_string()).to_tu_stringi(), &func);
         first_arg = 2;
     }
 
@@ -54,8 +57,7 @@ void as_global_setinterval(const fn_call &fn)
 
 void as_global_assetpropflags(const fn_call &fn)
 {
-    player *p = fn_player(fn);
-    int version = p->get_root()->get_movie_version();
+    int version = fn_player(fn)->get_root()->get_movie_version();
 
     as_object *obj = fn_arg(fn, 0).to_object();
     if (!obj) {
@@ -64,9 +66,9 @@ void as_global_assetpropflags(const fn_call &fn)
     }
 
     as_object *props = fn_arg(fn, 1).to_object();
-    const int mask = 7;
-    int true_flags = static_cast<int>(fn_arg(fn, 2).to_number()) & mask;
-    int false_flags = (fn.m_unk_10 == 3 ? (version == 5 ? ~0 : 0) : static_cast<int>(fn_arg(fn, 3).to_number())) & mask;
+    int mask = 7; // DONT_ENUM | DONT_DELETE | READ_ONLY
+    int true_flags = fn_arg(fn, 2).to_int() & mask;
+    int false_flags = (fn.m_unk_10 == 3 ? (version == 5 ? ~0 : 0) : fn_arg(fn, 3).to_int()) & mask;
 
     if (false_flags == 0 && true_flags == 0) {
         props = 0;
@@ -75,27 +77,27 @@ void as_global_assetpropflags(const fn_call &fn)
     }
 
     typedef hash<stringi_pointer, as_value, string_pointer_hash_functor<stringi_pointer> > MemberHash;
-    if (!props) {
+    if (props == NULL) {
         for (MemberHash::const_iterator it = obj->m_unk_C.begin(); it != obj->m_unk_C.end(); ++it) {
             const as_value &val = it->second;
-            int flags = val.m_unk_0;
-            flags &= false_flags;
+            int flags = val.get_flags();
+            flags = flags & ~false_flags;
             flags |= true_flags;
-            const_cast<as_value &>(val).m_unk_0 = static_cast<unsigned char>(flags);
+            val.set_flags(flags);
         }
     } else {
         for (MemberHash::const_iterator it = props->m_unk_C.begin(); it != props->m_unk_C.end(); ++it) {
             const as_value &key = it->second;
             if (key.is_string()) {
-                stringi_pointer sp;
-                sp.m_tu_string = key.to_tu_string();
-                MemberHash::iterator obj_it = obj->m_unk_C.find(sp);
-                if (obj_it != obj->m_unk_C.end()) {
-                    const as_value &val = obj_it->second;
-                    int flags = val.m_unk_0;
-                    flags &= false_flags;
+                stringi_pointer name;
+                name.m_tu_string = key.to_tu_string();
+                MemberHash::iterator found = obj->m_unk_C.find(name);
+                if (found != obj->m_unk_C.end()) {
+                    const as_value &val = found->second;
+                    int flags = val.get_flags();
+                    flags = flags & ~false_flags;
                     flags |= true_flags;
-                    const_cast<as_value &>(val).m_unk_0 = static_cast<unsigned char>(flags);
+                    val.set_flags(flags);
                 }
             }
         }

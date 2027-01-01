@@ -58,10 +58,10 @@ FlashSwitchButton::~FlashSwitchButton()
 
 void FlashSwitchButton::SetBounds(int value, int value2, int value3, int value4, bool enabled)
 {
-    m_bounds.m_unk_0 = value - value3 / 2;
-    m_bounds.m_unk_4 = value2 - value4 / 2;
-    m_bounds.m_unk_8 = value3 / 2 + value;
-    m_bounds.m_unk_C = value4 / 2 + value2;
+    m_bounds.UpperLeftCorner.X = value - value3 / 2;
+    m_bounds.UpperLeftCorner.Y = value2 - value4 / 2;
+    m_bounds.LowerRightCorner.X = value3 / 2 + value;
+    m_bounds.LowerRightCorner.Y = value4 / 2 + value2;
     if (enabled) {
         char *text = const_cast<char *>(m_unk_14.c_str());
         FlashManager::GetInstance()->SetPosition(text, value, value2);
@@ -76,7 +76,7 @@ void FlashSwitchButton::SetPos(int value, int value2)
     FlashManager::GetInstance()->SetPosition(text, value, value2);
     text = const_cast<char *>(m_unk_18.c_str());
     FlashManager::GetInstance()->SetPosition(text, value, value2);
-    SetBounds(value, value2, m_bounds.m_unk_8 - m_bounds.m_unk_0, m_bounds.m_unk_C - m_bounds.m_unk_4, 0);
+    SetBounds(value, value2, m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X, m_bounds.LowerRightCorner.Y - m_bounds.UpperLeftCorner.Y, 0);
 }
 
 bool FlashSwitchButton::IsPointIn(int x, int y) const
@@ -87,8 +87,8 @@ bool FlashSwitchButton::IsPointIn(int x, int y) const
 glitch::core::position2d<int> FlashSwitchButton::GetPos() const
 {
     glitch::core::position2d<int> pos;
-    pos.X = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / 2 + m_bounds.m_unk_0;
-    pos.Y = (m_bounds.m_unk_C - m_bounds.m_unk_4) / 2 + m_bounds.m_unk_0;
+    pos.X = (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X) / 2 + m_bounds.UpperLeftCorner.X;
+    pos.Y = (m_bounds.LowerRightCorner.Y - m_bounds.UpperLeftCorner.Y) / 2 + m_bounds.UpperLeftCorner.X;
     return pos;
 }
 

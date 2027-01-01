@@ -27,13 +27,12 @@ void CXMLAttributesReader::readAttributeFromXML(IAttributes *attributes)
 {
     const core::stringw tag(m_unk_4->getNodeName());
     const core::stringc attributeName = core::stringw2stringc(m_unk_4->getAttributeValue(L"n"));
-    const char *const nameText = attributeName.c_str();
+    #define nameText attributeName.c_str()
 
     if (tag == L"group") {
-        attributes->push(nameText);
+        attributes->push(attributeName.c_str());
     } else if (tag == L"enum") {
-        const core::stringc literal = core::stringw2stringc(m_unk_4->getAttributeValue(L"value"));
-        attributes->addEnum(nameText, literal.c_str(), 0, false);
+        attributes->addEnum(nameText, core::stringw2stringc(m_unk_4->getAttributeValue(L"value")).c_str(), 0, false);
     } else if (tag == L"color") {
         attributes->addStringAsColor(nameText, m_unk_4->getAttributeValue(L"value"), false);
     } else if (tag == L"colorf") {
@@ -45,8 +44,7 @@ void CXMLAttributesReader::readAttributeFromXML(IAttributes *attributes)
     } else if (tag == L"bool") {
         attributes->addStringAsBool(nameText, m_unk_4->getAttributeValue(L"value"), false);
     } else if (tag == L"string") {
-        const core::stringc text = core::stringw2stringc(m_unk_4->getAttributeValue(L"value"));
-        attributes->addString(nameText, text.c_str(), false);
+        attributes->addString(nameText, m_unk_4->getAttributeValue(L"value"), false);
     } else if (tag == L"texture") {
         attributes->addStringAsTexture(nameText, m_unk_4->getAttributeValue(L"value"), false);
     } else if (tag == L"vector3d") {
@@ -76,8 +74,8 @@ void CXMLAttributesReader::readAttributeFromXML(IAttributes *attributes)
         const int count = m_unk_4->getAttributeValueAsInt(L"c");
         const core::stringw prefix(L"value");
         for (int i = 0; i < count; ++i) {
-            const core::stringw key = prefix + core::int2stringw(i);
-            values.push_back(core::stringw(m_unk_4->getAttributeValue(key.c_str())));
+            const core::stringw index = core::int2stringw(i);
+            values.push_back(core::stringw(m_unk_4->getAttributeValue((prefix + index).c_str())));
         }
         attributes->addArray(nameText, values, false);
     } else {

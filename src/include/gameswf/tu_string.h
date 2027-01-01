@@ -14,10 +14,11 @@ struct tu_string {
     FORCE_INLINE bool using_heap() const { return m_onHeap == static_cast<char>(~0); }
 FORCE_INLINE int size() const { return (using_heap() == false ? m_unk_0 : m_unk_4) - 1; }
     FORCE_INLINE int length() const { return size(); }
+    FORCE_INLINE int utf8_length() const { return utf8_char_count(get_buffer(), length()); }
 FORCE_INLINE char *get_buffer() { if (using_heap() == false) return m_unk_1; else return m_unk_C; }
-FORCE_INLINE const char *get_buffer() const { return const_cast<tu_string *>(this)->get_buffer(); }
-    FORCE_INLINE const char *c_str() const { return get_buffer(); }
-    FORCE_INLINE operator const char *() const { return get_buffer(); }
+FORCE_INLINE const char *get_buffer() const { if (m_unk_0 != -1) return m_unk_1; else return m_unk_C; }
+    FORCE_INLINE const char *c_str() const { return const_cast<tu_string *>(this)->get_buffer(); }
+    FORCE_INLINE operator const char *() const { return c_str(); }
     FORCE_INLINE bool operator==(const char *other) const { return strcmp(c_str(), other) == 0; }
     FORCE_INLINE bool operator!=(const char *other) const { return strcmp(c_str(), other) != 0; }
     FORCE_INLINE bool operator==(const tu_string &other) const { if (this == &other) return true; return strcmp(c_str(), other.c_str()) == 0; }

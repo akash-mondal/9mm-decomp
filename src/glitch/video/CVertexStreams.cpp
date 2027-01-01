@@ -65,14 +65,14 @@ inline SVertexStream &SVertexStream::operator=(const SVertexStreamData &data)
 
 CVertexStreams::~CVertexStreams()
 {
-    for (SVertexStream *stream = getStreams(), *end = m_unk_10; stream != end; ++stream)
+    for (SVertexStream *stream = getStreams(), *end = getStreamsEnd(); stream != end; ++stream)
         stream->~SVertexStream();
 }
 
 boost::intrusive_ptr<CVertexStreams> CVertexStreams::allocate(unsigned char textureCoordinates, unsigned int attributes)
 {
     attributes = (attributes & 0x3ffffffe) | 1;
-    for (unsigned char i = 0; i != textureCoordinates; ++i)
+    for (unsigned int i = 0; i != textureCoordinates; ++i)
         attributes |= 2 << i;
     return allocate(0, attributes, textureCoordinates, countBits(attributes), 0, 0);
 }
@@ -117,7 +117,7 @@ void CVertexStreams::updateStates(bool isHomogeneous)
     m_unk_E |= ESF_NO_CLIENT_DATA;
 
     const IBuffer *previous = 0;
-    for (const SVertexStream *stream = getStreams(); m_unk_10 != stream; ++stream) {
+    for (const SVertexStream *stream = getStreams(); stream != getStreamsEnd(); ++stream) {
         const IBuffer *buffer = stream->m_unk_0.get();
         if (buffer) {
             if (!buffer->m_vertex)
@@ -137,22 +137,20 @@ int CVertexStreams::setStreams(const boost::intrusive_ptr<CVertexStreams> &strea
         const SVertexStream *source = streams->getStreams();
         unsigned int remaining = mask;
         for (int attribute = 0; remaining; ++attribute) {
-            const unsigned int bit = 1 << attribute;
+            const int bit = 1 << attribute;
             if (mask & bit) {
-                while (true) {
-                    if (m_unk_10 == destination || attribute <= destination->m_unk_8)
-                        break;
+                for (;;) {
+                    if (destination == m_unk_10 || attribute <= destination->m_unk_8) break;
                     ++destination;
                 }
-                if (attribute != destination->m_unk_8)
+                if (attribute != destination->m_unk_8) {
                     destination = m_unk_10;
-                while (true) {
-                    if (streams->m_unk_10 == source || attribute <= source->m_unk_8)
-                        break;
-                    ++source;
                 }
-                if (attribute != source->m_unk_8)
+                while (source != streams->m_unk_10 && attribute > source->m_unk_8)
+                    ++source;
+                if (attribute != source->m_unk_8) {
                     source = streams->m_unk_10;
+                }
                 destination->m_unk_0 = source->m_unk_0;
                 destination->m_unk_4 = source->m_unk_4;
                 destination->m_unk_A = source->m_unk_A;
@@ -172,7 +170,7 @@ int CVertexStreams::setStreams(const boost::intrusive_ptr<CVertexStreams> &strea
 int CVertexStreams::setupStreams(const SVertexStreamData *data, unsigned int attributes, bool isHomogeneous)
 {
     attributes &= m_unk_4;
-    for (SVertexStream *stream = getStreams(), *end = m_unk_10; stream != end; ++stream, ++data) {
+    for (SVertexStream *stream = getStreams(), *end = getStreamsEnd(); stream != end; ++stream, ++data) {
         if (attributes & (1 << stream->m_unk_8))
             *stream = *data;
         else
@@ -185,10 +183,12 @@ int CVertexStreams::setupStreams(const SVertexStreamData *data, unsigned int att
 int CVertexStreams::setupStreams(const boost::intrusive_ptr<IBuffer> &buffer, unsigned int attributes)
 {
     unsigned short offset = 0;
-    for (SVertexStream *stream = getStreams(), *end = m_unk_10; stream != end; ++stream) {
+    for (SVertexStream *stream = getStreams(), *end = getStreamsEnd(); stream != end; ++stream) {
         if (attributes & (1 << stream->m_unk_8)) {
-            const detail::SVertexAttributeTypeInspection::SDefault &format = detail::SVertexAttributeTypeInspection::Defaults[stream->m_unk_8];
-            const SVertexStreamData data(buffer, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(format.m_type), format.m_count, 0);
+            SVertexStreamData data(buffer, offset, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(0), 0, 0);
+            const detail::SVertexAttributeTypeInspection::SDefault format = detail::SVertexAttributeTypeInspection::Defaults[stream->m_unk_8];
+            data.m_unk_8 = static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(format.m_type);
+            data.m_unk_C = format.m_count;
             const unsigned short size = detail::SVertexAttributeTypeInspection::ValueTypeSize[data.m_unk_8] * data.m_unk_C;
             *stream = data;
             offset += size;
@@ -197,7 +197,7 @@ int CVertexStreams::setupStreams(const boost::intrusive_ptr<IBuffer> &buffer, un
         }
     }
 
-    for (SVertexStream *stream = getStreams(), *last = m_unk_10; stream != last; ++stream) {
+    for (SVertexStream *stream = getStreams(), *last = getStreamsEnd(); stream != last; ++stream) {
         if (attributes & (1 << stream->m_unk_8))
             stream->m_unk_E = offset;
     }
@@ -209,8 +209,11 @@ void CVertexStreams::computeBoundingBox(unsigned int first, unsigned int last, c
 {
     {
         const SVertexStream &stream = getStreams()[0];
-        const StreamMapping positions(stream);
-        core::computeBoundingBox(positions.m_data + first * stream.m_unk_E, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(stream.m_unk_A), stream.m_unk_C, stream.m_unk_E, last - first, box);
+        unsigned char *data = static_cast<unsigned char *>(const_cast<void *>(stream.map(static_cast<E_BUFFER_READ_MAP_ACCESS>(0))));
+        core::computeBoundingBox(data + first * stream.m_unk_E, static_cast<E_VERTEX_ATTRIBUTE_VALUE_TYPE>(stream.m_unk_A), stream.m_unk_C, stream.m_unk_E, last - first, box);
+        if (data) {
+            stream.unmap();
+        }
     }
 
     if (m_unk_E & ESF_TRANSFORMED_POSITIONS) {
@@ -227,19 +230,25 @@ int CVertexStreams::copyStreams(const boost::intrusive_ptr<const CVertexStreams>
     if (copied) {
         SVertexStream *destination = getStreams();
         const SVertexStream *source = streams->getStreams();
-        unsigned int remaining = copied;
-        for (int attribute = 0; remaining; ++attribute) {
+        for (int attribute = 0; copied & ~0u; ++attribute) {
+            unsigned int remaining = copied;
             const unsigned int bit = 1 << attribute;
             if (remaining & bit) {
+                SVertexStream *end = getStreamsEnd();
                 while (true) {
-                    if (m_unk_10 == destination || attribute <= destination->m_unk_8)
+                    if (destination == end)
+                        break;
+                    if (attribute <= destination->m_unk_8)
                         break;
                     ++destination;
                 }
                 if (attribute != destination->m_unk_8)
                     destination = m_unk_10;
+                const SVertexStream *sourceEnd = streams->m_unk_10;
                 while (true) {
-                    if (streams->m_unk_10 == source || attribute <= source->m_unk_8)
+                    if (source == sourceEnd)
+                        break;
+                    if (attribute <= source->m_unk_8)
                         break;
                     ++source;
                 }
@@ -249,7 +258,6 @@ int CVertexStreams::copyStreams(const boost::intrusive_ptr<const CVertexStreams>
                     destination->copyStream(*source, first, last, destinationFirst);
                 else
                     copied &= ~bit;
-                remaining &= ~bit;
                 ++destination;
                 ++source;
             }
@@ -260,14 +268,14 @@ int CVertexStreams::copyStreams(const boost::intrusive_ptr<const CVertexStreams>
 
 void CVertexStreams::addOffset(int offset)
 {
-    for (SVertexStream *stream = getStreams(), *end = m_unk_10; stream != end; ++stream)
+    for (SVertexStream *stream = getStreams(), *end = getStreamsEnd(); stream != end; ++stream)
         stream->m_unk_4 += offset;
 }
 
 int CVertexStreams::getActiveAttributeMask() const
 {
     int mask = 0;
-    for (const SVertexStream *stream = getStreams(), *end = m_unk_10; stream != end; ++stream) {
+    for (const SVertexStream *stream = getStreams(), *end = getStreamsEnd(); stream != end; ++stream) {
         if (stream->m_unk_0)
             mask |= 1 << stream->m_unk_8;
     }
@@ -306,7 +314,7 @@ void CVertexStreams::updateHomogeneityInternal(bool isHomogeneous)
     }
 
     const IBuffer *previous = getStreams()[0].m_unk_0.get();
-    for (const SVertexStream *stream = getStreams() + 1, *end = m_unk_10; stream != end; ++stream) {
+    for (const SVertexStream *stream = getStreams() + 1, *end = getStreamsEnd(); stream != end; ++stream) {
         const IBuffer *buffer = stream->m_unk_0.get();
         if (previous && buffer && previous != buffer) {
             m_unk_E &= ~ESF_ONE_BUFFER;
@@ -324,9 +332,10 @@ SVertexStream *CVertexStreams::getStream(E_VERTEX_ATTRIBUTE attribute, SVertexSt
             break;
         ++first;
     }
-    if (attribute != first->m_unk_8)
-        first = m_unk_10;
-    return first;
+    SVertexStream *result = m_unk_10;
+    if (attribute == first->m_unk_8)
+        result = first;
+    return result;
 }
 
 SVertexStream *CVertexStreams::getStream(E_VERTEX_ATTRIBUTE attribute, const SVertexStream *first, const SVertexStream *end) const

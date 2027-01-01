@@ -105,9 +105,12 @@ void CNullDriver::setTransform(E_TRANSFORMATION_STATE state, const core::matrix4
 
 boost::intrusive_ptr<IBuffer> CNullDriver::CBuffer::cloneImpl() const
 {
-    const E_BUFFER_TYPE type = static_cast<E_BUFFER_TYPE>(m_unk_10);
-    const E_BUFFER_USAGE usage = static_cast<E_BUFFER_USAGE>(m_unk_11);
-    const unsigned int size = m_unk_C;
+    unsigned int size;
+    E_BUFFER_USAGE usage;
+    E_BUFFER_TYPE type;
+    type = static_cast<E_BUFFER_TYPE>(m_unk_10);
+    usage = static_cast<E_BUFFER_USAGE>(m_unk_11);
+    size = m_unk_C;
     Vertex *data = const_cast<Vertex *>(m_vertex);
     const bool isOwned = m_unk_12 & 1;
     return new CBuffer(type, usage, size, data, isOwned);

@@ -10,37 +10,36 @@ TouchScreenMacOSX *TouchScreenMacOSX::Singleton[7] = {};
 
 bool TouchScreenMacOSX::onEvent(const glitch::SEvent &event)
 {
+    const int x = event.m_mouseX;
+    const int y = event.m_mouseY;
     if (event.m_unk_0 != 1)
         return false;
 
-    const glitch::core::position2d<short> position(event.m_mouseX, event.m_mouseY);
-    if (position.X >= m_rect && position.Y >= m_unk_A &&
-        position.X <= m_unk_C && position.Y <= m_unk_E) {
-        switch (event.m_mouseEvent) {
-        case 0:
-            isDown = true;
-            touchBegan(position, 1);
-            return true;
-
-        case 3:
+    glitch::core::position2d<short> position(x, y);
+    if (position.X < m_rect.UpperLeftCorner.X || position.Y < m_rect.UpperLeftCorner.Y || position.X > m_rect.LowerRightCorner.X || position.Y > m_rect.LowerRightCorner.Y) {
+        if (isDown) {
             isDown = false;
-            touchEnded(position, 1);
-            return true;
-
-        case 6:
-            if (!isDown)
-                return false;
-            touchMoved(position, 1);
-            return true;
-
-        default:
-            return false;
+            touchEnded(glitch::core::position2d<short>(x, y), 1);
         }
+        return false;
     }
 
-    if (isDown) {
+    switch (event.m_mouseEvent) {
+    case 0:
+        isDown = true;
+        touchBegan(glitch::core::position2d<short>(x, y), 1);
+        return true;
+
+    case 3:
         isDown = false;
-        touchEnded(position, 1);
+        touchEnded(glitch::core::position2d<short>(x, y), 1);
+        return true;
+
+    case 6:
+        if (!isDown)
+            return false;
+        touchMoved(glitch::core::position2d<short>(x, y), 1);
+        return true;
     }
 
     return false;
@@ -55,10 +54,7 @@ TouchScreenMacOSX::TouchScreenMacOSX(glitch::core::rect<short> rect)
 
     Singleton[0] = this;
 
-    m_rect = rect.m_unk_0;
-    m_unk_A = rect.m_unk_4;
-    m_unk_C = rect.m_unk_8;
-    m_unk_E = rect.m_unk_C;
+    m_rect = rect;
 }
 
 TouchScreenMacOSX::~TouchScreenMacOSX()

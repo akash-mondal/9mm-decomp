@@ -20,6 +20,12 @@ struct SProfileNullTraits {
     {
         return shader.getParameterID(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(bind.m_parameterType), static_cast<glitch::video::E_SHADER_STAGE>(bind.m_stage), 0);
     }
-    static const char *getSymbol(const SRenderStates::SBind &bind) { return bind.m_parameterType == glitch::video::ESPT_255 ? "unknown" : glitch::video::getStringsInternal(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE *>(0))[bind.m_parameterType]; }
+    static const char *getTypeName(glitch::video::E_SHADER_PARAMETER_TYPE type)
+    {
+        if (type == glitch::video::ESPT_255)
+            return "unknown";
+        return glitch::video::getStringsInternal(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE *>(0))[type];
+    }
+    static const char *getSymbol(const SRenderStates::SBind &bind) { return getTypeName(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(bind.m_parameterType)); }
 };
 }}

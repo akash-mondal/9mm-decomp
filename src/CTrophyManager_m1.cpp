@@ -37,7 +37,8 @@ void CTrophyManager::OnSpLevelSuccess()
         m_unk_3C = 0;
     } else if (!m_unk_0[10]) {
         int streak = ++m_unk_3C;
-        if (!m_unk_0[9] && streak >= 5)
+        const bool isShortStreak = !m_unk_0[9] && streak >= 5;
+        if (isShortStreak)
             UnlockTrophy(9);
         else if (streak >= 12)
             UnlockTrophy(10);
@@ -72,8 +73,9 @@ void CTrophyManager::OnSpKill(bool headshot, bool melee, int weaponID)
 
     if (!m_unk_0[5]) {
         if (CBulletTime::GetInstance()->IsActive()) {
-            int kills = ++m_unk_44;
-            if (!m_unk_0[4] && kills >= 3)
+            const int kills = ++m_unk_44;
+            const bool isFirstGoal = !m_unk_0[4] && kills >= 3;
+            if (isFirstGoal)
                 UnlockTrophy(4);
             else if (kills >= 5)
                 UnlockTrophy(5);
@@ -102,19 +104,25 @@ void CTrophyManager::OnSpKill(bool headshot, bool melee, int weaponID)
     TrackingLog::GetInstance()->AddEntry(0x79f, difficulty, -1, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }
 
+static inline bool tierReached(bool locked, int kills, int need)
+{
+    return !locked && kills >= need;
+}
+
 void CTrophyManager::OnMpKill(bool headshot)
 {
     if (!m_unk_0[0x1a]) {
         int kills = ++m_unk_60;
-        if (!m_unk_0[0x15] && kills >= 10)
+        const bool hasEnoughKills = tierReached(m_unk_0[0x15], kills, 10);
+        if (hasEnoughKills)
             UnlockTrophy(0x15);
-        else if (!m_unk_0[0x16] && kills >= 50)
+        else if (tierReached(m_unk_0[0x16], kills, 50))
             UnlockTrophy(0x16);
-        else if (!m_unk_0[0x17] && kills >= 100)
+        else if (tierReached(m_unk_0[0x17], kills, 100))
             UnlockTrophy(0x17);
-        else if (!m_unk_0[0x18] && kills >= 1000)
+        else if (tierReached(m_unk_0[0x18], kills, 1000))
             UnlockTrophy(0x18);
-        else if (!m_unk_0[0x19] && kills >= 5000)
+        else if (tierReached(m_unk_0[0x19], kills, 5000))
             UnlockTrophy(0x19);
         else if (kills >= 10000)
             UnlockTrophy(0x1a);
@@ -124,23 +132,19 @@ void CTrophyManager::OnMpKill(bool headshot)
         UnlockTrophy(0x1b);
 
     if (!m_unk_0[0x1c]) {
-        int streak = reinterpret_cast<int *>(MpManager::GetInstance()->m_unk_4510[MpManager::Singleton->m_unk_4])[0x11] + 1;
+        MpManager *mp = MpManager::GetInstance();
+        int streak = reinterpret_cast<int *>(mp->m_unk_4510[mp->m_unk_4])[0x11] + 1;
         if (streak >= 10)
             UnlockTrophy(0x1c);
     }
 
-    if (reinterpret_cast<unsigned char *>(&m_unk_24)[1]) {
-        ++m_levelStatistics;
-        if (headshot)
-            ++m_unk_78;
-    } else if (headshot) {
+    if (!reinterpret_cast<unsigned char *>(&m_unk_24)[1] && headshot) {
         if (++m_unk_50 >= 100)
             UnlockTrophy(0x25);
-        ++m_levelStatistics;
-        ++m_unk_78;
-    } else {
-        ++m_levelStatistics;
     }
+    ++m_levelStatistics;
+    if (headshot)
+        ++m_unk_78;
 
     MpManager *mp = MpManager::GetInstance();
     int level = mp->MP_GetPlayerLevel(reinterpret_cast<int *>(mp->m_unk_4510[mp->m_unk_4])[0xd]);
@@ -148,9 +152,11 @@ void CTrophyManager::OnMpKill(bool headshot)
     TrackingLog::GetInstance()->AddEntry(0x7a0, -1, mapID, -1, -1, level, -1, -1, -1, -1, -1, -1, -1);
 }
 
+extern "C" void __attribute__((regparm(1))) fn_0017ffe3(const std::vector<int> &);
+
 void CTrophyManager::UnlockTrophy(int trophyID)
 {
-    const int id = trophyID;
+    int id = trophyID;
     if (static_cast<unsigned int>(id) >= 0x26u) {
         std::printf("assert %s failed(%d) %s\n",
             "eTrophyID >= 0 && eTrophyID < E_TROPHY_ID_COUNT",
@@ -162,9 +168,8 @@ void CTrophyManager::UnlockTrophy(int trophyID)
         return;
 
     m_unk_0[trophyID] = true;
-    std::vector<int> &ach = m_achievementsThisLevel;
-    ach.push_back(trophyID);
-    fn_0017ffe3(ach);
+    m_achievementsThisLevel.push_back(trophyID);
+    fn_0017ffe3(m_achievementsThisLevel);
 
     CGameProgress::GetInstance()->m_upgradesManager.GiveRewardAchievement();
     Menus::OnAchievementEarned(trophyID);

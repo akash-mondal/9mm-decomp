@@ -165,7 +165,10 @@ int SetVolume(lua_State *L)
     float volume = static_cast<float>(lua_tonumber(L, 2));
     int time = lua_tointeger(L, 3);
 
-    volume = (volume > 1.0f) ? 1.0f : ((volume < 0.0f) ? 0.0f : volume);
+    if (volume > 1.0f)
+        volume = 1.0f;
+    else if (volume < 0.0f)
+        volume = 0.0f;
     time = (time < 0) ? 0 : time;
 
     switch (type) {

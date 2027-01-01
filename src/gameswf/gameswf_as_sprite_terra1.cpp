@@ -27,10 +27,10 @@ void sprite_start_drag(const fn_call &fn)
         lock_center = fn_arg(fn, 0).to_bool();
         int n = 1;
         if (fn.m_unk_10 > n) {
-            bound.m_unk_0 = static_cast<float>(fn_arg(fn, n++).to_number());
-            bound.m_unk_8 = fn.m_unk_10 > n ? static_cast<float>(fn_arg(fn, n++).to_number()) : -9999.0f * 20.0f;
-            bound.m_unk_4 = fn.m_unk_10 > n ? static_cast<float>(fn_arg(fn, n++).to_number()) : 9999.0f * 20.0f;
-            bound.m_unk_C = fn.m_unk_10 > n ? static_cast<float>(fn_arg(fn, n).to_number()) : 9999.0f * 20.0f;
+            bound.m_unk_0 = fn_arg(fn, n++).to_float();
+            bound.m_unk_8 = fn.m_unk_10 > n ? fn_arg(fn, n++).to_float() : -9999.0f * 20.0f;
+            bound.m_unk_4 = fn.m_unk_10 > n ? fn_arg(fn, n++).to_float() : 9999.0f * 20.0f;
+            bound.m_unk_C = fn.m_unk_10 > n ? fn_arg(fn, n).to_float() : 9999.0f * 20.0f;
             has_bound = true;
         }
     }
@@ -45,7 +45,8 @@ void sprite_begin_fill(const fn_call &fn)
 
     rgba color(0, 0, 0, 255);
     if (fn.m_unk_10 > 0) {
-        int rgb = static_cast<int>(fn_arg(fn, 0).to_number());
+        const double d = fn_arg(fn, 0).to_number();
+        int rgb = static_cast<int>(d);
         color.pad_0[0] = static_cast<unsigned char>((rgb >> 16) & 0xff);
         color.pad_0[1] = static_cast<unsigned char>((rgb >> 8) & 0xff);
         color.pad_0[2] = static_cast<unsigned char>(rgb & 0xff);
@@ -53,8 +54,8 @@ void sprite_begin_fill(const fn_call &fn)
     }
     if (fn.m_unk_10 > 1) {
         int alpha = static_cast<int>(fn_arg(fn, 1).to_number());
-        if (alpha > 255) alpha = 255;
-        else if (alpha < 0) alpha = 0;
+        if (alpha >= 255) alpha = 255;
+        if (alpha <= 0) alpha = 0;
         color.pad_0[3] = static_cast<unsigned char>(alpha * 255 / 100);
     }
     canva->begin_fill(color);

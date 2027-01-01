@@ -10,7 +10,6 @@
 #include "glitch/core/quaternion.h"
 #include "glitch/scene/ISceneNode.h"
 
-extern VoxSoundManager **g_00514678 __attribute__((visibility("hidden")));
 
 void CSoundPortalComponent::Enable(bool enabled)
 {
@@ -45,23 +44,15 @@ void CSoundPortalComponent::Update(int)
     if (!passedThrough) {
         for (std::vector<CContainerSoundsFront>::iterator sound = m_componentSoundPortal->m_unk_4.begin();
              m_componentSoundPortal->m_unk_4.end() != sound; ++sound) {
-            if (!*g_00514678) {
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                       "../../src/IO/Audio/VoxSoundManager.h");
-            }
-            (*g_00514678)->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
+            VoxSoundManager::GetInstance()->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
         }
         return;
     }
 
     if (passedThrough == 1) {
         for (std::vector<CContainerSoundsBack>::iterator sound = m_componentSoundPortal->m_unk_10.begin();
-             sound != m_componentSoundPortal->m_unk_10.end(); ++sound) {
-            if (!*g_00514678) {
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x3d,
-                       "../../src/IO/Audio/VoxSoundManager.h");
-            }
-            (*g_00514678)->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
+             m_componentSoundPortal->m_unk_10.end() != sound; sound = sound + 1) {
+            VoxSoundManager::GetInstance()->SetInteractiveMusicState(sound->m_unk_0.c_str(), sound->m_unk_4.c_str());
         }
     }
 }

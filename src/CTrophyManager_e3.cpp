@@ -64,11 +64,12 @@ void CTrophyManager::OnMpMatchEnded(bool won, int flags)
 {
     if (!m_unk_0[0x20]) {
         int matchCount = ++m_unk_54;
-        if (!m_unk_0[0x1d] && matchCount > 9)
+        const bool flag1d = !m_unk_0[0x1d] && matchCount > 9;
+        if (flag1d)
             UnlockTrophy(0x1d);
-        else if (!m_unk_0[0x1e] && matchCount > 0x31)
+        else if (const bool flag1e = !m_unk_0[0x1e] && matchCount > 0x31)
             UnlockTrophy(0x1e);
-        else if (!m_unk_0[0x1f] && matchCount > 0x63)
+        else if (const bool flag1f = !m_unk_0[0x1f] && matchCount > 0x63)
             UnlockTrophy(0x1f);
         else if (matchCount > 0x3e7)
             UnlockTrophy(0x20);
@@ -79,9 +80,9 @@ void CTrophyManager::OnMpMatchEnded(bool won, int flags)
 
     if (!m_unk_24 && won) {
         int winCount = ++m_unk_5C;
-        if (!m_unk_0[0x22] && winCount > 9)
+        if (const bool flag22 = !m_unk_0[0x22] && winCount > 9)
             UnlockTrophy(0x22);
-        else if (!m_unk_0[0x23] && winCount > 0x63)
+        else if (const bool flag23 = !m_unk_0[0x23] && winCount > 0x63)
             UnlockTrophy(0x23);
         else if (winCount > 0x3e7)
             UnlockTrophy(0x24);

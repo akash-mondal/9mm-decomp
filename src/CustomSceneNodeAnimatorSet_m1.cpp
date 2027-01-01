@@ -7,15 +7,9 @@
 #include "glitch/collada/SAnimationAccessor.h"
 #include "glitch/collada/SLibraryAnimationClips.h"
 #include "glitch/scene/ITimelineController.h"
+#include "game/CustomSceneNodeAnimatorBlender.h"
 
 namespace {
-
-struct SAccessorState {
-    int m_unk_0;
-    int m_unk_4;
-    bool m_unk_8;
-    bool m_unk_9;
-};
 
 struct SAnimFileHeader {
     int pad_0[5];
@@ -52,9 +46,7 @@ void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
     int animData = getAnimationData(static_cast<int>(animTime));
 
     glitch::collada::SAnimationAccessor accessor;
-    SAccessorState state;
-    state.m_unk_4 = -1;
-    state.m_unk_9 = singleKey;
+    glitch::collada::SAnimationCache cache(singleKey);
 
     int count = m_unk_4 ? CustomSceneNodeAnimatorFilter::m_unk_C : getTargetCount();
     for (int i = 0; i < count; ++i) {
@@ -76,7 +68,7 @@ void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
         if (binding->m_unk_0 == 2) {
             accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
             accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
-            accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
+            accessor.m_unk_8 = &cache;
 
             if (!m_deltaAnimator)
                 accessor.getValue(static_cast<int>(animTime), target, singleKey ? m_unk_40[0] : m_unk_40[trackIndex], useLoop);
@@ -88,6 +80,15 @@ void CustomSceneNodeAnimatorSet::computeAnimationValues(unsigned int timeMs)
     updateMotionNode();
     updateRotationNode();
 }
+
+
+struct SLocalAccessorState {
+    int m_unk_0;
+    int m_unk_4;
+    int m_unk_8;
+    char m_unk_C;
+    bool m_unk_D;
+};
 
 void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
 {
@@ -104,9 +105,7 @@ void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
     bool singleKey = DatabaseHasSingleKey(db);
     int animData = getAnimationData(static_cast<int>(animTime));
 
-    SAccessorState state;
-    state.m_unk_4 = -1;
-    state.m_unk_9 = singleKey;
+    glitch::collada::SAnimationCache cache(singleKey);
 
     int count = m_unk_4 ? CustomSceneNodeAnimatorFilter::m_unk_C : getTargetCount();
     for (int i = 0; i < count; ++i) {
@@ -128,9 +127,10 @@ void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
             } else {
                 std::vector<char, glitch::core::SAllocator<char> > buffer;
                 buffer.resize(static_cast<size_t>(getTargetSize(trackIndex)), 0);
+                void *data = &buffer[0];
                 getAnimationTrackEx(trackIndex)->applyValue(
                     reinterpret_cast<void *>(binding->m_unk_4),
-                    &buffer[0],
+                    data,
                     m_unk_34[trackIndex]);
             }
         }
@@ -139,7 +139,7 @@ void CustomSceneNodeAnimatorSet::applyAnimationValues(unsigned int timeMs)
             glitch::collada::SAnimationAccessor accessor;
             accessor.m_unk_0 = reinterpret_cast<const glitch::collada::SAnimation *>(binding->m_unk_8);
             accessor.m_unk_4 = reinterpret_cast<const glitch::collada::SAnimationData *>(animData);
-            accessor.m_unk_8 = reinterpret_cast<glitch::collada::SAnimationCache *>(&state);
+            accessor.m_unk_8 = &cache;
 
             if (!m_deltaAnimator) {
                 accessor.applyValue(static_cast<int>(animTime), target,
@@ -221,7 +221,7 @@ void CustomSceneNodeAnimatorSet::setAnimation(int animIndex, bool loop, float sc
     for (int i = 0; i < m_animationSet->getAnimationCount(); ++i) {
         const glitch::collada::SLibraryAnimationClips *lib =
             m_animationSet->getDatabase(i)->getAnimationClipLibrary();
-        if (animIndex < lib->m_unk_0) {
+        if (animIndex < read_again(lib->m_unk_0)) {
             if (getCurrentAnimation() != i) {
                 setCurrentAnimation(i);
             }

@@ -67,3 +67,7 @@ SIZE_IS(CComponentWeapon, 0x98);
 AT(CComponentWeapon, m_unk_4, 0x4);
 AT(CComponentWeapon, m_unk_48, 0x48);
 AT(CComponentWeapon, m_unk_94, 0x94);
+
+inline CComponentWeapon::CComponentWeapon()
+{
+}

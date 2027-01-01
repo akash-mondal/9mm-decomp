@@ -53,25 +53,26 @@ void FlashCharacter::SetAlpha(float alpha)
 
 void FlashCharacter::SetText(const char *text, bool parseHtml, bool resize)
 {
+    float spacing;
     if (!validate()) {
         return;
     }
 
     if (m_unk_20) {
-        float spacing;
         if (FlashManager::GetInstance()->GetLetterSpacing(c_str(), spacing)) {
             m_edit_text_character->m_unk_1B0 = spacing;
         }
     }
 
+    gameswf::edit_text_character *edit = m_edit_text_character;
     if (m_unk_24 > 0.0f) {
-        m_edit_text_character->m_unk_194 = m_unk_24;
+        edit->m_unk_194 = m_unk_24;
     } else {
         if (resize) {
             float reduction = m_flashManager->GetCurrSizeReduction();
-            m_edit_text_character->Resize(reduction);
+            edit->Resize(reduction);
         }
-        m_unk_24 = m_edit_text_character->m_unk_194;
+        m_unk_24 = edit->m_unk_194;
     }
 
     m_myMenuFX->SetText(m_edit_text_character, text, parseHtml);

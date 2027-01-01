@@ -123,8 +123,8 @@ void CGUIColorSelectDialog::draw()
 
 	if (m_text.size())
 	{
-		rect.m_unk_0 += 2;
-		rect.m_unk_8 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
+		rect.UpperLeftCorner.X += 2;
+		rect.LowerRightCorner.X -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 5;
 
 		IGUIFont* font = skin->getFont(EGDF_WINDOW);
 		if (font)
@@ -137,7 +137,7 @@ void CGUIColorSelectDialog::draw()
 void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim, int supersample, glitch::video::SColor borderColor)
 {
 	boost::intrusive_ptr<video::CImage> RawTexture;
-	core::dimension2d<int> d;
+	core::dimension2d<int> d __attribute__((aligned(8)));
 	d.Width = dim.Width * supersample;
 	d.Height = dim.Height * supersample;
 	RawTexture = new video::CImage(video::EPF_A8_R8_G8_B8, d);
@@ -175,16 +175,11 @@ void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim
 		{
 			int r2 = y2 + ( p.X * p.X );
 
-			// test point in circle
 			int testa = r2 - fullR2;
 
 			if ( testa < 0 )
 			{
-				// dotproduct u ( x,y ) * v ( 1, 0 ) = cosinus(a)
-
 				const float r = sqrtf((float) r2);
-
-				// normalize, dotproduct = xnorm
 				const float xn = -p.X * core::reciprocal(r);
 
 				hsl.m_unk_0 = acosf(xn);
@@ -218,9 +213,10 @@ void CGUIColorSelectDialog::buildColorRing(const glitch::core::dimension2di &dim
 		}
 	}
 
+	boost::intrusive_ptr<video::CImage> filter;
 	if ( supersample > 1 )
 	{
-		boost::intrusive_ptr<video::CImage> filter = new video::CImage(video::EPF_A8_R8_G8_B8, dim);
+		filter = new video::CImage(video::EPF_A8_R8_G8_B8, dim);
 		RawTexture->copyToScalingBoxFilter(filter, 0);
 		RawTexture = filter;
 	}
@@ -288,10 +284,10 @@ CGUIColorSelectDialog::CGUIColorSelectDialog(const wchar_t *title, glitch::gui::
 			m_cguiEnvironment->getSkin()->getColor(EGUIDC_3_DSHADOW));
 	}
 
-	r.m_unk_0 = 20;
-	r.m_unk_4 = 20;
+	r.UpperLeftCorner.X = 20;
+	r.UpperLeftCorner.Y = 20;
 
-	m_cguiImage = m_cguiEnvironment->addImage(m_unk_E4, core::position2d<int>(r.m_unk_0, r.m_unk_4), true, this);
+	m_cguiImage = m_cguiEnvironment->addImage(m_unk_E4, core::position2d<int>(r.UpperLeftCorner.X, r.UpperLeftCorner.Y), true, this);
 	m_cguiImage->setSubElement(true);
 	m_cguiImage->grab();
 
@@ -299,39 +295,39 @@ CGUIColorSelectDialog::CGUIColorSelectDialog(const wchar_t *title, glitch::gui::
 	{
 		if ( Template[i].pre )
 		{
-			r.m_unk_0 = Template[i].x;
-			r.m_unk_4 = Template[i].y;
-			r.m_unk_8 = r.m_unk_0 + 15;
-			r.m_unk_C = r.m_unk_4 + 20;
+			r.UpperLeftCorner.X = Template[i].x;
+			r.UpperLeftCorner.Y = Template[i].y;
+			r.LowerRightCorner.X = r.UpperLeftCorner.X + 15;
+			r.LowerRightCorner.Y = r.UpperLeftCorner.Y + 20;
 			IGUIElement *t = m_cguiEnvironment->addStaticText(Template[i].pre, r, false, false, this);
 			t->setSubElement(true);
 		}
 
 		if ( Template[i].pos )
 		{
-			r.m_unk_0 = Template[i].x + 52;
-			r.m_unk_4 = Template[i].y;
-			r.m_unk_8 = r.m_unk_0 + 15;
-			r.m_unk_C = r.m_unk_4 + 20;
+			r.UpperLeftCorner.X = Template[i].x + 52;
+			r.UpperLeftCorner.Y = Template[i].y;
+			r.LowerRightCorner.X = r.UpperLeftCorner.X + 15;
+			r.LowerRightCorner.Y = r.UpperLeftCorner.Y + 20;
 			IGUIElement *t = m_cguiEnvironment->addStaticText( Template[i].pos, r, false, false, this);
 			t->setSubElement(true);
 		}
 
 		SBatteryItem item;
 
-		r.m_unk_0 = Template[i].x + 15;
-		r.m_unk_4 = Template[i].y;
-		r.m_unk_8 = r.m_unk_0 + 35;
-		r.m_unk_C = r.m_unk_4 + 20;
+		r.UpperLeftCorner.X = Template[i].x + 15;
+		r.UpperLeftCorner.Y = Template[i].y;
+		r.LowerRightCorner.X = r.UpperLeftCorner.X + 35;
+		r.LowerRightCorner.Y = r.UpperLeftCorner.Y + 20;
 
 		item.m_edit = m_cguiEnvironment->addEditBox( Template[i].init, r, true, this);
 		item.m_edit->setSubElement(true);
 		item.m_edit->grab();
 
-		r.m_unk_0 = Template[i].x + 70;
-		r.m_unk_4 = Template[i].y + 4;
-		r.m_unk_8 = r.m_unk_0 + 60;
-		r.m_unk_C = r.m_unk_4 + 12;
+		r.UpperLeftCorner.X = Template[i].x + 70;
+		r.UpperLeftCorner.Y = Template[i].y + 4;
+		r.LowerRightCorner.X = r.UpperLeftCorner.X + 60;
+		r.LowerRightCorner.Y = r.UpperLeftCorner.Y + 12;
 
 		item.m_scrollbar = m_cguiEnvironment->addScrollBar(true, r, this);
 		item.m_scrollbar->grab ();
@@ -357,11 +353,13 @@ bool CGUIColorSelectDialog::onEvent(const glitch::SEvent &event)
 			{
 				case EGET_SCROLL_BAR_CHANGED:
 				{
-					for ( unsigned int i = 0; i!= m_unk_D4.size (); ++i )
+					
+					for ( int i = 0; i != m_unk_D4.size(); ++i )
 					{
-						if ( event.m_iguiElement == m_unk_D4[i].m_scrollbar )
+						SBatteryItem &item = m_unk_D4[i];
+						if ( event.m_iguiElement == item.m_scrollbar )
 						{
-							const int value = m_unk_D4[i].m_scrollbar->getPos() + Template[i].range_down;
+							const int value = item.m_scrollbar->getPos() + Template[i].range_down;
 							const core::stringw text = core::int2stringw(value);
 							m_unk_D4[i].m_edit->setText(text.c_str());
 						}
@@ -411,12 +409,11 @@ bool CGUIColorSelectDialog::onEvent(const glitch::SEvent &event)
 			case EMIE_MOUSE_MOVED:
 				if (m_unk_C4)
 				{
-					// gui window should not be dragged outside its parent
 					if (m_iguiElement)
-						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().m_unk_0 +1 ||
-							event.m_mouseY < m_iguiElement->getAbsolutePosition().m_unk_4 +1 ||
-							event.m_mouseX > m_iguiElement->getAbsolutePosition().m_unk_8 -1 ||
-							event.m_mouseY > m_iguiElement->getAbsolutePosition().m_unk_C -1)
+						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().UpperLeftCorner.X +1 ||
+							event.m_mouseY < m_iguiElement->getAbsolutePosition().UpperLeftCorner.Y +1 ||
+							event.m_mouseX > m_iguiElement->getAbsolutePosition().LowerRightCorner.X -1 ||
+							event.m_mouseY > m_iguiElement->getAbsolutePosition().LowerRightCorner.Y -1)
 
 							return true;
 

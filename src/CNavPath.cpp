@@ -38,20 +38,30 @@ bool CNavPath::Set(
                 (portal->m_vertices[2].Y + portal->m_vertices[3].Y) * 0.5f,
                 (portal->m_vertices[2].Z + portal->m_vertices[3].Z) * 0.5f);
 
-            if (!curZone->GetNavMesh() ||
-                !curZone->GetNavMesh()->GetMovePath(curPos, mid, m_unk_4, true)) {
+            if (curZone->GetNavMesh() == 0) {
+                m_unk_4.clear();
+                return false;
+            }
+            if (!curZone->GetNavMesh()->GetMovePath(curPos, mid, m_unk_4, true)) {
                 m_unk_4.clear();
                 return false;
             }
 
-            curZone = (curZone == portal->m_unk_4C) ? portal->m_unk_50 : portal->m_unk_4C;
+            CZone *next = portal->m_unk_4C;
+            if (curZone == next) {
+                next = portal->m_unk_50;
+            }
+            curZone = next;
             curPos = mid;
         }
         prevPortal = portal;
     }
 
-    if (!curZone->GetNavMesh() ||
-        !curZone->GetNavMesh()->GetMovePath(curPos, dstPos, m_unk_4, smooth)) {
+    if (!curZone->GetNavMesh()) {
+        m_unk_4.clear();
+        return false;
+    }
+    if (!curZone->GetNavMesh()->GetMovePath(curPos, dstPos, m_unk_4, smooth)) {
         m_unk_4.clear();
         return false;
     }
@@ -80,14 +90,14 @@ float CNavPath::GetZonesPath(
 {
     if (srcZone == dstZone) {
         outPortals.clear();
-        float diffX = srcPos.X - dstPos.X;
-        float diffY = srcPos.Y - dstPos.Y;
         float diffZ = srcPos.Z - dstPos.Z;
+        float diffY = srcPos.Y - dstPos.Y;
+        float diffX = srcPos.X - dstPos.X;
         return diffX * diffX + diffY * diffY + diffZ * diffZ;
     }
 
-    float bestDist = FLT_MAX;
     std::vector<CZonePortal *> subPath;
+    float bestDist = FLT_MAX;
 
     for (std::vector<CZonePortal *>::iterator it = srcZone->m_unk_98.begin();
          it != srcZone->m_unk_98.end();
@@ -111,9 +121,9 @@ float CNavPath::GetZonesPath(
         const glitch::core::vector3df &portalCenter =
             portal->m_center;
         float subDist = GetZonesPath(nextZone, portalCenter, dstZone, dstPos, visited, subPath);
-        float diffX = srcPos.X - portal->m_center.X;
-        float diffY = srcPos.Y - portal->m_center.Y;
         float diffZ = srcPos.Z - portal->m_center.Z;
+        float diffY = srcPos.Y - portal->m_center.Y;
+        float diffX = srcPos.X - portal->m_center.X;
         float totalDist = diffX * diffX + diffY * diffY + diffZ * diffZ + subDist;
         if (totalDist < bestDist) {
             outPortals = visited;

@@ -60,7 +60,7 @@ void IBuffer::reset(unsigned int size, void *data, bool owned)
             if (m_vertex && (m_unk_12 & 1))
                 delete[] reinterpret_cast<char *>(const_cast<Vertex *>(m_vertex));
             m_vertex = static_cast<const Vertex *>(data);
-            const unsigned char changed = (size != m_unk_C) << 1;
+            const unsigned int changed = (m_unk_C != size) << 1;
             if (m_unk_11 != 4) {
                 if (!m_vertex)
                     m_unk_12 |= changed;
@@ -69,15 +69,19 @@ void IBuffer::reset(unsigned int size, void *data, bool owned)
             }
         }
         m_unk_C = size;
-        if (data) {
-            if (owned)
-                m_unk_12 |= 1;
-            else
-                m_unk_12 &= ~1;
+        const bool hasData = data != 0;
+        const bool isFlag23 = owned && hasData;
+        if (isFlag23) {
+            m_unk_12 |= 1;
+            return;
+        }
+        if (hasData) {
+            m_unk_12 &= ~1;
             return;
         }
     }
-    m_unk_12 = (m_unk_12 | 1) & ~4;
+    m_unk_12 |= 1;
+    m_unk_12 &= ~4;
 }
 
 const Vertex *IBuffer::map(glitch::video::E_BUFFER_MAP_ACCESS access)
@@ -88,7 +92,8 @@ const Vertex *IBuffer::map(glitch::video::E_BUFFER_MAP_ACCESS access)
             return reinterpret_cast<const Vertex *>(getMappedPtr());
         return m_vertex;
     }
-    if ((m_unk_12 & 8) && (access <= 3 || !m_vertex))
+    const bool useImpl = (m_unk_12 & 8) && (access <= 3 || !m_vertex);
+    if (useImpl)
         return mapImpl((access & 1) | 2);
     if (m_vertex) {
         const unsigned int a = access;
@@ -98,7 +103,7 @@ const Vertex *IBuffer::map(glitch::video::E_BUFFER_MAP_ACCESS access)
     return m_vertex;
 }
 
-const Vertex *IBuffer::map(E_BUFFER_READ_MAP_ACCESS access) const
+const Vertex *IBuffer::map(glitch::video::E_BUFFER_READ_MAP_ACCESS access) const
 {
     if (m_unk_13) {
         m_unk_13 = ((m_unk_13 & 0x1f) + 1) | (m_unk_13 & 0xe0);
@@ -108,15 +113,18 @@ const Vertex *IBuffer::map(E_BUFFER_READ_MAP_ACCESS access) const
     }
     if (access == 1 && m_vertex) {
         if (m_unk_12 & 4) {
-            memcpy(const_cast<Vertex *>(m_vertex), mapImpl(0), m_unk_C);
+            const Vertex *src = mapImpl(0);
+            memcpy(const_cast<Vertex *>(m_vertex), src, m_unk_C);
             m_unk_12 &= ~4;
-            unmap();
+            unmapImpl();
         }
         m_unk_13 = 0x21;
         return m_vertex;
     }
-    if (!(m_unk_12 & 2) && (m_unk_12 & 8))
-        return mapImpl(0);
+    if (!(m_unk_12 & 2)) {
+        if (m_unk_12 & 8)
+            return mapImpl(0);
+    }
     if (m_vertex)
         m_unk_13 = (access << 5) | 1;
     return m_vertex;

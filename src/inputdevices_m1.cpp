@@ -12,26 +12,29 @@
 
 bool inputdevices::onEvent(const glitch::SEvent &event)
 {
-    switch (event.m_unk_0) {
-    case 2: {
+    if (event.m_unk_0 == 2) {
+        const bool isControl = event.m_isControl;
+        const bool isShift = event.m_isShift;
+        const bool isPressed = event.m_isKeyPressed;
+        const int keyChar = event.m_keyChar;
         int keyCode = event.m_key;
-        if (keyCode == 0xa0 || keyCode == 0xa1)
-            keyCode = 0x10;
-        else if (keyCode == 0xa2 || keyCode == 0xa3)
-            keyCode = 0x11;
-        else if (keyCode == 0xa4 || keyCode == 0xa5)
-            keyCode = 0x12;
-        else if (keyCode == 3)
-            keyCode = 0x0d;
-
         EvKeyboard keyboardEvent;
-        keyboardEvent.m_unk_4 = EVENT_KEYBOARD;
-        keyboardEvent.m_char = event.m_keyChar;
-        keyboardEvent.m_keycode = keyCode;
-        keyboardEvent.m_pressed = event.m_isKeyPressed;
-        keyboardEvent.m_isShift = event.m_isShift;
-        keyboardEvent.m_isControl = event.m_isControl;
+        keyboardEvent.m_unk_4 = 0;
+        keyboardEvent.m_char = keyChar;
+        keyboardEvent.m_pressed = isPressed;
+        keyboardEvent.m_isShift = isShift;
+        keyboardEvent.m_isControl = isControl;
         keyboardEvent.m_unk_13 = false;
+        if (keyCode == 0xa0 || keyCode == 0xa1)
+            keyboardEvent.m_keycode = 0x10;
+        else if (keyCode == 0xa2 || keyCode == 0xa3)
+            keyboardEvent.m_keycode = 0x11;
+        else if (keyCode == 0xa4 || keyCode == 0xa5)
+            keyboardEvent.m_keycode = 0x12;
+        else if (keyCode == 3)
+            keyboardEvent.m_keycode = 0x0d;
+        else
+            keyboardEvent.m_keycode = keyCode;
 
         if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
@@ -40,7 +43,7 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
         GlobalEventManager::Singleton->raiseSync(keyboardEvent);
         return true;
     }
-    case 1: {
+    if (event.m_unk_0 == 1) {
         if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
                    "../../src/Gameplay/Core/EventsManager/EventManager.h");
@@ -57,65 +60,13 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
 
         unsigned int mouseEvent = event.m_mouseEvent;
         switch (mouseEvent) {
-        case 0:
-        case 3: {
-            EvMouseButton mouseButtonEvent;
-            mouseButtonEvent.m_unk_4 = EVENT_MOUSE_BUTTON;
-            mouseButtonEvent.m_button = 0;
-            mouseButtonEvent.m_isPressed = mouseEvent == 0;
-            mouseButtonEvent.m_x = event.m_mouseX;
-            mouseButtonEvent.m_y = event.m_mouseY;
-
-            if (!GlobalEventManager::Singleton) {
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
-            }
-            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
-
-            Application::GetInstance()->m_iguiElement =
-                static_cast<int>(static_cast<float>(event.m_mouseX));
-            Application::GetInstance()->m_cguiModalScreen =
-                static_cast<int>(static_cast<float>(event.m_mouseY));
-            Application::GetInstance()->m_unk_AC = mouseEvent == 0;
-            break;
-        }
-        case 1:
-        case 4: {
-            EvMouseButton mouseButtonEvent;
-            mouseButtonEvent.m_unk_4 = EVENT_MOUSE_BUTTON;
-            mouseButtonEvent.m_button = 2;
-            mouseButtonEvent.m_isPressed = mouseEvent == 1;
-            mouseButtonEvent.m_x = event.m_mouseX;
-            mouseButtonEvent.m_y = event.m_mouseY;
-
-            if (!GlobalEventManager::Singleton) {
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
-            }
-            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
-            break;
-        }
-        case 2:
-        case 5: {
-            EvMouseButton mouseButtonEvent;
-            mouseButtonEvent.m_unk_4 = EVENT_MOUSE_BUTTON;
-            mouseButtonEvent.m_button = 1;
-            mouseButtonEvent.m_isPressed = mouseEvent == 2;
-            mouseButtonEvent.m_x = event.m_mouseX;
-            mouseButtonEvent.m_y = event.m_mouseY;
-
-            if (!GlobalEventManager::Singleton) {
-                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
-                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
-            }
-            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
-            break;
-        }
         case 6: {
+            const int mouseY = event.m_mouseY;
+            const int mouseX = event.m_mouseX;
             EvMouseMove mouseMoveEvent;
             mouseMoveEvent.m_unk_4 = EVENT_MOUSE_MOVE;
-            mouseMoveEvent.m_x = event.m_mouseX;
-            mouseMoveEvent.m_y = event.m_mouseY;
+            mouseMoveEvent.m_x = mouseX;
+            mouseMoveEvent.m_y = mouseY;
 
             if (!GlobalEventManager::Singleton) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
@@ -127,10 +78,64 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
             Application::GetInstance()->m_cguiModalScreen = event.m_mouseY;
             break;
         }
+        case 0:
+        case 3: {
+            const int mouseY = event.m_mouseY;
+            const int mouseX = event.m_mouseX;
+            EvMouseButton mouseButtonEvent(0, mouseEvent == 0, mouseX, mouseY);
+
+            if (!GlobalEventManager::Singleton) {
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
+            }
+            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
+
+            Application::GetInstance()->m_iguiElement = static_cast<int>(static_cast<float>(event.m_mouseX));
+            Application::GetInstance()->m_cguiModalScreen = static_cast<int>(static_cast<float>(event.m_mouseY));
+            Application::GetInstance()->m_unk_AC = event.m_mouseEvent == 0;
+            break;
+        }
+        case 2:
+        case 5: {
+            const int mouseY = event.m_mouseY;
+            const int mouseX = event.m_mouseX;
+            EvMouseButton mouseButtonEvent;
+            mouseButtonEvent.m_unk_4 = EVENT_MOUSE_BUTTON;
+            mouseButtonEvent.m_button = 1;
+            mouseButtonEvent.m_isPressed = mouseEvent == 2;
+            mouseButtonEvent.m_x = mouseX;
+            mouseButtonEvent.m_y = mouseY;
+
+            if (!GlobalEventManager::Singleton) {
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
+            }
+            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
+            break;
+        }
+        case 1:
+        case 4: {
+            const int mouseY = event.m_mouseY;
+            const int mouseX = event.m_mouseX;
+            EvMouseButton mouseButtonEvent;
+            mouseButtonEvent.m_unk_4 = EVENT_MOUSE_BUTTON;
+            mouseButtonEvent.m_button = 2;
+            mouseButtonEvent.m_isPressed = mouseEvent == 1;
+            mouseButtonEvent.m_x = mouseX;
+            mouseButtonEvent.m_y = mouseY;
+
+            if (!GlobalEventManager::Singleton) {
+                printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
+                       "../../src/Gameplay/Core/EventsManager/EventManager.h");
+            }
+            GlobalEventManager::Singleton->raiseSync(mouseButtonEvent);
+            break;
+        }
         case 7: {
+            const int delta = static_cast<int>(event.m_wheel);
             EvMouseWheel mouseWheelEvent;
+            mouseWheelEvent.m_delta = delta;
             mouseWheelEvent.m_unk_4 = EVENT_MOUSE_WHEEL;
-            mouseWheelEvent.m_delta = static_cast<int>(event.m_wheel);
 
             if (!GlobalEventManager::Singleton) {
                 printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
@@ -141,8 +146,7 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
         }
         }
         return true;
-    }
-    case 4: {
+    } else if (event.m_unk_0 == 4) {
         int control = event.m_control;
         float value;
         if (static_cast<unsigned int>(control) <= 0xf) {
@@ -160,10 +164,7 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
                 value = static_cast<float>(rawValue) * (1.0f / 65536.0f);
         }
 
-        EvJoystick joystickEvent;
-        joystickEvent.m_unk_4 = EVENT_JOYSTICK;
-        joystickEvent.m_control = control;
-        joystickEvent.m_value = value;
+        EvJoystick joystickEvent(control, value);
 
         if (!GlobalEventManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 0x6b,
@@ -172,7 +173,6 @@ bool inputdevices::onEvent(const glitch::SEvent &event)
         GlobalEventManager::Singleton->raiseSync(joystickEvent);
         return true;
     }
-    default:
+    else
         return false;
-    }
 }

@@ -157,15 +157,15 @@ FlashSwitchButtonCopSt::FlashSwitchButtonCopSt(bool on,
     m_unk_30.assign(secondString);
 
     glitch::core::recti bounds;
-    bounds.m_unk_0 = 0;
-    bounds.m_unk_4 = 0;
-    bounds.m_unk_8 = 0;
-    bounds.m_unk_C = 0;
+    bounds.UpperLeftCorner.X = 0;
+    bounds.UpperLeftCorner.Y = 0;
+    bounds.LowerRightCorner.X = 0;
+    bounds.LowerRightCorner.Y = 0;
     FlashManager::GetInstance()->GetBounds(bounds, m_unk_2C.c_str());
-    FlashSwitchButton::SetBounds((bounds.m_unk_0 + bounds.m_unk_8) / 2,
-                                 (bounds.m_unk_4 + bounds.m_unk_C) / 2,
-                                 bounds.m_unk_8 - bounds.m_unk_0,
-                                 bounds.m_unk_C - bounds.m_unk_4,
+    FlashSwitchButton::SetBounds((bounds.UpperLeftCorner.X + bounds.LowerRightCorner.X) / 2,
+                                 (bounds.UpperLeftCorner.Y + bounds.LowerRightCorner.Y) / 2,
+                                 bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X,
+                                 bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y,
                                  false);
 
     m_unk_34 = firstValue;

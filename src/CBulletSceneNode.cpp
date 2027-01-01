@@ -50,9 +50,7 @@ struct BulletVertex
 
 void CBulletSceneNode::render(void *)
 {
-    glitch::core::vector3df camPos = m_sceneManager->m_cameraSceneNode->getAbsolutePosition();
-    glitch::core::vector3df myPos = getAbsolutePosition();
-    glitch::core::vector3df toCamera = (myPos - camPos).normalize();
+    glitch::core::vector3df toCamera = (getAbsolutePosition() - m_sceneManager->m_cameraSceneNode->getAbsolutePosition()).normalize();
     glitch::core::vector3df side = toCamera.crossProduct(m_unk_150).normalize();
     side *= -m_unk_14C;
     BulletVertex *vertices = reinterpret_cast<BulletVertex *>(const_cast<Vertex *>(m_unk_138->m_vertex));
@@ -74,7 +72,7 @@ void CBulletSceneNode::render(void *)
         return;
 
     driver->setTransform(static_cast<glitch::video::E_TRANSFORMATION_STATE>(1), getAbsoluteTransformation());
-    driver->setMaterial(m_unk_130, boost::intrusive_ptr<const glitch::video::CMaterialVertexAttributeMap>());
+    driver->setMaterial(m_unk_130, 0);
     driver->draw(m_vertexStreams, glitch::video::CPrimitiveStream(m_unk_13C, 0, 6, 0, 8, 1, 6), NULL);
 }
 

@@ -42,13 +42,15 @@ void setArrayParameter(const SShaderParameterDef *def, boost::intrusive_ptr<ITex
             *parameter = 0;
             continue;
         }
-        const unsigned short type = ESPVT_SAMPLER2_D + ((*values)->m_unk_24 & 3);
+        const unsigned int index = (*values)->m_unk_24 & 3;
+        const unsigned short type = ESPVT_SAMPLER2_D + index;
         if (type == def->m_valueType) {
             *parameter = *values;
         } else {
             const char *typeName = getString(type);
+            const char *valueName = getString(def->m_valueType);
             os::Printer::logf(ELOGL_3, "Material Parameter Error: trying to set parameter %s of type %s from type %s",
-                reinterpret_cast<const core::SSharedString &>(def->m_data).c_str(), getString(def->m_valueType), typeName);
+                reinterpret_cast<const core::SSharedString &>(def->m_data).c_str(), valueName, typeName);
         }
     }
 }
@@ -95,48 +97,46 @@ void CGlobalMaterialParameterManager::clearParameters()
 
 unsigned int CGlobalMaterialParameterManager::addParameter(const char *name, E_SHADER_PARAMETER_TYPE type, E_SHADER_PARAMETER_VALUE_TYPE valueType, unsigned int arraySize, unsigned char subID)
 {
-    if (!name || !*name) {
+    int id = INVALID_ID;
+    if (!name) {
         os::Printer::log("addParameter", "invalid parameter name", ELOGL_3);
-        return INVALID_ID;
-    }
-    unsigned short id = getId(name);
-    if (id == INVALID_ID) {
-        if (type == ESPT_255) {
-            os::Printer::log(name, "unknown parameter type", ELOGL_3);
-            return id;
-        }
-        if (valueType == ESPVT_255) {
-            os::Printer::log(name, "unknown parameter value type", ELOGL_3);
-            return id;
-        }
-        if (!arraySize) {
-            os::Printer::log(name, "null array size", ELOGL_3);
-            return id;
-        }
-
-        const int offset = m_unk_30 - m_unk_2C;
-        const int size = offset + detail::SShaderParameterTypeInspection::ValueTypeSize[valueType];
-        int capacity = m_unk_34 - m_unk_2C;
-        if (capacity < size) {
-            if (!capacity)
-                capacity = 1;
-            while (capacity < size)
-                capacity *= 2;
-            char *data = new char[capacity];
-            memcpy(data, m_unk_2C, offset);
-            memset(data + offset, 0, capacity - offset);
-            char *oldData = m_unk_2C;
-            m_unk_2C = data;
-            m_unk_34 = data + capacity;
-            delete[] oldData;
-        }
-        m_unk_30 = m_unk_2C + size;
-        m_unk_39 = m_unk_38 && capacity == size;
-
-        const SShaderParameterDef def(name, type, valueType, subID, arraySize, offset);
-        id = insert(reinterpret_cast<const core::SSharedString &>(def.m_data).c_str(), def, false);
+    } else if (!*name) {
+        os::Printer::log("addParameter", "invalid parameter name", ELOGL_3);
     } else {
-        os::Printer::log("Global parameter exists already", name, ELOGL_2);
+        id = getId(name);
+        if (id == INVALID_ID) {
+            if (type == ESPT_255) {
+                os::Printer::log(name, "unknown parameter type", ELOGL_3);
+            } else if (valueType == ESPVT_255) {
+                os::Printer::log(name, "unknown parameter value type", ELOGL_3);
+            } else if (!arraySize) {
+                os::Printer::log(name, "null array size", ELOGL_3);
+            } else {
+                const int offset = m_unk_30 - m_unk_2C;
+                int capacity = m_unk_34 - m_unk_2C;
+                const int size = offset + detail::SShaderParameterTypeInspection::ValueTypeSize[valueType];
+                if (capacity < size) {
+                    if (!capacity)
+                        capacity = 1;
+                    while (capacity < size)
+                        capacity *= 2;
+                    char *data = new char[capacity];
+                    memcpy(data, m_unk_2C, offset);
+                    memset(data + offset, 0, capacity - offset);
+                    char *oldData = m_unk_2C;
+                    m_unk_2C = data;
+                    m_unk_34 = data + capacity;
+                    delete[] oldData;
+                }
+                m_unk_30 = m_unk_2C + size;
+                m_unk_39 = m_unk_38 && capacity == size;
+
+                const SShaderParameterDef def(name, type, valueType, subID, arraySize, offset);
+                id = insert(reinterpret_cast<const core::SSharedString &>(def.m_data).c_str(), def, false);
+            }
+        } else {
+            os::Printer::log("Global parameter exists already", name, ELOGL_2);
+        }
     }
     return id;
 }

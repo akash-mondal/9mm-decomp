@@ -51,7 +51,7 @@ static inline bool isInterleaved(const boost::intrusive_ptr<const CVertexStreams
     const SVertexStream *last = 0;
     const SVertexStream *stream = streams->getStreams();
     const unsigned short stride = stream->m_unk_E;
-    for (; streams->m_unk_10 != stream; ++stream) {
+    for (; stream != streams->getStreamsEnd(); ++stream) {
         if (stride != stream->m_unk_E) {
             firstOffset = 0;
             return false;
@@ -123,19 +123,19 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             const std::vector<unsigned int> &triangles = it->second;
             if (!interleaved) {
                 int vertexSize = 0;
-                const CVertexStreams *sourceStreams = streams.get();
-                for (const SVertexStream *source = sourceStreams->getStreams(); streams->m_unk_10 != source; ++source) {
+                const SVertexStream *firstStream = streams->getStreams();
+                for (const SVertexStream *source = firstStream; source != streams->getStreamsEnd(); ++source) {
                     SVertexStream stream = *source;
                     stream.m_unk_4 = vertexSize;
                     const unsigned char valueSize = detail::SVertexAttributeTypeInspection::ValueTypeSize[stream.m_unk_A];
                     const unsigned short valueCount = stream.m_unk_C;
-                    partStreams->setStream(partStreams->getStreams() + (source - sourceStreams->getStreams()), stream, 0, false);
+                    partStreams->setStream(partStreams->getStreams() + (source - firstStream), stream, 0, false);
                     vertexSize += valueSize * valueCount;
                 }
                 const unsigned int size = triangles.size() * TRIANGLE_CORNERS * vertexSize;
                 vertexBuffer = createBuffer(static_cast<E_BUFFER_TYPE>(0), EBU_4, size, new char[size], true);
                 unsigned int index = 0;
-                for (SVertexStream *stream = partStreams->getStreams(); partStreams->m_unk_10 != stream; ++stream) {
+                for (SVertexStream *stream = partStreams->getStreams(); stream != partStreams->getStreamsEnd(); ++stream) {
                     stream->m_unk_E = vertexSize;
                     partStreams->setStreamBuffer(partStreams->getStreams() + index++, vertexBuffer, false);
                 }
@@ -143,7 +143,7 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
                 const unsigned int size = streams->getStreams()[0].m_unk_E * TRIANGLE_CORNERS * triangles.size();
                 vertexBuffer = createBuffer(static_cast<E_BUFFER_TYPE>(0), EBU_4, size, new char[size], true);
                 partStreams = streams->clone();
-                for (SVertexStream *stream = partStreams->getStreams(); partStreams->m_unk_10 != stream; ++stream) {
+                for (SVertexStream *stream = partStreams->getStreams(); stream != partStreams->getStreamsEnd(); ++stream) {
                     partStreams->setStreamBuffer(stream, vertexBuffer, false);
                     if (firstOffset != 0)
                         stream->m_unk_4 -= firstOffset;
@@ -151,8 +151,10 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
             }
 
             const unsigned int indexSize = triangles.size() * TRIANGLE_CORNERS * sizeof(unsigned short);
+            boost::intrusive_ptr<IBuffer> indexBuffer;
             std::map<unsigned short, unsigned short> newIndices;
-            boost::intrusive_ptr<IBuffer> indexBuffer = createBuffer(static_cast<E_BUFFER_TYPE>(1), EBU_4, indexSize, new char[indexSize], true);
+            boost::intrusive_ptr<IBuffer> created = createBuffer(static_cast<E_BUFFER_TYPE>(1), EBU_4, indexSize, new char[indexSize], true);
+            indexBuffer.swap(created);
             unsigned short *targetIndex = reinterpret_cast<unsigned short *>(const_cast<Vertex *>(indexBuffer->map(EBMA_4)));
             unsigned char *targetVertex = reinterpret_cast<unsigned char *>(const_cast<Vertex *>(vertexBuffer->map(EBMA_4)));
             const unsigned char *sourceVertices = 0;
@@ -183,8 +185,8 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
                 streams->getStreams()[0].unmap();
             partStreams->m_data = vertexCount;
 
-            const unsigned int partIndexCount = triangles.size() * TRIANGLE_CORNERS;
             boost::intrusive_ptr<IBuffer> partIndices = indexBuffer;
+            const unsigned int partIndexCount = triangles.size() * TRIANGLE_CORNERS;
             Part part;
             part.first = partStreams;
             part.second.m_buffer = partIndices;
@@ -208,11 +210,15 @@ bool CBatchDriver::thisAppendBatch(const boost::intrusive_ptr<const CVertexStrea
         const int primitiveType = part->second.m_unk_16;
         if (primitiveType > 3 && part->second.m_unk_14 == 1) {
             const CPrimitiveStream &partPrimitives = part->second;
-            if (!m_appendMeshBuffer->hasEnoughSpace(partPrimitives.m_unk_10 - partPrimitives.m_unk_C, partPrimitives.getPrimitiveCount() * TRIANGLE_CORNERS))
+            if (!m_appendMeshBuffer->hasEnoughSpace(partPrimitives.getVertexCount(), partPrimitives.getPrimitiveCount() * TRIANGLE_CORNERS))
                 flush();
 
             const CVertexStreams *partStreams = part->first.get();
-            const unsigned char *attributeMap = !m_unk_C0 ? makeDefaultAttributeMap(partStreams, DefaultAttribMap) : (*m_unk_C0)->m_unk_4;
+            const unsigned char *attributeMap;
+            if (!m_unk_C0)
+                attributeMap = makeDefaultAttributeMap(partStreams, DefaultAttribMap);
+            else
+                attributeMap = (*m_unk_C0)->m_unk_4;
             m_referenceCounted->bake(part->first, partPrimitives, m_unk_104, m_unk_10C, attributeMap, m_appendMeshBuffer->m_unk_8, m_appendMeshBuffer->m_primitiveStream,
                 m_unk_FC.get(), m_referenceCounted->getVertexAttributeMap()->m_unk_4, this, partPrimitives.m_unk_C, partPrimitives.m_unk_10, 0, partPrimitives.getPrimitiveCount(),
                 m_appendMeshBuffer->m_unk_30 / m_appendMeshBuffer->m_unk_3C, m_appendMeshBuffer->m_unk_38 / m_appendMeshBuffer->m_unk_40 / 3, 0xffffffff);
@@ -297,12 +303,12 @@ void spatialGridClustering(ClusterMap &clusters, const TriangleBoxVector &boxes,
 void copyVertex(unsigned short index, const boost::intrusive_ptr<const CVertexStreams> &source, const boost::intrusive_ptr<CVertexStreams> &, const unsigned char *sourceVertices, unsigned char *&target, bool interleaved)
 {
     if (!interleaved) {
-        for (const SVertexStream *it = source->getStreams(); source->m_unk_10 != it; ++it) {
+        for (const SVertexStream *it = source->getStreams(); it != source->getStreamsEnd(); ++it) {
             boost::intrusive_ptr<IBuffer> buffer = it->m_unk_0;
-            int offset = it->m_unk_4;
             unsigned short valueType = it->m_unk_A;
             unsigned short valueCount = it->m_unk_C;
             unsigned short stride = it->m_unk_E;
+            int offset = it->m_unk_4;
             const unsigned char *vertices = reinterpret_cast<const unsigned char *>(static_cast<const IBuffer *>(buffer.get())->map(static_cast<E_BUFFER_READ_MAP_ACCESS>(1)));
             const unsigned int size = detail::SVertexAttributeTypeInspection::ValueTypeSize[valueType] * valueCount;
             memcpy(target, vertices + offset + stride * index, size);

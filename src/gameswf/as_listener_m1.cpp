@@ -44,19 +44,11 @@ void as_listener::broadcast(const fn_call &fn)
     res.m_unk_1 = 5;
     res.m_tu_string = NULL;
 
-    fn_call sub;
-    sub.m_unk_0 = NULL;
-    sub.m_as_object = NULL;
-    sub.m_unk_8 = &res;
-    sub.m_as_environment = fn.m_as_environment;
-    sub.m_unk_10 = fn.m_unk_10 - 1;
-    sub.m_unk_14 = env_stack(fn.m_as_environment).size() - 1;
-
-    m_listener.notify(event_name, sub);
+    m_listener.notify(event_name, fn_call(NULL, res, fn.m_as_environment, fn.m_unk_10 - 1, env_stack(fn.m_as_environment).size() - 1, event_name.c_str()));
 
     env_stack(fn.m_as_environment).resize(env_stack(fn.m_as_environment).size() - (fn.m_unk_10 - 1));
 
-    while (m_unk_4C.m_unk_8 > 0) {
+    while (m_unk_4C.m_unk_8 != 0) {
         typedef tu_queue<array<as_value> >::elem qelem;
         qelem *head = reinterpret_cast<qelem *>(m_unk_4C.m_unk_4);
         array<as_value> &arg = head->value;
@@ -70,17 +62,9 @@ void as_listener::broadcast(const fn_call &fn)
         sub_res.m_unk_1 = 5;
         sub_res.m_tu_string = NULL;
 
-        fn_call sub_fn;
-        sub_fn.m_unk_0 = NULL;
-        sub_fn.m_as_object = NULL;
-        sub_fn.m_unk_8 = &sub_res;
-        sub_fn.m_as_environment = fn.m_as_environment;
-        sub_fn.m_unk_10 = arg.size() - 1;
-        sub_fn.m_unk_14 = env_stack(fn.m_as_environment).size() - 1;
+        m_listener.notify(ev_name, fn_call(NULL, sub_res, fn.m_as_environment, arg.size() - 1, env_stack(fn.m_as_environment).size() - 1, ev_name.c_str()));
 
-        m_listener.notify(ev_name, sub_fn);
-
-        env_stack(fn.m_as_environment).resize(env_stack(fn.m_as_environment).size() - sub_fn.m_unk_10);
+        env_stack(fn.m_as_environment).resize(env_stack(fn.m_as_environment).size() - (fn.m_unk_10 - 1));
 
         qelem *popped = reinterpret_cast<qelem *>(m_unk_4C.m_unk_4);
         m_unk_4C.m_unk_4 = reinterpret_cast<as_object *>(popped->next);

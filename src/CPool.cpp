@@ -1,10 +1,10 @@
+#include "game/CGlobalRootSceneNode.h"
 #include "game/CPool.h"
+#include "game/MpManager.h"
 #include "game/CContainerPool.h"
 #include "game/CEffectComponent.h"
 #include "game/CGameObject.h"
 #include "game/CGameObjectManager.h"
-#include "game/CGlobalRootSceneNode.h"
-#include "game/MpManager.h"
 #include "functions.h"
 #include "globals.h"
 #include <algorithm>
@@ -145,13 +145,16 @@ void CPool::FreeElement(CGameObject *element)
 
 void CPool::FreeElementsInArea(glitch::core::aabbox3df &area)
 {
-    std::list<CGameObject *>::iterator it = m_unk_18.begin();
+    std::list<CGameObject *>::iterator it;
+    it = m_unk_18.begin();
     while (!(m_unk_18.end() == it)) {
         CGameObject *element = *it++;
-        if (element->GetSceneNode() && area.isPointInside(element->GetSceneNode()->getAbsolutePosition()))
+        if (element->GetSceneNode() && area.isPointInside(element->GetSceneNode()->getAbsolutePosition())) {
             FreeElement(element);
+        }
     }
 }
+
 
 CGameObject *CPool::GetElement(bool recycle, bool isPersistent)
 {
@@ -160,10 +163,10 @@ CGameObject *CPool::GetElement(bool recycle, bool isPersistent)
     if (m_unk_10.size() != 0) {
         element = m_unk_10.front();
         m_unk_10.pop_front();
-        if (isPersistent)
-            m_unk_20.push_back(element);
-        else
+        if (!isPersistent)
             m_unk_18.push_back(element);
+        else
+            m_unk_20.push_back(element);
     } else if (recycle && m_unk_18.size() != 0) {
         if (!MpManager::GetInstance()->IsMultiplayerGame() || m_unk_8 >= m_unk_4) {
             FreeElement(m_unk_18.front());

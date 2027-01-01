@@ -296,7 +296,6 @@ void CSceneNodeAnimatorCameraMaya::setRotateSpeed(float speed)
 }
 }
 
-// place unknown
 namespace glitch {
 namespace scene {
 bool CSceneNodeAnimatorCameraMaya::onEvent(const SEvent &event)

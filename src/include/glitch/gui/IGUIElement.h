@@ -60,10 +60,10 @@ struct IGUIElement : glitch::IEventReceiver, virtual glitch::io::IAttributeExcha
         const core::dimension2di& d = m_iguiElement->getAbsolutePosition().getSize();
 
         m_rect = core::recti(
-                core::floor32((float)d.Width * r.m_unk_0),
-                core::floor32((float)d.Height * r.m_unk_4),
-                core::floor32((float)d.Width * r.m_unk_8),
-                core::floor32((float)d.Height * r.m_unk_C));
+                core::floor32((float)d.Width * r.UpperLeftCorner.X),
+                core::floor32((float)d.Height * r.UpperLeftCorner.Y),
+                core::floor32((float)d.Width * r.LowerRightCorner.X),
+                core::floor32((float)d.Height * r.LowerRightCorner.Y));
 
         m_unk_64 = r;
 

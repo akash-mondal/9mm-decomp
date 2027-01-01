@@ -33,6 +33,12 @@ IShadowVolumeSceneNode::~IShadowVolumeSceneNode()
 {
 }
 
+static inline void setStencilMaskV(video::SRenderPass *pass, unsigned char mask)
+{
+    const unsigned int word = pass->m_unk_0;
+    pass->m_unk_0 = (static_cast<unsigned int>(mask) << 8) | (word & 0xFFFF00FFu);
+    if (mask != static_cast<unsigned char>(word >> 8)) pass->m_unk_30 = true;
+}
 void IShadowVolumeSceneNode::setupMaterials(video::IVideoDriver *driver)
 {
     if (!Material) {
@@ -42,10 +48,10 @@ void IShadowVolumeSceneNode::setupMaterials(video::IVideoDriver *driver)
 
         const unsigned char stencilBits = driver->m_unk_10D;
         if (stencilBits != 8 && stencilBits != 0) {
-            const unsigned char mask = (1 << (stencilBits - 1)) - 1;
-            const unsigned char count = renderer->getTechniqueCount();
+            unsigned char mask = (1 << (stencilBits - 1)) - 1;
+            unsigned char count = renderer->getTechniqueCount();
             for (unsigned char i = 0; i != count; ++i) {
-                setStencilMask(renderer->m_unk_18[i].m_renderPass, mask);
+                setStencilMaskV(renderer->m_unk_18[i].m_renderPass, mask);
             }
         }
 

@@ -5,12 +5,11 @@
 
 
 
-glitch::video::IShaderCode::~IShaderCode()
+glitch::video::IShaderCode::IShaderCode(const char *name)
+    : glitch::IReferenceCounted(0), m_unk_8(name)
 {
 }
 
-// place unknown
-glitch::video::IShaderCode::IShaderCode(const char *name)
-    : glitch::IReferenceCounted(0), m_unk_8(name)
+glitch::video::IShaderCode::~IShaderCode()
 {
 }

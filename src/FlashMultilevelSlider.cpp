@@ -83,14 +83,14 @@ void FlashMultilevelSlider::SetCurrentLevel(int level)
     else
         m_currentLevel = level;
 
-    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - m_bounds.m_unk_0) / (m_bounds.m_unk_8 - m_bounds.m_unk_0) * 100.0f);
+    m_unk_70 = (int)((m_unk_A8[m_currentLevel] - m_bounds.UpperLeftCorner.X) / (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X) * 100.0f);
     UpdateSliderPosition();
 }
 
 void FlashMultilevelSlider::UpdateSliderPosition()
 {
-    if (m_bounds.m_unk_0 != m_bounds.m_unk_8)
-        m_unk_20.SetPosition((int)(m_bounds.m_unk_0 + FloatValue() * (m_bounds.m_unk_8 - m_bounds.m_unk_0)), (m_bounds.m_unk_4 + m_bounds.m_unk_C) / 2);
+    if (m_bounds.UpperLeftCorner.X != m_bounds.LowerRightCorner.X)
+        m_unk_20.SetPosition((int)(m_bounds.UpperLeftCorner.X + FloatValue() * (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X)), (m_bounds.UpperLeftCorner.Y + m_bounds.LowerRightCorner.Y) / 2);
 }
 
 void FlashMultilevelSlider::UpdateLevels()
@@ -98,15 +98,15 @@ void FlashMultilevelSlider::UpdateLevels()
     m_unk_A8.clear();
     m_unk_A8.resize(m_unk_A0, 0.0f);
 
-    int step = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1);
-    int left = m_bounds.m_unk_0;
+    int step = (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1);
+    int left = m_bounds.UpperLeftCorner.X;
     for (int i = 0; i < m_unk_A0; ++i)
         m_unk_A8[i] = left + i * step;
 }
 
 int FlashMultilevelSlider::GetNearestLevel(int position) const
 {
-    float halfStep = (m_bounds.m_unk_8 - m_bounds.m_unk_0) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1) * 0.5f;
+    const float &halfStep = (m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X) / (m_unk_A0 - 1 < 1 ? 1 : m_unk_A0 - 1) * 0.5f;
     int nearest = 0;
     int bestDistance = 9999;
     for (int i = 0; i < m_unk_A0; ++i)
@@ -117,11 +117,13 @@ int FlashMultilevelSlider::GetNearestLevel(int position) const
             nearest = i;
             bestDistance = distance;
         }
-        if (halfStep >= bestDistance)
+        if (halfStep >= bestDistance) {
             break;
+        }
     }
     return nearest;
 }
+
 
 int FlashMultilevelSlider::GetCurrentLevel() const
 {
@@ -146,10 +148,10 @@ FlashMultilevelSlider::FlashMultilevelSlider(const char *characterName,
     UpdateSliderPosition();
 
     glitch::core::recti bounds;
-    bounds.m_unk_0 = 0;
-    bounds.m_unk_4 = 0;
-    bounds.m_unk_8 = 0;
-    bounds.m_unk_C = 0;
+    bounds.UpperLeftCorner.X = 0;
+    bounds.UpperLeftCorner.Y = 0;
+    bounds.LowerRightCorner.X = 0;
+    bounds.LowerRightCorner.Y = 0;
     m_unk_48.GetBounds(bounds);
     SetBounds(bounds);
     UpdateSliderText();

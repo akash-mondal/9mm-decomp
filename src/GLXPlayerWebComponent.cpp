@@ -38,19 +38,22 @@ bool GLXPlayerWebComponent::OnUpdateParse()
     char token[4096];
     XP_API_MEMSET(token, 0, sizeof(token));
     GetNextResponseToken(token);
-    int updateCode;
-    if (XP_API_STRCMP(token, "f") != 0) {
+    const bool isF = XP_API_STRCMP(token, "f") == 0;
+    if (!isF) {
         if (XP_API_STRCMP(token, "g") != 0) {
             m_glxPlayerObserver->OnNetworkError();
             return true;
         }
-        XP_API_MEMSET(token, 0, sizeof(token));
-        GetNextResponseToken(token);
-        updateCode = XP_API_ATOI(token) + 500;
-    } else {
+    }
+    int updateCode;
+    if (isF) {
         XP_API_MEMSET(token, 0, sizeof(token));
         GetNextResponseToken(token);
         updateCode = XP_API_ATOI(token);
+    } else {
+        XP_API_MEMSET(token, 0, sizeof(token));
+        GetNextResponseToken(token);
+        updateCode = XP_API_ATOI(token) + 500;
     }
 
     if (!IsNextResponseStringToken("r")) {
@@ -211,7 +214,6 @@ bool GLXPlayerWebComponent::IsNextResponseStringToken(const char *expectedToken)
 char *GLXPlayerWebComponent::GetNextResponseToken(char *output)
 {
     char *cursor = m_unk_24;
-    char *tokenStart = cursor;
     int tokenLength = 0;
 
     while (*cursor != '\0') {
@@ -226,7 +228,7 @@ char *GLXPlayerWebComponent::GetNextResponseToken(char *output)
     if (tokenLength == 0) {
         output[0] = '\0';
     } else {
-        XP_API_STRNCPY(output, tokenStart, tokenLength);
+        XP_API_STRNCPY(output, cursor, tokenLength);
         output[tokenLength] = '\0';
     }
     return output;

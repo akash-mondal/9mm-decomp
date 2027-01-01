@@ -90,7 +90,7 @@ inline bool isFogComponent(int type)
         return false;
     return type <= ESPT_FOG_COLOR;
 }
-inline bool isLightParameter(unsigned short type) { return isLightComponent(type) || type == ESPT_LIGHT; }
+inline bool isLightParameter(int type) { return isLightComponent(type) || type == ESPT_LIGHT; }
 inline bool isAutomaticParameter(int type) { return type >= ESPT_POINT_SIZE && type <= ESPT_TIME; }
 inline bool isBindableParameter(int type) { return !isAutomaticParameter(type) && type != ESPT_TEXTURE_BIAS; }
 
@@ -155,7 +155,7 @@ CMaterialRendererManager::CMaterialRendererManager(IVideoDriver *driver)
 bool CMaterialRendererManager::beginMaterialRenderer(const char *name, bool exactName)
 {
     m_unk_94 = 0xffff;
-    if (m_creationState) {
+    if (read_again(m_creationState)) {
         os::Printer::log("Trying to create a newly material renderer while already creating one", ELOGL_3);
         return false;
     }
@@ -199,31 +199,34 @@ void CMaterialRendererManager::clearCreationState()
 bool CMaterialRendererManager::bindParameter(const SShaderParameterDef *def, unsigned short globalID, E_SHADER_PARAMETER_TYPE type, SRenderPass &pass, unsigned short shaderParameter, E_SHADER_STAGE stage)
 {
     const IShader *shader = pass.m_shader.get();
-    if (shaderParameter >= shader->m_parameterLists[stage].m_count) {
+    const unsigned short count = shader->m_parameterLists[stage].m_count;
+    const unsigned short paramCopy = shaderParameter;
+    if (paramCopy >= count) {
         os::Printer::log("invalid shader parameter id", ELOGL_3);
         return false;
     }
-    const SShaderParameterDef &shaderDef = shader->m_parameterLists[stage].m_parameters[shaderParameter];
-    if (shaderDef.m_type == ESPT_TEXTURE && def->m_type != ESPT_TEXTURE && def->m_type != ESPT_255) {
+    const SShaderParameterDef &shaderDef = shader->m_parameterLists[stage].m_parameters[paramCopy];
+    if (shaderDef.getType() == ESPT_TEXTURE && def->getType() != ESPT_TEXTURE && def->getType() != ESPT_255) {
         os::Printer::log("texture parameter type mismatch", ELOGL_3);
         return false;
     }
-    if (!isCompatibleParameter(def->m_type, type)) {
+    if (!isCompatibleParameter(def->getType(), type)) {
         os::Printer::log("invalid subtype", ELOGL_3);
         return false;
     }
-    if (!isBindableParameter(type) || (def->m_type == ESPT_255 && !isBindableParameter(shaderDef.m_type))) {
+    if (!isBindableParameter(type) || (def->getType() == ESPT_255 && !isBindableParameter(shaderDef.getType()))) {
         os::Printer::log("parameter type is not bindable", ELOGL_3);
         return false;
     }
-    if (type != ESPT_255 && shaderDef.m_type != type) {
+    if (type != ESPT_255 && shaderDef.getType() != type) {
         if (guessShaderParameterType(shaderDef.m_data ? reinterpret_cast<const char *>(&shaderDef.m_data->m_unk_4) : 0) != shaderDef.m_type) {
             os::Printer::log("subtype mismatch with shader parameter type", ELOGL_3);
             return false;
         }
         boost::intrusive_ptr<IShader> ownShader = m_videoDriver->m_shaderManager->get(shader->m_unk_2C);
         SShaderParameterDef &ownDef = ownShader->m_parameterLists[stage].m_parameters[shaderParameter];
-        ownDef = SShaderParameterDef(reinterpret_cast<const core::SSharedString &>(ownDef.m_data), type, ownDef.m_valueType, ownDef.m_arraySize, ownDef.m_index, ownDef.m_subID);
+        const SShaderParameterDef newDef(reinterpret_cast<const core::SSharedString &>(ownDef.m_data), type, ownDef.m_valueType, ownDef.m_arraySize, ownDef.m_index, ownDef.m_subID);
+        ownDef = newDef;
     }
     if (def->m_valueType != ESPVT_255 && !(isLightParameter(shaderDef.m_type) && def->m_valueType == ESPVT_LIGHT)
         && !(detail::SShaderParameterTypeInspection::Convertions[shaderDef.m_valueType] & (1 << def->m_valueType))) {
@@ -299,9 +302,13 @@ bool CMaterialRendererManager::bindGlobalParameter(unsigned short globalID, STem
             os::Printer::log("invalid technique", ELOGL_3);
             return false;
         }
-        if (pass < techniqueID.getTechnique()->m_unk_4 && techniqueID.getTechnique()->m_renderPass[pass].m_shader
-            && shaderParameter < techniqueID.getTechnique()->m_renderPass[pass].m_shader->m_parameterLists[stage].m_count) {
-            type = static_cast<E_SHADER_PARAMETER_TYPE>(techniqueID.getTechnique()->m_renderPass[pass].m_shader->m_parameterLists[stage].m_parameters[shaderParameter].m_type);
+        if (pass < techniqueID.getTechnique()->m_unk_4 && techniqueID.getTechnique()->m_renderPass[pass].m_shader) {
+            const IShader::SParameterList &list = techniqueID.getTechnique()->m_renderPass[pass].m_shader->m_parameterLists[stage];
+            if (shaderParameter >= list.m_count) {
+                os::Printer::log("invalib global bind parameters", ELOGL_3);
+                return false;
+            }
+            type = static_cast<E_SHADER_PARAMETER_TYPE>(list.m_parameters[shaderParameter].m_type);
         } else {
             os::Printer::log("invalib global bind parameters", ELOGL_3);
             return false;
@@ -371,8 +378,13 @@ void CMaterialRendererManager::removeAllBatchBaker()
         boost::intrusive_ptr<CMaterialRenderer> renderer = getMaterialRenderer(it->second.m_id);
         for (unsigned char i = 0; i < renderer->m_unk_10; ++i) {
             const STechnique &technique = renderer->m_unk_18[i];
-            for (unsigned char j = 0; j != technique.m_unk_4; ++j)
-                technique.m_renderPass[j].m_shader->removeBatchBaker();
+            const core::SSharedString name = technique.m_unk_0;
+            const unsigned char count = technique.m_unk_4;
+            const SRenderPass *pass = technique.m_renderPass;
+            for (unsigned char j = 0; j != count; ++j) {
+                pass->m_shader->removeBatchBaker();
+                ++pass;
+            }
         }
     }
     m_videoDriver->removeBatchBaker();
@@ -402,10 +414,12 @@ unsigned int CMaterialRendererManager::createMaterialRenderer(E_MATERIAL_TYPE ty
         for (int i = 0; i < EMT_COUNT; ++i) {
             if (m_unk_2C[i] != 0xffff)
                 continue;
-            if (strcmp(getStringsInternal(static_cast<E_MATERIAL_TYPE *>(0))[i], "**** TODO ****") == 0)
+            const char *name = getStringsInternal(static_cast<E_MATERIAL_TYPE *>(0))[i];
+            if (strcmp("**** TODO ****", name) == 0)
                 continue;
             boost::intrusive_ptr<CMaterialRenderer> renderer = database.constructEffect(m_videoDriver, getStringsInternal(static_cast<E_MATERIAL_TYPE *>(0))[i], 0);
-            const unsigned short id = renderer->m_unk_C;
+            const CMaterialRenderer *r = renderer.get();
+            const unsigned short id = r->m_unk_C;
             m_unk_2C[i] = id;
             m_entries[id].m_name->second.m_unk_8 = i;
         }
@@ -444,10 +458,16 @@ void CMaterialRendererManager::clearUnusedInstances()
         clearUnusedInstance(it->second.m_id);
 }
 
+static inline std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator creationStateEnd(const CMaterialRendererManager *m)
+{
+    return m->m_creationState->m_unk_8.end();
+}
 CMaterialRendererManager::~CMaterialRendererManager()
 {
     if (m_creationState) {
-        for (std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_creationState->m_unk_8.begin(), end = m_creationState->m_unk_8.end(); it != end; ++it) {
+        std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_creationState->m_unk_8.begin();
+        const std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator end = creationStateEnd(this);
+        for (; it != end; ++it) {
             for (unsigned char i = 0, count = it->m_unk_4; i != count; ++i) {
                 if (it->m_renderPass[i].m_unk_24)
                     core::releaseProcessBuffer(it->m_renderPass[i].m_unk_24);
@@ -512,18 +532,18 @@ unsigned short CMaterialRendererManager::autoAddAndBindParameter(SRenderPass &pa
 {
     const IShader *shader = pass.m_shader.get();
     const SShaderParameterDef &shaderDef = shader->m_parameterLists[stage].m_parameters[shaderParameter];
-    int type = shaderDef.m_type;
-    const SShaderParameterDef *def;
+    E_SHADER_PARAMETER_TYPE type = shaderDef.getType();
+    STemporaryID parameter;
     unsigned short globalID = 0xffff;
-    if (isLightParameter(shaderDef.m_type)) {
+    if (isLightParameter(type)) {
         if (light < lightCount) {
             core::SSharedString name = getLightParameterName(reinterpret_cast<const core::SSharedString &>(shaderDef.m_data).c_str());
             if (name == 0)
                 name.m_data = shaderDef.m_data;
-            def = getParameterIDInternal(name).getParameter();
-            if (!def) {
+            parameter = getParameterIDInternal(name);
+            if (!parameter.getParameter()) {
                 ++light;
-                def = addParameterInternal(name, ESPT_LIGHT, ESPVT_LIGHT, 0xffffffff, false).getParameter();
+                parameter = addParameterInternal(name, ESPT_LIGHT, ESPVT_LIGHT, 0xffffffff, false);
             }
         } else {
             unsigned char dynamicLight = shaderDef.m_subID - shader->m_unk_29;
@@ -540,7 +560,7 @@ unsigned short CMaterialRendererManager::autoAddAndBindParameter(SRenderPass &pa
             char name[32];
             sprintf(name, "%s%u", IVideoDriver::DynamicLightParameterNamePrefix, dynamicLight);
             globalID = m_videoDriver->m_globalMaterialParameterManager->getId(name);
-            def = m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID);
+            parameter = STemporaryID(m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID));
         }
     } else if (isFogComponent(type)) {
         const unsigned char fog = shaderDef.m_subID;
@@ -555,20 +575,20 @@ unsigned short CMaterialRendererManager::autoAddAndBindParameter(SRenderPass &pa
             globalID = m_videoDriver->m_unk_D2[fog];
             break;
         }
-        def = m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID);
-        type = def->m_type;
-    } else if (shaderDef.m_type == ESPT_SCENE_AMBIENT_LIGHT) {
+        parameter = STemporaryID(m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID));
+        type = parameter.getParameter()->getType();
+    } else if (type == ESPT_SCENE_AMBIENT_LIGHT) {
         globalID = m_videoDriver->m_unk_10E;
-        def = m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID);
-        type = def->m_type;
+        parameter = STemporaryID(m_videoDriver->m_globalMaterialParameterManager->getParameterDef(globalID));
+        type = parameter.getParameter()->getType();
     } else {
         if (type >= ESPT_LIGHT && type <= ESPT_CLIP_PLANE)
             return light;
-        def = addParameterInternal(reinterpret_cast<const core::SSharedString &>(shaderDef.m_data), ESPT_255, ESPVT_255, 0xffffffff, false).getParameter();
-        type = def->m_type;
+        parameter = addParameterInternal(reinterpret_cast<const core::SSharedString &>(shaderDef.m_data), ESPT_255, ESPVT_255, 0xffffffff, false);
+        type = parameter.getParameter()->getType();
     }
-    if (def)
-        bindParameter(def, globalID, static_cast<E_SHADER_PARAMETER_TYPE>(type), pass, shaderParameter, stage);
+    if (parameter.getParameter())
+        bindParameter(parameter.getParameter(), globalID, static_cast<E_SHADER_PARAMETER_TYPE>(type), pass, shaderParameter, stage);
     return light;
 }
 
@@ -583,12 +603,14 @@ CMaterialRendererManager::STemporaryID CMaterialRendererManager::endTechnique(bo
     id = STemporaryID(technique);
     if (bindAll) {
         unsigned short light = 0;
-        for (unsigned char i = 0, count = technique->m_unk_4; i != count; ++i) {
+        unsigned char count = technique->m_unk_4;
+        unsigned char i = 0;
+        for (; i != count; ++i) {
             SRenderPass &pass = technique->m_renderPass[i];
             const IShader *shader = pass.m_shader.get();
             if (!shader)
                 continue;
-            for (int stage = 0; stage < 2; ++stage) {
+            for (int stage = 0; stage != 2; ++stage) {
                 for (unsigned short j = 0, parameterCount = shader->m_parameterLists[stage].m_count; j != parameterCount; ++j) {
                     if (isBindableParameter(shader->m_parameterLists[stage].m_parameters[j].m_type))
                         light = autoAddAndBindParameter(pass, j, static_cast<E_SHADER_STAGE>(stage), light, lightCount);
@@ -597,8 +619,9 @@ CMaterialRendererManager::STemporaryID CMaterialRendererManager::endTechnique(bo
         }
     }
     if (m_creationState->m_unk_28.begin() != m_creationState->m_unk_30) {
+        bool (CMaterialRendererManager::*bindFn)(STemporaryID, STemporaryID, unsigned char, unsigned short, E_SHADER_STAGE) = &CMaterialRendererManager::bindParameter;
         for (std::list<SCreationState::SPinkBind>::iterator it = m_creationState->m_unk_28.begin(), end = m_creationState->m_unk_30; it != end; ++it)
-            bindParameter(it->m_unk_0, id, it->m_unk_4, it->m_unk_6, ESS_0);
+            (this->*bindFn)(it->m_unk_0, id, it->m_unk_4, it->m_unk_6, ESS_0);
         m_creationState->m_unk_30 = m_creationState->m_unk_28.begin();
     }
     return id;
@@ -609,6 +632,19 @@ void CMaterialRendererManager::createPinkWireFrameTechnique(const char *name)
     beginTechnique(name, true);
     createPinkWireFrameRenderPass();
     endTechnique(false, 0);
+}
+
+inline unsigned short getParameterCount(const IShader::SParameterList &list)
+{
+    return list.m_count;
+}
+
+typedef std::map<SPassIdentifier, unsigned short, std::less<const SPassIdentifier>, core::SProcessBufferAllocator<std::pair<const SPassIdentifier, unsigned short> > > TextureIDs;
+
+inline void setTexture(TextureIDs &textures, unsigned char technique, unsigned char pass, unsigned char texture, const unsigned short *id)
+{
+    const SPassIdentifier identifier(technique, pass, texture);
+    textures[identifier] = *id;
 }
 
 unsigned short CMaterialRendererManager::endMaterialRenderer()
@@ -625,23 +661,24 @@ unsigned short CMaterialRendererManager::endMaterialRenderer()
 
     // bind what is still unbound and take the open types from the shaders
     for (Techniques::iterator technique = m_creationState->m_unk_8.begin(), end = m_creationState->m_unk_8.end(); !(technique == end); ++technique) {
-        for (unsigned char i = 0, passCount = technique->m_unk_4; i != passCount; ++i) {
+        for (unsigned char i = 0, passCount = technique->getPassCount(); i != passCount; ++i) {
             SRenderPass &pass = technique->m_renderPass[i];
             const IShader *shader = pass.m_shader.get();
             if (!shader)
                 continue;
-            SCreationState::SBinding *binding = static_cast<SCreationState::SBinding *>(pass.m_unk_24);
             unsigned short light = 0;
+            SCreationState::SBinding *binding = static_cast<SCreationState::SBinding *>(pass.m_unk_24);
             for (E_SHADER_STAGE stage = static_cast<E_SHADER_STAGE>(0); stage < 2; stage = static_cast<E_SHADER_STAGE>(stage + 1)) {
                 const IShader::SParameterList &list = shader->m_parameterLists[static_cast<unsigned int>(stage)];
-                unsigned short count = list.m_count; // not const: the comparison below stays 16 bits wide
+                unsigned short count = getParameterCount(list);
                 for (unsigned short j = list.m_automaticCount; j < count; ++j, ++binding) {
                     const SShaderParameterDef &shaderDef = shader->m_parameterLists[stage].m_parameters[j];
                     if (shaderDef.m_type == ESPT_TEXTURE_BIAS || binding->m_unk_0)
                         continue;
                     if (!binding->m_parameter) {
                         const int type = shaderDef.m_type;
-                        if (type < ESPT_LIGHT || type > ESPT_CLIP_PLANE)
+                        const bool isFlag30 = type < ESPT_LIGHT || type > ESPT_CLIP_PLANE;
+                        if (isFlag30)
                             os::Printer::log((core::stringc("unbound parameter ") + reinterpret_cast<const core::SSharedString &>(shaderDef.m_data).c_str() + " for shader " + core::stringc(shader->m_name)).c_str(), ELOGL_2);
                         autoAddAndBindParameter(pass, j, stage, light, 0);
                         if (binding->m_unk_0)
@@ -713,7 +750,7 @@ unsigned short CMaterialRendererManager::endMaterialRenderer()
         unsigned short *id = ids.get();
         int techniqueIndex = 0;
         for (Techniques::iterator technique = m_creationState->m_unk_8.begin(), end = m_creationState->m_unk_8.end(); !(technique == end); ++technique, ++techniqueIndex) {
-            for (unsigned char i = 0, passCount = technique->m_unk_4; i != passCount; ++i) {
+            for (unsigned char i = 0, passCount = technique->getPassCount(); i != passCount; ++i) {
                 SRenderPass &pass = technique->m_renderPass[i];
                 const IShader *shader = pass.m_shader.get();
                 SCreationState::SBinding *const bindings = static_cast<SCreationState::SBinding *>(pass.m_unk_24);
@@ -723,7 +760,7 @@ unsigned short CMaterialRendererManager::endMaterialRenderer()
                 const SCreationState::SBinding *binding = bindings;
                 for (E_SHADER_STAGE stage = static_cast<E_SHADER_STAGE>(0); stage < 2; stage = static_cast<E_SHADER_STAGE>(stage + 1)) {
                     const IShader::SParameterList &list = shader->m_parameterLists[static_cast<unsigned int>(stage)];
-                    unsigned short count = list.m_count;
+                    unsigned short count = getParameterCount(list);
                     for (unsigned short j = list.m_automaticCount; j < count; ++j, ++id, ++binding) {
                         if (binding->m_unk_0)
                             *id = binding->m_globalID | 0x8000;
@@ -731,7 +768,7 @@ unsigned short CMaterialRendererManager::endMaterialRenderer()
                             *id = binding->m_parameter->m_unk_14;
                         const SShaderParameterDef &shaderDef = shader->m_parameterLists[stage].m_parameters[j];
                         if (shaderDef.m_type == ESPT_TEXTURE)
-                            textures[SPassIdentifier(techniqueIndex, i, shaderDef.m_subID)] = *id;
+                            setTexture(textures, techniqueIndex, i, shaderDef.m_subID, id);
                         else if (shaderDef.m_type == ESPT_TEXTURE_BIAS)
                             users.push_back(STextureParameterUser(SPassIdentifier(techniqueIndex, i, shaderDef.m_subID), id));
                     }
@@ -757,7 +794,8 @@ unsigned short CMaterialRendererManager::endMaterialRenderer()
         os::Printer::logf(ELOGL_3, "MaterialRenderer is not valid, using pink wireframe.");
         renderer = 0;
         remove(id);
-        id = createPinkWireFrameMaterialRenderer(renderer->m_unk_8)->m_unk_C;
+        const boost::intrusive_ptr<CMaterialRenderer> wireFrame = createPinkWireFrameMaterialRenderer(renderer->m_unk_8);
+        id = wireFrame->m_unk_C;
     }
     return id;
 }
@@ -888,8 +926,9 @@ template<typename ParameterList> inline unsigned short getBindingCount(const Par
 
 void CMaterialRendererManager::SCreationState::addRenderPass(const boost::intrusive_ptr<const IShader> &shader, const detail::renderpass::SRenderState &state, const detail::material::SRenderState &)
 {
-    unsigned short bindingCount = getBindingCount(shader->m_parameterLists[1]);
-    bindingCount += getBindingCount(shader->m_parameterLists[0]);
+    unsigned int bindingSum = getBindingCount(shader->m_parameterLists[1]);
+    bindingSum += getBindingCount(shader->m_parameterLists[0]);
+    const unsigned short bindingCount = static_cast<unsigned short>(bindingSum);
     SBinding *bindings = 0;
     if (bindingCount)
         bindings = static_cast<SBinding *>(core::allocProcessBuffer(bindingCount * sizeof(SBinding)));
@@ -924,15 +963,17 @@ void IVideoDriver::removeBatchBaker()
         m_unk_104->~CMaterial();
         core::releaseProcessBuffer(m_unk_104);
         m_unk_104 = 0;
+        m_unk_108 = 0;
     }
-    m_unk_108 = 0;
 }
+
 
 STechnique *CMaterialRendererManager::SCreationState::findTechnique(const char *name)
 {
-    const core::SSharedString sharedName(name, false);
+    core::SSharedString sharedName(name, false);
     if (!(sharedName == 0)) {
-        for (std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_unk_8.begin(); m_unk_8.end() != it; ++it) {
+        std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_unk_8.begin(), end = m_unk_8.end();
+        for (; end != it; ++it) {
             if (sharedName.c_str() == it->m_unk_0.c_str())
                 return &*it;
         }
@@ -940,9 +981,14 @@ STechnique *CMaterialRendererManager::SCreationState::findTechnique(const char *
     return 0;
 }
 
+static inline bool isNullTechniqueName(const glitch::core::SSharedString &s)
+{
+    return s == 0;
+}
+
 STechnique *CMaterialRendererManager::SCreationState::makeTechnique()
 {
-    if (m_sharedString == 0) {
+    if (isNullTechniqueName(m_sharedString)) {
         os::Printer::log("Ending an inexisting technique definition", ELOGL_3);
         return 0;
     }
@@ -967,7 +1013,7 @@ STechnique *CMaterialRendererManager::SCreationState::makeTechnique()
 
 CMaterialRendererManager::SCreationState::~SCreationState()
 {
-    for (std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_unk_8.begin(), end = m_unk_8.end(); it != end; ++it) {
+    for (std::list<STechnique, core::SProcessBufferAllocator<STechnique> >::iterator it = m_unk_8.begin(), end = m_unk_8.end(); it != end; it++) {
         for (unsigned char i = 0, count = it->m_unk_4; i != count; ++i)
             it->m_renderPass[i].~SRenderPass();
     }
@@ -978,6 +1024,7 @@ CMaterialRendererManager::SCreationState::~SCreationState()
         *it = 0;
     }
 }
+
 
 bool CMaterialRendererManager::bindParameter(STemporaryID parameterID, STemporaryID techniqueID, unsigned char pass, unsigned short shaderParameter, E_SHADER_STAGE stage)
 {
@@ -1008,18 +1055,19 @@ CMaterialRendererManager::SCreationState::SParameterDef *CMaterialRendererManage
     }
     SScopedEnableProcessBufferHeapExcess excess(true);
     const std::pair<Parameters::iterator, bool> result = m_unk_34.insert(Parameters::value_type(name, SParameterDef(name, type, valueType, arraySize)));
-    SParameterDef *def = &result.first->second;
     if (result.second) {
-        if (m_unk_50)
-            m_unk_50->m_unk_10 = def;
-        else
-            m_unk_4C = def;
-        m_unk_50 = def;
+        if (!m_unk_50) {
+            m_unk_50 = &result.first->second;
+            m_unk_4C = &result.first->second;
+        } else {
+            m_unk_50->m_unk_10 = &result.first->second;
+            m_unk_50 = &result.first->second;
+        }
     } else if (reportDuplicate) {
         os::Printer::log((core::stringc("Duplicate parameter name : ") + name.c_str()).c_str(), ELOGL_3);
         return 0;
     }
-    return def;
+    return &result.first->second;
 }
 
 CMaterialRendererManager::STemporaryID CMaterialRendererManager::addParameterInternal(const char *name, E_SHADER_PARAMETER_TYPE type, E_SHADER_PARAMETER_VALUE_TYPE valueType, unsigned int arraySize, bool reportDuplicate)

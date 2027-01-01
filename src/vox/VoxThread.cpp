@@ -52,35 +52,32 @@ void VoxThread::Stop()
 void VoxThread::_Update()
 {
     m_mutex.Lock();
-    bool looping = m_unk_39;
     bool running = m_unk_38;
+    bool looping = m_unk_39;
     m_mutex.Unlock();
-    if (!looping) {
-        return;
-    }
-    do {
+    while (looping) {
         double start = _GetTime();
-        if (running && m_unk_0) {
+        if (running) {
             m_unk_0(m_unk_4, m_unk_8);
         }
         double now = _GetTime();
-        int work_ms = static_cast<int>((now - start) * 1000.0);
         int since_last_ms = static_cast<int>((start - m_unk_3C) * 1000.0);
-        int delay_ms = 66 - since_last_ms - work_ms;
+        int work_ms = static_cast<int>((now - start) * 1000.0);
+        int delay_ms = 200 - since_last_ms - work_ms;
         m_unk_3C = start;
+        int wait_ms = 1;
         if (delay_ms > 0) {
-            if (delay_ms >= 33) {
-                delay_ms = 33;
+            wait_ms = 100;
+            if (delay_ms <= 100) {
+                wait_ms = delay_ms;
             }
-        } else {
-            delay_ms = 1;
         }
-        usleep(static_cast<unsigned int>(delay_ms) * 1000u);
+        usleep(static_cast<unsigned int>(wait_ms) * 1000u);
         m_mutex.Lock();
-        looping = m_unk_39;
         running = m_unk_38;
+        looping = m_unk_39;
         m_mutex.Unlock();
-    } while (looping);
+    }
 }
 
 } // namespace vox

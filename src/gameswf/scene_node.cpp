@@ -34,7 +34,7 @@ bool scene_node::get_collision_uv(core::line3df &ray, point &uv)
 
     const core::vector3df direction = ray.getVector().normalize();
     core::vector3df intersection;
-    float nearest = FLT_MAX;
+    float nearest;
     bool found = false;
     const float rayLength = ray.getLengthSQ();
 
@@ -44,21 +44,28 @@ bool scene_node::get_collision_uv(core::line3df &ray, point &uv)
     const float maxY = core::max_(ray.start.Y, ray.end.Y);
     const float minZ = core::min_(ray.start.Z, ray.end.Z);
     const float maxZ = core::max_(ray.start.Z, ray.end.Z);
+    nearest = FLT_MAX;
 
     for (int i = 0; i != 2; ++i) {
         const core::triangle3df &triangle = triangles[i];
 
-        if (minX > triangle.pointA.X && minX > triangle.pointB.X && minX > triangle.pointC.X)
+        const bool isFlag30 = minX > triangle.pointA.X && minX > triangle.pointB.X && minX > triangle.pointC.X;
+        if (isFlag30)
             continue;
-        if (maxX < triangle.pointA.X && maxX < triangle.pointB.X && maxX < triangle.pointC.X)
+        const bool outX = maxX < triangle.pointA.X && maxX < triangle.pointB.X && maxX < triangle.pointC.X;
+        if (outX)
             continue;
-        if (minY > triangle.pointA.Y && minY > triangle.pointB.Y && minY > triangle.pointC.Y)
+        const bool isFlag31 = minY > triangle.pointA.Y && minY > triangle.pointB.Y && minY > triangle.pointC.Y;
+        if (isFlag31)
             continue;
-        if (maxY < triangle.pointA.Y && maxY < triangle.pointB.Y && maxY < triangle.pointC.Y)
+        const bool isFlag33 = maxY < triangle.pointA.Y && maxY < triangle.pointB.Y && maxY < triangle.pointC.Y;
+        if (isFlag33)
             continue;
-        if (minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z)
+        const bool isFlag36 = minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z;
+        if (isFlag36)
             continue;
-        if (maxZ < triangle.pointA.Z && maxZ < triangle.pointB.Z && maxZ < triangle.pointC.Z)
+        const bool isFlag38 = maxZ < triangle.pointA.Z && maxZ < triangle.pointB.Z && maxZ < triangle.pointC.Z;
+        if (isFlag38)
             continue;
 
         if (ray.start.getDistanceFromSQ(triangle.pointA) >= nearest
@@ -79,7 +86,9 @@ bool scene_node::get_collision_uv(core::line3df &ray, point &uv)
 
     if (found) {
         transformation.makeInverse();
-        transformation.transformVect(intersection);
+        core::vector3df transformed = intersection;
+        transformation.transformVect(transformed);
+        intersection = transformed;
 
         const core::vector3df &corner = m_corners[m_cornerIndices[1]];
         const core::vector3df edgeU = m_corners[m_cornerIndices[3]] - corner;

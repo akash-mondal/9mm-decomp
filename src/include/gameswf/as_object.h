@@ -19,8 +19,10 @@ struct as_object : gameswf::as_object_interface {
     // size about 0x10 (never allocated alone)
     struct as_watch {
 
-        int m_unk_0; // +0x0
-        gameswf::as_value m_as_value; // +0x4
+        FORCE_INLINE as_watch() : m_unk_0(NULL) {}
+
+        gameswf::as_function *m_unk_0; // +0x0
+        gameswf::as_value m_as_value; // +0x4 passed on to the function
     };
     virtual ~as_object(); // slot +0x00 0x40bde0
     HEADER_INLINE virtual bool is(int) const; // slot +0x08 0x40d4f2
@@ -59,7 +61,7 @@ struct as_object : gameswf::as_object_interface {
 
     gameswf::hash<gameswf::stringi_pointer, gameswf::as_value, gameswf::string_pointer_hash_functor<gameswf::stringi_pointer> > m_unk_C; // +0xC
     gameswf::as_value m_as_value; // +0x10
-    gameswf::as_object *m_as_object; // +0x1C
+    gameswf::hash<gameswf::tu_stringi, gameswf::as_object::as_watch, gameswf::stringi_hash_functor<gameswf::tu_stringi> > *m_as_object; // +0x1C watched members
     gameswf::weak_ptr<gameswf::as_object> m_unk_20; // +0x20
     gameswf::smart_ptr<gameswf::as_object> m_proto; // +0x28
     gameswf::weak_ptr<gameswf::player> m_smart_ptr_proxy; // +0x2C

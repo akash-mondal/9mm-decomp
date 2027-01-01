@@ -81,98 +81,91 @@ CGLLive::~CGLLive()
         delete m_unk_11C;
         m_unk_11C = 0;
     }
-
-    m__FRIEND_LIST.Reset(0);
 }
 
 void CGLLive::OnRequestSuccess(int funcId, char *response, int len)
 {
-    if (funcId == 0x10) {
-        XP_DEBUG_OUT("CGLLive::OnRequestSuccess-- func_id: %d\n", funcId);
-        return;
-    }
+    if (funcId != 0x10) {
+        m_unk_134 = funcId;
+        m_unk_130 = 0;
 
-    m_unk_134 = funcId;
-    m_unk_130 = 0;
-
-    switch (funcId) {
-    case 0x0b:
-        m_unk_128 = static_cast<LiveState>(0xb);
-        m_unk_124 = static_cast<LiveState>(1);
-        m_unk_12C = 0;
-        IsHandleEventLogin();
-        break;
-    case 0x0f: {
-        char *uidBuf = &m_unk_48;
-        XP_API_MEMSET(uidBuf, 0, 100);
-        GLXPlayerLogin *login = static_cast<GLXPlayerLogin *>(m_unk_4);
-        XP_API_STRCPY(uidBuf, reinterpret_cast<const char *>(login->GetUID()));
-        m_unk_AC = login->GetGGI();
-        m_unk_B0 = XP_API_ATOI(login->m_unk_78);
-        m_glxPlayerUserFriend->SetUID(uidBuf);
-        m_unk_8->SetUID(uidBuf);
-        IsHandleEventSetUserState(3);
-        break;
-    }
-    case 0x3d: {
-        int count = m_glxPlayerUserFriend->GetFriendsCount();
-        m__FRIEND_LIST.Reset(count);
-        for (int i = 0; i < count; ++i) {
-            m__FRIEND_LIST.SetFriendName(reinterpret_cast<char *>(m_glxPlayerUserFriend->GetName(i)));
+        switch (funcId) {
+        case 0x0f: {
+            char *uidBuf = &m_unk_48;
+            XP_API_MEMSET(uidBuf, 0, 100);
+            XP_API_STRCPY(uidBuf, reinterpret_cast<const char *>(static_cast<GLXPlayerLogin *>(m_unk_4)->GetUID()));
+            m_unk_AC = static_cast<GLXPlayerLogin *>(m_unk_4)->GetGGI();
+            m_unk_B0 = XP_API_ATOI(static_cast<GLXPlayerLogin *>(m_unk_4)->m_unk_78);
+            m_glxPlayerUserFriend->SetUID(uidBuf);
+            m_unk_8->SetUID(uidBuf);
+            IsHandleEventSetUserState(3);
+            break;
         }
-        m__FRIEND_LIST.PackFriendList();
-        m_unk_12C = 2;
-        break;
-    }
-    case 0x3f: {
-        GLXPlayerUser *user = static_cast<GLXPlayerUser *>(m_unk_8);
-        int count = user->getNumberUserGameList();
-        bool found = false;
-        for (int i = 0; i < count; ++i) {
-            wchar_t *gameName = user->getUserGameName(i);
-            if (XP_API_STRCMP(reinterpret_cast<const char *>(gameName), "N.O.V.A.") == 0) {
+        case 0x0b:
+            m_unk_128 = static_cast<LiveState>(0xb);
+            m_unk_124 = static_cast<LiveState>(1);
+            m_unk_12C = 0;
+            IsHandleEventLogin();
+            break;
+        case 0x6b:
+        case 0x6c: {
+            XP_API_STRLEN("socket://");
+            XP_API_MEMSET(pad_B4, 0, 100);
+            XP_API_STRCPY(pad_B4, "socket://");
+            XP_API_STRCPY(&pad_B4[XP_API_STRLEN(pad_B4)], response);
+            IsHandleEventGetFriendList();
+            break;
+        }
+        case 0x3d: {
+            int count = m_glxPlayerUserFriend->GetFriendsCount();
+            m__FRIEND_LIST.Reset(count);
+            for (int i = 0; i < count;) {
+                m__FRIEND_LIST.SetFriendName(reinterpret_cast<char *>(m_glxPlayerUserFriend->GetName(i++)));
+            }
+            m__FRIEND_LIST.PackFriendList();
+            m_unk_12C = 2;
+            break;
+        }
+        case 0x61:
+            m_unk_12C = 2;
+            break;
+        case 0x46:
+            if (m_unk_124 == 7) {
+                m_unk_128 = static_cast<LiveState>(0xb);
+                m_unk_124 = static_cast<LiveState>(8);
+                m_unk_12C = 0;
+            }
+            break;
+        case 0x65:
+            if (m_unk_124 == 9) {
+                m_unk_128 = static_cast<LiveState>(0xb);
+                m_unk_124 = static_cast<LiveState>(10);
+                m_unk_12C = 0;
+            }
+            break;
+        case 0x3f: {
+            int count = static_cast<GLXPlayerUser *>(m_unk_8)->getNumberUserGameList();
+            bool found = false;
+            for (int i = 0; i < count; ++i) {
+                wchar_t *gameName = static_cast<GLXPlayerUser *>(m_unk_8)->getUserGameName(i);
+                if (XP_API_STRCMP(reinterpret_cast<const char *>(gameName), "N.O.V.A.") == 0) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found) {
                 m_unk_128 = static_cast<LiveState>(0xb);
                 m_unk_124 = static_cast<LiveState>(4);
-                m_unk_12C = 0;
-                found = true;
-                break;
+            } else {
+                m_unk_128 = static_cast<LiveState>(0xb);
+                m_unk_124 = static_cast<LiveState>(5);
             }
-        }
-        if (!found) {
-            m_unk_128 = static_cast<LiveState>(0xb);
-            m_unk_124 = static_cast<LiveState>(5);
             m_unk_12C = 0;
+            break;
         }
-        break;
-    }
-    case 0x46:
-        if (m_unk_124 == 7) {
-            m_unk_128 = static_cast<LiveState>(0xb);
-            m_unk_124 = static_cast<LiveState>(8);
-            m_unk_12C = 0;
+        default:
+            break;
         }
-        break;
-    case 0x61:
-        m_unk_12C = 2;
-        break;
-    case 0x65:
-        if (m_unk_124 == 9) {
-            m_unk_128 = static_cast<LiveState>(0xb);
-            m_unk_124 = static_cast<LiveState>(10);
-            m_unk_12C = 0;
-        }
-        break;
-    case 0x6b:
-    case 0x6c: {
-        XP_API_STRLEN("socket://");
-        XP_API_MEMSET(pad_B4, 0, 100);
-        XP_API_STRCPY(pad_B4, "socket://");
-        XP_API_STRCPY(pad_B4 + XP_API_STRLEN(pad_B4), response);
-        IsHandleEventGetFriendList();
-        break;
-    }
-    default:
-        break;
     }
 
     XP_DEBUG_OUT("CGLLive::OnRequestSuccess-- func_id: %d\n", funcId);
@@ -180,12 +173,16 @@ void CGLLive::OnRequestSuccess(int funcId, char *response, int len)
 
 void CGLLive::IsHandleEventBack(bool back)
 {
-    GLXPlayerLogin *login = static_cast<GLXPlayerLogin *>(m_unk_4);
-    if (back) {
-        login->Cancel();
+    if (!back) {
+        if (m_unk_128 == LIVE_STATE_11) {
+            GLXPlayerLogin *login = static_cast<GLXPlayerLogin *>(m_unk_4);
+            if (login->m_unk_40) {
+                login->Cancel();
+            }
+        }
+    } else {
+        static_cast<GLXPlayerLogin *>(m_unk_4)->Cancel();
         m_unk_128 = LIVE_STATE_11;
-    } else if (m_unk_128 == LIVE_STATE_11 && login->m_unk_40) {
-        login->Cancel();
     }
 
     LiveState previousState = m_unk_128;
@@ -373,10 +370,14 @@ CServerConfig::~CServerConfig()
 
 COnline::~COnline()
 {
-    delete m_unk_4;
-    m_unk_4 = 0;
-    delete m_unk_8;
-    m_unk_8 = 0;
+    if (m_unk_4) {
+        delete m_unk_4;
+        m_unk_4 = 0;
+    }
+    if (m_unk_8) {
+        delete m_unk_8;
+        m_unk_8 = 0;
+    }
 }
 
 bool XPlayerManager::IsLessThanMinVersion()

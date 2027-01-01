@@ -8,6 +8,7 @@
 namespace vox {
 // size 0x20
 struct DecoderRawCursor : vox::DecoderCursorInterface {
+    DecoderRawCursor(vox::DecoderInterface *decoder, vox::StreamCursorInterface *stream) : DecoderCursorInterface(decoder, stream) {}
     HEADER_INLINE virtual ~DecoderRawCursor(); // slot +0x00 0x1e400c
     virtual int Decode(void *, int); // slot +0x10 0x1e3d78
     virtual int DecodeRef(void *&, int); // slot +0x14 0x1e3ce0

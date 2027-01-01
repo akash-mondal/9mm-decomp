@@ -19,14 +19,11 @@ const int ColladaPrimitiveMap[] = { 6, 4, 3, 1, 2, 0 };
 
 enum { MAX_STREAM_COUNT = 30 };
 
-// Describes one stream of the mesh in streams[count]; the buffer of a separate stream is created when it does not exist yet.
-unsigned char addStream(video::IVideoDriver *driver, collada::SMesh &mesh, collada::SMeshBuffer &meshBuffer, char stream,
-    video::SVertexStreamData *streams, unsigned char count, const collada::SBufferConfig &config)
+// The buffer of a separate stream is created when it does not exist yet.
+inline boost::intrusive_ptr<video::IBuffer> getVertexBuffer(video::IVideoDriver *driver, collada::SMesh &mesh, collada::SMeshBuffer &meshBuffer, int index, const collada::SBufferConfig &config)
 {
-    const int index = stream;
-    video::IBuffer *vertexBuffer;
     if (mesh.m_isInterleaved) {
-        vertexBuffer = mesh.m_interleaved->m_buffer.get();
+        return mesh.m_interleaved->m_buffer;
     } else {
         collada::SMesh::SVertexStream &separate = mesh.m_streams[index];
         if (!separate.m_buffer) {
@@ -38,14 +35,20 @@ unsigned char addStream(video::IVideoDriver *driver, collada::SMesh &mesh, colla
         }
         if (config.m_unk_4)
             mesh.m_streams[index].m_buffer->bind(config.m_unk_5);
-        vertexBuffer = mesh.m_streams[index].m_buffer.get();
+        return mesh.m_streams[index].m_buffer;
     }
+}
 
-    const boost::intrusive_ptr<video::IBuffer> buffer(vertexBuffer);
+// Describes one stream of the mesh in streams[count]; the buffer of a separate stream is created when it does not exist yet.
+unsigned char addStream(video::IVideoDriver *driver, collada::SMesh &mesh, collada::SMeshBuffer &meshBuffer, char stream,
+    video::SVertexStreamData *streams, unsigned char count, const collada::SBufferConfig &config)
+{
+    const int index = stream;
+    const boost::intrusive_ptr<video::IBuffer> buffer = getVertexBuffer(driver, mesh, meshBuffer, index, config);
     unsigned int offset;
     video::E_VERTEX_ATTRIBUTE_VALUE_TYPE type;
-    unsigned short componentCount;
-    unsigned short stride;
+    unsigned int componentCount;
+    unsigned int stride;
     if (mesh.m_isInterleaved) {
         offset = mesh.m_interleaved->m_offsets[index];
         type = mesh.m_interleaved->m_types[index];
@@ -55,7 +58,7 @@ unsigned char addStream(video::IVideoDriver *driver, collada::SMesh &mesh, colla
         offset = 0;
         type = mesh.m_streams[index].m_type;
         componentCount = mesh.m_streams[index].m_componentCount;
-        stride = video::detail::SVertexAttributeTypeInspection::ValueTypeSize[mesh.m_streams[index].m_type] * mesh.m_streams[index].m_componentCount;
+        stride = static_cast<unsigned short>(video::detail::SVertexAttributeTypeInspection::ValueTypeSize[mesh.m_streams[index].m_type] * mesh.m_streams[index].m_componentCount);
     }
     new (streams + count) video::SVertexStreamData(buffer, offset, type, componentCount, stride);
     return count + 1;
@@ -77,7 +80,7 @@ CMeshBuffer::CMeshBuffer(video::IVideoDriver *driver, collada::SMesh &mesh, unsi
     collada::SMeshBuffer &meshBuffer = mesh.m_primitives[index];
     if (!meshBuffer.m_indexBuffer) {
         meshBuffer.m_indexBuffer = driver->createBuffer(static_cast<video::E_BUFFER_TYPE>(1), indexConfig.m_unk_0,
-            meshBuffer.m_indexCount * (meshBuffer.m_lastVertex > 0xffff ? sizeof(unsigned int) : sizeof(unsigned short)), meshBuffer.m_indices, false);
+            (meshBuffer.m_lastVertex > 0xffff ? meshBuffer.m_indexCount * sizeof(unsigned int) : meshBuffer.m_indexCount * sizeof(unsigned short)), meshBuffer.m_indices, false);
         m_primitiveStream.m_buffer = meshBuffer.m_indexBuffer;
     } else {
         meshBuffer.m_indexBuffer->setUsage(indexConfig.m_unk_0);
@@ -136,13 +139,17 @@ CMeshBuffer::CMeshBuffer(video::IVideoDriver *driver, collada::SMesh &mesh, unsi
     m_unk_8->setVertexCount(mesh.m_isInterleaved ? mesh.m_streamCount : 0);
 
     if (const float *range = getRange(mesh, meshBuffer.m_positionStream)) {
-        m_unk_8->setStreamOffset(0, core::vector3df(range[0], range[1], range[2]));
+        const core::vector3df offset = *reinterpret_cast<const core::vector3df *>(range);
+        m_unk_8->setStreamOffset(0, offset);
         m_unk_8->setStreamScale(0, core::vector3df(range[3], range[4], range[5]));
         m_unk_8->m_unk_E |= 4;
     }
-    for (int i = 0; i < 4 && meshBuffer.m_texCoordStreams[i] >= 0; ++i) {
+    for (int i = 0; i < 4; ++i) {
+        if (meshBuffer.m_texCoordStreams[i] < 0)
+            break;
         if (const float *range = getRange(mesh, meshBuffer.m_texCoordStreams[i])) {
-            m_unk_8->setStreamOffset(1 + i, core::vector3df(range[0], range[1], range[2]));
+            const core::vector3df offset = *reinterpret_cast<const core::vector3df *>(range);
+            m_unk_8->setStreamOffset(1 + i, offset);
             m_unk_8->setStreamScale(1 + i, core::vector3df(range[3], range[4], range[5]));
             m_unk_8->m_unk_E |= 8 << i;
         }
@@ -173,9 +180,9 @@ HEADER_INLINE void video::IBuffer::setUsage(E_BUFFER_USAGE usage)
     if (m_unk_11 != usage) {
         if (m_unk_12 & 8)
             unbindImpl();
-        if (usage != 4 && m_vertex)
-            m_unk_12 |= 2;
         m_unk_11 = usage;
+        if (m_vertex && usage != 4)
+            m_unk_12 |= 2;
     }
 }
 

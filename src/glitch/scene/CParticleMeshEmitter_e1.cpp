@@ -34,6 +34,11 @@ const glitch::core::vector3df &glitch::scene::CParticleMeshEmitter::getDirection
     return m_direction;
 }
 
+const boost::intrusive_ptr<const glitch::scene::IMesh> &glitch::scene::CParticleMeshEmitter::getMesh() const
+{
+    return m_mesh;
+}
+
 bool glitch::scene::CParticleMeshEmitter::isUsingNormalDirection() const
 {
     return m_useNormalDirection;

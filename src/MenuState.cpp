@@ -352,8 +352,8 @@ void MenuState::TakeBounds()
             if (!slider->GetCharacter().GetBounds(bounds) || !slider->GetCharacterBG().GetBounds(backgroundBounds)) {
                 allTaken = false;
             } else {
-                backgroundBounds.m_unk_4 = bounds.m_unk_4;
-                backgroundBounds.m_unk_C = bounds.m_unk_C;
+                backgroundBounds.UpperLeftCorner.Y = bounds.UpperLeftCorner.Y;
+                backgroundBounds.LowerRightCorner.Y = bounds.LowerRightCorner.Y;
                 slider->SetBounds(backgroundBounds);
             }
         } else if (object->m_unk_C != 2) {
@@ -367,10 +367,10 @@ void MenuState::TakeBounds()
                     int x;
                     int y;
                     button->m_unk_14.GetPosition(x, y);
-                    bounds.m_unk_0 += x;
-                    bounds.m_unk_4 += y;
-                    bounds.m_unk_8 += x;
-                    bounds.m_unk_C += y;
+                    bounds.UpperLeftCorner.X += x;
+                    bounds.UpperLeftCorner.Y += y;
+                    bounds.LowerRightCorner.X += x;
+                    bounds.LowerRightCorner.Y += y;
                     button->SetBounds(bounds);
                 } else {
                     allTaken = false;
@@ -647,8 +647,8 @@ void MenuState::HandleKeyboardEvent(EvKeyboard *event)
                 FlashSlider *slider = static_cast<FlashSlider *>(m_unk_5C[m_unk_A4]);
                 float value = slider->FloatValue();
                 glitch::core::recti bounds = slider->GetBounds();
-                int width = bounds.m_unk_8 - bounds.m_unk_0;
-                UpdateFocusedSlider(slider->m_unk_8, bounds.m_unk_0 + width * value + width * 0.06, (bounds.m_unk_4 + bounds.m_unk_C) / 2);
+                int width = bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X;
+                UpdateFocusedSlider(slider->m_unk_8, bounds.UpperLeftCorner.X + width * value + width * 0.06, (bounds.UpperLeftCorner.Y + bounds.LowerRightCorner.Y) / 2);
             } else {
                 FlashMultilevelSlider *slider = static_cast<FlashMultilevelSlider *>(m_unk_5C[m_unk_A4]);
                 int level = slider->GetCurrentLevel() + 1;
@@ -666,8 +666,8 @@ void MenuState::HandleKeyboardEvent(EvKeyboard *event)
                 FlashSlider *slider = static_cast<FlashSlider *>(m_unk_5C[m_unk_A4]);
                 float value = slider->FloatValue();
                 glitch::core::recti bounds = slider->GetBounds();
-                int width = bounds.m_unk_8 - bounds.m_unk_0;
-                UpdateFocusedSlider(slider->m_unk_8, bounds.m_unk_0 + width * value - width * 0.06, (bounds.m_unk_4 + bounds.m_unk_C) / 2);
+                int width = bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X;
+                UpdateFocusedSlider(slider->m_unk_8, bounds.UpperLeftCorner.X + width * value - width * 0.06, (bounds.UpperLeftCorner.Y + bounds.LowerRightCorner.Y) / 2);
             } else {
                 FlashMultilevelSlider *slider = static_cast<FlashMultilevelSlider *>(m_unk_5C[m_unk_A4]);
                 int level = slider->GetCurrentLevel() - 1;
@@ -1257,6 +1257,7 @@ bool MenuState::UpdateLobbyConnectionStatus()
     return true;
 }
 
+
 namespace Menus {
 
 void MainMenuState::Update()
@@ -1812,7 +1813,8 @@ void MainMenuIntroState::LostFocus()
 
 void MenuState::DoClickOnButton(FlashEventableObject *button)
 {
-    if (button && button->m_unk_4 != 1 && button->m_unk_4 != 4 && button->m_unk_4 != 3 && button->m_unk_4 != 5) {
+    const int type = button ? button->m_unk_4 : 0;
+    if (button && type != 1 && type != 4 && type != 3 && type != 5) {
 
     SEventInfo event;
     event.m_unk_8 = true;
@@ -1834,8 +1836,8 @@ void MenuState::DoClickOnButton(FlashEventableObject *button)
 
 void MenuState::DoClickOnButton(FlashEventableObject *button, int x, int y)
 {
-    if (button && button->m_unk_4 != 1 && button->m_unk_4 != 4 && button->m_unk_4 != 3 && button->m_unk_4 != 5) {
-
+    const int type = button ? button->m_unk_4 : 0;
+    if (button && type != 1 && type != 4 && type != 3 && type != 5) {
     SEventInfo event;
     event.m_unk_8 = true;
     event.m_unk_C = EVENT_PRESS;
@@ -2001,16 +2003,16 @@ void SetAlternativeTouchZone(FlashButton *flashButton, const char *text)
     glitch::core::rect<int> a_rect;
     int number = 0;
     int number2 = 0;
-    a_rect.m_unk_0 = 0;
-    a_rect.m_unk_4 = 0;
-    a_rect.m_unk_8 = 0;
-    a_rect.m_unk_C = 0;
+    a_rect.UpperLeftCorner.X = 0;
+    a_rect.UpperLeftCorner.Y = 0;
+    a_rect.LowerRightCorner.X = 0;
+    a_rect.LowerRightCorner.Y = 0;
     FlashManager::GetInstance()->GetBounds(a_rect, text);
-    int number3 = a_rect.m_unk_8 - a_rect.m_unk_0;
-    int number4 = a_rect.m_unk_C - a_rect.m_unk_4;
+    int number3 = a_rect.LowerRightCorner.X - a_rect.UpperLeftCorner.X;
+    int number4 = a_rect.LowerRightCorner.Y - a_rect.UpperLeftCorner.Y;
     flashButton->GetPos(*&number, number2);
-    number = a_rect.m_unk_0 + number + (a_rect.m_unk_8 - a_rect.m_unk_0) / 2;
-    number2 = a_rect.m_unk_4 + number2 + (a_rect.m_unk_C - a_rect.m_unk_4) / 2;
+    number = a_rect.UpperLeftCorner.X + number + (a_rect.LowerRightCorner.X - a_rect.UpperLeftCorner.X) / 2;
+    number2 = a_rect.UpperLeftCorner.Y + number2 + (a_rect.LowerRightCorner.Y - a_rect.UpperLeftCorner.Y) / 2;
     flashButton->SetBounds(number, number2, number3, number4, 0);
 }
 
@@ -2211,7 +2213,7 @@ void MainMenuConfirm::ShowConfirmText()
     int textX = 0;
     int textY = 0;
     FlashManager::GetInstance()->GetPosition("txt_message", textX, textY);
-    FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.m_unk_4 + (bounds.m_unk_C - bounds.m_unk_4 - textHeight) / 2);
+    FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.UpperLeftCorner.Y + (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y - textHeight) / 2);
     FlashManager::GetInstance()->SetVisible("txt_message", true, false);
 }
 

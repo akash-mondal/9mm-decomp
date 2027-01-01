@@ -28,6 +28,7 @@ struct CDebugDrawComponent : IComponent {
     void SetVisiblityCircle(float, float); // 0x959f8
     void SetMeleeCircle(float, float); // 0x95a26
     void Draw(); // 0x95c4e
+    void AddLine(const glitch::core::line3df &line); // not in the program: unused, removed by the linker
 
     CComponentDebugDraw *m_componentDebugDraw; // +0x10
     Circle m_unk_14; // +0x14

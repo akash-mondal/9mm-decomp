@@ -2,10 +2,6 @@
 #include "game/CTemplateSpawnpoint.h"
 #include "game/CMemoryStream.h"
 
-CTemplateSpawnpoint::CTemplateSpawnpoint()
-{
-}
-
 void CTemplateSpawnpoint::Load(CMemoryStream *stream)
 {
     CComponentBase::Load(stream);

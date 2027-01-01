@@ -30,6 +30,9 @@ struct CColladaHardwareQuatSkinTechnique : glitch::collada::detail::IColladaSkin
     static bool checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a2ab8
     void preparePtrCache(); // 0x3a2bae
 
+    glitch::collada::SSkin *m_skin; // +0x4
+    glitch::collada::SSkinCache *m_skinCache; // +0x8
+    glitch::scene::ISceneNode *m_sceneNode; // +0xC
     std::map<unsigned int, glitch::collada::detail::CColladaHardwareQuatSkinTechnique::SHardwareData> m_unk_10; // +0x10
 };
 }}}

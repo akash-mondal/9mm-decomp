@@ -1,5 +1,4 @@
-// glitch/io/CFileList.cpp
-// The files of the working directory. After CFileList.cpp of the Irrlicht Engine 1.5 (zlib licence).
+#include "glitch/ps/PSConstants.h"
 #include "glitch/io/CFileList.h"
 #include "glitch/core/heapsort_templates.h"
 #include <dirent.h>
@@ -9,8 +8,39 @@
 #include "functions.h"
 #include "globals.h"
 
-namespace glitch { namespace io {
 
+
+glitch::io::CFileList::~CFileList()
+{
+}
+
+namespace glitch {
+namespace io {
+CFileList::FileEntry::FileEntry(const FileEntry &other)
+    : m_unk_0(other.m_unk_0)
+    , m_unk_4(other.m_unk_4)
+    , m_unk_8(other.m_unk_8)
+    , m_unk_C(other.m_unk_C)
+{
+}
+}
+}
+
+namespace glitch {
+namespace io {
+CFileList::FileEntry &CFileList::FileEntry::operator=(const FileEntry &other)
+{
+    m_unk_0 = other.m_unk_0;
+    m_unk_4 = other.m_unk_4;
+    m_unk_8 = other.m_unk_8;
+    m_unk_C = other.m_unk_C;
+    return *this;
+}
+}
+}
+
+namespace glitch {
+namespace io {
 CFileList::CFileList()
 {
     FileEntry entry;
@@ -60,7 +90,11 @@ CFileList::CFileList()
     if (m_unk_C.size() > 1)
         core::heapsort(&m_unk_C[0], m_unk_C.size());
 }
+}
+}
 
+namespace glitch {
+namespace io {
 const char *CFileList::getFullFileName(unsigned int index)
 {
     if (index >= m_unk_C.size())
@@ -77,7 +111,11 @@ const char *CFileList::getFullFileName(unsigned int index)
 
     return m_unk_C[index].m_unk_4.c_str();
 }
+}
+}
 
+namespace glitch {
+namespace io {
 bool CFileList::isDirectory(unsigned int index) const
 {
     bool result = false;
@@ -85,21 +123,25 @@ bool CFileList::isDirectory(unsigned int index) const
         result = m_unk_C[index].m_unk_C;
     return result;
 }
+}
+}
 
+namespace glitch {
+namespace io {
 unsigned int CFileList::getFileCount() const
 {
     return m_unk_C.size();
 }
+}
+}
 
+namespace glitch {
+namespace io {
 const char *CFileList::getFileName(unsigned int index) const
 {
     if (index < m_unk_C.size())
         return m_unk_C[index].m_unk_0.c_str();
     return 0;
 }
-
-} }
-
-glitch::io::CFileList::~CFileList()
-{
+}
 }

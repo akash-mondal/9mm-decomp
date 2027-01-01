@@ -374,7 +374,7 @@ template<typename T0> void GNPSSpinModel<T0>::initPSpinModel()
 // negative for a motion to the right
 inline float signedAngle(const core::vector3df &motion, float angle)
 {
-    return motion.X > 0.0f ? -angle : angle;
+    return motion.X > 0.0f ? angle : -angle;
 }
 
 template<typename T0> void GNPSSpinModel<T0>::initPSpin(typename IParticleContext<T0>::ParticleItt it, typename IParticleContext<T0>::ParticleItt end)
@@ -397,9 +397,10 @@ template<typename T0> void GNPSSpinModel<T0>::initPSpin(typename IParticleContex
             core::vector3df motion;
             view.transformVect(motion, it->m_velocity);
             motion.Z = 0.0f;
-            const float motionAngle = acosf(motion.normalize().dotProduct(up));
+            const float motionAngle = -acosf(motion.normalize().dotProduct(up));
             const float turn = signedAngle(motion, motionAngle);
-            it->m_angle = turn + toRadians(phase + m_unk_C);
+            const float start = phase + m_unk_C;
+            it->m_angle = toRadians(start) + turn;
             it->m_startAngle = toRadians(phase + m_unk_C);
         } else {
             if (m_unk_2C == PSPIN_RANDOM)
@@ -410,7 +411,7 @@ template<typename T0> void GNPSSpinModel<T0>::initPSpin(typename IParticleContex
                 core::vector3df motion;
                 view.transformVect(motion, it->m_velocity);
                 motion.Z = 0.0f;
-                const float motionAngle = acosf(motion.normalize().dotProduct(up));
+                const float motionAngle = -acosf(motion.normalize().dotProduct(up));
                 const float turn = signedAngle(motion, motionAngle);
                 it->m_startAngle = it->m_angle - turn;
             }
@@ -426,7 +427,9 @@ template<typename T0> void GNPSSpinModel<T0>::initPSpin(typename IParticleContex
             const float x = randomFloat(random);
             const float y = randomFloat(random);
             const float z = randomFloat(random);
-            axis += core::vector3df(x * axisSpread.X + axisSpread.X * -0.5f, y * axisSpread.Y + axisSpread.Y * -0.5f, z * axisSpread.Z + axisSpread.Z * -0.5f);
+            axis.X += x * axisSpread.X + axisSpread.X * -0.5f;
+            axis.Y += y * axisSpread.Y + axisSpread.Y * -0.5f;
+            axis.Z += z * axisSpread.Z + axisSpread.Z * -0.5f;
             it->m_spinAxis = axis.normalize();
         }
     }
@@ -444,7 +447,7 @@ template<typename T0> void GNPSSpinModel<T0>::applyPSpin(typename IParticleConte
             core::vector3df motion = it->m_velocity;
             view.rotateVect(motion);
             motion.Z = 0.0f;
-            const float motionAngle = acosf(motion.normalize().dotProduct(core::vector3df(0.0f, 1.0f, 0.0f)));
+            const float motionAngle = -acosf(motion.normalize().dotProduct(core::vector3df(0.0f, 1.0f, 0.0f)));
             it->m_angle = (motion.X > 0.0f ? -motionAngle : motionAngle) + it->m_startAngle;
         } else {
             if (m_unk_84 > 0 && m_scaleTrack) {

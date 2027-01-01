@@ -465,9 +465,11 @@ void GS_Loading::HandleDisconnect()
 void GS_Loading::onEvent(const IEvent *event, const EventManager *)
 {
     enum { BUTTON_UP = 20, BUTTON_DOWN, BUTTON_LEFT, BUTTON_RIGHT };
+    const bool wasActive = m_unk_58;
 
+    bool doSet;
     if (event->m_unk_4 == EVENT_TOUCH_PRESS || event->m_unk_4 == EVENT_KEYBOARD) {
-        if (m_unk_58 && !static_cast<const EvTouchScreenPress *>(event)->m_isPressed)
+        if (wasActive && !static_cast<const EvTouchScreenPress *>(event)->m_isPressed)
             m_unk_59 = true;
     } else if (event->m_unk_4 == EVENT_JOYSTICK && Application::GetInstance()->CanUseGamepad()) {
         const EvJoystick *joystick = static_cast<const EvJoystick *>(event);
@@ -481,9 +483,11 @@ void GS_Loading::onEvent(const IEvent *event, const EventManager *)
                 return;
             if (button == BUTTON_RIGHT)
                 return;
-            m_unk_59 = true;
+            doSet = true;
         }
     }
+    if (doSet)
+        m_unk_59 = true;
 }
 
 void GS_Loading::Release()

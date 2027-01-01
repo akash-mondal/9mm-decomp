@@ -37,57 +37,48 @@ void filter_engine::apply_blur_v(params &p)
     const int src_stride = p.m_unk_4.m_unk_14;
     if (static_cast<int>(blur + blur) <= 0)
         return;
-    const int width = p.m_unk_4.m_unk_C;
-    if (width <= 0)
-        return;
-    const int height = p.m_unk_4.m_unk_10;
-    const int dst_stride = p.m_unk_20.m_unk_14;
 
     unsigned char *src_col0 = reinterpret_cast<unsigned char *>(p.m_unk_4.m_unk_0) +
                               (p.m_unk_4.m_unk_4 + p.m_unk_4.m_unk_8 * src_stride);
     unsigned char *dst_col0 = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0) +
-                              (p.m_unk_20.m_unk_4 + p.m_unk_20.m_unk_8 * dst_stride);
+                              (p.m_unk_20.m_unk_4 + p.m_unk_20.m_unk_8 * p.m_unk_20.m_unk_14);
 
-    for (int col = 0; col < width; ++col) {
+    for (int col = 0; col < p.m_unk_4.m_unk_C; ++col) {
         unsigned char *s_col = src_col0 + col;
         unsigned char *d_col = dst_col0 + col;
-        for (int row = 0; row < height; ++row) {
+        for (int row = 0; row < p.m_unk_4.m_unk_10; ++row) {
             const int start = (row - radius >= 0) ? -radius : -row;
-            const int end = (height > row + radius) ? radius : (height - 1 - row);
-            const float *k = kernel + (radius + start);
-            if (bpp == 4) {
+            const int end = (p.m_unk_4.m_unk_10 > row + radius) ? radius : (p.m_unk_4.m_unk_10 - 1 - row);
+            const float *k = kernel + radius;
+            if (p.m_unk_4.m_unk_18 == 4) {
                 float c0 = 0.0f;
                 float c1 = 0.0f;
                 float c2 = 0.0f;
                 float ca = 0.0f;
-                if (start <= end) {
-                    const unsigned char *t0 = s_col + bpp * start;
-                    for (int j = 0; j <= end - start; ++j) {
-                        const unsigned char *t = t0 + 4 * j;
+                const float *kb = kernel + radius;
+                    for (int j = start; j <= end; ++j) {
+                        const unsigned char *t = s_col + bpp * j;
                         const float alpha = static_cast<float>(t[3]);
-                        const float w = (k[j] * alpha) / 255.0f;
+                        const float w = (kb[j] * alpha) / 255.0f;
                         c0 += static_cast<float>(t[0]) * w;
                         c1 += static_cast<float>(t[1]) * w;
                         c2 += static_cast<float>(t[2]) * w;
-                        ca += k[j] * alpha;
+                        ca += kb[j] * alpha;
                     }
-                }
                 d_col[0] = static_cast<unsigned char>(static_cast<int>(c0));
                 d_col[1] = static_cast<unsigned char>(static_cast<int>(c1));
                 d_col[2] = static_cast<unsigned char>(static_cast<int>(c2));
                 d_col[3] = static_cast<unsigned char>(static_cast<int>(ca));
             } else {
                 float acc = 0.0f;
-                if (start <= end) {
-                    const unsigned char *px = s_col + src_stride * start;
-                    for (int j = 0; j <= end - start; ++j, px += src_stride) {
-                        acc += static_cast<float>(*px) * k[j];
-                    }
+                const unsigned char *px = s_col + src_stride * start;
+                for (int j = start; j <= end; ++j, px += src_stride) {
+                    acc += static_cast<float>(*px) * k[j];
                 }
                 d_col[0] = static_cast<unsigned char>(static_cast<int>(acc));
             }
             s_col += src_stride;
-            d_col += dst_stride;
+            d_col += p.m_unk_20.m_unk_14;
         }
     }
 }
@@ -98,38 +89,41 @@ void filter_engine::apply_blur_h(params &p)
     const float blur = e.m_unk_20;
     const int radius = static_cast<int>(blur);
     const int bpp = p.m_unk_4.m_unk_18;
-    float kernel[257];
+    float kernel[256];
     gaussian_kernel(kernel, radius);
+    const int column_step = p.m_unk_4.m_unk_18;
+    unsigned char *s_row = reinterpret_cast<unsigned char *>(p.m_unk_4.m_unk_0) +
+                           (p.m_unk_4.m_unk_4 + p.m_unk_4.m_unk_8 * p.m_unk_4.m_unk_14);
+    unsigned char *d_row = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0) +
+                           (p.m_unk_20.m_unk_4 + p.m_unk_20.m_unk_8 * p.m_unk_20.m_unk_14);
     if (static_cast<int>(blur + blur) <= 0)
         return;
-
     const int width = p.m_unk_4.m_unk_C;
     const int height = p.m_unk_4.m_unk_10;
     if (width <= 0 || height <= 0)
         return;
     const int src_stride = p.m_unk_4.m_unk_14;
+    const int src_x = p.m_unk_4.m_unk_4;
+    unsigned char *dst_data = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0);
+    const int dst_y = p.m_unk_20.m_unk_8;
     const int dst_stride = p.m_unk_20.m_unk_14;
-    const int column_step = (bpp == 4) ? 4 : 1;
-    unsigned char *s_row = reinterpret_cast<unsigned char *>(p.m_unk_4.m_unk_0) +
-                           (p.m_unk_4.m_unk_4 + p.m_unk_4.m_unk_8 * src_stride);
-    unsigned char *d_row = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0) +
-                           (p.m_unk_20.m_unk_4 + p.m_unk_20.m_unk_8 * dst_stride);
 
-    for (int row = 0; row < height; ++row) {
+    for (int row = 0; row < p.m_unk_4.m_unk_10; ++row) {
         unsigned char *s = s_row;
         unsigned char *d = d_row;
-        for (int col = 0; col < width; ++col, s += column_step, d += column_step) {
+        for (int col = 0; col < p.m_unk_4.m_unk_C; ++col, s += (bpp == 4) ? 4 : 1, d += (bpp == 4) ? 4 : 1) {
             const int start = (col - radius >= 0) ? -radius : -col;
             const int end = (width > col + radius) ? radius : (width - 1 - col);
-            const float *k = kernel + (radius + start);
             if (bpp == 4) {
-                float c0 = 0.0f;
-                float c1 = 0.0f;
+                const float *k = kernel + (radius + start);
                 float c2 = 0.0f;
+                float c1 = 0.0f;
+                float c0 = 0.0f;
                 float ca = 0.0f;
-                if (start <= end) {
+                {
                     const unsigned char *t0 = s + 4 * start;
-                    for (int j = 0; j <= end - start; ++j) {
+                    const int span = end - start;
+                    for (int j = 0; j <= span; ++j) {
                         const unsigned char *t = t0 + 4 * j;
                         const float alpha = static_cast<float>(t[3]);
                         const float w = (k[j] * alpha) / 255.0f;
@@ -144,27 +138,41 @@ void filter_engine::apply_blur_h(params &p)
                 d[2] = static_cast<unsigned char>(static_cast<int>(c2));
                 d[3] = static_cast<unsigned char>(static_cast<int>(ca));
             } else {
+                const float *k = kernel + (radius + start);
                 float acc = 0.0f;
-                if (start <= end) {
+                {
                     const unsigned char *px = s + start;
-                    for (int j = 0; j <= end - start; ++j) {
+                    const int span = end - start;
+                    for (int j = 0; j <= span; ++j) {
                         acc += static_cast<float>(px[j]) * k[j];
                     }
                 }
                 d[0] = static_cast<unsigned char>(static_cast<int>(acc));
             }
         }
-        s_row += src_stride;
-        d_row += dst_stride;
+        s_row += p.m_unk_4.m_unk_14;
+        d_row += p.m_unk_20.m_unk_14;
     }
 }
 
 void filter_engine::apply(params &p)
 {
     int t = reinterpret_cast<filter *>(p.m_unk_0)->m_unk_0;
-    if (t == 0) {
+    switch (t) {
+    case 0:
         copy(p.m_unk_4, p.m_unk_20);
-    } else if (t == 1) {
+        break;
+    case 2:
+    {
+        unsigned char *dst = reinterpret_cast<unsigned char *>(p.m_unk_4.m_unk_0);
+        std::swap(p.m_unk_4, p.m_unk_20);
+        for (int y = 0; y < p.m_unk_20.m_unk_10; ++y) {
+            memset(dst, 0, p.m_unk_20.m_unk_14);
+            dst += p.m_unk_20.m_unk_14;
+        }
+    }
+        break;
+    case 1:
         if (reinterpret_cast<filter *>(p.m_unk_0)->m_unk_20 > 0.0f) {
             apply_blur_h(p);
             std::swap(p.m_unk_4, p.m_unk_20);
@@ -174,13 +182,7 @@ void filter_engine::apply(params &p)
             std::swap(p.m_unk_4, p.m_unk_20);
         }
         std::swap(p.m_unk_4, p.m_unk_20);
-    } else if (t == 2) {
-        std::swap(p.m_unk_4, p.m_unk_20);
-        unsigned char *dst = reinterpret_cast<unsigned char *>(p.m_unk_20.m_unk_0);
-        for (int y = 0; y < p.m_unk_20.m_unk_10; ++y) {
-            memset(dst, 0, p.m_unk_20.m_unk_14);
-            dst += p.m_unk_20.m_unk_14;
-        }
+        break;
     }
 }
 

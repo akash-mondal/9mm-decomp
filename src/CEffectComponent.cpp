@@ -2,7 +2,6 @@
 #include "game/CMemoryStream.h"
 #include "game/CEffectComponent.h"
 #include "game/CEffectsManager.h"
-#include "globals.h"
 #include "game/CFpsParticleSystemSceneNode.h"
 #include "game/CGameObject.h"
 #include "game/CZone.h"
@@ -12,6 +11,8 @@
 #include "glitch/core/vector3d.h"
 #include "glitch/scene/ISceneNode.h"
 #include "game/IFpsParticleSystemSceneNode.h"
+
+extern C9mmSceneManager *g_sceneManager;
 
 DEFINED_IN_HEADER(CComponentBuiltinEffect::~CComponentBuiltinEffect() {})
 

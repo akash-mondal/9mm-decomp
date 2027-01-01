@@ -94,14 +94,14 @@ void FlashButton::SetPos(int x, int y, bool updateBounds)
 
 void FlashButton::SetBounds(glitch::core::recti *bounds, int x, int y)
 {
-    const int height = bounds->m_unk_C - bounds->m_unk_4;
-    const int width = bounds->m_unk_8 - bounds->m_unk_0;
+    const int height = bounds->LowerRightCorner.Y - bounds->UpperLeftCorner.Y;
+    const int width = bounds->LowerRightCorner.X - bounds->UpperLeftCorner.X;
     const int halfWidth = width / 2;
-    bounds->m_unk_0 = x - halfWidth;
+    bounds->UpperLeftCorner.X = x - halfWidth;
     const int halfHeight = height / 2;
-    bounds->m_unk_4 = y - halfHeight;
-    bounds->m_unk_8 = x + halfWidth;
-    bounds->m_unk_C = y + halfHeight;
+    bounds->UpperLeftCorner.Y = y - halfHeight;
+    bounds->LowerRightCorner.X = x + halfWidth;
+    bounds->LowerRightCorner.Y = y + halfHeight;
 }
 
 FlashButton::~FlashButton()
@@ -115,12 +115,12 @@ void FlashButton::SetBounds(const glitch::core::recti &bounds)
 
 void FlashButton::SetPos(int x, int y)
 {
-    int width = m_bounds.m_unk_8 - m_bounds.m_unk_0;
-    int height = m_bounds.m_unk_C - m_bounds.m_unk_4;
-    m_bounds.m_unk_0 = x;
-    m_bounds.m_unk_4 = y;
-    m_bounds.m_unk_8 = x + width;
-    m_bounds.m_unk_C = y + height;
+    int width = m_bounds.LowerRightCorner.X - m_bounds.UpperLeftCorner.X;
+    int height = m_bounds.LowerRightCorner.Y - m_bounds.UpperLeftCorner.Y;
+    m_bounds.UpperLeftCorner.X = x;
+    m_bounds.UpperLeftCorner.Y = y;
+    m_bounds.LowerRightCorner.X = x + width;
+    m_bounds.LowerRightCorner.Y = y + height;
     m_unk_14.SetPosition(x, y);
 
     if (m_unk_8 == 15)
@@ -237,11 +237,11 @@ void FlashButton::FillCache()
 void FlashButton::SetBounds(int x, int y, int width, int height, bool updateCharacter)
 {
     const int halfWidth = width / 2;
-    m_bounds.m_unk_0 = x - halfWidth;
+    m_bounds.UpperLeftCorner.X = x - halfWidth;
     const int halfHeight = height / 2;
-    m_bounds.m_unk_4 = y - halfHeight;
-    m_bounds.m_unk_8 = x + halfWidth;
-    m_bounds.m_unk_C = y + halfHeight;
+    m_bounds.UpperLeftCorner.Y = y - halfHeight;
+    m_bounds.LowerRightCorner.X = x + halfWidth;
+    m_bounds.LowerRightCorner.Y = y + halfHeight;
 
     if (updateCharacter)
         m_unk_14.SetPosition(x, y);

@@ -55,30 +55,30 @@ void CGUIMeshViewer::draw()
 	IGUISkin* skin = m_cguiEnvironment->getSkin();
 	video::IVideoDriver* driver = m_cguiEnvironment->getVideoDriver();
 	core::recti viewPort = m_unk_24;
-	viewPort.m_unk_8 -= 1;
-	viewPort.m_unk_C -= 1;
-	viewPort.m_unk_0 += 1;
-	viewPort.m_unk_4 += 1;
+	viewPort.LowerRightCorner.X -= 1;
+	viewPort.LowerRightCorner.Y -= 1;
+	viewPort.UpperLeftCorner.X += 1;
+	viewPort.UpperLeftCorner.Y += 1;
 
 	viewPort.clipAgainst(m_unk_34);
 
 	// draw the frame
 
 	core::recti frameRect(m_unk_24);
-	frameRect.m_unk_C = frameRect.m_unk_4 + 1;
+	frameRect.LowerRightCorner.Y = frameRect.UpperLeftCorner.Y + 1;
 	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), frameRect, &m_unk_34);
 
-	frameRect.m_unk_C = m_unk_24.m_unk_C;
-	frameRect.m_unk_8 = frameRect.m_unk_0 + 1;
+	frameRect.LowerRightCorner.Y = m_unk_24.LowerRightCorner.Y;
+	frameRect.LowerRightCorner.X = frameRect.UpperLeftCorner.X + 1;
 	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), frameRect, &m_unk_34);
 
 	frameRect = m_unk_24;
-	frameRect.m_unk_0 = frameRect.m_unk_8 - 1;
+	frameRect.UpperLeftCorner.X = frameRect.LowerRightCorner.X - 1;
 	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), frameRect, &m_unk_34);
 
 	frameRect = m_unk_24;
-	frameRect.m_unk_4 = m_unk_24.m_unk_C - 1;
-	frameRect.m_unk_C = m_unk_24.m_unk_C;
+	frameRect.UpperLeftCorner.Y = m_unk_24.LowerRightCorner.Y - 1;
+	frameRect.LowerRightCorner.Y = m_unk_24.LowerRightCorner.Y;
 	skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), frameRect, &m_unk_34);
 
 	// draw the mesh
@@ -178,7 +178,6 @@ boost::intrusive_ptr<glitch::video::CMaterial> CGUIMeshViewer::getMaterial() con
 }
 }
 
-// place unknown
 namespace glitch {
 namespace gui {
 bool CGUIMeshViewer::onEvent(const glitch::SEvent &event)

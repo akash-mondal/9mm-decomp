@@ -16,7 +16,7 @@
 #include <cmath>
 #include <cstdio>
 
-extern C9mmSceneManager **g_005146b0;
+extern C9mmSceneManager *g_sceneManager;
 int random(int, int);
 static long long PackSoundHandle(int low, int high)
 {
@@ -175,14 +175,14 @@ void CRollingBarrelComponent::SetState(int state)
 
         glitch::core::vector3df barrelPosition = m_sceneNode->getAbsolutePosition();
         CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        float explosionRadius = m_componentRollingBarrel->m_unk_18;
+        float explosionRadius = read_again(m_componentRollingBarrel)->m_unk_18;
         float offsetZ = player->m_unk_58.Z - barrelPosition.Z;
         float offsetY = player->m_unk_58.Y - barrelPosition.Y;
         float offsetX = player->m_unk_58.X - barrelPosition.X;
         float distance = __builtin_sqrtf(
             offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
 
-        if (distance < explosionRadius) {
+        if (distance < m_componentRollingBarrel->m_unk_18) {
             CDamage damage(m_componentRollingBarrel->m_unk_1C);
             CLevel::GetLevel()->GetPlayer()->ReceiveDamage(damage);
         }
@@ -197,7 +197,7 @@ void CRollingBarrelComponent::SetState(int state)
         if (effect == 0)
             return;
 
-        glitch::scene::ISceneNode *root = (*g_005146b0)->m_globalRootSceneNode;
+        glitch::scene::ISceneNode *root = g_sceneManager->m_globalRootSceneNode;
         root->addChild(effectObject->GetSceneNode());
         effectObject->SetPosition(barrelPosition);
         effect->SetVisible(true);

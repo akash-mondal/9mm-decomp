@@ -20,40 +20,21 @@ static const glitch::video::E_BUFFER_MAP_ACCESS kMapWrite =
     static_cast<glitch::video::E_BUFFER_MAP_ACCESS>(4);
 
 struct BoxVertex {
-    BoxVertex(float px, float py, float pz, unsigned int c) : x(px), y(py), z(pz), color(c) {}
+    BoxVertex(float px, float py, float pz, const glitch::video::SColor &c) : x(px), y(py), z(pz), color(c) {}
+
+    void set(float px, float py, float pz, const glitch::video::SColor &c)
+    {
+        x = px;
+        y = py;
+        z = pz;
+        color = c;
+    }
 
     float x;
     float y;
     float z;
-    unsigned int color;
+    glitch::video::SColor color;
 };
-
-static void WriteFaceIndices(unsigned short *&out, int &count, unsigned short base, int faceType)
-{
-    if (faceType <= 0) {
-        return;
-    }
-
-    if (faceType == 2 || faceType == 3) {
-        out[count + 0] = base;
-        out[count + 1] = base + 2;
-        out[count + 2] = base + 1;
-        out[count + 3] = base + 2;
-        out[count + 4] = base;
-        out[count + 5] = base + 3;
-        count += 6;
-    }
-
-    if (faceType == 1 || faceType == 3) {
-        out[count + 0] = base;
-        out[count + 1] = base + 1;
-        out[count + 2] = base + 2;
-        out[count + 3] = base + 2;
-        out[count + 4] = base + 3;
-        out[count + 5] = base;
-        count += 6;
-    }
-}
 
 void CBoxSceneNode::setBoundingBox(const glitch::core::aabbox3df &value)
 {
@@ -155,47 +136,43 @@ void CBoxSceneNode::GenerateBoxVertices()
     MapBufferWrite vertexMap(m_unk_178, kMapWrite);
     BoxVertex *verts = reinterpret_cast<BoxVertex *>(vertexMap.m_vertex);
 
-    float minX = -halfX;
-    float minY = -halfY;
-    const unsigned int *colors = reinterpret_cast<const unsigned int *>(m_unk_124);
+    // face +Z
+    verts[0].set(-halfX, -halfY, height, m_unk_124[0]);
+    verts[1].set(halfX, -halfY, height, m_unk_124[0]);
+    verts[2].set(halfX, halfY, height, m_unk_124[0]);
+    verts[3].set(-halfX, halfY, height, m_unk_124[0]);
 
-    // Top face (+Z)
-    verts[0] = BoxVertex(minX, minY, height, colors[0]);
-    verts[1] = BoxVertex(halfX, minY, height, colors[0]);
-    verts[2] = BoxVertex(halfX, halfY, height, colors[0]);
-    verts[3] = BoxVertex(minX, halfY, height, colors[0]);
+    // face bottom (Z = 0)
+    verts[4].set(-halfX, -halfY, 0.0f, m_unk_124[1]);
+    verts[5].set(-halfX, halfY, 0.0f, m_unk_124[1]);
+    verts[6].set(halfX, halfY, 0.0f, m_unk_124[1]);
+    verts[7].set(halfX, -halfY, 0.0f, m_unk_124[1]);
 
-    // Bottom face (Z = 0)
-    verts[4] = BoxVertex(minX, minY, 0.0f, colors[1]);
-    verts[5] = BoxVertex(minX, halfY, 0.0f, colors[1]);
-    verts[6] = BoxVertex(halfX, halfY, 0.0f, colors[1]);
-    verts[7] = BoxVertex(halfX, minY, 0.0f, colors[1]);
+    // face -X
+    verts[8].set(-halfX, -halfY, 0.0f, m_unk_124[2]);
+    verts[9].set(-halfX, -halfY, height, m_unk_124[2]);
+    verts[10].set(-halfX, halfY, height, m_unk_124[2]);
+    verts[11].set(-halfX, halfY, 0.0f, m_unk_124[2]);
 
-    // -X face
-    verts[8] = BoxVertex(minX, minY, 0.0f, colors[2]);
-    verts[9] = BoxVertex(minX, minY, height, colors[2]);
-    verts[10] = BoxVertex(minX, halfY, height, colors[2]);
-    verts[11] = BoxVertex(minX, halfY, 0.0f, colors[2]);
+    // face +Y
+    verts[12].set(-halfX, halfY, 0.0f, m_unk_124[3]);
+    verts[13].set(-halfX, halfY, height, m_unk_124[3]);
+    verts[14].set(halfX, halfY, height, m_unk_124[3]);
+    verts[15].set(halfX, halfY, 0.0f, m_unk_124[3]);
 
-    // +Y face
-    verts[12] = BoxVertex(minX, halfY, 0.0f, colors[3]);
-    verts[13] = BoxVertex(minX, halfY, height, colors[3]);
-    verts[14] = BoxVertex(halfX, halfY, height, colors[3]);
-    verts[15] = BoxVertex(halfX, halfY, 0.0f, colors[3]);
+    // face +X
+    verts[16].set(halfX, -halfY, 0.0f, m_unk_124[4]);
+    verts[17].set(halfX, halfY, 0.0f, m_unk_124[4]);
+    verts[18].set(halfX, halfY, height, m_unk_124[4]);
+    verts[19].set(halfX, -halfY, height, m_unk_124[4]);
 
-    // +X face
-    verts[16] = BoxVertex(halfX, minY, 0.0f, colors[4]);
-    verts[17] = BoxVertex(halfX, halfY, 0.0f, colors[4]);
-    verts[18] = BoxVertex(halfX, halfY, height, colors[4]);
-    verts[19] = BoxVertex(halfX, minY, height, colors[4]);
+    // face -Y
+    verts[20].set(-halfX, -halfY, 0.0f, m_unk_124[5]);
+    verts[21].set(halfX, -halfY, 0.0f, m_unk_124[5]);
+    verts[22].set(halfX, -halfY, height, m_unk_124[5]);
+    verts[23].set(-halfX, -halfY, height, m_unk_124[5]);
 
-    // -Y face
-    verts[20] = BoxVertex(minX, minY, 0.0f, colors[5]);
-    verts[21] = BoxVertex(halfX, minY, 0.0f, colors[5]);
-    verts[22] = BoxVertex(halfX, minY, height, colors[5]);
-    verts[23] = BoxVertex(minX, minY, height, colors[5]);
-
-    vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+    vertexMap.reset(0, kMapWrite);
 }
 
 void CBoxSceneNode::GenerateBoxIndices()
@@ -210,14 +187,36 @@ void CBoxSceneNode::GenerateBoxIndices()
     unsigned short *alphaIndices = reinterpret_cast<unsigned short *>(alphaMap.m_vertex);
 
     for (int face = 0; face < 6; ++face) {
-        unsigned char alpha = static_cast<unsigned char>(m_unk_124[face].getAlpha());
-        int &count = (alpha == 0xff) ? m_unk_184 : m_unk_188;
-        unsigned short *indices = (alpha == 0xff) ? opaqueIndices : alphaIndices;
-        WriteFaceIndices(indices, count, static_cast<unsigned short>(face * 4), m_unk_13C[face]);
+        unsigned short *const indices = m_unk_124[face].getAlpha() == 255 ? opaqueIndices : alphaIndices;
+        int &count = m_unk_124[face].getAlpha() == 255 ? m_unk_184 : m_unk_188;
+        const int base = face * 4;
+        const int &type = m_unk_13C[face];
+        if (type > 0) {
+            if (type == 2 || type == 3) {
+                int idx = count;
+                indices[idx++] = base;
+                indices[idx++] = base + 2;
+                indices[idx++] = base + 1;
+                indices[idx++] = base + 2;
+                indices[idx++] = base;
+                indices[idx++] = base + 3;
+                count = idx;
+            }
+            if (type == 1 || type == 3) {
+                int idx = count;
+                indices[idx++] = base;
+                indices[idx++] = base + 1;
+                indices[idx++] = base + 2;
+                indices[idx++] = base + 2;
+                indices[idx++] = base + 3;
+                indices[idx++] = base;
+                count = idx;
+            }
+        }
     }
 
-    opaqueMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
-    alphaMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+    opaqueMap.reset(0, kMapWrite);
+    alphaMap.reset(0, kMapWrite);
 }
 
 void CBoxSceneNode::render(void *passPtr)

@@ -315,9 +315,12 @@ NativePlaylist::NativePlaylist(NativePlaylist &other)
 RandomGroup::RandomGroup(RandomGroup &other)
     : SegmentGroup(other)
 {
-    for (std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = other.m_unk_24.begin(), end = other.m_unk_24.end(); it != end; ++it) {
+    std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator end = other.m_unk_24.end();
+    for (std::vector<RandomGroupElement *, SAllocator<RandomGroupElement *> >::iterator it = other.m_unk_24.begin(); it != end; ) {
         RandomGroupElement *element = new ((VoxMemHint)0, _VoxNewTag()) RandomGroupElement();
-        *element = **it;
+        RandomGroupElement **src = &*it;
+        ++it;
+        *element = **src;
         m_unk_24.push_back(element);
         ++m_unk_38;
     }
@@ -337,8 +340,8 @@ int RandomGroup::GetActiveElementIndex()
     if (count <= 0)
         return -1;
     int value = rand() % m_unk_48;
-    int weight = 0;
     int i = 0;
+    int weight = 0;
     do {
         weight += m_unk_24[i]->m_unk_4;
         if (value < weight)
@@ -347,6 +350,7 @@ int RandomGroup::GetActiveElementIndex()
     } while (i != count);
     return i;
 }
+
 
 SequentialGroup::~SequentialGroup()
 {
@@ -358,11 +362,12 @@ void NativePlaylist::AddPlaylistElement(PlaylistElementInfos *infos)
     element->m_unk_0 = infos->m_unk_C;
     element->m_unk_8 = infos->m_unk_10;
     element->m_unk_C = infos->m_unk_14;
+    int seqId = infos->m_unk_4;
     element->m_unk_10 = infos->m_unk_18;
     m_unk_30.push_back(element);
 
     if (m_unk_24[infos->m_unk_8]->m_unk_8 == 0) {
-        static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8])->m_unk_24.push_back(infos->m_unk_4);
+        static_cast<SequentialGroup *>(m_unk_24[infos->m_unk_8])->m_unk_24.push_back(seqId);
     } else {
         RandomGroupElement randomElement;
         randomElement.m_unk_0 = infos->m_unk_4;
@@ -407,11 +412,12 @@ void NativePlaylist::SetState(PlaylistState *state)
     RandomGroupState randomState;
     int groupCount = m_unk_24.size();
     for (int i = 0; i < groupCount; ++i) {
-        if (state->m_unk_18->at(i)->m_unk_8 == 0) {
-            static_cast<SequentialGroup *>((*state->m_unk_18)[i])->GetState(&sequentialState);
+        SegmentGroup *group = state->m_unk_18->at(i);
+        if (group->m_unk_8 == 0) {
+            static_cast<SequentialGroup *>(group)->GetState(&sequentialState);
             static_cast<SequentialGroup *>(m_unk_24[i])->SetState(&sequentialState);
         } else {
-            static_cast<RandomGroup *>((*state->m_unk_18)[i])->GetState(&randomState);
+            static_cast<RandomGroup *>(group)->GetState(&randomState);
             static_cast<RandomGroup *>(m_unk_24[i])->SetState(&randomState);
         }
     }
@@ -522,8 +528,7 @@ void NativePlaylist::SetState(NativePlaylist &other)
     m_unk_18 = other.m_unk_18;
     m_unk_1C = other.m_unk_1C;
     m_unk_20 = other.m_unk_20;
-    unsigned int groupCount = m_unk_24.size();
-    for (unsigned int i = 0; i != groupCount; ++i)
+    for (unsigned int i = 0; i != m_unk_24.size(); ++i)
         m_unk_24[i]->SetState(*other.m_unk_24[i]);
 }
 
@@ -594,8 +599,9 @@ PlaylistElement *NativePlaylist::GetPlaylistElement()
     if (m_unk_4 == 0) {
         elementIndex = m_unk_24[m_unk_C]->GetGroupElementPosition();
         if (elementIndex == -1) {
+            const int next = m_unk_C + 1;
             m_unk_18 = m_unk_C;
-            ++m_unk_C;
+            m_unk_C = next;
             if (m_unk_C >= static_cast<int>(m_unk_24.size())) {
                 m_unk_C = 0;
                 m_unk_20 = m_unk_14;
@@ -626,15 +632,15 @@ PlaylistElement *NativePlaylist::GetPlaylistElement()
                 }
             }
             m_unk_18 = m_unk_C;
-            if (m_unk_C + 1 < groupCount) {
-                m_unk_C = m_unk_C + 1;
-            } else {
+            if (!(m_unk_C + groupCount > 1)) {
                 m_unk_C = 0;
+            } else {
+                m_unk_C = m_unk_C + 1;
             }
         }
     }
 
-    if (elementIndex <= -1) {
+    if (elementIndex < 0) {
         return NULL;
     }
 

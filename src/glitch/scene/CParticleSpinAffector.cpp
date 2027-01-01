@@ -1,18 +1,29 @@
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleSpinAffector.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/os/Randomizer.h"
 #include "glitch/scene/SParticle.h"
+#include "glitch/scene/IParticleSpinAffector.h"
+#include "glitch/scene/IParticleAffector.h"
+#include "glitch/io/SAttributeReadWriteOptions.h"
 
+namespace glitch {
+namespace scene {
+static const unsigned int DEFAULT_SPIN_TIME = 1000;
+}
+}
+
+glitch::scene::IParticleSpinAffector::~IParticleSpinAffector()
+{
+}
+
+glitch::scene::IParticleAffector::~IParticleAffector()
+{
+}
 
 float glitch::scene::CParticleSpinAffector::getVariation() const
 {
     return m_variation;
-}
-
-void glitch::scene::CParticleSpinAffector::setVariation(float value)
-{
-    m_variation = value;
 }
 
 float glitch::scene::CParticleSpinAffector::getSpinTime() const
@@ -21,14 +32,27 @@ float glitch::scene::CParticleSpinAffector::getSpinTime() const
     return amount;
 }
 
-namespace glitch { namespace scene {
-
-void CParticleSpinAffector::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
+void glitch::scene::CParticleSpinAffector::setVariation(float value)
 {
-    out->addFloat("SpinTime", m_unk_8);
-    out->addFloat("Variation", m_variation);
+    m_variation = value;
 }
 
+namespace glitch {
+namespace scene {
+void CParticleSpinAffector::setSpinTime(float value)
+{
+    m_unk_8 = static_cast<unsigned int>(value);
+}
+}
+}
+
+int glitch::scene::IParticleSpinAffector::getType() const
+{
+    return 6;
+}
+
+namespace glitch {
+namespace scene {
 int CParticleSpinAffector::deserializeAttributes(int startIndex, io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
     const char *name = in->getAttributeName(startIndex);
@@ -43,20 +67,41 @@ int CParticleSpinAffector::deserializeAttributes(int startIndex, io::IAttributes
     ++startIndex;
     return startIndex;
 }
+}
+}
 
-static const unsigned int DEFAULT_SPIN_TIME = 1000; // milliseconds
+namespace glitch {
+namespace scene {
+void CParticleSpinAffector::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
+{
+    out->addFloat("SpinTime", m_unk_8);
+    out->addFloat("Variation", m_variation);
+}
+}
+}
 
+bool glitch::scene::IParticleAffector::getEnabled() const
+{
+    return m_enabled;
+}
+
+void glitch::scene::IParticleAffector::setEnabled(bool value)
+{
+    m_enabled = value;
+}
+
+namespace glitch {
+namespace scene {
 CParticleSpinAffector::CParticleSpinAffector(unsigned int spinTime, float variation)
     : m_variation(variation)
 {
     m_unk_8 = spinTime ? spinTime : DEFAULT_SPIN_TIME;
 }
-
-void CParticleSpinAffector::setSpinTime(float value)
-{
-    m_unk_8 = static_cast<unsigned int>(value);
+}
 }
 
+namespace glitch {
+namespace scene {
 void CParticleSpinAffector::affect(unsigned int now, SParticle *particles, unsigned int count)
 {
     if (m_enabled) {
@@ -82,9 +127,14 @@ void CParticleSpinAffector::affect(unsigned int now, SParticle *particles, unsig
         }
     }
 }
+}
+}
 
-DEFINED_IN_HEADER(CParticleSpinAffector::~CParticleSpinAffector()
+int glitch::scene::IParticleAffector::deserializeAttributes(int value, glitch::io::IAttributes *attributes, glitch::io::SAttributeReadWriteOptions *attributeReadWriteOptions)
 {
-})
+    return 0;
+}
 
-}}
+void glitch::scene::IParticleAffector::serializeAttributes(glitch::io::IAttributes *attributes, glitch::io::SAttributeReadWriteOptions *attributeReadWriteOptions) const
+{
+}

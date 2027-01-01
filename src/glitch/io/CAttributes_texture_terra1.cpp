@@ -25,7 +25,7 @@ core::stringc toString(const boost::intrusive_ptr<video::ITexture> &texture, vid
         const unsigned short id = texture->m_unk_28;
         const char *text = "<null>";
         if (driver->m_textureManager->get(id)) {
-            const core::stringc *name = reinterpret_cast<const core::stringc *>(&driver->m_textureManager->m_entries[id].m_name->first);
+            const core::stringc *name = reinterpret_cast<const core::stringc *>(&driver->m_textureManager->m_entries[id].m_name->second.m_unk_0);
             if (!name->empty() && name->c_str())
                 text = name->c_str();
         }

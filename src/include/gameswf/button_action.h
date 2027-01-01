@@ -9,13 +9,15 @@ namespace gameswf {
 // size about 0x14 (never allocated alone)
 struct button_action {
     enum condition {
-        IDLE_TO_OVER_UP = 1 << 1,
-        OVER_UP_TO_IDLE = 1 << 2,
-        OVER_UP_TO_OVER_DOWN = 1 << 3,
-        OVER_DOWN_TO_OVER_UP = 1 << 4,
-        OVER_DOWN_TO_OUT_DOWN = 1 << 5,
-        OUT_DOWN_TO_OVER_DOWN = 1 << 6,
-        OUT_DOWN_TO_IDLE = 1 << 7
+        IDLE_TO_OVER_UP = 1 << 0,
+        OVER_UP_TO_IDLE = 1 << 1,
+        OVER_UP_TO_OVER_DOWN = 1 << 2,
+        OVER_DOWN_TO_OVER_UP = 1 << 3,
+        OVER_DOWN_TO_OUT_DOWN = 1 << 4,
+        OUT_DOWN_TO_OVER_DOWN = 1 << 5,
+        OUT_DOWN_TO_IDLE = 1 << 6,
+        IDLE_TO_OVER_DOWN = 1 << 7,
+        OVER_DOWN_TO_IDLE = 1 << 8
     };
 
     ~button_action(); // 0x3f0fd4

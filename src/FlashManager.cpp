@@ -890,10 +890,10 @@ void FlashManager::SetPosition(const char *text, int value, int value2) const
 bool FlashManager::GetBounds(glitch::core::recti &recti2, const char *text) const
 {
     bool ok = m_myMenuFX->GetBounds(recti2, text);
-    recti2.m_unk_0 = static_cast<int>(static_cast<float>(recti2.m_unk_0) / m_unk_B4);
-    recti2.m_unk_4 = static_cast<int>(static_cast<float>(recti2.m_unk_4) / m_unk_B8);
-    recti2.m_unk_8 = static_cast<int>(static_cast<float>(recti2.m_unk_8) / m_unk_B4);
-    recti2.m_unk_C = static_cast<int>(static_cast<float>(recti2.m_unk_C) / m_unk_B8);
+    recti2.UpperLeftCorner.X = static_cast<int>(static_cast<float>(recti2.UpperLeftCorner.X) / m_unk_B4);
+    recti2.UpperLeftCorner.Y = static_cast<int>(static_cast<float>(recti2.UpperLeftCorner.Y) / m_unk_B8);
+    recti2.LowerRightCorner.X = static_cast<int>(static_cast<float>(recti2.LowerRightCorner.X) / m_unk_B4);
+    recti2.LowerRightCorner.Y = static_cast<int>(static_cast<float>(recti2.LowerRightCorner.Y) / m_unk_B8);
     return ok;
 }
 
@@ -1192,7 +1192,7 @@ Menus::MainMenuConfirm *FlashManager::ConfirmForActionMainMenu()
 void FlashManager::SetCustomButtonPosition(int x, int y, int buttonId)
 {
     for (int i = 0; i < m_unk_20C.size(); ++i) {
-        if (m_unk_20C[i]->m_unk_8 == buttonId && m_unk_20C[i]) {
+        if (read_again(m_unk_20C[i]->m_unk_8) == buttonId && m_unk_20C[i]) {
             FlashEventableObject *object = m_unk_20C[i];
             switch (buttonId) {
             case BUTTON_SLOMO:
@@ -1212,6 +1212,7 @@ void FlashManager::SetCustomButtonPosition(int x, int y, int buttonId)
         }
     }
 }
+
 
 void FlashManager::ResetButtonPositions()
 {

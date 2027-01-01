@@ -295,7 +295,7 @@ extern unsigned char s_empty_name[20]; // 0x55d56c size 0x14, type not known
 extern char s_buffer[500]; // 0x55d640 size 0x1f4
 extern unsigned char s_tag_loaders[12]; // 0x55d834 size 0xc, type not known
 extern int s_static_strings; // 0x55d840 size 0x4, type not known
-extern int s_standard_property_map; // 0x55d844 size 0x4, type not known
+extern gameswf::hash<gameswf::tu_stringi, gameswf::as_standard_member, gameswf::stringi_hash_functor<gameswf::tu_stringi> > s_standard_property_map; // 0x55d844 size 0x4
 extern unsigned char s_gameswf_version[20]; // 0x55d848 size 0x14, type not known
 extern int s_shared_libs; // 0x55d85c size 0x4, type not known
 extern unsigned char s_property_names[440]; // 0x55d860 size 0x1b8, type not known

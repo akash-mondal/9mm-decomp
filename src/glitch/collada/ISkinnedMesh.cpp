@@ -20,7 +20,7 @@ const unsigned int SKINNED_ATTRIBUTES = 1 << video::EVA_POSITION | 1 << video::E
 inline unsigned int getAttributeMask(const boost::intrusive_ptr<video::CMaterial> &material)
 {
     const unsigned char technique = material->getTechnique();
-    return material->m_unk_4->getRenderPass(technique, 0).m_shader->m_unk_24;
+    return read_again(material->m_unk_4)->getRenderPass(technique, 0).m_shader->m_unk_24;
 }
 
 }

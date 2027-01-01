@@ -73,8 +73,13 @@ char *CLobbyParameterAndQuery::PackParameter(int &outputLength)
     return result;
 }
 
+CLobbyParameterAndQuery::~CLobbyParameterAndQuery()
+{
+}
+
 CLobbyParameterAndQuery::CLobbyParameterAndQuery()
 {
+    int bufferSize;
     void *file = XP_API_FILE_OPEN("oconf.bar", "r");
     if (!file) {
         XP_DEBUG_OUT("[CLobbyParameterAndQuery] not found \n", "oconf.bar");
@@ -82,13 +87,14 @@ CLobbyParameterAndQuery::CLobbyParameterAndQuery()
     }
 
     int fileLength = XP_API_FILE_GET_LENGTH(file);
-    int bufferSize = fileLength + 1;
+    bufferSize = fileLength + 1;
 
-    char *volatile data = new char[bufferSize];
+    char *data = new char[bufferSize];
     XP_API_MEMSET(data, 0, bufferSize);
     XP_API_FILE_READ(data, fileLength, 1, file);
 
-    char *volatile line = new char[bufferSize];
+    int lineIndex = 1;
+    char *line = new char[bufferSize];
     XP_API_MEMSET(line, 0, bufferSize);
     XP_API_PARSE_DATA(data, line, 0, '\n');
     int lineLength = XP_API_STRLEN(line);
@@ -97,7 +103,6 @@ CLobbyParameterAndQuery::CLobbyParameterAndQuery()
 
     char key[32];
     char value[256];
-    int lineIndex = 1;
     while (lineLength > 0) {
         memset(key, 0, sizeof(key));
         memset(value, 0, sizeof(value));
@@ -110,16 +115,18 @@ CLobbyParameterAndQuery::CLobbyParameterAndQuery()
 
         if (!XP_API_STRCMP(key, "GAME_PARAM_COUNT")) {
             int count = XP_API_ATOI(value);
-            if (count > 10)
-                count = 10;
-            m_unk_4 = count;
+            if (count >= 11)
+                m_unk_4 = 10;
+            else
+                m_unk_4 = count;
         }
 
         if (!XP_API_STRCMP(key, "GAME_PARAM_TYPE")) {
+            int i = 0;
             int valueLength = XP_API_STRLEN(value);
             int typeIndex = 0;
             int tokenStart = 0;
-            for (int i = 0; i < valueLength; i++) {
+            for (; i < valueLength; i++) {
                 int next = i + 1;
                 if ((next == valueLength || value[next] == '|') && typeIndex < m_unk_4) {
                     char token[10];
@@ -140,8 +147,10 @@ CLobbyParameterAndQuery::CLobbyParameterAndQuery()
         lineIndex++;
     }
 
-    delete line;
-    delete data;
+    if (line)
+        delete line;
+    if (data)
+        delete data;
     XP_API_FILE_CLOSE(file);
 
     m_unk_14 = NULL;

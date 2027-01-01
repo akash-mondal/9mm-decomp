@@ -3,6 +3,7 @@
 #include "glitch/io/IAttributes.h"
 #include "glitch/gui/IGUIElement.h"
 #include "glitch/gui/IGUIEnvironment.h"
+#include "glitch/gui/IGUIFont.h"
 #include "glitch/gui/IGUISkin.h"
 #include "glitch/core/SAllocator.h"
 #include "glitch/io/SAttributeReadWriteOptions.h"
@@ -28,10 +29,10 @@ void CGUIModalScreen::updateAbsolutePosition()
 	if (m_iguiElement)
 	{
 		parentRect = m_iguiElement->getAbsolutePosition();
-		m_unk_14.m_unk_0 = 0;
-		m_unk_14.m_unk_4 = 0;
-		m_unk_14.m_unk_8 = parentRect.getWidth();
-		m_unk_14.m_unk_C = parentRect.getHeight();
+		m_unk_14.UpperLeftCorner.X = 0;
+		m_unk_14.UpperLeftCorner.Y = 0;
+		m_unk_14.LowerRightCorner.X = parentRect.getWidth();
+		m_unk_14.LowerRightCorner.Y = parentRect.getHeight();
 	}
 
 	IGUIElement::updateAbsolutePosition();
@@ -74,10 +75,10 @@ void CGUIModalScreen::draw()
 			if ((*it)->isVisible())
 			{
 				r = (*it)->getAbsolutePosition();
-				r.m_unk_8 += 1;
-				r.m_unk_C += 1;
-				r.m_unk_0 -= 1;
-				r.m_unk_4 -= 1;
+				r.LowerRightCorner.X += 1;
+				r.LowerRightCorner.Y += 1;
+				r.UpperLeftCorner.X -= 1;
+				r.UpperLeftCorner.Y -= 1;
 
 				skin->draw2DRectangle(this, c, r, &m_unk_34);
 			}

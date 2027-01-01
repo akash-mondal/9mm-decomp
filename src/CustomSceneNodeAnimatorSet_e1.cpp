@@ -17,7 +17,8 @@ void CustomSceneNodeAnimatorSet::setMotionNode(const char *nodeName)
          ++trackIndex)
     {
         const glitch::collada::SChannel *track = m_animationSet->getAnimationTrack(trackIndex);
-        if (track->m_unk_8 == 1 && strcmp(track->m_unk_4, nodeName) == 0)
+        const bool isWanted = track->m_unk_8 == 1 && strcmp(track->m_unk_4, nodeName) == 0;
+        if (isWanted)
         {
             m_unk_68 = trackIndex;
             break;
@@ -33,7 +34,8 @@ void CustomSceneNodeAnimatorSet::setRotationNode(const char *nodeName)
          ++trackIndex)
     {
         const glitch::collada::SChannel *track = m_animationSet->getAnimationTrack(trackIndex);
-        if (track->m_unk_8 == 5 && strcmp(track->m_unk_4, nodeName) == 0)
+        const bool isWanted = track->m_unk_8 == 5 && strcmp(track->m_unk_4, nodeName) == 0;
+        if (isWanted)
         {
             m_unk_A0 = trackIndex;
             break;
@@ -47,7 +49,7 @@ int CustomSceneNodeAnimatorSet::getClipStart(int animationIndex)
     {
         const glitch::collada::SLibraryAnimationClips *library =
             m_animationSet->getDatabase(databaseIndex)->getAnimationClipLibrary();
-        if (animationIndex < library->m_unk_0)
+        if (animationIndex < read_again(library->m_unk_0))
             return library->m_unk_4[animationIndex].m_unk_4;
         animationIndex -= library->m_unk_0;
     }
@@ -60,7 +62,7 @@ int CustomSceneNodeAnimatorSet::getClipEnd(int animationIndex)
     {
         const glitch::collada::SLibraryAnimationClips *library =
             m_animationSet->getDatabase(databaseIndex)->getAnimationClipLibrary();
-        if (animationIndex < library->m_unk_0)
+        if (animationIndex < read_again(library->m_unk_0))
             return library->m_unk_4[animationIndex].m_unk_8;
         animationIndex -= library->m_unk_0;
     }
@@ -106,21 +108,31 @@ void CustomSceneNodeAnimatorSet::setAnimation(const char *animationName, bool lo
 
 int CustomSceneNodeAnimatorSet::getAnimationId(const char *animationName)
 {
+    int clipIndex;
     int animationOffset = 0;
     for (int databaseIndex = 0; databaseIndex < m_animationSet->getAnimationCount(); ++databaseIndex)
     {
         const glitch::collada::SLibraryAnimationClips *library =
             m_animationSet->getDatabase(databaseIndex)->getAnimationClipLibrary();
-        const int clipCount = library->m_unk_0;
-        for (int clipIndex = 0; clipIndex < clipCount; ++clipIndex)
+        const int clipCount = read_again(library->m_unk_0);
+        clipIndex = 0;
+        bool found = false;
+        for (; clipIndex < clipCount; ++clipIndex)
         {
             if (strcmp(library->m_unk_4[clipIndex].pad_0, animationName) == 0)
-                return animationOffset + clipIndex;
+            {
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            return animationOffset + clipIndex;
         }
         animationOffset += library->m_unk_0;
     }
     return -1;
 }
+
 
 void CustomSceneNodeAnimatorSet::removeBuffers()
 {
@@ -158,12 +170,15 @@ void CustomSceneNodeAnimatorSet::updateRotationNode()
 
     glitch::collada::CTimelineController *timeline =
         static_cast<glitch::collada::CTimelineController *>(m_timelineCtrl);
-    if (timeline->m_unk_40 != 0)
+    if (read_again(timeline->m_unk_40) != 0)
     {
-        float frameValue = static_cast<float>(timeline->m_unk_40);
-        m_unk_CC = deltaX + (m_unk_B4 - m_unk_A8) * frameValue;
-        m_unk_D0 = deltaY + (m_unk_B8 - m_unk_AC) * frameValue;
-        m_unk_D4 = deltaZ + (m_unk_BC - m_unk_B0) * frameValue;
+        const float frameValue = static_cast<float>(timeline->m_unk_40);
+        const float zStep = (m_unk_BC - m_unk_B0) * frameValue;
+        const float yStep = (m_unk_B8 - m_unk_AC) * frameValue;
+        const float xStep = (m_unk_B4 - m_unk_A8) * frameValue;
+        m_unk_CC = deltaX + xStep;
+        m_unk_D0 = deltaY + yStep;
+        m_unk_D4 = deltaZ + zStep;
     }
 
     if ((m_unk_A4 & 1) != 0)
@@ -198,36 +213,40 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
         static_cast<glitch::collada::CTimelineController *>(m_timelineCtrl);
     const int frame = timeline->m_unk_40;
     const int absFrame = frame < 0 ? -frame : frame;
-    if (absFrame <= 1 && frame != 0)
+    if (frame != 0 && absFrame <= 1)
     {
         float frameValue = static_cast<float>(frame);
-        m_unk_94.X = deltaX + (m_unk_7C - m_unk_70) * frameValue;
-        m_unk_94.Y = deltaY + (m_unk_80 - m_unk_74) * frameValue;
-        m_unk_94.Z = deltaZ + (m_unk_84 - m_unk_78) * frameValue;
+        const float zz = deltaZ + (m_unk_84 - m_unk_78) * frameValue;
+        const float yy = deltaY + (m_unk_80 - m_unk_74) * frameValue;
+        const float xx = deltaX + (m_unk_7C - m_unk_70) * frameValue;
+        m_unk_94.X = xx;
+        m_unk_94.Y = yy;
+        m_unk_94.Z = zz;
     }
 
+    glitch::core::vector3df *mv = reinterpret_cast<glitch::core::vector3df *>(motion);
     if ((m_motionParam & 1) != 0)
     {
-        motion[0] = 0.0f;
+        mv->X = 0.0f;
     }
     else
     {
-        motion[0] -= m_unk_70;
+        mv->X -= m_unk_70;
         m_unk_94.X = 0.0f;
     }
 
     if ((m_motionParam & 2) != 0)
     {
-        motion[1] = 0.0f;
+        mv->Y = 0.0f;
     }
     else
     {
-        motion[1] -= m_unk_74;
+        mv->Y -= m_unk_74;
         m_unk_94.Y = 0.0f;
     }
 
     if ((m_motionParam & 4) != 0)
-        motion[2] = m_unk_78;
+        mv->Z = m_unk_78;
     else
         m_unk_94.Z = 0.0f;
 }
@@ -235,4 +254,37 @@ void CustomSceneNodeAnimatorSet::updateMotionNode()
 bool CustomSceneNodeAnimatorSet::isTrackEnabled(int)
 {
     return true;
+}
+
+bool AreNodesNameEqual(char const *a, char const *b)
+{
+    const int lenA = strlen(a);
+    const int lenB = strlen(b);
+    if (strcmp(a, b) == 0)
+        return true;
+    if (lenB + 5 == lenA && strncmp(a, b, lenB) == 0)
+        return strncmp(a + lenA - 5, "-node", 5) == 0;
+    return false;
+}
+
+#include "game/CustomSceneNodeAnimatorMixer.h"
+#include "game/CContainerFilterNode.h"
+
+void CustomSceneNodeAnimatorMixer::AddFilter(int layer, const std::vector<CContainerFilterNode> &filters)
+{
+    if (!(layer >= 0 && (unsigned int)layer < m_unk_28.size())) {
+        printf("assert %s failed(%d) %s\n", "layer >= 0 && layer < Animators.size()", 862, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Glitch/SceneNodes/CustomSceneNodeAnimator.cpp");
+    }
+    glitch::collada::ISceneNodeAnimator *animator = m_unk_28[layer];
+    for (int i = 0; i < animator->getTargetCount(); ++i) {
+        const char *uri = animator->getBindURI(i);
+        m_unk_88[i][layer] = 0;
+        const int count = filters.size();
+        for (int j = 0; j != count; ++j) {
+            if (AreNodesNameEqual(uri, filters[j].m_unk_0.c_str())) {
+                m_unk_88[i][layer] = filters[j].m_unk_4;
+                break;
+            }
+        }
+    }
 }

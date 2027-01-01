@@ -40,11 +40,11 @@ int File::Init(FileReader *reader)
             reader->read(name, (nameLength + 3) & ~3);
             collada::CResFileManager::Inst->get(name, true);
         }
-        reader->seek(sizeof(SHeader), false);
     }
+    reader->seek(sizeof(SHeader), false);
 
     const unsigned int offsetsSize = header->m_offsetCount * sizeof(unsigned int);
-    unsigned int stringsSize = 0;
+    int stringsSize = 0;
     if (ExtractStringTable)
         stringsSize = static_cast<char *>(header->m_root) - header->m_strings;
     m_unk_20 = header->m_sharedSize;
@@ -118,35 +118,41 @@ int File::Init()
 
     if (m_unk_8) {
         // the pointers of this file can lead into its strings, its shared blocks or another file
-        header->m_offsets = static_cast<unsigned int *>(m_unk_8);
+        void *table = m_unk_8;
+        header->m_offsets = reinterpret_cast<char **&>(table);
         const int offsetCount = header->m_offsetCount;
         unsigned int stringsSize = 0;
         if (ExtractStringTable)
             stringsSize = reinterpret_cast<int>(header->m_root) - reinterpret_cast<int>(header->m_strings);
         SizeOfHeader = header->m_headerSize;
-        const unsigned int offsetsEnd = SizeOfHeader + offsetCount * sizeof(unsigned int);
-        const unsigned int stringsEnd = ExtractStringTable ? stringsSize + offsetsEnd : offsetsEnd;
+        const int offsetsEnd = SizeOfHeader + offsetCount * sizeof(unsigned int);
+        unsigned int stringsEnd;
+        if (ExtractStringTable)
+            stringsEnd = stringsSize + offsetsEnd;
+        else
+            stringsEnd = offsetsEnd;
         const char *strings = static_cast<const char *>(m_unk_C);
         ExternalFileOffsetTableSize[header->m_base >> 31] = offsetsEnd;
         ExternalFileStringTableSize[header->m_base >> 31] = stringsEnd;
 
         for (unsigned int i = 0; i < header->m_offsetCount; ++i) {
-            char **slot = reinterpret_cast<char **>(&header->m_offsets[i]);
+            char **slot = &header->m_offsets[i];
+            const unsigned int base = header->m_base;
+            unsigned int offset = reinterpret_cast<unsigned int &>(*slot) - base;
             unsigned int file;
             unsigned int fileBase;
             unsigned int fileOffsetsEnd;
             unsigned int fileStringsEnd;
             bool isExternal;
-
-            unsigned int offset = reinterpret_cast<unsigned int &>(*slot) - header->m_base;
+            int targetBlock = 0;
             if (offset <= m_unk_10) {
                 file = reinterpret_cast<unsigned int>(header);
-                fileBase = header->m_base;
+                fileBase = base;
                 fileOffsetsEnd = offsetsEnd;
                 fileStringsEnd = stringsEnd;
                 isExternal = false;
             } else {
-                offset += header->m_base;
+                offset += base;
                 file = ExternalFilePtr[offset >> 31];
                 fileBase = offset & EXTERNAL_FILE;
                 fileOffsetsEnd = ExternalFileOffsetTableSize[offset >> 31];
@@ -154,92 +160,97 @@ int File::Init()
                 isExternal = true;
             }
 
-            if (offset < fileOffsetsEnd) {
-                *slot += file - fileBase;
-            } else if (offset < stringsEnd && m_unk_C) {
-                const char *source = strings + (offset - fileOffsetsEnd);
-                const int length = reinterpret_cast<const int *>(source)[-1];
-                core::SScopedProcessArray<char> text(length + 1);
-                memcpy(text.get(), source, length);
-                text[length] = 0;
-                const core::SSharedString shared(text.get());
-                m_unk_14.push_back(shared);
-                *slot = const_cast<char *>(shared.c_str());
-            } else if (offset > m_unk_28) {
-                const int sharedCount = m_unk_24;
-                if (sharedCount >= static_cast<int>((offset - m_unk_28 - 4) >> 3))
-                    continue;
-                int block = 0;
-                const unsigned int *ranges = m_unk_30;
-                for (; block < sharedCount - 1; ++block) {
-                    if (offset > ranges[block * 2 + 1] && offset < ranges[block * 2 + 3])
-                        break;
-                }
-                *slot += reinterpret_cast<unsigned int>(m_unk_34[block]) - ranges[block * 2 + 1];
-
-                char **target = reinterpret_cast<char **>(*slot);
-                const unsigned int targetOffset = reinterpret_cast<unsigned int &>(*target) - header->m_base;
-                if (targetOffset > m_unk_28) {
-                    const int last = m_unk_24 - 1;
-                    int targetBlock = 0;
-                    const unsigned int *targetRanges = m_unk_30;
-                    for (; targetBlock < last; ++targetBlock) {
-                        if (targetOffset > targetRanges[targetBlock * 2 + 1] && targetOffset < targetRanges[targetBlock * 2 + 3])
+            if (offset >= fileOffsetsEnd) {
+                if (stringsEnd > offset && m_unk_C) {
+                    const int length = reinterpret_cast<const int *>(strings + (offset - fileOffsetsEnd))[-1];
+                    core::SScopedProcessArray<char> text(length + 1);
+                    memcpy(text.get(), strings + (offset - fileOffsetsEnd), length);
+                    text[length] = 0;
+                    const core::SSharedString shared(text.get());
+                    m_unk_14.push_back(shared);
+                    *slot = const_cast<char *>(shared.c_str());
+                } else if (offset > m_unk_28) {
+                    const int index = (offset - m_unk_28 - 4) >> 3;
+                    if (index <= m_unk_24)
+                        continue;
+                    int block = 0;
+                    for (; block < m_unk_24 - 1; ++block) {
+                        if (offset > m_unk_30[block * 2 + 1] && offset < m_unk_30[block * 2 + 3])
                             break;
                     }
-                    *target += reinterpret_cast<unsigned int>(m_unk_34[targetBlock]) - targetRanges[targetBlock * 2 + 1];
-                    continue;
+                    char **target = reinterpret_cast<char **>(*slot + (reinterpret_cast<int>(m_unk_34[block]) - static_cast<int>(m_unk_30[block * 2 + 1])));
+                    *slot = reinterpret_cast<char *>(target);
+                    offset = reinterpret_cast<unsigned int &>(*target) - header->m_base;
+                    if (offset > m_unk_28) {
+                        const int last = m_unk_24 - 1;
+                        targetBlock = 0;
+                        for (; targetBlock < last; ++targetBlock) {
+                            if (offset > m_unk_30[targetBlock * 2 + 1] && offset < m_unk_30[targetBlock * 2 + 3])
+                                break;
+                        }
+                        *target += reinterpret_cast<int>(m_unk_34[targetBlock]) - static_cast<int>(m_unk_30[targetBlock * 2 + 1]);
+                        continue;
+                    }
+                } else {
+                    *slot += file - (fileStringsEnd - SizeOfHeader) - fileBase;
                 }
             } else {
-                *slot += file - (fileStringsEnd - SizeOfHeader) - fileBase;
+                *slot += file - fileBase;
             }
 
             if (isExternal || i == 0)
                 continue;
 
             // what the pointer leads to is a pointer as well
-            char **target = reinterpret_cast<char **>(*slot);
-            offset = reinterpret_cast<unsigned int &>(*target) - header->m_base;
-            if (offset <= m_unk_10) {
+            char **target = reinterpret_cast<char **&>(*slot);
+            const unsigned int targetBase = header->m_base;
+            unsigned int targetOffset = reinterpret_cast<unsigned int &>(*target) - targetBase;
+            if (targetOffset <= m_unk_10) {
                 file = reinterpret_cast<unsigned int>(header);
-                fileBase = header->m_base;
+                fileBase = targetBase;
                 fileOffsetsEnd = offsetsEnd;
             } else {
-                offset += header->m_base;
-                file = ExternalFilePtr[offset >> 31];
-                fileBase = offset & EXTERNAL_FILE;
-                fileOffsetsEnd = ExternalFileOffsetTableSize[offset >> 31];
-                fileStringsEnd = ExternalFileStringTableSize[offset >> 31];
+                targetOffset += targetBase;
+                file = ExternalFilePtr[targetOffset >> 31];
+                fileBase = targetOffset & EXTERNAL_FILE;
+                fileOffsetsEnd = ExternalFileOffsetTableSize[targetOffset >> 31];
+                fileStringsEnd = ExternalFileStringTableSize[targetOffset >> 31];
             }
 
-            if (fileOffsetsEnd > offset) {
-                *target += file - fileBase;
-            } else if (offset > fileOffsetsEnd && offset < stringsEnd) {
-                const char *source = strings + (offset - fileOffsetsEnd);
-                const int length = reinterpret_cast<const int *>(source)[-1];
-                core::SScopedProcessArray<char> text(length + 1);
-                memcpy(text.get(), source, length);
-                text[length] = 0;
-                const core::SSharedString shared(text.get());
-                m_unk_14.push_back(shared);
-                *reinterpret_cast<const char **>(*slot) = shared.c_str();
-            } else if (offset > m_unk_28) {
-                const int sharedCount = m_unk_24;
-                int block = 0;
-                while (block < sharedCount && m_unk_30[block * 2 + 1] != offset)
-                    ++block;
-                *target += reinterpret_cast<unsigned int>(m_unk_34[block]) - offset + 4;
+            if (fileOffsetsEnd <= targetOffset) {
+                if (targetOffset != fileOffsetsEnd && stringsEnd > targetOffset) {
+                    const int length = reinterpret_cast<const int *>(strings + (targetOffset - fileOffsetsEnd))[-1];
+                    core::SScopedProcessArray<char> text(length + 1);
+                    memcpy(text.get(), strings + (targetOffset - fileOffsetsEnd), length);
+                    text[length] = 0;
+                    const core::SSharedString shared(text.get());
+                    m_unk_14.push_back(shared);
+                    const char *value = shared.c_str();
+                    *reinterpret_cast<const char **>(*slot) = value;
+                } else if (targetOffset > m_unk_28) {
+                    const int sharedCount = m_unk_24;
+                    int block = 0;
+                    for (; block < sharedCount; ++block) {
+                        if (m_unk_30[block * 2 + 1] == targetOffset)
+                            break;
+                    }
+                    const int distance = reinterpret_cast<int>(static_cast<char *>(m_unk_34[block]) - targetOffset + 4);
+                    *target += distance;
+                } else {
+                    fileStringsEnd -= SizeOfHeader;
+                    *target += file - fileStringsEnd - fileBase;
+                }
             } else {
-                *target += file - (fileStringsEnd - SizeOfHeader) - fileBase;
+                *target += file - fileBase;
             }
         }
     } else {
         // everything is in one piece
         const unsigned int base = reinterpret_cast<unsigned int>(header);
-        header->m_offsets = reinterpret_cast<unsigned int *>(reinterpret_cast<unsigned int>(header->m_offsets) + base);
+        header->m_offsets = reinterpret_cast<char **>(reinterpret_cast<unsigned int>(header->m_offsets) + base);
         for (unsigned int i = 0; i < header->m_offsetCount; ++i) {
-            unsigned int *slot = &header->m_offsets[i];
-            *slot = base + *slot;
+            char **slot = &header->m_offsets[i];
+            *slot = reinterpret_cast<char *>(base + reinterpret_cast<unsigned int>(*slot));
             if (i != 0)
                 *reinterpret_cast<unsigned int *>(*slot) += base;
         }

@@ -23,9 +23,9 @@ void heapsort(T *array, int size);
 
 }}
 
-extern SStats Stats;
+SStats Stats;
 
-bool C9mmSceneManager::registerNodeForRendering(
+unsigned int C9mmSceneManager::registerNodeForRendering(
     glitch::scene::ISceneNode *node,
     const boost::intrusive_ptr<glitch::video::CMaterial> &material,
     void *userData,
@@ -155,38 +155,30 @@ C9mmSceneManager::C9mmSceneManager(
 
 void C9mmSceneManager::registerSceneNodes(glitch::scene::ISceneNode *root)
 {
-    if (!root) {
+    if (!root)
         root = m_name;
-    }
 
-    glitch::scene::ISceneNode *const stopParent = root->getParent();
-    glitch::scene::ISceneNode::ChildList::iterator it =
-        glitch::scene::ISceneNode::ChildList::s_iterator_to(*root);
+    glitch::scene::ISceneNode::ChildList::iterator it = glitch::scene::ISceneNode::ChildList::s_iterator_to(*root);
+    glitch::scene::ISceneNode *const top = root->getParent();
+    glitch::scene::ISceneNode *parent = top;
     glitch::scene::ISceneNode::ChildList::iterator end = it;
     ++end;
-    glitch::scene::ISceneNode *parent = stopParent;
-
     do {
-        glitch::scene::ISceneNode *node = &(*it);
-        if ((node->m_unk_108 & 1) != 0 && !isCulled(node) && node->onRegisterSceneNode()) {
-            parent = node;
-            it = node->m_children.begin();
-            end = node->m_children.end();
+        if ((it->m_unk_108 & 1) && !isCulled(&*it) && it->onRegisterSceneNode()) {
+            parent = &*it;
+            end = parent->m_children.end();
+            it = parent->m_children.begin();
         } else {
             ++it;
         }
-
-        while (it == end) {
-            if (parent == stopParent) {
-                return;
-            }
-            glitch::scene::ISceneNode *child = parent;
-            parent = child->getParent();
-            it = glitch::scene::ISceneNode::ChildList::s_iterator_to(*child);
+        while (end == it && parent != top) {
+            glitch::scene::ISceneNode *next = parent->getParent();
+            it = glitch::scene::ISceneNode::ChildList::s_iterator_to(*parent);
             ++it;
-            end = parent->m_children.end();
+            end = next->m_children.end();
+            parent = next;
         }
-    } while (parent != stopParent);
+    } while (parent != top);
 }
 
 bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
@@ -196,6 +188,34 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
     }
 
     switch (node->m_automaticCulling) {
+    case 1: {
+        const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
+        const float minX = box.MinEdge.X;
+        const float minY = box.MinEdge.Y;
+        const float minZ = box.MinEdge.Z;
+        const float maxX = box.MaxEdge.X;
+        const float maxY = box.MaxEdge.Y;
+        const float maxZ = box.MaxEdge.Z;
+        if (m_zoneViewFrustums) {
+            for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
+                const glitch::scene::SViewFrustum &frustum = (*m_zoneViewFrustums)[i];
+                if (minX <= frustum.m_unk_6C.MaxEdge.X &&
+                    minY <= frustum.m_unk_6C.MaxEdge.Y &&
+                    minZ <= frustum.m_unk_6C.MaxEdge.Z &&
+                    frustum.m_unk_6C.MinEdge.X <= maxX &&
+                    frustum.m_unk_6C.MinEdge.Y <= maxY &&
+                    frustum.m_unk_6C.MinEdge.Z <= maxZ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        glitch::scene::CCameraSceneNode *camera = m_cameraSceneNode;
+        if (!camera) {
+            return false;
+        }
+        return !camera->getViewFrustum().intersects3(node->getTransformedBoundingBox());
+    }
     case 2:
         if (m_zoneViewFrustums) {
             for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
@@ -206,14 +226,18 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
             }
             return true;
         }
-        if (!m_cameraSceneNode) {
-            return false;
+        {
+            glitch::scene::CCameraSceneNode *camera = m_cameraSceneNode;
+            if (!camera) {
+                return false;
+            }
+            return !camera->getViewFrustum().intersects3(node->getTransformedBoundingBox());
         }
-        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
 
     case 8:
         if (m_zoneViewFrustums) {
-            for (int i = 0; i < static_cast<int>(m_zoneViewFrustums->size()); ++i) {
+            const int count = static_cast<int>(m_zoneViewFrustums->size());
+            for (int i = 0; i < count; ++i) {
                 const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
                 if ((*m_zoneViewFrustums)[i].intersects3(box)) {
                     return false;
@@ -221,32 +245,13 @@ bool C9mmSceneManager::isCulled(const glitch::scene::ISceneNode *node)
             }
             return true;
         }
-        if (!m_cameraSceneNode) {
-            return false;
-        }
-        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
-
-    case 1: {
-        const glitch::core::aabbox3df &box = node->getTransformedBoundingBox();
-        if (m_zoneViewFrustums) {
-            for (int i = static_cast<int>(m_zoneViewFrustums->size()) - 1; i >= 0; --i) {
-                const glitch::scene::SViewFrustum &frustum = (*m_zoneViewFrustums)[i];
-                if (box.MinEdge.X <= frustum.m_unk_6C.MaxEdge.X &&
-                    box.MinEdge.Y <= frustum.m_unk_6C.MaxEdge.Y &&
-                    box.MinEdge.Z <= frustum.m_unk_6C.MaxEdge.Z &&
-                    frustum.m_unk_6C.MinEdge.X <= box.MaxEdge.X &&
-                    frustum.m_unk_6C.MinEdge.Y <= box.MaxEdge.Y &&
-                    frustum.m_unk_6C.MinEdge.Z <= box.MaxEdge.Z) {
-                    return false;
-                }
+        {
+            glitch::scene::CCameraSceneNode *camera = m_cameraSceneNode;
+            if (!camera) {
+                return false;
             }
-            return true;
+            return !camera->getViewFrustum().intersects3(node->getTransformedBoundingBox());
         }
-        if (!m_cameraSceneNode) {
-            return false;
-        }
-        return !m_cameraSceneNode->getViewFrustum().intersects3(node->getTransformedBoundingBox());
-    }
 
     default:
         return false;
@@ -286,14 +291,16 @@ void C9mmSceneManager::renderLists(glitch::video::IVideoDriver *driver)
                     glitch::core::SAllocator<glitch::scene::CSceneManager::SDistanceNodeEntry> >::iterator it =
             m_unk_48.begin();
         while (it != m_unk_48.end()) {
-            if (it->m_unk_0->getRenderingLayer() == 20000) {
+            if (it->m_unk_0->getRenderingLayer() != 20000) {
+                if (!keptClosest && it->m_unk_0 == closestNode) {
+                    keptClosest = true;
+                    ++it;
+                } else {
+                    it = m_unk_48.erase(it);
+                }
+            } else {
                 it->m_unk_8 += static_cast<double>(maxDist - negOffset);
                 ++it;
-            } else if (!keptClosest && it->m_unk_0 == closestNode) {
-                keptClosest = true;
-                ++it;
-            } else {
-                it = m_unk_48.erase(it);
             }
         }
 

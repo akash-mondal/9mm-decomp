@@ -6,8 +6,7 @@ static const std::bitset<128ul> kEmptyComponentTypes;
 void CComponentListenerArray::RemoveComponent(IComponentEventListener *component)
 {
     int componentType = component->GetType();
-    bool (std::bitset<128ul>::*volatile testType)(size_t) const = &std::bitset<128ul>::test;
-    if (!(m_unk_20.*testType)(componentType)) {
+    if (!m_unk_20.test(componentType)) {
         return;
     }
 

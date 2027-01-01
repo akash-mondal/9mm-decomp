@@ -68,8 +68,12 @@ void character::do_mouse_drag()
         set_matrix(local);
     } else {
         if (!drag.m_unk_4) {
-            drag.m_unk_18 = world_mouse.m_unk_0 - m_matrix->m_unk_8;
-            drag.m_unk_1C = world_mouse.m_unk_4 - m_matrix->m_unk_14;
+            float ox = world_mouse.m_unk_0;
+            ox -= m_matrix->m_unk_8;
+            drag.m_unk_18 = ox;
+            float oy = world_mouse.m_unk_4;
+            oy -= m_matrix->m_unk_14;
+            drag.m_unk_1C = oy;
             drag.m_unk_4 = true;
             set_drag_state(drag);
         }

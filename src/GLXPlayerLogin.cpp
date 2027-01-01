@@ -37,7 +37,8 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
                 values.insert(std::make_pair(key, token));
         }
 
-        std::map<std::string, std::string>::iterator it = values.find("u");
+        std::map<std::string, std::string>::iterator it;
+        it = values.find("u");
         if (it == values.end()) {
             m_glxPlayerObserver->OnRequestFailure(0xf, 0x28);
             return true;
@@ -78,11 +79,9 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
 
         m_unk_40 = true;
         m_glxPlayerObserver->OnRequestSuccess(0xf, m_unk_24, XP_API_STRLEN(m_unk_24));
-        return true;
     } else if (request == 0x11) {
         m_unk_40 = false;
         m_glxPlayerObserver->OnRequestSuccess(0x11, m_unk_24, XP_API_STRLEN(m_unk_24));
-        return true;
     } else if (request == 0x10) {
         char token[4096];
         GetNextResponseToken(token);
@@ -94,8 +93,10 @@ bool GLXPlayerLogin::OnUpdateSuccess(int request)
     } else if (request == 0x5f) {
         processGetProductInfo(m_unk_24);
         return GLXPlayerWebComponent::OnUpdateSuccess(request);
+    } else {
+        return GLXPlayerWebComponent::OnUpdateSuccess(request);
     }
-    return GLXPlayerWebComponent::OnUpdateSuccess(request);
+    return true;
 }
 
 void GLXPlayerLogin::Update()

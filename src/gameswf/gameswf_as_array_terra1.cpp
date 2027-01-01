@@ -26,14 +26,21 @@ static inline int iclamp(int i, int lo, int hi)
     return i;
 }
 
+static inline int iclamp_hi_first(int i, int lo, int hi)
+{
+    const int r = i > hi ? hi : i;
+    return r < lo ? lo : r;
+}
+
 void as_array_splice(const fn_call &fn)
 {
-    as_array *a = (fn.m_as_object && fn.m_as_object->is(0x10)) ? static_cast<as_array *>(fn.m_as_object) : 0;
+    as_object *obj = fn.m_as_object;
+    as_array *a = (obj && obj->is(0x10)) ? static_cast<as_array *>(obj) : 0;
     int size = a->m_unk_4C.size();
 
     int start = 0;
     if (fn.m_unk_10 > 0) {
-        start = static_cast<int>(fn_arg(fn, 0).to_number());
+        start = fn_arg(fn, 0).to_int();
         if (start < 0) {
             start += size;
         }
@@ -41,7 +48,7 @@ void as_array_splice(const fn_call &fn)
 
     int count = size - start;
     if (fn.m_unk_10 > 1) {
-        count = static_cast<int>(fn_arg(fn, 1).to_number());
+        count = fn_arg(fn, 1).to_int();
     }
 
     as_value new_val;
@@ -49,10 +56,11 @@ void as_array_splice(const fn_call &fn)
         new_val = fn_arg(fn, 2);
     }
 
-    int first = iclamp(start, 0, size);
-    int last = iclamp(start + count, 0, size);
+    int first = iclamp_hi_first(start, 0, size);
+    int last = iclamp_hi_first(start + count, 0, size);
 
-    player *p = fn.m_as_environment->get_player();
+    fn.m_as_environment->m_smart_ptr_proxy.check_proxy();
+    player *p = fn.m_as_environment->m_smart_ptr_proxy.m_player;
     smart_ptr<as_array> removed(new (static_cast<swf::MemHint>(0)) as_array(p));
     array<as_value> rest;
     for (int i = 0; i < size; i++) {

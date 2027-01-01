@@ -52,30 +52,33 @@ CDriverBinding::~CDriverBinding()
 
 namespace detail {
 
+static inline SVertexStream *findFirstStream(SVertexStream *stream, unsigned int attributes)
+{
+    while (!(attributes & (1 << stream->m_unk_8)))
+        ++stream;
+    return stream;
+}
+
 boost::intrusive_ptr<IBuffer> clearBuffer(unsigned int first, unsigned int attributes, const boost::intrusive_ptr<CVertexStreams> &streams)
 {
-    SVertexStream *stream = streams->getStreams();
-    for (;; ++stream) {
-        const unsigned int firstAttribute = 1 << stream->m_unk_8;
-        if (attributes & firstAttribute) {
-            boost::intrusive_ptr<IBuffer> buffer = stream->m_unk_0;
-            const int offset = stream->m_unk_E * first;
+    SVertexStream *stream = findFirstStream(streams->getStreams(), attributes);
+    const unsigned int firstAttribute = 1 << stream->m_unk_8;
+    boost::intrusive_ptr<IBuffer> buffer = stream->m_unk_0;
+    const int offset = stream->m_unk_E * first;
+    streams->setStreamBuffer(stream, 0, true);
+    attributes &= ~firstAttribute;
+    stream->m_unk_E = 0;
+    stream->m_unk_4 -= offset;
+    for (; attributes; ++stream) {
+        const unsigned int attribute = 1 << stream->m_unk_8;
+        if (attributes & attribute) {
             streams->setStreamBuffer(stream, 0, true);
-            attributes &= ~firstAttribute;
             stream->m_unk_E = 0;
             stream->m_unk_4 -= offset;
-            for (; attributes; ++stream) {
-                const unsigned int attribute = 1 << stream->m_unk_8;
-                if (attributes & attribute) {
-                    streams->setStreamBuffer(stream, 0, true);
-                    stream->m_unk_E = 0;
-                    stream->m_unk_4 -= offset;
-                    attributes &= ~attribute;
-                }
-            }
-            return buffer;
+            attributes &= ~attribute;
         }
     }
+    return buffer;
 }
 
 }

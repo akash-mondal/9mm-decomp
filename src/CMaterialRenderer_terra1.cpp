@@ -48,7 +48,7 @@ unsigned char countTechniques(const TechniqueList &techniques)
 unsigned short CMaterialRenderer::getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short first) const
 {
     unsigned int result = 0xffff;
-    for (unsigned short id = first; id < m_unk_E; ++id) {
+    for (unsigned short id = first; id < static_cast<unsigned short>(m_unk_E); ++id) {
         if (m_unk_20[id].m_type == type) {
             result = id;
             break;
@@ -61,7 +61,9 @@ unsigned short CMaterialRenderer::getParameterID(const char *name, unsigned shor
 {
     core::SSharedString sharedName(name, false);
     if (!(sharedName == static_cast<const char *>(0))) {
-        for (unsigned short id = first; id < m_unk_E; ++id) {
+        unsigned short count = m_unk_E;
+        for (unsigned short i = first; i < count; ++i) {
+            const int id = i;
             const boost::intrusive_ptr<core::detail::SSharedStringHeapEntry::SData> &data = m_unk_20[id].m_data;
             if (sharedName.c_str() == (data ? reinterpret_cast<const char *>(&data->m_unk_4) : 0))
                 return id;
@@ -74,7 +76,7 @@ unsigned char CMaterialRenderer::getTechniqueID(const char *name) const
 {
     core::SSharedString sharedName(name, false);
     if (!(sharedName == static_cast<const char *>(0))) {
-        for (unsigned char id = 0; id < m_unk_10; ++id) {
+        for (unsigned char id = 0; id != m_unk_10; ++id) {
             if (sharedName.c_str() == m_unk_18[id].m_unk_0.c_str())
                 return id;
         }
@@ -99,14 +101,14 @@ unsigned short CMaterialRenderer::getBindedLightCount(unsigned char technique, u
         return 0;
 
     std::set<unsigned short, std::less<unsigned short>, core::SProcessBufferAllocator<unsigned short> > lights;
-    for (int stage = 0; stage < 2; ++stage) {
+    for (int stage = 0; stage != 2; ++stage) {
         const IShader::SParameterList &list = pass.m_shader->m_parameterLists[stage];
-        const unsigned short count = list.m_count - list.m_automaticCount;
+        unsigned short count = list.m_count - list.m_automaticCount;
         const unsigned short *current = ids;
-        for (unsigned short i = 0; i < count; ++i, ++current) {
+        for (int i = 0; i != count; ++i, ++current) {
             const unsigned short id = *current;
             if (id < m_unk_E && &m_unk_20[id] && m_unk_20[id].m_type == 0x11)
-                lights.insert(id);
+                lights.insert(*current);
         }
     }
     return static_cast<unsigned short>(lights.size());
@@ -152,13 +154,13 @@ CMaterialRenderer::CMaterialRenderer(
             SRenderPass *target = &passes[p];
             const SRenderPass &source = it->m_renderPass[p];
             const unsigned short count = getBindingCount(source.m_shader.get());
-            unsigned short *nextIds;
             SShaderParameterBinding *records;
+            unsigned short *nextIds;
             unsigned short otherCount;
             unsigned short textureCount;
             if (source.m_unk_24) {
-                records = reinterpret_cast<SShaderParameterBinding *>(ids + count);
                 memcpy(ids, bindingIds, count * sizeof(unsigned short));
+                records = reinterpret_cast<SShaderParameterBinding *>(ids + count);
 
                 const unsigned short *currentId = ids;
                 SShaderParameterBinding *record = records;
@@ -186,8 +188,9 @@ CMaterialRenderer::CMaterialRenderer(
                         --globalBegin;
                         const unsigned int globalId = current->m_unk_2 & ~GlobalParameterBit;
                         globalBegin->m_unk_2 = globalId;
-                        const unsigned short stage = current->m_unk_0 >> 15;
-                        const unsigned int index = current->m_unk_0 & 0x7fff;
+                        const unsigned int bits = current->m_unk_0;
+                        const unsigned short stage = bits >> 15;
+                        const unsigned int index = bits & 0x7fff;
                         globalBegin->m_unk_0 = (stage << 15) | index;
                     } else {
                         const unsigned short type = parameters[current->m_unk_2]->m_type;
@@ -235,8 +238,8 @@ CMaterialRenderer::~CMaterialRenderer()
 
     unsigned char techniqueCount = m_unk_10;
     for (unsigned char t = 0; t != techniqueCount; ++t) {
+        unsigned char passCount = m_unk_18[t].m_unk_4;
         const STechnique &technique = m_unk_18[t];
-        unsigned char passCount = technique.m_unk_4;
         for (unsigned char p = 0; p != passCount; ++p) {
             SRenderPass &pass = technique.m_renderPass[p];
             if (m_videoDriver) {
@@ -284,9 +287,10 @@ boost::intrusive_ptr<CMaterialRenderer> CMaterialRenderer::allocate(
 
     char *raw = new char[totalSize];
     if (raw) {
-        result = boost::intrusive_ptr<CMaterialRenderer>(
+        boost::intrusive_ptr<CMaterialRenderer> tmp(
             new (raw) CMaterialRenderer(driver, id, name, techniques, passTotal, parameterCount, parameters, valueBufferSize, bindingCount, bindingIds),
             true);
+        result.swap(tmp);
     }
     return result;
 }

@@ -14,6 +14,15 @@ struct SScopedDriverOption {
         if (videoDriver && m_unk_8 != enabled)
             videoDriver->setOption(option, enabled);
     }) // 0x398858
+    // puts the old value back before the end of the scope
+    FORCE_INLINE void restore()
+    {
+        if (m_videoDriver) {
+            if (m_unk_8 != m_videoDriver->getOption(m_unk_4))
+                m_videoDriver->setOption(m_unk_4, m_unk_8);
+            m_videoDriver = 0;
+        }
+    }
     FORCE_INLINE ~SScopedDriverOption()
     {
         if (m_videoDriver && m_unk_8 != m_videoDriver->getOption(m_unk_4))

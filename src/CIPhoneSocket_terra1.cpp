@@ -34,6 +34,10 @@ static inline in_port_t SwapPort(in_port_t port)
     return static_cast<in_port_t>((port << 8) | (port >> 8));
 }
 
+SockHostEntry *SockUtility::m_hostTable[10];
+volatile int SockUtility::m_hostTableLen;
+volatile int SockUtility::m_gethostbynameState;
+
 void SockUtility::threadGetHostByNameProcess(void *param)
 {
     pthread_setcanceltype(0, NULL);
@@ -42,19 +46,24 @@ void SockUtility::threadGetHostByNameProcess(void *param)
     struct hostent *host = gethostbyname(static_cast<char *>(param));
     pthread_testcancel();
 
-    if (host != NULL && m_hostTableLen < 10)
+    if (host != NULL)
     {
-        m_hostTable[m_hostTableLen] = new SockHostEntry;
-        XP_API_MEMSET(m_hostTable[m_hostTableLen], 0, sizeof(SockHostEntry));
-        m_hostTable[m_hostTableLen]->m_addressLength = host->h_length;
-        m_hostTable[m_hostTableLen]->m_name = XP_API_STRNEW(static_cast<char *>(param));
-        m_hostTable[m_hostTableLen]->m_addresses = new char *[1];
-        m_hostTable[m_hostTableLen]->m_addresses[0] = new char[host->h_length];
-        XP_API_MEMCPY(
-            m_hostTable[m_hostTableLen]->m_addresses[0],
-            host->h_addr_list[0],
-            host->h_length);
-        m_hostTableLen = m_hostTableLen + 1;
+        const int len = m_hostTableLen;
+        if (len < 10)
+        {
+            SockHostEntry **table = m_hostTable;
+            table[len] = new SockHostEntry;
+            XP_API_MEMSET(table[m_hostTableLen], 0, sizeof(SockHostEntry));
+            table[m_hostTableLen]->m_addressLength = host->h_length;
+            table[m_hostTableLen]->m_name = XP_API_STRNEW(static_cast<char *>(param));
+            table[m_hostTableLen]->m_addresses = new char *[1];
+            table[m_hostTableLen]->m_addresses[0] = new char[host->h_length];
+            XP_API_MEMCPY(
+                table[m_hostTableLen]->m_addresses[0],
+                host->h_addr_list[0],
+                host->h_length);
+            m_hostTableLen = m_hostTableLen + 1;
+        }
     }
 
     m_gethostbynameState = 0;
@@ -133,17 +142,18 @@ int CIPhoneSocket::Select(XSocketSelectFlag flag)
     timeval timeout;
     timeout.tv_sec = 0;
     timeout.tv_usec = 0;
+    int ret = -1;
     if (m_socket < 0)
-        return -1;
+        return ret;
 
     memset(&m_fdSet, 0, sizeof(m_fdSet));
     m_fdSet.fds_bits[static_cast<unsigned int>(m_socket) >> 5] |= 1 << (m_socket & 0x1f);
 
     if (flag == XSOCKET_SELECT_FLAG_0)
-        return select(m_socket + 1, &m_fdSet, NULL, NULL, &timeout);
-    if (flag != XSOCKET_SELECT_FLAG_1)
-        return -1;
-    return select(m_socket + 1, NULL, &m_fdSet, NULL, &timeout);
+        ret = select(m_socket + 1, &m_fdSet, NULL, NULL, &timeout);
+    else if (flag == XSOCKET_SELECT_FLAG_1)
+        ret = select(m_socket + 1, NULL, &m_fdSet, NULL, &timeout);
+    return ret;
 }
 
 bool CIPhoneSocket::Connect()
@@ -151,11 +161,13 @@ bool CIPhoneSocket::Connect()
     if (m_unk_848 == 0)
     {
         sockaddr_in address;
-        XP_API_MEMSET(&address, 0, sizeof(address));
+        sockaddr *addr = reinterpret_cast<sockaddr *>(&address);
+        XP_API_MEMSET(addr, 0, sizeof(address));
         address.sin_family = AF_INET;
 
         SockHostEntry *host = reinterpret_cast<SockHostEntry *>(m_unk_C);
-        XP_API_MEMCPY(&address.sin_addr, host->m_addresses[0], host->m_addressLength);
+        char *dst = reinterpret_cast<char *>(&address.sin_addr);
+        XP_API_MEMCPY(dst, host->m_addresses[0], host->m_addressLength);
         address.sin_port = SwapPort(m_unk_10);
 
         if (!SetNonBlocking())
@@ -167,14 +179,16 @@ bool CIPhoneSocket::Connect()
             return false;
         }
 
-        if (connect(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0 &&
-            GetLastError() != EINPROGRESS)
+        if (connect(m_socket, addr, sizeof(address)) < 0)
         {
-            XP_DEBUG_OUT("CIPhoneSocket::Connect() err = %d \n", GetLastError());
-            CloseSocket();
-            m_unk_4 = 7;
-            m_unk_848 = 3;
-            return false;
+            if (GetLastError() != EINPROGRESS)
+            {
+                XP_DEBUG_OUT("CIPhoneSocket::Connect() err = %d \n", GetLastError());
+                CloseSocket();
+                m_unk_4 = 7;
+                m_unk_848 = 3;
+                return false;
+            }
         }
 
         m_unk_848 = 1;
@@ -206,7 +220,14 @@ bool CIPhoneSocket::Connect()
 
     int socketError;
     socklen_t errorLength = sizeof(socketError);
-    if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) < 0 || socketError != 0)
+    if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) < 0)
+    {
+        CloseSocket();
+        m_unk_4 = 7;
+        m_unk_848 = 3;
+        return false;
+    }
+    if (socketError != 0)
     {
         CloseSocket();
         m_unk_4 = 7;
@@ -261,11 +282,13 @@ bool CIPhoneSocket::ConnectByName(char *name, unsigned short port)
         }
 
         sockaddr_in address;
-        XP_API_MEMSET(&address, 0, sizeof(address));
+        sockaddr *addr = reinterpret_cast<sockaddr *>(&address);
+        XP_API_MEMSET(addr, 0, sizeof(address));
         address.sin_family = AF_INET;
 
         SockHostEntry *host = reinterpret_cast<SockHostEntry *>(m_unk_C);
-        XP_API_MEMCPY(&address.sin_addr, host->m_addresses[0], host->m_addressLength);
+        char *dst = reinterpret_cast<char *>(&address.sin_addr);
+        XP_API_MEMCPY(dst, host->m_addresses[0], host->m_addressLength);
         if (port == 0)
             port = m_unk_10;
         address.sin_port = SwapPort(port);
@@ -282,14 +305,16 @@ bool CIPhoneSocket::ConnectByName(char *name, unsigned short port)
             return false;
         }
 
-        if (connect(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0 &&
-            GetLastError() != EINPROGRESS)
+        if (connect(m_socket, addr, sizeof(address)) < 0)
         {
-            XP_DEBUG_OUT("CIPhoneSocket::ConnectByName: connect() err = %d \n", GetLastError());
-            CloseSocket();
-            m_unk_4 = 7;
-            m_unk_848 = 3;
-            return false;
+            if (GetLastError() != EINPROGRESS)
+            {
+                XP_DEBUG_OUT("CIPhoneSocket::ConnectByName: connect() err = %d \n", GetLastError());
+                CloseSocket();
+                m_unk_4 = 7;
+                m_unk_848 = 3;
+                return false;
+            }
         }
 
         m_unk_848 = 1;
@@ -321,7 +346,14 @@ bool CIPhoneSocket::ConnectByName(char *name, unsigned short port)
 
     int socketError;
     socklen_t errorLength = sizeof(socketError);
-    if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) < 0 || socketError != 0)
+    if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, &socketError, &errorLength) < 0)
+    {
+        CloseSocket();
+        m_unk_4 = 7;
+        m_unk_848 = 3;
+        return false;
+    }
+    if (socketError != 0)
     {
         CloseSocket();
         m_unk_4 = 7;
@@ -361,8 +393,8 @@ int CIPhoneSocket::RecvFromUnkownIP(char *buffer, int length, char **ipAddress, 
 {
     sockaddr_in sender = {};
     sender.sin_family = AF_INET;
-    socklen_t senderLength = sizeof(sender);
-    int received = recvfrom(m_socket, buffer, length, 0, reinterpret_cast<sockaddr *>(&sender), &senderLength);
+    int senderLength = sizeof(sender);
+    int received = recvfrom(m_socket, buffer, length, 0, reinterpret_cast<sockaddr *>(&sender), reinterpret_cast<socklen_t *>(&senderLength));
 
     if (received > 0)
     {
@@ -382,8 +414,8 @@ int CIPhoneSocket::RecvFrom(char *buffer, int length)
 {
     sockaddr_in sender = {};
     sender.sin_family = AF_INET;
-    socklen_t senderLength = sizeof(sender);
-    int received = recvfrom(m_socket, buffer, length, 0, reinterpret_cast<sockaddr *>(&sender), &senderLength);
+    int senderLength = sizeof(sender);
+    int received = recvfrom(m_socket, buffer, length, 0, reinterpret_cast<sockaddr *>(&sender), reinterpret_cast<socklen_t *>(&senderLength));
 
     if (received > 0)
     {
@@ -413,15 +445,16 @@ int CIPhoneSocket::Bind(char *ipAddress, unsigned short port)
     setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, &enabled, sizeof(enabled));
 
     int result = bind(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address));
+    ++port;
     int portOffset = 0;
     while (result < 0)
     {
         ++portOffset;
-        ++port;
         address.sin_port = SwapPort(port);
         result = bind(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address));
+        ++port;
     }
-    return originalPort + portOffset;
+    return originalPort + static_cast<unsigned short>(portOffset);
 }
 
 int CIPhoneSocket::ConnectTo(char *ip, int port)
@@ -430,7 +463,8 @@ int CIPhoneSocket::ConnectTo(char *ip, int port)
     if (m_unk_848 == 0)
     {
         sockaddr_in address;
-        XP_API_MEMSET(&address, 0, sizeof(address));
+        sockaddr *pAddress = reinterpret_cast<sockaddr *>(&address);
+        XP_API_MEMSET(pAddress, 0, sizeof(address));
         address.sin_family = AF_INET;
         address.sin_addr.s_addr = inet_addr(ip);
         address.sin_port = SwapPort(port);
@@ -439,10 +473,17 @@ int CIPhoneSocket::ConnectTo(char *ip, int port)
         {
             XP_DEBUG_OUT("CIPhoneSocket::ConnectTo() err : can not set unblock!!!\n");
         }
-        else if (connect(m_socket, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0 &&
-                 GetLastError() != EINPROGRESS)
+        else if (connect(m_socket, pAddress, sizeof(address)) < 0)
         {
-            XP_DEBUG_OUT("CIPhoneSocket::Connect() err = %d \n", GetLastError());
+            if (GetLastError() != EINPROGRESS)
+            {
+                XP_DEBUG_OUT("CIPhoneSocket::Connect() err = %d \n", GetLastError());
+            }
+            else
+            {
+                m_unk_848 = 1;
+                return 0;
+            }
         }
         else
         {
@@ -453,9 +494,12 @@ int CIPhoneSocket::ConnectTo(char *ip, int port)
     else if (m_unk_848 == 1)
     {
         int selected = Select(XSOCKET_SELECT_FLAG_1);
-        if (selected == 0)
+        if (selected < 0)
+        {
+        }
+        else if (selected == 0)
             return 0;
-        if (selected > 0)
+        else
         {
             int socketError;
             socklen_t errorLength = sizeof(socketError);
@@ -489,9 +533,9 @@ CIPhoneSocket *CIPhoneSocket::Accept()
 {
     sockaddr_in clientAddress;
     clientAddress.sin_family = AF_INET;
-    socklen_t clientAddressLength = sizeof(clientAddress);
+    int clientAddressLength = sizeof(clientAddress);
 
-    int acceptedSocket = accept(m_socket, reinterpret_cast<sockaddr *>(&clientAddress), &clientAddressLength);
+    int acceptedSocket = accept(m_socket, reinterpret_cast<sockaddr *>(&clientAddress), reinterpret_cast<socklen_t *>(&clientAddressLength));
     char *ipAddress = inet_ntoa(clientAddress.sin_addr);
     int port = SwapPort(clientAddress.sin_port);
 

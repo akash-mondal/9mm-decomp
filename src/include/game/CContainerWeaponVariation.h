@@ -20,3 +20,7 @@ struct CContainerWeaponVariation {
 SIZE_IS(CContainerWeaponVariation, 0x18);
 AT(CContainerWeaponVariation, m_unk_0, 0x0);
 AT(CContainerWeaponVariation, m_unk_C, 0xC);
+
+inline CContainerWeaponVariation::CContainerWeaponVariation()
+{
+}

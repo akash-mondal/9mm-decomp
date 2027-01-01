@@ -62,9 +62,14 @@ glitch::core::vector3df CSceneCollisionManager::getCollisionResultPosition(glitc
 		radius, direction, slidingSpeed, gravity, triout, outFalling);
 }
 
+static inline bool isValidRadius(const glitch::core::vector3df &r)
+{
+	return r.X != 0.0f && r.Y != 0.0f && r.Z != 0.0f;
+}
+
 glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch::scene::ITriangleSelector *selector, const glitch::core::vector3df &position, const glitch::core::vector3df &radius, const glitch::core::vector3df &velocity, float slidingSpeed, const glitch::core::vector3df &gravity, glitch::core::triangle3df &triout, bool &outFalling)
 {
-	if (!selector || radius.X == 0.0f || radius.Y == 0.0f || radius.Z == 0.0f)
+	if (!selector || !isValidRadius(radius))
 		return position;
 
 	SCollisionData colData;
@@ -76,8 +81,8 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 	colData.m_unk_84 = slidingSpeed;
 	colData.m_unk_80 = 0;
 
-	core::vector3df eSpacePosition = position / radius;
-	core::vector3df eSpaceVelocity = velocity / radius;
+	core::vector3df eSpacePosition = colData.m_unk_18 / colData.m_unk_0;
+	core::vector3df eSpaceVelocity = colData.m_unk_C / colData.m_unk_0;
 
 	core::vector3df finalPos = collideWithWorld(0, colData, eSpacePosition, eSpaceVelocity);
 
@@ -104,7 +109,8 @@ glitch::core::vector3df CSceneCollisionManager::collideEllipsoidWithWorld(glitch
 		triout.pointC *= colData.m_unk_0;
 	}
 
-	return finalPos * colData.m_unk_0;
+	finalPos *= colData.m_unk_0;
+	return finalPos;
 }
 
 glitch::core::vector3df CSceneCollisionManager::collideWithWorld(int recursionDepth, glitch::scene::CSceneCollisionManager::SCollisionData &colData, glitch::core::vector3df pos, glitch::core::vector3df vel)
@@ -199,9 +205,9 @@ CSceneCollisionManager::CSceneCollisionManager(glitch::scene::CSceneManager *sma
 		m_videoDriver->grab();
 }
 
-glitch::core::position2d<int> CSceneCollisionManager::getScreenCoordinatesFrom3DPosition(const glitch::core::vector3df &pos3d, glitch::scene::ICameraSceneNode *camera)
+core::position2d<int> CSceneCollisionManager::getScreenCoordinatesFrom3DPosition(glitch::core::vector3df pos3d, glitch::scene::ICameraSceneNode *camera)
 {
-	if (!m_sceneManager || !m_videoDriver)
+	if (!m_videoDriver || !m_sceneManager)
 		return core::position2d<int>(-1000,-1000);
 
 	if (!camera)
@@ -531,8 +537,9 @@ void CSceneCollisionManager::getPickedNodeBB(glitch::scene::ISceneNode *root, co
 	core::vector3df edges[8];
 
 	ISceneNode::ChildList& children = root->m_children;
+	ISceneNode::ChildList::iterator it, end;
 
-	for (ISceneNode::ChildList::iterator it = children.begin(); it != children.end(); ++it)
+	for (it = children.begin(), end = children.end(); it != end; ++it)
 	{
 		ISceneNode* current = &*it;
 
@@ -540,19 +547,18 @@ void CSceneCollisionManager::getPickedNodeBB(glitch::scene::ISceneNode *root, co
 			(bNoDebugObjects ? !current->isDebugObject() : true) &&
 			(bits==0 || (bits != 0 && (current->getID() & bits))))
 		{
-			// get world to object space transform
 			core::matrix4 mat;
 			if (!current->getAbsoluteTransformation().getInverse(mat))
 				continue;
 
-			// transform vector from world space to object space
-			core::line3df line(ray);
+			core::line3df line;
+			line.start = ray.start;
+			line.end = ray.end;
 			mat.transformVect(line.start);
 			mat.transformVect(line.end);
 
 			const core::aabbox3df& box = current->getBoundingBox();
 
-			// do intersection test in object space
 			float hitNear;
 			float hitFar;
 			if (box.intersectsWithSegment(line, hitNear, hitFar))
@@ -621,9 +627,10 @@ bool CSceneCollisionManager::getCollisionPoint(const glitch::core::line3df &ray,
 	if (totalcnt > (int)m_unk_10.size())
 		m_unk_10.resize(totalcnt);
 
-	const core::aabbox3df box(getLowerCorner(ray), getUpperCorner(ray));
-
 	int cnt = 0;
+	core::aabbox3df box(ray.start);
+	box.addInternalPoint(ray.end);
+
 	selector->getTriangles((&m_unk_10[0]), totalcnt, cnt, box, 0);
 
 	const core::vector3df linevect = ray.getVector().normalize();
@@ -632,8 +639,8 @@ bool CSceneCollisionManager::getCollisionPoint(const glitch::core::line3df &ray,
 	bool found = false;
 	const float raylength = ray.getLengthSQ();
 
-	const float minX = core::min_(ray.start.X, ray.end.X);
-	const float maxX = core::max_(ray.start.X, ray.end.X);
+	const float minX = core::min_(ray.end.X, ray.start.X);
+	const float maxX = core::max_(ray.end.X, ray.start.X);
 	const float minY = core::min_(ray.start.Y, ray.end.Y);
 	const float maxY = core::max_(ray.start.Y, ray.end.Y);
 	const float minZ = core::min_(ray.start.Z, ray.end.Z);
@@ -647,13 +654,14 @@ bool CSceneCollisionManager::getCollisionPoint(const glitch::core::line3df &ray,
 			continue;
 		if(maxX < triangle.pointA.X && maxX < triangle.pointB.X && maxX < triangle.pointC.X)
 			continue;
+		if(minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z)
+			continue;
 		if(minY > triangle.pointA.Y && minY > triangle.pointB.Y && minY > triangle.pointC.Y)
 			continue;
 		if(maxY < triangle.pointA.Y && maxY < triangle.pointB.Y && maxY < triangle.pointC.Y)
 			continue;
-		if(minZ > triangle.pointA.Z && minZ > triangle.pointB.Z && minZ > triangle.pointC.Z)
-			continue;
-		if(maxZ < triangle.pointA.Z && maxZ < triangle.pointB.Z && maxZ < triangle.pointC.Z)
+		const bool outMaxZ = maxZ < triangle.pointA.Z && maxZ < triangle.pointB.Z && maxZ < triangle.pointC.Z;
+		if(outMaxZ)
 			continue;
 
 		if(ray.start.getDistanceFromSQ(triangle.pointA) >= nearest &&

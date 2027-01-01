@@ -87,3 +87,42 @@ bool gameswf::shape_character_def::point_test_local(float value, float value2)
     }
     return 0;
 }
+
+namespace gameswf {
+static __attribute__((regparm(3))) void read_line_styles(array<line_style>* styles, stream* in, int tag_type, movie_definition_sub* m)
+{
+	int count = in->read_u8();
+	if (count == 0xff) {
+		count = in->read_u16();
+	}
+	if (count != 0) {
+		int i = 0;
+		int old = styles->size();
+		styles->resize(count + old);
+		do {
+			(*styles)[old + i].read(in, tag_type, m);
+			i++;
+		} while (i < count);
+	}
+}
+}
+
+namespace gameswf {
+static bool __attribute__((regparm(3))) read_fill_styles(array<fill_style>* styles, stream* in, int tag_type, movie_definition_sub* m)
+{
+	int count = in->read_u8();
+	if (tag_type > 2) {
+		if (count == 0xff) {
+			count = in->read_u16();
+		}
+	}
+	if (count != 0) {
+		int base = styles->size();
+		styles->resize(count + base);
+		for (int i = 0; i < count; i++) {
+			fill_style *fs = &(*styles)[base + i];
+			fs->read(in, tag_type, m);
+		}
+	}
+}
+}

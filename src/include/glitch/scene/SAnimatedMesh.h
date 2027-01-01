@@ -24,6 +24,7 @@ struct SAnimatedMesh : glitch::scene::IAnimatedMesh {
     HEADER_INLINE SAnimatedMesh(const boost::intrusive_ptr<glitch::scene::IMesh> & = 0, glitch::scene::E_ANIMATED_MESH_TYPE = scene::EAMT_0); // 0x342238
     HEADER_INLINE void recalculateBoundingBox(); // 0x34145a
 
+    glitch::core::aabbox3df m_boundingBox; // +0x8
     std::vector<boost::intrusive_ptr<glitch::scene::IMesh>, glitch::core::SAllocator<boost::intrusive_ptr<glitch::scene::IMesh> > > m_unk_20; // +0x20
     glitch::scene::E_ANIMATED_MESH_TYPE m_meshType; // +0x2C
 };

@@ -78,8 +78,10 @@ SSharedStringHeapEntry::SData *SSharedStringHeapEntry::SData::get(const char *te
             inserted.first->commit();
         return inserted.first->m_unk_0;
     }
-    const CSharedStringHeap::Entries::iterator found = entries.find(SSharedStringHeapEntry(&key));
-    return found == entries.end() ? 0 : found->m_unk_0;
+    CSharedStringHeap::Entries::iterator found = entries.find(SSharedStringHeapEntry(&key));
+    if (found == entries.end())
+        return 0;
+    return found->m_unk_0;
 }
 
 void SSharedStringHeapEntry::commit() const

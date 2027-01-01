@@ -47,6 +47,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include "glitch/core/SSharedString.h"
 
 extern int g_ScreenW;
 extern int g_ScreenH;
@@ -309,9 +310,6 @@ void CWeaponManager::AcquireTarget(float radius)
             if (m_unk_216)
                 m_unk_215 = false;
             ReleaseTarget();
-            m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
-        } else {
-            m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
         }
     }
 
@@ -405,6 +403,7 @@ void CWeaponManager::AcquireTarget(float radius)
             m_unk_1E4.smooth(screenPosition, Application::GetInstance()->m_unk_70, 0.5f, 500);
         else
             m_unk_1E4.smooth(screenPosition, Application::GetInstance()->m_unk_70, 0.6f, 500);
+        m_unk_1D4 = m_unk_4C.m_unk_0 != NULL;
     }
 
     if (!m_unk_4C.m_unk_0 && !m_unk_104.m_unk_0 && radius == 0.0f) {
@@ -422,19 +421,23 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
     if (!AimAssist())
         return;
 
-    CGameObject *player = CLevel::GetLevel()->GetPlayer();
     glitch::core::vector3df targetPosition;
     int targetDistance;
     CGameObject *target;
+    CGameObject *player = CLevel::GetLevel()->GetPlayer();
     CGameObject *lockedTarget = m_unk_104.m_unk_0;
     if (lockedTarget) {
         CSoldierAIComponent *soldier = static_cast<CSoldierAIComponent *>(lockedTarget->GetComponent(COMPONENT_SOLDIER_AI));
-        if (soldier)
-            targetPosition = soldier->m_unk_58->getAbsolutePosition();
-        else
+        if (soldier) {
+            const glitch::core::vector3df soldierPosition = soldier->m_unk_58->getAbsolutePosition();
+            targetPosition = soldierPosition;
+            target = lockedTarget;
+            targetDistance = 10;
+        } else {
             targetPosition = lockedTarget->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, lockedTarget->GetHeight() * 0.8f);
-        target = lockedTarget;
-        targetDistance = 10;
+            target = lockedTarget;
+            targetDistance = 10;
+        }
     } else {
         CZonesManager *zones = CZonesManager::GetInstance();
         target = NULL;
@@ -472,17 +475,18 @@ void CWeaponManager::AutoTurnPlayerToEnemy()
                 if (aimDirection.dotProduct((position - m_unk_A8.start).normalize()) < 0.5f)
                     continue;
 
-                int x = 0;
                 int y = 0;
+                int x = 0;
                 if (!CLevel::GetLevel()->GetScreenCoordinatesFrom3DPosition(position, x, y))
                     continue;
-                if (x < 40 || y < 10 || x > g_ScreenW - 40 || y > g_ScreenH - 10)
+                const int screenH = g_ScreenH;
+                const int screenW = g_ScreenW;
+                if (x < 40 || y < 10 || x > screenW - 40 || y > screenH - 10)
                     continue;
                 const int distance = (x - 240) * (x - 240) + (y - 160) * (y - 160);
                 if (distance >= targetDistance)
                     continue;
-                const glitch::core::vector3df eyes = player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, player->GetHeight());
-                if (CLevel::GetLevel()->VisibilityCheck(eyes, player->m_unk_CC, glitch::core::vector3df(position), enemy->m_unk_CC, true, true)) {
+                if (CLevel::GetLevel()->VisibilityCheck((player->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, player->GetHeight())), player->m_unk_CC, glitch::core::vector3df(position), enemy->m_unk_CC, true, true)) {
                     targetPosition = position;
                     target = enemy;
                     targetDistance = distance;
@@ -799,14 +803,14 @@ void CWeaponManager::PickUpWeapon(int weaponId, bool dropCurrent)
     if (!newWeapon)
         return;
 
-    CWeaponComponent *component = GetWeaponOf(newWeapon);
-    component->Init();
+    CWeaponComponent *newComponent = GetWeaponOf(newWeapon);
+    newComponent->Init();
     ReloadWeapon(newWeapon);
 
-    CGameObject *currentWeapon = GetWeaponObjectFromType(component->m_componentWeapon->m_unk_4);
+    CGameObject *currentWeapon = GetWeaponObjectFromType(newComponent->m_componentWeapon->m_unk_4);
     if (currentWeapon)
     {
-        component = GetWeaponOf(currentWeapon);
+        CWeaponComponent *component = GetWeaponOf(currentWeapon);
         if (dropCurrent)
         {
             const int pickupId = component->m_componentWeapon->m_unk_60;
@@ -818,20 +822,21 @@ void CWeaponManager::PickUpWeapon(int weaponId, bool dropCurrent)
             pickup->SetPosition(CLevel::GetLevel()->GetPlayer()->m_unk_58);
             pickup->SetRotation(glitch::core::vector3df(0.0f, 0.0f, static_cast<float>(random(0, 360))));
         }
-        RestoreLoadedAmmo(component);
+        RestoreLoadedAmmo(GetWeaponOf(currentWeapon));
         ReplaceWeapon(currentWeapon, newWeapon);
     }
     else if (m_unk_28.empty() ||
-             GetWeaponOf(m_unk_28.back())->m_componentWeapon->m_unk_4 < component->m_componentWeapon->m_unk_4)
+             GetWeaponOf(m_unk_28.back())->m_componentWeapon->m_unk_4 < newComponent->m_componentWeapon->m_unk_4)
     {
         m_unk_28.push_back(newWeapon);
     }
     else
     {
         // the weapons are sorted by their type
-        for (std::vector<CGameObject *>::iterator position = m_unk_28.begin(); position != m_unk_28.end(); position++)
+        std::vector<CGameObject *>::iterator endIt = m_unk_28.end();
+        for (std::vector<CGameObject *>::iterator position = m_unk_28.begin(); position != endIt; position++)
         {
-            if (GetWeaponOf(*position)->m_componentWeapon->m_unk_4 > component->m_componentWeapon->m_unk_4)
+            if (GetWeaponOf(*position)->m_componentWeapon->m_unk_4 > newComponent->m_componentWeapon->m_unk_4)
             {
                 m_unk_28.insert(position, newWeapon);
                 break;

@@ -844,35 +844,34 @@ void CMotionComponent::JumpRight()
 {
     const int objectId = IComponent::m_gameObject->m_unk_54;
     m_unk_20 = false;
-    if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh()) {
+    if (!IComponent::m_gameObject->m_unk_CC->GetNavMesh() || !IComponent::m_gameObject->m_npcAnimationComponent) {
         m_unk_20 = true;
         StopMotion(false);
         return;
     }
 
     float closestX, closestY, closestZ;
-    if (IComponent::m_gameObject->m_npcAnimationComponent) {
-        m_unk_44 = 0.0f;
-        m_unk_70 = IComponent::m_gameObject->m_unk_9C;
-        m_unk_7C = IComponent::m_gameObject->m_unk_58;
+    m_unk_44 = 0.0f;
+    m_unk_70 = IComponent::m_gameObject->m_unk_9C;
+    m_unk_7C = IComponent::m_gameObject->m_unk_58;
 
-        glitch::core::vector3df motion(0.0f, 0.0f, 0.0f);
-        IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(
-            IComponent::m_gameObject->m_npcAnimationComponent->GetAnimnationIdFromName(
-                IComponent::m_gameObject->m_npcAnimationComponent->GetRightJumpAnim()),
-            motion);
-        m_unk_88 = motion.getLength();
+    glitch::core::vector3df motion(0.0f, 0.0f, 0.0f);
+    IComponent::m_gameObject->m_npcAnimationComponent->GetMotionVector(
+        IComponent::m_gameObject->m_npcAnimationComponent->GetAnimnationIdFromName(
+            IComponent::m_gameObject->m_npcAnimationComponent->GetRightJumpAnim()),
+        motion);
+    m_unk_88 = motion.getLength();
 
-        glitch::core::vector3df target = m_unk_7C + m_unk_70 * m_unk_88;
-        const glitch::core::vector3df closest = IComponent::m_gameObject->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target);
-        closestX = closest.X;
-        closestY = closest.Y;
-        closestZ = closest.Z;
-    }
+    glitch::core::vector3df target = m_unk_7C + m_unk_70 * m_unk_88;
+    const glitch::core::vector3df closest = IComponent::m_gameObject->m_unk_CC->GetNavMesh()->GetClosestPointOnMesh(target);
+    closestX = closest.X;
+    closestY = closest.Y;
+    closestZ = closest.Z;
 
+    const float curZ = m_unk_7C.Z;
     if (objectId != 7324) {
         const float difference =
-            (m_unk_7C - glitch::core::vector3df(closestX, closestY, m_unk_7C.Z)).getLengthSQ() - m_unk_88 * m_unk_88;
+            (m_unk_7C - glitch::core::vector3df(closestX, closestY, curZ)).getLengthSQ() - m_unk_88 * m_unk_88;
         if ((difference < 0.0f ? -difference : difference) > 3.0f) {
             m_unk_20 = true;
             StopMotion(false);
@@ -887,12 +886,7 @@ void CMotionComponent::JumpRight()
     glitch::core::vector3df hit(0.0f, 0.0f, 0.0f);
     glitch::core::triangle3df triangle;
     ECollisionTypes type;
-    glitch::core::vector3df end;
-    if (objectId != 7324)
-        end = m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88;
-    else
-        end = glitch::core::vector3df(closestX, closestY, closestZ);
-    if (CLevel::GetLevel()->RayCollision(m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f), end, hit, triangle, type, false, false)) {
+    if (CLevel::GetLevel()->RayCollision(glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_7C, objectId != 7324 ? m_unk_7C + glitch::core::vector3df(0.0f, 0.0f, 40.0f) + m_unk_70 * m_unk_88 : glitch::core::vector3df(closestX, closestY, closestZ), hit, triangle, type, false, false)) {
         m_unk_20 = true;
         StopMotion(false);
         return;
@@ -1352,9 +1346,12 @@ void CMotionComponent::UpdateRotation(int dt)
 bool CMotionComponent::IsMotionFinished(void *component)
 {
     CMotionComponent *motion = static_cast<CMotionComponent *>(component);
-    if (!motion)
-        return true;
-    return motion->m_unk_24 == MOTION_IDLE;
+    unsigned char result = 1;
+    if (motion) {
+        int state = motion->m_unk_24;
+        result = state == MOTION_IDLE;
+    }
+    return result;
 }
 
 CMotionComponent::CMotionComponent(CGameObject *owner)
@@ -1417,7 +1414,10 @@ bool CMotionComponent::IsRotationFinished(void *component)
     CMotionComponent *motion = static_cast<CMotionComponent *>(component);
     if (!motion)
         return true;
-    return !motion->IsRotating();
+    const unsigned int flags = motion->m_unk_10C;
+    if ((flags & 0x38) != 0 || (*reinterpret_cast<const unsigned char *>(&motion->m_unk_10C) & 1) != 0)
+        return false;
+    return (flags & 6) == 0;
 }
 
 void CMotionComponent::RenderDebug()

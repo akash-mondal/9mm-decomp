@@ -7,6 +7,7 @@
 namespace vox {
 // size about 0x10 (never allocated alone)
 struct StreamInterface {
+    StreamInterface() : m_unk_4(0) {}
     virtual ~StreamInterface() {} // slot +0x00
     HEADER_INLINE virtual void Init(); // slot +0x08 0x1dd6f6
     HEADER_INLINE virtual void Shutdown(); // slot +0x0C 0x1dd6fc

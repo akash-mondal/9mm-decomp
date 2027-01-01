@@ -153,7 +153,7 @@ void CPlaneSceneNode::GenerateBoxVertices()
     vertices[3].z = 0.0f;
     vertices[3].color = m_gameObject.raw();
 
-    vertexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+    vertexMap.reset(0, kMapWrite);
     m_unk_14C.get()->bind(true);
     m_unk_148.get()->updateStates(false);
 }
@@ -169,29 +169,31 @@ void CPlaneSceneNode::GenerateBoxIndices()
     m_unk_15C = 0;
 
     MapBufferWrite indexMap(m_unk_150, kMapWrite);
-    unsigned short *indices = reinterpret_cast<unsigned short *>(indexMap.m_vertex);
+    unsigned short *const indices = reinterpret_cast<unsigned short *>(indexMap.m_vertex);
 
     if (m_unk_124 == 0 || m_unk_124 == 2) {
-        indices[m_unk_15C + 0] = 0;
-        indices[m_unk_15C + 1] = 1;
-        indices[m_unk_15C + 2] = 2;
-        indices[m_unk_15C + 3] = 2;
-        indices[m_unk_15C + 4] = 3;
-        indices[m_unk_15C + 5] = 0;
-        m_unk_15C += 6;
+        int idx = m_unk_15C;
+        indices[idx++] = 0;
+        indices[idx++] = 1;
+        indices[idx++] = 2;
+        indices[idx++] = 2;
+        indices[idx++] = 3;
+        indices[idx++] = 0;
+        m_unk_15C = idx;
     }
 
     if (m_unk_124 == 1 || m_unk_124 == 2) {
-        indices[m_unk_15C + 0] = 0;
-        indices[m_unk_15C + 1] = 2;
-        indices[m_unk_15C + 2] = 1;
-        indices[m_unk_15C + 3] = 2;
-        indices[m_unk_15C + 4] = 0;
-        indices[m_unk_15C + 5] = 3;
-        m_unk_15C += 6;
+        int idx = m_unk_15C;
+        indices[idx++] = 0;
+        indices[idx++] = 2;
+        indices[idx++] = 1;
+        indices[idx++] = 2;
+        indices[idx++] = 0;
+        indices[idx++] = 3;
+        m_unk_15C = idx;
     }
 
-    indexMap.reset(boost::intrusive_ptr<glitch::video::IBuffer>(), kMapWrite);
+    indexMap.reset(0, kMapWrite);
 }
 
 void CPlaneSceneNode::render(void *)

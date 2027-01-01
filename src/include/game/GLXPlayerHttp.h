@@ -3,9 +3,10 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "game/GLXPlayerSocketObserver.h"
 
 // size 0x428
-struct GLXPlayerHttp {
+struct GLXPlayerHttp : GLXPlayerSocketObserver {
     virtual char *GetRequestData(); // slot +0x00 0x2021ce
     virtual int GetRequestLength(); // slot +0x04 0x202590
     virtual void SetResponseData(char *, int); // slot +0x08 0x2025b4

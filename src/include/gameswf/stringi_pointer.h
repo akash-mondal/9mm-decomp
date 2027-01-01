@@ -7,6 +7,8 @@
 namespace gameswf {
 // size about 0x4 (never allocated alone)
 struct stringi_pointer {
+    FORCE_INLINE stringi_pointer() {}
+    FORCE_INLINE stringi_pointer(const gameswf::tu_string *name) : m_tu_string(const_cast<gameswf::tu_string *>(name)) {}
     HEADER_INLINE int operator==(const gameswf::stringi_pointer &) const; // 0x3d9a4c
 
     gameswf::tu_string *m_tu_string; // +0x0

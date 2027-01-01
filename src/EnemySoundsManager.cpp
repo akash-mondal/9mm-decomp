@@ -434,9 +434,7 @@ void EnemySoundsManager::InitSounds()
 void EnemySoundsManager::PlayHurtSound(int enemyType, glitch::core::vector3df position)
 {
     const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_0;
-    if (sounds.empty())
-        return;
-    if (m_unk_72C < m_unk_728)
+    if (sounds.begin() == sounds.end() || m_unk_72C < m_unk_728)
         return;
 
     m_unk_72C = 0;
@@ -453,20 +451,20 @@ void EnemySoundsManager::PlayDieSound(int enemyType, glitch::core::vector3df pos
                                       CGameObject *object)
 {
     if (m_unk_758 == object) {
+        const long long handleId = m_unk_75C;
         const char *stoppedSound = m_unk_764.c_str();
         if (!VoxSoundManager::Singleton) {
             printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
                    "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
         }
-        VoxSoundManager::Singleton->StopByHandleId(stoppedSound, m_unk_75C, 5);
+        VoxSoundManager::Singleton->StopByHandleId(stoppedSound, handleId, 5);
     }
 
-    const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_C;
-    if (sounds.empty())
+    if (m_unk_0[enemyType].m_unk_C.empty())
         return;
 
-    int soundIndex = getRand(0, static_cast<int>(sounds.size()) - 1);
-    const char *sound = sounds[soundIndex].c_str();
+    int soundIndex = getRand(0, static_cast<int>(m_unk_0[enemyType].m_unk_C.size()) - 1);
+    const char *sound = m_unk_0[enemyType].m_unk_C[soundIndex].c_str();
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
                "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Audio/VoxSoundManager.h");
@@ -480,15 +478,12 @@ void EnemySoundsManager::PlayKillSound(int enemyType, glitch::core::vector3df po
         return;
     }
 
-    if (m_unk_754 == entityId) {
-        const char *currentTalk = m_unk_0[m_unk_750].m_unk_18[m_unk_74C].c_str();
-        if (GetSoundManager()->IsPlaying(currentTalk)) {
-            return;
-        }
+    if (m_unk_754 == entityId && GetSoundManager()->IsPlaying(m_unk_0[m_unk_750].m_unk_18[m_unk_74C].c_str())) {
+        return;
     }
 
     int index = getRand(0, static_cast<int>(m_unk_0[enemyType].m_unk_24.size()) - 1);
-    if (m_unk_730 >= 0) {
+    if (m_unk_730 > -1) {
         m_unk_738 = index;
         m_unk_73C = enemyType;
         m_unk_740 = position;
@@ -502,13 +497,11 @@ void EnemySoundsManager::PlayKillSound(int enemyType, glitch::core::vector3df po
 void EnemySoundsManager::PlaySupportSound(int enemyType, glitch::core::vector3df position)
 {
     const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_30;
-    if (sounds.empty())
-        return;
-    if (m_unk_724 < m_unk_720)
+    if (sounds.empty() || m_unk_724 < m_unk_720)
         return;
 
     m_unk_724 = 0;
-    int soundIndex = getRand(0, static_cast<int>(sounds.size()) - 1);
+    unsigned int soundIndex = getRand(0, static_cast<int>(sounds.size()) - 1);
     const char *sound = sounds[soundIndex].c_str();
     if (!VoxSoundManager::Singleton) {
         printf("assert %s failed(%d) %s\n", "0 != Singleton", 61,
@@ -521,9 +514,7 @@ void EnemySoundsManager::PlayHelpSound(int enemyType, int soundIndex,
                                        glitch::core::vector3df position)
 {
     const std::vector<std::string> &sounds = m_unk_0[enemyType].m_unk_48;
-    if (sounds.empty())
-        return;
-    if (m_unk_724 < m_unk_720)
+    if (sounds.empty() || m_unk_724 < m_unk_720)
         return;
 
     m_unk_724 = 0;

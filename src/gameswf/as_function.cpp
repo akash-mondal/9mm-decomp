@@ -13,8 +13,7 @@ static char buffer[50];
 
 void as_function::this_alive()
 {
-    if (m_smart_ptr_proxy.get_ptr() &&
-        m_unk_34 == m_smart_ptr_proxy.m_player->m_unk_30)
+    if (m_smart_ptr_proxy.get_ptr() && m_unk_34 == reinterpret_cast<player *>(m_smart_ptr_proxy.proxy().m_player)->m_unk_30)
         return;
     as_object::this_alive();
     if (m_unk_38.get_ptr())

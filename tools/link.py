@@ -8,6 +8,7 @@ At the end the program is written again with these ranges blanked and filled fro
 import sys,os,re,json,struct,collections,hashlib,subprocess,pickle,time,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import t9,m9,fast,gen,tu,nine as g
+import links_replay
 class Orig:
     def __init__(s):
         s.d=open(t9.R+'/game/9mm','rb').read(); d=s.d; p=28; s.sec=[]; ind=0
@@ -366,7 +367,7 @@ def asm(F,text,k,start=''):
         if not e0: return e0,x
     p=F.w+'/y'; open(p+'.cpp','w').write(m9.conv(text))
     if not os.path.exists(F.w+'/pre.h'): open(F.w+'/pre.h','w').write(m9.PRE)
-    try: r=subprocess.run([m9.G+'/cc1plus',*F.A,*fast.OPT[k],'-include',F.w+'/pre.h',p+'.cpp','-o',p+'.s'],capture_output=True,text=True,timeout=90,env={'PATH':'/usr/bin:/bin',**({} if start=='' else {'PEEP_START':str(start)})})
+    try: r=subprocess.run([m9.G+'/cc1plus',*F.A,*fast.OPT[k],*(('-frtti',) if k=='p' else ()),'-include',F.w+'/pre.h',p+'.cpp','-o',p+'.s'],capture_output=True,text=True,timeout=90,env={'PATH':'/usr/bin:/bin',**({} if start=='' else {'PEEP_START':str(start)})})
     except subprocess.TimeoutExpired: return 'took too long',None
     if r.returncode:
         return ('\n'.join(re.sub(r'^\S*?([\w.]+:\d+:)',r'\1',l) for l in r.stderr.splitlines() if 'error' in l)[:900],None)
@@ -453,10 +454,18 @@ def order(F,text,A):
         else:
             for i in ii: o[i]=None
     return o,None
+ALT=[None]
+def between(m,i):
+    """(address, number) that sorts a function without an address between its neighbours in the text, for texts with falling and with rising addresses"""
+    k=[j for j in sorted(m) if m[j]]
+    if not k: return None
+    up=sum(m[x]<m[y] for x,y in zip(k,k[1:]))*2>len(k)-1; b=[j for j in k if j<i]; f=[j for j in k if j>i]
+    if up: return (m[b[-1]],i) if b else (m[f[0]],i-10**6)
+    return (m[f[0]],10**6-i) if f else (m[b[-1]],-i)
 def merged(F,u):
     """-> (text, problem)"""
     d=g.W(); R=files(d,u); FA={a:f for f,A in R.items() for a in A}
-    seen=set(); inc=[]; dec=[]; fns={}; loose=[]; S,E=u['start'],u['end']
+    seen=set(); inc=[]; dec=[]; fns={}; loose=[]; S,E=u['start'],u['end']; at={}; ALT[0]=None
     for f in sorted(R,key=lambda f:-max(R[f])):
         try: t=open(g.SRC/f).read()
         except OSError: continue
@@ -471,9 +480,12 @@ def merged(F,u):
                 sg=flat(p[3])
                 if sg in seen or a in FA and FA[a]!=f and FA[a] in R: continue # the text that counts is the one of the registered file
                 seen.add(sg)
-                if a is None: loose.append(p[1]); continue
+                if a is None: loose.append(p[1]); at[p[1]]=between(m,i); continue
                 if S<=a<E: fns[a]=p[1]
                 elif a not in FA: loose.append(p[1]) # defined here too, registered with another file (inline in a header of the original)
+    if any(at.values()): # functions that the linker of the original threw away: at their place in the text
+        X=[(a,0,x) for a,x in fns.items()]+[(*at[x],x) for x in loose if at.get(x)]
+        ALT[0]='\n'.join(inc)+'\n\n'+'\n'.join(dec)+'\n\n'+'\n\n'.join(x[2] for x in sorted(X,key=lambda x:x[:2],reverse=True))+'\n\n'+'\n\n'.join(x for x in loose if not at.get(x))+'\n'
     return '\n'.join(inc)+'\n\n'+'\n'.join(dec)+'\n\n'+'\n\n'.join(fns[a] for a in sorted(fns,reverse=True))+'\n'+('\n// place unknown\n'+'\n\n'.join(loose)+'\n' if loose else ''),None
 VH='#include "glitch/ps/PSConstants.h"\n'
 def variants(u,t):
@@ -606,7 +618,7 @@ def one(u,F=None):
     better=lambda r,b:r is not None and (b is None or (not r[0],r[2]['text'],-len(r[0]))>(not b[0],b[2]['text'],-len(b[0])))
     try:
         t,e=merged(F,u); best=None; fail=e
-        for own,q in [] if e else [(o,q) for o in (True,False) for q in variants(u,t)]:
+        for own,q in [] if e else [(o,q) for o in (True,False) for q in [*(variants(u,ALT[0]) if ALT[0] else []),*variants(u,t)]]:
             OWN[0]=own; p,e,q=build_(F,u,q)
             if own and e: fail=e; continue
             if e:
@@ -641,6 +653,8 @@ def one(u,F=None):
                 h=best[2]['how']
                 r=result(q,h['own'],h['ascending'])
                 if r and not r[0]: best=r
+        best=links_replay.retry(best,result,gen.PA)
+        best=links_replay.retry_primary(u,best,result,g.SRC)
         return (u['id'],*best)
     except Exception as z:
         OWN[0]=False; MORE[0]=0; F.A=A0
@@ -657,7 +671,7 @@ def commit():
     U=json.load(open(t9.R+'/notes/tu.json')); res=pickle.load(open('/dev/shm/9mm/link.pkl','rb')); d=g.W(); F=fast.Fast(); n=0; sf=t9.R+'/notes/start.json'; ST=json.load(open(sf)) if os.path.exists(sf) else {}; busy={r[0] for r in d.execute("select file from unit where state='claimed'")}
     for i,(bad,out,st,text) in res.items():
         u=U[i]; R=files(d,u)
-        if bad: continue
+        if bad or st.get('primary_source'): continue  # keep other units' sources and weak registrations intact
         if not R:
             if str(u['start']) in ST: continue
             m=re.match(r'_?_?ZNK?(\d+)(.*)',re.sub(r'^__GLOBAL__I_','',t9.info()['F'][u['init'][-1]][0]) if u['init'] else ''); q=''
@@ -762,9 +776,11 @@ def cachekey(d,u):
         for b,_,F in sorted(os.walk(g.INC[1])):
             for f in sorted(F):
                 if f.endswith('.h'): h.update(f.encode()+open(b+'/'+f,'rb').read())
-        for f in ('link','fast','m9','t9','gen','nine'): h.update(open(f'{t9.R}/tools/{f}.py','rb').read())
+        for f in ('link','links_replay','fast','m9','t9','gen','nine'): h.update(open(f'{t9.R}/tools/{f}.py','rb').read())
         h.update(os.path.realpath(fast.O+'/now').encode()); STAMP[0]=h.hexdigest()
     h=hashlib.sha1((STAMP[0]+json.dumps(u,sort_keys=True)).encode())
+    primary=links_replay.PRIMARY.get(u['id'])
+    if primary and (g.SRC/primary).is_file(): h.update((g.SRC/primary).read_bytes())
     for f,A in sorted(files(d,u).items()): h.update((f+str(A)).encode()+(open(g.SRC/f,'rb').read() if (g.SRC/f).exists() else b''))
     return h.hexdigest()
 def store(p,x):

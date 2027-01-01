@@ -10,7 +10,8 @@
 #include "glitch/video/CMaterial.h"
 #include "glitch/video/CMaterialVertexAttributeMap.h"
 #include "glitch/video/IVideoDriver.h"
-#include "glitch/scene/ITimeController.h"
+#include "functions.h"
+#include "globals.h"
 
 using namespace glitch;
 

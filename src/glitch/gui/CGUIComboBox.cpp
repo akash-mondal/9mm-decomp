@@ -298,11 +298,11 @@ CGUIComboBox::CGUIComboBox(glitch::gui::IGUIEnvironment *environment, glitch::gu
 		width = skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH);
 
 	core::recti r;
-	r.m_unk_0 = rectangle.getWidth() - width - 2;
-	r.m_unk_8 = rectangle.getWidth() - 2;
+	r.UpperLeftCorner.X = rectangle.getWidth() - width - 2;
+	r.LowerRightCorner.X = rectangle.getWidth() - 2;
 	
-	r.m_unk_4 = 2;
-	r.m_unk_C = rectangle.getHeight() - 2;
+	r.UpperLeftCorner.Y = 2;
+	r.LowerRightCorner.Y = rectangle.getHeight() - 2;
 
 	m_unk_BC = m_cguiEnvironment->addButton(r, this, -1, L"");
 	if (skin && skin->getSpriteBank())
@@ -315,10 +315,10 @@ CGUIComboBox::CGUIComboBox(glitch::gui::IGUIEnvironment *environment, glitch::gu
 	m_unk_BC->setSubElement(true);
 	m_unk_BC->setTabStop(false);
 
-	r.m_unk_0 = 2;
-	r.m_unk_4 = 2;
-	r.m_unk_8 = m_unk_14.getWidth() - (m_unk_BC->getAbsolutePosition().getWidth() + 2);
-	r.m_unk_C = m_unk_14.getHeight() - 2;
+	r.UpperLeftCorner.X = 2;
+	r.UpperLeftCorner.Y = 2;
+	r.LowerRightCorner.X = m_unk_14.getWidth() - (m_unk_BC->getAbsolutePosition().getWidth() + 2);
+	r.LowerRightCorner.Y = m_unk_14.getHeight() - 2;
 
 	m_cguiStaticText = m_cguiEnvironment->addStaticText(L"", r, false, false, this, -1, false);
 	m_cguiStaticText->setSubElement(true);

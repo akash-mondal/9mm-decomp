@@ -181,19 +181,19 @@ glitch::gui::IGUITab *CGUITabControl::addTab(const wchar_t *caption, int id)
 	core::recti r;
 	if ( m_tabVerticalAlignment == EGUIA_UPPER_LEFT )
 	{
-		r.m_unk_0 = 1;
-		r.m_unk_4 = m_tabHeight;
+		r.UpperLeftCorner.X = 1;
+		r.UpperLeftCorner.Y = m_tabHeight;
 
-		r.m_unk_8 = m_unk_24.getWidth()-1;
-		r.m_unk_C = m_unk_24.getHeight()-1;
+		r.LowerRightCorner.X = m_unk_24.getWidth()-1;
+		r.LowerRightCorner.Y = m_unk_24.getHeight()-1;
 	}
 	else
 	{
-		r.m_unk_0 = 1;
-		r.m_unk_4 = 1;
+		r.UpperLeftCorner.X = 1;
+		r.UpperLeftCorner.Y = 1;
 
-		r.m_unk_8 = m_unk_24.getWidth()-1;
-		r.m_unk_C = m_unk_24.getHeight()-m_tabHeight;
+		r.LowerRightCorner.X = m_unk_24.getWidth()-1;
+		r.LowerRightCorner.Y = m_unk_24.getHeight()-m_tabHeight;
 	}
 
 	CGUITab* tab = new CGUITab(m_unk_BC.size(), m_cguiEnvironment, this, r, id);
@@ -286,26 +286,25 @@ void CGUITabControl::draw()
 	
 	if ( m_tabVerticalAlignment == EGUIA_UPPER_LEFT )
 	{
-		frameRect.m_unk_4 += 2;
-		frameRect.m_unk_C = frameRect.m_unk_4 + m_tabHeight;
+		frameRect.UpperLeftCorner.Y += 2;
+		frameRect.LowerRightCorner.Y = frameRect.UpperLeftCorner.Y + m_tabHeight;
 	}
 	else
 	{
-		frameRect.m_unk_4 = frameRect.m_unk_C - m_tabHeight - 1;
-		frameRect.m_unk_C -= 2;
+		frameRect.UpperLeftCorner.Y = frameRect.LowerRightCorner.Y - m_tabHeight - 1;
+		frameRect.LowerRightCorner.Y -= 2;
 	}
 
 	core::recti tr;
-	int pos = frameRect.m_unk_0 + 2;
+	int pos = frameRect.UpperLeftCorner.X + 2;
 
 	// left and right pos of the active tab
 	int left = 0;
 	int right = 0;
 
-	//const wchar_t* activetext = 0;
 	CGUITab *activeTab = 0;
 
-	for (unsigned int i=0; i<m_unk_BC.size(); ++i)
+	for (unsigned int i=m_unk_E4; i<m_unk_BC.size(); ++i)
 	{
 		// get Text
 		const wchar_t* text = 0;
@@ -315,21 +314,20 @@ void CGUITabControl::draw()
 		// get text length
 		int len = font->getDimension(text).Width + m_tabExtraWidth;
 
-		frameRect.m_unk_8 += len;
+		frameRect.LowerRightCorner.X += len;
 
-		frameRect.m_unk_0 = pos;
-		frameRect.m_unk_8 = frameRect.m_unk_0 + len;
+		frameRect.UpperLeftCorner.X = pos;
+		frameRect.LowerRightCorner.X = frameRect.UpperLeftCorner.X + len;
 
-		if ( m_unk_CE && pos > frameRect.m_unk_8 )
+		if ( m_unk_CE && pos > frameRect.LowerRightCorner.X )
 			break;
 
 		pos += len;
 
 		if ((int)i == m_activeTab)
 		{
-			left = frameRect.m_unk_0;
-			right = frameRect.m_unk_8;
-			//activetext = text;
+			left = frameRect.UpperLeftCorner.X;
+			right = frameRect.LowerRightCorner.X;
 			activeTab = m_unk_BC[i];
 		}
 		else
@@ -348,9 +346,9 @@ void CGUITabControl::draw()
 		// draw upper highlight frame
 		if ( m_tabVerticalAlignment == EGUIA_UPPER_LEFT )
 		{
-			frameRect.m_unk_0 = left-2;
-			frameRect.m_unk_8 = right+2;
-			frameRect.m_unk_4 -= 2;
+			frameRect.UpperLeftCorner.X = left-2;
+			frameRect.LowerRightCorner.X = right+2;
+			frameRect.UpperLeftCorner.Y -= 2;
 
 			skin->draw3DTabButton(this, true, frameRect, &m_unk_34, m_tabVerticalAlignment);
 			
@@ -358,22 +356,22 @@ void CGUITabControl::draw()
 			font->draw(activeTab->getText(), frameRect, activeTab->getTextColor(),
 				true, true, &m_unk_34);
 
-			tr.m_unk_0 = m_unk_24.m_unk_0;
-			tr.m_unk_8 = left - 1;
-			tr.m_unk_4 = frameRect.m_unk_C - 1;
-			tr.m_unk_C = frameRect.m_unk_C;
+			tr.UpperLeftCorner.X = m_unk_24.UpperLeftCorner.X;
+			tr.LowerRightCorner.X = left - 1;
+			tr.UpperLeftCorner.Y = frameRect.LowerRightCorner.Y - 1;
+			tr.LowerRightCorner.Y = frameRect.LowerRightCorner.Y;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DHIGHLIGHT), tr, &m_unk_34);
 
-			tr.m_unk_0 = right;
-			tr.m_unk_8 = m_unk_24.m_unk_8;
+			tr.UpperLeftCorner.X = right;
+			tr.LowerRightCorner.X = m_unk_24.LowerRightCorner.X;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DHIGHLIGHT), tr, &m_unk_34);
 		}
 		else
 		{
 
-			frameRect.m_unk_0 = left-2;
-			frameRect.m_unk_8 = right+2;
-			frameRect.m_unk_C += 2;
+			frameRect.UpperLeftCorner.X = left-2;
+			frameRect.LowerRightCorner.X = right+2;
+			frameRect.LowerRightCorner.Y += 2;
 
 			skin->draw3DTabButton(this, true, frameRect, &m_unk_34, m_tabVerticalAlignment);
 			
@@ -381,14 +379,14 @@ void CGUITabControl::draw()
 			font->draw(activeTab->getText(), frameRect, activeTab->getTextColor(),
 				true, true, &m_unk_34);
 
-			tr.m_unk_0 = m_unk_24.m_unk_0;
-			tr.m_unk_8 = left - 1;
-			tr.m_unk_4 = frameRect.m_unk_4 - 1;
-			tr.m_unk_C = frameRect.m_unk_4;
+			tr.UpperLeftCorner.X = m_unk_24.UpperLeftCorner.X;
+			tr.LowerRightCorner.X = left - 1;
+			tr.UpperLeftCorner.Y = frameRect.UpperLeftCorner.Y - 1;
+			tr.LowerRightCorner.Y = frameRect.UpperLeftCorner.Y;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DDARK_SHADOW), tr, &m_unk_34);
 
-			tr.m_unk_0 = right;
-			tr.m_unk_8 = m_unk_24.m_unk_8;
+			tr.UpperLeftCorner.X = right;
+			tr.LowerRightCorner.X = m_unk_24.LowerRightCorner.X;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DDARK_SHADOW), tr, &m_unk_34);
 		}
 	}
@@ -396,18 +394,18 @@ void CGUITabControl::draw()
 	{
 		if ( m_tabVerticalAlignment == EGUIA_UPPER_LEFT )
 		{
-			tr.m_unk_0 = m_unk_24.m_unk_0;
-			tr.m_unk_8 = m_unk_24.m_unk_8;
-			tr.m_unk_4 = frameRect.m_unk_C - 1;
-			tr.m_unk_C = frameRect.m_unk_C;
+			tr.UpperLeftCorner.X = m_unk_24.UpperLeftCorner.X;
+			tr.LowerRightCorner.X = m_unk_24.LowerRightCorner.X;
+			tr.UpperLeftCorner.Y = frameRect.LowerRightCorner.Y - 1;
+			tr.LowerRightCorner.Y = frameRect.LowerRightCorner.Y;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DHIGHLIGHT), tr, &m_unk_34);
 		}
 		else
 		{
-			tr.m_unk_0 = m_unk_24.m_unk_0;
-			tr.m_unk_8 = 1000;
-			tr.m_unk_4 = frameRect.m_unk_4 - 1;
-			tr.m_unk_C = frameRect.m_unk_4;
+			tr.UpperLeftCorner.X = m_unk_24.UpperLeftCorner.X;
+			tr.LowerRightCorner.X = 1000;
+			tr.UpperLeftCorner.Y = frameRect.UpperLeftCorner.Y - 1;
+			tr.LowerRightCorner.Y = frameRect.UpperLeftCorner.Y;
 			video::C2DDriver::draw2DRectangle(driver, skin->getColor(EGUIDC_3_DDARK_SHADOW), tr, &m_unk_34);
 		}
 	}
@@ -453,8 +451,8 @@ bool CGUITabControl::setActiveTab(glitch::gui::IGUIElement *tab)
 
 void CGUITabControl::removeChild(glitch::gui::IGUIElement *child)
 {
-	unsigned int i=0;
 	bool isTab = false;
+	unsigned int i=0;
 
 	while (i<m_unk_BC.size())
 	{
@@ -653,15 +651,15 @@ bool CGUITabControl::selectTab(glitch::core::position2d<int> p)
 
 	if ( m_tabVerticalAlignment == EGUIA_UPPER_LEFT )
 	{
-		frameRect.m_unk_4 += 2;
-		frameRect.m_unk_C = frameRect.m_unk_4 + m_tabHeight;
+		frameRect.UpperLeftCorner.Y += 2;
+		frameRect.LowerRightCorner.Y = frameRect.UpperLeftCorner.Y + m_tabHeight;
 	}
 	else
 	{
-		frameRect.m_unk_4 = frameRect.m_unk_C - m_tabHeight;
+		frameRect.UpperLeftCorner.Y = frameRect.LowerRightCorner.Y - m_tabHeight;
 	}
 
-	int pos = frameRect.m_unk_0 + 2;
+	int pos = frameRect.UpperLeftCorner.X + 2;
 
 	if (!frameRect.isPointInside(p))
 		return false;
@@ -675,10 +673,10 @@ bool CGUITabControl::selectTab(glitch::core::position2d<int> p)
 
 		// get text length
 		int len = font->getDimension(text).Width + m_tabExtraWidth;
-		frameRect.m_unk_0 = pos;
-		frameRect.m_unk_8 = frameRect.m_unk_0 + len;
+		frameRect.UpperLeftCorner.X = pos;
+		frameRect.LowerRightCorner.X = frameRect.UpperLeftCorner.X + len;
 
-		if ( m_unk_CE && pos > m_unk_24.m_unk_8)
+		if ( m_unk_CE && pos > m_unk_24.LowerRightCorner.X)
 			return false;
 
 		pos += len;
@@ -713,29 +711,28 @@ bool CGUITabControl::needScrollControl(int startIndex, bool withScrollControl)
 	if (!font)
 		return false;
 
-	int pos = frameRect.m_unk_0 + 2;
+	int pos = frameRect.UpperLeftCorner.X + 2;
 
 	for (int i=startIndex; i<(int)m_unk_BC.size(); ++i)
 	{
 		// get Text
 		const wchar_t* text = 0;
-		if (m_unk_BC[i])
-			text = m_unk_BC[i]->getText();
+		CGUITab *const tab = m_unk_BC[i];
+		if (tab)
+			text = tab->getText();
 
 		// get text length
 		int len = font->getDimension(text).Width + m_tabExtraWidth;
 
-		frameRect.m_unk_8 += len;
+		const int right = pos + len;
 
-		frameRect.m_unk_0 = pos;
-		frameRect.m_unk_8 = frameRect.m_unk_0 + len;
-		pos += len;
-
-		if ( withScrollControl && pos > m_unk_24.m_unk_8 - m_unk_E0)
+		if ( withScrollControl && right > m_unk_24.LowerRightCorner.X - m_unk_E0)
 			return true;
 
-		if ( !withScrollControl && pos > m_unk_24.m_unk_8 )
+		if ( !withScrollControl && right > m_unk_24.LowerRightCorner.X )
 			return true;
+
+		pos = right;
 	}
 
 	return false;
@@ -802,8 +799,12 @@ CGUITab::CGUITab(int number, glitch::gui::IGUIEnvironment *environment, glitch::
 	IGUISkin* skin = environment->getSkin();
 	if (skin)
 		m_textColor = skin->getColor(EGUIDC_BUTTON_TEXT);
-	else
-		m_textColor.set(255,0,0,0);
+	else {
+		m_textColor.setAlpha(255);
+		m_textColor.setRed(0);
+		m_textColor.setGreen(0);
+		m_textColor.setBlue(0);
+	}
 }
 
 }}

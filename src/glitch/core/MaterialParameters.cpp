@@ -182,13 +182,16 @@ void copyMaterialParameters(const boost::intrusive_ptr<video::CMaterial> &target
     const unsigned short *targetIds = getParameterIds(target.get());
     const unsigned short *sourceIds = getParameterIds(source.get());
     const video::SRenderPass &pass = target->m_unk_4->getRenderPass(target->getTechnique(), 0);
+    unsigned short i;
 
-    for (int stage = 0; stage < StageCount; ++stage) {
-        const unsigned short count = pass.m_shader->m_parameterLists[stage].m_count;
-        for (unsigned short i = 0; i != count; ++i) {
-            const unsigned short targetIndex = targetIds[i];
+    for (int stage = 0; stage != StageCount; ++stage) {
+        unsigned short count = pass.m_shader->m_parameterLists[stage].m_count;
+        const unsigned short *tp = targetIds;
+        const unsigned short *sp = sourceIds;
+        for (i = 0; i != count; ++i, ++tp, ++sp) {
+            const unsigned short targetIndex = *tp;
             const video::SShaderParameterDef *targetDef = target->getParameterDef(targetIndex);
-            const unsigned short sourceIndex = sourceIds[i];
+            const unsigned short sourceIndex = *sp;
             const video::SShaderParameterDef *sourceDef = source->getParameterDef(sourceIndex);
             if (targetDef && sourceDef)
                 copyParameter(target, targetIndex, source, sourceIndex);
@@ -202,8 +205,9 @@ bool copyParameter(const boost::intrusive_ptr<video::CMaterial> &target, unsigne
     const boost::intrusive_ptr<const video::CMaterial> &source, unsigned short sourceId)
 {
     const video::SShaderParameterDef *sourceDef = source->getParameterDef(sourceId);
+    unsigned int sourceCount;
     const unsigned int targetCount = target->getParameterDef(targetId)->m_arraySize;
-    const unsigned int sourceCount = sourceDef->m_arraySize;
+    sourceCount = sourceDef->m_arraySize;
     const unsigned int count = min_(targetCount, sourceCount);
 
     for (unsigned int i = 0; i != count; ++i) {
@@ -352,7 +356,7 @@ int overridePrimitiveStream(const video::CPrimitiveStream &source, unsigned int 
     unsigned int targetTriangle, int vertexOffset)
 {
     video::CPrimitiveStream::SMapBuffer<unsigned short> targetIndices(target, video::EBMA_2);
-    unsigned short *const first = targetIndices.m_unk_4 + targetTriangle * VerticesPerTriangle;
+    unsigned short *first = targetIndices.m_unk_4 + targetTriangle * VerticesPerTriangle;
     int written = 0;
     if (source.m_buffer) {
         const unsigned int count = end - begin;

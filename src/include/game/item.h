@@ -6,11 +6,11 @@
 
 // size 0x30
 struct item {
-    HEADER_INLINE item(); // 0x1fc304
-    HEADER_INLINE item(const item &); // 0x1fc590
+    HEADER_IMPLICIT(HEADER_INLINE item();) // 0x1fc304
+    HEADER_IMPLICIT(HEADER_INLINE item(const item &);) // 0x1fc590
     HEADER_IMPLICIT(HEADER_INLINE ~item();) // 0x20f48c
     void read(const slim::XmlNode *); // 0x1fbe16
-    HEADER_INLINE item &operator=(const item &); // 0x1fc33e
+    HEADER_IMPLICIT(HEADER_INLINE item &operator=(const item &);) // 0x1fc33e
 
     std::string m_unk_0; // +0x0
     std::string m_unk_4; // +0x4

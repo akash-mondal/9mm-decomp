@@ -24,7 +24,30 @@ namespace os {
 
 template<typename T0> core::vector3d<T0> byteswap(const core::vector3d<T0> &value)
 {
-    return core::vector3d<T0>(byteswap(value.X), byteswap(value.Y), byteswap(value.Z));
+    unsigned int r;
+    unsigned char *d = reinterpret_cast<unsigned char *>(&r);
+    const unsigned char *s = reinterpret_cast<const unsigned char *>(&value.Z);
+    r = 0;
+    d[0] = s[3];
+    d[1] = s[2];
+    d[2] = s[1];
+    d[3] = s[0];
+    const T0 z = *reinterpret_cast<const T0 *>(&r);
+    s = reinterpret_cast<const unsigned char *>(&value.Y);
+    r = 0;
+    d[0] = s[3];
+    d[1] = s[2];
+    d[2] = s[1];
+    d[3] = s[0];
+    const T0 y = *reinterpret_cast<const T0 *>(&r);
+    s = reinterpret_cast<const unsigned char *>(&value.X);
+    r = 0;
+    d[0] = s[3];
+    d[1] = s[2];
+    d[2] = s[1];
+    d[3] = s[0];
+    const T0 x = *reinterpret_cast<const T0 *>(&r);
+    return core::vector3d<T0>(x, y, z);
 }
 
 }
@@ -57,12 +80,6 @@ inline unsigned int getPadding(unsigned int offset, unsigned int alignment)
     return (alignment - offset % alignment) % alignment;
 }
 
-inline int getIndexTypeSize(unsigned int type)
-{
-    static const int sizes[] = { 1, 2, 4 };
-    return sizes[type];
-}
-
 inline unsigned int getSavedIndexSize(video::E_INDEX_TYPE type)
 {
     switch (static_cast<int>(type)) {
@@ -81,22 +98,22 @@ inline unsigned int getSavedIndexSize(video::E_INDEX_TYPE type)
 // attribute; they stand behind the streams.
 inline core::vector3df &getOffset(const video::CVertexStreams *streams)
 {
-    return reinterpret_cast<core::vector3df *>(streams->m_unk_10)[0];
+    return streams->m_transformations[0];
 }
 
 inline core::vector3df &getScale(const video::CVertexStreams *streams)
 {
-    return reinterpret_cast<core::vector3df *>(streams->m_unk_10)[1];
+    return streams->m_transformations[1];
 }
 
 inline core::vector3df &getAttributeOffset(const video::CVertexStreams *streams, unsigned int attribute)
 {
-    return reinterpret_cast<core::vector3df *>(streams->m_unk_10)[2 * attribute + 2];
+    return streams->m_transformations[2 * attribute + 2];
 }
 
 inline core::vector3df &getAttributeScale(const video::CVertexStreams *streams, unsigned int attribute)
 {
-    return (reinterpret_cast<core::vector3df *>(streams->m_unk_10) + 3)[2 * attribute];
+    return (streams->m_transformations + 3)[2 * attribute];
 }
 
 }
@@ -112,26 +129,23 @@ void SStreamItrLoader::loadAndAdvance(IReadFile *file, bool swapEndian)
         switch (m_unk_16) {
         case 2:
             for (unsigned short i = 0; i < m_unk_14; ++i) {
-                unsigned short &value = reinterpret_cast<unsigned short &>(m_unk_0);
-                file->read(&value, sizeof(value));
-                value = os::byteswap(value);
-                reinterpret_cast<unsigned short *>(m_unk_10)[i] = value;
+                file->read(&m_value.m_short, sizeof(m_value.m_short));
+                m_value.m_short = os::byteswap(m_value.m_short);
+                reinterpret_cast<unsigned short *>(m_unk_10)[i] = m_value.m_short;
             }
             break;
         case 4:
             for (unsigned short i = 0; i < m_unk_14; ++i) {
-                unsigned int &value = reinterpret_cast<unsigned int &>(m_unk_0);
-                file->read(&value, sizeof(value));
-                value = os::byteswap(value);
-                reinterpret_cast<unsigned int *>(m_unk_10)[i] = value;
+                file->read(&m_value.m_int, sizeof(m_value.m_int));
+                m_value.m_int = os::byteswap(m_value.m_int);
+                reinterpret_cast<unsigned int *>(m_unk_10)[i] = m_value.m_int;
             }
             break;
         case 8:
             for (unsigned short i = 0; i < m_unk_14; ++i) {
-                unsigned long long &value = reinterpret_cast<unsigned long long &>(m_unk_0);
-                file->read(&value, sizeof(value));
-                value = os::byteswap(value);
-                reinterpret_cast<unsigned long long *>(m_unk_10)[i] = value;
+                file->read(&m_value.m_long, sizeof(m_value.m_long));
+                m_value.m_long = os::byteswap(m_value.m_long);
+                reinterpret_cast<unsigned long long *>(m_unk_10)[i] = m_value.m_long;
             }
             break;
         }
@@ -212,12 +226,15 @@ boost::intrusive_ptr<video::CVertexStreams> loadVS(IReadFile *file, bool swapEnd
 
     core::vector3df value(0.0f, 0.0f, 0.0f);
     file->read(&value, sizeof(value));
-    if (swapEndian)
+    if (swapEndian) {
         value = os::byteswap(value);
-    getOffset(streams.get()) = value;
-    file->read(&value, sizeof(value));
-    if (swapEndian)
+        getOffset(streams.get()) = value;
+        file->read(&value, sizeof(value));
         value = os::byteswap(value);
+    } else {
+        getOffset(streams.get()) = value;
+        file->read(&value, sizeof(value));
+    }
     getScale(streams.get()) = value;
 
     for (unsigned char i = 0; i < streams->m_unk_C; ++i) {
@@ -265,19 +282,21 @@ boost::intrusive_ptr<video::CVertexStreams> loadVS(IReadFile *file, bool swapEnd
 
     unsigned int index = 0;
     for (std::vector<SVertexStreamHeader>::const_iterator header = headers.begin(); header != headers.end(); ++header, ++index) {
-        streams->setStream(streams->getStreams() + index, video::SVertexStreamData(buffer, header->m_unk_0,
-            static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(header->m_unk_6), header->m_unk_8, header->m_unk_A), false);
+        const video::SVertexStreamData stream(buffer, header->m_unk_0, static_cast<video::E_VERTEX_ATTRIBUTE_VALUE_TYPE>(header->m_unk_6),
+            header->m_unk_8, header->m_unk_A);
+        streams->setStream(streams->getStreams() + index, stream, false);
     }
 
     if (streams->getStreams()[0].m_unk_A != ValueTypeFloat)
         streams->m_unk_E |= 4;
     else
         streams->m_unk_E &= ~4;
-    for (unsigned char i = 0; i < streams->m_unk_C; ++i) {
-        if (streams->getStreams()[static_cast<unsigned char>(i + 1)].m_unk_A != ValueTypeFloat)
-            streams->m_unk_E |= 8 << i;
+    for (unsigned char i = 0; i < streams->m_unk_C;) {
+        const unsigned int bit = i++;
+        if (streams->getStreams()[i].m_unk_A != ValueTypeFloat)
+            streams->m_unk_E |= 8 << bit;
         else
-            streams->m_unk_E &= ~(8 << i);
+            streams->m_unk_E &= ~(8 << bit);
     }
     streams->m_data = vertexCount;
     return streams;
@@ -307,11 +326,12 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
         if (stream->m_unk_0) {
             const unsigned int valueSize = getValueSize(stream->m_unk_A);
             SVertexStreamHeader header;
-            header.m_unk_0 = offset + getPadding(offset, valueSize);
+            offset += getPadding(offset, valueSize);
+            header.m_unk_0 = offset;
             header.m_unk_4 = stream->m_unk_8;
             header.m_unk_6 = stream->m_unk_A;
             header.m_unk_8 = stream->m_unk_C;
-            offset = header.m_unk_0 + valueSize * stream->m_unk_C;
+            offset += valueSize * header.m_unk_8;
             headers.push_back(header);
 
             SStreamItrWriter writer;
@@ -358,6 +378,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
             file->write(&*header, sizeof(*header));
     }
 
+    int size = sizeof(streamCount) + headers.size() * sizeof(SVertexStreamHeader);
     core::vector3df value(0.0f, 0.0f, 0.0f);
     value = getOffset(streams.get());
     if (swapEndian)
@@ -367,8 +388,8 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
     if (swapEndian)
         value = os::byteswap(value);
     file->write(&value, sizeof(value));
+    size += 2 * sizeof(value);
 
-    int size = headers.size() * sizeof(SVertexStreamHeader) + sizeof(streamCount) + 2 * sizeof(value);
     for (unsigned char i = 0; i < streams->m_unk_C; ++i) {
         value = getAttributeOffset(streams.get(), i);
         if (swapEndian)
@@ -383,7 +404,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
 
     const unsigned int vertexCount = streams->m_data;
     if (swapEndian) {
-        const unsigned int swapped = os::byteswap(vertexCount);
+        unsigned int swapped = os::byteswap(vertexCount);
         file->write(&swapped, sizeof(swapped));
     } else {
         file->write(&vertexCount, sizeof(vertexCount));
@@ -396,7 +417,7 @@ int save(const boost::intrusive_ptr<const video::CVertexStreams> &streams, IWrit
             if (padding)
                 file->write(PaddingBytes, padding);
             writer->writeAndAdvance(file, swapEndian);
-            position += writer->m_unk_14 * writer->m_unk_16 + padding;
+            position += writer->m_unk_16 * writer->m_unk_14 + padding;
         }
     }
     const unsigned int padding = (headers[0].m_unk_A - position % headers[0].m_unk_A) % static_cast<unsigned int>(headers[0].m_unk_A);
@@ -421,7 +442,7 @@ video::CPrimitiveStream loadPS(IReadFile *file, bool swapEndian, video::IVideoDr
     const unsigned int primitiveType = header.m_primitiveType;
     const unsigned int indexType = header.m_indexType;
     if (indexType != IndexTypeNone) {
-        const unsigned int size = getIndexTypeSize(indexType) * header.m_indexCount;
+        const unsigned int size = video::getIndexTypeSize(indexType) * header.m_indexCount;
         boost::intrusive_ptr<video::IBuffer> buffer
             = driver->createBuffer(static_cast<video::E_BUFFER_TYPE>(1), static_cast<video::E_BUFFER_USAGE>(4), size, new unsigned char[size], true);
         void *const indices = const_cast<Vertex *>(buffer->map(video::EBMA_4));
@@ -475,35 +496,46 @@ int getVertexStreamsStride(const boost::intrusive_ptr<const video::CVertexStream
 
 int save(const video::CPrimitiveStream &stream, IWriteFile *file, bool swapEndian)
 {
-    unsigned int number = stream.m_unk_16;
-    if (swapEndian)
+    unsigned int number;
+    if (swapEndian) {
+        number = stream.m_unk_16;
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
-    number = stream.m_unk_14;
-    if (swapEndian)
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_14;
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
-    number = stream.m_unk_8;
-    if (swapEndian)
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_8;
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
-    number = stream.getPrimitiveCount();
-    if (swapEndian)
+        file->write(&number, sizeof(number));
+        number = stream.getPrimitiveCount();
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
-    number = stream.m_unk_C;
-    if (swapEndian)
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_C;
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
-    number = stream.m_unk_10;
-    if (swapEndian)
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_10;
         number = os::byteswap(number);
-    file->write(&number, sizeof(number));
+        file->write(&number, sizeof(number));
+    } else {
+        number = stream.m_unk_16;
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_14;
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_8;
+        file->write(&number, sizeof(number));
+        number = stream.getPrimitiveCount();
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_C;
+        file->write(&number, sizeof(number));
+        number = stream.m_unk_10;
+        file->write(&number, sizeof(number));
+    }
 
     if (stream.m_buffer) {
         const unsigned char *const indices = reinterpret_cast<const unsigned char *>(stream.m_buffer->m_vertex) + stream.m_unk_4;
         if (swapEndian && stream.m_unk_14 != IndexTypeByte) {
-            switch (static_cast<video::E_INDEX_TYPE>(stream.m_unk_14)) {
+            const video::E_INDEX_TYPE indexType = static_cast<video::E_INDEX_TYPE>(stream.m_unk_14);
+            switch (static_cast<int>(indexType)) {
             case IndexTypeShort: {
                 const unsigned short *const end = reinterpret_cast<const unsigned short *>(indices) + stream.m_unk_8;
                 for (const unsigned short *index = reinterpret_cast<const unsigned short *>(indices); index != end; ++index) {

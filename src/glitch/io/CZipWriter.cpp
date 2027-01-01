@@ -70,18 +70,16 @@ void CZipWriter::addNewFile(const core::stringc &name, const void *data, unsigne
 {
     boost::crc_32_type crcCalc;
     crcCalc.process_bytes(data, size);
-    const unsigned int crc = crcCalc.checksum();
-    const unsigned short nameLength = static_cast<unsigned short>(name.size());
 
     SZIPFileHeaderLocal header;
     header.Sig = 0x04034b50;
     header.VersionToExtract = 10;
     header.GeneralBitFlag = 0;
     header.CompressionMethod = 0;
-    header.CRC32 = crc;
+    header.CRC32 = crcCalc.checksum();
     header.CompressedSize = size;
     header.UncompressedSize = size;
-    header.FilenameLength = nameLength;
+    header.FilenameLength = static_cast<unsigned short>(name.size());
     header.ExtraFieldLength = 0;
 
     SZIPCDFileHeader record;
@@ -90,10 +88,10 @@ void CZipWriter::addNewFile(const core::stringc &name, const void *data, unsigne
     record.VersionToExtract = 10;
     record.GeneralBitFlag = 0;
     record.CompressionMethod = 0;
-    record.CRC32 = crc;
+    record.CRC32 = header.CRC32;
     record.CompressedSize = size;
     record.UncompressedSize = size;
-    record.FilenameLength = nameLength;
+    record.FilenameLength = header.FilenameLength;
     record.ExtraFieldLength = 0;
     record.FileCommentLength = 0;
     record.DiskNumberStart = 0;

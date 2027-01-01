@@ -78,30 +78,42 @@ void CBulletsManager::SetExplosiveBulletCount(int category, int count)
 
 int CBulletsManager::ExternalToInternalBulletCategory(int bulletCategory)
 {
-    switch (bulletCategory)
+    int countIndex;
+
+    if ((unsigned)bulletCategory > 9)
     {
-    case 0:
-    case 8:
-        return 4;
-    case 1:
-    case 2:
-        return 0;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        return 2;
-    case 7:
-        return 1;
-    case 9:
-        return 3;
-    default:
         printf("assert %s failed(%d) %s\n",
                "eBulletCategory >= 0 && eBulletCategory < k_BulletCategory_Count",
                0xb5,
                kSourceFile);
-        return 4;
     }
+    switch (bulletCategory)
+    {
+    case 0:
+    case 8:
+        countIndex = 4;
+        break;
+    case 1:
+    case 2:
+        countIndex = 0;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        countIndex = 2;
+        break;
+    case 7:
+        countIndex = 1;
+        break;
+    case 9:
+        countIndex = 3;
+        break;
+    default:
+        countIndex = 4;
+        break;
+    }
+    return countIndex;
 }
 
 int CBulletsManager::WeaponIdToCategory(int weaponId)
@@ -113,6 +125,9 @@ int CBulletsManager::WeaponIdToCategory(int weaponId)
     case 0x23c3:
     case 0x23c4:
         return 2;
+    case 0x23bb:
+    case 0x23bd:
+        return 4;
     case 0x2382:
     case 0x23c1:
         return 6;
@@ -120,9 +135,6 @@ int CBulletsManager::WeaponIdToCategory(int weaponId)
         return 9;
     case 0x23a1:
         return 8;
-    case 0x23bb:
-    case 0x23bd:
-        return 4;
     default:
         return 0;
     }

@@ -204,7 +204,7 @@ void CParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *driver, b
             const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
             const unsigned int particleCount = BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
-            if (target->m_unk_C < sizeof(unsigned short) * indexCount * particleCount)
+            if (target->getSize() < sizeof(unsigned short) * indexCount * particleCount)
                 target->reset(sizeof(unsigned short) * indexCount * particleCount, ps::PS_NEW(sizeof(unsigned short) * indexCount * particleCount), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
@@ -239,10 +239,9 @@ void CParticleSystemSceneNode::setParticleMesh(boost::intrusive_ptr<scene::CMesh
             video::CPrimitiveStream::SMapBuffer<const unsigned short> from(m_referenceCounted->m_primitiveStream, video::EBRMA_1);
             const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
             const unsigned int particleCount = maxParticles;
-            target = indexBuffer;
-            const unsigned int size = sizeof(unsigned short) * indexCount * particleCount;
-            if (size > target->m_unk_C)
-                target->reset(size, ps::PS_NEW(size), true);
+            target = boost::intrusive_ptr<video::IBuffer>(indexBuffer);
+            if (target->getSize() < sizeof(unsigned short) * indexCount * particleCount)
+                target->reset(sizeof(unsigned short) * indexCount * particleCount, ps::PS_NEW(sizeof(unsigned short) * indexCount * particleCount), true);
             CIndexWriter to(target.get());
 
             int firstIndex = 0;
@@ -319,7 +318,7 @@ void CParticleSystemSceneNode::init()
         boost::intrusive_ptr<CAnimationBlock> block;
         CAnimationStreamingManager::Instance[0]->getAnimationBlock(key, block);
         if (block)
-            m_unk_160->setParameter("AnimationDatabase", block->m_unk_14.m_unk_0->m_unk_C);
+            m_unk_160->setParameter<const SAnimationData *>("AnimationDatabase", block->m_unk_14.m_unk_0->m_unk_C);
 
         SAnimation *colorTrack = 0;
         if (colorId != 0xffff)

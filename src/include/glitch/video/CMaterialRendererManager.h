@@ -102,7 +102,11 @@ struct CMaterialRendererManager : glitch::core::detail::SIDedCollection<boost::i
     boost::intrusive_ptr<glitch::video::CMaterialRenderer> getMaterialRenderer(unsigned short id) const { return get(id); } // inlined everywhere
     ~CMaterialRendererManager(); // 0x37b6ea
     HEADER_INLINE boost::intrusive_ptr<glitch::video::CMaterial> getMaterialInstance(glitch::video::E_MATERIAL_TYPE, bool); // 0x11374
-    HEADER_INLINE int removeUnused(); // 0x11416
+    BODY_INLINE int removeUnused() // 0x11416
+    {
+        clearUnusedInstances();
+        return removeAll(0) & 0xffff;
+    }
     HEADER_INLINE glitch::video::CMaterialRendererManager::STemporaryID getParameterID(const char *) const; // 0x2d4d9a
     const glitch::video::STechnique *getTechnique(glitch::video::CMaterialRendererManager::STemporaryID) const; // 0x37a2ca
     bool isCreatingTechnique(const char *) const; // 0x37a346

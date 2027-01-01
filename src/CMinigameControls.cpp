@@ -247,9 +247,12 @@ void CMinigameControls::LowerCrane()
 
 bool CMinigameControls::success()
 {
+    bool result;
     if (!m_unk_14)
-        return m_unk_15;
-    return m_unk_20 <= 0;
+        result = m_unk_15;
+    else
+        result = m_unk_20 <= 0;
+    return result;
 }
 
 bool CMinigameControls::timeout()
@@ -986,10 +989,10 @@ void CMinigameControls::updateTime(int delta)
             glitch::core::position2d<int> center(static_cast<int>(slot.m_unk_8.X), static_cast<int>(slot.m_unk_8.Y));
             int width = FlashManager::GetInstance()->GetTextWidth(slot.m_unk_34) * 2;
             int height = FlashManager::GetInstance()->GetTextHeight(slot.m_unk_34) * 2;
-            slot.m_unk_1C.m_unk_0 = static_cast<int>(center.X - static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
-            slot.m_unk_1C.m_unk_4 = static_cast<int>(center.Y - static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
-            slot.m_unk_1C.m_unk_8 = static_cast<int>(center.X + static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
-            slot.m_unk_1C.m_unk_C = static_cast<int>(center.Y + static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.UpperLeftCorner.X = static_cast<int>(center.X - static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.UpperLeftCorner.Y = static_cast<int>(center.Y - static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.LowerRightCorner.X = static_cast<int>(center.X + static_cast<int>(width / scaleX) / 2 * slot.m_unk_10);
+            slot.m_unk_1C.LowerRightCorner.Y = static_cast<int>(center.Y + static_cast<int>(height / scaleY) / 2 * slot.m_unk_10);
         }
         if (m_unk_98)
             UpdateWordsHighlight();

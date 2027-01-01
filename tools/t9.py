@@ -118,9 +118,11 @@ def most_words(sym,hidden):
             k+=(x in '<([')-(x in '>)]')
             if x==',' and k==0: P.append(c); c=''
             else: c+=x
-        P+=[c] if c.strip() else []; r=1
+        P+=[c] if c.strip() else []; r=0 if re.match(r'__ZSt\d',sym) else 1 # std::name is a free function: no `this`
         for y in P:
             y=y.strip()
+            if re.fullmatch(r'std::\w+_iterator_tag',y) and y==P[-1].strip(): continue # empty struct as the last argument: its byte is never written
+            if y.startswith('__gnu_cxx::__normal_iterator<') and y.endswith('>'): r+=1; continue # holds one pointer
             if y.endswith(('*','&')): r+=1
             elif y in('double','long long','unsigned long long'): r+=2
             elif re.fullmatch(r'(unsigned |signed )?(char|short|int|long|bool|float)|unsigned|bool|wchar_t|(\w+::)*E[A-Z_0-9]+',y): r+=1

@@ -18,6 +18,7 @@ struct SShaderParameterDef {
         : m_data(glitch::core::detail::SSharedStringHeapEntry::SData::get(name, true)), m_type(type), m_valueType(valueType), m_subID(subID), m_arraySize(arraySize), m_index(index)
     {
     }
+    E_SHADER_PARAMETER_TYPE getType() const { return static_cast<E_SHADER_PARAMETER_TYPE>(m_type); }
     E_SHADER_PARAMETER_VALUE_TYPE getValueType() const { return static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(m_valueType); }
     HEADER_INLINE void serializeAttributes(glitch::io::IAttributes *) const; // 0x393444
     HEADER_INLINE void deserializeAttributes(glitch::io::IAttributes *); // 0x3935c4

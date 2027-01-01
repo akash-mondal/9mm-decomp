@@ -8,6 +8,8 @@
 #include <cstring>
 #include <new>
 #include <string>
+#include "globals.h"
+#include "vox/VoxNew.h"
 
 namespace vox {
 
@@ -27,54 +29,64 @@ static inline CloseFn io_close() { return reinterpret_cast<CloseFn *>(FileSystem
 
 int FileInterface::Read(void *dst, int size, int count)
 {
-    void *file = m_filePtr;
-    if (file && dst) {
+    if (m_filePtr && dst) {
         const ReadFn read = io_read();
         if (read)
-            return read(dst, size, count, file);
+            return read(dst, size, count, m_filePtr);
     }
     return 0;
 }
 
 int FileInterface::Seek(int offset, VoxFileSeekOrigin whence)
 {
-    if (m_filePtr && io_seek()) return io_seek()(m_filePtr, offset, whence);
+    void *ptr = m_filePtr;
+    if (ptr) {
+        SeekFn fn = io_seek();
+        if (fn) return fn(ptr, offset, whence);
+    }
     return -1;
 }
 
+static inline TellFn io_tell2() { return reinterpret_cast<TellFn *>(FileSystemInterface::m_IOFunc)[3]; }
 int FileInterface::Tell()
 {
-    if (m_filePtr && io_tell()) return io_tell()(m_filePtr);
+    void *filePtr = m_filePtr;
+    if (filePtr) {
+        TellFn fn = io_tell2();
+        if (fn) return fn(filePtr);
+    }
     return -1;
 }
 
 int FileInterface::Write(const void *src, int size, int count)
 {
-    if (m_filePtr && src && io_write())
-        return io_write()(src, size, count, m_filePtr);
+    if (m_filePtr && src) {
+        const WriteFn fn = reinterpret_cast<WriteFn *>(&FileSystemInterface::m_IOFunc)[1];
+        if (fn)
+            return fn(src, size, count, m_filePtr);
+    }
     return 0;
 }
 
 int FileLimited::Read(void *dst, int size, int count)
 {
-    int result = 0;
     if (m_unk_18 + count * size <= m_unk_14) {
-        result = io_read()(dst, size, count, m_filePtr);
+        int result = io_read()(dst, size, count, m_filePtr);
         m_unk_18 += result * size;
-    } else {
-        int fit = (m_unk_14 - m_unk_18) / size;
-        if (fit > 0) {
-            result = io_read()(dst, size, fit, m_filePtr);
-            m_unk_18 += result * size;
-        }
+        return result;
     }
+    int fit = (m_unk_14 - m_unk_18) / size;
+    if (fit <= 0)
+        return 0;
+    int result = io_read()(dst, size, fit, m_filePtr);
+    m_unk_18 += result * size;
     return result;
 }
 
 int FileLimited::Seek(int offset, VoxFileSeekOrigin whence)
 {
-    int new_pos = 0;
-    int file_pos = 0;
+    int new_pos;
+    int file_pos;
     switch (whence) {
     case 0:
         if (m_unk_14 < offset) { m_unk_18 = m_unk_14; return -1; }
@@ -86,7 +98,7 @@ int FileLimited::Seek(int offset, VoxFileSeekOrigin whence)
         new_pos = m_unk_18 + offset;
         if (new_pos > m_unk_14) { m_unk_18 = m_unk_14; return -1; }
         if (new_pos < 0) { m_unk_18 = -1; return -1; }
-        file_pos = m_unk_18 + m_unk_10 + offset;
+        file_pos = new_pos - offset + m_unk_10 + offset;
         break;
     case 2:
         if (-offset > m_unk_14) { m_unk_18 = -1; return -1; }
@@ -97,7 +109,6 @@ int FileLimited::Seek(int offset, VoxFileSeekOrigin whence)
     default:
         return -1;
     }
-    if (!io_seek()) { m_unk_18 = -1; return -1; }
     int result = io_seek()(m_filePtr, file_pos, static_cast<VoxFileSeekOrigin>(0));
     if (result == 0) m_unk_18 = new_pos;
     return result;
@@ -116,6 +127,8 @@ FileSystemInterface::~FileSystemInterface()
         m_zipReader = 0;
     }
 }
+
+vox::FileSystemStdio *vox::FileSystemInterface::m_instance = 0;
 
 void FileSystemInterface::DestroyInstance() throw()
 {
@@ -138,7 +151,7 @@ int FileSystemInterface::CloseFile(FileInterface *file)
 {
     if (!file) return -1;
     void *handle = file->GetFilePtr();
-    if (handle && io_close()) io_close()(handle);
+    if (handle) io_close()(handle);
     file->~FileInterface();
     VoxFree(file);
     return 0;
@@ -150,17 +163,17 @@ int FileSystemInterface::SetArchive(const char *path, bool lower, bool strip, bo
         m_zipReader->~CZipReader();
         VoxFree(m_zipReader);
     }
-    void *raw = VoxAlloc(sizeof(CZipReader), static_cast<VoxMemHint>(0));
-    m_zipReader = new (raw) CZipReader(path, lower, strip);
+    m_zipReader = new ((vox::VoxMemHint)0, vox::_VoxNewTag()) CZipReader(path, lower, strip);
     m_unk_4 = use;
-    if (m_zipReader && m_zipReader->m_fileInterface) return 0;
-    if (m_zipReader) {
+    int result = 0;
+    if (!m_zipReader->m_fileInterface) {
         m_zipReader->~CZipReader();
         VoxFree(m_zipReader);
         m_zipReader = 0;
+        m_unk_4 = false;
+        result = -1;
     }
-    m_unk_4 = false;
-    return -1;
+    return result;
 }
 
 int FileSystemInterface::PushDirectory(char *path)
@@ -178,42 +191,40 @@ int FileSystemInterface::PopDirectory()
     return -1;
 }
 
+unsigned char FileSystemInterface::m_IOFunc[48] __attribute__((visibility("hidden")));
 FileInterface *FileSystemInterface::OpenFile(char *name, VoxFileAccessMode mode)
 {
-    if (!io_open()) return 0;
-    std::basic_string<char, std::char_traits<char>, SAllocator<char> > path;
-    if (!m_unk_C.empty()) path = m_unk_C.back();
+    std::basic_string<char, std::char_traits<char>, SAllocator<char> > path("");
+    if (m_unk_C.size()) path = m_unk_C.back();
     path.append(name);
 
+    FileInterface *result = 0;
+    void *h = 0;
     if (m_zipReader && m_unk_4) {
-        int off = 0, sz = 0;
+        int off, sz;
         if (m_zipReader->getFileInfo(path.c_str(), off, sz)) {
-            void *h = io_open()(m_zipReader->m_unk_8.c_str(), mode);
+            h = io_open()(m_zipReader->m_unk_8.c_str(), mode);
             if (h) {
-                void *raw = VoxAlloc(sizeof(FileLimited), static_cast<VoxMemHint>(0));
-                return new (raw) FileLimited(h, m_zipReader->m_unk_8.c_str(), off, sz);
+                result = new ((vox::VoxMemHint)0, vox::_VoxNewTag()) FileLimited(h, path.c_str(), off, sz);
+            }
+        }
+    } else {
+        h = io_open()(path.c_str(), mode);
+        if (h) {
+            result = new ((vox::VoxMemHint)0, vox::_VoxNewTag()) FileInterface(h, path.c_str());
+        }
+    }
+    if (!result && m_zipReader && !m_unk_4) {
+        int off, sz;
+        if (m_zipReader->getFileInfo(path.c_str(), off, sz)) {
+            h = io_open()(m_zipReader->m_unk_8.c_str(), mode);
+            if (h) {
+                result = new ((vox::VoxMemHint)0, vox::_VoxNewTag()) FileLimited(h, path.c_str(), off, sz);
             }
         }
     }
-    if (void *h = io_open()(path.c_str(), mode)) {
-        void *raw = VoxAlloc(sizeof(FileInterface), static_cast<VoxMemHint>(0));
-        FileInterface *f = static_cast<FileInterface *>(raw);
-        f->m_filePtr = h;
-        f->m_filePath = path;
-        f->m_unk_C = 0;
-        return f;
-    }
-    if (m_zipReader && !m_unk_4) {
-        int off = 0, sz = 0;
-        if (m_zipReader->getFileInfo(path.c_str(), off, sz)) {
-            void *h = io_open()(m_zipReader->m_unk_8.c_str(), mode);
-            if (h) {
-                void *raw = VoxAlloc(sizeof(FileLimited), static_cast<VoxMemHint>(0));
-                return new (raw) FileLimited(h, m_zipReader->m_unk_8.c_str(), off, sz);
-            }
-        }
-    }
-    return 0;
+    if (!result && h) io_close()(h);
+    return result;
 }
 
 } // namespace vox
@@ -240,14 +251,12 @@ vox::FileSystemStdio *vox::VoxNewFileSystem()
 }
 
 vox::FileLimited::FileLimited(void *file, const char *name, int base, int limit)
+    : FileInterface(file, name), m_unk_10(base), m_unk_14(limit), m_unk_18(0)
 {
-    m_filePtr = file;
-    m_unk_C = 0;
-    if (name)
-        m_filePath.assign(name);
-    m_unk_10 = base;
-    m_unk_14 = limit;
-    m_unk_18 = 0;
     m_unk_C = 1;
     Seek(0, (VoxFileSeekOrigin)0);
+}
+
+vox::FileLimited::~FileLimited()
+{
 }

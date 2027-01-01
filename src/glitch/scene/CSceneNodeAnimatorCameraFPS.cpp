@@ -44,16 +44,37 @@ void CSceneNodeAnimatorCameraFPS::animateNode(ISceneNode *node, unsigned int tim
 
     core::vector3df position = camera->getPosition();
     core::vector3df target = camera->getTarget() - camera->getAbsolutePosition();
-    core::vector3df relativeRotation = target.getHorizontalAngle();
+    core::vector3df relativeRotation;
+    relativeRotation = target.getHorizontalAngle();
+    float relY = relativeRotation.Y;
+    const float relX = relativeRotation.X;
 
     if (m_cursorControl) {
         if (m_unk_44 != m_unk_3C) {
-            rotate(relativeRotation);
+            relY += (0.5f - m_unk_44.X) * m_rotateSpeed;
+            const float x = relX - (0.5f - m_unk_44.Y) * m_rotateSpeed;
+            if (x > m_unk_10 * 2 && x < 360.0f - m_unk_10) {
+                relativeRotation.X = 360.0f - m_unk_10;
+            } else if (x < 360.0f - m_unk_10 && x > m_unk_10) {
+                relativeRotation.X = m_unk_10;
+            } else {
+                relativeRotation.X = x;
+            }
+            relativeRotation.Y = relY;
             m_cursorControl->setPosition(0.5f, 0.5f);
             m_unk_44 = m_unk_3C = m_cursorControl->getRelativePosition();
         }
     } else {
-        rotate(relativeRotation);
+        relY += (0.5f - m_unk_44.X) * m_rotateSpeed;
+        const float x = relX - (0.5f - m_unk_44.Y) * m_rotateSpeed;
+        if (x > m_unk_10 * 2 && x < 360.0f - m_unk_10) {
+            relativeRotation.X = 360.0f - m_unk_10;
+        } else if (x > m_unk_10 && x < 360.0f - m_unk_10) {
+            relativeRotation.X = m_unk_10;
+        } else {
+            relativeRotation.X = x;
+        }
+        relativeRotation.Y = relY;
         m_unk_3C = m_unk_44;
     }
 
@@ -80,7 +101,7 @@ void CSceneNodeAnimatorCameraFPS::animateNode(ISceneNode *node, unsigned int tim
     }
 
     core::vector3df strafe = target;
-    strafe = strafe.crossProduct(camera->getUpVector());
+    strafe = camera->getUpVector().crossProduct(strafe);
     if (m_noVerticalMovement) {
         strafe.Y = 0.0f;
     }

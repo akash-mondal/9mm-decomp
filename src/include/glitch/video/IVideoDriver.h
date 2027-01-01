@@ -160,6 +160,7 @@ struct IVideoDriver : glitch::IReferenceCounted {
     HEADER_INLINE glitch::video::E_DRIVER_ALLOCATION_RESULT getProcessBuffer(glitch::video::E_PROCESS_BUFFER_TYPE, unsigned int, const boost::intrusive_ptr<glitch::scene::CMeshBuffer> &, bool); // 0x2db2da
     HEADER_INLINE void removeBatchBaker(); // 0x37dc1a
     HEADER_INLINE void unregisterRenderBuffer(glitch::video::IRenderBuffer *); // 0x38273a
+    const boost::intrusive_ptr<glitch::video::CLight> &getEmptyLight() const { return m_unk_18; } // only inlined in the original
     glitch::IDevice *getDevice() const { return m_device; } // only inlined in the original
     void resetDefaultDynamicLight(); // 0x394b9e
     glitch::core::dimension2di setFramebufferScreenInternal(const glitch::core::recti &); // 0x394c5a

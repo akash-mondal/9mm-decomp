@@ -106,11 +106,10 @@ CFootstepSoundsComponent::~CFootstepSoundsComponent()
         delete m_componentFootStepSoundsComponent;
     }
 
-    int i = 0;
-    do {
+    m_unk_14[0].clear();
+    for (int i = 0; i != kFootstepSoundTypeCount; ++i) {
         m_unk_14[i].clear();
-        ++i;
-    } while (i != kFootstepSoundTypeCount);
+    }
 }
 
 void CFootstepSoundsComponent::RegisterSounds()

@@ -1,5 +1,6 @@
 #include "glitch/ps/PSConstants.h"
 
+#include "game/VoxSoundManager.h"
 #include "Menus/LevelsState.h"
 
 #include "game/Application.h"
@@ -28,7 +29,6 @@
 
 #include "game/RotateJoystick.h"
 
-#include "game/VoxSoundManager.h"
 
 #include "gameswf/character.h"
 

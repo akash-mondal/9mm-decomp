@@ -244,7 +244,7 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
         MpPlayer *player = MpManager::GetInstance()->GetMpPlayer(m_gameObject);
         if (player && time) {
             const glitch::core::vector3df pastPosition = player->GetPositionInTime(player->m_unk_5C, time - player->m_unk_4C);
-            const glitch::core::vector3df position = m_gameObject->m_unk_58;
+            const glitch::core::vector3df position(m_gameObject->m_unk_58);
             if (time != -1) {
                 m_gameObject->SetPosition(pastPosition);
                 Update(0);
@@ -281,7 +281,7 @@ void CTargetableComponent::onEvent(const IEvent *event, const EventManager *)
         }
 
         if (travel->m_unk_24 == DAMAGE_KNIFE) {
-            const char *sounds[] = { "fx_grenade_explosion_1", "fx_grenade_explosion_2", "fx_grenade_explosion_3", "fx_grenade_explosion_4" };
+            const char *sounds[] = { "sfx_grenade_explosion_1", "sfx_grenade_explosion_2", "sfx_grenade_explosion_3", "sfx_grenade_explosion_4" };
             VoxSoundManager::GetInstance()->Play(sounds[random(0, 3)], m_gameObject->m_unk_58, 0, false);
         }
 
@@ -442,17 +442,24 @@ void CTargetableComponent::Init()
                 m_unk_18.push_back(sphere);
             } else {
                 CCollisionBodyCapsule *capsule = new CCollisionBodyCapsule(m_componentTargetable->m_unk_C[i].m_unk_4);
-                glitch::scene::ISceneNode *bone;
-                if (m_gameObject->GetSceneNode() && !m_componentTargetable->m_unk_C[i].m_unk_28.empty() &&
-                    (bone = m_gameObject->GetSceneNode()->getSceneNodeFromName(m_componentTargetable->m_unk_C[i].m_unk_28.c_str()))) {
-                    capsule->SetParentNode(bone);
-                    const float halfLength = m_componentTargetable->m_unk_C[i].m_unk_0 * 0.5f;
-                    capsule->m_unk_2C = glitch::core::vector3df(-0.0f, -0.0f, -halfLength);
-                    capsule->m_unk_38.set(0.0f, 0.0f, halfLength);
+                if (m_gameObject->GetSceneNode() && !m_componentTargetable->m_unk_C[i].m_unk_28.empty()) {
+                    glitch::scene::ISceneNode *bone =
+                        m_gameObject->GetSceneNode()->getSceneNodeFromName(m_componentTargetable->m_unk_C[i].m_unk_28.c_str());
+                    if (bone) {
+                        capsule->SetParentNode(bone);
+                        const float halfLength = m_componentTargetable->m_unk_C[i].m_unk_0 * 0.5f;
+                        capsule->m_unk_2C = glitch::core::vector3df(-0.0f, -0.0f, -halfLength);
+                        capsule->m_unk_38 = glitch::core::vector3df(0.0f, 0.0f, halfLength);
+                    } else {
+                        const float halfLength = m_componentTargetable->m_unk_C[i].m_unk_0 * 0.5f;
+                        capsule->m_unk_2C = glitch::core::vector3df(-0.0f, -0.0f, -halfLength);
+                        capsule->m_unk_38 = glitch::core::vector3df(0.0f, 0.0f, halfLength);
+                        capsule->SetTransform(m_componentTargetable->m_unk_C[i].m_unk_8, m_componentTargetable->m_unk_C[i].m_unk_14);
+                    }
                 } else {
                     const float halfLength = m_componentTargetable->m_unk_C[i].m_unk_0 * 0.5f;
-                    capsule->m_unk_2C.set(-0.0f, -0.0f, -halfLength);
-                    capsule->m_unk_38.set(0.0f, 0.0f, halfLength);
+                    capsule->m_unk_2C = glitch::core::vector3df(-0.0f, -0.0f, -halfLength);
+                    capsule->m_unk_38 = glitch::core::vector3df(0.0f, 0.0f, halfLength);
                     capsule->SetTransform(m_componentTargetable->m_unk_C[i].m_unk_8, m_componentTargetable->m_unk_C[i].m_unk_14);
                 }
                 capsule->m_capsule.m_unk_18 = m_componentTargetable->m_unk_C[i].m_unk_4;
@@ -513,7 +520,7 @@ void CCollisionBodyCapsule::Update(CGameObject *gameObject)
 
     glitch::core::quaternion rotation;
     gameObject->GetQuaternionRotation(rotation);
-    const glitch::core::matrix4 transformation = rotation.getMatrix();
+    glitch::core::matrix4 transformation = rotation.getMatrix();
 
     const glitch::core::line3df line(m_unk_2C, m_unk_38);
     glitch::core::vector3df start;

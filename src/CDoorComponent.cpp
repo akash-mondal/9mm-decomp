@@ -87,10 +87,28 @@ void CDoorComponent::Init()
     m_gameObject->m_componentListenerArray.AddComponent(this);
 
     CGameObject *object = CLevel::GetLevel()->FindObject(m_componentDoor->m_unk_24);
-    m_unk_34 = InitDoorLinkedObject(this, object);
+    CCollisionComponent *col = 0;
+    if (object) {
+        col = static_cast<CCollisionComponent *>(object->GetComponent(14));
+        object->SetPosition(m_gameObject->GetPosition());
+        object->SetScale(m_gameObject->GetScale());
+        object->SetRotation(m_gameObject->m_unk_64);
+    }
+    m_unk_34 = col;
+    if (col)
+        col->m_unk_50 = 0;
 
     object = CLevel::GetLevel()->FindObject(m_componentDoor->m_unk_28);
-    m_unk_38 = InitDoorLinkedObject(this, object);
+    col = 0;
+    if (object) {
+        col = static_cast<CCollisionComponent *>(object->GetComponent(14));
+        object->SetPosition(m_gameObject->GetPosition());
+        object->SetScale(m_gameObject->GetScale());
+        object->SetRotation(m_gameObject->m_unk_64);
+    }
+    m_unk_38 = col;
+    if (col)
+        col->m_unk_50 = 0;
 }
 
 void CDoorComponent::Update(int)

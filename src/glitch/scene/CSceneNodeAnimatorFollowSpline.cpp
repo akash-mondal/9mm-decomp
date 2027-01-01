@@ -1,7 +1,4 @@
-// Copyright (C) 2002-2008 Nikolaus Gebhardt
-// This file is part of the "Irrlicht Engine", version 1.5. It is altered: changed as in the engine of the game.
-// For conditions of distribution and use, see copyright notice in irrlicht.h
-
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CSceneNodeAnimatorFollowSpline.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/scene/ISceneNode.h"
@@ -12,24 +9,23 @@
 #include "glitch/irrNames.h"
 #include "glitch/irrString.h"
 
-namespace glitch { namespace scene {
 
-FORCE_INLINE int CSceneNodeAnimatorFollowSpline::clamp(int idx, int size)
+
+glitch::scene::CSceneNodeAnimatorFollowSpline::~CSceneNodeAnimatorFollowSpline()
 {
-	return ( idx<0 ? size+idx : ( idx>=size ? idx-size : idx ) );
 }
 
-ISceneNodeAnimator *glitch::scene::CSceneNodeAnimatorFollowSpline::createClone()
-{
-    glitch::scene::CSceneNodeAnimatorFollowSpline *sceneNodeAnimatorFollowSpline = new glitch::scene::CSceneNodeAnimatorFollowSpline(m_unk_20, m_unk_C, m_speed, m_tightness);
-    return sceneNodeAnimatorFollowSpline;
-}
-
+namespace glitch {
+namespace scene {
 E_SCENE_NODE_ANIMATOR_TYPE glitch::scene::CSceneNodeAnimatorFollowSpline::getType() const
 {
     return static_cast<glitch::scene::E_SCENE_NODE_ANIMATOR_TYPE>(2);
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CSceneNodeAnimatorFollowSpline::deserializeAttributes(glitch::io::IAttributes *in, glitch::io::SAttributeReadWriteOptions *options)
 {
 	m_speed = in->getFloat("Speed");
@@ -57,7 +53,11 @@ void CSceneNodeAnimatorFollowSpline::deserializeAttributes(glitch::io::IAttribut
 			m_unk_C.erase(m_unk_C.begin() + (m_unk_C.size()-1));
 	}
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CSceneNodeAnimatorFollowSpline::serializeAttributes(glitch::io::IAttributes *out, glitch::io::SAttributeReadWriteOptions *options) const
 {
 	out->addFloat("Speed", m_speed);
@@ -80,7 +80,11 @@ void CSceneNodeAnimatorFollowSpline::serializeAttributes(glitch::io::IAttributes
 		out->addVector3d(tname.c_str(), i<m_unk_C.size() ? m_unk_C[i] : core::vector3df(0,0,0) );
 	}
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CSceneNodeAnimatorFollowSpline::animateNode(glitch::scene::ISceneNode *node, unsigned int timeMs)
 {
 	const unsigned int pSize = m_unk_C.size();
@@ -115,14 +119,33 @@ void CSceneNodeAnimatorFollowSpline::animateNode(glitch::scene::ISceneNode *node
 	// interpolated point
 	node->setPosition(p1 * h1 + p2 * h2 + t1 * h3 + t2 * h4);
 }
+}
+}
 
+namespace glitch {
+namespace scene {
+ISceneNodeAnimator *glitch::scene::CSceneNodeAnimatorFollowSpline::createClone()
+{
+    glitch::scene::CSceneNodeAnimatorFollowSpline *sceneNodeAnimatorFollowSpline = new glitch::scene::CSceneNodeAnimatorFollowSpline(m_unk_20, m_unk_C, m_speed, m_tightness);
+    return sceneNodeAnimatorFollowSpline;
+}
+}
+}
+
+namespace glitch {
+namespace scene {
 CSceneNodeAnimatorFollowSpline::CSceneNodeAnimatorFollowSpline(unsigned int time, const std::vector<glitch::core::vector3df, glitch::core::SAllocator<glitch::core::vector3df> > &points, float speed, float tightness)
 : m_unk_C(points), m_speed(speed), m_tightness(tightness), m_unk_20(time)
 {
 }
+}
+}
 
-}}
-
-glitch::scene::CSceneNodeAnimatorFollowSpline::~CSceneNodeAnimatorFollowSpline()
+namespace glitch {
+namespace scene {
+FORCE_INLINE int CSceneNodeAnimatorFollowSpline::clamp(int idx, int size)
 {
+	return ( idx<0 ? size+idx : ( idx>=size ? idx-size : idx ) );
+}
+}
 }

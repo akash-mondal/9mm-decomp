@@ -22,7 +22,6 @@ struct path {
     float m_unk_10; // +0x10
     gameswf::array<gameswf::edge> m_unk_14; // +0x14
     bool m_unk_24; // +0x24
-    char pad_25[3]; // +0x25
 };
 }
 SIZE_IS(gameswf::path, 0x28); // estimated

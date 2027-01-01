@@ -98,7 +98,10 @@ bool CGUICheckBox::onEvent(const glitch::SEvent &event)
 
 				if (wasPressed && m_iguiElement)
 				{
-					if ( !m_unk_34.isPointInside( core::position2d<int>(event.m_mouseX, event.m_mouseY) ) )
+					const int mouseY = event.m_mouseY;
+					const int mouseX = event.m_mouseX;
+					if (mouseX < m_unk_34.UpperLeftCorner.X || mouseY < m_unk_34.UpperLeftCorner.Y ||
+						mouseX > m_unk_34.LowerRightCorner.X || mouseY > m_unk_34.LowerRightCorner.Y)
 					{
 						m_unk_BC = false;
 						return true;
@@ -141,12 +144,12 @@ void CGUICheckBox::draw()
 
 	int height = skin->getSize(EGUIDS_CHECK_BOX_WIDTH);
 
-	core::recti checkRect(m_unk_24.m_unk_0,
-								((m_unk_24.getHeight() - height) / 2) + m_unk_24.m_unk_4,
+	core::recti checkRect(m_unk_24.UpperLeftCorner.X,
+								((m_unk_24.getHeight() - height) / 2) + m_unk_24.UpperLeftCorner.Y,
 								 0, 0);
 
-	checkRect.m_unk_8 = checkRect.m_unk_0 + height;
-	checkRect.m_unk_C = checkRect.m_unk_4 + height;
+	checkRect.LowerRightCorner.X = checkRect.UpperLeftCorner.X + height;
+	checkRect.LowerRightCorner.Y = checkRect.UpperLeftCorner.Y + height;
 
 	skin->draw3DSunkenPane(this, skin->getColor(m_unk_BC || !m_enabled ? EGUIDC_3_DFACE : EGUIDC_ACTIVE_CAPTION),
 		false, true, checkRect, &m_unk_34);
@@ -158,7 +161,7 @@ void CGUICheckBox::draw()
 	if (m_text.size())
 	{
 		checkRect = m_unk_24;
-		checkRect.m_unk_0 += height + 5;
+		checkRect.UpperLeftCorner.X += height + 5;
 
 		IGUIFont* font = skin->getFont();
 		if (font)

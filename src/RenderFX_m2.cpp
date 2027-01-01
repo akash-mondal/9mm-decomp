@@ -15,6 +15,8 @@ static const char* TuStringCStr(const gameswf::tu_string* s)
 
 void RenderFX::Update(int dt, bool pause)
 {
+    volatile char scratch[256];
+    scratch[0] = 0;
     gameswf::smart_ptr<gameswf::root> root(m_unk_38.m_traits_info->get_root());
     root->advance(static_cast<float>(dt) / 1000.0f, pause);
 

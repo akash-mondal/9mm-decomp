@@ -16,8 +16,7 @@ template<typename T0>
 void computeBoundingBox(const T0 *position, unsigned int componentCount, unsigned int stride, unsigned int count, aabbox3d<T0> &box)
 {
     if (count != 0) {
-        const unsigned int used = componentCount > 3 ? 3 : componentCount;
-        for (unsigned int i = 0; i != used; ++i) {
+        for (unsigned int i = 0, used = componentCount > 3 ? 3 : componentCount; i < used; ++i) {
             (&box.MinEdge.X)[i] = position[i];
             (&box.MaxEdge.X)[i] = position[i];
         }

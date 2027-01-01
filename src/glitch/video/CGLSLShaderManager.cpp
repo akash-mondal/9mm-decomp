@@ -57,8 +57,7 @@ boost::intrusive_ptr<CGLSLShaderCode> CGLSLShaderManager::createShaderCode(const
         initAdditionalConfig("glsl.config");
     }
     core::SScopedProcessArray<char> codeName(makeShaderCodeName(fileName, 0, defines, 0));
-    boost::intrusive_ptr<IShaderCode> existing = getShaderCode(codeName.get());
-    if (existing) {
+    if (boost::intrusive_ptr<IShaderCode> existing = getShaderCode(codeName.get())) {
         return static_cast<CGLSLShaderCode *>(existing.get());
     }
 
@@ -92,7 +91,7 @@ boost::intrusive_ptr<CGLSLShaderCode> CGLSLShaderManager::createShaderCode(const
         text.get()
     };
     boost::intrusive_ptr<CGLSLShaderCode> code = new CGLSLShaderCode(codeName.get(), lines, type, static_cast<Driver *>(m_videoDriver), true);
-    if (!code->m_unk_14) {
+    if (!code->isCompiled()) {
         return 0;
     }
     return code;
@@ -110,8 +109,8 @@ CGLSLShaderManager::~CGLSLShaderManager()
 boost::intrusive_ptr<IShader> CGLSLShaderManager::createShaderInternal(const char *name, boost::intrusive_ptr<CGLSLShaderCode> vertexCode,
                                                                        boost::intrusive_ptr<CGLSLShaderCode> fragmentCode)
 {
-    const unsigned short id = m_firstFree;
-    boost::intrusive_ptr<IShader> shader(new CGLSLShader(id, name, vertexCode, fragmentCode, static_cast<Driver *>(m_videoDriver), true));
+    const int id = m_firstFree;
+    boost::intrusive_ptr<IShader> shader(new CGLSLShader(static_cast<unsigned short>(id), name, vertexCode, fragmentCode, static_cast<Driver *>(m_videoDriver), true));
     if (shader->m_unk_2C == 0xffff || !shader->m_unk_2A) {
         return 0;
     }

@@ -17,11 +17,6 @@ void CLevel::RenderActiveCollisions()
     }
 }
 
-void CLevel::InitRespawnStep()
-{
-    EndCinematicEffect(0);
-}
-
 void CLevel::Render()
 {
     glitch::video::CNullDriver *nullDriver = g_device->m_nullDriver;

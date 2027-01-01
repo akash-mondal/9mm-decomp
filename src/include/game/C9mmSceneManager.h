@@ -9,7 +9,7 @@
 // size 0x1D4
 struct C9mmSceneManager : glitch::scene::CSceneManager {
     virtual ~C9mmSceneManager(); // slot +0x08 0x1c7aee
-    virtual bool registerNodeForRendering(glitch::scene::ISceneNode *, const boost::intrusive_ptr<glitch::video::CMaterial> &, void *, glitch::scene::E_SCENE_NODE_RENDER_PASS, const glitch::core::vector3df *, int); // slot +0x24 0x1c81d8
+    virtual unsigned int registerNodeForRendering(glitch::scene::ISceneNode *, const boost::intrusive_ptr<glitch::video::CMaterial> &, void *, glitch::scene::E_SCENE_NODE_RENDER_PASS, const glitch::core::vector3df *, int); // slot +0x24 0x1c81d8
     virtual void registerSceneNodes(glitch::scene::ISceneNode *); // slot +0x28 0x1c7a16
     virtual void drawAll(glitch::scene::ISceneNode *); // slot +0x3C 0x1c80aa
     virtual void setupCamera(); // slot +0x44 0x1c74e2

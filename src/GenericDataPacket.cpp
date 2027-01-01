@@ -70,8 +70,8 @@ bool GenericDataPacket::addFloat16(float value)
     unsigned int magnitudeBits = input.bits ^ sign;
     FloatBits magnitude;
     magnitude.bits = magnitudeBits;
-    unsigned int smallMask = -static_cast<unsigned int>(magnitudeBits <= 0x387fffffU);
-    unsigned int converted = static_cast<unsigned int>(magnitude.value * 137438953472.0f);
+    unsigned int smallMask = -static_cast<unsigned int>(static_cast<int>(magnitudeBits) <= 0x387fffff);
+    unsigned int converted = static_cast<unsigned int>(static_cast<int>(magnitude.value * 137438953472.0f));
     unsigned int encoded = (smallMask & (converted ^ magnitudeBits)) ^ magnitudeBits;
 
     unsigned int firstRangeMask = -static_cast<unsigned int>(
@@ -83,9 +83,9 @@ bool GenericDataPacket::addFloat16(float value)
     encoded = (secondRangeMask & (encoded ^ 0x7f802000U)) ^ encoded;
 
     encoded >>= 13;
-    unsigned int firstShiftMask = -static_cast<unsigned int>(encoded > 0x23bffU);
+    unsigned int firstShiftMask = -static_cast<unsigned int>(static_cast<int>(encoded) > 0x23bff);
     encoded = (firstShiftMask & ((encoded - 0x1c000U) ^ encoded)) ^ encoded;
-    unsigned int secondShiftMask = -static_cast<unsigned int>(encoded > 0x3ffU);
+    unsigned int secondShiftMask = -static_cast<unsigned int>(static_cast<int>(encoded) > 0x3ff);
     encoded = (secondShiftMask & ((encoded - 0x1c000U) ^ encoded)) ^ encoded;
 
     unsigned short half = static_cast<unsigned short>((sign >> 16) | encoded);
@@ -108,28 +108,28 @@ bool GenericDataPacket::addShort(unsigned short value)
     return m_isPacketError;
 }
 
+static inline int selectHalf(bool cond, int a, int b)
+{
+    return b ^ (-static_cast<int>(cond) & (a ^ b));
+}
+
 float GenericDataPacket::getFloat16()
 {
     unsigned short encoded = getShort();
-    unsigned int sign = (encoded & 0x8000U) << 16;
-    unsigned int half = encoded & 0x7fffU;
+    unsigned int signBit = encoded & 0x8000U;
+    int half = (encoded ^ signBit) & 0x7fffU;
 
-    if (half > 0x3ffU)
-        half += 0x1c000U;
-    if (half > 0x23bffU)
-        half += 0x1c000U;
+    half = selectHalf(half > 0x3ff, half + 0x1c000, half);
+    half = selectHalf(half > 0x23bff, half + 0x1c000, half);
 
-    unsigned int resultBits;
-    if (half <= 0x3ffU) {
-        FloatBits subnormal;
-        subnormal.value = static_cast<float>(half) * 5.9604644775390625e-08f;
-        resultBits = subnormal.bits;
-    } else {
-        resultBits = half << 13;
-    }
+    FloatBits subnormal;
+    subnormal.bits = 0x33800000;
+    subnormal.value = static_cast<float>(half) * subnormal.value;
+    int shifted = half << 13;
+    unsigned int resultBits = shifted ^ (-(half <= 0x3ff) & (subnormal.bits ^ shifted));
 
     FloatBits result;
-    result.bits = resultBits | sign;
+    result.bits = resultBits | (signBit << 16);
     return result.value;
 }
 
@@ -144,6 +144,7 @@ unsigned short GenericDataPacket::getShort()
     }
 
     unsigned short value = static_cast<unsigned short>(m_messageBody[offset]) << 8;
+    m_unk_8 = offset + 1;
     value |= m_messageBody[offset + 1];
     m_unk_8 = offset + 2;
     return value;
@@ -151,12 +152,11 @@ unsigned short GenericDataPacket::getShort()
 
 bool GenericDataPacket::addBytes(unsigned char *bytes, unsigned char count)
 {
-    int byteCount = count;
-    if (bytes == 0 || byteCount == 0 || m_messageLen < m_unk_8 + byteCount)
+    if (bytes == 0 || count == 0 || m_unk_8 + count > m_messageLen)
         m_isPacketError = true;
 
-    memcpy(m_messageBody + m_unk_8, bytes, byteCount);
-    m_unk_8 += byteCount;
+    memcpy(m_messageBody + m_unk_8, bytes, count);
+    m_unk_8 += count;
     return m_isPacketError;
 }
 
@@ -193,15 +193,13 @@ void GenericDataPacket::packMessage()
 
 int GenericDataPacket::getInt()
 {
-    int offset = m_unk_8;
-    if (offset > m_messageLen - 4)
+    if (m_unk_8 > m_messageLen - 4)
         m_isPacketError = true;
 
-    unsigned int value = static_cast<unsigned int>(m_messageBody[offset]) << 24;
-    value |= static_cast<unsigned int>(m_messageBody[offset + 1]) << 16;
-    value |= static_cast<unsigned int>(m_messageBody[offset + 2]) << 8;
-    value |= static_cast<unsigned int>(m_messageBody[offset + 3]);
-    m_unk_8 = offset + 4;
+    unsigned int value = static_cast<unsigned int>(m_messageBody[m_unk_8++]) << 24;
+    value |= static_cast<unsigned int>(m_messageBody[m_unk_8++]) << 16;
+    value |= static_cast<unsigned int>(m_messageBody[m_unk_8++]) << 8;
+    value |= static_cast<unsigned int>(m_messageBody[m_unk_8++]);
     return static_cast<int>(value);
 }
 
@@ -214,9 +212,9 @@ bool GenericDataPacket::addInt(int value)
     unsigned int unsignedValue = static_cast<unsigned int>(value);
     m_messageBody[offset] = static_cast<unsigned char>(unsignedValue >> 24);
     m_messageBody[offset + 1] = static_cast<unsigned char>(unsignedValue >> 16);
-    m_messageBody[offset + 2] = static_cast<unsigned char>(unsignedValue >> 8);
+    m_messageBody[offset + 2] = static_cast<unsigned char>((unsignedValue & 0xff00) >> 8);
     m_messageBody[offset + 3] = static_cast<unsigned char>(unsignedValue);
-    m_unk_8 = offset + 4;
+    m_unk_8 += 4;
     return m_isPacketError;
 }
 

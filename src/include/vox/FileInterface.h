@@ -15,6 +15,9 @@ struct FileInterface {
     HEADER_INLINE virtual char *GetFilePath(); // slot +0x18 0x1cd78a
     HEADER_INLINE virtual void *GetFilePtr(); // slot +0x1C 0x1cd776
 
+    FileInterface() {}
+    FileInterface(void *file, const char *path) : m_filePtr(file), m_unk_C(0) { if (path) m_filePath.assign(path); } // only inlined in the original
+
     std::basic_string<char, std::char_traits<char>, vox::SAllocator<char> > m_filePath; // +0x4
     void *m_filePtr; // +0x8
     int m_unk_C; // +0xC

@@ -46,9 +46,17 @@ CSceneNodeAnimator::CSceneNodeAnimator(const CColladaDatabase &database, SLibrar
     : collada::IObject(database), m_blendOutWeight(1.0f), m_unk_34(database.getCollada()->m_isStreamed != 0), m_libraryAnimationClips(&clips)
 {
     CTimelineController *timeline = new CTimelineController();
-    if (clips.m_unk_0)
-        timeline->setAnimationClips(m_libraryAnimationClips);
-    else
+    if (clips.m_unk_0) {
+        const SLibraryAnimationClips *lib = m_libraryAnimationClips;
+        timeline->m_libraryAnimationClips = lib;
+        const bool hasClip = lib != 0 && lib->m_unk_0 != 0;
+        if (hasClip)
+            timeline->setClip(0);
+        else {
+            timeline->m_unk_10 = 0;
+            timeline->m_unk_14 = 1;
+        }
+    } else
         timeline->setRange(database.getCollada()->m_animationRange.m_unk_4, database.getCollada()->m_animationRange.m_unk_8, true);
     m_unk_38 = database.getCollada()->m_animationRange.m_unk_4;
     m_unk_3C = database.getCollada()->m_animationRange.m_unk_8;
@@ -107,10 +115,11 @@ void CSceneNodeAnimator::applyAnimationValues(unsigned int time)
     const bool isInterpolated = m_unk_C != EIM_STEP;
     SAnimationData *data = reinterpret_cast<SAnimationData *>(getAnimationData(position));
     SAnimationCache cache(m_unk_34);
-    for (unsigned int i = 0; i < m_unk_44.size(); ++i) {
-        if (m_unk_44[i].m_unk_4) {
+    for (int i = 0; i < (int)m_unk_44.size(); ++i) {
+        void *target = m_unk_44[i].m_unk_4;
+        if (target) {
             const SAnimationAccessor accessor(m_unk_44[i].m_unk_0, data, &cache);
-            accessor.applyValue(position, m_unk_44[i].m_unk_4, m_unk_44[i].m_unk_8, m_unk_34 ? m_unk_44[0].m_unk_C : m_unk_44[i].m_unk_C, isInterpolated);
+            accessor.applyValue(position, target, m_unk_44[i].m_unk_8, m_unk_34 ? m_unk_44[0].m_unk_C : m_unk_44[i].m_unk_C, isInterpolated);
         }
     }
 }

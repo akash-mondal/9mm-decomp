@@ -1,4 +1,3 @@
-// GLXPlayerHttp.cpp
 #include "game/GLXPlayerHttp.h"
 #include "game/CIPhoneSocket.h"
 #include "game/GLXPlayerSocketFactory.h"
@@ -7,13 +6,29 @@
 
 extern "C" {
 int XP_API_PARSE_DATA(char *text, char *part, int index, char separator);
+}
+extern "C" {
 int XP_API_STRLEN(const char *text);
+}
+extern "C" {
 char *XP_API_STRNEW(const char *text);
+}
+extern "C" {
 void XP_API_STRCAT(char *destination, const char *text);
+}
+extern "C" {
 void XP_API_STRCPY(char *destination, const char *text);
+}
+extern "C" {
 void XP_API_MEMSET(void *destination, int value, unsigned int count);
+}
+extern "C" {
 void XP_API_MEMCPY(void *destination, const void *source, unsigned int count);
+}
+extern "C" {
 void XP_API_ITOA(unsigned int number, char *text, int base);
+}
+extern "C" {
 void XP_DEBUG_OUT(const char *format, ...);
 }
 
@@ -57,8 +72,7 @@ GLXPlayerHttp::GLXPlayerHttp(char *serverAddress, char *config, char *version)
     else
         m_unk_418 = 0;
 
-    m_ciPhoneSocket = GLXPlayerSocketFactory::GetSocket(
-        serverAddress, 0x50, reinterpret_cast<GLXPlayerSocketObserver *>(this));
+    m_ciPhoneSocket = GLXPlayerSocketFactory::GetSocket(serverAddress, 80, this);
     m_unk_41C = 0;
     m_unk_420 = 0;
     m_response = 0;

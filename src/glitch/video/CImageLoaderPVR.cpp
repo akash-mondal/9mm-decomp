@@ -242,7 +242,10 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
     if (header.flags & PVR_CUBE_MAP)
         desc.m_unk_0 = ETT_CUBE_MAP;
     else
-        desc.m_unk_0 = (header.flags & PVR_VOLUME) != 0;
+        if (header.flags & PVR_VOLUME)
+            desc.m_unk_0 = 1;
+        else
+            desc.m_unk_0 = 0;
     desc.m_unk_8 = ETL_LINEAR;
     desc.m_unk_10 = header.width;
     desc.m_unk_14 = header.height;
@@ -250,7 +253,8 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
     desc.m_unk_1C = (header.flags & PVR_MIPMAPS) != 0;
 
     const unsigned int dataSize = file->getSize() - (btex ? 8 : 0) - sizeof(SPVRHeader);
-    if (dataSize != header.dataSize * (desc.m_unk_0 == ETT_CUBE_MAP ? 6 : 1)) {
+    const unsigned int expectedSize = header.dataSize * (desc.m_unk_0 == ETT_CUBE_MAP ? 6 : 1);
+    if (dataSize != expectedSize) {
         os::Printer::logf(ELOGL_3, "loading %s: file size mismatches header info", file->getFileName());
         return false;
     }
@@ -333,7 +337,8 @@ bool CImageLoaderPVR::loadTextureHeader(io::IReadFile *file, STextureDesc &desc)
         return false;
     }
 
-    if ((header.flags & PVR_TWIDDLED) && !(pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8)) {
+    const bool twiddleError = (header.flags & PVR_TWIDDLED) != 0 && !(pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8);
+    if (twiddleError) {
         os::Printer::logf(ELOGL_3, "loading %s: twiddled format not supported", file->getFileName());
         return false;
     }

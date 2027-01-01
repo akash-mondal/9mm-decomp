@@ -25,14 +25,25 @@ inline void SMapTextureWrite::reset(const boost::intrusive_ptr<ITexture> &textur
         m_unk_4 = texture->map(access, face, level);
 }
 
+static inline int clampedIShift(int v, int s)
+{
+    return std::max(v >> s, 1);
+}
+
+static inline unsigned int clampedUShift(unsigned int v, int s)
+{
+    return std::max(v >> s, 1u);
+}
+
 int IImageLoader::ITextureDataLoading::getSourceStep(unsigned char level) const
 {
     if (m_unk_22)
         return pixel_format::computeMipmapSizeInBytes(m_unk_C->m_unk_4, m_unk_C->m_unk_10, m_unk_C->m_unk_14, m_unk_C->m_unk_18, level, m_unk_C->m_unk_8 == 1);
 
+    const int lvl = level;
     const ITexture *texture = m_unk_10->m_texture.get();
-    const int height = std::max(texture->m_unk_C.Height >> level, 1);
-    const unsigned int depth = std::max(texture->m_unk_14 >> level, 1u);
+    const int height = clampedIShift(texture->m_unk_C.Height, lvl);
+    const unsigned int depth = clampedUShift(texture->m_unk_14, lvl);
     return height * m_unk_1C * depth;
 }
 
@@ -116,14 +127,14 @@ bool IImageLoader::loadData(io::IReadFile *file, const IDataInfo &source, const 
         && !(pixel_format::detail::PFDTable[desc.m_unk_4].Flags & 8) && pixel_format::detail::PFDTable[desc.m_unk_4].ComponentType != 0;
 
     const int pitch = source.getFilePitch(0);
-    const E_PIXEL_FORMAT format = getFormat(texture.get());
+    const ITexture *raw = texture.get();
+    const E_PIXEL_FORMAT format = getFormat(raw);
     bool perFace;
     if (pixel_format::detail::PFDTable[desc.m_unk_4].BitsPerPixel == pixel_format::detail::PFDTable[format].BitsPerPixel
-        && (pitch == 0 || pitch == pixel_format::computePitch(format, texture->m_unk_C.Width))) {
+        && (pitch == 0 || pitch == pixel_format::computePitch(format, raw->m_unk_C.Width))) {
         const int size = source.getFileDataSize();
-        const ITexture *target = texture.get();
-        perFace = size != target->getSizeInBytes();
-        info.m_unk_C = desc.m_unk_4 != getFormat(target);
+        perFace = size != raw->getSizeInBytes();
+        info.m_unk_C = desc.m_unk_4 != getFormat(raw);
     } else {
         info.m_unk_8.reset(new char[source.getFileDataSize()]);
         if (!info.m_unk_8) {
@@ -156,6 +167,12 @@ bool IImageLoader::loadData(io::IReadFile *file, const IDataInfo &source, const 
     return loading.load(file, source, desc, info);
 }
 
+template<typename T>
+static inline const T &atLeastOne(const T &value, int shift)
+{
+    return std::max(value >> shift, static_cast<T>(1));
+}
+
 bool IImageLoader::ITextureDataLoading::load(io::IReadFile *file, const IDataInfo &source, const STextureDesc &desc, SLoadInfo &info)
 {
     m_unk_4 = file;
@@ -183,14 +200,16 @@ bool IImageLoader::ITextureDataLoading::load(io::IReadFile *file, const IDataInf
     if (preprocess()) {
         const unsigned char faces = texture->getFaceCount();
         const unsigned char textureLevels = texture->m_unk_2A;
-        const unsigned char levels = std::min(m_unk_21, textureLevels);
-        for (int face = 0; face < faces; ++face) {
+        unsigned char levels = std::min(m_unk_21, textureLevels);
+        for (E_TEXTURE_CUBE_MAP_FACE face = ETCMF_0; face < faces; face = static_cast<E_TEXTURE_CUBE_MAP_FACE>(face + 1)) {
             for (unsigned char level = 0; level != levels; ++level) {
-                if (process(static_cast<E_TEXTURE_CUBE_MAP_FACE>(face), level) && m_unk_10->m_unk_C) {
-                    const int height = std::max(texture->m_unk_C.Height >> level, 1);
-                    const int width = std::max(texture->m_unk_C.Width >> level, 1);
-                    const int rows = height * std::max(texture->m_unk_14 >> level, 1u);
-                    if (!pixel_format::convert(m_unk_C->m_unk_4, m_unk_14, m_unk_1C, getFormat(texture), m_unk_18, texture->getPitch(level), width, rows, m_unk_8->needsFlip())) {
+                if (process(face, level) && m_unk_10->m_unk_C) {
+                    const int &height = atLeastOne(texture->m_unk_C.Height, level);
+                    bool flip;
+                    const int width = atLeastOne(texture->m_unk_C.Width, level);
+                    const int rows = height * atLeastOne(texture->m_unk_14, level);
+                    flip = m_unk_8->needsFlip();
+                    if (!pixel_format::convert(m_unk_C->m_unk_4, m_unk_14, m_unk_1C, getFormat(texture), m_unk_18, texture->getPitch(level), width, rows, flip)) {
                         m_unk_20 = true;
                         return false;
                     }

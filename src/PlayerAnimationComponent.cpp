@@ -1,4 +1,3 @@
-// Gameplay/Core/Components/Player/PlayerAnimationComponent.cpp
 #include "glitch/ps/PSConstants.h"
 #include "game/PlayerAnimationComponent.h"
 #include "game/BlendController.h"
@@ -26,6 +25,8 @@
 #include "globals.h"
 #include "functions.h"
 #include <algorithm>
+// Gameplay/Core/Components/Player/PlayerAnimationComponent.cpp
+
 
 static const char SOURCE_FILE[] = "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/Player/PlayerAnimationComponent.cpp";
 
@@ -55,9 +56,6 @@ CComponentPlayerAnimation::~CComponentPlayerAnimation()
 {
 }
 
-BlendController::~BlendController()
-{
-}
 
 CComponentPlayerAnimation::CComponentPlayerAnimation() throw()
 {
@@ -845,8 +843,9 @@ void PlayerAnimationComponent::updateAnimationTree(int dt)
 
 void BlendController::checkEvents()
 {
+    int i = 0;
     CustomSceneNodeAnimatorSet *activeSet = NULL;
-    for (int i = 0; i < m_unk_8; ++i) {
+    for (; i < m_unk_8; ++i) {
         if (m_rootAnimator->m_unk_34[i] > 0.0f) {
             CustomSceneNodeAnimatorBlender *blender = getBlendAnimator(i);
             if (blender && blender->hasBlendController())
@@ -903,8 +902,7 @@ void PlayerAnimationComponent::HandleEvents(const char *eventName)
 
 void PlayerAnimationComponent::AnimationEventCallback(const glitch::collada::STriggeredEvent &event, void *user)
 {
-    std::string value(event.m_unk_4);
-    static_cast<PlayerAnimationComponent *>(user)->m_unk_15C.push_back(value);
+    static_cast<PlayerAnimationComponent *>(user)->m_unk_15C.push_back(std::string(event.m_unk_4));
 }
 
 void BlendController::updateSync(int time)
@@ -1467,5 +1465,64 @@ BlendController::BlendController()
       m_unk_4(-1),
       m_unk_8(0),
       m_rootAnimator(NULL)
+{
+}
+
+
+static inline CustomSceneNodeAnimatorSet *getSetAnimatorInline(BlendController *c, int index)
+{
+    if (c->m_rootAnimator->m_unk_28[index]->getType() == 0xb)
+        return (CustomSceneNodeAnimatorSet *)(c->m_rootAnimator->m_unk_28[index]);
+    return NULL;
+}
+
+static inline BlendController *findRootController(BlendController *c)
+{
+    while (c->m_blendController)
+        c = c->m_blendController;
+    return c;
+}
+
+CustomSceneNodeAnimatorSet *BlendController::findActiveAnimation(int type)
+{
+    BlendController *controller = this;
+    if (type < 0) {
+        type = controller->m_unk_4;
+        if (type < 0)
+            return NULL;
+
+        controller = findRootController(controller);
+    }
+
+    for (int i = 0; i < m_unk_8; ++i) {
+        if (!(controller->m_rootAnimator->m_unk_34[i] > 0.0f))
+            continue;
+
+        CustomSceneNodeAnimatorSet *animator = NULL;
+        if (controller->m_rootAnimator->m_unk_28[i]->getType() == 0xb)
+            animator = (CustomSceneNodeAnimatorSet *)controller->m_rootAnimator->m_unk_28[i];
+        if (animator) {
+            if (type == controller->m_unk_4)
+                return animator;
+            continue;
+        }
+
+        if (controller->m_rootAnimator->m_unk_28[i]->getType() == 0xc) {
+            CustomSceneNodeAnimatorBlender *blender =
+                static_cast<CustomSceneNodeAnimatorBlender *>(controller->m_rootAnimator->m_unk_28[i]);
+            if (blender && blender->hasBlendController()) {
+                CustomSceneNodeAnimatorSet *active =
+                    blender->m_blendController->findActiveAnimation(type);
+                if (active)
+                    return active;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+
+BlendController::~BlendController()
 {
 }

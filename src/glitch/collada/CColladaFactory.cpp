@@ -181,7 +181,8 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
     const float inheritVelocity = m_parameters->m_inheritVelocity;
 
     const core::vector3df center = matrix.getTranslation();
-    const core::vector3df lengthAxis = -getColumn(matrix, 1);
+    core::vector3df lengthAxis;
+    lengthAxis.set(-matrix[4], -matrix[5], -matrix[6]);
     const core::vector3df widthAxis = getFirstColumn(matrix);
     core::vector3df normal(matrix[8], matrix[9], matrix[10]);
     normal.normalize();
@@ -189,7 +190,8 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
     const float halfWidth = widthAxis.getLength() * m_parameters->m_width * 0.5f;
 
     const core::vector3df oldCenter = m_previousMatrix.getTranslation();
-    const core::vector3df oldLengthAxis = -getColumn(m_previousMatrix, 1);
+    core::vector3df oldLengthAxis;
+    oldLengthAxis.set(-m_previousMatrix[4], -m_previousMatrix[5], -m_previousMatrix[6]);
     const core::vector3df oldWidthAxis = getFirstColumn(m_previousMatrix);
 
     const float time = context->m_unk_50;
@@ -198,6 +200,7 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
 
     float bounceOffset;
     for (; it != end; ++it) {
+        core::vector3df position;
         velocity = it->m_velocity;
         const core::vector3df step = velocity * time;
         const float speed = step.dotProduct(normal);
@@ -208,7 +211,7 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
         const float hitTime = (center - it->m_position).dotProduct(normal) / speed;
         if (hitTime <= 0.0f || hitTime > 1.0f)
             continue;
-        core::vector3df position = it->m_position + step * hitTime - center;
+        position = it->m_position + step * hitTime - center;
         float v = lengthAxis.dotProduct(position) / halfLength;
         if (v > 1.0f || v < -1.0f)
             continue;
@@ -225,9 +228,7 @@ template<typename M0> void PDeflector::apply(typename IParticleContext<M0>::Part
         const core::vector3df tangent = velocity + normal * normalSpeed;
         normalSpeed = (bounceOffset + bounce) * normalSpeed;
         const float slowDown = GetFrictionCoefficient(friction, normalSpeed, tangent.getLength(), (1.0f - hitTime) * time);
-        velocity.X = normal.X * normalSpeed + tangent.X * slowDown;
-        velocity.Y = normal.Y * normalSpeed + tangent.Y * slowDown;
-        velocity.Z = normal.Z * normalSpeed + tangent.Z * slowDown;
+        velocity.set(normal.X * normalSpeed + tangent.X * slowDown, normal.Y * normalSpeed + tangent.Y * slowDown, normal.Z * normalSpeed + tangent.Z * slowDown);
 
         if (chaos > 0.0f) {
             const float chaosAngle = chaos * 180.0f;
@@ -296,7 +297,7 @@ const video::E_SHADER_PARAMETER_VALUE_TYPE ParameterValueTypes[] = {
 };
 
 // can a parameter of the shader take a value of the type in the file?
-inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE type, int source)
+inline bool isParameterTypeValidSourceFor(int type, int source)
 {
     static const unsigned int cvt[] = {
         0x0, 0x1f, 0xe, 0xc, 0x8, 0xf1, 0xe0, 0xc0, 0x18080, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x180cc, 0x180cc, 0xa0000
@@ -305,11 +306,15 @@ inline bool isParameterTypeValidSourceFor(video::E_SHADER_PARAMETER_VALUE_TYPE t
 }
 
 // distance between two elements of an array in the file
-inline int getParameterSize(int type)
+inline int getValueTypeSize(int valueType)
 {
     typedef video::detail::SShaderParameterTypeInspection Inspection;
-    const int valueType = type + 1;
     return Inspection::ValueTypeSize[Inspection::ValueTypeBaseType[valueType]] * Inspection::ValueTypeArraySize[valueType];
+}
+
+inline int getParameterSize(int type)
+{
+    return getValueTypeSize(type + 1);
 }
 
 template<video::E_SHADER_PARAMETER_VALUE_TYPE Type, typename T0> inline void setTextures(const T0 &material, unsigned short id, void *data)
@@ -325,6 +330,20 @@ template<video::E_SHADER_PARAMETER_VALUE_TYPE Type, typename T0> inline void set
     }
 }
 
+// an empty address or the anchor sign alone
+inline bool isEmptyURL(const char *url)
+{
+    const int length = strlen(url);
+    return length == 0 || (url[0] == '#' && url[1] == 0);
+}
+
+inline const char *getValueTypeName(int type)
+{
+    if (static_cast<unsigned short>(type) == video::ESPVT_255)
+        return "unknown";
+    return video::getStringsInternal(static_cast<video::E_SHADER_PARAMETER_VALUE_TYPE *>(0))[type];
+}
+
 template<typename T0, typename T1> bool setMaterialParameter(const T0 &material, unsigned short id, T1 &param, CRootSceneNode *root)
 {
     const video::SShaderParameterDef *def = material->getParameterDef(id);
@@ -334,10 +353,10 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
         return false;
     }
 
-    const video::E_SHADER_PARAMETER_VALUE_TYPE type = def->getValueType();
+    const int type = def->getValueType();
     if (!isParameterTypeValidSourceFor(type, param.m_type)) {
         const char *source = ParameterTypeNames[param.m_type];
-        const char *wanted = type == video::ESPVT_255 ? "unknown" : video::getStringsInternal(static_cast<video::E_SHADER_PARAMETER_VALUE_TYPE *>(0))[type];
+        const char *wanted = getValueTypeName(type);
         os::Printer::logf(ELOGL_3, "parameter type mismatch when setting \"%s/%s\": want %s, got %s", getMaterialName(*material), getName(def->m_data.get()), wanted, source);
         return false;
     }
@@ -360,12 +379,13 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
         break;
     case video::ESPVT_FLOAT4X4: {
         core::matrix4 matrix(core::matrix4::EM4CONST_IDENTITY);
+        const int valueType = param.m_type + 1;
         const unsigned int matrixCount = def->m_arraySize;
-        const int size = getParameterSize(param.m_type);
-        int offset = 0;
-        for (unsigned int i = 0; i != matrixCount; ++i, offset += size) {
-            const float *source = reinterpret_cast<const float *>(static_cast<const char *>(param.m_data) + offset);
-            matrix.setM(source);
+        const int size = getValueTypeSize(valueType);
+        for (unsigned int i = 0; i != matrixCount; ++i) {
+            const core::matrix4 *value = reinterpret_cast<const core::matrix4 *>(static_cast<const char *>(param.m_data) + i * size);
+            matrix.setDefinitelyIdentityMatrix(false);
+            memcpy(matrix.M, value->M, sizeof(matrix.M));
             if (!matrix.isIdentity())
                 getParameters(material)->setParameter(id, i, matrix);
         }
@@ -373,15 +393,15 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
     }
     case video::ESPVT_LIGHT:
         for (unsigned int i = 0; i != count; ++i) {
-            const char *address;
+            const res::String *value;
             if (param.m_type == EPT_LIGHT)
-                address = static_cast<const res::String *>(param.m_data)[i].m_unk_0;
+                value = &static_cast<const res::String *>(param.m_data)[i];
             else
-                address = static_cast<const res::String *>(param.m_data)[i].m_unk_0;
+                value = &static_cast<const res::String *>(param.m_data)[i];
+            const char *address = value->m_unk_0;
             res::String url;
             url.m_unk_0 = address;
-            const int length = strlen(address);
-            if (length == 0 || (address[0] == '#' && address[1] == 0))
+            if (isEmptyURL(address))
                 break;
             if (root)
                 root->addURLToResolve(material, id, i, url);
@@ -396,9 +416,24 @@ template<typename T0, typename T1> bool setMaterialParameter(const T0 &material,
 
 }
 
+inline bool isLightComponent(int type)
+{
+    if (type <= video::ESPT_LIGHT)
+        return false;
+    return type <= video::ESPT_LIGHT_CONE_ANGLES;
+}
+
+inline bool isLightParameter(int type)
+{
+    if (isLightComponent(type) || type == video::ESPT_LIGHT)
+        return true;
+    return false;
+}
+
 template<typename T0> inline void construct(T0 *objects, int count)
 {
-    for (T0 *object = objects; object != objects + count; ++object)
+    T0 *const end = objects + count;
+    for (T0 *object = objects; object != end; ++object)
         new (object) T0();
 }
 
@@ -408,7 +443,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
     typedef video::CMaterialRendererManager::STemporaryID STemporaryID;
     typedef std::list<SEffectList::SEntry, core::SProcessBufferAllocator<SEffectList::SEntry> >::const_iterator EffectIterator;
 
-    if (effects.m_unk_0.empty())
+    if (effects.m_unk_0.begin() == effects.m_unk_0.end())
         return 0;
 
     video::CMaterialRendererManager *manager = driver->m_unk_B4;
@@ -416,7 +451,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
 
     unsigned int maxParameterCount = 0;
     unsigned int maxTechniqueCount = 0;
-    for (EffectIterator it = effects.m_unk_0.begin(); it != effects.m_unk_0.end(); ++it) {
+    for (EffectIterator it = effects.m_unk_0.begin(); effects.m_unk_0.end() != it; ++it) {
         const SProfile<SRenderStates> &profile = T0::getProfile(*it->m_effect);
         const unsigned int parameterCount = profile.m_parameterCount;
         if (maxParameterCount < parameterCount)
@@ -435,20 +470,18 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
     const bool isNew = manager->beginMaterialRenderer(name, true);
     if (isNew) {
         bool isFirst = true;
-        for (EffectIterator it = effects.m_unk_0.begin(); it != effects.m_unk_0.end(); ++it) {
+        for (EffectIterator it = effects.m_unk_0.begin(); effects.m_unk_0.end() != it; ++it) {
             const SProfile<SRenderStates> &profile = T0::getProfile(*it->m_effect);
             const bool hasParameters = profile.m_parameterCount > 0;
             bool hasBinds = false;
 
             construct(techniqueIds.get(), profile.m_techniqueCount);
-            const int techniqueCount = profile.m_techniqueCount;
-            for (int i = 0; i < techniqueCount; ++i) {
+            for (int i = 0, techniqueCount = profile.m_techniqueCount; i < techniqueCount; ++i) {
                 const STechnique<SRenderStates> &technique = profile.m_techniques[i];
                 if (!isFirst)
                     techniqueIds[i] = manager->getTechniqueID(technique.m_name);
                 if (!techniqueIds[i].m_value && manager->beginTechnique(technique.m_name, true)) {
-                    const int passCount = technique.m_passCount;
-                    for (int j = 0; j < passCount; ++j) {
+                    for (int j = 0, passCount = technique.m_passCount; j < passCount; ++j) {
                         SPass<SRenderStates> &pass = technique.m_passes[j];
                         boost::intrusive_ptr<video::IShader> shader = T0::createShader(driver->m_shaderManager.get(), pass);
                         manager->addRenderPass(shader, video::detail::renderpass::SRenderState(pass.m_renderState), video::detail::material::SRenderState());
@@ -461,8 +494,7 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
 
             if (hasParameters || hasBinds) {
                 construct(parameterIds.get(), profile.m_parameterCount);
-                const int parameterCount = profile.m_parameterCount;
-                for (int i = 0; i < parameterCount; ++i) {
+                for (int i = 0, parameterCount = profile.m_parameterCount; i < parameterCount; ++i) {
                     const SNewParam &param = profile.m_parameters[i];
                     if (param.m_dimensionCount > 1)
                         os::Printer::logf(ELOGL_2, "%s/%s: multidimensional parameters not supported yet", name, param.m_name);
@@ -472,19 +504,16 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                         parameterIds[i] = manager->addParameterInternal(param.m_name, static_cast<video::E_SHADER_PARAMETER_TYPE>(param.m_shaderParameterType), video::ESPVT_255, *param.m_dimensions, true);
                 }
 
-                const int boundTechniqueCount = profile.m_techniqueCount;
-                for (int i = 0; i < boundTechniqueCount; ++i) {
+                for (int i = 0, boundTechniqueCount = profile.m_techniqueCount; i < boundTechniqueCount; ++i) {
                     if (!techniqueIds[i].m_value)
                         continue;
                     const video::STechnique *created = manager->getTechnique(techniqueIds[i]);
                     const STechnique<SRenderStates> &technique = profile.m_techniques[i];
-                    const int passCount = technique.m_passCount;
-                    for (int j = 0; j < passCount; ++j) {
+                    for (int j = 0, passCount = technique.m_passCount; j < passCount; ++j) {
                         const SPass<SRenderStates> &pass = technique.m_passes[j];
-                        const int bindCount = pass.m_bindCount;
                         const unsigned char passIndex = j;
-                        for (int k = 0; k < bindCount; ++k) {
-                            const video::IShader *shader = created->m_renderPass[passIndex].m_shader.get();
+                        for (int k = 0, bindCount = pass.m_bindCount; k < bindCount; ++k) {
+                            const video::IShader *shader = created->getRenderPass(passIndex).m_shader.get();
                             const typename SRenderStates::SBind &bind = pass.m_binds[k];
                             const video::E_SHADER_STAGE stage = static_cast<video::E_SHADER_STAGE>(bind.m_stage);
                             const unsigned short id = T0::getParameterID(*shader, bind);
@@ -494,26 +523,13 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
                                 unsigned short globalId = driver->m_globalMaterialParameterManager->getId(bind.m_globalName);
                                 if (globalId == 0xffff) {
                                     const video::SShaderParameterDef &def = shader->m_parameterLists[stage].m_parameters[id];
-                                    const int defType = def.m_type;
-                                    video::E_SHADER_PARAMETER_TYPE type = static_cast<video::E_SHADER_PARAMETER_TYPE>(defType);
-                                    video::E_SHADER_PARAMETER_VALUE_TYPE valueType;
-                                    unsigned int subId;
-                                    unsigned int arraySize;
-                                    if ((defType > video::ESPT_LIGHT && defType <= video::ESPT_LIGHT_CONE_ANGLES) || def.m_type == video::ESPT_LIGHT) {
-                                        subId = def.m_subID;
-                                        arraySize = def.m_arraySize;
-                                        valueType = video::ESPVT_LIGHT;
-                                        type = video::ESPT_LIGHT;
-                                    } else {
-                                        subId = def.m_subID;
-                                        arraySize = def.m_arraySize;
-                                        valueType = def.getValueType();
-                                    }
-                                    globalId = driver->m_globalMaterialParameterManager->addParameter(bind.m_globalName, type, valueType, arraySize, subId);
+                                    const video::E_SHADER_PARAMETER_TYPE type = def.getType();
+                                    const bool isLight = isLightParameter(type);
+                                    globalId = driver->m_globalMaterialParameterManager->addParameter(bind.m_globalName, isLight ? video::ESPT_LIGHT : type, isLight ? video::ESPVT_LIGHT : def.getValueType(), def.m_arraySize, def.m_subID);
                                 }
                                 manager->bindGlobalParameter(globalId, techniqueIds[i], passIndex, id, stage);
                             } else if (profile.m_parameters[bind.m_parameterIndex].m_type == EPT_LIGHT) {
-                                manager->bindParameter(parameterIds[bind.m_parameterIndex], static_cast<video::E_SHADER_PARAMETER_TYPE>(shader->m_parameterLists[stage].m_parameters[id].m_type), techniqueIds[i], passIndex, id, stage);
+                                manager->bindParameter(parameterIds[bind.m_parameterIndex], shader->m_parameterLists[stage].m_parameters[id].getType(), techniqueIds[i], passIndex, id, stage);
                             } else {
                                 manager->bindParameter(parameterIds[bind.m_parameterIndex], techniqueIds[i], passIndex, id, stage);
                             }
@@ -527,15 +543,15 @@ template<typename T0> boost::intrusive_ptr<video::CMaterialRenderer> createMater
 
     boost::intrusive_ptr<video::CMaterialRenderer> renderer = manager->get(manager->endMaterialRenderer());
     if (isNew && renderer) {
-        const unsigned short parameterCount = renderer->getParameterCount();
+        unsigned short parameterCount = renderer->getParameterCount();
         unsigned short id = 0;
-        for (EffectIterator it = effects.m_unk_0.begin(); it != effects.m_unk_0.end(); ++it) {
+        for (EffectIterator it = effects.m_unk_0.begin(); effects.m_unk_0.end() != it; ++it) {
             const SProfile<SRenderStates> &profile = T0::getProfile(*it->m_effect);
-            const int newParameterCount = profile.m_parameterCount;
             int i = 0;
+            const int newParameterCount = profile.m_parameterCount;
             for (; id < parameterCount; ++id) {
                 const video::SShaderParameterDef *def = renderer->getParameterDef(id);
-                while (i < newParameterCount && strcmp(profile.m_parameters[i].m_name, getName(def->m_data.get())) != 0)
+                while (i < newParameterCount && strcmp(profile.getParameter(i).m_name, getName(def->m_data.get())) != 0)
                     ++i;
                 if (i >= newParameterCount)
                     break;
@@ -980,8 +996,7 @@ boost::intrusive_ptr<video::CMaterial> createMaterial(const CColladaDatabase &da
         return material;
 
     material = video::CMaterial::allocate(renderer, description.m_unk_0, 0);
-    const int parameterCount = description.m_parameterCount;
-    for (int i = 0; i < parameterCount; ++i) {
+    for (int i = 0, parameterCount = description.m_parameterCount; i < parameterCount; ++i) {
         SSetParam &param = description.m_parameters[i];
         const unsigned short id = renderer->getParameterID(param.m_name, 0);
         if (id != 0xffff) {
@@ -1055,8 +1070,9 @@ boost::intrusive_ptr<video::CMaterialVertexAttributeMap> CColladaFactory::create
         }
 
         const boost::intrusive_ptr<const video::CVertexStreams> streams = mesh->getMeshBuffer(meshBuffer)->m_unk_8;
+        int i = 0;
         const int techniqueCount = binding->m_techniqueCount;
-        for (int i = 0; i < techniqueCount; ++i) {
+        for (; i < techniqueCount; ++i) {
             const unsigned char technique = renderer->getTechniqueID(binding->m_techniques[i].m_name);
             if (technique == 0xff)
                 continue;

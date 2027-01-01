@@ -184,15 +184,13 @@ void CZipReader::extractFilename(SZipFileEntry *entry)
     while (*p != '/' && p != entry->m_unk_0.c_str())
         --p;
 
-    if (p != entry->m_unk_0.c_str()) {
+    const bool hasPath = p != entry->m_unk_0.c_str();
+    if (hasPath)
         ++p;
-        entry->m_unk_4 = p;
-        entry->m_unk_8 = "";
+    entry->m_unk_4 = p;
+    entry->m_unk_8 = "";
+    if (hasPath)
         entry->m_unk_8 = entry->m_unk_0.substr(0, p - entry->m_unk_0.c_str());
-    } else {
-        entry->m_unk_4 = p;
-        entry->m_unk_8 = "";
-    }
 
     if (!(m_unk_C & ZIP_IGNORE_PATHS))
         entry->m_unk_4 = entry->m_unk_0; // the path is a part of the name
@@ -253,7 +251,7 @@ IReadFile *CZipReader::openFile(int index)
             }
 
             file->seek(m_unk_10[index].m_unk_C, false);
-            const unsigned int handle = m_unk_28++;
+            const int handle = m_unk_28++;
             const long size = m_unk_10[index].m_unk_10.DataDescriptor.UncompressedSize;
             const char *name = m_unk_10[index].m_unk_4.c_str();
             const char *fullPath = m_unk_C & ZIP_FULL_PATH ? name : 0;

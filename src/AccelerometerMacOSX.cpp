@@ -20,7 +20,6 @@ AccelerometerMacOSX::~AccelerometerMacOSX()
     Singleton = 0;
 }
 
-// place unknown
 bool AccelerometerMacOSX::onEvent(const glitch::SEvent &) {
     return false;
 }

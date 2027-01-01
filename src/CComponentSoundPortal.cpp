@@ -22,6 +22,3 @@ void CComponentSoundPortal::Load(CMemoryStream *stream)
 
 DEFINED_IN_HEADER(CComponentSoundPortal::~CComponentSoundPortal() {})
 
-CComponentSoundPortal::CComponentSoundPortal()
-{
-}

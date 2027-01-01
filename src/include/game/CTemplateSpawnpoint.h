@@ -16,3 +16,7 @@ struct CTemplateSpawnpoint : CComponentBase {
 };
 SIZE_IS(CTemplateSpawnpoint, 0x34);
 AT(CTemplateSpawnpoint, m_unk_30, 0x30);
+
+inline CTemplateSpawnpoint::CTemplateSpawnpoint()
+{
+}

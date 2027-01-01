@@ -51,6 +51,54 @@ inline short ExpandNibble(const int *adaptation, MSAdpcmState &state, const shor
 
 }
 
+namespace {
+
+const int NativeAdaptationTable[16] = { 230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230 };
+
+inline short ExpandNativeNibble(MSAdpcmState *state, const short *coefficients, int nibble)
+{
+    int sample1 = state->m_sample1;
+    int coefficient1 = coefficients[0];
+    int sample2 = state->m_sample2;
+    int coefficient2 = coefficients[1];
+    int delta = static_cast<unsigned short>(state->m_delta);
+    int newDelta = (delta * NativeAdaptationTable[nibble]) >> 8;
+    if (newDelta < MIN_DELTA)
+        newDelta = MIN_DELTA;
+    state->m_delta = newDelta;
+    state->m_sample2 = sample1;
+    int sample = (coefficient1 * sample1 + coefficient2 * sample2) >> 8;
+    sample += ((nibble << 28) >> 28) * delta;
+    sample = sample > 32767 ? 32767 : sample;
+    sample = sample < -32768 ? -32768 : sample;
+    state->m_sample1 = sample;
+    return sample;
+}
+
+const int WavAdaptationTable[16] = { 230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230 };
+
+inline short ExpandWavNibble(MSAdpcmState *state, const short *coefficients, int nibble)
+{
+    int sample1 = state->m_sample1;
+    int coefficient1 = coefficients[0];
+    int sample2 = state->m_sample2;
+    int coefficient2 = coefficients[1];
+    int delta = static_cast<unsigned short>(state->m_delta);
+    int newDelta = (delta * WavAdaptationTable[nibble]) >> 8;
+    if (newDelta < MIN_DELTA)
+        newDelta = MIN_DELTA;
+    state->m_delta = newDelta;
+    state->m_sample2 = sample1;
+    int sample = (coefficient1 * sample1 + coefficient2 * sample2) >> 8;
+    sample += ((nibble << 28) >> 28) * delta;
+    sample = sample > 32767 ? 32767 : sample;
+    sample = sample < -32768 ? -32768 : sample;
+    state->m_sample1 = sample;
+    return sample;
+}
+
+}
+
 int VoxNativeSubDecoderMSADPCM::Seek(unsigned int)
 {
     return false;
@@ -58,8 +106,8 @@ int VoxNativeSubDecoderMSADPCM::Seek(unsigned int)
 
 int VoxNativeSubDecoderMSADPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
+    int samplesWanted = size / (m_format.m_channels * (m_format.m_bitsPerSample >> 3));
     int channels = m_format.m_channels;
-    int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
     if (m_updateOffset > 0) {
@@ -187,8 +235,9 @@ int VoxNativeSubDecoderMSADPCM::Seek(int samplePosition, SegmentState *segment)
     segment->m_bytePosition = m_format.m_blockAlign * block;
     int result = m_streamCursorInterface->Seek(m_audioSegments->m_segments[segment->m_segmentIndex].m_offset + m_dataOffset + segment->m_bytePosition, 0);
     if (result == 0) {
-        m_decodedPosition[buffer] = samplePosition - block * m_formatInfos->m_samplesPerBlock;
-        segment->m_samplePosition = m_decodedPosition[buffer] + block * m_formatInfos->m_samplesPerBlock;
+        const int start = block * m_formatInfos->m_samplesPerBlock;
+        m_decodedPosition[buffer] = samplePosition - start;
+        segment->m_samplePosition = m_decodedPosition[buffer] + start;
         m_decodedSamples[buffer] = DecodeBlock(m_decodingBuffers[buffer], segment);
     }
     return result;
@@ -198,36 +247,61 @@ void VoxNativeSubDecoderMSADPCM::SetDecodingBufferToSegmentPosition(SegmentState
 {
     int buffer = segment->m_decodingBuffer;
     unsigned int samplePosition = segment->m_samplePosition;
-    unsigned int samplesPerBlock = m_formatInfos->m_samplesPerBlock;
-    unsigned int blockStart = samplePosition / samplesPerBlock * samplesPerBlock;
+    unsigned int blockStart = samplePosition / m_formatInfos->m_samplesPerBlock * m_formatInfos->m_samplesPerBlock;
     segment->m_samplePosition = blockStart;
-    segment->m_bytePosition = blockStart / samplesPerBlock * m_format.m_blockAlign;
+    segment->m_bytePosition = blockStart / m_formatInfos->m_samplesPerBlock * m_format.m_blockAlign;
     m_decodedSamples[buffer] = DecodeBlock(m_decodingBuffers[buffer], segment);
     m_decodedPosition[buffer] = samplePosition - segment->m_samplePosition;
     segment->m_samplePosition = samplePosition;
 }
 
+static inline short ExpandNibbleTest(const int *adaptation, MSAdpcmState &state, const short *coefficients, int nibble)
+{
+    int prediction = (coefficients[0] * state.m_sample1 + coefficients[1] * state.m_sample2) >> 8;
+    int newDelta = (adaptation[nibble] * static_cast<unsigned short>(state.m_delta)) >> 8;
+    if (newDelta < MIN_DELTA)
+        newDelta = MIN_DELTA;
+    int sample = ((nibble << 28) >> 28) * static_cast<unsigned short>(state.m_delta) + prediction;
+    if (sample > 32767)
+        sample = 32767;
+    else if (sample < -32768)
+        sample = -32768;
+    state.m_delta = newDelta;
+    state.m_sample2 = state.m_sample1;
+    state.m_sample1 = sample;
+    return sample;
+}
+
 int VoxNativeSubDecoderMSADPCM::DecodeBlock(void *out, SegmentState *segment)
 {
+    short *output = static_cast<short *>(out);
+    unsigned int sampleCount;
+    unsigned char *source;
+    int dataSize;
+    int samples;
     short channels = m_format.m_channels;
     unsigned int segmentSize = m_audioSegments->m_segments[segment->m_segmentIndex].m_size;
-    unsigned int sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
+    sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
     int segmentOffset = m_audioSegments->m_segments[segment->m_segmentIndex].m_offset;
     int position = segmentOffset + segment->m_bytePosition + m_dataOffset;
     if (m_streamCursorInterface->Tell() != position)
         m_streamCursorInterface->Seek(position, 0);
 
-    unsigned char *source = m_blockBuffer;
-    unsigned int bytesToRead = m_format.m_blockAlign;
-    if (bytesToRead > segmentSize - segment->m_bytePosition)
-        bytesToRead = segmentSize - segment->m_bytePosition;
-    int bytesRead = m_streamCursorInterface->Read(m_blockBuffer, bytesToRead);
-    segment->m_bytePosition += bytesRead;
+    source = m_blockBuffer;
+    unsigned int remaining = segmentSize - segment->m_bytePosition;
+    int bytesToRead = m_format.m_blockAlign;
+    if (static_cast<unsigned int>(bytesToRead) > remaining)
+        bytesToRead = remaining;
+    dataSize = m_streamCursorInterface->Read(m_blockBuffer, bytesToRead);
+    segment->m_bytePosition += dataSize;
 
     MSAdpcmState channelStates[2];
     MSAdpcmState *states[2];
     states[0] = &channelStates[0];
-    states[1] = channels == 2 ? &channelStates[1] : &channelStates[0];
+    if (channels == 2)
+        states[1] = &channelStates[1];
+    else
+        states[1] = &channelStates[0];
     for (int i = 0; i < channels; ++i)
         states[i]->m_predictor = *source++;
     for (int i = 0; i < channels; ++i) {
@@ -243,7 +317,6 @@ int VoxNativeSubDecoderMSADPCM::DecodeBlock(void *out, SegmentState *segment)
         source += 2;
     }
 
-    short *output = static_cast<short *>(out);
     const short *firstCoefficients = m_formatInfos->m_coefficients[states[0]->m_predictor];
     const short *secondCoefficients = m_formatInfos->m_coefficients[states[1]->m_predictor];
     for (int i = 0; i < channels; ++i)
@@ -251,11 +324,11 @@ int VoxNativeSubDecoderMSADPCM::DecodeBlock(void *out, SegmentState *segment)
     for (int i = 0; i < channels; ++i)
         *output++ = states[i]->m_sample1;
 
-    int dataSize = bytesRead - channels * 7;
-    int samples = dataSize * 2 / channels + 2;
+    dataSize -= channels * 7;
+    samples = dataSize * 2 / channels + 2;
     for (; dataSize > 0; --dataSize) {
-        output[0] = ExpandNibble(k_0047c340, *states[0], firstCoefficients, *source >> 4);
-        output[1] = ExpandNibble(k_0047c340, *states[1], secondCoefficients, *source & 0xF);
+        output[0] = ExpandNativeNibble(states[0], firstCoefficients, *source >> 4);
+        output[1] = ExpandNativeNibble(states[1], secondCoefficients, *source & 0xF);
         output += 2;
         ++source;
     }
@@ -380,6 +453,7 @@ int VoxNativeSubDecoderMSADPCM::EmulateDecodeSegment(int size, SegmentState *seg
         segment->m_state = SegmentState::STATE_STOPPING;
     return (samplesWanted - samplesLeft) * (channels * (m_format.m_bitsPerSample >> 3));
 }
+
 
 NativeSubDecoderMSADPCMState::~NativeSubDecoderMSADPCMState()
 {
@@ -595,17 +669,32 @@ int VoxMSWavSubDecoderMSADPCM::Decode(void *out, int size)
     return (samplesWanted - samplesLeft) * m_unk_10 * (m_unk_18 >> 3);
 }
 
+
 int VoxMSWavSubDecoderMSADPCM::DecodeBlock(void *out)
 {
-    unsigned char *source = m_unk_44;
-    unsigned int blockAlign = m_waveChunk->m_unk_20;
-    unsigned int bytesToRead = m_waveChunk->m_unk_28 - m_unk_30;
-    int bytesRead = m_streamCursorInterface->Read(m_unk_44, blockAlign > bytesToRead ? bytesToRead : blockAlign);
+    int firstPredictor;
+    MSAdpcmState *secondState;
+    int secondPredictor;
+    short *output = static_cast<short *>(out);
+    unsigned char *source;
+    int dataSize;
+    int samples;
+    int bytesRead;
+    int bytesToRead = m_waveChunk->m_unk_28 - m_unk_30;
+    unsigned int blockSize = m_waveChunk->m_unk_20;
+    if (static_cast<unsigned int>(bytesToRead) > blockSize)
+        bytesToRead = blockSize;
+    source = m_unk_44;
+    dataSize = m_streamCursorInterface->Read(m_unk_44, bytesToRead);
+    bytesRead = dataSize;
 
     MSAdpcmState channelStates[2];
     MSAdpcmState *states[2];
     states[0] = &channelStates[0];
-    states[1] = m_unk_10 == 2 ? &channelStates[1] : &channelStates[0];
+    if (m_unk_10 == 2)
+        states[1] = &channelStates[1];
+    else
+        states[1] = &channelStates[0];
     for (int i = 0; i < m_unk_10; ++i)
         states[i]->m_predictor = *source++;
     for (int i = 0; i < m_unk_10; ++i) {
@@ -621,19 +710,19 @@ int VoxMSWavSubDecoderMSADPCM::DecodeBlock(void *out)
         source += 2;
     }
 
-    short *output = static_cast<short *>(out);
-    const short *firstCoefficients = m_formatInfos.m_coefficients[states[0]->m_predictor];
-    const short *secondCoefficients = m_formatInfos.m_coefficients[states[1]->m_predictor];
+    firstPredictor = states[0]->m_predictor;
+    secondState = states[1];
+    secondPredictor = secondState->m_predictor;
     for (int i = 0; i < m_unk_10; ++i)
         *output++ = states[i]->m_sample2;
     for (int i = 0; i < m_unk_10; ++i)
         *output++ = states[i]->m_sample1;
 
-    int dataSize = bytesRead - m_waveChunk->m_unk_16 * 7;
-    int samples = dataSize * 2 / m_unk_10 + 2;
+    dataSize = bytesRead - m_waveChunk->m_unk_16 * 7;
+    samples = dataSize * 2 / m_unk_10 + 2;
     for (; dataSize > 0; --dataSize) {
-        output[0] = ExpandNibble(k_0047c300, *states[0], firstCoefficients, *source >> 4);
-        output[1] = ExpandNibble(k_0047c300, *states[1], secondCoefficients, *source & 0xF);
+        output[0] = ExpandWavNibble(states[0], m_formatInfos.m_coefficients[firstPredictor], *source >> 4);
+        output[1] = ExpandWavNibble(secondState, m_formatInfos.m_coefficients[secondPredictor], *source & 0xF);
         output += 2;
         ++source;
     }

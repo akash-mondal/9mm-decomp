@@ -99,7 +99,7 @@ void display_list::swap_characters(character *ch1, character *ch2)
     if (ch1 == ch2) return;
     array<smart_ptr<character> > &list = *reinterpret_cast<array<smart_ptr<character> > *>(this);
     int size = list.size();
-    int i1 = -1;
+    unsigned int i1 = -1;
     for (int i = 0; i < size; i++) {
         if (list[i].get_ptr() == ch1) {
             i1 = i;
@@ -186,11 +186,16 @@ void display_list::remove(int index)
 
 	mc->clear_display_objects();
 
-	mc->on_event(event_id(static_cast<event_id::id_code>(0x15), 0));
-	mc->on_event(event_id(static_cast<event_id::id_code>(0xb), 0));
+	mc->on_event(event_id::id_code(0x15));
+	mc->on_event(event_id::id_code(0xb));
+	mc->m_unk_94 = 0;
 
 	remove_keypress_listener(mc.get_ptr());
 
+	stringi_pointer key;
+	smart_ptr<character> keep(mc);
+	key.m_tu_string = const_cast<tu_string *>(mc->m_tu_string);
+	m_unk_10.erase(key);
 	mc.set_ref(NULL);
 	dlist_arr(this).remove(index);
 }

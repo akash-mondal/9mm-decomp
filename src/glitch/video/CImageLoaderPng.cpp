@@ -83,7 +83,9 @@ CImageLoaderPng::~CImageLoaderPng()
 bool CImageLoaderPng::isALoadableFileExtension(const char *fileName) const
 {
 	const char *dot = strrchr(fileName, '.');
-	return dot && (!strcmp(dot, ".PNG") || !strcmp(dot, ".png"));
+	if (dot == 0)
+		return false;
+	return (!strcmp(dot, ".PNG") || !strcmp(dot, ".png"));
 }
 
 //! returns true if the file maybe is able to be loaded by this class

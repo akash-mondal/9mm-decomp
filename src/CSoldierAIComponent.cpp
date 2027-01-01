@@ -611,8 +611,8 @@ void CSoldierAIComponent::OnEvent(int event, const void *data)
             const int distance = static_cast<int>((m_coverPoint->m_unk_C - gameObject->m_unk_58).getLengthSQ());
             if (distance < 2500.0f) {
                 m_unk_78 = true;
-                gameObject->m_motionComponent->LockTarget(gameObject->m_awarenessComponent->m_unk_78);
                 m_unk_74 = 0;
+                gameObject->m_motionComponent->LockTarget(gameObject->m_awarenessComponent->m_unk_78);
             }
         } else if (m_wayPointObject) {
             const int distance = static_cast<int>((m_wayPointObject->m_unk_C - gameObject->m_unk_58).getLengthSQ());
@@ -684,7 +684,7 @@ void CSoldierAIComponent::Fire(CGameObject *target, int playAnimation)
     const float horizontal = tanf(horizontalAngle * glitch::core::DEGTORAD);
     const float vertical = tanf(verticalAngle * glitch::core::DEGTORAD);
     m_weaponComponent->m_gameObject = m_gameObject;
-    m_weaponComponent->Shoot(glitch::core::line3df(muzzle, (direction + up * vertical + right * horizontal) * 10000.0f + muzzle), m_gameObject->m_unk_CC);
+    m_weaponComponent->Shoot(glitch::core::line3df(muzzle, direction + (up * vertical + right * horizontal) * 10000.0f + muzzle), m_gameObject->m_unk_CC);
 
     if (playAnimation) {
         const float duration = m_weaponComponent->m_ammo ? 0.7f : 0.2f;
@@ -776,10 +776,10 @@ void CSoldierAIComponent::AttackedByTeam(int team, bool notifyTeam)
 
     if (notifyTeam) {
         CZonesManager *zonesManager = CZonesManager::GetInstance();
-        for (std::vector<CZone *>::const_iterator zoneIt = zonesManager->m_unk_24.begin(); zoneIt != zonesManager->m_unk_24.end(); ++zoneIt) {
+        for (std::vector<CZone *>::const_iterator zoneIt = zonesManager->m_unk_24.begin(); zoneIt != zonesManager->m_unk_24.end(); zoneIt = zoneIt + 1) {
             CZone *zone = *zoneIt;
             if (zone->m_unk_8C > 0) {
-                for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); ++it) {
+                for (std::vector<CGameObject *>::iterator it = zone->m_unk_54.begin(); it != zone->m_unk_54.end(); it++) {
                     CGameObject *object = *it;
                     if (object == m_gameObject)
                         continue;
@@ -800,6 +800,7 @@ void CSoldierAIComponent::AttackedByTeam(int team, bool notifyTeam)
         }
     }
 }
+
 
 bool CSoldierAIComponent::IsEnemy(int team)
 {

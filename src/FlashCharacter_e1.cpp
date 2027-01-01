@@ -54,10 +54,10 @@ bool FlashCharacter::GetBounds(glitch::core::recti &recti2) const
         return 0;
     }
     m_myMenuFX->GetBounds(recti2, m_edit_text_character);
-    recti2.m_unk_0 = static_cast<int>(static_cast<float>(recti2.m_unk_0) / m_flashManager->m_unk_B4);
-    recti2.m_unk_4 = static_cast<int>(static_cast<float>(recti2.m_unk_4) / m_flashManager->m_unk_B8);
-    recti2.m_unk_8 = static_cast<int>(static_cast<float>(recti2.m_unk_8) / m_flashManager->m_unk_B4);
-    recti2.m_unk_C = static_cast<int>(static_cast<float>(recti2.m_unk_C) / m_flashManager->m_unk_B8);
+    recti2.UpperLeftCorner.X = static_cast<int>(static_cast<float>(recti2.UpperLeftCorner.X) / m_flashManager->m_unk_B4);
+    recti2.UpperLeftCorner.Y = static_cast<int>(static_cast<float>(recti2.UpperLeftCorner.Y) / m_flashManager->m_unk_B8);
+    recti2.LowerRightCorner.X = static_cast<int>(static_cast<float>(recti2.LowerRightCorner.X) / m_flashManager->m_unk_B4);
+    recti2.LowerRightCorner.Y = static_cast<int>(static_cast<float>(recti2.LowerRightCorner.Y) / m_flashManager->m_unk_B8);
     return 1;
 }
 
@@ -77,4 +77,16 @@ bool FlashCharacter::IsPlaying()
     }
     gameswf::edit_text_character *a_edit_text_character = m_edit_text_character;
     return a_edit_text_character->get_play_state() != 1;
+}
+
+template<> void gameswf::weak_ptr<gameswf::character>::check_proxy() const;
+
+bool FlashCharacter::validate() const {
+    if (!m_myMenuFX)
+        return false;
+    gameswf::edit_text_character *etc = m_edit_text_character;
+    if (!etc || (etc->m_unk_94 == 0 && (etc->m_smart_ptr_proxy.check_proxy(), etc->m_smart_ptr_proxy.m_player != NULL || etc->m_unk_38 != -1)) || static_cast<gameswf::character *>(m_edit_text_character)->m_tu_string->c_str() == 0 || static_cast<gameswf::character *>(m_edit_text_character)->m_tu_string->size() != size() || strcmp(static_cast<gameswf::character *>(m_edit_text_character)->m_tu_string->c_str(), c_str()) != 0) {
+        const_cast<FlashCharacter *>(this)->m_edit_text_character = static_cast<gameswf::edit_text_character *>(m_myMenuFX->Find(c_str()));
+    }
+    return m_edit_text_character != 0;
 }

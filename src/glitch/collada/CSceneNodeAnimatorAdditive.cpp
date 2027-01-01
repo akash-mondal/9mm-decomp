@@ -1,10 +1,12 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "glitch/collada/CSceneNodeAnimatorAdditive.h"
+
 #include "glitch/collada/CAnimationTrackEx.h"
+
 #include "functions.h"
+
 #include "globals.h"
-
-
 
 namespace glitch {
 namespace collada {
@@ -24,7 +26,6 @@ void CSceneNodeAnimatorAdditive::computeAnimationValues(unsigned int time)
 }
 }
 
-// place unknown
 namespace glitch {
 namespace collada {
 void CSceneNodeAnimatorAdditive::applyAnimationValues(unsigned int time)
@@ -40,5 +41,6 @@ void CSceneNodeAnimatorAdditive::applyAnimationValues(unsigned int time)
         }
     }
 }
+
 }
 }

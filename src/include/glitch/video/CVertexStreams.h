@@ -13,9 +13,11 @@ struct CVertexStreams {
     // m_unk_D streams follow the object: position, texture coordinates, normal, colours; then the scale and offset of each
     glitch::video::SVertexStream *getStreams() { return reinterpret_cast<glitch::video::SVertexStream *>(this + 1); }
     const glitch::video::SVertexStream *getStreams() const { return reinterpret_cast<const glitch::video::SVertexStream *>(this + 1); }
+    glitch::video::SVertexStream *getStreamsEnd() { return m_unk_10; }
+    const glitch::video::SVertexStream *getStreamsEnd() const { return m_unk_10; }
     // the quantised values of a stream: offset and scale; only inlined in the original
-    void setStreamOffset(unsigned int stream, const glitch::core::vector3df &offset) { reinterpret_cast<glitch::core::vector3df *>(m_unk_10)[2 * stream] = offset; }
-    void setStreamScale(unsigned int stream, const glitch::core::vector3df &scale) { reinterpret_cast<glitch::core::vector3df *>(m_unk_10)[2 * stream + 1] = scale; }
+    void setStreamOffset(unsigned int stream, const glitch::core::vector3df &offset) { m_transformations[2 * stream] = offset; }
+    void setStreamScale(unsigned int stream, const glitch::core::vector3df &scale) { m_transformations[2 * stream + 1] = scale; }
     CVertexStreams(unsigned int, unsigned int, unsigned char, unsigned char, const glitch::video::SVertexStream *, const glitch::core::vector3df *); // 0x38b03c
     ~CVertexStreams(); // 0x38b9ba
     HEADER_INLINE void setStream(glitch::video::SVertexStream *, const glitch::video::SVertexStreamData &, bool); // 0x2d70c
@@ -45,7 +47,10 @@ struct CVertexStreams {
     unsigned char m_unk_C; // +0xC
     unsigned char m_unk_D; // +0xD
     unsigned short m_unk_E; // +0xE
-    glitch::video::SVertexStream *m_unk_10; // +0x10
+    union { // both begin behind the last stream
+        glitch::video::SVertexStream *m_unk_10; // +0x10, the end of the streams
+        glitch::core::vector3df *m_transformations; // +0x10, offset and scale of the positions and of each attribute
+    };
 };
 }}
 SIZE_IS(glitch::video::CVertexStreams, 0x14);

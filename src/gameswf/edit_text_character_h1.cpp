@@ -28,6 +28,7 @@ unsigned int get_standard_member(const tu_stringi &name);
 
 bool edit_text_character::get_member(const tu_stringi &name, as_value *val)
 {
+    const char *type_name = m_character_def->m_unk_4B ? "dynamic" : "input";
     int std_member = get_standard_member(name);
     switch (std_member) {
     default:
@@ -57,7 +58,7 @@ bool edit_text_character::get_member(const tu_stringi &name, as_value *val)
         val->set_bool(m_character_def->m_unk_48);
         break;
     case M_TYPE:
-        val->set_tu_string(tu_string(m_character_def->m_unk_4B ? "dynamic" : "input"));
+        val->set_tu_string(tu_string(!m_character_def->m_unk_4B ? "input" : "dynamic"));
         break;
     case M_BACKGROUNDCOLOR:
         val->set_double(static_cast<double>((m_unk_1B4 << 16) | (m_unk_1B5 << 8) | m_unk_1B6));

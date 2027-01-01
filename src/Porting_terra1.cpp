@@ -215,3 +215,50 @@ char *XP_API_STRTRIM(char *s)
 }
 
 }
+
+char *SSEncDec_ByteArray2Blob(unsigned char *data, int len)
+{
+	char *out;
+	int n = (len * 8) / 6;
+	int size = 1;
+	if (n)
+		size = n + 2;
+	out = new char[size + 1];
+	memset(out, 0, size + 1);
+	if (out) {
+		int o = 0;
+		int i = 0;
+		int s = 8;
+		while (i < len) {
+			int v = data[i] >> (8 - s);
+			if (s <= 5) {
+				++i;
+				if (i < len) {
+					v |= data[i] << s;
+					s += 2;
+				}
+			} else {
+				s -= 6;
+				if (s == 0) {
+					++i;
+					s = 8;
+				}
+			}
+			int c = v & 0x3f;
+			char ch;
+			if (c <= 25) {
+				ch = (char)(c + 0x61);
+			} else if (c <= 51) {
+				ch = (char)(c + 0x27);
+			} else if (c <= 61) {
+				ch = (char)(c - 4);
+			} else {
+				ch = (c == 62) ? 0x5f : 0x2d;
+			}
+			out[o++] = ch;
+		}
+		if (s == 8 && size != 1)
+			out[o] = 0x61;
+	}
+	return out;
+}

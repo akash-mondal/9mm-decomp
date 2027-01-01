@@ -29,6 +29,9 @@ struct CColladaHardwareMatrixSkinTechnique : glitch::collada::detail::IColladaSk
     static bool checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a0d48
     void preparePtrCache(); // 0x3a0df8
 
+    glitch::collada::SSkin *m_skin; // +0x4
+    glitch::collada::SSkinCache *m_skinCache; // +0x8
+    glitch::scene::ISceneNode *m_sceneNode; // +0xC
     std::map<unsigned short, glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::SHardwareData, std::less<unsigned short>, glitch::core::SAllocator<std::pair<const unsigned short, glitch::collada::detail::CColladaHardwareMatrixSkinTechnique::SHardwareData> > > m_unk_10; // +0x10
 };
 }}}

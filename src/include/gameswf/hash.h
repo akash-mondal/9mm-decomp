@@ -34,26 +34,36 @@ template<typename T0, typename T1, typename T2> struct hash {
         int m_unk_4; // +0x4 number of places - 1
     };
     // size 0x8, returned in registers
-    struct iterator {
-        FORCE_INLINE iterator(const hash<T0, T1, T2> *owner, int index) : m_unk_0(owner), m_unk_4(index) {}
-        FORCE_INLINE bool is_end() const { return m_unk_0 == NULL || m_unk_0->m_unk_0 == NULL || m_unk_4 > m_unk_0->m_unk_0->m_unk_4; }
-        FORCE_INLINE entry &operator*() const { return m_unk_0->E(m_unk_4); }
-        FORCE_INLINE entry *operator->() const { return &m_unk_0->E(m_unk_4); }
+    struct const_iterator {
+        FORCE_INLINE const entry &operator*() const { return m_unk_0->E(m_unk_4); }
+        FORCE_INLINE const entry *operator->() const { return &(operator*()); }
         FORCE_INLINE void operator++()
         {
             if (m_unk_4 <= m_unk_0->m_unk_0->m_unk_4) {
-                ++m_unk_4;
+                m_unk_4++;
                 while (m_unk_4 <= m_unk_0->m_unk_0->m_unk_4 && (m_unk_0->E(m_unk_4).is_empty() || m_unk_0->E(m_unk_4).is_tombstone()))
-                    ++m_unk_4;
+                    m_unk_4++;
             }
         }
-        FORCE_INLINE bool operator==(const iterator &other) const { return (is_end() && other.is_end()) || (m_unk_0 == other.m_unk_0 && m_unk_4 == other.m_unk_4); }
-        FORCE_INLINE bool operator!=(const iterator &other) const { return !(*this == other); }
+        FORCE_INLINE bool operator==(const const_iterator &other) const
+        {
+            if (is_end() && other.is_end())
+                return true;
+            else
+                return m_unk_0 == other.m_unk_0 && m_unk_4 == other.m_unk_4;
+        }
+        FORCE_INLINE bool operator!=(const const_iterator &other) const { return !(*this == other); }
+        FORCE_INLINE bool is_end() const { return m_unk_0 == NULL || m_unk_0->m_unk_0 == NULL || m_unk_4 > m_unk_0->m_unk_0->m_unk_4; }
+        FORCE_INLINE const_iterator(const hash<T0, T1, T2> *owner, int index) : m_unk_0(owner), m_unk_4(index) {}
 
         const hash<T0, T1, T2> *m_unk_0; // +0x0
         int m_unk_4; // +0x4
     };
-    typedef iterator const_iterator;
+    struct iterator : const_iterator {
+        FORCE_INLINE iterator(hash<T0, T1, T2> *owner, int index) : const_iterator(owner, index) {}
+        FORCE_INLINE entry &operator*() const { return const_cast<hash<T0, T1, T2> *>(const_iterator::m_unk_0)->E(const_iterator::m_unk_4); }
+        FORCE_INLINE entry *operator->() const { return &(operator*()); }
+    };
 
     // inlined everywhere in the original (from gameswf)
     FORCE_INLINE hash() : m_unk_0(NULL) {}
@@ -61,21 +71,25 @@ template<typename T0, typename T1, typename T2> struct hash {
     FORCE_INLINE ~hash() throw() { clear(); }
     FORCE_INLINE int size() const { return m_unk_0 ? m_unk_0->m_unk_0 : 0; }
     FORCE_INLINE bool is_empty() const { return m_unk_0 == NULL || m_unk_0->m_unk_0 == 0; }
-    FORCE_INLINE entry &E(int index) const { return ((entry *)(m_unk_0 + 1))[index]; }
-    FORCE_INLINE iterator begin() const
+    FORCE_INLINE entry &E(int index) { return *(((entry *)(m_unk_0 + 1)) + index); }
+    FORCE_INLINE const entry &E(int index) const { return *(((entry *)(m_unk_0 + 1)) + index); }
+    FORCE_INLINE iterator begin()
     {
         if (m_unk_0 == NULL)
             return iterator(NULL, 0);
         int i = 0;
         while (i <= m_unk_0->m_unk_4 && (E(i).is_empty() || E(i).is_tombstone()))
-            ++i;
+            i++;
         return iterator(this, i);
     }
-    FORCE_INLINE iterator end() const { return iterator(NULL, 0); }
+    FORCE_INLINE iterator end() { return iterator(NULL, 0); }
+    FORCE_INLINE const_iterator begin() const { return const_cast<hash<T0, T1, T2> *>(this)->begin(); }
+    FORCE_INLINE const_iterator end() const { return const_cast<hash<T0, T1, T2> *>(this)->end(); }
 
     // find_index, clear, set_raw_capacity, check_expand and add are functions of the program for nearly every type; the others only for some: bodies below
     HEADER_INLINE int find_index(const T0 &) const; // 0x40daa2
     HEADER_INLINE typename gameswf::hash<T0, T1, T2>::iterator find(const T0 &); // 0x40db72
+    FORCE_INLINE const_iterator find(const T0 &key) const { return const_cast<hash<T0, T1, T2> *>(this)->find(key); }
     HEADER_INLINE bool get(const T0 &, T1 *) const; // 0x40dba8
     HEADER_INLINE void erase(const T0 &); // 0x40de1c
     HEADER_INLINE void erase(const typename gameswf::hash<T0, T1, T2>::iterator &); // 0x40dd84
@@ -147,7 +161,7 @@ GAMESWF_HASH void hash<T0, T1, T2>::operator=(const hash<T0, T1, T2> &other)
     clear();
     if (!other.is_empty()) {
         set_capacity(other.size());
-        for (iterator it = other.begin(); it != other.end(); ++it)
+        for (const_iterator it = other.begin(); it != other.end(); ++it)
             add(it->first, it->second);
     }
 }

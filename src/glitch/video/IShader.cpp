@@ -44,14 +44,14 @@ bool IShaderManager::removeBatchBaker(unsigned short id)
 boost::intrusive_ptr<IBatchBaker> IShaderManager::getBatchBaker(unsigned short id) const
 {
     const boost::intrusive_ptr<IShader> &shader = get(id);
-    if (!shader)
+    if (shader.get() == 0)
         return boost::intrusive_ptr<IBatchBaker>();
 
     detail::shadermanager::SShaderProperties &properties = m_entries[id].m_name->second;
     if (!properties.m_unk_0) {
-        const boost::intrusive_ptr<CGenericBaker> baker = createBatchBaker(shader.get());
+        boost::intrusive_ptr<CGenericBaker> baker = createBatchBaker(shader.get());
         CGenericBaker *created = baker.get();
-        properties.m_unk_0 = created;
+        properties.m_unk_0 = baker;
         created->drop();
     }
     return static_cast<IBatchBaker *>(properties.m_unk_0.get());
@@ -106,14 +106,15 @@ void IShader::deserializeAttributes(io::IAttributes *attributes)
     attributes->pop();
 
     char stageName[] = "Stage 0";
-    for (int stage = 0; stage < 2; ++stage) {
+    int stage = 0;
+    for (SParameterList *list = m_parameterLists; stage < 2; ++stage, ++list) {
         stageName[6] = '0' + stage;
         attributes->push(stageName);
         if (firstStage) {
+            const unsigned short count = list->m_count;
             attributes->push("Parameter");
-            const unsigned short count = m_parameterLists[stage].m_count;
-            for (unsigned short i = 0; i < count; ++i)
-                m_parameterLists[stage].m_parameters[i].deserializeAttributes(attributes);
+            for (int i = 0; i != count; ++i)
+                list->m_parameters[i].deserializeAttributes(attributes);
             attributes->pop();
         }
         attributes->pop();
@@ -132,14 +133,14 @@ void IShader::serializeAttributes(io::IAttributes *attributes) const
     attributes->addInt("VertexAttributeMask", m_unk_24, true);
 
     core::stringc stageName("Stage 0");
-    for (int stage = 0; stage < 2; ++stage) {
-        stageName[6] = '0' + stage;
+    for (int stage = 1; stage != 3; ++stage) {
+        stageName[6] = '0' + stage - 1;
         attributes->push(stageName.c_str());
-        attributes->addInt("ParameterCount", m_parameterLists[stage].m_count, true);
+        attributes->addInt("ParameterCount", m_parameterLists[stage - 1].m_count, true);
         attributes->push("Parameters");
-        const unsigned short count = m_parameterLists[stage].m_count;
-        for (unsigned short i = 0; i < count; ++i)
-            m_parameterLists[stage].m_parameters[i].serializeAttributes(attributes);
+        unsigned short count = m_parameterLists[stage - 1].m_count;
+        for (unsigned short i = 0; i != count; ++i)
+            m_parameterLists[stage - 1].m_parameters[i].serializeAttributes(attributes);
         attributes->pop();
         attributes->pop();
     }
@@ -162,26 +163,34 @@ boost::intrusive_ptr<IBatchBaker> IShader::getBatchBaker() const
 
 unsigned short IShader::getParameterID(E_SHADER_PARAMETER_TYPE type, E_SHADER_STAGE stage, unsigned short index) const
 {
-    const unsigned short count = m_parameterLists[stage].m_count;
-    for (; index < count; ++index) {
-        if (m_parameterLists[stage].m_parameters[index].m_type == type)
-            return index;
+    unsigned short count = m_parameterLists[stage].m_count;
+    unsigned short i = index;
+    int found;
+    for (; i < count; ++i) {
+        found = i;
+        if (m_parameterLists[stage].m_parameters[found].m_type == type)
+            return found;
     }
-    return 0xffff;
+    found = 0xffff;
+    return found;
 }
 
 unsigned short IShader::getParameterID(const char *name, E_SHADER_STAGE stage, unsigned short index) const
 {
     core::SSharedString text(name, false);
+    unsigned int result = 0xffff;
     if (!(text == 0)) {
-        const unsigned short count = m_parameterLists[stage].m_count;
-        for (; index < count; ++index) {
-            const boost::intrusive_ptr<core::detail::SSharedStringHeapEntry::SData> &data = m_parameterLists[stage].m_parameters[index].m_data;
-            if (text.c_str() == (data ? reinterpret_cast<const char *>(&data->m_unk_4) : 0))
-                return index;
+        unsigned short i = index;
+        while (i < m_parameterLists[stage].m_count) {
+            const boost::intrusive_ptr<core::detail::SSharedStringHeapEntry::SData> &data = m_parameterLists[stage].m_parameters[i].m_data;
+            if (text.c_str() == (data ? reinterpret_cast<const char *>(&data->m_unk_4) : 0)) {
+                result = i;
+                break;
+            }
+            ++i;
         }
     }
-    return 0xffff;
+    return result;
 }
 
 }}

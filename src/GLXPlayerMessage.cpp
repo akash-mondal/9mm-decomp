@@ -83,6 +83,27 @@ bool GLXPlayerMessage::OnUpdateSuccess(int updateCode)
     return GLXPlayerWebComponent::OnUpdateSuccess(updateCode);
 }
 
+// Unused in the Mac program, removed by its linker.
+bool GLXPlayerMessage::SendReadMessage(int messageId)
+{
+    m_unk_64 = messageId;
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|m|%d|", 76, m_ggi, m_uid, m_unk_64);
+    XP_DEBUG_OUT("[SendReadMessage] %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerMessage::SendReadMySentMessage(int messageId)
+{
+    m_unk_64 = messageId;
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|m|%d|", 93, m_ggi, m_uid, m_unk_64);
+    XP_DEBUG_OUT("[SendReadMySentMessage] %s\n", request);
+    return SendByGet(request);
+}
+
 bool GLXPlayerMessage::SendOnlineMessage(char *recipient, int type, char *title, char *text, int level, bool byUserName)
 {
     char request[4096];
@@ -121,6 +142,43 @@ bool GLXPlayerMessage::SendOnlineMessage(char *recipient, int type, char *title,
         }
     }
     XP_DEBUG_OUT("[SendOnlineMessage] %s\n", request);
+    return SendByGet(request);
+}
+
+// Unused in the Mac program, removed by its linker.
+bool GLXPlayerMessage::SendDeleteMessage(int messageId)
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|m|%d|", 78, m_ggi, m_uid, messageId);
+    XP_DEBUG_OUT("[SendDeleteMessage] %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerMessage::SendDelMySentMessage(int messageId)
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|m|%d|", 94, m_ggi, m_uid, messageId);
+    XP_DEBUG_OUT("[SendDelMySentMessage] %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerMessage::SendGetMySentMessageCount()
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|", 91, m_ggi, m_uid);
+    XP_DEBUG_OUT("[GLXPlayerMessage::SendGetMySentMessageCount] %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerMessage::SendGetMySentMessageHeader(int first, int count)
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    sprintf(request, "f|%d|i|%d|u|%s|a|%d|c|%d|", 92, m_ggi, m_uid, first, count);
+    XP_DEBUG_OUT("[SendGetMessageHeader] %s\n", request);
     return SendByGet(request);
 }
 
@@ -300,6 +358,29 @@ void GLXPlayerMessage::clearMessageList()
     m_unk_60 = 0;
 }
 
+// Unused in the Mac program, removed by its linker.
+char *GLXPlayerMessage::getMsgDesUserNumber(int index, int field)
+{
+    if (!m_unk_4C)
+        return 0;
+    char *value = new char[16];
+    XP_API_MEMSET(value, 0, 16);
+    if (index >= 0 && index < m_unk_60)
+        getValue(m_unk_4C[index], value, field, ',');
+    return value;
+}
+
+char *GLXPlayerMessage::getMsgDesUserName(int index, int field)
+{
+    if (!m_unk_50)
+        return 0;
+    char *value = new char[16];
+    XP_API_MEMSET(value, 0, 16);
+    if (index >= 0 && index < m_unk_60)
+        getValue(m_unk_50[index], value, field, ',');
+    return value;
+}
+
 void GLXPlayerMessage::processMsgCount(char *response)
 {
     for (int i = 0; i < 6; ++i)
@@ -319,4 +400,120 @@ void GLXPlayerMessage::processMsgCount(char *response)
             m_unk_6C[i][field] = XP_API_ATOI(value);
         }
     }
+}
+
+// Unused in the Mac program, removed by its linker.
+void GLXPlayerMessage::clearMsgCount()
+{
+    for (int i = 0; i < 6; ++i)
+        for (int field = 0; field < 3; ++field)
+            m_unk_6C[i][field] = 0;
+}
+
+int GLXPlayerMessage::getMsgType(int index)
+{
+    if (m_unk_5C && index >= 0 && index < m_unk_60)
+        return m_unk_5C[index];
+    return -1;
+}
+
+int GLXPlayerMessage::getCurrentMsgPosition()
+{
+    for (int i = 0; i < getMsgListCount(); ++i) {
+        if (getMsgID(i) == getCurrentMsgID())
+            return i;
+    }
+    return -1;
+}
+
+int GLXPlayerMessage::getCurrentMsgID()
+{
+    return m_unk_64;
+}
+
+bool GLXPlayerMessage::getMsgReadState(int index)
+{
+    if (m_unk_58 && index >= 0 && index < m_unk_60)
+        return m_unk_58[index];
+    return false;
+}
+
+char *GLXPlayerMessage::getMsgCreatedTime(int index)
+{
+    if (m_unk_54 && index >= 0 && index < m_unk_60)
+        return m_unk_54[index];
+    return 0;
+}
+
+char *GLXPlayerMessage::getMsgDesUserNameList(int index)
+{
+    if (m_unk_50 && index >= 0 && index < m_unk_60)
+        return m_unk_50[index];
+    return 0;
+}
+
+char *GLXPlayerMessage::getMsgDesUserNumberList(int index)
+{
+    if (m_unk_4C && index >= 0 && index < m_unk_60)
+        return m_unk_4C[index];
+    return 0;
+}
+
+char *GLXPlayerMessage::getMsgSender(int index)
+{
+    if (m_unk_48 && index >= 0 && index < m_unk_60)
+        return m_unk_48[index];
+    return 0;
+}
+
+char *GLXPlayerMessage::getMsgSenderNumber(int index)
+{
+    if (m_unk_44 && index >= 0 && index < m_unk_60)
+        return m_unk_44[index];
+    return 0;
+}
+
+char *GLXPlayerMessage::getMsgTitle(int index)
+{
+    if (m_unk_40 && index >= 0 && index < m_unk_60)
+        return m_unk_40[index];
+    return 0;
+}
+
+int GLXPlayerMessage::getMsgID(int index)
+{
+    if (m_unk_3C && index >= 0 && index < m_unk_60)
+        return m_unk_3C[index];
+    return -1;
+}
+
+int GLXPlayerMessage::getMySentMsgCount()
+{
+    return m_unk_B4;
+}
+
+int GLXPlayerMessage::getMsgCount(int type, int box)
+{
+    if (box >= 0 && box < 3) {
+        switch (type) {
+        case 1:
+            return m_unk_6C[0][box];
+        case 2:
+            return m_unk_6C[1][box];
+        case 4:
+            return m_unk_6C[2][box];
+        case 8:
+            return m_unk_6C[3][box];
+        case 16:
+            return m_unk_6C[4][box];
+        case 32:
+            return m_unk_6C[5][box];
+        }
+    }
+    return -1;
+}
+
+int GLXPlayerMessage::getMsgListCount()
+{
+    return m_unk_60;
 }

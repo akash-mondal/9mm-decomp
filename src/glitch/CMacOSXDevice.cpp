@@ -142,7 +142,7 @@ void CMacOSXDevice::CCursorControl::setPosition(const core::position2d<int> &pos
 void CMacOSXDevice::CCursorControl::setPosition(int x, int y)
 {
     if (m_unk_35)
-        m_macOSXDevice->setMouseLocation(m_unk_20.m_unk_0 + x, m_unk_20.m_unk_4 + y);
+        m_macOSXDevice->setMouseLocation(m_unk_20.UpperLeftCorner.X + x, m_unk_20.UpperLeftCorner.Y + y);
     else
         m_macOSXDevice->setMouseLocation(x, y);
 }
@@ -157,8 +157,8 @@ core::position2d<float> CMacOSXDevice::CCursorControl::getRelativePosition()
     if (!m_unk_35)
         return core::position2d<float>(m_unk_8.X * m_unk_18, m_unk_8.Y * m_unk_1C);
 
-    return core::position2d<float>(m_unk_8.X / static_cast<float>(m_unk_20.m_unk_8 - m_unk_20.m_unk_0),
-        m_unk_8.Y / static_cast<float>(m_unk_20.m_unk_C - m_unk_20.m_unk_4));
+    return core::position2d<float>(m_unk_8.X / static_cast<float>(m_unk_20.LowerRightCorner.X - m_unk_20.UpperLeftCorner.X),
+        m_unk_8.Y / static_cast<float>(m_unk_20.LowerRightCorner.Y - m_unk_20.UpperLeftCorner.Y));
 }
 
 void CMacOSXDevice::CCursorControl::setReferenceRect(core::recti *rect)
@@ -168,13 +168,13 @@ void CMacOSXDevice::CCursorControl::setReferenceRect(core::recti *rect)
         m_unk_35 = true;
 
         // prevent division through zero and uneven sizes
-        const int height = m_unk_20.m_unk_C - m_unk_20.m_unk_4;
+        const int height = m_unk_20.LowerRightCorner.Y - m_unk_20.UpperLeftCorner.Y;
         if (!height || height % 2)
-            m_unk_20.m_unk_C += 1;
+            m_unk_20.LowerRightCorner.Y += 1;
 
-        const int width = m_unk_20.m_unk_8 - m_unk_20.m_unk_0;
+        const int width = m_unk_20.LowerRightCorner.X - m_unk_20.UpperLeftCorner.X;
         if (!width || width % 2)
-            m_unk_20.m_unk_8 += 1;
+            m_unk_20.LowerRightCorner.X += 1;
     } else {
         m_unk_35 = false;
     }

@@ -93,10 +93,13 @@ struct CCommonGLDriverBase : glitch::video::IVideoDriver {
 
         int m_unk_3C; // +0x3C
     };
-    // size about 0x14 (never allocated alone)
+    // size about 0x1C (never allocated alone)
     struct CRenderBufferBase : glitch::video::IRenderBuffer {
-        CRenderBufferBase(glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size) : glitch::video::IRenderBuffer(format, size) {}
+        CRenderBufferBase(glitch::video::CCommonGLDriverBase *driver, glitch::video::E_PIXEL_FORMAT format, const glitch::core::dimension2di &size) : glitch::video::IRenderBuffer(format, size), m_driver(driver), m_renderBuffer(0) {}
         HEADER_IMPLICIT(~CRenderBufferBase();) // 0x382196
+
+        glitch::video::CCommonGLDriverBase *m_driver; // +0x14
+        unsigned int m_renderBuffer; // +0x18
     };
     // size about 0x64 (never allocated alone)
     struct CRenderTargetBase : glitch::video::IMultipleRenderTarget {
@@ -310,7 +313,7 @@ SIZE_IS(glitch::video::CCommonGLDriverBase::CFramebufferBase, 0x40); // estimate
 AT(glitch::video::CCommonGLDriverBase::CFramebufferBase, m_unk_2C, 0x2C);
 AT(glitch::video::CCommonGLDriverBase::CFramebufferBase, m_unk_34, 0x34);
 AT(glitch::video::CCommonGLDriverBase::CFramebufferBase, m_unk_3C, 0x3C);
-SIZE_IS(glitch::video::CCommonGLDriverBase::CRenderBufferBase, 0x14); // estimated
+SIZE_IS(glitch::video::CCommonGLDriverBase::CRenderBufferBase, 0x1C); // estimated
 SIZE_IS(glitch::video::CCommonGLDriverBase::CRenderTargetBase, 0x64); // estimated
 AT(glitch::video::CCommonGLDriverBase::CRenderTargetBase, m_unk_2C, 0x2C);
 AT(glitch::video::CCommonGLDriverBase::CRenderTargetBase, m_unk_58, 0x58);

@@ -1,4 +1,4 @@
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/collada/CModularSkinnedMeshSceneNode.h"
 #include "glitch/collada/CModularSkinnedMesh.h"
 #include "glitch/collada/ISkinnedMesh.h"
@@ -10,24 +10,27 @@
 #include "globals.h"
 #include <vector>
 
-namespace glitch { namespace collada {
-
+namespace glitch {
+namespace collada {
 namespace {
 inline CModularSkinnedMesh *getModularMesh(const boost::intrusive_ptr<IMesh> &mesh)
 {
     return static_cast<CModularSkinnedMesh *>(mesh.get());
 }
 }
-
-CModularSkinnedMeshSceneNode::CModularSkinnedMeshSceneNode(const boost::intrusive_ptr<IMesh> &mesh, SNode *node, int id, const core::vector3df &position, const core::quaternion &rotation, const core::vector3df &scale)
-    : CSkinnedMeshSceneNode(mesh, node, id, position, rotation, scale)
-{
+}
 }
 
+namespace glitch {
+namespace collada {
 CSkinnedMeshSceneNode::~CSkinnedMeshSceneNode()
 {
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 const core::matrix4 &CSkinnedMeshSceneNode::getAbsoluteTransformation() const
 {
     const ISkinnedMesh *mesh = static_cast<const ISkinnedMesh *>(m_mesh.get());
@@ -35,19 +38,32 @@ const core::matrix4 &CSkinnedMeshSceneNode::getAbsoluteTransformation() const
         return core::IdentityMatrix;
     if (mesh->m_unk_14 & 1)
         return core::IdentityMatrix;
-    return m_unk_120 = mesh->getTransform(m_absoluteTransformation);
+    m_unk_120 = mesh->getTransform(m_absoluteTransformation);
+    return m_unk_120;
+}
+}
 }
 
+namespace glitch {
+namespace collada {
 void CSkinnedMeshSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
     scene::ISceneNode::deserializeAttributes(in, options);
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 void CSkinnedMeshSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
     scene::ISceneNode::serializeAttributes(out, options);
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 void CModularSkinnedMeshSceneNode::deserializeAttributes(io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
     scene::ISceneNode::deserializeAttributes(in, options);
@@ -56,7 +72,11 @@ void CModularSkinnedMeshSceneNode::deserializeAttributes(io::IAttributes *in, io
         getModularMesh(m_mesh)->setCategoryModule(category, module, true);
     }
 }
+}
+}
 
+namespace glitch {
+namespace collada {
 void CModularSkinnedMeshSceneNode::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
 {
     scene::ISceneNode::serializeAttributes(out, options);
@@ -70,10 +90,23 @@ void CModularSkinnedMeshSceneNode::serializeAttributes(io::IAttributes *out, io:
         out->addEnum(getModularMesh(m_mesh)->getCategoryName(category), getModularMesh(m_mesh)->getCurrentModuleId(category), &names[0]);
     }
 }
+}
+}
 
+namespace glitch {
+namespace collada {
+CModularSkinnedMeshSceneNode::CModularSkinnedMeshSceneNode(const boost::intrusive_ptr<IMesh> &mesh, SNode *node, int id, const core::vector3df &position, const core::quaternion &rotation, const core::vector3df &scale)
+    : CSkinnedMeshSceneNode(mesh, node, id, position, rotation, scale)
+{
+}
+}
+}
+
+namespace glitch {
+namespace collada {
 scene::E_SCENE_NODE_TYPE CModularSkinnedMeshSceneNode::getType() const
 {
     return static_cast<scene::E_SCENE_NODE_TYPE>(0x4d656164);
 }
-
-}}
+}
+}

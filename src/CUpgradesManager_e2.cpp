@@ -75,8 +75,7 @@ unsigned char CUpgradesManager::IsXMagUnlocked(int weaponType) const
         unlockIndex = 0x1d;
         break;
     case 8:
-        unlockIndex = 0x1c;
-        break;
+        return m_unk_10[0x1c - 0x18];
     default:
         return false;
     }
@@ -97,20 +96,20 @@ void CUpgradesManager::LevelUp(int level)
 
 bool CUpgradesManager::AwardItem(int itemID, int amount)
 {
-    if (static_cast<unsigned int>(itemID) > 0x44) {
+    if (itemID < 0 || itemID >= 69) {
         printf("assert %s failed(%d) %s\n",
             "eItemID >= 0 && eItemID < E_ITEM_ID_COUNT", 0x4f1,
             "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Game/Progress/UpgradesManager.cpp");
     }
 
-    if (static_cast<unsigned int>(itemID) <= 5) {
+    if (itemID >= 0 && itemID <= 5) {
         BuyArmor(itemID / 2, amount);
-    } else if (static_cast<unsigned int>(itemID - 6) <= 9) {
+    } else if (itemID >= 6 && itemID <= 15) {
         BuyWeaponBullets(itemID, 6);
-    } else if (static_cast<unsigned int>(itemID - 16) <= 7) {
+    } else if (itemID >= 16 && itemID <= 23) {
         BuyExplosiveBullets((itemID - 16) / 2, amount);
-    } else if (static_cast<unsigned int>(itemID - 24) <= 44) {
-        *(m_unk_10 + itemID - 24) = 1;
+    } else if (itemID >= 24 && itemID <= 68) {
+        m_unk_10[itemID - 24] = 1;
     }
     return true;
 }
@@ -152,11 +151,12 @@ void CUpgradesManager::MoneyBuyingSuccess(int moneyPack)
 
 void CUpgradesManager::GiveRewardLevelWin(int level)
 {
+    const int flags = m_unk_4;
     const int mask = 1 << level;
-    if (m_unk_4 & mask) {
+    if (flags & mask) {
         return;
     }
-    m_unk_4 |= mask;
+    m_unk_4 = m_unk_4 | mask;
     GetGameProgress()->m_trophyManager.OnMoneyReceived(20);
     m_unk_0 += 20;
 }

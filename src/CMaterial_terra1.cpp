@@ -35,7 +35,7 @@ unsigned int hashBytes(unsigned int hash, const unsigned char *data, unsigned in
 unsigned char CMaterial::getTechnique() const
 {
     const unsigned char remapSet = m_stateWithoutRenderState.m_unk_3;
-    unsigned char technique = m_stateWithoutRenderState.m_unk_0;
+    int technique = m_stateWithoutRenderState.m_unk_0;
     const CMaterialRenderer *renderer = m_unk_4.get();
     const unsigned short rendererId = renderer->m_unk_C;
     const IVideoDriver *driver = renderer->m_videoDriver;
@@ -47,20 +47,20 @@ unsigned char CMaterial::getTechnique() const
             + rendererId * 8 + 4);
         const int base = entry[7]; // +0x1c
         if (base != -1) {
-            technique = *(remapTable[remapSet] + base + technique);
+            technique = remapTable[remapSet][base + technique];
         }
     }
-    return technique;
+    return static_cast<unsigned char>(technique);
 }
 
 void CMaterial::updateParametersHashCode(unsigned char technique) const
 {
     const CMaterialRenderer *renderer = m_unk_4.get();
+    const unsigned char *values = &m_unk_14;
     const SRenderPass &pass = renderer->m_unk_18[technique].m_renderPass[0];
     const IShader *shader = pass.m_shader.get();
     const unsigned short *ids = static_cast<const unsigned short *>(pass.m_unk_24);
     const unsigned short *end = ids + getPassBindingCount(shader);
-    const unsigned char *values = &m_unk_14;
 
     unsigned int wideHash = 0;
     unsigned int narrowHash = 0;
@@ -80,8 +80,10 @@ void CMaterial::updateParametersHashCode(unsigned char technique) const
             const core::matrix4 *const *slots = reinterpret_cast<const core::matrix4 *const *>(values + def->m_index);
             const core::matrix4 *const *slotEnd = slots + count;
             for (; slots != slotEnd; ++slots) {
-                const unsigned char *bytes = *slots ? reinterpret_cast<const unsigned char *>(*slots) : identityBytes;
-                narrowHash = hashBytes(narrowHash, bytes, 0x44);
+                if (*slots)
+                    narrowHash = hashBytes(narrowHash, reinterpret_cast<const unsigned char *>(*slots), 0x44);
+                else
+                    narrowHash = hashBytes(narrowHash, identityBytes, 0x44);
             }
         } else {
             const unsigned int size = detail::SShaderParameterTypeInspection::ValueTypeSize[def->m_valueType] * count;
@@ -98,13 +100,14 @@ bool CMaterial::compare(unsigned char technique, unsigned char passCount, const 
 {
     const CMaterialRenderer *thisRenderer = m_unk_4.get();
     const CMaterialRenderer *otherRenderer = other.m_unk_4.get();
-    const unsigned char *thisValues = &m_unk_14;
-    const unsigned char *otherValues = &other.m_unk_14;
 
-    for (unsigned char p = 0; p < passCount; ++p) {
+    for (unsigned char p = 0; p != passCount; ++p) {
+        int result = 0;
+        const unsigned char *thisValues = &m_unk_14;
+        const unsigned char *otherValues = &other.m_unk_14;
         const SRenderPass &passA = thisRenderer->m_unk_18[technique].m_renderPass[p];
-        const SRenderPass &passB = otherRenderer->m_unk_18[otherTechnique].m_renderPass[p];
         const IShader *shaderA = passA.m_shader.get();
+        const SRenderPass &passB = otherRenderer->m_unk_18[otherTechnique].m_renderPass[p];
         const IShader *shaderB = passB.m_shader.get();
 
         if (shaderA->m_unk_2C < shaderB->m_unk_2C)
@@ -115,7 +118,6 @@ bool CMaterial::compare(unsigned char technique, unsigned char passCount, const 
         const unsigned short *idsA = static_cast<const unsigned short *>(passA.m_unk_24);
         const unsigned short *idsB = static_cast<const unsigned short *>(passB.m_unk_24);
         const unsigned short *endA = idsA + getPassBindingCount(shaderA);
-        int result = 0;
 
         for (; idsA != endA; ++idsA, ++idsB) {
             const unsigned short idA = *idsA;
@@ -136,7 +138,7 @@ bool CMaterial::compare(unsigned char technique, unsigned char passCount, const 
                 for (; wordsA != wordsEnd; ++wordsA, ++wordsB) {
                     if (*wordsA < *wordsB)
                         return true;
-                    if (*wordsA != *wordsB)
+                    if (*wordsA > *wordsB)
                         return false;
                 }
             } else if (result == 0) {
@@ -173,18 +175,18 @@ bool CMaterial::compare(unsigned char technique, unsigned char passCount, const 
 
 bool CMaterial::areParametersEqual(unsigned char technique, unsigned char passCount, const CMaterial &other, unsigned char otherTechnique) const
 {
-    const bool identityFlag = core::IdentityMatrix.definitelyIdentityMatrix;
     const unsigned char *thisValues = &m_unk_14;
+    const bool identityFlag = core::IdentityMatrix.definitelyIdentityMatrix;
     const unsigned char *otherValues = &other.m_unk_14;
 
     for (unsigned char p = 0; p < passCount; ++p) {
         const CMaterialRenderer *thisRenderer = m_unk_4.get();
-        const CMaterialRenderer *otherRenderer = other.m_unk_4.get();
         const SRenderPass &passA = thisRenderer->m_unk_18[technique].m_renderPass[p];
-        const SRenderPass &passB = otherRenderer->m_unk_18[otherTechnique].m_renderPass[p];
         const unsigned short *idsA = static_cast<const unsigned short *>(passA.m_unk_24);
+        const CMaterialRenderer *otherRenderer = other.m_unk_4.get();
+        const SRenderPass &passB = otherRenderer->m_unk_18[otherTechnique].m_renderPass[p];
         const unsigned short *idsB = static_cast<const unsigned short *>(passB.m_unk_24);
-        const unsigned short *endA = idsA + getPassBindingCount(passA.m_shader.get());
+        const unsigned short *endA = idsA + ((passA.m_shader->m_parameterLists[1].m_count - passA.m_shader->m_parameterLists[1].m_automaticCount) + (passA.m_shader->m_parameterLists[0].m_count - passA.m_shader->m_parameterLists[0].m_automaticCount));
 
         for (; idsA != endA; ++idsA, ++idsB) {
             const unsigned short idA = *idsA;
@@ -197,22 +199,18 @@ bool CMaterial::areParametersEqual(unsigned char technique, unsigned char passCo
             const SShaderParameterDef *defA = thisRenderer->getParameterDef(idA);
             const SShaderParameterDef *defB = otherRenderer->getParameterDef(idB);
             const unsigned char valueType = defA->m_valueType;
-            if (defB->m_valueType != valueType)
+            if (defB->m_valueType != defA->m_valueType)
                 return false;
 
             const unsigned int count = defA->m_arraySize;
-            if (valueType != 0xb) {
-                const unsigned int size = detail::SShaderParameterTypeInspection::ValueTypeSize[valueType] * count;
-                if (memcmp(thisValues + defA->m_index, otherValues + defB->m_index, size) != 0)
-                    return false;
-            } else {
+            if (valueType == 0xb) {
                 const core::matrix4 *const *slotsA = reinterpret_cast<const core::matrix4 *const *>(thisValues + defA->m_index);
                 const core::matrix4 *const *slotsB = reinterpret_cast<const core::matrix4 *const *>(otherValues + defB->m_index);
                 const core::matrix4 *const *slotsEnd = slotsA + count;
                 for (; slotsA != slotsEnd; ++slotsA, ++slotsB) {
                     const core::matrix4 *matA = *slotsA;
-                    const core::matrix4 *matB = *slotsB;
                     if (matA) {
+                        const core::matrix4 *matB = *slotsB;
                         if (matB) {
                             if (matA->definitelyIdentityMatrix && matB->definitelyIdentityMatrix)
                                 continue;
@@ -228,7 +226,8 @@ bool CMaterial::areParametersEqual(unsigned char technique, unsigned char passCo
                                     return false;
                             }
                         }
-                    } else if (matB) {
+                    } else if (*slotsB) {
+                        const core::matrix4 *matB = *slotsB;
                         if (matB->definitelyIdentityMatrix && identityFlag)
                             continue;
                         for (int i = 0; i < 16; ++i) {
@@ -237,6 +236,10 @@ bool CMaterial::areParametersEqual(unsigned char technique, unsigned char passCo
                         }
                     }
                 }
+            } else {
+                const unsigned int size = detail::SShaderParameterTypeInspection::ValueTypeSize[valueType] * count;
+                if (memcmp(thisValues + defA->m_index, otherValues + defB->m_index, size) != 0)
+                    return false;
             }
         }
     }
@@ -268,7 +271,7 @@ void CMaterial::updateHashCode(unsigned char technique) const
         }
         const STechnique &tech = renderer->m_unk_18[technique];
         if (tech.m_unk_4 >= 2 || tech.m_renderPass->m_unk_30) {
-            const unsigned int nibble = *reinterpret_cast<const unsigned char *>(tech.m_renderPass) & 0xf;
+            const unsigned int nibble = *reinterpret_cast<const unsigned char *>(m_unk_4->m_unk_18[technique].m_renderPass) & 0xf;
             m_unk_C[technique] = (m_unk_C[technique] & 0xfffff0ff) | (nibble << 8);
         }
     }

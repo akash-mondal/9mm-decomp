@@ -27,7 +27,11 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     ~CTextureManager(); // 0x389202
     HEADER_INLINE bool removeTexture(glitch::video::ITexture *); // 0x70f0
     HEADER_INLINE bool removeTexture(boost::intrusive_ptr<glitch::video::ITexture> &); // 0x7192
-    HEADER_INLINE int removeUnused(); // 0x11442
+    BODY_INLINE int removeUnused() // 0x11442
+    {
+        clearPlaceHolders();
+        return removeAll(0) & 0xffff;
+    }
     boost::intrusive_ptr<glitch::video::IImageLoader> getImageLoader(glitch::io::IReadFile *) const; // 0x387f24
     void clearPlaceHolder(glitch::video::E_TEXTURE_TYPE, glitch::video::ITexture *); // 0x387ffa
     void clearPlaceHolders(); // 0x388024
@@ -50,6 +54,8 @@ struct CTextureManager : glitch::core::detail::SIDedCollection<boost::intrusive_
     HEADER_INLINE void markTextureAsUnloadable(const boost::intrusive_ptr<glitch::video::ITexture> &); // 0x38a106
     HEADER_INLINE boost::intrusive_ptr<glitch::video::ITexture> findTexture(const char *) const; // 0x38a518
     HEADER_INLINE glitch::core::stringc getHashName(const char *) const; // 0x38a70a
+
+    FORCE_INLINE bool getTextureCreationFlag(unsigned int flag) const { return (m_unk_74 & flag) != 0; }
 
     glitch::video::IVideoDriver *m_videoDriver; // +0x28
     boost::intrusive_ptr<glitch::io::IFileSystem> m_fileSystem; // +0x2C

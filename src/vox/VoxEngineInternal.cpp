@@ -146,7 +146,7 @@ void VoxEngineInternal::_ReleaseAllDatasource() throw()
 {
     HandlableMap::iterator it = m_dataObjects.m_objects.begin();
     HandlableMap::iterator end = m_dataObjects.m_objects.end();
-    for (; end != it; it++) {
+    for (; end != it; ++it) {
         ReleaseDatasource(static_cast<DataObj *>(it->second));
     }
     m_dataObjects.m_objects.clear();
@@ -167,8 +167,8 @@ int VoxEngineInternal::GetEmitterHandles(DataHandle &dataHandle, EmitterHandle *
     if (data) {
         m_emitterAccess.GetReadAccess();
         m_newEmitterAccess.GetReadAccess();
-        HandlableMap::iterator end = m_emitters.m_objects.end();
         HandlableMap::iterator it = m_emitters.m_objects.begin();
+        HandlableMap::iterator end = m_emitters.m_objects.end();
         for (; it != end && count < maxHandles; it++) {
             EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
             if (emitter->m_dataObj == data) {
@@ -197,14 +197,14 @@ int VoxEngineInternal::GetAllEmitters(EmitterHandle *handles, int maxHandles)
     int count = 0;
     m_emitterAccess.GetReadAccess();
     m_newEmitterAccess.GetReadAccess();
-    HandlableMap::iterator end = m_emitters.m_objects.end();
     HandlableMap::iterator it = m_emitters.m_objects.begin();
+    HandlableMap::iterator end = m_emitters.m_objects.end();
     for (; it != end && count < maxHandles; it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
     }
-    end = m_newEmitters.m_objects.end();
     it = m_newEmitters.m_objects.begin();
+    end = m_newEmitters.m_objects.end();
     for (; it != end && count < maxHandles; it++, ++count) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
         handles[count] = EmitterHandle(emitter->GetId(), &s_voxEngineInternal, emitter, m_timeStamps[emitter->m_timeStampGroup], emitter->m_timeStampGroup);
@@ -244,7 +244,8 @@ void VoxEngineInternal::PauseAllEmitters(unsigned int groups, float fadeTime)
     m_newEmitterAccess.GetReadAccess();
     for (HandlableMap::iterator it = m_emitters.m_objects.begin(), end = m_emitters.m_objects.end(); it != end; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
-        if (emitter->IsGroup(groups) && emitter) {
+        const int isFlag6 = emitter->IsGroup(groups) && emitter;
+        if (isFlag6) {
             emitter->Pause(fadeTime);
         }
     }
@@ -264,7 +265,8 @@ void VoxEngineInternal::ResumeAllEmitters(unsigned int groups, float fadeTime)
     m_newEmitterAccess.GetReadAccess();
     for (HandlableMap::iterator it = m_emitters.m_objects.begin(), end = m_emitters.m_objects.end(); end != it; it++) {
         EmitterObj *emitter = static_cast<EmitterObj *>(it->second);
-        if (emitter->IsGroup(groups) && emitter) {
+        const int isFlag6 = emitter->IsGroup(groups) && emitter;
+        if (isFlag6) {
             emitter->Resume(fadeTime);
         }
     }
@@ -405,9 +407,11 @@ VoxEngineInternal *VoxEngineInternal::GetVoxEngineInternal()
         if (!s_voxEngineInternal) {
             printf("[VOX W%d] Assertion failed (%s:%d): VoxEngineInternal creation failed\n\n", 1, __FUNCTION__, 0x1b);
         }
+        return s_voxEngineInternal;
     }
     return s_voxEngineInternal;
 }
+
 
 VoxEngineInternal::VoxEngineInternal()
     : m_dopplerFactor(1.0f), m_speedOfSound(343.3f), m_distanceModel(4), m_unk_520(0), m_streamTypeCount(0), m_decoderTypeCount(0)
@@ -1012,8 +1016,8 @@ bool EmitterObj::LoadAsync()
             return true;
         }
     }
-    m_state = EMITTER_ERROR;
     m_failed = true;
+    m_state = EMITTER_ERROR;
     return false;
 }
 
@@ -1451,8 +1455,11 @@ DataObj *VoxEngineInternal::GetDataObject(DataHandle &dataHandle)
             m_newDataAccess.GetReadAccess();
             data = static_cast<DataObj *>(m_newDataObjects.Find(dataHandle.GetId()));
             m_newDataAccess.ReleaseReadAccess();
-        }
-        if (data) {
+            if (data) {
+                timeStampGroup = data->m_timeStampGroup;
+                dataHandle.SetTimeStamp(m_timeStamps[timeStampGroup], timeStampGroup);
+            }
+        } else {
             timeStampGroup = data->m_timeStampGroup;
             dataHandle.SetTimeStamp(m_timeStamps[timeStampGroup], timeStampGroup);
         }
@@ -1677,8 +1684,11 @@ EmitterObj *VoxEngineInternal::GetEmitterObject(EmitterHandle &emitterHandle)
             m_newEmitterAccess.GetReadAccess();
             emitter = static_cast<EmitterObj *>(m_newEmitters.Find(emitterHandle.GetId()));
             m_newEmitterAccess.ReleaseReadAccess();
-        }
-        if (emitter) {
+            if (emitter) {
+                timeStampGroup = emitter->m_timeStampGroup;
+                emitterHandle.SetTimeStamp(m_timeStamps[timeStampGroup], timeStampGroup);
+            }
+        } else {
             timeStampGroup = emitter->m_timeStampGroup;
             emitterHandle.SetTimeStamp(m_timeStamps[timeStampGroup], timeStampGroup);
         }
@@ -1688,13 +1698,17 @@ EmitterObj *VoxEngineInternal::GetEmitterObject(EmitterHandle &emitterHandle)
 
 void DataObj::Update()
 {
+    void *fileBuffer;
+    void *pcmBuffer;
+    int fileSize;
+    StreamCursorInterface *pcmStream;
+    DecoderCursorInterface *pcmDecoder;
     if (m_state == DATA_READY) {
         return;
     }
 
-    m_mutex.Lock();
+    ScopedLock lock(m_mutex);
     if (m_state == DATA_LOADING) {
-        bool loaded = false;
         switch ((unsigned int)m_loadingFlags) {
         case 0: {
             StreamCursorInterface *streamCursor = m_streamInterface->CreateNewCursor();
@@ -1707,41 +1721,48 @@ void DataObj::Update()
                 m_streamInterface->DestroyCursor(streamCursor);
             }
             if (m_trackParams.m_numChannels > 0) {
-                loaded = true;
+                m_state = DATA_READY;
             } else {
                 printf("[VOX W%d] %s\n", 2, "Unable to load data source");
+                m_state = DATA_ERROR;
             }
             break;
         }
         case VOX_SOURCE_LOADING_FLAGS_1: {
             if (!m_streamInterface || !m_decoderInterface) {
+                m_state = DATA_ERROR;
                 break;
             }
-            int size = m_streamInterface->Size();
-            void *buffer = NULL;
-            if (size > 0) {
-                buffer = VoxAlloc(size);
+            fileSize = m_streamInterface->Size();
+            if (fileSize <= 0) {
+                m_state = DATA_ERROR;
+                break;
             }
-            if (!buffer) {
+            fileBuffer = VoxAlloc(fileSize);
+            if (!fileBuffer) {
+                m_state = DATA_ERROR;
                 break;
             }
             StreamCursorInterface *streamCursor = m_streamInterface->CreateNewCursor();
             if (!streamCursor) {
+                m_state = DATA_ERROR;
                 break;
             }
-            int readSize = streamCursor->Read(static_cast<unsigned char *>(buffer), size);
+            int readSize = streamCursor->Read(static_cast<unsigned char *>(fileBuffer), fileSize);
             m_streamInterface->DestroyCursor(streamCursor);
-            if (size != readSize) {
-                VoxFree(buffer);
+            if (fileSize != readSize) {
+                VoxFree(fileBuffer);
+                m_state = DATA_ERROR;
                 break;
             }
             StreamMemoryBufferParams params;
-            params.m_unk_0 = reinterpret_cast<int>(buffer);
-            params.m_unk_4 = size;
+            params.m_unk_0 = reinterpret_cast<int>(fileBuffer);
+            params.m_unk_4 = fileSize;
             params.m_unk_8 = false;
             params.m_unk_9 = true;
             StreamMemoryBuffer *stream = new ((VoxMemHint)0, _VoxNewTag()) StreamMemoryBuffer(&params);
             if (!stream) {
+                m_state = DATA_ERROR;
                 break;
             }
             if (m_streamInterface) {
@@ -1751,57 +1772,65 @@ void DataObj::Update()
             m_streamInterface = stream;
             streamCursor = stream->CreateNewCursor();
             if (!streamCursor) {
+                m_state = DATA_ERROR;
                 break;
             }
             DecoderCursorInterface *cursor = m_decoderInterface->CreateNewCursor(streamCursor);
             if (!cursor) {
                 m_streamInterface->DestroyCursor(streamCursor);
+                m_state = DATA_ERROR;
                 break;
             }
             m_trackParams = cursor->m_trackParams;
             m_decoderInterface->DestroyCursor(cursor);
             m_streamInterface->DestroyCursor(streamCursor);
-            loaded = true;
+            m_state = DATA_READY;
             break;
         }
         case VOX_SOURCE_LOADING_FLAGS_2: {
             if (!m_streamInterface || !m_decoderInterface) {
+                m_state = DATA_ERROR;
                 break;
             }
-            StreamCursorInterface *streamCursor = m_streamInterface->CreateNewCursor();
-            if (!streamCursor) {
+            pcmStream = m_streamInterface->CreateNewCursor();
+            if (!pcmStream) {
+                m_state = DATA_ERROR;
                 break;
             }
-            DecoderCursorInterface *cursor = m_decoderInterface->CreateNewCursor(streamCursor);
-            if (!cursor) {
-                m_streamInterface->DestroyCursor(streamCursor);
+            pcmDecoder = m_decoderInterface->CreateNewCursor(pcmStream);
+            if (!pcmDecoder) {
+                m_streamInterface->DestroyCursor(pcmStream);
+                m_state = DATA_ERROR;
                 break;
             }
-            m_trackParams = cursor->m_trackParams;
-            int size = cursor->m_trackParams.GetDataSize();
-            void *buffer = NULL;
+            m_trackParams = pcmDecoder->m_trackParams;
+            int size = pcmDecoder->m_trackParams.GetDataSize();
+            pcmBuffer = NULL;
             if (size > 0) {
-                buffer = VoxAlloc(size);
+                pcmBuffer = VoxAlloc(size);
             }
-            if (!buffer) {
-                m_streamInterface->DestroyCursor(streamCursor);
-                m_decoderInterface->DestroyCursor(cursor);
+            if (!pcmBuffer) {
+                m_streamInterface->DestroyCursor(pcmStream);
+                m_decoderInterface->DestroyCursor(pcmDecoder);
+                m_state = DATA_ERROR;
                 break;
             }
-            int decodedSize = cursor->Decode(buffer, size);
-            m_streamInterface->DestroyCursor(streamCursor);
-            m_decoderInterface->DestroyCursor(cursor);
+            int decodedSize = pcmDecoder->Decode(pcmBuffer, size);
+            m_streamInterface->DestroyCursor(pcmStream);
+            m_decoderInterface->DestroyCursor(pcmDecoder);
             if (decodedSize <= 0) {
-                VoxFree(buffer);
+                VoxFree(pcmBuffer);
+                m_state = DATA_ERROR;
                 break;
             }
             StreamMemoryBufferParams params;
-            params.m_unk_0 = reinterpret_cast<int>(buffer);
+            params.m_unk_0 = reinterpret_cast<int>(pcmBuffer);
             params.m_unk_4 = size;
             params.m_unk_8 = false;
             params.m_unk_9 = true;
             StreamMemoryBuffer *stream = new ((VoxMemHint)0, _VoxNewTag()) StreamMemoryBuffer(&params);
             if (!stream) {
+                m_state = DATA_ERROR;
                 break;
             }
             if (m_streamInterface) {
@@ -1811,6 +1840,7 @@ void DataObj::Update()
             m_streamInterface = stream;
             DecoderRaw *decoder = new ((VoxMemHint)0, _VoxNewTag()) DecoderRaw(&m_trackParams);
             if (!decoder) {
+                m_state = DATA_ERROR;
                 break;
             }
             if (m_decoderInterface) {
@@ -1818,25 +1848,20 @@ void DataObj::Update()
                 VoxFree(m_decoderInterface);
             }
             m_decoderInterface = decoder;
-            loaded = true;
+            m_state = DATA_READY;
             break;
         }
         default:
-            loaded = true;
+            m_state = DATA_READY;
             break;
         }
-        if (!loaded) {
- m_state = DATA_ERROR;
- } else {
- m_state = DATA_READY;
- }
     }
-    m_mutex.Unlock();
 }
 
 void EmitterObj::ProcessNativeData(float elapsed)
 {
     if (m_musicStateChanged) {
+        bool skipRest = false;
         if (m_stopped) {
             m_decoderCursor->Reset();
             static_cast<DecoderNativeCursor *>(m_decoderCursor)->SetInteractiveMusicState(m_musicState);
@@ -1855,20 +1880,24 @@ void EmitterObj::ProcessNativeData(float elapsed)
                 }
                 m_currentBuffer = current - freedBuffers;
                 m_decoderCursor->Rewind(freedSamples);
-                if (m_buffers[m_currentBuffer] && m_driverSource->NeedData()) {
-                    int size = m_decoderCursor->Decode(m_buffers[m_currentBuffer], m_bufferSize);
-                    if (size > 0) {
-                        m_driverSource->UploadData(m_buffers[m_currentBuffer], size);
-                        m_unk_130 = 0;
-                        ++m_currentBuffer;
-                        m_currentBuffer %= m_bufferCount;
+                if (m_buffers[m_currentBuffer]) {
+                    if (m_driverSource->NeedData()) {
+                        int size = m_decoderCursor->Decode(m_buffers[m_currentBuffer], m_bufferSize);
+                        if (size > 0) {
+                            m_driverSource->UploadData(m_buffers[m_currentBuffer], size);
+                            m_unk_130 = 0;
+                            ++m_currentBuffer;
+                            m_currentBuffer %= m_bufferCount;
+                        }
                     }
                 }
-                m_musicStateChanged = false;
-                return;
+                skipRest = true;
             }
         }
         m_musicStateChanged = false;
+        if (skipRest) {
+            return;
+        }
     }
 
     if (m_driverSource->NeedData() && m_decoderCursor->HasData()) {

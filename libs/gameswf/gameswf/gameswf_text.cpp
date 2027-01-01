@@ -1379,10 +1379,9 @@ namespace gameswf
 		}
 		else
 		{
-			render_cache*	cache = NULL;
-			if (get_player()->m_use_cached_text)
+			render_cache*	cache = get_player()->m_use_cached_text ? &m_render_cache : NULL;
+			if (cache)
 			{
-				cache = &m_render_cache;
 				cache->clear();
 			}
 
@@ -1391,8 +1390,12 @@ namespace gameswf
 			{
 				// the filters of the nearest parent that has some
 				character*	ch = this;
-				while (ch && ch->m_effect->m_filters.size() <= 0)
+				while (ch)
 				{
+					if (ch->m_effect->m_filters.size() > 0)
+					{
+						break;
+					}
 					ch = ch->get_parent();
 				}
 
@@ -1411,25 +1414,29 @@ namespace gameswf
 							color.m_g = f.m_glow.m_color.m_g;
 							color.m_r = f.m_glow.m_color.m_r;
 							color.m_a = f.m_glow.m_color.m_a;
+							float	glow_y = f.m_blur_y;
+							float	glow_x = f.m_blur_x;
 							int	alpha = (int) (color.m_a * (f.m_glow.m_passes / 10.0f));
-							color.m_a = alpha < 255 ? alpha : 255;
-							if (color.m_a == 0)
+							Uint8	opacity;
+							if (alpha < 255) opacity = alpha; else opacity = 255;
+							color.m_a = opacity;
+							if (opacity == 0)
 							{
 								continue;
 							}
 
 							point	offset(PIXELS_TO_TWIPS(-(int) blur_x), PIXELS_TO_TWIPS(-(int) blur_y));
 							display_glyph_records(this, m_text_glyph_records, m_def->m_root_def, offset, &color,
-								(Uint8) (int) fmax(f.m_blur_x, f.m_blur_y), 0, 0, cache);
+								(Uint8) (int) fmax(glow_x, glow_y), 0, 0, cache);
 						}
 						else
 						if (f.m_type == filter::DROP_SHADOW)
 						{
 							int	blur_x = (int) f.m_blur_x;
 							int	blur_y = (int) f.m_blur_y;
-							double	distance = f.m_drop_shadow.m_distance;
-							double	angle = f.m_drop_shadow.m_angle;
-							float	x = -blur_x + cos(angle) * distance;
+							float	distance = f.m_drop_shadow.m_distance;
+							float	angle = f.m_drop_shadow.m_angle;
+							float	x = -blur_x + distance * cos(angle);
 							float	y = -blur_y + distance * sin(angle);
 
 							rgba	color;
@@ -1445,11 +1452,13 @@ namespace gameswf
 						else
 						if (f.m_type == filter::BLUR)
 						{
-							Uint8	blur_x = (int) f.m_blur_x;
-							Uint8	blur_y = (int) f.m_blur_y;
+							Uint8	blur_x = (Uint8) f.m_blur_x;
+							Uint8	blur_y = (Uint8) f.m_blur_y;
 							if (blur_x || blur_y)
 							{
-								point	offset(PIXELS_TO_TWIPS(-blur_x), PIXELS_TO_TWIPS(-blur_y));
+								int	x = blur_x;
+								int	y = blur_y;
+								point	offset(PIXELS_TO_TWIPS(-x), PIXELS_TO_TWIPS(-y));
 								display_glyph_records(this, m_text_glyph_records, m_def->m_root_def, offset, NULL,
 									0, blur_x, blur_y, cache);
 								draw_text = false;
@@ -1461,7 +1470,8 @@ namespace gameswf
 
 			if (draw_text && m_text_glyph_records.size() > 0)
 			{
-				display_glyph_records(this, m_text_glyph_records, m_def->m_root_def, point(0, 0), NULL, 0, 0, 0, cache);
+				point	offset(0, 0);
+				display_glyph_records(this, m_text_glyph_records, m_def->m_root_def, offset, NULL, 0, 0, 0, cache);
 			}
 
 			if (cache)

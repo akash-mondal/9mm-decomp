@@ -1,27 +1,8 @@
 #include "glitch/ps/PSConstants.h"
+
 #include "game/DroppableItemsManager.h"
 
 int getRand(int, int);
-
-DroppableItemsManager::DroppableItemsManager()
-{
-}
-
-int DroppableItemsManager::GetRandomDroppableObjectID()
-{
-    int random = getRand(0, m_unk_C);
-
-    for (unsigned int index = 0; index != m_unk_0.size(); ++index) {
-        int cumulative = 0;
-        for (unsigned int current = 0; current != index + 1; ++current)
-            cumulative += m_unk_0[current].second;
-
-        if (random <= cumulative)
-            return m_unk_0[index].first;
-    }
-
-    return 0;
-}
 
 void DroppableItemsManager::Init(int level)
 {
@@ -313,4 +294,24 @@ void DroppableItemsManager::Init(int level)
 
     for (unsigned int i = 0; i != m_unk_0.size(); ++i)
         m_unk_C += m_unk_0[i].second;
+}
+
+int DroppableItemsManager::GetRandomDroppableObjectID()
+{
+    int random = getRand(0, m_unk_C);
+
+    for (int index = 0; index != m_unk_0.size(); ++index) {
+        int cumulative = 0;
+        for (int current = 0; current != index + 1; ++current)
+            cumulative += m_unk_0[current].second;
+
+        if (random <= cumulative)
+            return m_unk_0[index].first;
+    }
+
+    return 0;
+}
+
+DroppableItemsManager::DroppableItemsManager()
+{
 }

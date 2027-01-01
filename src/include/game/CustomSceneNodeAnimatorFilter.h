@@ -7,7 +7,14 @@
 
 // size 0x10
 struct CustomSceneNodeAnimatorFilter : IComponentBase {
-    HEADER_INLINE virtual ~CustomSceneNodeAnimatorFilter(); // slot +0x00 0x84e44
+    BODY_INLINE virtual ~CustomSceneNodeAnimatorFilter() // slot +0x00 0x84e44
+    {
+        if (m_unk_8 != 0)
+        {
+            delete[] m_unk_8;
+            m_unk_8 = 0;
+        }
+    }
 
     HEADER_INLINE int CompileFilter(const std::vector<CContainerFilterNode> &, glitch::collada::ISceneNodeAnimator *); // 0x84cc4
 

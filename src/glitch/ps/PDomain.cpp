@@ -35,7 +35,8 @@ void PDCylinder::transform(const core::matrix4 &matrix)
 	core::vector3df basis(1.0f, 0.0f, 0.0f);
 	if (__builtin_fabsf(basis.dotProduct(normal)) > 0.999f)
 		basis = core::vector3df(0.0f, 1.0f, 0.0f);
-	m_unk_1C = basis - normal * basis.dotProduct(normal);
+	core::vector3df nc = normal;
+	m_unk_1C = basis - normal * basis.dotProduct(nc);
 	m_unk_1C.normalize();
 	m_unk_28 = m_unk_1C.crossProduct(normal);
 
@@ -63,9 +64,15 @@ void PDBox::transform(const core::matrix4 &matrix)
 
 core::vector3df PDCylinder::generate(PSRandom &random) const
 {
-	const float along = static_cast<float>(random.Rand());
-	const float angle = static_cast<float>(random.Rand()) * 2.0f * Pi;
-	const float radius = m_unk_38 + static_cast<float>(random.Rand()) * m_unk_44;
+	float along;
+	float angle;
+	float radius;
+	const double r1 = random.Rand();
+	along = static_cast<float>(r1);
+	const double r2 = random.Rand();
+	angle = static_cast<float>(r2) * 2.0f * Pi;
+	const double r3 = random.Rand();
+	radius = m_unk_38 + static_cast<float>(r3) * m_unk_44;
 	const float x = radius * cosf(angle);
 	const float y = radius * sinf(angle);
 	return m_unk_4 + m_unk_10 * along + m_unk_1C * x + m_unk_28 * y;

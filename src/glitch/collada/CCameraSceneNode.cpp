@@ -54,7 +54,8 @@ bool CCameraSceneNode::onRegisterSceneNode()
         m_target = m_targetNode->getAbsolutePosition();
         updateAbsolutePosition(false);
         const core::vector3df position = getAbsolutePosition();
-        m_rotation = core::quaternion(m_target - position);
+        const core::quaternion q = m_target - position;
+        m_rotation = q;
     } else {
         const core::matrix4 &transformation = getAbsoluteTransformation();
         const core::vector3df forward(0.0f, 0.0f, -100.0f);

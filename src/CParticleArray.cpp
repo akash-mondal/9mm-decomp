@@ -10,9 +10,14 @@ CParticleArray::CParticleArray()
 
 FpsParticle &CParticleArray::addNew()
 {
-    unsigned int idx = 0;
-    while (idx < s_particlesMap.size() && s_particlesMap[idx])
+    int idx = 0;
+    while (idx < s_particlesMap.size())
+    {
+        const bool used = s_particlesMap[idx];
+        if (!used)
+            break;
         ++idx;
+    }
     if (idx >= s_particlesMap.size())
         printf("assert %s failed(%d) %s\n", "idx < s_particlesMap.size()", 70, "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Glitch/SceneNodes/ParticleSystem/CFpsParticleArray.cpp");
 

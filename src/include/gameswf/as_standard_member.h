@@ -1,15 +1,56 @@
 #pragma once
-#include "std.h"
-#include "fwd.h"
-#include "glitch/core/SAllocator.h"
-#include "vox/SAllocator.h"
 
 namespace gameswf {
-// size about 0x4 (never allocated alone)
-struct as_standard_member {
+// size 0x4
+enum as_standard_member {
+    M_INVALID_MEMBER = -1,
+    M_X,
+    M_Y,
+    M_XSCALE,
+    M_YSCALE,
+    M_CURRENTFRAME,
+    M_TOTALFRAMES,
+    M_ALPHA,
+    M_VISIBLE,
+    M_WIDTH,
+    M_HEIGHT,
+    M_ROTATION,
+    M_TARGET,
+    M_FRAMESLOADED,
+    M_NAME,
+    M_DROPTARGET,
+    M_URL,
+    M_HIGHQUALITY,
+    M_FOCUSRECT,
+    M_SOUNDBUFTIME,
+    M_XMOUSE,
+    M_YMOUSE,
+    M_PARENT,
+    M_TEXT,
+    M_HTMLTEXT,
+    M_TEXTWIDTH,
+    M_TEXTHEIGHT,
+    M_TEXTCOLOR,
+    M_BORDER,
+    M_MULTILINE,
+    M_WORDWRAP,
+    M_TYPE,
+    M_BACKGROUNDCOLOR,
+    M_THIS,
+    MTHIS,
+    M_ROOT,
+    MDOT,
+    MDOT2,
+    M_LEVEL0,
+    M_GLOBAL,
+    M_STAGE,
+    M_ENABLED,
+    M_TRANSFORM,
+    M_MATRIX,
+    M_CONCATENATEDMATRIX,
+    M_COLORTRANSFORM,
+    M_CONCATENATEDCOLORTRANSFORM,
 
-    int m_unk_0; // +0x0
+    AS_STANDARD_MEMBER_COUNT
 };
 }
-SIZE_IS(gameswf::as_standard_member, 0x4); // estimated
-AT(gameswf::as_standard_member, m_unk_0, 0x0);

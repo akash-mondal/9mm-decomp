@@ -47,17 +47,18 @@ bool CTextSceneNode::onRegisterSceneNode()
 
 void CTextSceneNode::render(void *)
 {
-	if (!m_iguiFont || !m_sceneCollisionManager)
+	if (!m_iguiFont || !m_sceneCollisionManager) {
 		return;
+	}
 
-	core::position2d<int> position;
-	position = m_sceneCollisionManager->getScreenCoordinatesFrom3DPosition(getAbsolutePosition(), m_sceneManager->m_cameraSceneNode);
+	core::position2d<int> position = m_sceneCollisionManager->getScreenCoordinatesFrom3DPosition(getAbsolutePosition(), m_sceneManager->m_cameraSceneNode);
 
 	m_sceneManager->m_unk_14->beginScene2D();
 	core::recti area(position, core::dimension2d<int>(1, 1));
 	m_iguiFont->draw(m_unk_11C.c_str(), area, m_textColor, true, true);
 	m_sceneManager->m_unk_14->endScene2D();
 }
+
 
 CTextSceneNode::~CTextSceneNode()
 {

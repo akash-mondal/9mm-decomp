@@ -23,3 +23,7 @@ struct CustomSceneNodeAnimatorMixer : CustomSceneNodeAnimatorBlender {
 };
 SIZE_IS(CustomSceneNodeAnimatorMixer, 0xAC);
 AT(CustomSceneNodeAnimatorMixer, m_unk_A0, 0xA0);
+
+inline CustomSceneNodeAnimatorMixer::CustomSceneNodeAnimatorMixer() : m_unk_A0(false)
+{
+}

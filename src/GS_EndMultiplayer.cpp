@@ -180,8 +180,6 @@ SColor SColor::getInterpolated(const SColor &other, float d) const
 }
 }
 
-// place unknown
-
 bool GS_EndMultiplayer::isKindOf(int kind)
 {
     return kind == 12;

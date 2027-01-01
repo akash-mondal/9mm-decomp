@@ -58,11 +58,13 @@ bool glyph_texture_cache::add_glyph_region(
     bool used_only)
 {
     face_entity *face = static_cast<face_entity *>(face_arg);
-    glyph_provider *owner = reinterpret_cast<glyph_provider *>(m_unk_50);
-    const float scale = owner->m_unk_4;
+    const float scale = reinterpret_cast<glyph_provider *>(m_unk_50)->m_unk_4;
     const unsigned char filter_blur = filter.m_unk_0;
     const unsigned char filter_x = filter.m_unk_1;
     const unsigned char filter_y = filter.m_unk_2;
+    const unsigned char scaled_y = static_cast<unsigned char>(static_cast<int>(static_cast<float>(filter_y) * scale));
+    const unsigned char scaled_blur = static_cast<unsigned char>(static_cast<int>(static_cast<float>(filter_blur) * scale));
+    const unsigned char scaled_x = static_cast<unsigned char>(static_cast<int>(static_cast<float>(filter_x) * scale));
 
     unsigned char *const lock_base = reinterpret_cast<unsigned char *>(lock());
     FT_Set_Pixel_Sizes(
@@ -75,20 +77,20 @@ bool glyph_texture_cache::add_glyph_region(
     FT_GlyphSlot_Compat *glyph = reinterpret_cast<FT_Face_Compat *>(face->m_ft_FaceRec_)->glyph;
     const bool mono = glyph->bitmap.pixel_mode == 1;
     FT_Bitmap_Compat converted;
-    FT_Bitmap_Compat *bmp = &glyph->bitmap;
+    FT_Bitmap_Compat *bmp;
     if (mono) {
         FT_Bitmap_New(&converted);
-        FT_Bitmap_Convert(owner->m_unk_0, &glyph->bitmap, &converted, 1);
-        const int count = converted.rows * converted.width;
+        FT_Bitmap_Convert(reinterpret_cast<glyph_provider *>(m_unk_50)->m_unk_0, &reinterpret_cast<FT_Face_Compat *>(face->m_ft_FaceRec_)->glyph->bitmap, &converted, 1);
+        const int count = converted.width * converted.rows;
         for (int i = 0; i < count; ++i)
-            converted.buffer[i] = static_cast<unsigned char>(-static_cast<int>(converted.buffer[i]));
+            converted.buffer[i] = static_cast<unsigned char>(static_cast<int>(converted.buffer[i]) * 255);
         bmp = &converted;
+    } else {
+        bmp = &glyph->bitmap;
     }
 
-    const unsigned char scaled_blur = static_cast<unsigned char>(static_cast<unsigned int>(static_cast<float>(filter_blur) * scale));
-    const unsigned char scaled_x = static_cast<unsigned char>(static_cast<unsigned int>(static_cast<float>(filter_x) * scale));
-    const unsigned char scaled_y = static_cast<unsigned char>(static_cast<unsigned int>(static_cast<float>(filter_y) * scale));
 
+    const unsigned char scaled_blur = static_cast<unsigned char>(static_cast<int>(static_cast<float>(filter_blur) * scale));
     int region_w = bmp->pitch + 2;
     int region_h = bmp->rows + 2;
     if (scaled_blur != 0) {
@@ -112,10 +114,10 @@ bool glyph_texture_cache::add_glyph_region(
 
     key k;
     k.m_unk_0 = reinterpret_cast<int>(face_arg);
-    k.m_unk_4 = static_cast<unsigned int>(code) | (static_cast<unsigned int>(font_size & 0xff) << 16);
     k.m_unk_8 = (static_cast<unsigned int>(filter.m_unk_1) << 16)
               | (static_cast<unsigned int>(filter.m_unk_2) << 8)
               | static_cast<unsigned int>(filter.m_unk_0);
+    k.m_unk_4 = static_cast<unsigned int>(code) | (static_cast<unsigned int>(font_size & 0xff) << 16);
     k.m_unk_C = 0;
     m_unk_30[k] = mut_r;
 
@@ -124,45 +126,50 @@ bool glyph_texture_cache::add_glyph_region(
     const int bpp = m_unk_38;
     const float fbpp = static_cast<float>(bpp);
     const int tex_w = m_unk_34->get_width();
-    unsigned char *clear_ptr = lock_base + static_cast<int>(
+    const int clear_off = static_cast<int>(
         bounds.m_unk_8 * static_cast<float>(tex_w) * fbpp + bounds.m_unk_0 * fbpp);
-    const int tex_w2 = m_unk_34->get_width();
-    unsigned char *dst_ptr = lock_base + static_cast<int>(
-        (bounds.m_unk_8 + 1.0f) * static_cast<float>(tex_w2) * fbpp + (bounds.m_unk_0 + 1.0f) * fbpp);
     const int stride = m_unk_34->get_width() * bpp;
 
+    const float dst_y = bounds.m_unk_8 + 1.0f;
+    const int tex_w2 = m_unk_34->get_width();
+    unsigned char *clear_ptr = lock_base + clear_off;
+    const int dst_off = static_cast<int>(
+        dst_y * static_cast<float>(tex_w2) * fbpp + (bounds.m_unk_0 + 1.0f) * fbpp);
+    unsigned char *dst_ptr = lock_base + dst_off;
     for (int i = 0; i < region_h; ++i) {
         std::memset(clear_ptr, 0, static_cast<size_t>(region_w * bpp));
         clear_ptr += stride;
     }
 
+    unsigned char *src = bmp->buffer;
     int src_stride = bmp->pitch;
     int src_w = bmp->width;
     int src_h = bmp->rows;
-    unsigned char *src = bmp->buffer;
 
     if (scaled_blur != 0) {
-        const int radius = static_cast<int>(scaled_blur);
         m_unk_40.resize(region_w * region_h);
         std::memset(&m_unk_40[0], 0, static_cast<size_t>(m_unk_40.size()));
 
+        const int radius = static_cast<int>(scaled_blur);
         const float diam = static_cast<float>(radius) + static_cast<float>(radius);
-        const int limit = radius * 2 + 1;
-        for (int ky = limit, oy = radius + 1; ky >= 0; --ky, --oy) {
-            for (int kx = limit, ox = radius + 1; kx >= 0; --kx, --ox) {
+        for (int ky = radius * 2 + 1, oy = radius + 1; ky >= 0; --ky, --oy) {
+            for (int kx = radius * 2 + 1, ox = radius + 1; kx >= 0; --kx, --ox) {
                 unsigned char *src_row = bmp->buffer;
                 unsigned char *dst_row = &m_unk_40[0] + ky * region_w + kx;
                 const int abs_ox = (ox < 0) ? -ox : ox;
                 const int abs_oy = (oy < 0) ? -oy : oy;
                 const float raw = (diam - static_cast<float>(abs_ox) - static_cast<float>(abs_oy)) / diam;
-                const float factor = approx_sqrt_factor(approx_sqrt_factor(raw));
+                const double clamped = fmin(fmax(static_cast<double>(raw * 255.0f), 0.0), 255.0);
+                const float factor = static_cast<float>(static_cast<float>(sqrt_table[static_cast<int>(clamped)]) / 255.0f);
                 for (int row = 0; row < bmp->rows; ++row) {
                     for (int col = 0; col < bmp->width; ++col) {
                         int val = static_cast<int>(static_cast<float>(src_row[col]) * factor);
                         if (val >= 255)
                             val = 255;
-                        if (dst_row[col] <= val)
-                            dst_row[col] = static_cast<unsigned char>(val);
+                        int old_val = dst_row[col];
+                        if (old_val < val)
+                            old_val = val;
+                        dst_row[col] = static_cast<unsigned char>(old_val);
                     }
                     src_row += bmp->pitch;
                     dst_row += region_w;
@@ -174,35 +181,35 @@ bool glyph_texture_cache::add_glyph_region(
         src_h = region_h - 1;
         src = &m_unk_40[0];
     } else if (scaled_y != 0 || scaled_x != 0) {
-        const int sx = static_cast<int>(scaled_x);
         const int sy = static_cast<int>(scaled_y);
+        const int sx = static_cast<int>(scaled_x);
         const int half_size = (region_h + sy * 2) * (region_w + sx * 2);
         m_unk_40.resize(half_size * 2);
         std::memset(&m_unk_40[0], 0, static_cast<size_t>(m_unk_40.size()));
 
         filter_engine::raster copy_src;
+        copy_src.m_unk_18 = 1;
         copy_src.m_unk_0 = reinterpret_cast<int>(bmp->buffer);
-        copy_src.m_unk_4 = 0;
         copy_src.m_unk_8 = 0;
+        copy_src.m_unk_4 = 0;
+        copy_src.m_unk_14 = bmp->pitch;
         copy_src.m_unk_C = bmp->width;
         copy_src.m_unk_10 = bmp->rows;
-        copy_src.m_unk_14 = bmp->pitch;
-        copy_src.m_unk_18 = 1;
 
         filter_engine::raster copy_dst;
+        copy_dst.m_unk_18 = 1;
         copy_dst.m_unk_0 = reinterpret_cast<int>(&m_unk_40[0]);
         copy_dst.m_unk_4 = sx;
         copy_dst.m_unk_8 = sy;
         copy_dst.m_unk_C = region_w - 1;
         copy_dst.m_unk_10 = region_h - 1;
         copy_dst.m_unk_14 = region_w;
-        copy_dst.m_unk_18 = 1;
         filter_engine::copy(copy_src, copy_dst);
 
         gameswf::filter blur;
         blur.m_unk_0 = 1;
-        blur.m_unk_20 = static_cast<float>(sx);
-        blur.m_unk_24 = static_cast<float>(sy);
+        blur.m_unk_20 = static_cast<float>(scaled_x);
+        blur.m_unk_24 = static_cast<float>(scaled_y);
         blur.m_unk_28 = 1;
 
         filter_engine::params p;
@@ -247,7 +254,7 @@ bool glyph_texture_cache::add_glyph_region(
     }
 
     if (mono)
-        FT_Bitmap_Done(owner->m_unk_0, &converted);
+        FT_Bitmap_Done(reinterpret_cast<glyph_provider *>(m_unk_50)->m_unk_0, &converted);
     return true;
 }
 

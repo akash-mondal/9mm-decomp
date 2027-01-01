@@ -147,7 +147,7 @@ bool RemotePlayerComponent::IsInvulnerable()
 
 void RemotePlayerComponent::UpdateMoveIntensity(glitch::core::vector2df move)
 {
-    if (move.X != 0.0f || move.Y != 0.0f) {
+    if (move != glitch::core::vector2df(0.0f, 0.0f)) {
         float sum = __builtin_fabsf(move.X) + __builtin_fabsf(move.Y);
         move.X /= sum;
         move.Y /= sum;

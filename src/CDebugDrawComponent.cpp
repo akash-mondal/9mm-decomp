@@ -121,6 +121,13 @@ void CDebugDrawComponent::Draw()
     }
 }
 
+// Never called, so the linker dropped it. It is written here because the vector<line3d> templates
+// stand in this file in the original and nothing else in the file uses them.
+void CDebugDrawComponent::AddLine(const glitch::core::line3df &line)
+{
+    m_unk_80.push_back(line);
+}
+
 void CDebugDrawComponent::Init()
 {
     m_unk_14.m_unk_C = glitch::core::vector3df(0.0f, 0.0f, 1.0f);

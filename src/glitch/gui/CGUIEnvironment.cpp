@@ -357,8 +357,8 @@ glitch::gui::IGUISpriteBank *CGUIEnvironment::getSpriteBank(const char *filename
 		b.m_unk_0 = filename;
 
 	for (unsigned int i = 0; i < b.m_unk_0.size(); ++i) {
-		const unsigned char c = b.m_unk_0.begin()[i];
-		b.m_unk_0.begin()[i] = c >= 'A' && c <= 'Z' ? c + 0x20 : c;
+		unsigned char c = static_cast<unsigned char>(b.m_unk_0[i]);
+		b.m_unk_0[i] = (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 0x20) : static_cast<char>(c);
 	}
 
 	int index = core::binary_search(m_unk_E8, b);
@@ -401,12 +401,12 @@ void CGUIEnvironment::drawAll()
 	if (m_videoDriver)
 	{
 		core::dimension2d<int> dim = m_videoDriver->getScreenSize();
-		if (m_unk_24.m_unk_8 != dim.Width ||
-			m_unk_24.m_unk_C != dim.Height)
+		if (m_unk_24.LowerRightCorner.X != dim.Width ||
+			m_unk_24.LowerRightCorner.Y != dim.Height)
 		{
 			// resize gui environment
-			m_rect.m_unk_8 = m_videoDriver->getScreenSize().Width;
-			m_rect.m_unk_C = m_videoDriver->getScreenSize().Height;
+			m_rect.LowerRightCorner.X = m_videoDriver->getScreenSize().Width;
+			m_rect.LowerRightCorner.Y = m_videoDriver->getScreenSize().Height;
 			m_unk_34 = m_rect;
 			m_unk_24 = m_rect;
 			updateAbsolutePosition();
@@ -436,10 +436,10 @@ glitch::gui::IGUIWindow *CGUIEnvironment::addMessageBox(const wchar_t *caption, 
 	msgBoxDim.Width = m_skin->getSize(gui::EGUIDS_MESSAGE_BOX_WIDTH);
 	msgBoxDim.Height = m_skin->getSize(gui::EGUIDS_MESSAGE_BOX_HEIGHT);
 
-	rect.m_unk_0 = (screenDim.Width - msgBoxDim.Width) / 2;
-	rect.m_unk_4 = (screenDim.Height - msgBoxDim.Height) / 2;
-	rect.m_unk_8 = rect.m_unk_0 + msgBoxDim.Width;
-	rect.m_unk_C = rect.m_unk_4 + msgBoxDim.Height;
+	rect.UpperLeftCorner.X = (screenDim.Width - msgBoxDim.Width) / 2;
+	rect.UpperLeftCorner.Y = (screenDim.Height - msgBoxDim.Height) / 2;
+	rect.LowerRightCorner.X = rect.UpperLeftCorner.X + msgBoxDim.Width;
+	rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + msgBoxDim.Height;
 
 	if (modal)
 	{
@@ -470,15 +470,15 @@ void CGUIEnvironment::OnPostRender(unsigned int time)
 	{
 		core::recti pos;
 
-		pos.m_unk_0 = m_unk_100.X;
-		pos.m_unk_4 = m_unk_100.Y;
+		pos.UpperLeftCorner.X = m_unk_100.X;
+		pos.UpperLeftCorner.Y = m_unk_100.Y;
 		core::dimension2di dim = getSkin()->getFont(EGDF_TOOLTIP)->getDimension(m_unk_F8->getToolTipText().c_str());
 		dim.Width += getSkin()->getSize(EGUIDS_TEXT_DISTANCE_X)*2;
 		dim.Height += getSkin()->getSize(EGUIDS_TEXT_DISTANCE_Y)*2;
 
-		pos.m_unk_4 -= dim.Height+1;
-		pos.m_unk_C = pos.m_unk_4 + dim.Height-1;
-		pos.m_unk_8 = pos.m_unk_0 + dim.Width;
+		pos.UpperLeftCorner.Y -= dim.Height+1;
+		pos.LowerRightCorner.Y = pos.UpperLeftCorner.Y + dim.Height-1;
+		pos.LowerRightCorner.X = pos.UpperLeftCorner.X + dim.Width;
 
 		pos.constrainTo(getAbsolutePosition());
 
@@ -491,7 +491,7 @@ void CGUIEnvironment::OnPostRender(unsigned int time)
 
 		int textHeight = m_toolTip.Element->getTextHeight();
 		pos = m_toolTip.Element->getRelativePosition();
-		pos.m_unk_C = pos.m_unk_4 + textHeight;
+		pos.LowerRightCorner.Y = pos.UpperLeftCorner.Y + textHeight;
 		m_toolTip.Element->setRelativePosition(pos);
 
 	}
@@ -1424,8 +1424,9 @@ void CGUIEnvironment::readGUIElement(glitch::io::IIrrXMLReader<wchar_t, glitch::
 			}
 			else
 			{
+				core::stringc nodeName = core::stringw2stringc(reader->getNodeName());
 				os::Printer::log("Found unknown element in glitch GUI file",
-								 core::stringw2stringc(reader->getNodeName()).c_str(), ELOGL_1);
+								 nodeName.c_str(), ELOGL_1);
 			}
 
 			break;
@@ -1437,6 +1438,7 @@ void CGUIEnvironment::readGUIElement(glitch::io::IIrrXMLReader<wchar_t, glitch::
 			break;
 	}
 }
+
 
 bool CGUIEnvironment::getTTFont(const char *text, unsigned int value)
 {

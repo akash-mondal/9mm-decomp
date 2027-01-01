@@ -33,19 +33,19 @@ void glitch::gui::IGUIElement::setAlignment(glitch::gui::EGUI_ALIGNMENT eGUI_ALI
     m_bottomAlign = eGUI_ALIGNMENT4;
     glitch::gui::IGUIElement *guiElement = m_iguiElement;
     if (guiElement) {
-        float amount = static_cast<float>(guiElement->m_unk_24.m_unk_C - guiElement->m_unk_24.m_unk_4);
-        float amount2 = static_cast<float>(guiElement->m_unk_24.m_unk_8 - guiElement->m_unk_24.m_unk_0);
+        float amount = static_cast<float>(guiElement->m_unk_24.LowerRightCorner.Y - guiElement->m_unk_24.UpperLeftCorner.Y);
+        float amount2 = static_cast<float>(guiElement->m_unk_24.LowerRightCorner.X - guiElement->m_unk_24.UpperLeftCorner.X);
         if (m_leftAlign == 3) {
-            m_unk_64.m_unk_0 = static_cast<float>(m_rect.m_unk_0) / amount2;
+            m_unk_64.UpperLeftCorner.X = static_cast<float>(m_rect.UpperLeftCorner.X) / amount2;
         }
         if (m_rightAlign == 3) {
-            m_unk_64.m_unk_8 = static_cast<float>(m_rect.m_unk_8) / amount2;
+            m_unk_64.LowerRightCorner.X = static_cast<float>(m_rect.LowerRightCorner.X) / amount2;
         }
         if (m_topAlign == 3) {
-            m_unk_64.m_unk_4 = static_cast<float>(m_rect.m_unk_4) / amount;
+            m_unk_64.UpperLeftCorner.Y = static_cast<float>(m_rect.UpperLeftCorner.Y) / amount;
         }
         if (m_bottomAlign == 3) {
-            m_unk_64.m_unk_C = static_cast<float>(m_rect.m_unk_C) / amount;
+            m_unk_64.LowerRightCorner.Y = static_cast<float>(m_rect.LowerRightCorner.Y) / amount;
         }
     }
 }

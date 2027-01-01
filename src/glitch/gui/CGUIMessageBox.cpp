@@ -139,7 +139,7 @@ void CGUIMessageBox::refreshControls()
 
 	const int textHeight = m_cguiStaticText->getTextHeight();
 	core::recti tmp = m_cguiStaticText->getRelativePosition();
-	tmp.m_unk_C = tmp.m_unk_4 + textHeight;
+	tmp.LowerRightCorner.Y = tmp.UpperLeftCorner.Y + textHeight;
 	m_cguiStaticText->setRelativePosition(tmp);
 	dim.Height = textHeight;
 
@@ -150,8 +150,8 @@ void CGUIMessageBox::refreshControls()
 
 	// adjust message box position
 
-	tmp.m_unk_4 = (m_iguiElement->getAbsolutePosition().getHeight() - msgBoxHeight) / 2;
-	tmp.m_unk_C = tmp.m_unk_4 + msgBoxHeight;
+	tmp.UpperLeftCorner.Y = (m_iguiElement->getAbsolutePosition().getHeight() - msgBoxHeight) / 2;
+	tmp.LowerRightCorner.Y = tmp.UpperLeftCorner.Y + msgBoxHeight;
 	setRelativePosition(tmp);
 
 	// add buttons
@@ -167,11 +167,11 @@ void CGUIMessageBox::refreshControls()
 		++countButtons;
 
 	core::recti btnRect;
-	btnRect.m_unk_4 = pos.Y + dim.Height + buttonHeight / 2;
-	btnRect.m_unk_C = btnRect.m_unk_4 + buttonHeight;
-	btnRect.m_unk_0 = (m_unk_34.getWidth() -
+	btnRect.UpperLeftCorner.Y = pos.Y + dim.Height + buttonHeight / 2;
+	btnRect.LowerRightCorner.Y = btnRect.UpperLeftCorner.Y + buttonHeight;
+	btnRect.UpperLeftCorner.X = (m_unk_34.getWidth() -
 		((buttonWidth + buttonDistance)*countButtons)) / 2;
-	btnRect.m_unk_8 = btnRect.m_unk_0 + buttonWidth;
+	btnRect.LowerRightCorner.X = btnRect.UpperLeftCorner.X + buttonWidth;
 
 	// add/remove ok button
 	if (m_unk_E8 & EMBF_OK)
@@ -187,8 +187,8 @@ void CGUIMessageBox::refreshControls()
 
 		m_okButton->setText(skin->getDefaultText(EGUIDT_MESSAGE_BOX_OKAY));
 
-		btnRect.m_unk_8 += buttonWidth + buttonDistance;
-		btnRect.m_unk_0 += buttonWidth + buttonDistance;
+		btnRect.LowerRightCorner.X += buttonWidth + buttonDistance;
+		btnRect.UpperLeftCorner.X += buttonWidth + buttonDistance;
 
 		focusMe = m_okButton;
 	}
@@ -213,8 +213,8 @@ void CGUIMessageBox::refreshControls()
 
 		m_cancelButton->setText(skin->getDefaultText(EGUIDT_MESSAGE_BOX_CANCEL));
 
-		btnRect.m_unk_8 += buttonWidth + buttonDistance;
-		btnRect.m_unk_0 += buttonWidth + buttonDistance;
+		btnRect.LowerRightCorner.X += buttonWidth + buttonDistance;
+		btnRect.UpperLeftCorner.X += buttonWidth + buttonDistance;
 
 		if (!focusMe)
 			focusMe = m_cancelButton;
@@ -242,8 +242,8 @@ void CGUIMessageBox::refreshControls()
 
 		m_yesButton->setText(skin->getDefaultText(EGUIDT_MESSAGE_BOX_YES));
 
-		btnRect.m_unk_8 += buttonWidth + buttonDistance;
-		btnRect.m_unk_0 += buttonWidth + buttonDistance;
+		btnRect.LowerRightCorner.X += buttonWidth + buttonDistance;
+		btnRect.UpperLeftCorner.X += buttonWidth + buttonDistance;
 
 		if (!focusMe)
 			focusMe = m_yesButton;
@@ -269,8 +269,8 @@ void CGUIMessageBox::refreshControls()
 
 		m_cguiButton->setText(skin->getDefaultText(EGUIDT_MESSAGE_BOX_NO));
 
-		btnRect.m_unk_8 += buttonWidth + buttonDistance;
-		btnRect.m_unk_0 += buttonWidth + buttonDistance;
+		btnRect.LowerRightCorner.X += buttonWidth + buttonDistance;
+		btnRect.UpperLeftCorner.X += buttonWidth + buttonDistance;
 
 		if (!focusMe)
 			focusMe = m_cguiButton;
@@ -289,7 +289,6 @@ void CGUIMessageBox::refreshControls()
 }
 }
 
-// place unknown
 namespace glitch {
 namespace gui {
 bool CGUIMessageBox::onEvent(const glitch::SEvent &event)

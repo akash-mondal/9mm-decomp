@@ -10,7 +10,7 @@ void CustomSceneNodeAnimatorMixer::compile(
 {
     glitch::collada::CSceneNodeAnimatorBlender::compile(stream);
 
-    int targetCount = getTargetCount();
+    unsigned int targetCount = getTargetCount();
     unsigned int weightCount = m_unk_28.size();
 
     m_unk_88.clear();

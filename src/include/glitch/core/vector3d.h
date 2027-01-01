@@ -13,6 +13,7 @@ template<typename T0> struct vector3d {
     inline vector3d(T0 nx, T0 ny, T0 nz) : X(nx), Y(ny), Z(nz) {}
     inline explicit vector3d(T0 n) : X(n), Y(n), Z(n) {}
     inline vector3d(const vector3d<T0>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    inline explicit vector3d(const T0 *v) : X(v[0]), Y(v[1]), Z(v[2]) {}
     FORCE_INLINE vector3d<T0> operator-() const { return vector3d<T0>(-X, -Y, -Z); }
     FORCE_INLINE vector3d<T0>& operator=(const vector3d<T0>& other) { X = other.X; Y = other.Y; Z = other.Z; return *this; }
     FORCE_INLINE vector3d<T0> operator+(const vector3d<T0>& other) const { return vector3d<T0>(X + other.X, Y + other.Y, Z + other.Z); }

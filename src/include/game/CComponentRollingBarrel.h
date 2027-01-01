@@ -24,3 +24,7 @@ SIZE_IS(CComponentRollingBarrel, 0x20);
 AT(CComponentRollingBarrel, m_unk_4, 0x4);
 AT(CComponentRollingBarrel, m_unk_10, 0x10);
 AT(CComponentRollingBarrel, m_unk_1C, 0x1C);
+
+inline CComponentRollingBarrel::CComponentRollingBarrel()
+{
+}

@@ -124,13 +124,8 @@ void CBoxNodeComponent::Init()
     m_gameObject->GetSceneNode()->setScale(m_gameObject->m_scale);
 
     glitch::core::matrix4 mat;
-    const glitch::core::vector3df rad(
-        m_gameObject->m_unk_64.X * kDegToRad,
-        m_gameObject->m_unk_64.Y * kDegToRad,
-        m_gameObject->m_unk_64.Z * kDegToRad);
-    mat.setRotationRadians(rad);
-
-    m_gameObject->GetSceneNode()->setRotation(glitch::core::quaternion(mat));
+    mat.setRotationDegrees(m_gameObject->m_unk_64);
+    m_gameObject->GetSceneNode()->setRotation(mat);
 }
 
 void CBoxNodeComponent::Update(int)

@@ -309,17 +309,17 @@ enum ETextureDirtyFlag
 // the third comparison looks at the V mode again, not at the W mode
 void ITexture::setWrap(E_TEXTURE_CLAMP mode)
 {
-	const int value = mode;
-	if (value != static_cast<int>((m_unk_24 >> 18) & 7)) {
-		m_unk_24 = (m_unk_24 & ~0x1c0000u) | ((value & 7) << 18);
+	const unsigned int value = static_cast<unsigned int>(mode) & 7u;
+	if (static_cast<int>(value) != static_cast<int>((m_unk_24 >> 18) & 7)) {
+		m_unk_24 = (m_unk_24 & ~0x1c0000u) | (value << 18);
 		m_unk_2C |= ETDF_WRAP_U;
 	}
-	if (value != static_cast<int>((m_unk_24 >> 21) & 7)) {
-		m_unk_24 = (m_unk_24 & ~0xe00000u) | ((value & 7) << 21);
+	if (static_cast<int>(value) != static_cast<int>((m_unk_24 >> 21) & 7)) {
+		m_unk_24 = (m_unk_24 & ~0xe00000u) | (value << 21);
 		m_unk_2C |= ETDF_WRAP_V;
 	}
-	if (value != static_cast<int>((m_unk_24 >> 21) & 7)) {
-		m_unk_24 = (m_unk_24 & ~0x7000000u) | ((value & 7) << 24);
+	if (static_cast<int>(value) != static_cast<int>((m_unk_24 >> 21) & 7)) {
+		m_unk_24 = (m_unk_24 & ~0x7000000u) | (value << 24);
 		m_unk_2C |= ETDF_WRAP_W;
 	}
 }

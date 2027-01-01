@@ -115,6 +115,64 @@ FORCE_INLINE bool isParameterConvertibleFrom(int valueType, const boost::intrusi
 template<typename T> inline T *advance(T *p, int bytes) { return reinterpret_cast<T *>(reinterpret_cast<char *>(p) + bytes); }
 template<typename T> inline const T *advance(const T *p, int bytes) { return reinterpret_cast<const T *>(reinterpret_cast<const char *>(p) + bytes); }
 
+// conversion of a value between the type of the parameter and the type of the caller
+template<typename T, typename M0> static inline void convertParameter(const T &, M0 &) {} // no conversion
+template<typename T> static inline void convertParameter(const T &source, T &destination) { assignParameter(destination, source); }
+static inline void convertParameter(int source, float &destination) { destination = static_cast<float>(source); }
+static inline void convertParameter(float source, int &destination) { destination = static_cast<int>(source); }
+static inline void convertParameter(const SColorf &source, SColor &destination) { destination = source.toSColor(); }
+static inline void convertParameter(const SColor &source, SColorf &destination) { destination = SColorf(source); }
+static inline void convertParameter(const core::vector4d<float> &source, SColor &destination)
+{
+    destination = reinterpret_cast<const SColorf &>(source).toSColor();
+}
+static inline void convertParameter(const SColor &source, core::vector4d<float> &destination)
+{
+    reinterpret_cast<SColorf &>(destination) = SColorf(source);
+}
+static inline void convertParameter(const core::vector4d<float> &source, SColorf &destination) { destination = reinterpret_cast<const SColorf &>(source); }
+static inline void convertParameter(const SColorf &source, core::vector4d<float> &destination)
+{
+    assignParameter(destination, reinterpret_cast<const core::vector4d<float> &>(source));
+}
+
+// one value of a parameter, converted
+// copy between the parameters, that lie close together, and the values of the caller, that lie stride bytes apart
+template<typename T, typename M0> FORCE_INLINE void readValues(const T *parameter, M0 *values, int count, int stride)
+{
+    for (; count--; ++parameter) {
+        convertParameter(*parameter, *values);
+        values = advance(values, stride);
+    }
+}
+template<typename T> FORCE_INLINE void readValues(const core::vector4d<T> *parameter, core::vector4d<T> *values, int count, int stride)
+{
+    for (;; ++parameter) {
+        if (count-- == 0)
+            break;
+        assignParameter(*values, *parameter);
+        values = advance(values, stride);
+    }
+}
+template<typename T, typename M0> FORCE_INLINE void writeValues(T *parameter, const M0 *values, int count, int stride)
+{
+    while (count--) {
+        convertParameter(*values, *parameter);
+        ++parameter;
+        values = advance(values, stride);
+    }
+}
+template<typename T> FORCE_INLINE void writeValues(core::vector4d<T> *parameter, const core::vector4d<T> *values, int count, int stride)
+{
+    for (;;) {
+        if (count-- == 0)
+            break;
+        assignParameter(*parameter, *values);
+        ++parameter;
+        values = advance(values, stride);
+    }
+}
+
 template<typename T0, typename T1> template<typename M0>
 typename boost::enable_if<SIsValidSetMaterialParamaterOverload<M0>, bool>::type
 IMaterialParameters<T0, T1>::getParameter(unsigned short id, unsigned int index, M0 &value) const
@@ -153,11 +211,7 @@ IMaterialParameters<T0, T1>::getParameter(unsigned short id, M0 *values, int str
         } else {
             int count = def->m_arraySize;
             const M0 *parameter = reinterpret_cast<const M0 *>(self()->getParameterBlock() + def->m_index);
-            while (count--) {
-                assignParameter(*values, *parameter);
-                values = advance(values, stride);
-                ++parameter;
-            }
+            readValues(parameter, values, count, stride);
         }
         return true;
     }
@@ -183,40 +237,13 @@ IMaterialParameters<T0, T1>::setParameter(unsigned short id, const M0 *values, i
         } else {
             M0 *parameter = reinterpret_cast<M0 *>(self()->getParameterBlock() + def->m_index);
             int count = def->m_arraySize;
-            while (count--) {
-                assignParameter(*parameter, *values);
-                ++parameter;
-                values = advance(values, stride);
-            }
+            writeValues(parameter, values, count, stride);
         }
         return true;
     }
     return false;
 }
 
-// conversion of a value between the type of the parameter and the type of the caller
-template<typename T, typename M0> static inline void convertParameter(const T &, M0 &) {} // no conversion
-template<typename T> static inline void convertParameter(const T &source, T &destination) { assignParameter(destination, source); }
-static inline void convertParameter(int source, float &destination) { destination = static_cast<float>(source); }
-static inline void convertParameter(float source, int &destination) { destination = static_cast<int>(source); }
-static inline void convertParameter(const SColorf &source, SColor &destination) { destination = source.toSColor(); }
-static inline void convertParameter(const SColor &source, SColorf &destination) { destination = SColorf(source); }
-static inline void convertParameter(const core::vector4d<float> &source, SColor &destination)
-{
-    destination = reinterpret_cast<const SColorf &>(source).toSColor();
-}
-static inline void convertParameter(const SColor &source, core::vector4d<float> &destination)
-{
-    const SColorf color(source);
-    assignParameter(destination, reinterpret_cast<const core::vector4d<float> &>(color));
-}
-static inline void convertParameter(const core::vector4d<float> &source, SColorf &destination) { destination = reinterpret_cast<const SColorf &>(source); }
-static inline void convertParameter(const SColorf &source, core::vector4d<float> &destination)
-{
-    assignParameter(destination, reinterpret_cast<const core::vector4d<float> &>(source));
-}
-
-// one value of a parameter, converted
 template<typename M0> static bool readParameter(int valueType, const char *parameter, M0 &value)
 {
     switch (valueType) {
@@ -424,13 +451,10 @@ template<> struct SArrayConversion<SColorf, SColor> : SColorArrayConversion {};
     case VALUE_TYPE: \
         if (int(SArrayConversion<T, M0>::Read) == EAC_VALUE) { \
             const T *parameter = reinterpret_cast<const T *>(data); \
-            for (int count = def->m_arraySize; count--; ++parameter) { \
-                convertParameter(*parameter, *values); \
-                values = advance(values, stride); \
-            } \
+            readValues(parameter, values, def->m_arraySize, stride); \
         } else if (int(SArrayConversion<T, M0>::Read) == EAC_COLOR) { \
             const T *parameter = reinterpret_cast<const T *>(data); \
-            for (const T *end = parameter + def->m_arraySize; parameter != end; ++parameter) { \
+            for (const T *end = reinterpret_cast<const T *>(data) + def->m_arraySize; parameter != end; ++parameter) { \
                 convertParameter(*parameter, *values); \
                 values = advance(values, stride); \
             } \
@@ -444,14 +468,10 @@ template<> struct SArrayConversion<SColorf, SColor> : SColorArrayConversion {};
                               reinterpret_cast<const boost::intrusive_ptr<ITexture> *>(values), stride); \
         } else if (int(SArrayConversion<T, M0>::Write) == EAC_VALUE) { \
             T *parameter = reinterpret_cast<T *>(data); \
-            for (int count = def->m_arraySize; count--; ) { \
-                convertParameter(*values, *parameter); \
-                ++parameter; \
-                values = advance(values, stride); \
-            } \
+            writeValues(parameter, values, def->m_arraySize, stride); \
         } else if (int(SArrayConversion<T, M0>::Write) == EAC_COLOR) { \
             T *parameter = reinterpret_cast<T *>(data); \
-            for (T *end = parameter + def->m_arraySize; parameter != end; ++parameter) { \
+            for (T *end = reinterpret_cast<T *>(data) + def->m_arraySize; parameter != end; ++parameter) { \
                 convertParameter(*values, *parameter); \
                 values = advance(values, stride); \
             } \

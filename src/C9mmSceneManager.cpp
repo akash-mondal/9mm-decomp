@@ -1,3 +1,4 @@
+#define COPIES_OF_HEADER_BODIES // the functions named here stand in the header; this file carries their copies: CMaterial::operator<
 #include "game/C9mmSceneManager.h"
 #include "glitch/collada/CCameraSceneNode.h"
 #include "functions.h"
@@ -36,8 +37,11 @@ glitch::scene::CSceneManager::SDefaultNodeEntry::SDefaultNodeEntry(
     : m_unk_0(n)
     , m_unk_4(data)
     , m_material(m)
-    , m_unk_C(order == 0x7fffffff ? n->getRenderingLayer() : order)
 {
+    if (order != 0x7fffffff)
+        m_unk_C = order;
+    else
+        m_unk_C = m_unk_0->getRenderingLayer();
 }
 
 bool glitch::scene::CSceneManager::SDefaultNodeEntry::operator<(
@@ -50,73 +54,41 @@ bool glitch::scene::CSceneManager::SDefaultNodeEntry::operator<(
         return false;
     const glitch::video::CMaterial *a = m_material.get();
     const glitch::video::CMaterial *b = otherMaterial.get();
-    if (a == NULL || b == NULL) {
-        if (a == NULL && b == NULL)
-            return m_unk_0 < other.m_unk_0;
-        return a < b;
-    }
-    if (a->getHashCode() == b->getHashCode()) {
-        const int mine = static_cast<int>(m_unk_0->getRenderVertexCount(m_unk_4));
-        const int theirs = static_cast<int>(other.m_unk_0->getRenderVertexCount(other.m_unk_4));
-        return mine < theirs;
-    }
-    return *a < *b;
-}
-
-bool glitch::video::CMaterial::operator<(const glitch::video::CMaterial &other) const
-{
-    const unsigned char technique = getTechnique();
-    const unsigned char otherTechnique = other.getTechnique();
-
-    if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0) {
-        updateHashCode(technique);
-    }
-    const unsigned int hash = m_unk_C[technique];
-
-    if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0) {
-        other.updateHashCode(otherTechnique);
-    }
-    const unsigned int otherHash = other.m_unk_C[otherTechnique];
-
-    if (hash == otherHash) {
-        const unsigned char count = m_unk_4->m_unk_18[technique].m_unk_4;
-        const unsigned char otherCount = other.m_unk_4->m_unk_18[otherTechnique].m_unk_4;
-        if (count == otherCount) {
-            return compare(technique, count, other, otherTechnique);
+    if (a != NULL) {
+        if (b != NULL) {
+            if (*m_material.get() == *otherMaterial.get()) {
+                const int mine = static_cast<int>(m_unk_0->getRenderVertexCount(m_unk_4));
+                const int theirs = static_cast<int>(other.m_unk_0->getRenderVertexCount(other.m_unk_4));
+                return mine < theirs;
+            }
+            return *m_material.get() < *otherMaterial.get();
         }
-        return count < otherCount;
+    } else if (b == NULL) {
+        return m_unk_0 < other.m_unk_0;
     }
-    return hash < otherHash;
+    return a < b;
 }
 
 bool glitch::video::CMaterial::equals(unsigned char technique, const glitch::video::CMaterial &other, unsigned char otherTechnique) const
 {
-    if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0) {
+    if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0)
         updateHashCode(technique);
-    }
-    const unsigned int hash = m_unk_C[technique];
-    if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0) {
+    unsigned int hash = m_unk_C[technique];
+    if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0)
         other.updateHashCode(otherTechnique);
-    }
-    if (hash != other.m_unk_C[otherTechnique]) {
-        return false;
-    }
-
-    const glitch::video::CMaterialRenderer *ra = m_unk_4.get();
-    const unsigned char passCount = ra->m_unk_18[technique].m_unk_4;
-    const glitch::video::CMaterialRenderer *rb = other.m_unk_4.get();
-    if (passCount != rb->m_unk_18[otherTechnique].m_unk_4) {
-        return false;
-    }
-    for (unsigned char i = 0; i < passCount; ++i) {
-        const glitch::video::SRenderPass &pa = ra->m_unk_18[technique].m_renderPass[i];
-        const glitch::video::SRenderPass &pb = rb->m_unk_18[otherTechnique].m_renderPass[i];
-        if (pa.m_shader.get() != pb.m_shader.get() ||
-            std::memcmp(&pa, &pb, 0x20) != 0) {
-            return false;
+    if (hash == other.m_unk_C[otherTechnique]) {
+        unsigned char passCount = m_unk_4->getTechnique(technique).m_unk_4;
+        if (passCount == other.m_unk_4->getTechnique(otherTechnique).m_unk_4) {
+            for (unsigned int i = 0; i != passCount; ++i) {
+                const glitch::video::SRenderPass &pa = m_unk_4->getRenderPass(technique, i);
+                const glitch::video::SRenderPass &pb = other.m_unk_4->getRenderPass(otherTechnique, i);
+                if (pa.m_shader.get() != pb.m_shader.get() || std::memcmp(&pa, &pb, 0x20) != 0)
+                    return false;
+            }
+            return areParametersEqual(technique, passCount, other, otherTechnique);
         }
     }
-    return areParametersEqual(technique, passCount, other, otherTechnique);
+    return false;
 }
 
 bool glitch::scene::SViewFrustum::intersects3(const glitch::core::aabbox3df &aabbox3df2) const
@@ -145,15 +117,26 @@ bool glitch::scene::SViewFrustum::intersects(const glitch::core::aabbox3df &othe
     return false;
 }
 
+static inline bool rejectsPlaneM(const glitch::scene::SViewFrustum &frustum, int i, const glitch::core::aabbox3df &box)
+{
+    const float minZ = box.MinEdge.Z;
+    const float maxZ = box.MaxEdge.Z;
+    const glitch::core::plane3df &p = frustum.m_planes[i];
+    const float z = p.Normal.Z >= 0.0f ? minZ : maxZ;
+    const float y = p.Normal.Y >= 0.0f ? box.MinEdge.Y : box.MaxEdge.Y;
+    const float x = p.Normal.X >= 0.0f ? box.MinEdge.X : box.MaxEdge.X;
+    return p.Normal.X * x + p.Normal.Y * y + p.Normal.Z * z + p.D > 0.0f;
+}
+
 bool glitch::scene::SViewFrustum::intersectsWithoutBoxTest3(const glitch::core::aabbox3df &other) const
 {
-    if (planeRejectsBox(*this, PLANE_LEFT, other)) {
+    if (rejectsPlaneM(*this, PLANE_LEFT, other)) {
         return false;
     }
-    if (planeRejectsBox(*this, PLANE_RIGHT, other)) {
+    if (rejectsPlaneM(*this, PLANE_RIGHT, other)) {
         return false;
     }
-    return !planeRejectsBox(*this, PLANE_FAR, other);
+    return !rejectsPlaneM(*this, PLANE_FAR, other);
 }
 
 C9mmSceneManager::~C9mmSceneManager()

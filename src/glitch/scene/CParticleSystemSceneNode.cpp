@@ -92,7 +92,7 @@ ISceneNode *CParticleSystemSceneNode::clone()
     }
     case EPET_ANIMATED_MESH: {
         CParticleAnimatedMeshSceneNodeEmitter *emitter = static_cast<CParticleAnimatedMeshSceneNodeEmitter *>(m_emitter);
-        IAnimatedMeshSceneNode *mesh = emitter->getAnimatedMeshSceneNode();
+        ISceneNode *mesh = emitter->getAnimatedMeshSceneNode();
         IParticleEmitter *copy = createAnimatedMeshSceneNodeEmitter(static_cast<IAnimatedMeshSceneNode *>(mesh->clone()), emitter->getUseNormalDirection(), emitter->getDirection(), emitter->getNormalDirectionModifier(), emitter->getMBNumber(), emitter->getEveryMeshVertex(), emitter->getMinParticlesPerSecond(), emitter->getMaxParticlesPerSecond(), emitter->getMinStartColor(), emitter->getMaxStartColor(), emitter->getMinLifeTime(), emitter->getMaxLifeTime(), emitter->getMaxAngleDegrees());
         node->setEmitter(copy);
         node->m_emitter->drop();
@@ -114,7 +114,7 @@ ISceneNode *CParticleSystemSceneNode::clone()
     }
     case EPET_MESH: {
         CParticleMeshEmitter *emitter = static_cast<CParticleMeshEmitter *>(m_emitter);
-        const boost::intrusive_ptr<const IMesh> mesh(*emitter->getMesh());
+        const boost::intrusive_ptr<const IMesh> mesh(emitter->getMesh());
         IParticleEmitter *copy = createMeshEmitter(mesh, emitter->getUseNormalDirection(), emitter->getDirection(), emitter->getNormalDirectionModifier(), emitter->getMBNumber(), emitter->getEveryMeshVertex(), emitter->getMinParticlesPerSecond(), emitter->getMaxParticlesPerSecond(), emitter->getMinStartColor(), emitter->getMaxStartColor(), emitter->getMinLifeTime(), emitter->getMaxLifeTime(), emitter->getMaxAngleDegrees());
         node->setEmitter(copy);
         node->m_emitter->drop();
@@ -133,7 +133,6 @@ ISceneNode *CParticleSystemSceneNode::clone()
         node->setEmitter(copy);
         node->m_emitter->drop();
     }
-    // no break in the original: the emitter is lost
     default:
         node->m_emitter = 0;
         break;

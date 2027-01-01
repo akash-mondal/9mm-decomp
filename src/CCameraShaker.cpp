@@ -33,15 +33,16 @@ void CCameraShaker::UpdateRecoil(int delta)
     glitch::scene::CCameraSceneNode *camera = g_device->m_unk_1C->m_cameraSceneNode;
     glitch::core::matrix4 transform(camera->getRelativeTransformation(),
                                     glitch::core::matrix4::E_CONSTRUCTOR_1);
-    glitch::core::vector3df rotation;
-    rotation = transform.getRotationDegrees();
-    if (rotation.X >= 180.0f)
+    glitch::core::vector3df rotation = transform.getRotationDegrees();
+    if (rotation.X >= 180.0f) {
         rotation.X -= 360.0f;
+    }
 
-    rotation += glitch::core::vector3df(delta * -0.004f, 0.0f, 0.0f);
+    rotation = rotation + glitch::core::vector3df(delta * -0.004f, 0.0f, 0.0f);
     transform.setRotationRadians(rotation * glitch::core::DEGTORAD);
     camera->setRelativeTransformation(transform);
 }
+
 
 void CCameraShaker::StartRecoil()
 {
@@ -59,15 +60,16 @@ void CCameraShaker::StartRecoil()
     camera = g_device->m_unk_1C->m_cameraSceneNode;
     glitch::core::matrix4 transform(camera->getRelativeTransformation(),
                                     glitch::core::matrix4::E_CONSTRUCTOR_1);
-    glitch::core::vector3df rotation;
-    rotation = transform.getRotationDegrees();
-    if (rotation.X >= 180.0f)
+    glitch::core::vector3df rotation = transform.getRotationDegrees();
+    if (rotation.X >= 180.0f) {
         rotation.X -= 360.0f;
+    }
 
-    rotation += glitch::core::vector3df(2.1f, 0.0f, 0.0f);
+    rotation = rotation + glitch::core::vector3df(2.1f, 0.0f, 0.0f);
     transform.setRotationRadians(rotation * glitch::core::DEGTORAD);
     camera->setRelativeTransformation(transform);
 }
+
 
 void CCameraShaker::StartShaking(int duration, glitch::core::vector3df rotationAmplitude,
                                 glitch::core::vector3df rotationPeriod,
@@ -333,9 +335,7 @@ void CCameraShaker::UpdateShake(int delta)
         }
     }
 
-    transform.setRotationRadians(glitch::core::vector3df((rotationChange.X + rotation.X) * glitch::core::DEGTORAD,
-                                                         (rotationChange.Y + rotation.Y) * glitch::core::DEGTORAD,
-                                                         (rotationChange.Z + rotation.Z) * glitch::core::DEGTORAD));
+    transform.setRotationRadians((rotation + rotationChange) * glitch::core::DEGTORAD);
     transform.setTranslation(position + positionChange);
     camera->setRelativeTransformation(transform);
 }

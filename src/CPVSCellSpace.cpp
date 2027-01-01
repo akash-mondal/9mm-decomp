@@ -1,6 +1,11 @@
 #include "glitch/ps/PSConstants.h"
 #include "game/CPVSCellSpace.h"
 #include <emmintrin.h>
+#include "glitch/core/CMatrix4.h"
+#include "glitch/core/vector3d.h"
+#include <cmath>
+#include <cstring>
+
 
 static inline unsigned int FloatToUnsigned(float value)
 {
@@ -54,30 +59,38 @@ int CPVSCellSpace::getCellForPosition(const glitch::core::vector3df &position) c
     return getCellForPositionXYZ(position, cellX, cellY, cellZ);
 }
 
+static inline unsigned int FloatToUnsignedT(float value)
+{
+    return static_cast<unsigned int>(value);
+}
+
 int CPVSCellSpace::getCellForPositionXYZ(const glitch::core::vector3df &position,
                                          unsigned int &cellX,
                                          unsigned int &cellY,
                                          unsigned int &cellZ) const
 {
     glitch::core::vector3df delta = position - m_unk_0;
-    if (delta.X < 0.0f || delta.Y < 0.0f || delta.Z < 0.0f)
+    if (delta.X < 0.0f || delta.Y < 0.0f)
+        return -1;
+    if (delta.Z < 0.0f)
         return -1;
 
     delta.X /= m_unk_C.X;
-    cellX = FloatToUnsigned(delta.X);
+    cellX = FloatToUnsignedT(delta.X);
 
     delta.Y /= m_unk_18.Y;
-    cellY = FloatToUnsigned(delta.Y);
+    cellY = FloatToUnsignedT(delta.Y);
 
     delta.Z /= m_unk_24.Z;
-    cellZ = FloatToUnsigned(delta.Z);
+    cellZ = FloatToUnsignedT(delta.Z);
 
+    int result = -1;
     if (cellX < m_unk_78)
         if (cellY < m_unk_7C)
             if (cellZ < m_unk_80)
-                return static_cast<int>((cellY + cellZ * m_unk_7C) * m_unk_78 + cellX);
+                result = static_cast<int>((cellY + cellZ * m_unk_7C) * m_unk_78 + cellX);
 
-    return -1;
+    return result;
 }
 
 CPVSCellSpace &CPVSCellSpace::operator=(const CPVSCellSpace &other)
@@ -100,4 +113,40 @@ CPVSCellSpace::CPVSCellSpace() throw()
       m_unk_18(0.0f, 0.0f, 0.0f),
       m_unk_24(0.0f, 0.0f, 0.0f)
 {
+}
+
+
+void CPVSCellSpace::calcTransMatrix()
+{
+    glitch::core::vector3df c0 = m_unk_C;
+    glitch::core::vector3df c1 = m_unk_18;
+    glitch::core::vector3df c2 = m_unk_24;
+    glitch::core::vector3df x = m_unk_C;
+    glitch::core::vector3df y = m_unk_18;
+    glitch::core::vector3df z = m_unk_24;
+
+    x.normalize();
+    y.normalize();
+    z.normalize();
+
+    glitch::core::matrix4 scale(glitch::core::matrix4::E_CONSTRUCTOR_2);
+    scale.M[0] = 1.0f / std::sqrt(c0.X * c0.X + c0.Y * c0.Y + c0.Z * c0.Z);
+    scale.M[5] = 1.0f / std::sqrt(c1.X * c1.X + c1.Y * c1.Y + c1.Z * c1.Z);
+    scale.definitelyIdentityMatrix = false;
+    scale.M[10] = 1.0f / std::sqrt(c2.X * c2.X + c2.Y * c2.Y + c2.Z * c2.Z);
+
+    glitch::core::matrix4 rotation(glitch::core::matrix4::E_CONSTRUCTOR_2);
+    rotation.M[0] = x.X;
+    rotation.M[4] = x.Y;
+    rotation.M[8] = x.Z;
+    rotation.M[1] = y.X;
+    rotation.M[5] = y.Y;
+    rotation.M[9] = y.Z;
+    rotation.M[2] = z.X;
+    rotation.M[6] = z.Y;
+    rotation.definitelyIdentityMatrix = false;
+    rotation.M[10] = z.Z;
+
+    glitch::core::matrix4 result = scale * rotation;
+    std::memcpy(&m_unk_34, &result, 0x41);
 }

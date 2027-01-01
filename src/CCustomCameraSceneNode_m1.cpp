@@ -8,7 +8,7 @@ bool CCustomCameraSceneNode::onRegisterSceneNode()
         m_target = m_targetNode->getAbsolutePosition();
         updateAbsolutePosition(false);
         glitch::core::vector3df absPos = getAbsolutePosition();
-        glitch::core::quaternion rotation = glitch::core::quaternion(m_target - absPos);
+        const glitch::core::quaternion rotation = glitch::core::quaternion(m_target - absPos);
         m_rotation = rotation;
     } else {
         const glitch::core::matrix4 &m = getAbsoluteTransformation();

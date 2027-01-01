@@ -1,7 +1,7 @@
+#include "game/Comms.h"
 #include "glitch/ps/PSConstants.h"
 // The original file was compiled with its absolute path, which only reaches the header next to it.
 #define SOURCE_FILE "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/IO/Network/Comms.cpp"
-#include "game/Comms.h"
 #include "game/Application.h"
 #include "game/CLobbySkin.h"
 #include "game/DeviceDetails.h"
@@ -1360,7 +1360,7 @@ int Comms::PutMessageInQueue(unsigned char *data, unsigned int length, unsigned 
     }
 
     unsigned char *message;
-    unsigned int messageLength;
+    int messageLength;
     if (addHeader) {
         COMMS_ASSERT(0, 2271);
         message = new unsigned char[COMMS_MESSAGE_SIZE];
@@ -1386,8 +1386,10 @@ int Comms::PutMessageInQueue(unsigned char *data, unsigned int length, unsigned 
         } else {
             m_unk_43B40[device] = S_GetTime();
             int result = SendData(message, messageLength, device, broadcast);
-            if (result < 0)
-                return result;
+            if (result < 0) {
+                const int error = result;
+                return error;
+            }
             packet.m_unk_810 = true;
         }
         m_unk_43D24[device].push_back(packet);
@@ -1405,7 +1407,7 @@ bool Comms::SendMessageFromQueue(std::vector<PacketData> &queue, int device)
 {
     if (queue.size() == 0)
         return true;
-    for (unsigned int i = 0; i < queue.size(); ++i) {
+    for (int i = 0; i < static_cast<int>(queue.size()); ++i) {
         PacketData *packet;
         if (!queue[i].m_unk_810) {
             if (queue[i].m_unk_0 - queue[0].m_unk_0 > COMMS_MAX_PENDING)
@@ -1456,7 +1458,7 @@ int Comms::insertSorted(std::vector<PacketInfo> &packets, PacketInfo info)
             packets.insert(packets.begin(), info);
             result = 0;
         } else {
-            int index = 1;
+            unsigned int index = 1;
             std::vector<PacketInfo>::iterator it = packets.begin();
             for (; it < packets.end(); ++it) {
                 if (packets[index - 1].m_unk_0 < info.m_unk_0) {

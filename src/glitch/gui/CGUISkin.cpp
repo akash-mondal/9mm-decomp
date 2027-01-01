@@ -102,16 +102,16 @@ void CGUISkin::draw3DButtonPanePressed(glitch::gui::IGUIElement *element, const 
 	core::recti rect = r;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
-	rect.m_unk_8 -= 1;
-	rect.m_unk_C -= 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, clip);
 
-	rect.m_unk_0 += 1;
-	rect.m_unk_4 += 1;
+	rect.UpperLeftCorner.X += 1;
+	rect.UpperLeftCorner.Y += 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-	rect.m_unk_0 += 1;
-	rect.m_unk_4 += 1;
+	rect.UpperLeftCorner.X += 1;
+	rect.UpperLeftCorner.Y += 1;
 
 	if (!m_unk_118)
 	{
@@ -138,20 +138,20 @@ void CGUISkin::draw3DSunkenPane(glitch::gui::IGUIElement *element, glitch::video
 		if (fillBackGround)
 			video::C2DDriver::draw2DRectangle(m_unk_114, bgcolor, rect, clip);
 
-		rect.m_unk_C = rect.m_unk_4 + 1;
+		rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-		rect.m_unk_C = r.m_unk_C;
-		rect.m_unk_8 = rect.m_unk_0 + 1;
+		rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+		rect.LowerRightCorner.X = rect.UpperLeftCorner.X + 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
 		rect = r;
-		rect.m_unk_0 = rect.m_unk_8 - 1;
+		rect.UpperLeftCorner.X = rect.LowerRightCorner.X - 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
 		rect = r;
-		rect.m_unk_4 = r.m_unk_C - 1;
-		rect.m_unk_C = r.m_unk_C;
+		rect.UpperLeftCorner.Y = r.LowerRightCorner.Y - 1;
+		rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 	}
 	else
@@ -160,20 +160,20 @@ void CGUISkin::draw3DSunkenPane(glitch::gui::IGUIElement *element, glitch::video
 		if (fillBackGround)
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
-		rect.m_unk_8 -= 1;
-		rect.m_unk_C -= 1;
+		rect.LowerRightCorner.X -= 1;
+		rect.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-		rect.m_unk_0 += 1;
-		rect.m_unk_4 += 1;
+		rect.UpperLeftCorner.X += 1;
+		rect.UpperLeftCorner.Y += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DLIGHT), rect, clip);
 
-		rect.m_unk_8 -= 1;
-		rect.m_unk_C -= 1;
+		rect.LowerRightCorner.X -= 1;
+		rect.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, clip);
 
-		rect.m_unk_0 += 1;
-		rect.m_unk_4 += 1;
+		rect.UpperLeftCorner.X += 1;
+		rect.UpperLeftCorner.Y += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, bgcolor, rect, clip);
 	}
 }
@@ -185,42 +185,42 @@ glitch::core::recti CGUISkin::draw3DWindowBackground(glitch::gui::IGUIElement *e
 
 	core::recti rect = r;
 
-	rect.m_unk_C = rect.m_unk_4 + 1;
+	rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, cl);
 
-	rect.m_unk_C = r.m_unk_C;
-	rect.m_unk_8 = rect.m_unk_0 + 1;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+	rect.LowerRightCorner.X = rect.UpperLeftCorner.X + 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, cl);
 
-	rect.m_unk_0 = r.m_unk_8 - 1;
-	rect.m_unk_8 = r.m_unk_8;
-	rect.m_unk_4 = r.m_unk_4;
-	rect.m_unk_C = r.m_unk_C;
+	rect.UpperLeftCorner.X = r.LowerRightCorner.X - 1;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
+	rect.UpperLeftCorner.Y = r.UpperLeftCorner.Y;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, cl);
 
-	rect.m_unk_0 -= 1;
-	rect.m_unk_8 -= 1;
-	rect.m_unk_4 += 1;
-	rect.m_unk_C -= 1;
+	rect.UpperLeftCorner.X -= 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.UpperLeftCorner.Y += 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, cl);
 
-	rect.m_unk_0 = r.m_unk_0;
-	rect.m_unk_4 = r.m_unk_C - 1;
-	rect.m_unk_C = r.m_unk_C;
-	rect.m_unk_8 = r.m_unk_8;
+	rect.UpperLeftCorner.X = r.UpperLeftCorner.X;
+	rect.UpperLeftCorner.Y = r.LowerRightCorner.Y - 1;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, cl);
 
-	rect.m_unk_0 += 1;
-	rect.m_unk_8 -= 1;
-	rect.m_unk_4 -= 1;
-	rect.m_unk_C -= 1;
+	rect.UpperLeftCorner.X += 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.UpperLeftCorner.Y -= 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, cl);
 
 	rect = r;
-	rect.m_unk_0 +=1;
-	rect.m_unk_4 +=1;
-	rect.m_unk_8 -= 2;
-	rect.m_unk_C -= 2;
+	rect.UpperLeftCorner.X +=1;
+	rect.UpperLeftCorner.Y +=1;
+	rect.LowerRightCorner.X -= 2;
+	rect.LowerRightCorner.Y -= 2;
 
 	if (!m_unk_118)
 	{
@@ -242,10 +242,10 @@ glitch::core::recti CGUISkin::draw3DWindowBackground(glitch::gui::IGUIElement *e
 	}
 
 	rect = r;
-	rect.m_unk_0 += 2;
-	rect.m_unk_4 += 2;
-	rect.m_unk_8 -= 2;
-	rect.m_unk_C = rect.m_unk_4 + getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 2;
+	rect.UpperLeftCorner.X += 2;
+	rect.UpperLeftCorner.Y += 2;
+	rect.LowerRightCorner.X -= 2;
+	rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + getSize(EGUIDS_WINDOW_BUTTON_WIDTH) + 2;
 
 	if (drawTitleBar)
 	{
@@ -277,7 +277,7 @@ void CGUISkin::draw3DMenuPane(glitch::gui::IGUIElement *element, const glitch::c
 
 	if ( m_type == EGUIST_BURNING )
 	{	
-		rect.m_unk_4 -= 3;
+		rect.UpperLeftCorner.Y -= 3;
 		draw3DButtonPaneStandard(element, rect, clip);
 		return;
 	}
@@ -290,42 +290,42 @@ void CGUISkin::draw3DMenuPane(glitch::gui::IGUIElement *element, const glitch::c
 	// We draw it a little bit better, with some more draw2DRectangle calls,
 	// but there aren't that much menus visible anyway.
 
-	rect.m_unk_C = rect.m_unk_4 + 1;
+	rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
-	rect.m_unk_C = r.m_unk_C;
-	rect.m_unk_8 = rect.m_unk_0 + 1;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+	rect.LowerRightCorner.X = rect.UpperLeftCorner.X + 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
-	rect.m_unk_0 = r.m_unk_8 - 1;
-	rect.m_unk_8 = r.m_unk_8;
-	rect.m_unk_4 = r.m_unk_4;
-	rect.m_unk_C = r.m_unk_C;
+	rect.UpperLeftCorner.X = r.LowerRightCorner.X - 1;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
+	rect.UpperLeftCorner.Y = r.UpperLeftCorner.Y;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, clip);
 
-	rect.m_unk_0 -= 1;
-	rect.m_unk_8 -= 1;
-	rect.m_unk_4 += 1;
-	rect.m_unk_C -= 1;
+	rect.UpperLeftCorner.X -= 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.UpperLeftCorner.Y += 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-	rect.m_unk_0 = r.m_unk_0;
-	rect.m_unk_4 = r.m_unk_C - 1;
-	rect.m_unk_C = r.m_unk_C;
-	rect.m_unk_8 = r.m_unk_8;
+	rect.UpperLeftCorner.X = r.UpperLeftCorner.X;
+	rect.UpperLeftCorner.Y = r.LowerRightCorner.Y - 1;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, clip);
 
-	rect.m_unk_0 += 1;
-	rect.m_unk_8 -= 1;
-	rect.m_unk_4 -= 1;
-	rect.m_unk_C -= 1;
+	rect.UpperLeftCorner.X += 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.UpperLeftCorner.Y -= 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
 	rect = r;
-	rect.m_unk_0 +=1;
-	rect.m_unk_4 +=1;
-	rect.m_unk_8 -= 2;
-	rect.m_unk_C -= 2;
+	rect.UpperLeftCorner.X +=1;
+	rect.UpperLeftCorner.Y +=1;
+	rect.LowerRightCorner.X -= 2;
+	rect.LowerRightCorner.Y -= 2;
 
 	if (!m_unk_118)
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DFACE), rect, clip);
@@ -346,67 +346,67 @@ void CGUISkin::draw3DTabButton(glitch::gui::IGUIElement *element, bool active, c
 
 	if ( alignment == EGUIA_UPPER_LEFT )
 	{
-		tr.m_unk_8 -= 2;
-		tr.m_unk_C = tr.m_unk_4 + 1;
-		tr.m_unk_0 += 1;
+		tr.LowerRightCorner.X -= 2;
+		tr.LowerRightCorner.Y = tr.UpperLeftCorner.Y + 1;
+		tr.UpperLeftCorner.X += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 		
 		// draw left highlight
 		tr = frameRect;
-		tr.m_unk_8 = tr.m_unk_0 + 1;
-		tr.m_unk_4 += 1;
+		tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
+		tr.UpperLeftCorner.Y += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 
 		// draw grey background
 		tr = frameRect;
-		tr.m_unk_0 += 1;
-		tr.m_unk_4 += 1;
-		tr.m_unk_8 -= 2;
+		tr.UpperLeftCorner.X += 1;
+		tr.UpperLeftCorner.Y += 1;
+		tr.LowerRightCorner.X -= 2;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DFACE), tr, clip);
 
 		
 		// draw right middle gray shadow
-		tr.m_unk_8 += 1;
-		tr.m_unk_0 = tr.m_unk_8 - 1;
+		tr.LowerRightCorner.X += 1;
+		tr.UpperLeftCorner.X = tr.LowerRightCorner.X - 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), tr, clip);
 
 		
-		tr.m_unk_8 += 1;
-		tr.m_unk_0 += 1;
-		tr.m_unk_4 += 1;
+		tr.LowerRightCorner.X += 1;
+		tr.UpperLeftCorner.X += 1;
+		tr.UpperLeftCorner.Y += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), tr, clip);		
 	}
 	else
 	{
-		tr.m_unk_8 -= 2;
-		tr.m_unk_4 = tr.m_unk_C - 1;
-		tr.m_unk_0 += 1;
+		tr.LowerRightCorner.X -= 2;
+		tr.UpperLeftCorner.Y = tr.LowerRightCorner.Y - 1;
+		tr.UpperLeftCorner.X += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 		
 		// draw left highlight
 		tr = frameRect;
-		tr.m_unk_8 = tr.m_unk_0 + 1;
-		tr.m_unk_C -= 1;
+		tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
+		tr.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 
 		// draw grey background
 		tr = frameRect;
-		tr.m_unk_0 += 1;
-		tr.m_unk_4 -= 1;
-		tr.m_unk_8 -= 2;
-		tr.m_unk_C -= 1;
+		tr.UpperLeftCorner.X += 1;
+		tr.UpperLeftCorner.Y -= 1;
+		tr.LowerRightCorner.X -= 2;
+		tr.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DFACE), tr, clip);
 		
 		// draw right middle gray shadow
-		tr.m_unk_8 += 1;
-		tr.m_unk_0 = tr.m_unk_8 - 1;
+		tr.LowerRightCorner.X += 1;
+		tr.UpperLeftCorner.X = tr.LowerRightCorner.X - 1;
 		//tr.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), tr, clip);
 
 		
-		tr.m_unk_8 += 1;
-		tr.m_unk_0 += 1;
-		tr.m_unk_C -= 1;
+		tr.LowerRightCorner.X += 1;
+		tr.UpperLeftCorner.X += 1;
+		tr.LowerRightCorner.Y -= 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), tr, clip);		
 	}
 
@@ -417,14 +417,18 @@ void CGUISkin::draw3DButtonPaneStandard(glitch::gui::IGUIElement *element, const
 	if (!m_unk_114)
 		return;
 
-	core::recti rect = r;
+	core::recti rect;
+	rect.UpperLeftCorner.X = r.UpperLeftCorner.X;
+	rect.UpperLeftCorner.Y = r.UpperLeftCorner.Y;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
 
 	if ( m_type == EGUIST_BURNING )
 	{
-		rect.m_unk_0 -= 1;
-		rect.m_unk_4 -= 1;
-		rect.m_unk_8 += 1;
-		rect.m_unk_C += 1;
+		rect.UpperLeftCorner.X -= 1;
+		rect.UpperLeftCorner.Y -= 1;
+		rect.LowerRightCorner.X += 1;
+		rect.LowerRightCorner.Y += 1;
 		draw3DSunkenPane(element,
 					getColor( EGUIDC_WINDOW ).getInterpolated( video::SColor(255, 255, 255, 255), 0.9f )
 					,false, true, rect, clip);
@@ -433,16 +437,16 @@ void CGUISkin::draw3DButtonPaneStandard(glitch::gui::IGUIElement *element, const
 
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DDARK_SHADOW), rect, clip);
 
-	rect.m_unk_8 -= 1;
-	rect.m_unk_C -= 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.LowerRightCorner.Y -= 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
-	rect.m_unk_0 += 1;
-	rect.m_unk_4 += 1;
+	rect.UpperLeftCorner.X += 1;
+	rect.UpperLeftCorner.Y += 1;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-	rect.m_unk_8 -= 1;
-	rect.m_unk_C -= 1;
+	rect.LowerRightCorner.X -= 1;
+	rect.LowerRightCorner.Y -= 1;
 
 	if (!m_unk_118)
 	{
@@ -472,37 +476,37 @@ void CGUISkin::draw3DTabBody(glitch::gui::IGUIElement *element, bool border, boo
 		if ( alignment == EGUIA_UPPER_LEFT )
 		{
 			// draw left hightlight
-			tr.m_unk_4 += tabHeight + 2;
-			tr.m_unk_8 = tr.m_unk_0 + 1;
+			tr.UpperLeftCorner.Y += tabHeight + 2;
+			tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 
 			
 			// draw right shadow
-			tr.m_unk_0 = rect.m_unk_8 - 1;
-			tr.m_unk_8 = tr.m_unk_0 + 1;
+			tr.UpperLeftCorner.X = rect.LowerRightCorner.X - 1;
+			tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), tr, clip);
 
 			// draw lower shadow
 			tr = rect;
-			tr.m_unk_4 = tr.m_unk_C - 1;
+			tr.UpperLeftCorner.Y = tr.LowerRightCorner.Y - 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), tr, clip);
 			
 		}
 		else
 		{
 			// draw left hightlight
-			tr.m_unk_C -= tabHeight + 2;
-			tr.m_unk_8 = tr.m_unk_0 + 1;
+			tr.LowerRightCorner.Y -= tabHeight + 2;
+			tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 			
 			// draw right shadow
-			tr.m_unk_0 = rect.m_unk_8 - 1;
-			tr.m_unk_8 = tr.m_unk_0 + 1;
+			tr.UpperLeftCorner.X = rect.LowerRightCorner.X - 1;
+			tr.LowerRightCorner.X = tr.UpperLeftCorner.X + 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), tr, clip);
 			
 			// draw lower shadow
 			tr = rect;
-			tr.m_unk_C = tr.m_unk_4 + 1;
+			tr.LowerRightCorner.Y = tr.UpperLeftCorner.Y + 1;
 			video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DHIGHLIGHT), tr, clip);
 			
 		}
@@ -514,18 +518,18 @@ void CGUISkin::draw3DTabBody(glitch::gui::IGUIElement *element, bool border, boo
 		if ( alignment == EGUIA_UPPER_LEFT )
 		{
 			tr = rect;
-			tr.m_unk_4 += tabHeight + 2;
-			tr.m_unk_8 -= 1;
-			tr.m_unk_0 += 1;
-			tr.m_unk_C -= 1;
+			tr.UpperLeftCorner.Y += tabHeight + 2;
+			tr.LowerRightCorner.X -= 1;
+			tr.UpperLeftCorner.X += 1;
+			tr.LowerRightCorner.Y -= 1;
 		}
 		else
 		{
 			tr = rect;
-			tr.m_unk_0 += 1;
-			tr.m_unk_4 -= 1;
-			tr.m_unk_8 -= 1;
-			tr.m_unk_C -= tabHeight + 2;
+			tr.UpperLeftCorner.X += 1;
+			tr.UpperLeftCorner.Y -= 1;
+			tr.LowerRightCorner.X -= 1;
+			tr.LowerRightCorner.Y -= tabHeight + 2;
 			//tr.UpperLeftCorner.X += 1;
 		}
 
@@ -627,14 +631,14 @@ void CGUISkin::draw3DToolBar(glitch::gui::IGUIElement *element, const glitch::co
 
 	core::recti rect = r;
 
-	rect.m_unk_0 = r.m_unk_0;
-	rect.m_unk_4 = r.m_unk_C - 1;
-	rect.m_unk_C = r.m_unk_C;
-	rect.m_unk_8 = r.m_unk_8;
+	rect.UpperLeftCorner.X = r.UpperLeftCorner.X;
+	rect.UpperLeftCorner.Y = r.LowerRightCorner.Y - 1;
+	rect.LowerRightCorner.Y = r.LowerRightCorner.Y;
+	rect.LowerRightCorner.X = r.LowerRightCorner.X;
 	video::C2DDriver::draw2DRectangle(m_unk_114, getColor(EGUIDC_3_DSHADOW), rect, clip);
 
 	rect = r;
-	rect.m_unk_C -= 1;
+	rect.LowerRightCorner.Y -= 1;
 
 	if (!m_unk_118)
 	{
@@ -648,7 +652,7 @@ void CGUISkin::draw3DToolBar(glitch::gui::IGUIElement *element, const glitch::co
 		c1.Alpha |= 0xF0;
 		c2.Alpha |= 0xF0;
 
-		rect.m_unk_C += 1;
+		rect.LowerRightCorner.Y += 1;
 		video::C2DDriver::draw2DRectangle(m_unk_114, rect, c1, c2, c1, c2, clip);
 	}
 	else

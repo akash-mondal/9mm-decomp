@@ -12,6 +12,7 @@
 #include "gameswf/rgba.h"
 #include "gameswf/smart_ptr.h"
 #include "gameswf/smart_ptr_proxy.h"
+#include "gameswf/weak_ptr.h"
 
 namespace gameswf {
 // size 0xD0
@@ -101,7 +102,7 @@ struct root : gameswf::ref_counted {
     gameswf::listener m_unk_B8; // +0xB8
     int m_unk_C0; // +0xC0
     bool m_unk_C4; // +0xC4
-    gameswf::smart_ptr_proxy m_smart_ptr_proxy; // +0xC8
+    gameswf::weak_ptr<gameswf::player> m_smart_ptr_proxy; // +0xC8 the player
 };
 }
 SIZE_IS(gameswf::root, 0xD0);

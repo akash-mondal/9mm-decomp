@@ -46,8 +46,12 @@ inline const char *getText(const core::detail::SSharedStringHeapEntry::SData *te
 template<typename T0, typename T1>
 void IMaterialParameters<T0, T1>::serializeAttributes(io::IAttributes *attributes) const
 {
-    for (ParameterRange ids = countingRange<unsigned short>(0, self()->getParameterCount()); !ids.empty(); ids.advance_begin(1)) {
-        const SShaderParameterDef *def = self()->getParameterDef(ids.front());
+    const boost::counting_iterator<unsigned short> first = boost::counting_iterator<unsigned short>(0);
+    boost::counting_iterator<unsigned short> it = first;
+    const boost::counting_iterator<unsigned short> last = boost::counting_iterator<unsigned short>(self()->getParameterCount());
+    boost::counting_iterator<unsigned short> end = last;
+    for (; it != end; ++it) {
+        const SShaderParameterDef *def = self()->getParameterDef(*it);
         attributes->push(getText(def->m_data.get()));
         attributes->addEnum("Type", static_cast<E_SHADER_PARAMETER_TYPE>(def->m_type), true);
         attributes->addEnum("Value Type", def->getValueType(), true);
@@ -138,8 +142,12 @@ const int FIRST_VALUE = 3; // after "Type", "Value Type" and "Array Size"
 template<typename T0, typename T1>
 void IMaterialParameters<T0, T1>::deserializeAttributes(io::IAttributes *attributes)
 {
-    for (ParameterRange ids = countingRange<unsigned short>(0, self()->getParameterCount()); !ids.empty(); ids.advance_begin(1)) {
-        const SShaderParameterDef *def = self()->getParameterDef(ids.front());
+    const boost::counting_iterator<unsigned short> first = boost::counting_iterator<unsigned short>(0);
+    boost::counting_iterator<unsigned short> it = first;
+    const boost::counting_iterator<unsigned short> last = boost::counting_iterator<unsigned short>(self()->getParameterCount());
+    boost::counting_iterator<unsigned short> end = last;
+    for (; it != end; it++) {
+        const SShaderParameterDef *def = self()->getParameterDef(*it);
         attributes->push(getText(def->m_data.get()));
 
         char *value = self()->getParameterBlock() + def->m_index;
@@ -181,10 +189,11 @@ void IMaterialParameters<T0, T1>::deserializeAttributes(io::IAttributes *attribu
                 break;
             case 11:
                 matrix = attributes->getMatrix(i + FIRST_VALUE);
-                if (matrix.isIdentity())
+                if (matrix.isIdentity()) {
                     *reinterpret_cast<core::matrix4 **>(value) = 0;
-                else
+                } else {
                     *reinterpret_cast<core::matrix4 **>(value) = new (memory::Matrix4Pool) core::matrix4(matrix, core::matrix4::EM4CONST_COPY);
+                }
                 value += sizeof(core::matrix4 *);
                 break;
             case 12:

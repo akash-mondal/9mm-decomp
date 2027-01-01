@@ -20,6 +20,9 @@
 #include "glitch/video/IVideoDriver.h"
 #include "glitch/video/SColor.h"
 #include "glitch/video/detail/IMaterialParameters.h"
+#include "glitch/core/vector3d.h"
+#include "game/CMemoryStream.h"
+
 
 extern glitch::IDevice *g_device;
 
@@ -100,7 +103,7 @@ void CCollisionComponent::SelectColTris(const glitch::core::line3df &line,
 
         std::vector<int>::iterator write = triangles.begin();
         std::vector<int>::iterator read = triangles.begin();
-        for (; read != triangles.end(); ++read) {
+        for (; read != triangles.end(); read++) {
             if (IsSelectableCollision(m_unk_44[*read])) {
                 *write = *read;
                 ++write;
@@ -211,4 +214,173 @@ bool CCollisionComponent::IsCollisionEnabled() const
             enabled = m_gameObject->m_unk_13C;
     }
     return enabled;
+}
+
+
+static glitch::core::vector3df TransformPoint(
+    const glitch::core::matrix4 &matrix,
+    const glitch::core::vector3df &point)
+{
+    return glitch::core::vector3df(
+        point.X * matrix.M[0] + point.Y * matrix.M[4] + point.Z * matrix.M[8] + matrix.M[12],
+        point.X * matrix.M[1] + point.Y * matrix.M[5] + point.Z * matrix.M[9] + matrix.M[13],
+        point.X * matrix.M[2] + point.Y * matrix.M[6] + point.Z * matrix.M[10] + matrix.M[14]);
+}
+
+static void ExpandBounds(glitch::core::aabbox3df &box, const glitch::core::vector3df &point)
+{
+    if (box.MaxEdge.X < point.X) box.MaxEdge.X = point.X;
+    if (box.MaxEdge.Y < point.Y) box.MaxEdge.Y = point.Y;
+    if (box.MaxEdge.Z < point.Z) box.MaxEdge.Z = point.Z;
+    if (point.X < box.MinEdge.X) box.MinEdge.X = point.X;
+    if (point.Y < box.MinEdge.Y) box.MinEdge.Y = point.Y;
+    if (point.Z < box.MinEdge.Z) box.MinEdge.Z = point.Z;
+}
+
+void CCollisionComponent::UpdateDinamicCollision()
+{
+    if (m_componentCollision->m_unk_4 || !m_unk_58) {
+        return;
+    }
+
+    m_unk_58->updateAbsolutePosition(false);
+    const glitch::core::matrix4 &world = m_unk_58->getAbsoluteTransformation();
+
+    if (world.definitelyIdentityMatrix && m_unk_5C.definitelyIdentityMatrix) {
+        return;
+    }
+
+    bool changed = false;
+    for (int i = 0; i < 16; ++i) {
+        if (world.M[i] != m_unk_5C.M[i]) {
+            changed = true;
+            break;
+        }
+    }
+    if (!changed) {
+        return;
+    }
+
+    memcpy(&m_unk_5C, &world, 0x41);
+    glitch::core::vector3df origin = m_unk_58->getAbsolutePosition();
+    m_unk_10.MaxEdge = origin;
+    m_unk_10.MinEdge = origin;
+
+    unsigned int i = 0;
+    for (std::vector<glitch::core::triangle3df>::const_iterator it = m_unk_2C.begin(); it != m_unk_2C.end(); ++it, ++i) {
+        glitch::core::triangle3df transformed;
+        transformed.pointA = TransformPoint(world, it->pointA);
+        transformed.pointB = TransformPoint(world, it->pointB);
+        transformed.pointC = TransformPoint(world, it->pointC);
+
+        ExpandBounds(m_unk_10, transformed.pointA);
+        ExpandBounds(m_unk_10, transformed.pointB);
+        ExpandBounds(m_unk_10, transformed.pointC);
+
+        m_unk_38[i] = transformed;
+        glitch::core::vector3df normal = transformed.getNormal();
+        m_unk_44[i].m_unk_0 = normal;
+    }
+}
+
+// CCollisionComponent_h1.cpp
+
+
+void CCollisionComponent::Load(CMemoryStream *stream)
+{
+    m_unk_10.reset(m_gameObject->m_unk_58);
+
+    if (stream) {
+        m_componentCollision = new CComponentCollision();
+        m_componentCollision->Load(stream);
+
+        glitch::core::matrix4 transform(glitch::core::matrix4::EM4CONST_IDENTITY);
+        transform.setRotationDegrees(m_gameObject->m_unk_64);
+        transform.postScale(m_gameObject->m_scale);
+        const glitch::core::vector3df &position = m_gameObject->m_unk_58;
+        transform.definitelyIdentityMatrix = false;
+        transform.setTranslation(position);
+
+        m_unk_38.reserve(m_componentCollision->m_unk_18);
+        m_unk_44.reserve(m_componentCollision->m_unk_18);
+        if (!m_componentCollision->m_unk_4)
+            m_unk_2C.reserve(m_componentCollision->m_unk_18);
+
+        for (int i = 0; i < m_componentCollision->m_unk_18; ++i) {
+            glitch::core::triangle3df triangle;
+            SCollisionTriangleInfo info;
+            triangle.pointA.X = stream->ReadFloat();
+            triangle.pointA.Y = stream->ReadFloat();
+            triangle.pointA.Z = stream->ReadFloat();
+            triangle.pointB.X = stream->ReadFloat();
+            triangle.pointB.Y = stream->ReadFloat();
+            triangle.pointB.Z = stream->ReadFloat();
+            triangle.pointC.X = stream->ReadFloat();
+            triangle.pointC.Y = stream->ReadFloat();
+            triangle.pointC.Z = stream->ReadFloat();
+
+            info.m_unk_C = stream->ReadChar();
+
+            if (!m_componentCollision->m_unk_4)
+                m_unk_2C.push_back(triangle);
+
+            transform.transformVect(triangle.pointA);
+            transform.transformVect(triangle.pointB);
+            transform.transformVect(triangle.pointC);
+            m_unk_38.push_back(triangle);
+
+            info.m_unk_0 = triangle.getNormal();
+            m_unk_44.push_back(info);
+
+            m_unk_10.addInternalPoint(triangle.pointA);
+            m_unk_10.addInternalPoint(triangle.pointB);
+            m_unk_10.addInternalPoint(triangle.pointC);
+        }
+
+        if (m_componentCollision->m_unk_4) {
+            m_triLooseOctTree = new CTriLooseOctTree();
+            m_triLooseOctTree->SetTriangles(m_unk_38);
+        }
+    } else {
+        printf("assert %s failed(%d) %s\n", "0 && \"No Golbal Collision Component Please !!!\"",
+               0x8b,
+               "/Developer/Gameloft/9mm/trunk/prj/MacOsx/../../src/Gameplay/Core/Components/CollisionComponent.cpp");
+    }
+}
+
+void CCollisionComponent::SelectColTris(const glitch::core::aabbox3df &box,
+                                        std::vector<int> &triangles,
+                                        bool filter)
+{
+    triangles.clear();
+
+    if (m_componentCollision->m_unk_4) {
+        m_triLooseOctTree->GetIntersTriangles(box, triangles);
+        if (!filter)
+            return;
+
+        std::vector<int>::iterator write = triangles.begin();
+        std::vector<int>::iterator read = triangles.begin();
+        for (; read != triangles.end(); read++) {
+            if (IsSelectableCollision(m_unk_44[*read])) {
+                *write = *read;
+                ++write;
+            }
+        }
+        triangles.erase(write, read);
+        return;
+    }
+
+    if (!m_unk_10.intersectsWithBox(box))
+        return;
+
+    if (filter) {
+        for (int i = static_cast<int>(m_unk_38.size()) - 1; i >= 0; --i) {
+            if (IsSelectableCollision(m_unk_44[i]))
+                triangles.push_back(i);
+        }
+    } else {
+        for (int i = static_cast<int>(m_unk_38.size()) - 1; i >= 0; --i)
+            triangles.push_back(i);
+    }
 }

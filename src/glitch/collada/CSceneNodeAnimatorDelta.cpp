@@ -33,25 +33,27 @@ void CSceneNodeAnimatorDelta::applyAnimationValues(unsigned int time)
     SAnimationData *data = reinterpret_cast<SAnimationData *>(getAnimationData(position));
     SAnimationCache cache;
     cache.m_unk_D = isStreamed;
-    for (int i = 0, count = m_animationSet->m_animatedTrackCount; i != count; ++i) {
+    int i = 0;
+    const int count = m_animationSet->m_animatedTrackCount;
+    for (; i != count; ++i) {
         void *target = m_unk_28[i];
         std::vector<char, core::SAllocator<char> > buffer;
         buffer.resize(getTargetSize(i));
-        if (!target) {
-            continue;
-        }
         void *value = &buffer[0];
-        const CAnimationSet::SBinding &binding = m_animationSet->m_unk_30[m_unk_4C + i];
-        if (binding.m_unk_4) {
-            m_animationSet->m_unk_18[i]->getIdentityValue(value);
-            m_animationSet->m_unk_18[i]->applyValue(value, target, m_unk_34[i]);
-        }
-        if (binding.m_unk_0 == BINDING_ANIMATED) {
-            SAnimationAccessor accessor(reinterpret_cast<SAnimation *>(binding.m_unk_8), data, &cache);
-            accessor.applyValue(m_unk_58, position, target, m_unk_34[i], isStreamed ? m_unk_40[0] : m_unk_40[i], isInterpolated);
+        if (target) {
+            const CAnimationSet::SBinding &binding = m_animationSet->m_unk_30[m_unk_4C + i];
+            if (binding.m_unk_4) {
+                m_animationSet->m_unk_18[i]->getIdentityValue(value);
+                m_animationSet->m_unk_18[i]->applyValue(value, target, m_unk_34[i]);
+            }
+            if (binding.m_unk_0 == BINDING_ANIMATED) {
+                SAnimationAccessor accessor(reinterpret_cast<SAnimation *>(binding.m_unk_8), data, &cache);
+                accessor.applyValue(m_unk_58, position, target, m_unk_34[i], isStreamed ? m_unk_40[0] : m_unk_40[i], isInterpolated);
+            }
         }
     }
 }
+
 
 void CSceneNodeAnimatorDelta::computeAnimationValues(unsigned int time)
 {

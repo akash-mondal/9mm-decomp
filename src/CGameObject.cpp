@@ -179,9 +179,11 @@ void CGameObject::InitComponentMesh(CComponentMesh *mesh)
     m_sceneNode->setPosition(m_unk_58);
     m_sceneNode->setScale(m_scale);
 
-    glitch::core::matrix4 matrix;
-    matrix.setRotationDegrees(m_unk_64);
-    m_sceneNode->setRotation(glitch::core::quaternion(matrix));
+    {
+        glitch::core::matrix4 matrix;
+        matrix.setRotationDegrees(m_unk_64);
+        m_sceneNode->setRotation(glitch::core::quaternion(matrix));
+    }
 
     m_unk_12C.clear();
     m_unk_98 = 0;
@@ -220,11 +222,19 @@ void CGameObject::InitMaterials(glitch::scene::ISceneNode *node)
 {
     if (node->getType() == 0x6d656164 || node->getType() == 0x73656164 || node->getType() == 0x4d656164) {
         glitch::scene::IMesh *mesh = static_cast<glitch::scene::CMeshSceneNode *>(node)->getMesh().get();
+        int i = 0;
         const int count = mesh->getMeshBufferCount();
-        for (int i = 0; i < count; ++i) {
+        for (; i < count; ++i) {
             boost::intrusive_ptr<glitch::video::CMaterial> material = mesh->getMaterial(i);
             if ((m_unk_98 & 6) && material->m_unk_4->getParameterID("FadeFactor", 0) != INVALID_PARAMETER) {
-                const int original = FindMaterial(m_unk_12C, material.get());
+                int found = -1;
+                for (int j = 0; j != static_cast<int>(m_unk_12C.size()); ++j) {
+                    if (m_unk_12C[j].m_unk_0.get() == material.get()) {
+                        found = j;
+                        break;
+                    }
+                }
+                const int original = found;
                 if (original >= 0) {
                     TMaterial entry;
                     entry.m_unk_0 = material->clone(NULL);
@@ -331,11 +341,11 @@ void CGameObject::Update(int elapsed)
         sun.m_intensity = 0.02f;
         lights.push_back(sun);
 
-        const int lightCount = lights.size();
-        if (lightCount) {
+        if (lights.size()) {
+            const int lightCount = lights.size();
             float totalIntensity = 0.0f;
             glitch::core::vector3df sum(0.0f, 0.0f, 0.0f);
-            for (int i = 0; i != lightCount; ++i) {
+            for (int i = 0; i < lightCount; ++i) {
                 sum += lights[i].m_position * lights[i].m_intensity;
                 totalIntensity += lights[i].m_intensity;
             }
@@ -612,7 +622,7 @@ void CGameObject::SetRotation(const glitch::core::vector3df &rotation)
     matrix.rotateVect(m_unk_B4);
 
     if (m_sceneNode)
-        m_sceneNode->setRotation(glitch::core::quaternion(matrix));
+        m_sceneNode->setRotation(matrix);
 }
 
 void CGameObject::AttachToObject(CGameObject* object, const char* name)
@@ -636,6 +646,16 @@ void CGameObject::AttachToObject(CGameObject* object, const char* name)
     m_unk_1A0 = targetMatrix * thisMatrix;
 }
 
+static inline void rotateVectLocal(const glitch::core::matrix4 &m, glitch::core::vector3df &v)
+{
+    const float x = v.X;
+    const float y = v.Y;
+    const float z = v.Z;
+    v.X = x * m[0] + y * m[4] + z * m[8];
+    v.Y = x * m[1] + y * m[5] + z * m[9];
+    v.Z = x * m[2] + y * m[6] + z * m[10];
+}
+
 void CGameObject::SetRotationInternal(const glitch::core::vector3df &rotation)
 {
     m_unk_64 = rotation;
@@ -645,9 +665,9 @@ void CGameObject::SetRotationInternal(const glitch::core::vector3df &rotation)
 
     glitch::core::matrix4 mat;
     mat.setRotationDegrees(m_unk_64);
-    mat.rotateVect(m_unk_A8);
-    mat.rotateVect(m_unk_9C);
-    mat.rotateVect(m_unk_B4);
+    rotateVectLocal(mat, m_unk_A8);
+    rotateVectLocal(mat, m_unk_9C);
+    rotateVectLocal(mat, m_unk_B4);
 }
 
 void CGameObject::InitComponentCover(CComponentBuiltinCover *cover)
@@ -683,9 +703,12 @@ void CGameObject::SetRotationQauternion(const glitch::core::quaternion &quat)
     if (m_unk_64.Z > 180.0f)
         m_unk_64.Z -= 360.0f;
 
-    matrix.rotateVect(m_unk_A8, glitch::core::vector3df(0.0f, 1.0f, 0.0f));
-    matrix.rotateVect(m_unk_9C, glitch::core::vector3df(1.0f, 0.0f, 0.0f));
-    matrix.rotateVect(m_unk_B4, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+    m_unk_A8 = glitch::core::vector3df(0.0f, 1.0f, 0.0f);
+    matrix.rotateVect(m_unk_A8);
+    m_unk_9C = glitch::core::vector3df(1.0f, 0.0f, 0.0f);
+    matrix.rotateVect(m_unk_9C);
+    m_unk_B4 = glitch::core::vector3df(0.0f, 0.0f, 1.0f);
+    matrix.rotateVect(m_unk_B4);
 
     if (m_sceneNode)
         m_sceneNode->setRotation(quat);
@@ -727,12 +750,13 @@ int CGameObject::AddMaterialToAllNodes(const char *colladaFile, const char *mate
     if (database.m_resFile) {
         boost::intrusive_ptr<glitch::video::CMaterial> material = database.constructMaterial(reinterpret_cast<glitch::video::IVideoDriver *>(g_device->m_nullDriver), materialName, NULL);
         if (material) {
-            if (!m_unk_200) {
+            if (m_unk_200) {
+                ++m_unk_204;
+            } else {
                 CollectNodesWithMaterial_(m_sceneNode);
                 m_unk_200 = true;
-                m_unk_204 = 1;
+                m_unk_204 = 2;
             }
-            ++m_unk_204;
 
             for (int i = 0; m_unk_1F4.size() > i; ++i) {
                 TMaterialNode &node = m_unk_1F4[i];
@@ -798,27 +822,31 @@ void CGameObject::BindParamsFromRTT(glitch::scene::ISceneNode* node)
 
 void CGameObject::Enable(bool enabled)
 {
-    if (m_unk_13C == enabled)
+    if (m_unk_13C == enabled) {
         return;
+    }
 
     SetVisible(enabled);
     m_unk_13C = enabled;
 
-    if (m_unk_CC && m_unk_CC->m_unk_8C > 0) {
-        if (enabled)
+    __typeof__(m_unk_CC->m_unk_8C) tmp_195 = read_again(m_unk_CC->m_unk_8C);
+    if (m_unk_CC && tmp_195 > 0) {
+        if (enabled) {
             SendToListeners(m_componentListenerArray, 0x11, NULL);
-        else
+        } else {
             SendToListeners(m_componentListenerArray, 0x12, NULL);
+        }
     }
 
     if (m_unk_13C) {
         bool isEnabled = true;
         SendToListeners(m_componentListenerArray, 0x15, &isEnabled);
-    } else {
-        bool isEnabled = false;
-        SendToListeners(m_componentListenerArray, 0x15, &isEnabled);
+        return;
     }
+    bool isEnabled = false;
+    SendToListeners(m_componentListenerArray, 0x15, &isEnabled);
 }
+
 
 void CGameObject::OnEvent(int event, const void* data)
 {

@@ -15,8 +15,6 @@
 #include "glitch/io/IReadFile.h"
 #include "glitch/os/Printer.h"
 #include <algorithm>
-#include "functions.h"
-#include "globals.h"
 
 namespace glitch { namespace res {
 
@@ -114,24 +112,41 @@ inline CAnimationBlock *CAnimationBlock::getBlock(const SAnimationBlockSearchKey
 
 void CAnimationStreamingManager::getAnimationBlock(SAnimationBlockSearchKey &key, boost::intrusive_ptr<CAnimationBlock> &block)
 {
-    CAnimationBlock *found = block ? block->getBlock(key) : 0;
-    if (!found) {
-        found = getAnimationBlock(key);
-        if (!found)
-            return;
+    CAnimationBlock *found = 0;
+    CAnimationBlock *start = block.get();
+    if (start) {
+        const bool a = key.m_colladaDatabase.m_resFile != 0;
+        const bool b = start->m_colladaDatabase.m_resFile != 0;
+        if (a == b && key.m_animationClip == start->m_animationClip) {
+            const int t = key.m_unk_C;
+            CAnimationBlock *node = start;
+            do {
+                SAnimationSegment *s = node->m_animationSegment;
+                if (t < s->m_unk_0) {
+                    node = node->m_unk_1C;
+                } else if (t > s->m_unk_4) {
+                    node = node->m_unk_18;
+                } else {
+                    found = node;
+                    break;
+                }
+            } while (node && node != start);
+        }
     }
+    if (found) {
+        block = found;
+        return;
+    }
+    found = getAnimationBlock(key);
+    if (!found)
+        return;
     block = found;
 }
 
 void CAnimationBlock::prepareNextBlock()
 {
-    if (!m_animationClip) {
-        m_unk_18 = this;
-        return;
-    }
-
     int time;
-    if (m_animationClip->m_unk_8 <= m_animationSegment->m_unk_4) {
+    if (m_animationClip && m_animationClip->m_unk_8 <= m_animationSegment->m_unk_4) {
         time = m_animationClip->m_unk_4;
         if (m_animationSegment->m_unk_0 <= time) {
             m_unk_18 = this;
@@ -159,12 +174,13 @@ CAnimationBlock *CAnimationStreamingManager::getAnimationBlock(SAnimationBlockSe
         if (wanted == loaded && key.m_animationClip == block->m_animationClip) {
             if (block->m_animationSegment->m_unk_0 <= key.m_unk_C && key.m_unk_C <= block->m_animationSegment->m_unk_4)
                 return block;
-            if (key.m_animationClip && (key.m_unk_C < key.m_animationClip->m_unk_4 || key.m_unk_C > key.m_animationClip->m_unk_8))
+            if (key.m_animationClip && (key.m_unk_C < read_again(key.m_animationClip->m_unk_4) || key.m_unk_C > key.m_animationClip->m_unk_8))
                 return block;
         }
     }
     return new CAnimationBlock(key.m_colladaDatabase, key.m_animationClip, key.m_unk_C);
 }
+
 
 CAnimationBlock::CAnimationBlock(const CColladaDatabase &database, const SAnimationClip *clip, int time)
     : m_unk_0(0), m_colladaDatabase(database), m_animationClip(clip), m_unk_18(0), m_unk_1C(0)
@@ -227,15 +243,18 @@ void CAnimationStreamingManager::checkMemoryUsage()
 void CAnimationStreamingManager::release(CColladaDatabase *database)
 {
     std::vector<SegmentCacheEntry, core::SAllocator<SegmentCacheEntry> >::iterator it = m_unk_C.begin();
-    while (it != m_unk_C.end()) {
+    std::vector<SegmentCacheEntry, core::SAllocator<SegmentCacheEntry> >::iterator end = m_unk_C.end();
+    while (end != it) {
         if (it->m_unk_8 == getFileName(*database)) {
             m_unk_1C -= it->m_unk_0;
             it = m_unk_C.erase(it);
+            end = m_unk_C.end();
         } else {
-            ++it;
+            it++;
         }
     }
 }
+
 
 void intrusive_ptr_release(CAnimationBlock *block)
 {

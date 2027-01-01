@@ -105,10 +105,10 @@ bool CGUIWindow::onEvent(const glitch::SEvent &event)
 				{
 					// gui window should not be dragged outside its parent
 					if (m_iguiElement)
-						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().m_unk_0 +1 ||
-							event.m_mouseY < m_iguiElement->getAbsolutePosition().m_unk_4 +1 ||
-							event.m_mouseX > m_iguiElement->getAbsolutePosition().m_unk_8 -1 ||
-							event.m_mouseY > m_iguiElement->getAbsolutePosition().m_unk_C -1)
+						if (event.m_mouseX < m_iguiElement->getAbsolutePosition().UpperLeftCorner.X +1 ||
+							event.m_mouseY < m_iguiElement->getAbsolutePosition().UpperLeftCorner.Y +1 ||
+							event.m_mouseX > m_iguiElement->getAbsolutePosition().LowerRightCorner.X -1 ||
+							event.m_mouseY > m_iguiElement->getAbsolutePosition().LowerRightCorner.Y -1)
 
 							return true;
 						
@@ -145,11 +145,11 @@ void CGUIWindow::draw()
 
 	if (m_text.size())
 	{
-		rect.m_unk_0 += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
-		rect.m_unk_4 += skin->getSize(EGUIDS_TEXT_DISTANCE_Y);
-		int x2 = rect.m_unk_8 + 5;
+		rect.UpperLeftCorner.X += skin->getSize(EGUIDS_TEXT_DISTANCE_X);
+		rect.UpperLeftCorner.Y += skin->getSize(EGUIDS_TEXT_DISTANCE_Y);
+		int x2 = rect.LowerRightCorner.X + 5;
 		x2 -= skin->getSize(EGUIDS_WINDOW_BUTTON_WIDTH);
-		rect.m_unk_8 = x2;
+		rect.LowerRightCorner.X = x2;
 
 		IGUIFont* font = skin->getFont(EGDF_WINDOW);
 		if (font)

@@ -3,7 +3,7 @@
 #include <sys/sysctl.h>
 #include <sys/time.h>
 
-extern "C" char *g_00514184;
+extern char g_moudlePath[];
 
 void GetSystemInfo(char **deviceModel, char **osName)
 {
@@ -27,5 +27,5 @@ int GetMSTime()
 
 void GetSaveFilePath(char *out, const char *filename)
 {
-    std::sprintf(out, "%s%s%s", g_00514184, "/", filename);
+    std::sprintf(out, "%s%s%s", g_moudlePath, "/", filename);
 }

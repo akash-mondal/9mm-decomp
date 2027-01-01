@@ -39,36 +39,34 @@ CXMLAttributesWriter::~CXMLAttributesWriter()
 void CXMLAttributesWriter::writeGroup(IAttributes *attributes)
 {
     if (attributes->getGroupName() != "") {
-        core::stringw groupName = core::stringc2stringw(attributes->getGroupName());
-        m_ixmlWriter->writeElement(L"group", false, L"n", groupName.c_str(), 0, 0, 0, 0, 0, 0, 0, 0);
+        m_ixmlWriter->writeElement(L"group", false, L"n", core::stringc2stringw(attributes->getGroupName()).c_str(), 0, 0, 0, 0, 0, 0, 0, 0);
         m_ixmlWriter->writeLineBreak();
     }
 
     for (unsigned int index = 0; index < attributes->getAttributeCount(); ++index) {
         if (attributes->getAttributeType(index) == 22) {
-            std::vector<core::stringw, core::SAllocator<core::stringw> > array = attributes->getArray(index);
-            std::vector<core::stringw, core::SAllocator<core::stringw> > names;
             std::vector<core::stringw, core::SAllocator<core::stringw> > values;
+            std::vector<core::stringw, core::SAllocator<core::stringw> > names;
+            const std::vector<core::stringw, core::SAllocator<core::stringw> > array = attributes->getArray(index);
             names.push_back(core::stringw(L"n"));
             values.push_back(core::stringc2stringw(attributes->getAttributeName(index)));
             names.push_back(core::stringw(L"c"));
             values.push_back(core::int2stringw(static_cast<int>(array.size())));
             const core::stringw prefix(L"value");
             for (unsigned int i = 0; i < array.size(); ++i) {
-                names.push_back(prefix + core::int2stringw(static_cast<int>(i)));
+                names.push_back(prefix + core::int2stringw(static_cast<int>(i)).c_str());
                 values.push_back(array[i]);
             }
             m_ixmlWriter->writeElement(attributes->getAttributeTypeString(index), true, names, values);
         } else {
-            const wchar_t *typeString = attributes->getAttributeTypeString(index);
-            const core::stringw attributeName = core::stringc2stringw(attributes->getAttributeName(index));
             const core::stringw text = attributes->getStringW(index);
-            m_ixmlWriter->writeElement(typeString, true, L"n", attributeName.c_str(), L"value", text.c_str(), 0, 0, 0, 0, 0, 0);
+            const core::stringw attributeName = core::stringc2stringw(attributes->getAttributeName(index));
+            m_ixmlWriter->writeElement(attributes->getAttributeTypeString(index), true, L"n", attributeName.c_str(), L"value", text.c_str(), 0, 0, 0, 0, 0, 0);
         }
         m_ixmlWriter->writeLineBreak();
     }
 
-    for (int child = 0; child < attributes->getGroupsCount(); ++child) {
+    for (unsigned int child = 0; child < attributes->getGroupsCount(); ++child) {
         attributes->setGroup(child);
         writeGroup(attributes);
         attributes->pop();

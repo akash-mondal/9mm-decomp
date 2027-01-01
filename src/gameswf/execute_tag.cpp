@@ -31,7 +31,7 @@ int gameswf::execute_tag::get_action_offset() const
     return -1;
 }
 
-int gameswf::execute_tag::get_depth_id_of_replace_or_add_tag() const
+unsigned int gameswf::execute_tag::get_depth_id_of_replace_or_add_tag() const
 {
     return -1;
 }

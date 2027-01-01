@@ -1,4 +1,3 @@
-// GLXPlayerUserFriend.cpp
 #include "game/GLXPlayerUserFriend.h"
 #include "game/GLXPlayerHttp.h"
 #include <cstdio>
@@ -6,11 +5,23 @@
 
 extern "C" {
 int getValue(const char *text, char *value, int index, int separator);
+}
+extern "C" {
 int XP_API_ATOI(const char *text);
+}
+extern "C" {
 double XP_API_ATOF(const char *text);
+}
+extern "C" {
 int XP_API_STRLEN(const char *text);
+}
+extern "C" {
 char *XP_API_STRCAT(char *destination, const char *text);
+}
+extern "C" {
 void XP_API_MEMSET(void *destination, int value, unsigned int count);
+}
+extern "C" {
 void XP_DEBUG_OUT(const char *format, ...);
 }
 
@@ -74,6 +85,37 @@ bool GLXPlayerUserFriend::sendAddUserFriend(char *friendUid, char *message, bool
     }
 
     XP_DEBUG_OUT("GLXPlayerUser::sendAddUserFriend before String2Blob -> buffer = %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerUserFriend::sendConfirmUserFriend(char *friendUid, int confirm, bool useUnPrefix)
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    if (confirm) {
+        if (useUnPrefix)
+            sprintf(request, "f|%d|i|%d|u|%s|un|%s|c|%d|", 62, static_cast<int>(m_ggi), m_uid, friendUid, 1);
+        else
+            sprintf(request, "f|%d|i|%d|u|%s|n|%s|c|%d|", 62, static_cast<int>(m_ggi), m_uid, friendUid, 1);
+    } else {
+        if (useUnPrefix)
+            sprintf(request, "f|%d|i|%d|u|%s|un|%s|c|%d|", 62, static_cast<int>(m_ggi), m_uid, friendUid, 0);
+        else
+            sprintf(request, "f|%d|i|%d|u|%s|n|%s|c|%d|", 62, static_cast<int>(m_ggi), m_uid, friendUid, 0);
+    }
+    XP_DEBUG_OUT("GLXPlayerUser::sendConfirmUserFriend before String2Blob -> buffer = %s\n", request);
+    return SendByGet(request);
+}
+
+bool GLXPlayerUserFriend::sendDelUserFriend(char *friendUid, bool useUnPrefix)
+{
+    char request[4096];
+    XP_API_MEMSET(request, 0, sizeof(request));
+    if (useUnPrefix)
+        sprintf(request, "f|%d|i|%d|u|%s|un|%s|", 60, static_cast<int>(m_ggi), m_uid, friendUid);
+    else
+        sprintf(request, "f|%d|i|%d|u|%s|n|%s|", 60, static_cast<int>(m_ggi), m_uid, friendUid);
+    XP_DEBUG_OUT("GLXPlayerUser::sendDelUserFriend before String2Blob -> buffer = %s\n", request);
     return SendByGet(request);
 }
 
@@ -166,7 +208,7 @@ void GLXPlayerUserFriend::processFriendsList(char *response)
         getValue(friendData, m_unk_68[friendIndex], 9, '^');
         getValue(friendData, m_unk_6C[friendIndex], 10, '^');
     }
-    }
+}
 
 void GLXPlayerUserFriend::clearFriendsList()
 {

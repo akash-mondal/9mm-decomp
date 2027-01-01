@@ -291,13 +291,13 @@ void CGUIScrollBar::draw()
 		// recalculate slider rectangle
 		if (m_horizontal)
 		{
-			m_unk_C4.m_unk_0 = m_unk_24.m_unk_0 + m_unk_DC + m_unk_14.getHeight() - m_unk_E0/2;
-			m_unk_C4.m_unk_8 = m_unk_C4.m_unk_0 + m_unk_E0;
+			m_unk_C4.UpperLeftCorner.X = m_unk_24.UpperLeftCorner.X + m_unk_DC + m_unk_14.getHeight() - m_unk_E0/2;
+			m_unk_C4.LowerRightCorner.X = m_unk_C4.UpperLeftCorner.X + m_unk_E0;
 		}
 		else
 		{
-			m_unk_C4.m_unk_4 = m_unk_24.m_unk_4 + m_unk_DC + m_unk_14.getWidth() - m_unk_E0/2;
-			m_unk_C4.m_unk_C = m_unk_C4.m_unk_4 + m_unk_E0;
+			m_unk_C4.UpperLeftCorner.Y = m_unk_24.UpperLeftCorner.Y + m_unk_DC + m_unk_14.getWidth() - m_unk_E0/2;
+			m_unk_C4.LowerRightCorner.Y = m_unk_C4.UpperLeftCorner.Y + m_unk_E0;
 		}
 
 		skin->draw3DButtonPaneStandard(this, m_unk_C4, &m_unk_34);
@@ -489,13 +489,13 @@ int CGUIScrollBar::getPosFromMousePos(int x, int y) const
 	if (m_horizontal)
 	{
 		const float w = m_unk_14.getWidth() - float(m_unk_14.getHeight())*3.0f;
-		const float p = x - m_unk_24.m_unk_0 - m_unk_14.getHeight()*1.5f;
+		const float p = x - m_unk_24.UpperLeftCorner.X - m_unk_14.getHeight()*1.5f;
 		return int( p/w * float(m_max) );
 	}
 	else
 	{
 		const float h = m_unk_14.getHeight() - float(m_unk_14.getWidth())*3.0f;
-		const float p = y - m_unk_24.m_unk_4 - m_unk_14.getWidth()*1.5f;
+		const float p = y - m_unk_24.UpperLeftCorner.Y - m_unk_14.getWidth()*1.5f;
 		return int( p/h * float(m_max) );
 	}
 }

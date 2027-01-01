@@ -77,8 +77,10 @@ int CPakReader::findFile(const char *simpleFilename)
     entry.m_unk_4 = simpleFilename;
 
     if (m_unk_24)
-        for (unsigned int i = 0; i < entry.m_unk_4.size(); ++i)
-            entry.m_unk_4[i] = toLower(entry.m_unk_4[i]);
+        for (unsigned int i = 0; i < entry.m_unk_4.size(); ++i) {
+            const unsigned char c = entry.m_unk_4.begin()[i];
+            entry.m_unk_4.begin()[i] = c >= 'A' && c <= 'Z' ? c + 0x20 : c;
+        }
 
     if (m_unk_25)
         deletePathFromFilename(entry.m_unk_4);
@@ -92,11 +94,15 @@ CPakReader::~CPakReader()
         m_readFile->drop();
 }
 
+static inline int lowerChar(int c) { return ((unsigned)(c - 'A') < 26u) ? c + 32 : c; }
+static inline int lowerCharB(int c) { return ((unsigned char)(c - 'A') < 26) ? c + 32 : c; }
 void CPakReader::extractFilename(SPakFileEntry *entry)
 {
     if (m_unk_24)
-        for (unsigned int i = 0; i < entry->m_unk_0.size(); ++i)
-            entry->m_unk_0[i] = toLower(entry->m_unk_0[i]);
+        for (unsigned int i = 0; i < entry->m_unk_0.size(); ++i) {
+            unsigned int c = (unsigned char)entry->m_unk_0[i];
+            entry->m_unk_0[i] = (char)lowerCharB(c);
+        }
 
     const char *p = entry->m_unk_0.c_str() + PATH_SIZE;
     while (*p != '/' && p != entry->m_unk_0.c_str())

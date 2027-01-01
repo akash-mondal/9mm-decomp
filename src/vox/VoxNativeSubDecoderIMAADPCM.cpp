@@ -191,7 +191,7 @@ int VoxNativeSubDecoderIMAADPCM::EmulateDecodeSegment(int size, SegmentState *se
 
 int VoxNativeSubDecoderIMAADPCM::DecodeCurrentSegmentWithOffset(void *out, int size)
 {
-    int channels = m_format.m_channels;
+    const int &channels = m_format.m_channels;
     int samplesWanted = size / ((m_format.m_bitsPerSample >> 3) * m_format.m_channels);
     int samplesLeft = samplesWanted;
     int buffer = m_currentSegment.m_decodingBuffer;
@@ -247,6 +247,7 @@ int VoxNativeSubDecoderIMAADPCM::DecodeCurrentSegmentWithOffset(void *out, int s
     }
     return (samplesWanted - samplesLeft) * (channels * (m_format.m_bitsPerSample >> 3));
 }
+
 
 NativeSubDecoderIMAADPCMState::~NativeSubDecoderIMAADPCMState()
 {
@@ -438,7 +439,8 @@ int VoxNativeSubDecoderIMAADPCM::EmulateDecodeBlock(SegmentState *segment)
     segment->m_bytePosition += bytes;
 
     int headerSize = channels * 4;
-    int samples = static_cast<int>(bytes - headerSize + (headerSize - 1)) / headerSize * 8 + 1;
+    int rest = headerSize - 1;
+    int samples = static_cast<int>(bytes - headerSize + rest) / headerSize * 8 + 1;
     if (sampleCount < samples + segment->m_samplePosition)
         samples = sampleCount - segment->m_samplePosition;
     return samples;
@@ -446,6 +448,7 @@ int VoxNativeSubDecoderIMAADPCM::EmulateDecodeBlock(SegmentState *segment)
 
 int VoxNativeSubDecoderIMAADPCM::DecodeBlock(void *out, SegmentState *segment)
 {
+    int bytesRead;
     short channels = m_format.m_channels;
     unsigned int segmentSize = m_audioSegments->m_segments[segment->m_segmentIndex].m_size;
     unsigned int sampleCount = m_audioSegments->m_segments[segment->m_segmentIndex].m_sampleCount;
@@ -455,10 +458,10 @@ int VoxNativeSubDecoderIMAADPCM::DecodeBlock(void *out, SegmentState *segment)
         m_streamCursorInterface->Seek(position, 0);
 
     unsigned char *block = m_blockBuffer;
-    unsigned int bytesToRead = m_format.m_blockAlign;
+    int bytesToRead = m_format.m_blockAlign;
     if (bytesToRead > segmentSize - segment->m_bytePosition)
         bytesToRead = segmentSize - segment->m_bytePosition;
-    int bytesRead = m_streamCursorInterface->Read(block, bytesToRead);
+    bytesRead = m_streamCursorInterface->Read(block, bytesToRead);
     segment->m_bytePosition += bytesRead;
 
     AdpcmState *headers = reinterpret_cast<AdpcmState *>(block);
@@ -484,8 +487,8 @@ int VoxNativeSubDecoderIMAADPCM::DecodeBlock(void *out, SegmentState *segment)
             int code = (source[1] << 8) + (source[2] << 16) + source[0] + (source[3] << 24);
             AdpcmDecoder::DecodeAdpcm(code, &m_adpcmStates[i], outputs[i], channels, 8);
             outputs[i] += channels * 8;
-            source += 4;
             offset += 4;
+            source += 4;
         }
         samples += 8;
     }

@@ -1046,9 +1046,9 @@ void ConfrimForActionMenuState::ShowConfirmText()
     FlashManager::GetInstance()->GetPosition("txt_message", textX, textY);
     if (static_cast<HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_D8) {
         static_cast<HudState *>(FlashManager::GetInstance()->GetHud())->m_unk_D8 = false;
-        FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.m_unk_4);
+        FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.UpperLeftCorner.Y);
     } else {
-        FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.m_unk_4 + (bounds.m_unk_C - bounds.m_unk_4 - textHeight) / 2);
+        FlashManager::GetInstance()->SetPosition("txt_message", textX, bounds.UpperLeftCorner.Y + (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y - textHeight) / 2);
     }
     FlashManager::GetInstance()->SetVisible("txt_message", true, false);
     FlashManager::GetInstance()->SetVisible("btn_igmback", false, false);
@@ -1112,7 +1112,7 @@ void HudState::UpdateMpTargetVisibility(bool visible)
         glitch::core::vector3df position = m_mpPlayer->m_gameObject->m_unk_58 + glitch::core::vector3df(0.0f, 0.0f, height + 10.0f);
         glitch::core::position2d<int> screenPosition(0, 0);
         if (CLevel::GetLevel()->GetScreenCoordinatesFrom3DPosition(position, screenPosition.X, screenPosition.Y)) {
-            MpManager *manager = MpManager::GetInstance();
+            MpManager *manager = MpManager::Singleton;
             int ownTeam = manager->m_unk_4510[manager->m_unk_4]->m_unk_18;
             int team = m_mpPlayer->m_unk_18;
             unsigned int color = PLAYER_NAME_COLORS[manager->IsTeamGame() ? (ownTeam == team ? 2 : 1) : 0];
@@ -1120,7 +1120,7 @@ void HudState::UpdateMpTargetVisibility(bool visible)
             FlashCharacter *name = &m_unk_798[COUNT_OF(m_unk_798) - 1];
             glitch::core::recti bounds(0, 0, 0, 0);
             name->GetBounds(bounds);
-            name->SetPosition(screenPosition.X - (bounds.m_unk_8 - bounds.m_unk_0) / 2, screenPosition.Y - 20);
+            name->SetPosition(screenPosition.X - (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X) / 2, screenPosition.Y - 20);
             name->SetText(reinterpret_cast<const char *>(MpManager::GetInstance()->MP_GetPlayerNameForIndex(m_mpPlayer->m_unk_C)), false);
             name->SetColorTransform(color, 0);
             name->SetVisible(true);
@@ -1530,7 +1530,7 @@ void HudState::GotFocus()
     FlashManager::GetInstance()->GetPosition("btn_skip", buttonX, buttonY);
     glitch::core::recti bounds(0, 0, 0, 0);
     FlashManager::GetInstance()->GetBounds(bounds, "btn_skip");
-    FlashManager::GetInstance()->SetPosition("btn_skip", buttonX, g_ScreenH - lineHeight - ((bounds.m_unk_C - bounds.m_unk_4) >> 1) - static_cast<int>(5.0f / scale));
+    FlashManager::GetInstance()->SetPosition("btn_skip", buttonX, g_ScreenH - lineHeight - ((bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y) >> 1) - static_cast<int>(5.0f / scale));
 
     float offset = GetSkipTextOffset();
     FlashManager::GetInstance()->GetPosition("btn_skip", buttonX, buttonY);

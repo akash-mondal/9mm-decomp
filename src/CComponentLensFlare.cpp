@@ -6,7 +6,7 @@
 
 DEFINED_IN_HEADER(CComponentLensFlare::~CComponentLensFlare() {})
 
-void CComponentLensFlare::Load(CMemoryStream *stream)
+DEFINED_IN_HEADER(void CComponentLensFlare::Load(CMemoryStream *stream)
 {
     m_unk_4 = stream->ReadFloat();
     m_unk_8 = stream->ReadFloat();
@@ -23,6 +23,6 @@ void CComponentLensFlare::Load(CMemoryStream *stream)
         }
         m_unk_14.back().Load(stream);
     }
-}
+})
 
 #pragma clang optimize on

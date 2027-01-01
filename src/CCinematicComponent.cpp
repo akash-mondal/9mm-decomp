@@ -1,4 +1,5 @@
 #include "game/CMotionComponent.h"
+#include "glitch/core/SSharedString.h"
 #include "glitch/ps/PSConstants.h"
 #include "game/C9mmSceneManager.h"
 #include "game/CAnimationComponent.h"
@@ -270,29 +271,26 @@ void CCinematicComponent::Update(int elapsed)
     const float speed = m_componentCinematic->m_unk_C;
     m_unk_30 += static_cast<int>(elapsed * speed);
     UpdateScripts(m_unk_30);
+    int pos = m_unk_30;
 
     if (speed > 0.0f) {
-        if (m_unk_30 >= m_componentCinematic->m_unk_4) {
+        if (pos >= m_componentCinematic->m_unk_4) {
             if (m_componentCinematic->m_unk_8) {
                 ResetScripts(m_unk_24);
-                int pos = m_unk_30;
                 do {
-                    pos -= m_componentCinematic->m_unk_4;
-                    m_unk_30 = pos;
-                } while (pos >= m_componentCinematic->m_unk_4);
+                    m_unk_30 -= m_componentCinematic->m_unk_4;
+                } while (m_unk_30 >= m_componentCinematic->m_unk_4);
             } else {
                 EndCinematic();
                 return;
             }
         }
-    } else if (m_unk_30 < 0) {
+    } else if (pos < 0) {
         if (m_componentCinematic->m_unk_8) {
             ResetScripts(m_unk_24);
-            int pos = m_unk_30;
             do {
-                pos += m_componentCinematic->m_unk_4;
-                m_unk_30 = pos;
-            } while (pos < 0);
+                m_unk_30 += m_componentCinematic->m_unk_4;
+            } while (m_unk_30 < 0);
         } else {
             EndCinematic();
             return;
@@ -351,7 +349,7 @@ void CCinematicComponent::UpdateAnimations(int time)
                     position = time - start;
                 if (time > end)
                     position = end - start;
-                const float absoluteSpeed = speed < 0.0f ? -speed : speed;
+                const float &absoluteSpeed = speed < 0.0f ? -speed : speed;
                 animation->SetSpeed(speed);
                 if (animation->m_unk_14)
                     animation->m_controllers[0].m_unk_3C = static_cast<int>((position + offset) * absoluteSpeed) % length;
@@ -492,6 +490,11 @@ glitch::core::vector3df CCinematicComponent::GetInterpolatedPosition(const glitc
     return from + (to - from) * (static_cast<float>(time - startTime) / static_cast<float>(endTime - startTime));
 }
 
+static inline glitch::core::vector3df DegreesToRadiansVec(const glitch::core::vector3df &v)
+{
+    return v * glitch::core::DEGTORAD;
+}
+
 glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(const glitch::core::vector3df &from, const glitch::core::vector3df &to, int startTime, int endTime, int time)
 {
     time = std::min(endTime, std::max(time, startTime));
@@ -501,6 +504,8 @@ glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(const glit
         return glitch::core::quaternion(matrix);
     }
 
+    {
+    const float ratio = static_cast<float>(time - startTime) / static_cast<float>(endTime - startTime);
     glitch::core::matrix4 fromMatrix(glitch::core::matrix4::E_CONSTRUCTOR_2);
     fromMatrix.setRotationDegrees(from);
     glitch::core::quaternion fromRotation(fromMatrix);
@@ -508,16 +513,18 @@ glitch::core::quaternion CCinematicComponent::GetInterpolatedRotation(const glit
     toMatrix.setRotationDegrees(to);
     glitch::core::quaternion toRotation(toMatrix);
     glitch::core::quaternion rotation;
-    rotation.slerp(fromRotation, toRotation, static_cast<float>(time - startTime) / static_cast<float>(endTime - startTime));
+    rotation.slerp(fromRotation, toRotation, ratio);
     return rotation;
+    }
 }
 
 CContainerTrackAnimatedEvent *CCinematicComponent::GetLeftTrackEvent(CContainerTracksAnimatedObject &object, int time)
 {
     int lastTime = -1;
     const int count = object.m_unk_4.size();
+    unsigned int i = 0;
     int index = NO_EVENT;
-    for (int i = 0; i != count; ++i) {
+    for (; i != count; ++i) {
         const int start = object.m_unk_4[i].m_unk_C;
         const int end = object.m_unk_4[i].m_unk_10;
         if (end <= time) {

@@ -204,11 +204,12 @@ def tables_in_text(s):
     return ''.join(out)
 def compile_(path,inc,extra=(),start=None):
     """-> work folder with x.o; the caller removes it"""
-    d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc)
+    d=tempfile.mkdtemp(dir='/dev/shm/9mm/t'); src=str(path); i=tree(inc); fl=FL
+    if start is not None and start>=100: start-=100; fl=[x for x in FL if x!='-msse3']
     try:
         t=open(src,errors='replace').read(); open(d+'/x.cpp','w').write(f'#line 1 "{os.path.basename(src)}"\n'+conv(t))
         I=['-nostdinc','-isystem',G+'/include','-isystem',R+'/stl/include','-isystem',R+'/stl/include/i386-apple-darwin11','-isystem',R+'/stl/cinclude','-isystem',R+'/libs/boost-1.40.0/boost_1_40_0','-I'+i,'-I'+os.path.dirname(os.path.abspath(src))]
-        r=subprocess.run([CC,'-quiet',*FL,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
+        r=subprocess.run([CC,'-quiet',*fl,*extra,*I,'-include',D+'/pre.h',d+'/x.cpp','-o',d+'/x.s'],capture_output=True,text=True,timeout=120,cwd=d,env=dict(os.environ,PEEP_START=str(start)) if start is not None else None)
         if r.returncode: raise GccError('\n'.join(l.replace(i+'/','').replace(d+'/','') for l in r.stderr.splitlines() if 'error' in l)[:2500] or r.stderr[-800:])
         s=open(d+'/x.s').read().replace('___stack_chk_fail_local','___stack_chk_fail'); s=re.sub(r'\.section __TEXT,__textcoal_nt[^\n]*','.text',re.sub(r'\bcmov([lw])\.(\w+)',r'cmov\2\1',s)); open(d+'/x.s','w').write(t9.as_apple(tables_in_text(s)))
         r=subprocess.run(['clang-18','-w','-Wno-everything','-target','i386-apple-macosx10.7','-c',d+'/x.s','-o',d+'/x.o'],capture_output=True,text=True,timeout=60)
@@ -282,7 +283,10 @@ def text(r,mx=14):
             o.append(f"       {(x[i] if i<len(x) else '-'):46.46} | {y[i] if i<len(y) else '-'}"); k+=1
     return '\n'.join(o)
 def loose(v): # without addresses: only used to decide whether another start state is worth a try
-    return re.sub(r"0x[0-9a-f]{6,}|\+[0-9a-f]+$|(?<=^call ).*","A",v)
+    return re.sub(r"0x[0-9a-f]{6,}|\+[0-9a-f]+$|(?<=^call ).*","A",v.split(' {original ')[0])
+# start + 100: the same without -msse3. No instruction of the program needs SSE3, but the switch adds some 30 built-in functions, which shifts the running
+# numbers of all declarations, and GCC orders some tables by those: some functions fit only with it, others only without
+FLIP=100
 STARTS=(0,1,2,3,13,14,15,49,50,51,52) # places in reg_alloc_order (i386.c, x86_order_regs_for_local_alloc): eax edx ecx, r8-r15 (not in 32 bit), ebx 12, esi 13, edi 14, SSE, x87, MMX, and the unused last five (48-52) are eax again
 def _m2(x): return match1(*x[1:5],x[0],x[5])
 def _m1(x): return x[0],match1(*x[1:5],x[0],None,x[5])
@@ -314,7 +318,7 @@ def match(path,inc,A,extra=(),starts=STARTS,keep=None,guess=None):
     if mem and len(starts)>1:
         full=pick
         for a in full():
-            K[a]=f"s|{a:x}|{mem.h((extra,starts,o[a][:3]))}"; v=mem.get(K[a])
+            K[a]=f"s2|{a:x}|{mem.h((extra,starts,o[a][:3]))}"; v=mem.get(K[a])
             if v: o[a]=v; K[a]=None
         pick=lambda:[a for a in full() if K.get(a,1) is not None]
     if multiprocessing.current_process().name=='MainProcess' and not os.environ.get('SERIAL'): # one file for a worker: all starts at the same time (batch tools have their own processes)

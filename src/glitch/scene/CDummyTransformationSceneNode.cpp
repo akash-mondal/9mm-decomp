@@ -53,7 +53,7 @@ void CDummyTransformationSceneNode::setRelativeTransformationMatrix(const core::
 {
     m_relativeTransformationMatrix = matrix;
     setPosition(matrix.getTranslation());
-    setRotation(core::quaternion(matrix));
+    setRotation(matrix);
     setScale(matrix.getScale());
 }
 

@@ -50,16 +50,16 @@ void CMeshSceneNode::render(void *data)
         return;
 
     const unsigned int index = reinterpret_cast<unsigned int>(data) - 1;
-    const boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_mesh->getMeshBuffer(index);
+    boost::intrusive_ptr<scene::CMeshBuffer> meshBuffer = m_mesh->getMeshBuffer(index);
     if (!meshBuffer)
         return;
 
+    const int bufferBit = 1 << (index & 0x1f);
     int prepared = PREPARED_BATCH;
-    const int bufferBit = 1 << index;
     if (!(m_mesh->m_unk_14 & bufferBit))
         prepared = m_mesh->onPrepareBufferForRendering(static_cast<E_PREPARE_BUFFER_STEP>(STEP_RENDER), driver, index);
     const boost::intrusive_ptr<video::CMaterial> material = m_mesh->getMaterial(index);
-    const boost::intrusive_ptr<const video::CMaterialVertexAttributeMap> attributeMap = m_mesh->getMaterialVertexAttributeMap(index);
+    boost::intrusive_ptr<const video::CMaterialVertexAttributeMap> attributeMap = m_mesh->getMaterialVertexAttributeMap(index);
     driver->setMaterial(material, attributeMap);
     driver->drawMeshBuffer(meshBuffer);
     if (prepared & RELEASE_AFTER_DRAWING)
@@ -72,7 +72,7 @@ bool CMeshSceneNode::onRegisterSceneNode()
         video::IVideoDriver *driver = m_sceneManager->m_unk_14;
         if (driver) {
             for (int i = 0, count = m_mesh->getMeshBufferCount(); i != count; ++i) {
-                if (!m_mesh->getMeshBuffer(i))
+                if (!m_mesh->getMeshBuffer(i).get())
                     continue;
                 const boost::intrusive_ptr<video::CMaterial> material = m_mesh->getMaterial(i);
                 const int prepared = m_mesh->onPrepareBufferForRendering(static_cast<E_PREPARE_BUFFER_STEP>(STEP_REGISTER), driver, i);

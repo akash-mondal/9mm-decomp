@@ -1,3 +1,4 @@
+// The copy of FingerSlideTrace::~FingerSlideTrace(), which the compiler makes by itself, is in this file.
 #include "game/CLevel.h"
 #include "Menus/HudState.h"
 #include "game/Application.h"
@@ -710,15 +711,14 @@ int CLevel::FormatMessage(int messageId, char *message)
         return 0;
 
     char format[1024];
-    char key[128];
     char otherKey[128];
+    char key[128];
     std::strcpy(format, message);
     for (unsigned int index = 0; index < std::strlen(format); ++index) {
         if (format[index] == '%' && index < std::strlen(format) - 1 && format[index + 1] == 'S')
             format[index + 1] = 's';
     }
-    switch (messageId) {
-    case 0x4f: case 0x1d: case 0x1e: case 0x1f: case 0x18: {
+    if (messageId == 0x4f || messageId == 0x1d || messageId == 0x1e || messageId == 0x1f || messageId == 0x18) {
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_518);
         glitch::core::stringc movementKeys(key);
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_520);
@@ -733,16 +733,13 @@ int CLevel::FormatMessage(int messageId, char *message)
         std::sprintf(message, format, movementKeys.c_str());
         return 0;
     }
-    case 0x51: case 0x22:
+    if (messageId == 0x51 || messageId == 0x22)
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_504);
-        break;
-    case 0x52:
+    else if (messageId == 0x52)
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_4FC);
-        break;
-    case 0x53:
+    else if (messageId == 0x53)
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_4F0);
-        break;
-    case 0x54: {
+    else if (messageId == 0x54) {
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_4F4);
         GetStringForKeycode(otherKey, CGameSettings::GetInstance()->m_unk_510);
         glitch::core::stringc weaponKeys(otherKey);
@@ -752,7 +749,7 @@ int CLevel::FormatMessage(int messageId, char *message)
         std::sprintf(message, format, key, weaponKeys.c_str());
         return 0;
     }
-    case 0x55: case 0x4c: case 0x21: {
+    else if (messageId == 0x55 || messageId == 0x4c || messageId == 0x21) {
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_4FC);
         GetStringForKeycode(otherKey, CGameSettings::GetInstance()->m_unk_518);
         glitch::core::stringc movementKeys(otherKey);
@@ -771,15 +768,12 @@ int CLevel::FormatMessage(int messageId, char *message)
             std::sprintf(message, format, movementKeys.c_str(), key);
         return 0;
     }
-    case 0x56:
+    else if (messageId == 0x56)
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_508);
-        break;
-    case 0x57:
+    else if (messageId == 0x57)
         GetStringForKeycode(key, CGameSettings::GetInstance()->m_unk_50C);
-        break;
-    default:
+    else
         return 0;
-    }
     std::sprintf(message, format, key);
     return 0;
 }
@@ -824,20 +818,18 @@ void CLevel::UpdateAmbientSounds(int)
 
     CZone *zone = m_zonesManager->m_unk_0;
     std::vector<CZonePortal *> portals(zone->m_unk_98);
-    std::vector<std::pair<std::string, float> > sounds;
     float totalVolume = 0.0f;
+    std::vector<std::pair<std::string, float> > sounds;
 
     for (int i = 0; i != portals.size(); ++i) {
         CZone *otherZone = portals[i]->m_unk_4C;
         if (zone == otherZone)
             otherZone = portals[i]->m_unk_50;
-        const glitch::core::line3df line(portals[i]->m_vertices[2], portals[i]->m_vertices[3]);
-        const glitch::core::vector3df closest = line.getClosestPoint(m_player->m_unk_58);
+        const glitch::core::vector3df closest = glitch::core::line3df(portals[i]->m_vertices[2], portals[i]->m_vertices[3]).getClosestPoint(m_player->m_unk_58);
         const int distance = static_cast<int>((m_player->m_unk_58 - closest).getLength());
         if (distance < portals[i]->GetAmbianceCrossfadeDistance()) {
             if (otherZone) {
-                const float range = static_cast<float>(portals[i]->GetAmbianceCrossfadeDistance());
-                const float volume = GetVolumeRatio(static_cast<float>(portals[i]->GetAmbianceCrossfadeDistance() - distance), range);
+                const float volume = GetVolumeRatio(static_cast<float>(portals[i]->GetAmbianceCrossfadeDistance() - distance), (static_cast<float>(portals[i]->GetAmbianceCrossfadeDistance())));
                 totalVolume += volume;
                 sounds.push_back(std::make_pair(otherZone->m_unk_110.c_str(), volume));
             }
@@ -1147,7 +1139,7 @@ void CLevel::StartCinematic(const glitch::core::vector3df &target, float duratio
         FlashManager::GetInstance()->GetPosition("btn_skip", x, y);
         glitch::core::recti bounds(0, 0, 0, 0);
         FlashManager::GetInstance()->GetBounds(bounds, "btn_skip");
-        const int height = bounds.m_unk_C - bounds.m_unk_4;
+        const int height = bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y;
         FlashManager::GetInstance()->SetPosition("btn_skip", x, g_ScreenH - lineHeight - (height >> 1) - static_cast<int>(5.0f / scale));
 
         float textOffset;

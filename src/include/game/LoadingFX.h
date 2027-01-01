@@ -22,3 +22,17 @@ struct LoadingFX : RenderFX, RenderFX::EventListener {
 SIZE_IS(LoadingFX, 0x12C);
 AT(LoadingFX, m_player_context, 0x104);
 AT(LoadingFX, m_initializationParameters, 0x108);
+
+inline LoadingFX::LoadingFX()
+{
+    m_player_context = 0;
+    m_initializationParameters.m_unk_0 = 0;
+    m_initializationParameters.m_unk_4 = 0;
+    m_initializationParameters.m_unk_8 = 0;
+    m_initializationParameters.m_unk_1C = 1;
+    m_initializationParameters.m_unk_20 = 1.0f;
+    m_initializationParameters.m_unk_10 = 0x100;
+    m_initializationParameters.m_unk_C = 0x100;
+    m_initializationParameters.m_unk_18 = 0x100;
+    m_initializationParameters.m_unk_14 = 0x100;
+}

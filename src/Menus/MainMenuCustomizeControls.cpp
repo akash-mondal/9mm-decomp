@@ -457,8 +457,6 @@ void MainMenuCustomizeControls::HandleEvent(const SEventInfo &event)
 }
 }
 
-// place unknown
-
 namespace Menus {
 void MainMenuCustomizeControls::GotFocus()
 {

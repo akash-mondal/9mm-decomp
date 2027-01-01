@@ -20,25 +20,29 @@ static inline array<display_object_info> &as_array(display_list *self)
     return *reinterpret_cast<array<display_object_info> *>(self);
 }
 
+template<> void weak_ptr<player>::check_proxy() const;
+
 bool display_list::advance(float delta_time)
 {
     array<display_object_info> &list = as_array(this);
     bool result = false;
     if (list.size() > 0) {
         player *p = static_cast<as_object *>(list[0].m_character)->m_smart_ptr_proxy.get_ptr();
+        array<smart_ptr<character> > &pl = p->m_unk_1C;
         int n = list.size();
         for (int i = n - 1; i >= 0; --i) {
-            p->m_unk_1C.push_back(list[i].m_character);
+            character *tmp = list[i].m_character;
+            pl.push_back(tmp);
         }
 
         result = false;
         for (int k = 0; k < n; ++k) {
-            character *ch = p->m_unk_1C.back().get_ptr();
+            character *ch = pl.back().get_ptr();
             if (ch && ch->m_unk_9D) {
                 ch->advance(delta_time);
-                result = result || ch->m_unk_9D;
+                result = result | ch->m_unk_9D;
             }
-            p->m_unk_1C.resize(p->m_unk_1C.size() - 1);
+            pl.resize(pl.size() - 1);
         }
     }
     return result;
@@ -85,25 +89,15 @@ void display_list::replace_display_object(character *ch, int depth,
 
     matrix old_matrix = *old_ch->m_matrix;
     cxform old_cxform = *old_ch->m_unk_48;
-    effect old_effect;
-    old_effect.m_unk_0 = old_ch->m_effect->m_unk_0;
-    old_effect.m_unk_4 = old_ch->m_effect->m_unk_4;
+    effect old_effect = *old_ch->m_effect;
 
-    const matrix *keep_matrix = old_ch->m_matrix;
-    const cxform *keep_cxform = old_ch->m_unk_48;
-    const effect *keep_effect = old_ch->m_effect;
+    matrix *keep_matrix = (old_ch->m_custom && old_ch->m_matrix == &old_ch->m_custom->m_matrix) ? &old_matrix : old_ch->m_matrix;
+    const cxform *keep_cxform = (old_ch->m_custom && old_ch->m_unk_48 == reinterpret_cast<const cxform *>(&old_ch->m_custom->m_unk_0)) ? &old_cxform : old_ch->m_unk_48;
+    const effect *keep_effect;
 
-    if (old_ch->m_custom) {
-        if (keep_matrix == &old_ch->m_custom->m_matrix) {
-            keep_matrix = &old_matrix;
-        }
-        if (keep_cxform == reinterpret_cast<const cxform *>(&old_ch->m_custom->m_unk_0)) {
-            keep_cxform = &old_cxform;
-        }
-        if (keep_effect == reinterpret_cast<const effect *>(&old_ch->m_custom->m_unk_38)) {
-            keep_effect = &old_effect;
-        }
-    }
+
+
+    keep_effect = old_ch->m_custom && old_ch->m_effect == reinterpret_cast<const effect *>(&old_ch->m_custom->m_unk_38) ? &old_effect : old_ch->m_effect;
 
     add_display_object(ch, depth, true, color_xform, mat, fx, ratio, clip_depth);
 
@@ -112,13 +106,15 @@ void display_list::replace_display_object(character *ch, int depth,
             ch->set_cxform(*keep_cxform);
         } else if (keep_cxform != ch->m_unk_48) {
             ch->m_unk_48 = keep_cxform;
+            ch->m_unk_9A = true;
         }
     }
     if (!mat) {
         if (keep_matrix == &old_matrix) {
             ch->set_matrix(*keep_matrix);
-        } else if (keep_matrix != ch->m_matrix) {
+        } else if (ch->m_matrix != keep_matrix) {
             ch->m_matrix = const_cast<matrix *>(keep_matrix);
+            ch->m_unk_99 = true;
         }
     }
     if (!fx) {
@@ -129,5 +125,6 @@ void display_list::replace_display_object(character *ch, int depth,
         }
     }
 }
+
 
 } // namespace gameswf

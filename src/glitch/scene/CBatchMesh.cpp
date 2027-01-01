@@ -80,11 +80,6 @@ struct SBatchHeader {
 
 const unsigned int VERTEX_ATTRIBUTE_COUNT = 30;
 
-inline unsigned int getIndexTypeSize(unsigned short type)
-{
-    static const int sizes[] = { 1, 2, 4 };
-    return sizes[type];
-}
 
 inline unsigned short getPassCount(const video::CMaterialVertexAttributeMap &attributeMap)
 {
@@ -132,6 +127,17 @@ inline CBatchMesh::SBatch &CBatchMesh::SBatch::operator=(const SBatch &other)
     return *this;
 }
 
+inline bool needsSwap(int endian)
+{
+    switch (endian) {
+    case 0:
+        return false;
+    case 1:
+        return true;
+    }
+    return false;
+}
+
 void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN endian, bool, bool withStreamingInfo) const
 {
     io::CZipWriter zip(file);
@@ -149,16 +155,13 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
     header.segmentCount = m_unk_14.size();
     header.segmentStride = m_unk_70;
     header.box = m_unk_38;
-    bool swap;
-    if (endian != 1) {
-        swap = false;
-    } else {
+    const bool swap = needsSwap(endian);
+    if (swap) {
         header.box = os::byteswap(header.box);
         header.dynamicBatchCount = os::byteswap(header.dynamicBatchCount);
         header.batchCount = os::byteswap(header.batchCount);
         header.segmentCount = os::byteswap(header.segmentCount);
         header.segmentStride = os::byteswap(header.segmentStride);
-        swap = true;
     }
     zip.addNewFile("header.bin", &header, sizeof(header));
 
@@ -181,15 +184,15 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
     unsigned int position = 0;
     for (unsigned int i = 0; i < m_unk_20.size(); ++i) {
         const SBatch &batch = m_unk_20[i];
-        unsigned long vertexStart = 0;
         unsigned long indexStart = 0;
+        unsigned long vertexStart = 0;
         io::save(batch.m_referenceCounted, &batchData, swap, &vertexStart, &indexStart);
         const unsigned int vertexStride = io::getVertexStreamsStride(batch.m_referenceCounted->m_unk_8);
         unsigned int vertexOffset = position + vertexStart;
         position = vertexOffset + indexStart + batch.m_referenceCounted->m_unk_8->m_data * vertexStride;
-        const unsigned int indexCount = batch.m_referenceCounted->m_primitiveStream.m_unk_8;
-        const unsigned short indexType = batch.m_referenceCounted->m_primitiveStream.m_unk_14;
-        const unsigned int indexSize = getIndexTypeSize(indexType);
+        unsigned int indexOffset = position;
+        const unsigned int indexDataSize = batch.m_referenceCounted->m_primitiveStream.m_unk_8 * video::getIndexTypeSize(batch.m_referenceCounted->m_primitiveStream.m_unk_14);
+        unsigned int indexType = batch.m_referenceCounted->m_primitiveStream.m_unk_14;
 
         SBatchHeader batchHeader;
         batchHeader.magic[0] = 'A';
@@ -205,7 +208,6 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
             batchHeader.attributeMapSize = os::byteswap(batchHeader.attributeMapSize);
             batchHeader.material = os::byteswap(batchHeader.material);
         }
-        unsigned int indexOffset = position;
         batchInfo.write(&batchHeader, sizeof(batchHeader));
 
         for (unsigned char technique = 0; batch.m_unk_8->m_materialRenderer->getTechniqueCount() > technique; ++technique) {
@@ -220,9 +222,9 @@ void CBatchMesh::save(io::IWriteFile *file, video::IVideoDriver *, os::E_ENDIAN 
             streamingInfo.write(&vertexOffset, sizeof(vertexOffset));
             streamingInfo.write(&indexOffset, sizeof(indexOffset));
             vertexOffset += static_cast<unsigned short>(segment->m_unk_26 - segment->m_unk_24) * vertexStride;
-            indexOffset += (segment->m_unk_14 - segment->m_unk_10) * getIndexTypeSize(indexType);
+            indexOffset += (segment->m_unk_14 - segment->m_unk_10) * video::getIndexTypeSize(indexType);
         }
-        position += indexSize * indexCount;
+        position += indexDataSize;
     }
 
     if (withStreamingInfo)
@@ -315,7 +317,7 @@ void CBatchMesh::load(io::IReadFile *file, video::IVideoDriver *driver, io::IFil
         batch.m_unk_8 = video::CMaterialVertexAttributeMap::allocate(batch.m_unk_4->m_unk_4);
         for (unsigned char technique = 0; batch.m_unk_8->m_materialRenderer->getTechniqueCount() > technique; ++technique) {
             for (unsigned char pass = 0; batch.m_unk_8->m_materialRenderer->getTechnique(technique).getPassCount() > pass; ++pass) {
-                batch.m_unk_8->set(technique, pass, new video::CVertexAttributeMap(boost::intrusive_ptr<const video::CVertexStreams>()));
+                batch.m_unk_8->set(technique, pass, new video::CVertexAttributeMap(0));
                 for (unsigned int j = 0; j != VERTEX_ATTRIBUTE_COUNT; ++j) {
                     unsigned char stream;
                     batchInfo->read(&stream, 1);
@@ -325,22 +327,22 @@ void CBatchMesh::load(io::IReadFile *file, video::IVideoDriver *driver, io::IFil
         }
 
         if (batchHeader.segmentCount) {
-            SSegment first(0, 0, 0, 0, 0, 0, 0);
+            SSegment first;
             first.load(segmentsInfo, swap);
             first.m_unk_0 = &m_unk_14;
             first.m_meshBuffer = 0;
-            batch.m_unk_C = first.m_unk_4;
-            unsigned char *data = &m_unk_8[first.m_unk_4 * m_unk_70];
+            const unsigned int firstSegment = first.m_unk_4;
+            batch.m_unk_C = firstSegment;
+            unsigned char *data = &m_unk_8[firstSegment * m_unk_70];
             reinterpret_cast<SSegment *>(data)->clone(first);
             loadSegmentExtraData(data + sizeof(SSegment), segmentsInfo, swap);
             data += m_unk_70;
-            for (unsigned int j = 1; j < batchHeader.segmentCount; ++j) {
+            for (unsigned int j = 1; j < batchHeader.segmentCount; ++j, data += m_unk_70) {
                 SSegment *segment = reinterpret_cast<SSegment *>(data);
                 segment->load(segmentsInfo, swap);
                 segment->m_unk_0 = &m_unk_14;
                 segment->m_meshBuffer = 0;
                 loadSegmentExtraData(data + sizeof(SSegment), segmentsInfo, swap);
-                data += m_unk_70;
             }
         }
         batch.m_unk_E = batch.m_unk_C + batchHeader.segmentCount;
@@ -357,6 +359,7 @@ void CBatchMesh::load(io::IReadFile *file, video::IVideoDriver *driver, io::IFil
 int CBatchMesh::sort(const video::IVideoDriver *driver)
 {
     typedef std::vector<unsigned int, core::SProcessBufferAllocator<unsigned int> > IndexList;
+    const CBatchMesh *const self = this; // for reading only
 
     m_unk_68 = 0;
     m_unk_74 = true;
@@ -367,7 +370,7 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
     unsigned int staticCount = 0;
     const unsigned int batchCount = order.size();
     for (unsigned int i = 0; i != batchCount; ++i) {
-        const unsigned int count = m_unk_20[i].getSegmentCount();
+        const unsigned int count = self->m_unk_20[i].getSegmentCount();
         m_unk_20[i].m_unk_10 = 0;
 
         IndexList oldIndices;
@@ -392,23 +395,25 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
             unsigned int movedIndexCount = 0;
             unsigned short vertexStart = 0;
             unsigned int indexStart = 0;
-            const unsigned int last = count - 1;
             unsigned int end = count;
             unsigned int position = 0;
+            unsigned int movedVertexSize = 0;
+            unsigned int movedIndex = 0;
             while (position < end) {
-                const SSegment &segment = getSegment(i, position);
+                const SSegment &segment = self->getSegment(i, position);
                 if (segment.m_meshBuffer) {
                     --end;
                     movedVertexCount += segment.m_unk_26 - segment.m_unk_24;
                     movedIndexCount += segment.m_unk_14 - segment.m_unk_10;
                     const SSegment moved = segment;
                     const unsigned int movedIndex = oldIndices[position];
-                    for (unsigned int j = position; j < last; ++j) {
-                        getSegment(i, j) = getSegment(i, j + 1);
+                    for (unsigned int j = position; j < count - 1; ++j) {
+                        SSegment &dst = getSegment(i, j);
+                        dst = getSegment(i, j + 1);
                         oldIndices[j] = oldIndices[j + 1];
                     }
-                    getSegment(i, last) = moved;
-                    oldIndices[last] = movedIndex;
+                    getSegment(i, count - 1) = moved;
+                    oldIndices[count - 1] = movedIndex;
                 } else {
                     vertexStart += segment.m_unk_26 - segment.m_unk_24;
                     indexStart += segment.m_unk_14 - segment.m_unk_10;
@@ -426,8 +431,6 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
             video::CPrimitiveStream::SMapBuffer<unsigned short> indexMap(m_unk_20[i].m_referenceCounted->m_primitiveStream, video::EBMA_5);
             unsigned short *const indices = indexMap.m_unk_4;
 
-            unsigned int movedVertexSize = 0;
-            unsigned int movedIndex = 0;
             for (unsigned int j = end; j < count; ++j) {
                 SSegment &segment = getSegment(i, j);
                 const unsigned short vertexCount = segment.m_unk_26 - segment.m_unk_24;
@@ -458,7 +461,7 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
                 const unsigned short vertexCount = segment.m_unk_26 - segment.m_unk_24;
                 memmove(vertices + stride * staticVertexStart, vertices + segment.m_unk_24 * stride, vertexCount * stride);
                 const unsigned short oldVertexStart = segment.m_unk_24;
-                const unsigned short offset = staticVertexStart - oldVertexStart;
+                const int offset = static_cast<int>(staticVertexStart) - static_cast<int>(oldVertexStart);
                 segment.m_unk_26 = segment.m_unk_26 - oldVertexStart + staticVertexStart;
                 segment.m_unk_28 = segment.m_unk_28 - oldVertexStart + staticVertexStart;
                 segment.m_unk_24 = staticVertexStart;
@@ -466,7 +469,7 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
                 const unsigned short *source = indices + segment.m_unk_10;
                 unsigned short *target = indices + staticIndexStart;
                 for (unsigned short *const targetEnd = target + indexCount; target != targetEnd; ++target, ++source)
-                    *target = offset + *source;
+                    *target = static_cast<unsigned short>(offset + *source);
                 segment.m_unk_14 += staticIndexStart - segment.m_unk_10;
                 segment.m_unk_18 += staticIndexStart - segment.m_unk_10;
                 segment.m_unk_10 = staticIndexStart;
@@ -483,9 +486,8 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
 
         for (unsigned int j = 0; j != count; ++j) {
             const SSegment *segment = segments[j];
-            SSegmentInfo &info = const_cast<SSegmentInfo &>((*segment->m_unk_0)[segment->m_unk_4]);
-            info.m_unk_0 = i;
-            info.m_unk_4 = j;
+            const_cast<SSegmentInfo &>((*segment->m_unk_0)[segment->m_unk_4]).m_unk_0 = i;
+            const_cast<SSegmentInfo &>((*segment->m_unk_0)[segment->m_unk_4]).m_unk_4 = j;
             if (segment->m_meshBuffer) {
                 video::CDriverBinding *binding = segment->m_meshBuffer->m_unk_24;
                 binding->m_unk_18 = this;
@@ -497,8 +499,10 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
 
     m_unk_2C.resize(staticCount);
     core::aabbox3df *box = &m_unk_2C[0];
-    for (std::vector<unsigned char, core::SAllocator<unsigned char> >::iterator it = m_unk_8.begin(); it != m_unk_8.end(); it += m_unk_70) {
-        SSegment &segment = reinterpret_cast<SSegment &>(*it);
+    const unsigned int stride = m_unk_70;
+    unsigned char *const end = &*m_unk_8.end();
+    for (unsigned char *data = &m_unk_8[0]; data != end; data += stride) {
+        SSegment &segment = *reinterpret_cast<SSegment *>(data);
         if (!segment.m_meshBuffer) {
             segment.setBoundingBox(box);
             ++box;
@@ -509,11 +513,12 @@ int CBatchMesh::sort(const video::IVideoDriver *driver)
 
 int CBatchMesh::sortBatches(const video::IVideoDriver *, unsigned int *order)
 {
-    unsigned int count = m_unk_20.size();
-    for (unsigned int i = 0; i != count; ++i)
-        order[i] = i;
     unsigned int i = 0;
-    while (count > i) {
+    unsigned int count = m_unk_20.size();
+    for (unsigned int i = 0; i < count; ++i)
+        order[i] = i;
+    i = 0;
+    while (i < count) {
         if (m_unk_20[i].m_unk_4->getBlendEnable()) {
             --count;
             std::swap(m_unk_20[count], m_unk_20[i]);
@@ -524,6 +529,7 @@ int CBatchMesh::sortBatches(const video::IVideoDriver *, unsigned int *order)
     }
     return count;
 }
+
 
 void CBatchMesh::setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial> &material, const boost::intrusive_ptr<video::CMaterialVertexAttributeMap> &attributeMap)
 {

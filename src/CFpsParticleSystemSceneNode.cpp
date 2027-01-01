@@ -408,17 +408,17 @@ void CFpsParticleSystemSceneNode::Deserialize(CMemoryStream &stream)
     reinterpret_cast<CMaterialParameters *>(material.get())->setParameter(
         material->m_unk_4->getParameterID(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0), 0, texture);
 
+    delete materialPath;
     delete textureName;
     delete materialName;
-    delete materialPath;
 }
 
 void CFpsParticleSystemSceneNode::SetUVMapping(glitch::core::rectf mapping)
 {
-    m_uvMapping = mapping.m_unk_0;
-    m_unk_13C = mapping.m_unk_4;
-    m_unk_140 = mapping.m_unk_8;
-    m_unk_144 = mapping.m_unk_C;
+    m_uvMapping = mapping.UpperLeftCorner.X;
+    m_unk_13C = mapping.UpperLeftCorner.Y;
+    m_unk_140 = mapping.LowerRightCorner.X;
+    m_unk_144 = mapping.LowerRightCorner.Y;
     reallocateBuffers(false, true);
 }
 

@@ -4,36 +4,72 @@
 
 int FlashArrowMenu::DetermineActiveIndexAfterSlide()
 {
-    if (m_unk_10.empty() || m_unk_1C.empty())
+    if (m_unk_10.empty() || m_unk_1C.begin() == m_unk_1C.end())
         return -1;
 
-    if (m_unk_10.size() != m_unk_1C.size())
+    const int count = (int)m_unk_10.size();
+    if (count != (int)m_unk_1C.size())
         return -1;
 
-    const int step = m_unk_170;
-    int bestDistance = -1;
+    const int current = m_currentMenuIndex;
     int bestIndex = -1;
 
-    for (int index = m_currentMenuIndex + step;
-         index >= 0 && index < (int)m_unk_1C.size();
-         index += step)
+    if (m_unk_184)
     {
-        int difference;
-
-        if (m_unk_184)
-            difference = m_unk_15C - m_unk_1C[index].Y;
-        else
-            difference = m_unk_158 - m_unk_1C[index].X;
-
-        const int distance = difference < 0 ? -difference : difference;
-        if (bestDistance == -1 || distance < bestDistance)
+        int bestDistance = -1;
+        const int step = m_unk_170;
+        for (int index = current + step;
+             index >= 0 && index < count;
+             index += step)
         {
-            bestDistance = distance;
-            bestIndex = index;
+            const glitch::core::position2d<int> &item = m_unk_1C[index];
+            if (bestDistance == -1)
+            {
+                const int difference = m_unk_15C - item.Y;
+                bestDistance = difference < 0 ? -difference : difference;
+                bestIndex = index;
+            }
+            else
+            {
+                const int difference = m_unk_15C - item.Y;
+                const int distance = difference < 0 ? -difference : difference;
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = index;
+                }
+            }
+        }
+    }
+    else
+    {
+        int bestDistance = -1;
+        const int step = m_unk_170;
+        for (int index = current + step;
+             index >= 0 && index < count;
+             index += step)
+        {
+            const glitch::core::position2d<int> &item = m_unk_1C[index];
+            if (bestDistance == -1)
+            {
+                const int difference = m_unk_158 - item.X;
+                bestDistance = difference < 0 ? -difference : difference;
+                bestIndex = index;
+            }
+            else
+            {
+                const int difference = m_unk_158 - item.X;
+                const int distance = difference < 0 ? -difference : difference;
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestIndex = index;
+                }
+            }
         }
     }
 
-    if (bestIndex >= 0 && bestIndex < (int)m_unk_1C.size())
+    if (bestIndex >= 0 && bestIndex < count)
         return bestIndex;
 
     return -1;
@@ -48,10 +84,38 @@ void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bo
         return;
 
     FlashManager *manager = FlashManager::GetInstance();
-    const float xScale = manager->m_unk_B4;
     const float yScale = manager->m_unk_B8;
+    const float xScale = manager->m_unk_B4;
 
-    if (m_unk_184)
+    if (!m_unk_184)
+    {
+        for (size_t index = 0; index < m_unk_1C.size(); ++index)
+        {
+            if ((int)index == contentIndex)
+            {
+                m_unk_1C[index].X = m_unk_158;
+                m_unk_1C[index].Y = m_unk_15C;
+                if (setPositions)
+                    manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
+                continue;
+            }
+
+            const float spacing = (float)(m_unk_138.LowerRightCorner.X - m_unk_138.UpperLeftCorner.X) + (float)m_unk_130 / xScale;
+
+            if ((int)index < contentIndex)
+            {
+                m_unk_1C[index].X = (int)((float)m_unk_158 - (float)(contentIndex - (int)index) * spacing);
+            }
+            else
+            {
+                m_unk_1C[index].X = (int)((float)m_unk_158 + (float)((int)index - contentIndex) * spacing);
+            }
+
+            m_unk_1C[index].Y = m_unk_15C;
+            manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
+        }
+    }
+    else
     {
         for (size_t index = 0; index < m_unk_1C.size(); ++index)
         {
@@ -65,7 +129,7 @@ void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bo
             }
 
             m_unk_1C[index].X = m_unk_158;
-            const float spacing = (float)(m_unk_138.m_unk_C - m_unk_138.m_unk_4) + (float)m_unk_130 / yScale;
+            const float spacing = (float)(m_unk_138.LowerRightCorner.Y - m_unk_138.UpperLeftCorner.Y) + (float)m_unk_130 / yScale;
 
             if ((int)index < contentIndex)
             {
@@ -84,34 +148,6 @@ void FlashArrowMenu::SetContentPositions(int contentIndex, bool setPositions, bo
             FlashManager *visibleManager = FlashManager::GetInstance();
             for (size_t index = 0; index < m_unk_10.size(); ++index)
                 visibleManager->SetVisible(m_unk_10[index].c_str(), true, false);
-        }
-    }
-    else
-    {
-        for (size_t index = 0; index < m_unk_1C.size(); ++index)
-        {
-            if ((int)index == contentIndex)
-            {
-                m_unk_1C[index].X = m_unk_158;
-                m_unk_1C[index].Y = m_unk_15C;
-                if (setPositions)
-                    manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
-                continue;
-            }
-
-            const float spacing = (float)(m_unk_138.m_unk_8 - m_unk_138.m_unk_0) + (float)m_unk_130 / xScale;
-
-            if ((int)index < contentIndex)
-            {
-                m_unk_1C[index].X = (int)((float)m_unk_158 - (float)(contentIndex - (int)index) * spacing);
-            }
-            else
-            {
-                m_unk_1C[index].X = (int)((float)m_unk_158 + (float)((int)index - contentIndex) * spacing);
-            }
-
-            m_unk_1C[index].Y = m_unk_15C;
-            manager->SetPosition(m_unk_10[index].c_str(), m_unk_1C[index].X, m_unk_1C[index].Y);
         }
     }
 }

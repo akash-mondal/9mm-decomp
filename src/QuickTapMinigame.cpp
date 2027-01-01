@@ -7,9 +7,7 @@
 
 extern int g_ScreenW;
 extern int g_ScreenH;
-
 enum { EVENT_QUICK_TAP_FINISHED = 0x22 };
-
 QuickTapMinigame *QuickTapMinigame::Singleton;
 
 void QuickTapMinigame::StartGame(bool twoButtons, int gameDuration, int targetCount)

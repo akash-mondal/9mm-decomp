@@ -165,9 +165,13 @@ void SlomoButton::Drag(int x, int y)
         positionX += x > 0 ? distance : -distance;
     } else {
         const float slope = static_cast<float>(glitch::core::abs_(x)) / static_cast<float>(glitch::core::abs_(y));
-        const float offsetY = sqrtf(distance * distance / (slope * slope + 1.0f));
-        positionY += y > 0 ? static_cast<int>(offsetY) : static_cast<int>(-offsetY);
-        positionX += x > 0 ? static_cast<int>(slope * offsetY) : -static_cast<int>(slope * offsetY);
+        if (slope == 2147483648.0f) {
+            positionX += x > 0 ? distance : -distance;
+        } else {
+            const float offsetY = sqrtf(distance * distance / (slope * slope + 1.0f));
+            positionY += y > 0 ? static_cast<int>(offsetY) : static_cast<int>(-offsetY);
+            positionX += x > 0 ? static_cast<int>(slope * offsetY) : -static_cast<int>(slope * offsetY);
+        }
     }
     m_unk_50.SetPosition(positionX, positionY);
 }
@@ -205,14 +209,14 @@ bool SlomoButton::IsPointIn(int x, int y) const
 
 void SlomoButton::SetBounds(glitch::core::recti *bounds, int x, int y)
 {
-    int height = bounds->m_unk_C - bounds->m_unk_4;
-    int width = bounds->m_unk_8 - bounds->m_unk_0;
+    int height = bounds->LowerRightCorner.Y - bounds->UpperLeftCorner.Y;
+    int width = bounds->LowerRightCorner.X - bounds->UpperLeftCorner.X;
     int halfWidth = width / 2;
-    bounds->m_unk_0 = x - halfWidth;
+    bounds->UpperLeftCorner.X = x - halfWidth;
     int halfHeight = height / 2;
-    bounds->m_unk_4 = y - halfHeight;
-    bounds->m_unk_8 = x + halfWidth;
-    bounds->m_unk_C = y + halfHeight;
+    bounds->UpperLeftCorner.Y = y - halfHeight;
+    bounds->LowerRightCorner.X = x + halfWidth;
+    bounds->LowerRightCorner.Y = y + halfHeight;
 }
 
 glitch::core::recti &SlomoButton::GetBounds()

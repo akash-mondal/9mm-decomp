@@ -165,9 +165,9 @@ void STransformPositionComponent::setConvertType(void *)
 {
     if (definitelyIdentityMatrix)
         return;
-    const vector3df offset = *m_offset;
+    vector3df offset = *m_offset;
     const float x = offset.X * M[0] + offset.Y * M[4] + offset.Z * M[8] + M[12];
-    const float y = offset.X * M[1] + offset.Y * M[5] + offset.Z * M[9] + M[13];
+    const float y = offset.X * pointer()[1] + offset.Y * M[5] + offset.Z * M[9] + M[13];
     const float z = offset.X * M[2] + offset.Y * M[6] + offset.Z * M[10] + M[14];
     M[12] = x;
     M[13] = y;
@@ -175,5 +175,6 @@ void STransformPositionComponent::setConvertType(void *)
     definitelyIdentityMatrix = false;
     postScale(*m_scale);
 }
+
 
 }}

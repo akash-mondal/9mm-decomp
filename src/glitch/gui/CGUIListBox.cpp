@@ -479,11 +479,11 @@ void CGUIListBox::draw()
 	// draw items
 
 	core::recti clientClip(m_unk_24);
-	clientClip.m_unk_4 += 1;
-	clientClip.m_unk_0 += 1;
+	clientClip.UpperLeftCorner.Y += 1;
+	clientClip.UpperLeftCorner.X += 1;
 	if (m_cguiScrollBar->isVisible())
-		clientClip.m_unk_8 = m_unk_24.m_unk_8 - skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
-	clientClip.m_unk_C -= 1;
+		clientClip.LowerRightCorner.X = m_unk_24.LowerRightCorner.X - skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
+	clientClip.LowerRightCorner.Y -= 1;
 	clientClip.clipAgainst(m_unk_34);
 
 	skin->draw3DSunkenPane(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), true,
@@ -493,33 +493,33 @@ void CGUIListBox::draw()
 		clientClip.clipAgainst(*clipRect);
 
 	frameRect = m_unk_24;
-	frameRect.m_unk_0 += 1;
+	frameRect.UpperLeftCorner.X += 1;
 	if (m_cguiScrollBar->isVisible())
-		frameRect.m_unk_8 = m_unk_24.m_unk_8 - skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
+		frameRect.LowerRightCorner.X = m_unk_24.LowerRightCorner.X - skin->getSize(EGUIDS_SCROLL_BAR_SIZE);
 
-	frameRect.m_unk_C = m_unk_24.m_unk_4 + m_unk_CC;
+	frameRect.LowerRightCorner.Y = m_unk_24.UpperLeftCorner.Y + m_unk_CC;
 
-	frameRect.m_unk_4 -= m_cguiScrollBar->getPos();
-	frameRect.m_unk_C -= m_cguiScrollBar->getPos();
+	frameRect.UpperLeftCorner.Y -= m_cguiScrollBar->getPos();
+	frameRect.LowerRightCorner.Y -= m_cguiScrollBar->getPos();
 
 	bool hl = (m_unk_F8 || m_cguiEnvironment->hasFocus(this) || m_cguiEnvironment->hasFocus(m_cguiScrollBar));
 
 	for (int i=0; i<(int)m_unk_BC.size(); ++i)
 	{
-		if (frameRect.m_unk_C >= m_unk_24.m_unk_4 &&
-			frameRect.m_unk_4 <= m_unk_24.m_unk_C)
+		if (frameRect.LowerRightCorner.Y >= m_unk_24.UpperLeftCorner.Y &&
+			frameRect.UpperLeftCorner.Y <= m_unk_24.LowerRightCorner.Y)
 		{
 			if (i == m_selected && hl)
 				skin->draw2DRectangle(this, skin->getColor(EGUIDC_HIGHLIGHT), frameRect, &clientClip);
 
 			core::recti textRect = frameRect;
-			textRect.m_unk_0 += 3;
+			textRect.UpperLeftCorner.X += 3;
 
 			if (m_referenceCounted)
 			{
 				if (m_iguiSpriteBank && (m_unk_BC[i].m_unk_4 > -1))
 				{
-					core::position2d<int> iconPos = core::position2d<int>(textRect.m_unk_0, textRect.m_unk_4);
+					core::position2d<int> iconPos = core::position2d<int>(textRect.UpperLeftCorner.X, textRect.UpperLeftCorner.Y);
 					iconPos.Y += textRect.getHeight() / 2;
 					iconPos.X += m_unk_D4/2;
 
@@ -538,7 +538,7 @@ void CGUIListBox::draw()
 					}
 				}
 
-				textRect.m_unk_0 += m_unk_D4+3;
+				textRect.UpperLeftCorner.X += m_unk_D4+3;
 
 				if ( i==m_selected && hl )
 				{
@@ -554,12 +554,12 @@ void CGUIListBox::draw()
 						false, true, &clientClip);
 				}
 
-				textRect.m_unk_0 -= m_unk_D4+3;
+				textRect.UpperLeftCorner.X -= m_unk_D4+3;
 			}
 		}
 
-		frameRect.m_unk_4 += m_unk_CC;
-		frameRect.m_unk_C += m_unk_CC;
+		frameRect.UpperLeftCorner.Y += m_unk_CC;
+		frameRect.LowerRightCorner.Y += m_unk_CC;
 	}
 
 	IGUIElement::draw();
@@ -718,7 +718,7 @@ void CGUIListBox::selectNew(int ypos, bool onlyHover)
 
 	// find new selected item.
 	if (m_unk_CC!=0)
-		m_selected = ((ypos - m_unk_24.m_unk_4 - 1) + m_cguiScrollBar->getPos()) / m_unk_CC;
+		m_selected = ((ypos - m_unk_24.UpperLeftCorner.Y - 1) + m_cguiScrollBar->getPos()) / m_unk_CC;
 
 	if (m_selected<0)
 		m_selected = 0;

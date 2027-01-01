@@ -94,13 +94,13 @@ void DriverCallbackSourceInterface::Reset()
 void DriverCallbackSourceInterface::FreeDisposableData(int byteCount, int &freeBuffers, int &freeBytes)
 {
     m_mutex.Lock();
-    freeBuffers = 0;
     freeBytes = 0;
+    freeBuffers = 0;
     if (byteCount > 0) {
         int blockSize = m_unk_88;
         int samplesNeeded = (((s_driverCallbackPeriod + 1) * s_driverSampleRate) >> FIXED_SHIFT) + 1;
-        int bytesNeeded = ((samplesNeeded * m_unk_6C) >> FIXED_SHIFT) * blockSize;
-        bytesNeeded += 3 * blockSize;
+        int bytesNeeded = ((samplesNeeded * m_unk_6C) >> FIXED_SHIFT) + 1;
+        bytesNeeded *= 3 * blockSize;
 
         int lastBuffer = -1;
         int lastSize = 0;
@@ -121,37 +121,38 @@ void DriverCallbackSourceInterface::FreeDisposableData(int byteCount, int &freeB
             previouslyAvailable = available;
         }
 
-        index = m_unk_78 != 0 ? m_unk_78 - 1 : m_bufferCount - 1;
+        index = m_unk_78 == 0 ? m_bufferCount - 1 : m_unk_78 - 1;
         int found = 0;
         for (int i = 0; i < m_bufferCount; ++i) {
-            if (!m_unk_8C[index].m_unk_14) {
-                int size = m_unk_8C[index].m_unk_4;
-                int consumed = m_unk_88 * m_unk_8C[index].m_unk_10;
+            vox::DriverBuffer &buffer = m_unk_8C[index];
+            if (!buffer.m_unk_14) {
+                int size = buffer.m_unk_4;
+                int consumed = buffer.m_unk_10 * m_unk_88;
                 found += size - consumed;
                 if (index == lastBuffer) {
                     int rest = consumed + found - byteCount;
                     if (lastSize > rest) {
-                        m_unk_8C[index].m_unk_4 = lastSize;
+                        buffer.m_unk_4 = lastSize;
                         if (lastSize == 0) {
-                            m_unk_8C[index].m_unk_14 = true;
+                            buffer.m_unk_14 = true;
                             ++freeBuffers;
                             m_unk_74 = index;
                         } else {
                             m_unk_74 = (index + 1) % m_bufferCount;
                         }
                     } else {
-                        m_unk_8C[index].m_unk_4 = rest;
+                        buffer.m_unk_4 = rest;
                         m_unk_74 = (index + 1) % m_bufferCount;
                     }
                     freeBytes = freeBytes - m_unk_8C[index].m_unk_4 + size;
                     break;
                 }
                 if (byteCount > found) {
-                    m_unk_8C[index].m_unk_14 = true;
+                    buffer.m_unk_14 = true;
                     ++freeBuffers;
                     freeBytes += size;
                 } else {
-                    m_unk_8C[index].m_unk_4 = consumed + found - byteCount;
+                    buffer.m_unk_4 = consumed + found - byteCount;
                     freeBytes = freeBytes - m_unk_8C[index].m_unk_4 + size;
                     m_unk_74 = (index + 1) % m_bufferCount;
                     break;
@@ -167,52 +168,42 @@ void DriverCallbackSourceInterface::FillBuffer(int *output, int sampleCount)
 {
     m_mutex.Lock();
     if (m_unk_7C == STATE_PLAYING && !m_unk_8C[m_unk_78].m_unk_14) {
-        if (m_unk_64 != m_unk_60) {
-            if (__builtin_abs(m_unk_60 - m_unk_64) < __builtin_abs(m_unk_68))
-                m_unk_64 = m_unk_60;
+        const int cur = m_unk_64;
+        const int target = m_unk_60;
+        if (cur != target) {
+            if (__builtin_abs(target - cur) < __builtin_abs(m_unk_68))
+                m_unk_64 = target;
             else
-                m_unk_64 += m_unk_68;
+                m_unk_64 = cur + m_unk_68;
         }
         if (m_unk_3C == 1)
             m_unk_DC = GetDopplerPitch();
-        m_unk_6C = (((m_unk_38 * m_unk_64) >> FIXED_SHIFT) * m_unk_DC) >> FIXED_SHIFT;
+        m_unk_6C = (((m_unk_64 * m_unk_38) >> FIXED_SHIFT) * m_unk_DC) >> FIXED_SHIFT;
         if (m_unk_6C == 0)
             m_unk_6C = 1;
 
         if (m_unk_6C == FIXED_ONE) {
             if (m_unk_3C == 1) {
-                switch (m_unk_44) {
-                case 8:
-                    break;
-                case 16:
+                if (m_unk_44 == 8) {
+                } else if (m_unk_44 == 16) {
                     FillBufferMono16NoInter(output, sampleCount);
-                    break;
                 }
             } else if (m_unk_3C == 2) {
-                switch (m_unk_44) {
-                case 8:
-                    break;
-                case 16:
+                if (m_unk_44 == 8) {
+                } else if (m_unk_44 == 16) {
                     FillBufferStereo16NoInter(output, sampleCount);
-                    break;
                 }
             }
         } else {
             if (m_unk_3C == 1) {
-                switch (m_unk_44) {
-                case 8:
-                    break;
-                case 16:
+                if (m_unk_44 == 8) {
+                } else if (m_unk_44 == 16) {
                     FillBufferMono16(output, sampleCount);
-                    break;
                 }
             } else if (m_unk_3C == 2) {
-                switch (m_unk_44) {
-                case 8:
-                    break;
-                case 16:
+                if (m_unk_44 == 8) {
+                } else if (m_unk_44 == 16) {
                     FillBufferStereo16(output, sampleCount);
-                    break;
                 }
             }
         }
@@ -333,24 +324,40 @@ int DriverCallbackSourceInterface::GetState()
 
 void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCount)
 {
+    int gain;
+    int rightGain;
+    int distanceGain;
+    int span;
+    int samplesNeeded;
+    short *samples;
+    int mixCount;
+    int fadeOutStart;
+    int fadeOutLength;
+    int fadeInEnd;
+    int currentLeft;
+    int currentRight;
+    int leftStep;
+    int rightStep;
+    int leftGain;
+    int directionalGain;
     if (m_unk_7C != STATE_PLAYING)
         return;
     if (m_unk_8C[m_unk_78].m_unk_14)
         return;
 
-    int gain = m_unk_54;
-    int distanceGain = GetDistanceGain();
-    int directionalGain = GetDirectionalGain();
+    gain = m_unk_54;
+    distanceGain = GetDistanceGain();
+    directionalGain = GetDirectionalGain();
     int leftPan;
     int rightPan;
     GetStereoPanning(&leftPan, &rightPan);
     gain = (gain * distanceGain) >> FIXED_SHIFT;
     gain = (gain * directionalGain) >> FIXED_SHIFT;
-    int rightGain = (rightPan * gain) >> FIXED_SHIFT;
-    int leftGain = (leftPan * gain) >> FIXED_SHIFT;
+    rightGain = (rightPan * gain) >> FIXED_SHIFT;
+    leftGain = (leftPan * gain) >> FIXED_SHIFT;
 
-    int span = sampleCount * m_unk_6C;
-    int samplesNeeded = (span >> FIXED_SHIFT) + 3;
+    span = sampleCount * m_unk_6C;
+    samplesNeeded = (span >> FIXED_SHIFT) + 3;
     int position = m_unk_8C[m_unk_78].m_unk_C;
     WorkBuffer *work = DriverCallbackInterface::GetWorkBuffer(samplesNeeded * 4);
     if (work->m_size == 0) {
@@ -359,11 +366,8 @@ void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCoun
     }
     int byteCount = GetWorkData(static_cast<unsigned char *>(work->m_data), samplesNeeded * 2, span);
     int available = ((byteCount / 2) << FIXED_SHIFT) / m_unk_6C;
-    short *samples = static_cast<short *>(work->m_data);
+    samples = static_cast<short *>(work->m_data);
 
-    int mixCount;
-    int fadeOutStart;
-    int fadeOutLength;
     if (sampleCount <= available) {
         fadeOutStart = sampleCount + 1;
         mixCount = sampleCount;
@@ -377,14 +381,12 @@ void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCoun
             fadeOutStart = 0;
         }
     }
-    int fadeInEnd = fadeOutStart;
+    fadeInEnd = fadeOutStart;
     if (fadeOutStart >= m_unk_4C)
         fadeInEnd = m_unk_4C < sampleCount ? m_unk_4C : sampleCount;
 
-    int currentLeft = m_unk_58;
-    int currentRight = m_unk_5C;
-    int leftStep;
-    int rightStep;
+    currentLeft = m_unk_58;
+    currentRight = m_unk_5C;
     if (m_unk_50) {
         leftStep = 0;
         rightStep = 0;
@@ -400,7 +402,7 @@ void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCoun
         rightStep = 0;
     }
 
-    if (fadeInEnd != 0 || fadeOutLength > 0) {
+    if (leftStep != 0 || rightStep != 0 || fadeOutLength > 0) {
         for (int i = 0; i < mixCount; ++i) {
             if (i == fadeOutStart) {
                 leftStep = -__builtin_abs(currentLeft / fadeOutLength);
@@ -435,29 +437,39 @@ void DriverCallbackSourceInterface::FillBufferMono16(int *output, int sampleCoun
 
 void DriverCallbackSourceInterface::FillBufferMono16NoInter(int *output, int sampleCount)
 {
+    int mixCount;
+    int bufferSamples;
+    int rightGain;
+    int fadeOutStart;
+    int fadeOutLength;
+    int fadeInEnd;
+    int currentLeft;
+    int currentRight;
+    int leftStep;
+    int rightStep;
+    int mixed;
+    int leftGain;
     if (m_unk_7C != STATE_PLAYING)
         return;
     if (m_unk_8C[m_unk_78].m_unk_14)
         return;
+    int gain = m_unk_54;
     if (m_unk_8C[m_unk_78].m_unk_C != 0) {
         ++m_unk_8C[m_unk_78].m_unk_10;
         m_unk_8C[m_unk_78].m_unk_C = 0;
     }
 
-    int gain = m_unk_54;
     int distanceGain = GetDistanceGain();
     int directionalGain = GetDirectionalGain();
+    gain = (gain * distanceGain) >> FIXED_SHIFT;
+    gain = (gain * directionalGain) >> FIXED_SHIFT;
     int leftPan;
     int rightPan;
     GetStereoPanning(&leftPan, &rightPan);
-    gain = (gain * distanceGain) >> FIXED_SHIFT;
-    gain = (gain * directionalGain) >> FIXED_SHIFT;
-    int rightGain = (gain * rightPan) >> FIXED_SHIFT;
-    int leftGain = (gain * leftPan) >> FIXED_SHIFT;
+    rightGain = (gain * rightPan) >> FIXED_SHIFT;
+    leftGain = (gain * leftPan) >> FIXED_SHIFT;
 
     int available = GetNbAvailableSamples(sampleCount);
-    int fadeOutStart;
-    int fadeOutLength;
     if (sampleCount <= available) {
         fadeOutStart = sampleCount + 1;
         fadeOutLength = 0;
@@ -469,14 +481,13 @@ void DriverCallbackSourceInterface::FillBufferMono16NoInter(int *output, int sam
             fadeOutStart = 0;
         }
     }
-    int fadeInEnd = fadeOutStart;
+    fadeInEnd = fadeOutStart;
     if (fadeOutStart >= m_unk_4C)
         fadeInEnd = m_unk_4C < sampleCount ? m_unk_4C : sampleCount;
 
-    int currentLeft = m_unk_58;
-    int currentRight = m_unk_5C;
-    int leftStep;
-    int rightStep;
+    mixed = 0;
+    currentLeft = m_unk_58;
+    currentRight = m_unk_5C;
     if (m_unk_50) {
         leftStep = 0;
         rightStep = 0;
@@ -492,11 +503,10 @@ void DriverCallbackSourceInterface::FillBufferMono16NoInter(int *output, int sam
         rightStep = 0;
     }
 
-    int mixed = 0;
     while (sampleCount > 0) {
         DriverBuffer *buffer = &m_unk_8C[m_unk_78];
-        int bufferSamples = (buffer->m_unk_4 >> 1) - buffer->m_unk_10;
-        int mixCount = bufferSamples < sampleCount ? bufferSamples : sampleCount;
+        bufferSamples = (buffer->m_unk_4 >> 1) - buffer->m_unk_10;
+        mixCount = bufferSamples < sampleCount ? bufferSamples : sampleCount;
         short *samples = static_cast<short *>(buffer->m_unk_0) + buffer->m_unk_10;
         if (leftStep != 0 || rightStep != 0 || fadeOutLength > 0) {
             for (int i = 0; i < mixCount; ++i) {
@@ -681,25 +691,32 @@ int DriverCallbackSourceInterface::GetDopplerPitch()
 
 void DriverCallbackSourceInterface::GetStereoPanning(int *left, int *right)
 {
-    float cosine = 0.0f;
+    float cosine;
+    float x, y, z, distance;
     if (m_unk_BC) {
-        float x = m_unk_98;
-        float y = m_unk_9C;
-        float z = m_unk_A0;
-        float distance = sqrtf(x * x + y * y + z * z);
+        cosine = 0.0f;
+        x = m_unk_98;
+        y = m_unk_9C;
+        z = m_unk_A0;
+        distance = sqrtf(x * x + y * y + z * z);
         if (distance > 0.0f)
             cosine = x / distance;
     } else {
-        float x = m_unk_98 - s_listenerParameters.m_position.x;
-        float y = m_unk_9C - s_listenerParameters.m_position.y;
-        float z = m_unk_A0 - s_listenerParameters.m_position.z;
-        float distance = sqrtf(x * x + y * y + z * z);
-        VoxVector3f front = s_listenerParameters.m_orientation.m_front;
-        VoxVector3f up = s_listenerParameters.m_orientation.m_up;
+        cosine = 0.0f;
+        x = m_unk_98 - s_listenerParameters.m_position.x;
+        y = m_unk_9C - s_listenerParameters.m_position.y;
+        z = m_unk_A0 - s_listenerParameters.m_position.z;
+        distance = sqrtf(x * x + y * y + z * z);
+        const float frontY = s_listenerParameters.m_orientation.m_front.y;
+        const float upZ = s_listenerParameters.m_orientation.m_up.z;
+        const float frontZ = s_listenerParameters.m_orientation.m_front.z;
+        const float upY = s_listenerParameters.m_orientation.m_up.y;
+        const float upX = s_listenerParameters.m_orientation.m_up.x;
+        const float frontX = s_listenerParameters.m_orientation.m_front.x;
         if (distance > 0.0f) {
-            float sideX = front.y * up.z - up.y * front.z;
-            float sideY = front.z * up.x - up.z * front.x;
-            float sideZ = up.y * front.x - front.y * up.x;
+            float sideX = frontY * upZ - upY * frontZ;
+            float sideY = frontZ * upX - upZ * frontX;
+            float sideZ = upY * frontX - frontY * upX;
             float sideLength = sqrtf(sideX * sideX + sideY * sideY + sideZ * sideZ);
             if (sideLength > 0.0f)
                 cosine = x / distance * (sideX / sideLength) + y / distance * (sideY / sideLength)
@@ -803,10 +820,11 @@ unsigned int DriverCallbackSourceInterface::GetWorkData(unsigned char *output, i
         return 0;
 
     while (bytesLeft > 0) {
-        int consumed = m_unk_8C[m_unk_78].m_unk_10 * m_unk_88;
+        unsigned int consumed = m_unk_8C[m_unk_78].m_unk_10 * m_unk_88;
         int available = m_unk_8C[m_unk_78].m_unk_4 - consumed;
+        const int done = byteCount - bytesLeft;
         if (bytesLeft < available) {
-            memcpy(output + (byteCount - bytesLeft), static_cast<char *>(m_unk_8C[m_unk_78].m_unk_0) + consumed,
+            memcpy(output + done, static_cast<char *>(m_unk_8C[m_unk_78].m_unk_0) + consumed,
                    bytesLeft);
             m_unk_8C[m_unk_78].m_unk_C += step;
             m_unk_8C[m_unk_78].m_unk_10 += m_unk_8C[m_unk_78].m_unk_C >> FIXED_SHIFT;
@@ -815,7 +833,7 @@ unsigned int DriverCallbackSourceInterface::GetWorkData(unsigned char *output, i
             break;
         }
 
-        unsigned char *target = output + (byteCount - bytesLeft);
+        unsigned char *target = output + done;
         memcpy(target, static_cast<char *>(m_unk_8C[m_unk_78].m_unk_0) + consumed, available);
         bytesLeft -= available;
         m_unk_8C[m_unk_78].m_unk_C += step;
@@ -828,8 +846,8 @@ unsigned int DriverCallbackSourceInterface::GetWorkData(unsigned char *output, i
             // the sample after the last one is needed for the interpolation
             int next = (m_unk_78 + 1) % m_bufferCount;
             if (m_unk_8C[next].m_unk_14) {
-                m_unk_8C[m_unk_78].m_unk_14 = true;
                 m_unk_78 = (m_unk_78 + 1) % m_bufferCount;
+                m_unk_8C[m_unk_78].m_unk_14 = true;
             } else if (bytesLeft > 0) {
                 memcpy(target + available, m_unk_8C[next].m_unk_0, m_unk_88);
                 bytesLeft -= m_unk_88;
@@ -953,16 +971,16 @@ void DriverCallbackInterface::_Set3DParameter(int parameter, void *data)
 {
     switch (parameter) {
     case 0:
-        m_unk_40 = *static_cast<float *>(data);
+        memcpy(&m_unk_40, data, sizeof(float));
         break;
     case 1:
-        m_unk_44 = *static_cast<float *>(data);
+        memcpy(&m_unk_44, data, sizeof(float));
         break;
     case 2:
-        m_unk_48 = *static_cast<int *>(data);
+        memcpy(&m_unk_48, data, sizeof(int));
         break;
     case 3:
-        m_unk_4C = *static_cast<int *>(data);
+        memcpy(&m_unk_4C, data, sizeof(int));
         break;
     case 4:
         m_unk_50.m_position = *static_cast<VoxVector3f *>(data);
@@ -971,7 +989,7 @@ void DriverCallbackInterface::_Set3DParameter(int parameter, void *data)
         m_unk_50.m_velocity = *static_cast<VoxVector3f *>(data);
         break;
     case 6:
-        m_unk_50.m_orientation = *static_cast<ListenerOrientation *>(data);
+        memcpy(&m_unk_50.m_orientation, data, sizeof(m_unk_50.m_orientation));
         break;
     default:
         printf("[VOX W%d] Driver doesn't support property %d\n", 4, parameter);
@@ -1078,7 +1096,8 @@ void DriverCallbackInterface::FillBuffer(short *output, int sampleCount)
 void DriverCallbackInterface::_FillBuffer(short *output, int sampleCount)
 {
     int valueCount = sampleCount * 2;
-    DriverCallbackSourceInterface::SetGeneral3DParameters(m_unk_50, m_unk_48, m_unk_40, m_unk_4C, m_unk_44);
+    const ListenerParameters listener = m_unk_50;
+    DriverCallbackSourceInterface::SetGeneral3DParameters(listener, m_unk_48, m_unk_40, m_unk_4C, m_unk_44);
 
     if (sampleCount > m_sMixingBuffer.m_size) {
         if (m_sMixingBuffer.m_data)
@@ -1143,10 +1162,13 @@ void DriverCallbackSourceInterface::SetDriverCallbackPeriod(float period)
 
 void DriverCallbackSourceInterface::FillBufferStereo16NoInter(int *output, int sampleCount)
 {
-    if (m_unk_7C != STATE_PLAYING)
+    int mixCount;
+    if (m_unk_7C != STATE_PLAYING) {
         return;
-    if (m_unk_8C[m_unk_78].m_unk_14)
+    }
+    if (m_unk_8C[m_unk_78].m_unk_14) {
         return;
+    }
     if (m_unk_8C[m_unk_78].m_unk_C != 0) {
         ++m_unk_8C[m_unk_78].m_unk_10;
         m_unk_8C[m_unk_78].m_unk_C = 0;
@@ -1167,15 +1189,17 @@ void DriverCallbackSourceInterface::FillBufferStereo16NoInter(int *output, int s
         }
     }
     int fadeInEnd = fadeOutStart;
-    if (fadeOutStart >= m_unk_4C)
+    if (fadeOutStart >= m_unk_4C) {
         fadeInEnd = m_unk_4C < sampleCount ? m_unk_4C : sampleCount;
+    }
 
     int gain = m_unk_58;
     int step;
     if (m_unk_50) {
         step = 0;
-        if (fadeInEnd > 0)
+        if (fadeInEnd > 0) {
             step = (m_unk_54 - gain) / fadeInEnd;
+        }
     } else {
         m_unk_50 = true;
         gain = m_unk_54;
@@ -1185,15 +1209,17 @@ void DriverCallbackSourceInterface::FillBufferStereo16NoInter(int *output, int s
     int mixed = 0;
     while (sampleCount > 0) {
         DriverBuffer *buffer = &m_unk_8C[m_unk_78];
-        int bufferSamples = (buffer->m_unk_4 >> 2) - buffer->m_unk_10;
-        int mixCount = bufferSamples < sampleCount ? bufferSamples : sampleCount;
+        const int &bufferSamples = (buffer->m_unk_4 >> 2) - buffer->m_unk_10;
+        mixCount = bufferSamples < sampleCount ? bufferSamples : sampleCount;
         short *samples = static_cast<short *>(buffer->m_unk_0) + buffer->m_unk_10 * 2;
         if (step != 0 || fadeOutLength > 0) {
             for (int i = 0; i < mixCount; ++i) {
-                if (mixed == fadeOutStart)
+                if (mixed == fadeOutStart) {
                     step = -__builtin_abs(gain / fadeOutLength);
-                if (mixed < fadeInEnd || mixed >= fadeOutStart)
+                }
+                if (mixed < fadeInEnd || mixed >= fadeOutStart) {
                     gain += step;
+                }
                 output[0] += (samples[2 * i] * gain) >> FIXED_SHIFT;
                 output[1] += (samples[2 * i + 1] * gain) >> FIXED_SHIFT;
                 output += 2;
@@ -1211,8 +1237,9 @@ void DriverCallbackSourceInterface::FillBufferStereo16NoInter(int *output, int s
         if (bufferSamples == mixCount) {
             m_unk_8C[m_unk_78].m_unk_14 = true;
             m_unk_78 = (m_unk_78 + 1) % m_bufferCount;
-            if (m_unk_8C[m_unk_78].m_unk_14)
+            if (m_unk_8C[m_unk_78].m_unk_14) {
                 break;
+            }
         } else {
             m_unk_8C[m_unk_78].m_unk_10 += mixCount;
         }
@@ -1220,6 +1247,7 @@ void DriverCallbackSourceInterface::FillBufferStereo16NoInter(int *output, int s
     }
     m_unk_58 = gain;
 }
+
 
 // Samples in the uploaded buffers, at most the given number; -1 if all buffers are full.
 int DriverCallbackSourceInterface::GetNbAvailableSamples(int maximum)

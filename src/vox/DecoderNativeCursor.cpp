@@ -161,22 +161,27 @@ bool DecoderNativeCursor::ParseFile()
     m_nativeChunks->m_headerSize = header.m_size;
     m_streamCursor->Read(reinterpret_cast<unsigned char *>(m_nativeChunks->m_header), header.m_size);
 
-    int dataSize = m_nativeChunks->m_dataOffset - 16 - m_nativeChunks->m_headerSize;
-    unsigned char *data = static_cast<unsigned char *>(VoxAlloc(dataSize));
+    unsigned char *data;
+    int segmentCount, cueCount, groupCount, groupElementCount, ruleCount, transitionCount, stateCount, playlistCount;
+    GroupInfos *groupInfos;
+    PlaylistElementInfos *elementInfos;
+    NativePlaylistsManager *playlists;
+    int dataSize;
+    int position;
+    int cuePosition;
+    dataSize = m_nativeChunks->m_dataOffset - 16 - m_nativeChunks->m_headerSize;
+    data = static_cast<unsigned char *>(VoxAlloc(dataSize));
     if (!data)
         return false;
     m_streamCursor->Read(data, dataSize);
 
-    GroupInfos *groupInfos = NULL;
-    PlaylistElementInfos *elementInfos = NULL;
-    NativePlaylistsManager *playlists = NULL;
-    int stateCount;
-    int cuePosition;
-    int position;
-    int chunkPosition = 0;
-    while (chunkPosition < dataSize) {
-        memcpy(&header, data + chunkPosition, sizeof(header));
-        position = chunkPosition + static_cast<int>(sizeof(header));
+    groupInfos = NULL;
+    elementInfos = NULL;
+    playlists = NULL;
+    position = 0;
+    while (position < dataSize) {
+        memcpy(&header, data + position, sizeof(header));
+        position += static_cast<int>(sizeof(header));
         if (header.m_id == CHUNK_FORMAT) {
             m_nativeChunks->m_formatId = header.m_id;
             m_nativeChunks->m_formatSize = header.m_size;
@@ -184,16 +189,16 @@ bool DecoderNativeCursor::ParseFile()
             position += header.m_size;
             m_nativeChunks->m_format.m_bitsPerSample = 16;
         } else if (header.m_id == CHUNK_SEGMENTS) {
-            int count = *reinterpret_cast<int *>(data + position);
-            int recordSize = (header.m_size - sizeof(int)) / count;
-            static_cast<DecoderNative *>(m_decoderInterface)->CreateSegmentsInfoContainers(count, recordSize);
+            segmentCount = *reinterpret_cast<int *>(data + position);
+            int recordSize = (header.m_size - sizeof(int)) / segmentCount;
+            static_cast<DecoderNative *>(m_decoderInterface)->CreateSegmentsInfoContainers(segmentCount, recordSize);
             m_audioSegments = &static_cast<DecoderNative *>(m_decoderInterface)->m_audioSegments;
             m_segmentCues = &static_cast<DecoderNative *>(m_decoderInterface)->m_segmentCues;
             AudioSegment *segment = m_audioSegments->m_segments;
             if (!segment)
                 return false;
-            position += sizeof(int);
-            for (int i = 0; i < count; ++i) {
+            position += static_cast<int>(sizeof(int));
+            for (int i = 0; i < segmentCount; ++i) {
                 memcpy(segment, data + position, recordSize);
                 position += recordSize;
                 ++segment;
@@ -202,23 +207,23 @@ bool DecoderNativeCursor::ParseFile()
             }
         } else if (header.m_id == CHUNK_CUES) {
             CueRecord cue;
-            int count = *reinterpret_cast<int *>(data + position);
-            position += sizeof(int);
-            int recordSize = (header.m_size - sizeof(int)) / count;
-            for (int i = 0; i < count; ++i) {
+            cueCount = *reinterpret_cast<int *>(data + position);
+            position += static_cast<int>(sizeof(int));
+            int recordSize = (header.m_size - sizeof(int)) / cueCount;
+            for (int i = 0; i < cueCount; ++i) {
                 memcpy(&cue, data + position, recordSize);
                 position += recordSize;
                 cuePosition = cue.m_position;
                 (*m_segmentCues)[cue.m_segment].push_back(cuePosition);
             }
         } else if (header.m_id == CHUNK_GROUPS) {
-            int count = *reinterpret_cast<int *>(data + position);
-            int recordSize = (header.m_size - sizeof(int)) / count;
+            groupCount = *reinterpret_cast<int *>(data + position);
+            int recordSize = (header.m_size - sizeof(int)) / groupCount;
             groupInfos = static_cast<GroupInfos *>(VoxAlloc(recordSize));
             if (!groupInfos)
                 return false;
-            position += sizeof(int);
-            for (int i = 0; i < count; ++i) {
+            position += static_cast<int>(sizeof(int));
+            for (int i = 0; i < groupCount; ++i) {
                 memcpy(groupInfos, data + position, recordSize);
                 playlists->AddGroup(groupInfos);
                 if (!playlists->IsValid())
@@ -226,13 +231,13 @@ bool DecoderNativeCursor::ParseFile()
                 position += recordSize;
             }
         } else if (header.m_id == CHUNK_GROUP_ELEMENTS) {
-            int count = *reinterpret_cast<int *>(data + position);
-            int recordSize = (header.m_size - sizeof(int)) / count;
+            groupElementCount = *reinterpret_cast<int *>(data + position);
+            int recordSize = (header.m_size - sizeof(int)) / groupElementCount;
             elementInfos = static_cast<PlaylistElementInfos *>(VoxAlloc(recordSize));
             if (!elementInfos)
                 return false;
-            position += sizeof(int);
-            for (int i = 0; i < count; ++i) {
+            position += static_cast<int>(sizeof(int));
+            for (int i = 0; i < groupElementCount; ++i) {
                 memcpy(elementInfos, data + position, recordSize);
                 playlists->AddPlaylistElement(elementInfos);
                 if (!playlists->IsValid())
@@ -240,30 +245,30 @@ bool DecoderNativeCursor::ParseFile()
                 position += recordSize;
             }
         } else if (header.m_id == CHUNK_RULES) {
-            int count = *reinterpret_cast<int *>(data + position);
-            int recordSize = (header.m_size - sizeof(int)) / count;
-            static_cast<DecoderNative *>(m_decoderInterface)->CreateTransitionRulesContainer(count, recordSize);
+            ruleCount = *reinterpret_cast<int *>(data + position);
+            int recordSize = (header.m_size - sizeof(int)) / ruleCount;
+            static_cast<DecoderNative *>(m_decoderInterface)->CreateTransitionRulesContainer(ruleCount, recordSize);
             m_transitionRules = &static_cast<DecoderNative *>(m_decoderInterface)->m_transitionRules;
             TransitionRule *rule = m_transitionRules->m_rules;
             if (!rule)
                 return false;
-            position += sizeof(int);
-            for (int i = 0; i < count; ++i) {
+            position += static_cast<int>(sizeof(int));
+            for (int i = 0; i < ruleCount; ++i) {
                 memcpy(rule, data + position, recordSize);
                 position += recordSize;
                 ++rule;
             }
         } else if (header.m_id == CHUNK_PLAYLISTS) {
-            int count = *reinterpret_cast<int *>(data + position);
-            position += sizeof(int);
-            int recordSize = (header.m_size - sizeof(int)) / count;
-            static_cast<DecoderNative *>(m_decoderInterface)->m_nativePlaylistsManager.Init(count);
+            playlistCount = *reinterpret_cast<int *>(data + position);
+            position += static_cast<int>(sizeof(int));
+            int recordSize = (header.m_size - sizeof(int)) / playlistCount;
+            static_cast<DecoderNative *>(m_decoderInterface)->m_nativePlaylistsManager.Init(playlistCount);
             playlists = &static_cast<DecoderNative *>(m_decoderInterface)->m_nativePlaylistsManager;
             if (playlists->IsValid()) {
                 PlaylistInfos infos;
                 infos.m_unk_0 = 0;
                 infos.m_unk_4 = 1;
-                for (int i = 0; i < count; ++i) {
+                for (int i = 0; i < playlistCount; ++i) {
                     memcpy(&infos, data + position, recordSize);
                     playlists->AddPlaylist(i, &infos);
                     if (!playlists->IsValid())
@@ -278,7 +283,7 @@ bool DecoderNativeCursor::ParseFile()
             m_states = &static_cast<DecoderNative *>(m_decoderInterface)->m_states;
             if (!m_states->m_playlists)
                 return false;
-            position += sizeof(int);
+            position += static_cast<int>(sizeof(int));
             m_stateIndices = &static_cast<DecoderNative *>(m_decoderInterface)->m_stateIndices;
             StateRecord state;
             VoxString name;
@@ -291,13 +296,13 @@ bool DecoderNativeCursor::ParseFile()
                 name.clear();
             }
         } else if (header.m_id == CHUNK_TRANSITIONS) {
-            int count = *reinterpret_cast<int *>(data + position);
-            position += sizeof(int);
-            int recordSize = (header.m_size - sizeof(int)) / count;
+            transitionCount = *reinterpret_cast<int *>(data + position);
+            position += static_cast<int>(sizeof(int));
+            int recordSize = (header.m_size - sizeof(int)) / transitionCount;
             static_cast<DecoderNative *>(m_decoderInterface)->CreateTransitionsContainer(stateCount);
             m_transitions = &static_cast<DecoderNative *>(m_decoderInterface)->m_transitions;
             TransitionRecord transition;
-            for (int i = 0; i < count; ++i) {
+            for (int i = 0; i < transitionCount; ++i) {
                 memcpy(&transition, data + position, recordSize);
                 position += recordSize;
                 (*m_transitions)[transition.m_from].push_back(transition.m_params);
@@ -308,20 +313,19 @@ bool DecoderNativeCursor::ParseFile()
             if (m_fmtExtendedInfos) {
                 m_fmtExtendedInfos->m_size = header.m_size;
                 m_fmtExtendedInfos->m_samplesPerBlock = *reinterpret_cast<short *>(data + position);
-                position += sizeof(short);
+                position += static_cast<int>(sizeof(short));
                 m_fmtExtendedInfos->m_coefficientCount = *reinterpret_cast<short *>(data + position);
-                position += sizeof(short);
+                position += static_cast<int>(sizeof(short));
                 for (int i = 0; i < m_fmtExtendedInfos->m_coefficientCount; ++i) {
                     m_fmtExtendedInfos->m_coefficients[i][0] = *reinterpret_cast<short *>(data + position);
-                    position += sizeof(short);
+                    position += static_cast<int>(sizeof(short));
                     m_fmtExtendedInfos->m_coefficients[i][1] = *reinterpret_cast<short *>(data + position);
-                    position += sizeof(short);
+                    position += static_cast<int>(sizeof(short));
                 }
             }
         } else {
             position += header.m_size;
         }
-        chunkPosition = position;
     }
 
     SetImplicitSegmentCues();

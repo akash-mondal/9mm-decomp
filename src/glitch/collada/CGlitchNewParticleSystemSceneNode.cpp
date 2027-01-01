@@ -212,7 +212,7 @@ void CGlitchNewParticleSystemSceneNode::initParticleSystem(video::IVideoDriver *
             const unsigned int indexCount = m_referenceCounted->m_primitiveStream.m_unk_8;
             const unsigned int particleCount = BillboardMaxParticles;
             target = OutBillboardIndexBuffer;
-            if (target->m_unk_C < sizeof(unsigned short) * indexCount * particleCount)
+            if (target->getSize() < sizeof(unsigned short) * indexCount * particleCount)
                 target->reset(sizeof(unsigned short) * indexCount * particleCount, ps::PS_NEW(sizeof(unsigned short) * indexCount * particleCount), true);
             CIndexWriter to(target.get());
             unsigned short *out = to.m_indices;
@@ -263,10 +263,8 @@ void CGlitchNewParticleSystemSceneNode::render(void *)
     m_unk_160->getRenderVertexStreams()->updateStates(false);
 
     const ps::PRenderData *renderData = m_unk_160->getRenderData(0);
-    video::SColor white(255, 255, 255, 255);
     if (m_unk_160->hasColorAnimationTrack()) {
-        const unsigned short colorId = m_unk_15C;
-        reinterpret_cast<CMaterialParameters *>(getMaterial(0).get())->setParameterCvt(colorId, 0, white);
+        reinterpret_cast<CMaterialParameters *>(getMaterial(0).get())->setParameterCvt(m_unk_15C, 0, video::SColor(255, 255, 255, 255));
     }
     driver->setMaterial(getMaterial(0), static_cast<const boost::intrusive_ptr<video::CVertexAttributeMap> *>(0));
     driver->draw(renderData->m_vertexStreams, renderData->m_primitiveStream, 0);

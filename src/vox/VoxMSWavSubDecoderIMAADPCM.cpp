@@ -31,7 +31,7 @@ VoxMSWavSubDecoderIMAADPCM::VoxMSWavSubDecoderIMAADPCM(StreamCursorInterface *st
             int channels = chunk->m_unk_16;
             if ((chunk->m_unk_20 - channels * 4) * 2 % channels != 0)
                 printf("[VOX W%d] Block size of adpcm is not compatible with %d channels, may cause seek issues\n", 3, channels);
-            if (chunk->m_unk_16 != 0) {
+            if (channels != 0) {
                 m_unk_50 = (chunk->m_unk_20 - channels * 4) * 2 / chunk->m_unk_16 + 1;
                 m_unk_18 = 16;
                 m_unk_10 = chunk->m_unk_16;
@@ -75,8 +75,7 @@ int VoxMSWavSubDecoderIMAADPCM::Seek(unsigned int position)
 
 int VoxMSWavSubDecoderIMAADPCM::Decode(void *out, int size)
 {
-    int samplesWanted = size / ((m_unk_18 >> 3) * m_unk_10);
-    int samplesLeft = samplesWanted;
+    int samplesWanted = size / ((m_unk_18 >> 3) * m_unk_10), samplesLeft = samplesWanted;
     while (samplesLeft > 0) {
         if (m_unk_60 == m_unk_5C) {
             m_unk_5C = DecodeBlock(m_unk_4C);
@@ -103,13 +102,13 @@ int VoxMSWavSubDecoderIMAADPCM::Decode(void *out, int size)
     return (samplesWanted - samplesLeft) * ((m_unk_18 >> 3) * m_unk_10);
 }
 
+
 int VoxMSWavSubDecoderIMAADPCM::DecodeBlock(void *out)
 {
-    unsigned int blockAlign = m_waveChunk->m_unk_20;
-    unsigned int bytesToRead = m_waveChunk->m_unk_28 - m_unk_54;
-    int bytesRead = m_streamCursorInterface->Read(m_unk_68, blockAlign > bytesToRead ? bytesToRead : blockAlign);
+    unsigned char *buffer = m_unk_68;
+    int bytesRead = m_streamCursorInterface->Read(buffer, m_waveChunk->m_unk_20 > m_waveChunk->m_unk_28 - m_unk_54 ? m_waveChunk->m_unk_28 - m_unk_54 : m_waveChunk->m_unk_20);
 
-    AdpcmState *headers = reinterpret_cast<AdpcmState *>(m_unk_68);
+    AdpcmState *headers = reinterpret_cast<AdpcmState *>(buffer);
     m_unk_2A[0] = headers[0];
     for (int i = 1; i < m_waveChunk->m_unk_16; ++i)
         m_unk_2A[i] = headers[i];
@@ -132,8 +131,8 @@ int VoxMSWavSubDecoderIMAADPCM::DecodeBlock(void *out)
             int code = (source[1] << 8) + (source[2] << 16) + source[0] + (source[3] << 24);
             AdpcmDecoder::DecodeAdpcm(code, &m_unk_2A[i], outputs[i], m_waveChunk->m_unk_16, 8);
             outputs[i] += m_waveChunk->m_unk_16 * 8;
-            source += 4;
             offset += 4;
+            source += 4;
         }
         samples += 8;
     }

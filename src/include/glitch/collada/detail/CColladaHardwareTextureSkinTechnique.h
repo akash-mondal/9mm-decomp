@@ -31,6 +31,9 @@ struct CColladaHardwareTextureSkinTechnique : glitch::collada::detail::IColladaS
     static bool checkAvailabilityStatic(const glitch::video::STechnique &); // 0x3a3960
     void preparePtrCache(); // 0x3a39fc
 
+    glitch::collada::SSkin *m_skin; // +0x4
+    glitch::collada::SSkinCache *m_skinCache; // +0x8
+    glitch::scene::ISceneNode *m_sceneNode; // +0xC
     glitch::video::IVideoDriver *m_videoDriver; // +0x10
     float m_unk_14; // +0x14
     std::map<unsigned int, glitch::collada::detail::CColladaHardwareTextureSkinTechnique::SHardwareData> m_unk_18; // +0x18

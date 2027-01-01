@@ -22,8 +22,37 @@ struct CMaterial {
     ~CMaterial(); // 0x36fed0
     CMaterial(const boost::intrusive_ptr<glitch::video::CMaterialRenderer> &, const char *, const glitch::video::CMaterial::SStateWithoutRenderState &, const unsigned char *, const glitch::video::detail::material::SRenderState *); // 0x370696
     HEADER_INLINE bool equals(unsigned char, const glitch::video::CMaterial &, unsigned char) const; // 0x1c8fc6
-    HEADER_INLINE bool operator==(const glitch::video::CMaterial &) const; // 0x1c910e
-    HEADER_INLINE bool operator<(const glitch::video::CMaterial &) const; // 0x1c9160
+    BODY_INLINE bool operator==(const glitch::video::CMaterial &material) const // 0x1c910e
+    {
+        unsigned char otherTechnique = material.getTechnique();
+        unsigned char technique = getTechnique();
+        return equals(technique, material, otherTechnique);
+    }
+    BODY_INLINE bool operator<(const glitch::video::CMaterial &other) const // 0x1c9160
+    {
+        const unsigned char technique = getTechnique();
+        const unsigned char otherTechnique = other.getTechnique();
+
+        if (((m_stateWithoutRenderState.m_unk_2 >> technique) & 1) != 0) {
+            updateHashCode(technique);
+        }
+        const unsigned int hash = m_unk_C[technique];
+
+        if (((other.m_stateWithoutRenderState.m_unk_2 >> otherTechnique) & 1) != 0) {
+            other.updateHashCode(otherTechnique);
+        }
+        const unsigned int otherHash = other.m_unk_C[otherTechnique];
+
+        if (hash == otherHash) {
+            const unsigned char count = m_unk_4->m_unk_18[technique].m_unk_4;
+            const unsigned char otherCount = other.m_unk_4->m_unk_18[otherTechnique].m_unk_4;
+            if (count == otherCount) {
+                return compare(technique, count, other, otherTechnique);
+            }
+            return count < otherCount;
+        }
+        return hash < otherHash;
+    }
     HEADER_INLINE bool getBlendEnable() const; // 0x3538b8
     unsigned char getTechnique() const; // 0x36c104
     void updateParametersHashCode(unsigned char) const; // 0x36c168

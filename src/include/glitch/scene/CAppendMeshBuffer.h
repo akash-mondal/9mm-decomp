@@ -12,8 +12,18 @@ struct CAppendMeshBuffer : glitch::scene::CMeshBuffer {
 
     CAppendMeshBuffer(unsigned int, unsigned int, glitch::video::IVideoDriver *, glitch::video::E_BUFFER_USAGE, unsigned int); // 0x3af2c0
     HEADER_INLINE glitch::video::CPrimitiveStream getConfiguredPrimitiveStream(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x352b54
-    HEADER_INLINE void copyIndexData(void *) const; // 0x35391c
-    HEADER_INLINE void copyVertexData(void *) const; // 0x353966
+    BODY_INLINE void copyIndexData(void *data) const // 0x35391c
+    {
+        const Vertex *src = m_unk_50.get()->map(static_cast<glitch::video::E_BUFFER_READ_MAP_ACCESS>(1));
+        memcpy(data, src, m_unk_38);
+        m_unk_50.get()->unmap();
+    }
+    BODY_INLINE void copyVertexData(void *data) const // 0x353966
+    {
+        const Vertex *src = m_unk_4C.get()->map(static_cast<glitch::video::E_BUFFER_READ_MAP_ACCESS>(1));
+        memcpy(data, src, m_unk_30);
+        m_unk_4C.get()->unmap();
+    }
     HEADER_INLINE boost::intrusive_ptr<glitch::video::CVertexStreams> allocateConfiguredVertexStreams(const boost::intrusive_ptr<glitch::video::IBuffer> &) const; // 0x354d4c
     HEADER_INLINE void setup(); // 0x39872c
     HEADER_INLINE void endAppend(); // 0x39877c

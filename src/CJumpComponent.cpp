@@ -20,7 +20,7 @@ void CJumpComponent::GetNextPoint(glitch::core::vector3df &point, float t)
     const float t3 = t * t2;
     const float startWeight = 2.0f * t3 - 3.0f * t2 + 1.0f;
     const float endWeight = -2.0f * t3 + 3.0f * t2;
-    const float startTangentWeight = t3 - 2.0f * t2 + t;
+    const float startTangentWeight = t + t3 - 2.0f * t2;
     const float endTangentWeight = t3 - t2;
 
     point = m_unk_90 * startWeight + m_unk_9C * endWeight + m_unk_78 * startTangentWeight + m_unk_84 * endTangentWeight;

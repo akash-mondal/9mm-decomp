@@ -115,6 +115,8 @@ struct CLevel : ILevelPool {
     bool IsReloading(); // 0x1a7ee
     void RunSpawnScript(int); // 0x1a7fe
     bool ShouldLoadZone(int); // 0x1a810
+    void SetCheckpoint(int spawnPointId) { m_unk_84 = spawnPointId; }
+    void SetStartPoint(int spawnPointId) { m_unk_88 = spawnPointId; }
     void ReloadRequest(bool); // 0x1a89a
     int LoadRawLvl(const char *); // 0x1a90a
     static bool ReloadDone(); // 0x1aa62

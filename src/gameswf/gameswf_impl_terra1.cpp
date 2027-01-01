@@ -46,6 +46,17 @@ void sound_stream_head_loader(stream *in, int, movie_definition_sub *m)
     }
 }
 
+static inline const gameswf::effect *place_effect_of(const gameswf::place_object_2 *p)
+{
+    const unsigned char off = *reinterpret_cast<const unsigned char *>(&p->m_unk_7);
+    if (off) {
+        const gameswf::effect *e = reinterpret_cast<const gameswf::effect *>(reinterpret_cast<const char *>(p) + off);
+        if (e)
+            return e;
+    }
+    return 0;
+}
+
 void place_object_2::execute_state_reverse(character *m, int frame)
 {
     switch (m_unk_9) {
@@ -54,17 +65,12 @@ void place_object_2::execute_state_reverse(character *m, int frame)
         break;
     case 1: // MOVE
         {
-            const float ratio = m_unk_A ? (static_cast<float>(m_unk_A) / 65535.0f) : 0.0f;
-            const unsigned char eff_off = *reinterpret_cast<const unsigned char *>(&m_unk_7);
-            const effect *eff = eff_off
-                ? reinterpret_cast<const effect *>(reinterpret_cast<const char *>(this) + eff_off)
-                : 0;
             m->move_display_object(
                 m_depth,
                 m_cxform ? m_cxform : &cxform::identity,
                 m_matrix ? m_matrix : &matrix::identity,
-                eff,
-                ratio,
+                place_effect_of(this),
+                m_unk_A ? (static_cast<float>(m_unk_A) / 65535.0f) : 0.0f,
                 m_unk_10);
         }
         break;
@@ -84,7 +90,7 @@ void place_object_2::execute_state_reverse(character *m, int frame)
 
 void define_native_image_loader(stream *in, int, movie_definition_sub *m)
 {
-    in->read_u16();
+    const unsigned short id = in->read_u16();
     const unsigned short width = in->read_u16();
     const unsigned short height = in->read_u16();
     const unsigned char compressed = in->read_u8();
@@ -100,7 +106,7 @@ void define_native_image_loader(stream *in, int, movie_definition_sub *m)
     bitmap_info *bi = reinterpret_cast<bitmap_info *>(render::create_bitmap_info_native(width, height, buf));
     player *pl = m->get_player();
     bitmap_character *ch = new (swf::MEM_HINT_0) bitmap_character(pl, bi, 0);
-    m->add_bitmap_character(0, ch);
+    m->add_bitmap_character(id, ch);
 }
 
 void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_sub *m)
@@ -111,17 +117,15 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
     const unsigned short height = in->read_u16();
 
     bitmap_info *bi = 0;
-    if (m->get_create_bitmaps() == 0) {
+    if (m->get_create_bitmaps() == 0 && in->get_position() < in->get_tag_end_position()) {
         if (tag_type == 20) {
             image_rgb *image = create_rgb(width, height);
             if (bitmap_format == 3) {
                 const int color_table_size = in->read_u8() + 1;
                 const int pitch = (width + 3) & ~3;
                 const int buffer_bytes = color_table_size * 3 + pitch * height;
-                unsigned char *buffer = new unsigned char[buffer_bytes];
+                unsigned char *buffer = new (swf::MEM_HINT_0) unsigned char[buffer_bytes];
                 inflate_wrapper(in->m_tu_file, buffer, buffer_bytes);
-                in->get_position();
-                in->get_tag_end_position();
 
                 unsigned char *color_table = buffer;
                 for (int j = 0; j < height; ++j) {
@@ -138,10 +142,8 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
             } else if (bitmap_format == 4) {
                 const int pitch = (width * 2 + 3) & ~3;
                 const int buffer_bytes = pitch * height;
-                unsigned char *buffer = new unsigned char[buffer_bytes];
+                unsigned char *buffer = new (swf::MEM_HINT_0) unsigned char[buffer_bytes];
                 inflate_wrapper(in->m_tu_file, buffer, buffer_bytes);
-                in->get_position();
-                in->get_tag_end_position();
 
                 for (int j = 0; j < height; ++j) {
                     unsigned char *in_row = buffer + j * pitch;
@@ -157,10 +159,8 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
             } else if (bitmap_format == 5) {
                 const int pitch = width * 4;
                 const int buffer_bytes = pitch * height;
-                unsigned char *buffer = new unsigned char[buffer_bytes];
+                unsigned char *buffer = new (swf::MEM_HINT_0) unsigned char[buffer_bytes];
                 inflate_wrapper(in->m_tu_file, buffer, buffer_bytes);
-                in->get_position();
-                in->get_tag_end_position();
 
                 for (int j = 0; j < height; ++j) {
                     unsigned char *in_row = buffer + j * pitch;
@@ -181,10 +181,8 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
                 const int color_table_size = in->read_u8() + 1;
                 const int pitch = (width + 3) & ~3;
                 const int buffer_bytes = color_table_size * 4 + pitch * height;
-                unsigned char *buffer = new unsigned char[buffer_bytes];
+                unsigned char *buffer = new (swf::MEM_HINT_0) unsigned char[buffer_bytes];
                 inflate_wrapper(in->m_tu_file, buffer, buffer_bytes);
-                in->get_position();
-                in->get_tag_end_position();
 
                 unsigned char *color_table = buffer;
                 for (int j = 0; j < height; ++j) {
@@ -202,10 +200,8 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
             } else if (bitmap_format == 4) {
                 const int pitch = (width * 2 + 3) & ~3;
                 const int buffer_bytes = pitch * height;
-                unsigned char *buffer = new unsigned char[buffer_bytes];
+                unsigned char *buffer = new (swf::MEM_HINT_0) unsigned char[buffer_bytes];
                 inflate_wrapper(in->m_tu_file, buffer, buffer_bytes);
-                in->get_position();
-                in->get_tag_end_position();
 
                 for (int j = 0; j < height; ++j) {
                     unsigned char *in_row = buffer + j * pitch;
@@ -221,16 +217,19 @@ void define_bits_lossless_2_loader(stream *in, int tag_type, movie_definition_su
                 delete [] buffer;
             } else if (bitmap_format == 5) {
                 inflate_wrapper(in->m_tu_file, image->m_unk_8, width * height * 4);
-                in->get_position();
-                in->get_tag_end_position();
 
                 for (int j = 0; j < height; ++j) {
                     unsigned char *row = reinterpret_cast<unsigned char *>(scanline(image, j));
                     for (int i = 0; i < width; ++i) {
                         const unsigned char a = row[i * 4 + 0];
-                        const unsigned char r = row[i * 4 + 1];
-                        const unsigned char g = row[i * 4 + 2];
-                        const unsigned char b = row[i * 4 + 3];
+                        unsigned char r = row[i * 4 + 1];
+                        unsigned char g = row[i * 4 + 2];
+                        unsigned char b = row[i * 4 + 3];
+                        if (a != 0) {
+                            r = r * 255 / a;
+                            g = g * 255 / a;
+                            b = b * 255 / a;
+                        }
                         row[i * 4 + 0] = r;
                         row[i * 4 + 1] = g;
                         row[i * 4 + 2] = b;

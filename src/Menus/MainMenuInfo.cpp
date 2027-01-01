@@ -142,7 +142,7 @@ MainMenuCredits::MainMenuCredits()
     glitch::core::rect<int> bounds;
     FlashManager::GetInstance()->GetBounds(bounds, "text_fields_credits");
     m_unk_F0 = bounds.getHeight() / 2;
-    m_unk_E4 = bounds.m_unk_4;
+    m_unk_E4 = bounds.UpperLeftCorner.Y;
 
     int x = 0;
     int y = 0;
@@ -206,6 +206,37 @@ void MainMenuInfo::HandleEvent(const SEventInfo &event)
                 break;
             }
         }
+    }
+}
+
+void MainMenuCredits::ProcessInputCheats(int cheat)
+{
+    static std::vector<int> goreModeClicks;
+    static bool once = true;
+    if (once) {
+        goreModeClicks.push_back(3);
+        goreModeClicks.push_back(3);
+        goreModeClicks.push_back(3);
+        goreModeClicks.push_back(3);
+        goreModeClicks.push_back(3);
+        once = false;
+    }
+    static int goreModeClicksNeeded = goreModeClicks.size();
+
+    if (m_unk_2C4.size() < MAX_CHEAT_CLICKS) {
+        m_unk_2C4.push_back(cheat);
+    } else {
+        m_unk_2C4.erase(m_unk_2C4.begin());
+        m_unk_2C4.push_back(cheat);
+    }
+
+    int clickCount = m_unk_2C4.size();
+    if (!CGameSettings::GetInstance()->m_unk_C && clickCount >= goreModeClicksNeeded) {
+        for (int i = goreModeClicksNeeded - 1, j = clickCount - 1; i >= 0; --i, --j) {
+            if (m_unk_2C4[j] != goreModeClicks[i])
+                return;
+        }
+        EnableGoreMode();
     }
 }
 
@@ -302,37 +333,6 @@ void MainMenuCredits::HandleEvent(const SEventInfo &event)
     m_eventInfo.m_unk_4 = 0;
 }
 
-void MainMenuCredits::ProcessInputCheats(int cheat)
-{
-    static std::vector<int> goreModeClicks;
-    static bool once = true;
-    if (once) {
-        goreModeClicks.push_back(3);
-        goreModeClicks.push_back(3);
-        goreModeClicks.push_back(3);
-        goreModeClicks.push_back(3);
-        goreModeClicks.push_back(3);
-        once = false;
-    }
-    static int goreModeClicksNeeded = goreModeClicks.size();
-
-    if (m_unk_2C4.size() < MAX_CHEAT_CLICKS) {
-        m_unk_2C4.push_back(cheat);
-    } else {
-        m_unk_2C4.erase(m_unk_2C4.begin());
-        m_unk_2C4.push_back(cheat);
-    }
-
-    int clickCount = m_unk_2C4.size();
-    if (!CGameSettings::GetInstance()->m_unk_C && clickCount >= goreModeClicksNeeded) {
-        for (int i = goreModeClicksNeeded - 1, j = clickCount - 1; i >= 0; --i, --j) {
-            if (m_unk_2C4[j] != goreModeClicks[i])
-                return;
-        }
-        EnableGoreMode();
-    }
-}
-
 void MainMenuCredits::EnableGoreMode()
 {
     FLASH_DBG(DEBUG_MENU, "GORE MODE ENABLED!!!");
@@ -395,10 +395,17 @@ void MainMenuCredits::LostFocus()
     GetFlashEventManager()->SetHandler(NULL);
 }
 
+static inline bool IsKorean()
+{
+    return Application::GetInstance()->m_unk_88 == 6;
+}
+
 void MainMenuInfo::GotFocus()
 {
     MenuState::GotFocus();
-    FlashManager::GetInstance()->SetVisible("korean_ratings", IsKorean(), false);
+    const bool korean = IsKorean();
+    FlashManager *fm = FlashManager::GetInstance();
+    fm->SetVisible("korean_ratings", korean, false);
     GetFlashEventManager()->SetHandler(this);
 }
 

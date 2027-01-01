@@ -4,7 +4,7 @@
 #include "game/CPVSCellSpace.h"
 #include "glitch/scene/CCameraSceneNode.h"
 
-extern C9mmSceneManager **g_005146b0;
+extern C9mmSceneManager *g_sceneManager;
 
 unsigned long long CLevel::PackLOMAP(unsigned int low, unsigned int high)
 {
@@ -41,7 +41,7 @@ void CLevel::UpdatePVS()
         return;
     }
 
-    updateCell((*g_005146b0)->m_cameraSceneNode->getAbsolutePosition());
+    updateCell(g_sceneManager->m_cameraSceneNode->getAbsolutePosition());
 }
 
 bool CLevel::isCurrentCellValid()
@@ -71,7 +71,8 @@ bool CLevel::isSceneNodePresent(unsigned long long key)
         return true;
     }
 
-    return (mask & (1ULL << it->second)) != 0;
+    unsigned long long bitmask = 1ULL << static_cast<unsigned char>(it->second);
+    return (mask & bitmask) != 0;
 }
 
 void CLevel::UnloadPVS()

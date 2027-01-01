@@ -3,11 +3,17 @@
 #include "fwd.h"
 #include "glitch/core/SAllocator.h"
 #include "vox/SAllocator.h"
+#include "glitch/core/SSharedString.h"
 
 namespace glitch { namespace res {
 // size about 0x40 (never allocated alone)
 struct File {
-    HEADER_INLINE File(void *, unsigned int *, void **, bool, void *, void *); // 0x2e8e72
+    HEADER_INLINE File(void *data, unsigned int *offsetTable, void **externalData, bool isSplit, void *offsets, void *strings) HEADER_BODY(
+        : m_unk_0(data), m_unk_4(false), m_unk_8(offsets), m_unk_C(strings), m_unk_30(offsetTable), m_unk_34(externalData), m_unk_38(isSplit)
+    {
+        if (data)
+            m_unk_4 = Init() == 0;
+    }) // 0x2e8e72
     HEADER_INLINE glitch::res::File &operator=(const glitch::res::File &); // 0x2e9170
     HEADER_INLINE int Init(void *); // 0x2e91e8
     int Init(); // 0x39ab54
@@ -28,7 +34,7 @@ struct File {
         unsigned int m_fileSize; // +0xC
         int m_offsetCount; // +0x10
         unsigned int m_base; // +0x14, the highest bit is set in a file with external data
-        unsigned int *m_offsets; // +0x18, the places of all pointers
+        char **m_offsets; // +0x18, the places of all pointers
         char *m_strings; // +0x1C
         void *m_root; // +0x20
         int m_externalNameOffset; // +0x24

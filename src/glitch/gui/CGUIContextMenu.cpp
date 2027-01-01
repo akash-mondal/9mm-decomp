@@ -276,7 +276,7 @@ void CGUIContextMenu::draw()
 	// loop through all menu items
 
 	rect = m_unk_24;
-	int y = m_unk_24.m_unk_4;
+	int y = m_unk_24.UpperLeftCorner.Y;
 
 	for (int i=0; i<(int)m_unk_C0.size(); ++i)
 	{
@@ -284,14 +284,14 @@ void CGUIContextMenu::draw()
 		{
 			// draw separator
 			rect = m_unk_24;
-			rect.m_unk_4 += m_unk_C0[i].m_unk_10 + 3;
-			rect.m_unk_C = rect.m_unk_4 + 1;
-			rect.m_unk_0 += 5;
-			rect.m_unk_8 -= 5;
+			rect.UpperLeftCorner.Y += m_unk_C0[i].m_unk_10 + 3;
+			rect.LowerRightCorner.Y = rect.UpperLeftCorner.Y + 1;
+			rect.UpperLeftCorner.X += 5;
+			rect.LowerRightCorner.X -= 5;
 			skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DSHADOW), rect, clip);
 
-			rect.m_unk_C += 1;
-			rect.m_unk_4 += 1;
+			rect.LowerRightCorner.Y += 1;
+			rect.UpperLeftCorner.Y += 1;
 			skin->draw2DRectangle(this, skin->getColor(EGUIDC_3_DHIGHLIGHT), rect, clip);
 
 			y += 10;
@@ -305,10 +305,10 @@ void CGUIContextMenu::draw()
 			if (i == m_unk_BC && m_unk_C0[i].m_unk_5)
 			{
 				core::recti r = m_unk_24;
-				r.m_unk_C = rect.m_unk_C;
-				r.m_unk_4 = rect.m_unk_4;
-				r.m_unk_8 -= 5;
-				r.m_unk_0 += 5;
+				r.LowerRightCorner.Y = rect.LowerRightCorner.Y;
+				r.UpperLeftCorner.Y = rect.UpperLeftCorner.Y;
+				r.LowerRightCorner.X -= 5;
+				r.UpperLeftCorner.X += 5;
 				skin->draw2DRectangle(this, skin->getColor(EGUIDC_HIGHLIGHT), r, clip);
 			}
 
@@ -330,7 +330,7 @@ void CGUIContextMenu::draw()
 			if (m_unk_C0[i].m_cguiContextMenu && sprites)
 			{
 				core::recti r = rect;
-				r.m_unk_0 = r.m_unk_8 - 15;
+				r.UpperLeftCorner.X = r.LowerRightCorner.X - 15;
 
 				sprites->draw2DSprite(skin->getIcon(EGUIDI_CURSOR_RIGHT),
 					r.getCenter(), clip, skin->getColor(c),
@@ -343,8 +343,8 @@ void CGUIContextMenu::draw()
 			if (m_unk_C0[i].m_checked && sprites)
 			{
 				core::recti r = rect;
-				r.m_unk_8 = r.m_unk_0 - 15;
-				r.m_unk_0 = r.m_unk_8 + 15;
+				r.LowerRightCorner.X = r.UpperLeftCorner.X - 15;
+				r.UpperLeftCorner.X = r.LowerRightCorner.X + 15;
 				sprites->draw2DSprite(skin->getIcon(EGUIDI_CHECK_BOX_CHECKED),
 					r.getCenter(), clip, skin->getColor(c),
 					(i == m_unk_BC) ? m_unk_D4 : 0,
@@ -449,17 +449,17 @@ const wchar_t *CGUIContextMenu::getItemText(unsigned int idx) const
 glitch::core::recti CGUIContextMenu::getHRect(const glitch::gui::CGUIContextMenu::SItem &i, const glitch::core::recti &absolute) const
 {
 	core::recti r = absolute;
-	r.m_unk_4 += i.m_unk_10;
-	r.m_unk_C = r.m_unk_4 + i.m_unk_8.Height;
+	r.UpperLeftCorner.Y += i.m_unk_10;
+	r.LowerRightCorner.Y = r.UpperLeftCorner.Y + i.m_unk_8.Height;
 	return r;
 }
 
 glitch::core::recti CGUIContextMenu::getRect(const glitch::gui::CGUIContextMenu::SItem &i, const glitch::core::recti &absolute) const
 {
 	core::recti r = absolute;
-	r.m_unk_4 += i.m_unk_10;
-	r.m_unk_C = r.m_unk_4 + i.m_unk_8.Height;
-	r.m_unk_0 += 20;
+	r.UpperLeftCorner.Y += i.m_unk_10;
+	r.LowerRightCorner.Y = r.UpperLeftCorner.Y + i.m_unk_8.Height;
+	r.UpperLeftCorner.X += 20;
 	return r;
 }
 
@@ -613,8 +613,8 @@ CGUIContextMenu::CGUIContextMenu(glitch::gui::IGUIEnvironment *environment, glit
 		m_unk_D4(0), m_iguiElement(0), m_unk_DC(allowFocus), m_referenceCounted(0)
 {
 
-	m_position.X = rectangle.m_unk_0;
-	m_position.Y = rectangle.m_unk_4;
+	m_position.X = rectangle.UpperLeftCorner.X;
+	m_position.Y = rectangle.UpperLeftCorner.Y;
 	recalculateSize();
 
 	if (getFocus)
@@ -632,8 +632,8 @@ void CGUIContextMenu::recalculateSize()
 		return;
 
 	core::recti rect;
-	rect.m_unk_0 = m_unk_14.m_unk_0;
-	rect.m_unk_4 = m_unk_14.m_unk_4;
+	rect.UpperLeftCorner.X = m_unk_14.UpperLeftCorner.X;
+	rect.UpperLeftCorner.Y = m_unk_14.UpperLeftCorner.Y;
 	int width = 100;
 	int height = 3;
 
@@ -663,8 +663,8 @@ void CGUIContextMenu::recalculateSize()
 	if (height < 10)
 		height = 10;
 
-	rect.m_unk_8 = m_unk_14.m_unk_0 + width;
-	rect.m_unk_C = m_unk_14.m_unk_4 + height;
+	rect.LowerRightCorner.X = m_unk_14.UpperLeftCorner.X + width;
+	rect.LowerRightCorner.Y = m_unk_14.UpperLeftCorner.Y + height;
 
 	setRelativePosition(rect);
 

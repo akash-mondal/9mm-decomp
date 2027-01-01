@@ -21,7 +21,7 @@ struct DriverCallbackInterface : vox::DriverInterface {
     virtual void Init(void *); // slot +0x08 0x1ddaa0
     virtual void Set3DParameter(int, void *); // slot +0x24 0x1de080
     virtual void PrintDebug() = 0; // slot +0x40
-    virtual vox::DriverMacOSXAudioUnitSource *CreateDriverSource(void *, void *, int) = 0; // slot +0x44
+    virtual vox::DriverSourceInterface *CreateDriverSource(void *, void *, int) = 0; // slot +0x44
     virtual void DestroyDriverSource(vox::DriverSourceInterface *) = 0; // slot +0x48
     virtual void FillBuffer(short *, int); // slot +0x4C 0x1ddcda
 

@@ -30,12 +30,14 @@ void CVertexAttributeMap::set(const boost::intrusive_ptr<const CVertexStreams> &
     const SVertexStream *first = streams->getStreams();
     for (const unsigned char *end = attributes + count * 2; attributes != end; attributes += 2) {
         const SVertexStream *stream = streams->getStream(static_cast<E_VERTEX_ATTRIBUTE>(attributes[1]), first, streams->m_unk_10);
-        if (streams->m_unk_10 != stream) {
+        const SVertexStream *tail = streams->m_unk_10;
+        if (stream != tail) {
             m_unk_4[attributes[0]] = stream - streams->getStreams();
             if (sorted)
                 first = stream;
         }
     }
 }
+
 
 }}

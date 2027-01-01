@@ -38,22 +38,22 @@ static inline SColor A8R8G8B8toSColor(unsigned int value)
 
 SColor R5G6B5toSColor(unsigned short value)
 {
+    const int v = value;
     SA8R8G8B8 color;
     color.m_bytes.m_alpha = 0xff;
-    color.m_bytes.m_red = ((value & 0xf800) >> 8) | ((value & 0xf800) >> 13);
-    color.m_bytes.m_green = ((value & 0x07e0) >> 2) | ((value & 0x07e0) >> 8);
-    color.m_bytes.m_blue = ((value & 0x001f) << 3) | ((value & 0x001f) >> 2);
+    color.m_bytes.m_green = ((v & 0x07e0) >> 2) | ((v & 0x07e0) >> 8);
+    color.m_bytes.m_blue = ((v & 0x001f) << 3) | ((v & 0x001f) >> 2);
+    color.m_bytes.m_red = ((v & 0xf800) >> 8) | ((v & 0xf800) >> 13);
     return SColor(color.m_value);
 }
 
 SColor A1R5G5B5toSColor(unsigned short value)
 {
-    SA8R8G8B8 color;
-    color.m_bytes.m_alpha = static_cast<short>(value) >> 15;
-    color.m_bytes.m_red = ((value & 0x7c00) >> 7) | ((value & 0x7c00) >> 12);
-    color.m_bytes.m_green = ((value & 0x03e0) >> 2) | ((value & 0x03e0) >> 8);
-    color.m_bytes.m_blue = ((value & 0x001f) << 3) | ((value & 0x001f) >> 2);
-    return SColor(color.m_value);
+    const unsigned char alpha = static_cast<unsigned char>(static_cast<short>(value) >> 15);
+    const unsigned char red = static_cast<unsigned char>(((value & 0x7c00) >> 7) | ((value & 0x7c00) >> 12));
+    const unsigned char green = static_cast<unsigned char>(((value & 0x03e0) >> 2) | ((value & 0x03e0) >> 8));
+    const unsigned char blue = static_cast<unsigned char>(((value & 0x001f) << 3) | ((value & 0x001f) >> 2));
+    return SColor(alpha | (red << 8) | (green << 16) | (blue << 24));
 }
 
 static inline unsigned short toA1R5G5B5(const SColor &color)
@@ -144,36 +144,36 @@ void CImage::copyTo(const boost::intrusive_ptr<CImage> &target, const core::posi
     }
 
     const int x0 = position.X;
-    if (clip.m_unk_8 < x0)
+    if (clip.LowerRightCorner.X < x0)
         return;
     const int y0 = position.Y;
-    if (clip.m_unk_C < y0)
+    if (clip.LowerRightCorner.Y < y0)
         return;
 
     int x = x0;
     int y = y0;
     core::recti source(sourceRect);
-    int left = source.m_unk_0;
-    if (x < clip.m_unk_0) {
-        const int shift = clip.m_unk_0 - x;
+    int left = source.UpperLeftCorner.X;
+    if (x < clip.UpperLeftCorner.X) {
+        const int shift = clip.UpperLeftCorner.X - x;
         x -= shift; // sic
         left += shift;
     }
-    int top = source.m_unk_4;
-    if (y < clip.m_unk_4) {
-        const int shift = clip.m_unk_4 - y;
+    int top = source.UpperLeftCorner.Y;
+    if (y < clip.UpperLeftCorner.Y) {
+        const int shift = clip.UpperLeftCorner.Y - y;
         y -= shift; // sic
         top += shift;
     }
-    const int right = x + source.m_unk_8 - left;
-    if (clip.m_unk_8 < right)
-        source.m_unk_8 -= right - clip.m_unk_8;
-    const int bottom = y + source.m_unk_C - top;
-    if (clip.m_unk_C < bottom)
-        source.m_unk_C -= bottom - clip.m_unk_C;
+    const int right = x + source.LowerRightCorner.X - left;
+    if (clip.LowerRightCorner.X < right)
+        source.LowerRightCorner.X -= right - clip.LowerRightCorner.X;
+    const int bottom = y + source.LowerRightCorner.Y - top;
+    if (clip.LowerRightCorner.Y < bottom)
+        source.LowerRightCorner.Y -= bottom - clip.LowerRightCorner.Y;
 
-    const int width = source.m_unk_8 - left;
-    const int height = source.m_unk_C - top;
+    const int width = source.LowerRightCorner.X - left;
+    const int height = source.LowerRightCorner.Y - top;
     if (width <= 0 || height <= 0)
         return;
 
@@ -189,7 +189,7 @@ void CImage::copyTo(const boost::intrusive_ptr<CImage> &target, const core::posi
         targetData = target->m_unk_8;
         targetPitch = target->m_unk_18;
     }
-    pixel_format::convert(m_unk_20, sourceData + source.m_unk_4 * sourcePitch + source.m_unk_0 * sourceBytes, m_unk_18,
+    pixel_format::convert(m_unk_20, sourceData + source.UpperLeftCorner.Y * sourcePitch + source.UpperLeftCorner.X * sourceBytes, m_unk_18,
         target->m_unk_20, targetData + targetPitch * y + x * PFDTable[target->m_unk_20].BytesPerBlock, targetPitch, width, height, false);
 }
 
@@ -202,8 +202,8 @@ void CImage::fill(const SColor &color)
         value |= value << 16;
         break;
     case EPF_R5_G6_B5:
-        value = toR5G6B5(color);
         value |= value << 16;
+        value = toR5G6B5(color);
         break;
     case EPF_A8_R8_G8_B8:
         value = packBytes(color.Alpha, color.Red, color.Green, color.Blue);
@@ -234,17 +234,19 @@ void CImage::copyToScaling(void *target, unsigned int width, unsigned int height
     if (pitch == 0)
         pitch = pixel_format::computePitch(format, width);
 
-    if (m_unk_10.Width == static_cast<int>(width) && m_unk_10.Height == static_cast<int>(height) && bias == 0) {
+    const unsigned char *source = m_unk_8;
+    unsigned int sourcePitch = m_unk_18;
+    E_PIXEL_FORMAT sourceFormat = m_unk_20;
+    const bool isFlag8 = m_unk_10.Width == static_cast<int>(width) && m_unk_10.Height == static_cast<int>(height) && bias == 0;
+    if (isFlag8) {
         pixel_format::convert(m_unk_20, m_unk_8, m_unk_18, format, target, pitch, width, height, false);
         return;
     }
 
     const E_PIXEL_FORMAT intermediateFormat = EPF_R8_G8_B8_A8;
-    const unsigned char *source = m_unk_8;
-    unsigned int sourcePitch = m_unk_18;
-    E_PIXEL_FORMAT sourceFormat = m_unk_20;
     boost::scoped_array<unsigned char> sourceBuffer;
-    if (!isDirectlyScalable(sourceFormat)) {
+    if (isDirectlyScalable(sourceFormat)) {
+    } else {
         sourcePitch = pixel_format::computePitch(intermediateFormat, m_unk_10.Width);
         sourceBuffer.reset(new unsigned char[sourcePitch * m_unk_10.Height]);
         pixel_format::convert(m_unk_20, m_unk_8, m_unk_18, intermediateFormat, sourceBuffer.get(), sourcePitch, m_unk_10.Width, m_unk_10.Height, false);
@@ -256,7 +258,8 @@ void CImage::copyToScaling(void *target, unsigned int width, unsigned int height
     unsigned char *scaled = static_cast<unsigned char *>(target);
     unsigned int scaledPitch = pitch;
     boost::scoped_array<unsigned char> scaledBuffer;
-    if (!isDirectlyScalable(format)) {
+    if (isDirectlyScalable(format)) {
+    } else {
         scaledPitch = pixel_format::computePitch(intermediateFormat, width);
         scaledBuffer.reset(new unsigned char[scaledPitch * height]);
         scaled = scaledBuffer.get();
@@ -271,17 +274,17 @@ void CImage::copyToScaling(void *target, unsigned int width, unsigned int height
     const float offset = static_cast<float>(bias);
     unsigned char *targetRow = scaled;
     float top = 0.0f;
-    for (unsigned int y = 0; y != height; ++y) {
+    for (unsigned int y = 0; y < height; ++y) {
         const float bottom = (y + 1) * scaleY;
         const float firstRow = floorf(top + 0.0001f);
         const unsigned char *sourceRow = source + static_cast<int>(firstRow) * sourcePitch;
         float left = 0.0f;
         for (unsigned int x = 0; x != width; ++x) {
+            float total = 0.0f;
             float sums[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
             const float right = (x + 1) * scaleX;
             const float firstColumn = floorf(left + 0.0001f);
             const unsigned char *row = sourceRow + static_cast<int>(firstColumn) * 4;
-            float total = 0.0f;
             for (float sourceY = firstRow; sourceY < bottom; sourceY += 1.0f) {
                 float rowWeight = 1.0f;
                 if (sourceY < top)
@@ -322,7 +325,7 @@ void CImage::copyToScaling(void *target, unsigned int width, unsigned int height
         top = bottom;
     }
 
-    if (scaled != target)
+    if (scaled != static_cast<unsigned char *>(target) && scaledBuffer.get())
         pixel_format::convert(scaledFormat, scaled, scaledPitch, format, target, pitch, width, height, false);
 }
 
@@ -332,14 +335,18 @@ void CImage::setPixel(unsigned int x, unsigned int y, const SColor &color)
         return;
 
     switch (m_unk_20) {
-    case EPF_A1_R5_G5_B5:
-        *reinterpret_cast<unsigned short *>(m_unk_8 + (y * m_unk_18 + (x << 1))) = toA1R5G5B5(color);
+    case EPF_A1_R5_G5_B5: {
+        unsigned char *row = m_unk_8 + y * m_unk_18;
+        *reinterpret_cast<unsigned short *>(row + (x << 1)) = toA1R5G5B5(color);
         break;
-    case EPF_R5_G6_B5:
-        *reinterpret_cast<unsigned short *>(m_unk_8 + (y * m_unk_18 + (x << 1))) = toR5G6B5(color);
+    }
+    case EPF_R5_G6_B5: {
+        unsigned char *row = m_unk_8 + y * m_unk_18;
+        *reinterpret_cast<unsigned short *>(row + (x << 1)) = toR5G6B5(color);
         break;
+    }
     case EPF_R8_G8_B8: {
-        unsigned char *pixel = m_unk_8 + (y * m_unk_18 + x * 3);
+        unsigned char *pixel = m_unk_8 + y * m_unk_18 + x * 3;
         pixel[0] = color.Red;
         pixel[1] = color.Green;
         pixel[2] = color.Blue;
@@ -356,13 +363,34 @@ void CImage::setPixel(unsigned int x, unsigned int y, const SColor &color)
         break;
     }
     case EPF_A8: {
-        const unsigned int offset = x + y * m_unk_18;
-        m_unk_8[offset] = color.Alpha;
+        unsigned char *row = m_unk_8 + y * m_unk_18;
+        row[x] = color.Alpha;
         break;
     }
     default:
         break;
     }
+}
+
+static inline SColor unpackA8R8G8B8(unsigned int value)
+{
+    SColor color;
+    color.set(value, value >> 24, value >> 16, value >> 8);
+    return color;
+}
+
+static inline SColor unpackA8R8G8B8Test(unsigned int value)
+{
+    SColor color;
+    color.set(value, value >> 24, value >> 16, value >> 8);
+    return color;
+}
+
+static inline SColor unpackB8G8R8A8Test(unsigned int value)
+{
+    SColor color;
+    color.set(value >> 24, value, value >> 8, value >> 16);
+    return color;
 }
 
 SColor CImage::getPixel(unsigned int x, unsigned int y) const
@@ -376,13 +404,9 @@ SColor CImage::getPixel(unsigned int x, unsigned int y) const
     case EPF_R5_G6_B5:
         return R5G6B5toSColor(reinterpret_cast<const unsigned short *>(m_unk_8)[y * m_unk_10.Width + x]);
     case EPF_A8_R8_G8_B8:
-        return A8R8G8B8toSColor(reinterpret_cast<const unsigned int *>(m_unk_8)[y * m_unk_10.Width + x]);
-    case EPF_B8_G8_R8_A8: {
-        const unsigned int value = reinterpret_cast<const unsigned int *>(m_unk_8)[y * m_unk_10.Width + x];
-        SColor color;
-        color.set(value >> 24, value >> 16, value >> 8, value);
-        return color;
-    }
+        return unpackA8R8G8B8Test(reinterpret_cast<const unsigned int *>(m_unk_8)[y * m_unk_10.Width + x]);
+    case EPF_B8_G8_R8_A8:
+        return unpackB8G8R8A8Test(reinterpret_cast<const unsigned int *>(m_unk_8)[y * m_unk_10.Width + x]);
     case EPF_R8_G8_B8: {
         const unsigned char *pixel = m_unk_8 + (y * m_unk_10.Width + x) * 3;
         return SColor(255, pixel[0], pixel[1], pixel[2]);
@@ -504,6 +528,7 @@ void CImage::initData(bool allocMipmaps)
         }
     }
 }
+
 
 CImage::~CImage()
 {

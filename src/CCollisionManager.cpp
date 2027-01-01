@@ -1,5 +1,6 @@
 // The sweep of the ellipsoid follows CSceneCollisionManager of Irrlicht 1.5
 // (Copyright (C) 2002-2008 Nikolaus Gebhardt, zlib licence).
+#include "game/CGlobalRootSceneNode.h"
 #include "glitch/ps/PSConstants.h"
 #include "game/CCollisionManager.h"
 #include "game/Application.h"
@@ -93,6 +94,8 @@ void CCollisionManager::ForceCheckZone(CZone *zone)
     m_zone = zone;
 }
 
+static inline const float &cminRef(const float &a, const float &b) { return (a > b) ? b : a; }
+static inline const float &cmaxRef(const float &a, const float &b) { return (a > b) ? a : b; }
 bool CCollisionManager::CollideRayWithZone(const vector3df &start, const vector3df &end, vector3df &hitPoint,
                                            triangle3df &hitTriangle, ECollisionTypes &collisionType,
                                            bool flag, int zoneIndex, bool frontFacingOnly)
@@ -101,12 +104,12 @@ bool CCollisionManager::CollideRayWithZone(const vector3df &start, const vector3
     bool found = false;
     vector3df direction = line.getVector();
 
-    float minX = min_(end.X, start.X);
-    float maxX = max_(end.X, start.X);
-    float minY = min_(end.Y, start.Y);
-    float maxY = max_(end.Y, start.Y);
-    float minZ = min_(end.Z, start.Z);
-    float maxZ = max_(end.Z, start.Z);
+    float minX = cminRef(end.X, start.X);
+    float maxX = cmaxRef(end.X, start.X);
+    float minY = cminRef(end.Y, start.Y);
+    float maxY = cmaxRef(end.Y, start.Y);
+    float minZ = cminRef(end.Z, start.Z);
+    float maxZ = cmaxRef(end.Z, start.Z);
 
     vector3df intersection(0.0f, 0.0f, 0.0f);
     CCollisionZone *zone = m_unk_18[zoneIndex];

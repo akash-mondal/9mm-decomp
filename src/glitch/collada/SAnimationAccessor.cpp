@@ -41,9 +41,9 @@ bool SAnimationAccessor::findKeyFrameNo(const res::vector<int> &times, int time,
 {
 	const float exactTime = static_cast<float>(time);
 	const float keyTime = exactTime / (1000.0f / KeysPerSecond);
-	int low = 1;
 	int high = times.m_unk_0 - 1;
-	while (low <= high) {
+	int low = 1;
+	while (high >= low) {
 		const int middle = (low + high) >> 1;
 		if (static_cast<float>(getKeys<T>(times)[middle]) > keyTime)
 			high = middle - 1;
@@ -51,7 +51,12 @@ bool SAnimationAccessor::findKeyFrameNo(const res::vector<int> &times, int time,
 			low = middle + 1;
 	}
 	index = high;
-	return getExactKeyTime<T, KeysPerSecond>(times, high) != exactTime && times.m_unk_0 - 1 != high;
+	bool result = false;
+	if (getExactKeyTime<T, KeysPerSecond>(times, high) != exactTime) {
+		const int last = times.m_unk_0 - 1;
+		result = high != last;
+	}
+	return result;
 }
 
 // The same, looks near the key frame found last time first.
@@ -119,7 +124,9 @@ bool SAnimationAccessor::findKeyFrameNoEx(int channel, const res::vector<int> &t
 
 int SAnimationAccessor::getLength(int index) const
 {
-	return getEnd(index) - getStart(index);
+	const int timeIndex = m_unk_0->m_unk_8[index].m_timeIndex;
+	const glitch::res::vector<int> &keys = m_unk_4->m_keys[timeIndex];
+	return getKeyTime(index, keys.m_unk_0 - 1) - getKeyTime(index, 0);
 }
 
 bool SAnimationAccessor::findKeyFrameNo(int channel, int time, int &index, float &fraction) const

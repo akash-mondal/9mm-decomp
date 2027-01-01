@@ -137,25 +137,26 @@ glitch::core::vector3df MpPlayer::GetPositionInTime(std::vector<PlayerPosition> 
     if (positions.size() <= 1)
         return m_gameObject->m_unk_58;
 
-    int index = 0;
-    for (int i = count - 1; i >= 0; --i) {
+    unsigned int index = 0;
+    int i = count - 1;
+    for (; i >= 0; --i) {
         if (positions[i].m_unk_C == time)
             return positions[i].m_unk_0;
-        if (positions[i].m_unk_C < time) {
-            index = i;
+        if (positions[i].m_unk_C < time)
             break;
-        }
     }
+    if (i >= 0)
+        index = i;
 
     if (index == static_cast<int>(count) - 1) {
-    const PlayerPosition &from = positions[index - 1];
     const PlayerPosition &to = positions[index];
+    const PlayerPosition &from = positions[index - 1];
     const float elapsed = time - from.m_unk_C;
     const float inverseDuration = 1.0f / (to.m_unk_C - from.m_unk_C);
     return positions[index - 1].m_unk_0 + (to.m_unk_0 - from.m_unk_0) * elapsed * inverseDuration;
     }
-    const PlayerPosition &from = positions[index];
     const PlayerPosition &to = positions[index + 1];
+    const PlayerPosition &from = positions[index];
     const float elapsed = time - from.m_unk_C;
     const float inverseDuration = 1.0f / (to.m_unk_C - from.m_unk_C);
     return positions[index].m_unk_0 + (to.m_unk_0 - from.m_unk_0) * elapsed * inverseDuration;

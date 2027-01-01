@@ -19,8 +19,9 @@ void setPolygonModeBack(const boost::intrusive_ptr<CMaterial> &material, E_POLYG
 {
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_4;
+    const unsigned int oldMode = (previous & 0xc000) >> 14;
     pass.m_unk_4 = (previous & ~0xc000u) | (value << 14);
-    if (((previous & 0xc000) >> 14) != value)
+    if (static_cast<E_POLYGON_MODE>((previous & 0xc000) >> 14) != value)
         pass.m_unk_30 = true;
 }
 
@@ -29,7 +30,7 @@ void setPolygonModeFront(const boost::intrusive_ptr<CMaterial> &material, E_POLY
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_4;
     pass.m_unk_4 = (previous & ~0x3000u) | (value << 12);
-    if (((previous & 0x3000) >> 12) != value)
+    if (static_cast<E_POLYGON_MODE>((previous & 0x3000) >> 12) != value)
         pass.m_unk_30 = true;
 }
 
@@ -37,8 +38,12 @@ void setDepthMask(const boost::intrusive_ptr<CMaterial> &material, bool enable)
 {
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_4;
-    pass.m_unk_4 = enable ? previous | 0x100000 : previous & ~0x100000;
-    if (((previous & 0x100000) != 0) != enable)
+    if (enable)
+        pass.m_unk_4 = previous | 0x100000;
+    else
+        pass.m_unk_4 = previous & ~0x100000;
+    bool wasSet = (previous & 0x100000) != 0;
+    if (enable != wasSet)
         pass.m_unk_30 = true;
 }
 
@@ -47,7 +52,7 @@ void setDepthFunc(const boost::intrusive_ptr<CMaterial> &material, E_COMPARE_FUN
     SRenderPass &pass = getRenderPass(material);
     const unsigned int previous = pass.m_unk_0;
     pass.m_unk_0 = (previous & ~0x38000000u) | (value << 27);
-    if (((previous & 0x38000000) >> 27) != value)
+    if (static_cast<E_COMPARE_FUNC>((previous & 0x38000000) >> 27) != value)
         pass.m_unk_30 = true;
 }
 

@@ -473,7 +473,6 @@ void as_color_setRGB(const gameswf::fn_call &); // 0x3d67f4
 void as_color_settransform(const gameswf::fn_call &); // 0x3d6978
 void as_color_gettransform(const gameswf::fn_call &); // 0x3d6f7e
 void as_global_color_transform_ctor(const gameswf::fn_call &); // 0x3d7747
-unsigned int get_color_transform_member(const gameswf::tu_stringi &); // 0x3d79db
 void as_date_getfullyear(const gameswf::fn_call &); // 0x3d8656
 void as_global_date_ctor(const gameswf::fn_call &); // 0x3d8b6d
 void as_date_getday(const gameswf::fn_call &); // 0x3d8be1
@@ -695,7 +694,7 @@ bool get_builtin(gameswf::builtin_object, const gameswf::tu_stringi &, gameswf::
 gameswf::tu_string *get_static_string(const gameswf::tu_string &); // 0x40e5aa
 void set_property(gameswf::as_object *, int, const gameswf::as_value &); // 0x410153
 gameswf::as_value get_property(gameswf::as_object *, int); // 0x41039d
-unsigned int get_standard_member(const gameswf::tu_stringi &); // 0x410447
+as_standard_member get_standard_member(const gameswf::tu_stringi &); // 0x410447
 void standard_method_map_init(); // 0x4114e6
 int gameswf_engine_mutex(); // 0x4159fc
 bool read_fill_styles(gameswf::array<gameswf::fill_style> *, gameswf::stream *, int, gameswf::movie_definition_sub *); // 0x417dfa
@@ -973,7 +972,7 @@ namespace glitch { namespace video { namespace pixel_format {
 bool unpackPalettized(const void *, unsigned char, glitch::video::E_PIXEL_FORMAT, const void *, void *, unsigned int, unsigned int, bool); // 0x36ae34
 unsigned char *computeRelativeSwizzleTable(glitch::video::E_PIXEL_FORMAT, glitch::video::E_PIXEL_FORMAT, unsigned char *); // 0x3b265a
 glitch::video::E_PIXEL_FORMAT getFormat(unsigned int, unsigned int, unsigned int, unsigned int); // 0x3b26f3
-int computePitch(glitch::video::E_PIXEL_FORMAT, unsigned int); // 0x3b272b
+unsigned int computePitch(glitch::video::E_PIXEL_FORMAT, unsigned int); // 0x3b272b
 bool swapBytes(glitch::video::E_PIXEL_FORMAT, const void *, unsigned int, bool, void *); // 0x3b2867
 bool unpackPalettized(const void *, unsigned int, unsigned char, glitch::video::E_PIXEL_FORMAT, const void *, void *, unsigned int, unsigned int, unsigned int, bool); // 0x3b2c71
 int computeSizeInBytes(glitch::video::E_PIXEL_FORMAT, unsigned int, unsigned int); // 0x3b3f8c

@@ -41,16 +41,21 @@ XPlayerManager::XPlayerManager()
     Singleton = this;
     CIPhoneSocket::Startup();
     m_unk_10 = false;
-    m_serverConfig = new CServerConfig();
-    m_serverConfig->Configure();
+    CServerConfig *cfg = (CServerConfig *)operator new(0x10);
+    cfg->m_unk_4 = 0;
+    cfg->m_unk_8 = 0;
+    cfg->m_unk_C = 0;
+    m_serverConfig = cfg;
+    cfg->Configure();
 }
 
 void XPlayerManager::Init()
 {
     m_cglLive = new CGLLive();
-    m_cglLive->m_unk_128 = static_cast<LiveState>(0xb);
-    m_cglLive->m_unk_124 = static_cast<LiveState>(1);
-    m_cglLive->m_unk_12C = 0;
+    CGLLive *cgl = m_cglLive;
+    cgl->m_unk_128 = static_cast<LiveState>(0xb);
+    cgl->m_unk_124 = static_cast<LiveState>(1);
+    cgl->m_unk_12C = 0;
     m_unk_11 = ReadUserInfoLive(m_userName, 16, m_password, 16);
 }
 
@@ -61,8 +66,10 @@ void XPlayerManager::Update()
         if (m_serverConfig->m_unk_4 == 2) {
             Init();
             m_unk_10 = true;
-            delete m_serverConfig;
-            m_serverConfig = NULL;
+            if (m_serverConfig) {
+                delete m_serverConfig;
+                m_serverConfig = NULL;
+            }
         }
     }
     if (m_cglLive) {

@@ -53,7 +53,7 @@ inline video::detail::IMaterialParameters<video::CMaterial, ISharedMemoryBlockHe
 }
 
 CColladaHardwareTextureSkinTechnique::CColladaHardwareTextureSkinTechnique(SSkin &skin, SSkinCache &cache)
-    : IColladaSkinTechnique(skin, cache)
+    : m_skin(&skin), m_skinCache(&cache), m_sceneNode(0)
 {
 }
 
@@ -109,10 +109,9 @@ void CColladaHardwareTextureSkinTechnique::prepareCache()
         m_unk_14 = 1.0f / static_cast<float>(m_skinCache->m_unk_28.get()->m_unk_C.Width);
     }
 
-    const unsigned char level = 0;
     video::SMapTextureWrite mapWrite(
         m_skinCache->m_unk_28,
-        level,
+        0,
         static_cast<video::E_TEXTURE_CUBE_MAP_FACE>(0),
         static_cast<video::E_BUFFER_MAP_ACCESS>(4));
 
@@ -205,8 +204,9 @@ void CColladaHardwareTextureSkinTechnique::preparePtrCache()
     }
 
     m_skinCache->m_unk_10.resize(m_skin->m_unk_74, 0);
+    int i;
     const int jointCount = m_skin->m_unk_74;
-    for (int i = 0; i < jointCount; ++i) {
+    for (i = 0; i < jointCount; ++i) {
         scene::ISceneNode *joint = m_sceneNode->getSceneNodeFromScopeID(m_skin->m_unk_78[i]);
         m_skinCache->m_unk_10[i] = joint ? &joint->getAbsoluteTransformation() : 0;
     }
@@ -215,8 +215,9 @@ void CColladaHardwareTextureSkinTechnique::preparePtrCache()
 
 bool CColladaHardwareTextureSkinTechnique::checkAvailabilityStatic(const video::STechnique &technique)
 {
+    unsigned char i;
     unsigned int attributes = 0;
-    for (unsigned char i = 0; i < technique.getPassCount(); ++i) {
+    for (i = 0; i < technique.getPassCount(); ++i) {
         attributes |= technique.m_renderPass[i].m_shader->m_unk_24;
     }
     return technique.m_renderPass[0].m_shader->getParameterID(static_cast<video::E_SHADER_PARAMETER_TYPE>(PARAMETER_TEXTURE), static_cast<video::E_SHADER_STAGE>(0), 0) != NO_PARAMETER

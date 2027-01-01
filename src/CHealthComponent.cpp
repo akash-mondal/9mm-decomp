@@ -76,23 +76,23 @@ void CComponentHealth::Load(CMemoryStream *stream)
     m_unk_8 = stream->ReadChar() != 0;
     m_unk_C = stream->ReadInt();
 
-    int count = stream->ReadInt();
+    int count1 = stream->ReadInt();
     m_unk_10.clear();
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < count1; ++i) {
         m_unk_10.push_back(CContainerAnimation());
         m_unk_10.back().Load(stream);
     }
 
-    count = stream->ReadInt();
+    int count2 = stream->ReadInt();
     m_unk_1C.clear();
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < count2; ++i) {
         m_unk_1C.push_back(CContainerAnimation_());
         m_unk_1C.back().Load(stream);
     }
 
-    count = stream->ReadInt();
+    int count3 = stream->ReadInt();
     m_unk_28.clear();
-    for (int i = 0; i < count; ++i) {
+    for (int i = 0; i < count3; ++i) {
         m_unk_28.push_back(CContainerAnimation__());
         m_unk_28.back().Load(stream);
     }
@@ -338,7 +338,7 @@ void CHealthComponent::ReceiveDamage(CDamage &damage)
                                 MpPlayer *player = MpManager::Singleton->m_unk_4510[i];
                                 if (player->m_unk_18 == (isFirstTeam ? 1 : 2)) {
                                     if (index == speaker) {
-                                        if (player->m_unk_C != CLevel::GetLevel()->GetPlayerComponent()->m_unk_170)
+                                        if (CLevel::GetLevel()->GetPlayerComponent()->m_unk_170 != player->m_unk_C)
                                             EnemySoundsManager::GetInstance()->PlaySorrowSound(GetVoiceType(CLevel::GetLevel(), MpManager::GetInstance()->m_unk_4510[i]->GetRemotePlayerComponent()->m_unk_7C), killer->m_gameObject->m_unk_58);
                                         break;
                                     }
@@ -361,7 +361,7 @@ void CHealthComponent::ReceiveDamage(CDamage &damage)
             }
             MpManager::GetInstance()->MP_ServerAddDeadMessage(m_gameObject, damage.m_gameObject, damage.m_unk_8, experience, deathInfo);
         } else {
-            if (damage.m_gameObject == CLevel::GetLevel()->GetPlayer() && m_gameObject->GetComponent(0x2d))
+            if (CLevel::GetLevel()->GetPlayer() == damage.m_gameObject && m_gameObject->GetComponent(0x2d))
                 CGameProgress::GetInstance()->m_trophyManager.OnSpKill(damage.m_unk_C == 1, damage.m_unk_4 == 6, damage.m_unk_8);
             GoToDeathState(damage);
         }

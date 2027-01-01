@@ -1,28 +1,14 @@
-// Dungeon Hunter 2 reconstruction: github.com/AdamCelermajer/DH_sc
+#include "glitch/ps/PSConstants.h"
 #include "glitch/scene/CParticleSizeAffector.h"
 #include "glitch/io/IAttributes.h"
 #include "glitch/os/Randomizer.h"
 #include "glitch/scene/SParticle.h"
+#include "glitch/scene/IParticleSizeAffector.h"
 
 
-float glitch::scene::CParticleSizeAffector::getVariation() const
+
+glitch::scene::IParticleSizeAffector::~IParticleSizeAffector()
 {
-    return m_variation;
-}
-
-void glitch::scene::CParticleSizeAffector::setFadeForTime(float value)
-{
-    m_fadeForTime = value;
-}
-
-void glitch::scene::CParticleSizeAffector::setVariation(float value)
-{
-    m_variation = value;
-}
-
-void glitch::scene::CParticleSizeAffector::setTargetSize(float value)
-{
-    m_targetSize = value;
 }
 
 float glitch::scene::CParticleSizeAffector::getFadeForTime() const
@@ -35,9 +21,19 @@ float glitch::scene::CParticleSizeAffector::getGrowForTime() const
     return m_growForTime;
 }
 
+float glitch::scene::CParticleSizeAffector::getVariation() const
+{
+    return m_variation;
+}
+
 float glitch::scene::CParticleSizeAffector::getTargetSize() const
 {
     return m_targetSize;
+}
+
+void glitch::scene::CParticleSizeAffector::setFadeForTime(float value)
+{
+    m_fadeForTime = value;
 }
 
 void glitch::scene::CParticleSizeAffector::setGrowForTime(float value)
@@ -45,41 +41,23 @@ void glitch::scene::CParticleSizeAffector::setGrowForTime(float value)
     m_growForTime = value;
 }
 
-namespace glitch { namespace scene {
-
-void CParticleSizeAffector::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
+void glitch::scene::CParticleSizeAffector::setVariation(float value)
 {
-    out->addFloat("TargetSize", m_targetSize);
-    out->addFloat("Variation", m_variation);
-    out->addFloat("GrowForTime", m_growForTime);
-    out->addFloat("FadeForTime", m_fadeForTime);
+    m_variation = value;
 }
 
-int CParticleSizeAffector::deserializeAttributes(int startIndex, io::IAttributes *in, io::SAttributeReadWriteOptions *options)
+void glitch::scene::CParticleSizeAffector::setTargetSize(float value)
 {
-    const char *name = in->getAttributeName(startIndex);
-    if (!name || strcmp(name, "TargetSize"))
-        return startIndex; // attribute not valid
-    m_targetSize = in->getFloat(startIndex);
-    ++startIndex;
-    name = in->getAttributeName(startIndex);
-    if (!name || strcmp(name, "Variation"))
-        return startIndex; // attribute not valid
-    m_variation = in->getFloat(startIndex);
-    ++startIndex;
-    name = in->getAttributeName(startIndex);
-    if (!name || strcmp(name, "GrowForTime"))
-        return startIndex; // attribute not valid
-    m_growForTime = in->getFloat(startIndex);
-    ++startIndex;
-    name = in->getAttributeName(startIndex);
-    if (!name || strcmp(name, "FadeForTime"))
-        return startIndex; // attribute not valid
-    m_fadeForTime = in->getFloat(startIndex);
-    ++startIndex;
-    return startIndex;
+    m_targetSize = value;
 }
 
+int glitch::scene::IParticleSizeAffector::getType() const
+{
+    return 5;
+}
+
+namespace glitch {
+namespace scene {
 CParticleSizeAffector::CParticleSizeAffector(float targetSize, float variation, unsigned int growForTime, unsigned int fadeForTime)
     : m_targetSize(targetSize)
     , m_variation(variation)
@@ -87,7 +65,11 @@ CParticleSizeAffector::CParticleSizeAffector(float targetSize, float variation, 
     , m_fadeForTime(fadeForTime)
 {
 }
+}
+}
 
+namespace glitch {
+namespace scene {
 void CParticleSizeAffector::affect(unsigned int now, SParticle *particles, unsigned int count)
 {
     if (m_enabled) {
@@ -119,9 +101,46 @@ void CParticleSizeAffector::affect(unsigned int now, SParticle *particles, unsig
         }
     }
 }
+}
+}
 
-DEFINED_IN_HEADER(CParticleSizeAffector::~CParticleSizeAffector()
+namespace glitch {
+namespace scene {
+int CParticleSizeAffector::deserializeAttributes(int startIndex, io::IAttributes *in, io::SAttributeReadWriteOptions *options)
 {
-})
+    const char *name = in->getAttributeName(startIndex);
+    if (!name || strcmp(name, "TargetSize"))
+        return startIndex; // attribute not valid
+    m_targetSize = in->getFloat(startIndex);
+    ++startIndex;
+    name = in->getAttributeName(startIndex);
+    if (!name || strcmp(name, "Variation"))
+        return startIndex; // attribute not valid
+    m_variation = in->getFloat(startIndex);
+    ++startIndex;
+    name = in->getAttributeName(startIndex);
+    if (!name || strcmp(name, "GrowForTime"))
+        return startIndex; // attribute not valid
+    m_growForTime = in->getFloat(startIndex);
+    ++startIndex;
+    name = in->getAttributeName(startIndex);
+    if (!name || strcmp(name, "FadeForTime"))
+        return startIndex; // attribute not valid
+    m_fadeForTime = in->getFloat(startIndex);
+    ++startIndex;
+    return startIndex;
+}
+}
+}
 
-}}
+namespace glitch {
+namespace scene {
+void CParticleSizeAffector::serializeAttributes(io::IAttributes *out, io::SAttributeReadWriteOptions *options) const
+{
+    out->addFloat("TargetSize", m_targetSize);
+    out->addFloat("Variation", m_variation);
+    out->addFloat("GrowForTime", m_growForTime);
+    out->addFloat("FadeForTime", m_fadeForTime);
+}
+}
+}

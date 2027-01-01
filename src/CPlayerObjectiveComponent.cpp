@@ -147,8 +147,6 @@ int CPlayerObjectiveComponent::GetType() const
     return 8;
 }
 
-// place unknown
-
 void CPlayerObjectiveComponent::Enable(bool enabled)
 {
     m_unk_D = enabled;

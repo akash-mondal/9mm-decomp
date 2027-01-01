@@ -214,24 +214,25 @@ bool GLXPlayerSocket::ParseChunkedContent()
     std::string chunkData = "";
     XP_DEBUG_OUT("The http content is:\n%s\n", content.c_str());
 
+    int position = 0;
     int lineEnd = content.find("\r\n", 0);
-    XP_DEBUG_OUT("The posChunkSize is: %d\n", lineEnd);
+    XP_DEBUG_OUT("The posChunkSize is: %d", lineEnd);
     if (lineEnd <= 0)
         return false;
     chunkSizeText = content.substr(0, lineEnd);
     for (int i = 0; i < lineEnd; ++i)
-        XP_DEBUG_OUT("%c", chunkSizeText.at(i));
+        XP_DEBUG_OUT("The charactor is:\n%d\n", chunkSizeText.at(i));
 
     int sizeEnd = chunkSizeText.find(" ", 0);
-    XP_DEBUG_OUT("The tmpPosChunkSize is: %d\n", sizeEnd);
+    XP_DEBUG_OUT("The tmpPosChunkSize is: %d", sizeEnd);
     if (sizeEnd > 0) {
         chunkSizeText = chunkSizeText.substr(0, sizeEnd);
         for (int i = 0; i < sizeEnd; ++i)
-            XP_DEBUG_OUT("%c", chunkSizeText.at(i));
+            XP_DEBUG_OUT("The charactor is:\n%d\n", chunkSizeText.at(i));
     }
     int chunkSize = strtol(chunkSizeText.c_str(), 0, 16);
     XP_DEBUG_OUT("The chunk size is: %d\n", chunkSize);
-    int position = lineEnd + 2;
+    position = lineEnd + 2;
     XP_DEBUG_OUT("current pos is: %d\n", position);
 
     while (chunkSize > 0) {
@@ -239,29 +240,29 @@ bool GLXPlayerSocket::ParseChunkedContent()
         XP_DEBUG_OUT("chunkDataBuf is:\n%s\n", chunkData.c_str());
         m_unk_82C.append(chunkData);
         XP_DEBUG_OUT("current whole content is:\n%s\n", m_unk_82C.c_str());
-        int nextPosition = chunkSize + position + 2;
-        XP_DEBUG_OUT("current pos is: %d\n", nextPosition);
+        position = chunkSize + position + 2;
+        XP_DEBUG_OUT("current pos is: %d\n", position);
 
-        int nextEnd = content.find("\r\n", nextPosition);
-        XP_DEBUG_OUT("The posChunkSize is: %d\n", nextEnd);
-        if (nextEnd <= 0)
+        lineEnd = content.find("\r\n", position);
+        XP_DEBUG_OUT("The posChunkSize is: %d\n", lineEnd);
+        if (lineEnd <= 0)
             return false;
         // The original passes the end position as the length here.
-        chunkSizeText = content.substr(nextPosition, nextEnd);
+        chunkSizeText = content.substr(position, lineEnd);
         XP_DEBUG_OUT("The chunkSizeBuf is: %s\n", chunkSizeText.c_str());
-        for (int i = nextPosition, k = 0; i < nextEnd; ++i, ++k)
-            XP_DEBUG_OUT("%c", chunkSizeText.at(k));
+        for (int i = position, k = 0; i < lineEnd; ++i, ++k)
+            XP_DEBUG_OUT("The charactor is:\n%d\n", chunkSizeText.at(k));
 
         sizeEnd = chunkSizeText.find(" ", 0);
         XP_DEBUG_OUT("The tmpPosChunkSize is: %d\n", sizeEnd);
         if (sizeEnd > 0) {
             chunkSizeText = chunkSizeText.substr(0, sizeEnd);
             for (int i = 0; i < sizeEnd; ++i)
-                XP_DEBUG_OUT("%c", chunkSizeText.at(i));
+                XP_DEBUG_OUT("The charactor is:\n%d\n", chunkSizeText.at(i));
         }
         chunkSize = strtol(chunkSizeText.c_str(), 0, 16);
         XP_DEBUG_OUT("The chunk size is: %d\n", chunkSize);
-        position = nextPosition + nextEnd + 2;
+        position = position + lineEnd + 2;
         XP_DEBUG_OUT("current pos is: %d\n", position);
     }
     return true;

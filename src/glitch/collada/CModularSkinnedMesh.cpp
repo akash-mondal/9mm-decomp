@@ -121,7 +121,7 @@ void CModularSkinnedMesh::setCategoryModule(int category, int module, bool isUpd
         }
     }
     if (isUpdated) {
-        updateBuffer(!isOutputBufferInUse());
+        updateBuffer(!(static_cast<unsigned char>(m_unk_14) & 1));
     }
 }
 
@@ -154,7 +154,7 @@ int CModularSkinnedMesh::updateBuffer(bool isStatic)
         if (!module) {
             continue;
         }
-        boost::intrusive_ptr<video::CMaterial> material = module->getMaterial(0);
+        const boost::intrusive_ptr<video::CMaterial> material = module->getMaterial(0);
         bool isShared = false;
         if (module->needOutputBuffer()) {
             for (unsigned int j = 0, count = m_unk_30.size(); j != count; ++j) {
@@ -174,9 +174,11 @@ int CModularSkinnedMesh::updateBuffer(bool isStatic)
         }
     }
 
+    std::vector<SModularBuffer, core::SAllocator<SModularBuffer> >::iterator buffer = m_unk_30.begin();
+    std::vector<SModularBuffer, core::SAllocator<SModularBuffer> >::iterator end = m_unk_30.end();
     int result = 0;
     m_unk_58 = false;
-    for (std::vector<SModularBuffer, core::SAllocator<SModularBuffer> >::iterator buffer = m_unk_30.begin(), end = m_unk_30.end(); buffer != end; ++buffer) {
+    for (; buffer != end; ++buffer) {
         if (!buffer->m_unk_1C) {
             continue;
         }
@@ -191,17 +193,18 @@ int CModularSkinnedMesh::updateBuffer(bool isStatic)
             if (streams->m_unk_4 & ATTRIBUTE_NORMAL) {
                 streams->setStream(&streams->getStreams()[streams->m_unk_C + 1], video::SVertexStreamData(0, 0, FLOAT_VALUES, 3, 0), true);
             }
-        } else {
+        }
+        if (!isStatic) {
             stride = streams->setupStreams(buffer->m_unk_18, 0xffffffff);
         }
 
-        unsigned int indexCount = 0;
         unsigned int vertexCount = 0;
+        unsigned int indexCount = 0;
         for (std::vector<unsigned int, core::SAllocator<unsigned int> >::iterator index = buffer->m_unk_C.begin(), last = buffer->m_unk_C.end(); index != last; ++index) {
             ISkinnedMesh *module = m_unk_24[*index].m_referenceCounted.get();
             if (module && module->needOutputBuffer()) {
-                indexCount += module->getMeshBuffer(0)->m_primitiveStream.m_unk_8;
                 vertexCount += module->getVertexCount();
+                indexCount += module->getMeshBuffer(0)->m_primitiveStream.m_unk_8;
             }
         }
         streams->m_data = vertexCount;
@@ -220,21 +223,23 @@ int CModularSkinnedMesh::updateBuffer(bool isStatic)
             result = buffer->reallocate(vertexBytes, indexBytes, false);
             break;
         case FIXED_SIZE:
-            if (vertexBytes > buffer->m_unk_18->m_unk_C) {
+            const unsigned int maxVertexBytes = buffer->m_unk_18->m_unk_C;
+            if (vertexBytes > maxVertexBytes) {
                 char message[128];
-                sprintf(message, "failed to allocate buffer of size %u (max set to %u)", vertexBytes, buffer->m_unk_18->m_unk_C);
+                sprintf(message, "failed to allocate buffer of size %u (max set to %u)", vertexBytes, maxVertexBytes);
                 os::Printer::log("updateBuffer", message, ELOGL_3);
                 result = BUFFER_IS_TOO_SMALL;
             } else if (indexBytes > buffer->m_referenceCounted->m_primitiveStream.m_buffer->m_unk_C) {
                 char message[128];
-                sprintf(message, "failed to allocate buffer of size %u (max set to %u)", indexBytes, buffer->m_referenceCounted->m_primitiveStream.m_buffer->m_unk_C);
+                const unsigned int maxIndexBytes = buffer->m_referenceCounted->m_primitiveStream.m_buffer->m_unk_C;
+                sprintf(message, "failed to allocate buffer of size %u (max set to %u)", indexBytes, maxIndexBytes);
                 os::Printer::log("updateBuffer", message, ELOGL_3);
                 result = BUFFER_IS_TOO_SMALL;
             }
             break;
         }
         if (result) {
-            break;
+            return result;
         }
 
         video::CPrimitiveStream::SMapBuffer<unsigned short> indices(buffer->m_referenceCounted->m_primitiveStream, WRITE);
@@ -246,9 +251,11 @@ int CModularSkinnedMesh::updateBuffer(bool isStatic)
             if (!module) {
                 continue;
             }
-            boost::intrusive_ptr<video::CVertexStreams> moduleStreams = module->getMeshBuffer(0)->m_unk_8;
-            streams->copyStreams(moduleStreams, 0, moduleStreams->m_data, firstVertex, ~SKINNED_ATTRIBUTES);
-            firstVertex += moduleStreams->m_data;
+            scene::CMeshBuffer *moduleBufferPtr = module->getMeshBuffer(0).get();
+            boost::intrusive_ptr<video::CVertexStreams> moduleStreams = moduleBufferPtr->m_unk_8;
+            const unsigned int moduleVertexCount = moduleStreams->m_data;
+            streams->copyStreams(moduleStreams, 0, moduleVertexCount, firstVertex, ~SKINNED_ATTRIBUTES);
+            firstVertex += moduleVertexCount;
 
             const video::CPrimitiveStream &primitives = module->getMeshBuffer(0)->m_primitiveStream;
             {
@@ -320,12 +327,16 @@ CModularSkinnedMesh::~CModularSkinnedMesh()
 {
 }
 
+static inline bool needsGrow(const boost::intrusive_ptr<video::IBuffer> &buf, unsigned int bytes, bool isExact)
+{
+    return (!buf->m_vertex && bytes) || (buf->m_unk_C != bytes && (isExact || bytes > buf->m_unk_C));
+}
 int CModularSkinnedMesh::SModularBuffer::reallocate(unsigned int vertexBytes, unsigned int indexBytes, bool isExact)
 {
-    if ((!m_unk_18->m_vertex && vertexBytes) || (m_unk_18->m_unk_C != vertexBytes && (isExact || vertexBytes > m_unk_18->m_unk_C))) {
+    if (needsGrow(m_unk_18, vertexBytes, isExact)) {
         m_unk_18->reset(vertexBytes, new unsigned char[vertexBytes], true);
     }
-    boost::intrusive_ptr<video::IBuffer> indexBuffer = m_referenceCounted->m_primitiveStream.m_buffer;
+    const boost::intrusive_ptr<video::IBuffer> indexBuffer(m_referenceCounted->m_primitiveStream.m_buffer);
     if ((!indexBuffer->m_vertex && indexBytes) || indexBytes > indexBuffer->m_unk_C || (indexBytes != indexBuffer->m_unk_C && isExact)) {
         indexBuffer->reset(indexBytes, new unsigned char[indexBytes], true);
     }
@@ -360,7 +371,8 @@ void CModularSkinnedMesh::setMaterial(unsigned int index, const boost::intrusive
 
 int CModularSkinnedMesh::getModuleId(const char *name) const
 {
-    for (int i = 0, count = m_instanceModularSkin->m_unk_0; i < count; ++i) {
+    const int count = m_instanceModularSkin->m_unk_0;
+    for (int i = 0; i < count; ++i) {
         const SInstanceModularSkin::SCategory &category = m_instanceModularSkin->m_unk_4[i];
         for (int j = 0, moduleCount = category.m_moduleCount; j < moduleCount; ++j) {
             if (!strcmp(category.m_modules[j].m_unk_4->m_unk_4, name)) {
@@ -392,7 +404,8 @@ boost::intrusive_ptr<scene::CMeshBuffer> CModularSkinnedMesh::getMeshBuffer(unsi
 
 const char *CModularSkinnedMesh::getModuleName(int category, int module) const
 {
-    if (category >= m_instanceModularSkin->m_unk_0 || module >= m_instanceModularSkin->m_unk_4[category].m_moduleCount) {
+    const bool isFlag2 = category >= m_instanceModularSkin->m_unk_0 || module >= m_instanceModularSkin->m_unk_4[category].m_moduleCount;
+    if (isFlag2) {
         return 0;
     }
     return m_instanceModularSkin->m_unk_4[category].m_modules[module].m_unk_4->m_unk_4;
@@ -469,15 +482,15 @@ const core::aabbox3df &CModularSkinnedMesh::getBoundingBox() const
 
 void CModularSkinnedMesh::computeBoundingBox()
 {
-    std::vector<SModule, core::SAllocator<SModule> >::iterator end = m_unk_24.end();
     std::vector<SModule, core::SAllocator<SModule> >::iterator it = m_unk_24.begin();
+    std::vector<SModule, core::SAllocator<SModule> >::iterator end = m_unk_24.end();
     for (; it != end; ++it) {
         if (it->m_referenceCounted) {
             m_unk_40 = it->m_referenceCounted->getBoundingBox();
-            ++it;
             break;
         }
     }
+    ++it;
     for (; it != end; ++it) {
         if (it->m_referenceCounted) {
             m_unk_40.addInternalBox(it->m_referenceCounted->getBoundingBox());

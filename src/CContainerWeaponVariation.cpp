@@ -10,10 +10,6 @@ CContainerWeaponVariation& CContainerWeaponVariation::operator=(const CContainer
     return *this;
 }
 
-CContainerWeaponVariation::CContainerWeaponVariation()
-{
-}
-
 DEFINED_IN_HEADER(CContainerWeaponVariation::~CContainerWeaponVariation()
 {
 })

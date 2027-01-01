@@ -19,6 +19,7 @@ CSceneNodeAnimatorBlender::~CSceneNodeAnimatorBlender()
 
 void CSceneNodeAnimatorBlender::compile(std::vector<unsigned char, core::SAllocator<unsigned char> > *values)
 {
+    int size = 0;
     const int targetsSize = getTargetsSize();
     const int animatorCount = m_unk_28.size();
     const int targetCount = getTargetCount();
@@ -31,12 +32,12 @@ void CSceneNodeAnimatorBlender::compile(std::vector<unsigned char, core::SAlloca
         m_unk_34[i] = 0.0f;
     m_unk_4C.resize(targetCount);
 
+    int offset = 0;
     ISceneNodeAnimator *first = m_unk_28[0];
     if (values->size())
         memset(&(*values)[0], 0, values->size());
-    int offset = 0;
     for (int i = 0; i < targetCount; ++i) {
-        const int size = getTargetSize(i);
+        size = getTargetSize(i);
         m_unk_4C[i] = &(*values)[offset];
         char *value = static_cast<char *>(m_unk_4C[i]);
         first->setTarget(i, value, 0);

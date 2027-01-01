@@ -220,8 +220,8 @@ template<typename T0> struct CMatrix4 {
     {
         const float scaleX = (viewport.getWidth() - 0.75f) / 2.0f;
         const float scaleY = -(viewport.getHeight() - 0.75f) / 2.0f;
-        const float dx = -0.5f + ((viewport.m_unk_0 + viewport.m_unk_8) / 2.0f);
-        const float dy = -0.5f + ((viewport.m_unk_4 + viewport.m_unk_C) / 2.0f);
+        const float dx = -0.5f + ((viewport.UpperLeftCorner.X + viewport.LowerRightCorner.X) / 2.0f);
+        const float dy = -0.5f + ((viewport.UpperLeftCorner.Y + viewport.LowerRightCorner.Y) / 2.0f);
         makeIdentity();
         M[12] = (T0)dx;
         M[13] = (T0)dy;

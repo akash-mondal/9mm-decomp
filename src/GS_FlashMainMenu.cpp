@@ -52,8 +52,8 @@ bool GS_FlashMainMenu::isKindOf(int kind)
 
 int GS_FlashMainMenu::Create()
 {
+    const glitch::video::E_ORIENTATION orientation = CGameSettings::GetInstance()->m_unk_0;
     if (m_unk_1D) {
-        glitch::video::E_ORIENTATION orientation = CGameSettings::GetInstance()->m_unk_0;
         Application::GetInstance()->SetOrientation(orientation);
         FlashManager::GetInstance()->SetInternalState(0);
     }
@@ -155,6 +155,7 @@ int GS_FlashMainMenu::Create()
                                         while (MpManager::GetInstance()->m_unk_8 == previousMap)
                                             MpManager::GetInstance()->m_unk_8 = random(4);
 
+                                        int xp = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardXP();
                                         CLobbyParameterAndQuery *parameters = new CLobbyParameterAndQuery();
                                         char gameType[20] = {0};
                                         sprintf(gameType, "%d", MpManager::GetInstance()->m_unk_C);
@@ -181,13 +182,14 @@ int GS_FlashMainMenu::Create()
                                             MpManager::GetInstance()->m_unk_14, MpManager::GetInstance()->m_unk_1C, MpManager::GetInstance()->m_unk_18,
                                             MpManager::GetInstance()->m_unk_24, MpManager::GetInstance()->m_unk_28);
 
-                                        int xp = XPlayerManager::GetInstance()->m_online->m_unk_4->getCurrentPlayerLeaderboardXP();
                                         char playerInfo[20] = {0};
                                         XP_API_MEMSET(playerInfo, 0, sizeof(playerInfo));
                                         sprintf(playerInfo, "%d|%d|%d", 0, 0, xp);
+                                        XPlayerManager::GetInstance();
                                     
-                                        XPlayerManager::GetInstance()->m_unk_4->m__ROOM_INFO->m_unk_C = 1;
-                                        XPlayerManager::GetInstance()->m_unk_4->m__ROOM_INFO->m_unk_E = MpManager::GetInstance()->m_unk_18;
+                                        CLobbySkin *lobby = XPlayerManager::GetInstance()->m_unk_4;
+                                        lobby->m__ROOM_INFO->m_unk_C = 1;
+                                        lobby->m__ROOM_INFO->m_unk_E = MpManager::GetInstance()->m_unk_18;
                                         XPlayerManager::GetInstance()->m_unk_4->SetOnlineState(static_cast<LobbyState>(14), static_cast<LobbyState>(3));
                                         XPlayerManager::GetInstance()->m_unk_4->IsHandleEventSetGameParam(game, parameters);
                                         delete parameters;

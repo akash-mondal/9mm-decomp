@@ -30,3 +30,7 @@ SIZE_IS(CComponentDoor, 0x2C);
 AT(CComponentDoor, m_unk_4, 0x4);
 AT(CComponentDoor, m_unk_19, 0x19);
 AT(CComponentDoor, m_unk_28, 0x28);
+
+inline CComponentDoor::CComponentDoor()
+{
+}

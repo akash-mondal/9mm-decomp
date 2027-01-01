@@ -88,12 +88,13 @@ void HudRadar::Update()
                 m_unk_198[i].SetAlpha((static_cast<float>(m_unk_24) / 1000.0f) * m_alpha);
             }
         }
-        if (m_unk_24 < 0) {
-            m_unk_24 = 0;
-        }
+    }
+    if (m_unk_24 < 0) {
+        m_unk_24 = 0;
     }
 
     CGameObject *player = CLevel::GetLevel()->GetPlayer();
+    __typeof__(m_unk_C.begin()) first_19 = m_unk_C.begin(), last_19 = m_unk_C.end();
     std::set<CGameObject *>::iterator it = m_unk_C.begin();
     for (int i = 0; i < ENEMY_COUNT; ++i) {
         if (it == m_unk_C.end() || !m_unk_2D) {
@@ -119,6 +120,7 @@ void HudRadar::Update()
         }
     }
 }
+
 
 void HudRadar::SetPosition(int x, int y)
 {

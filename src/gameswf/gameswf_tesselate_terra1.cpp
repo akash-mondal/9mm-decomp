@@ -5,45 +5,16 @@
 #include "gameswf/tesselate/trapezoid.h"
 #include "gameswf/tesselate/trapezoid_accepter.h"
 #include "gameswf/tesselate_new/mesh_accepter.h"
-#include "functions.h"
 #include <cmath>
 #include <cstdlib>
 
 namespace gameswf {
 
-namespace tesselate {
-
-static inline float &seg_x0(fill_segment &s) { return *reinterpret_cast<float *>(&s.m_unk_0); }
-static inline float &seg_y0(fill_segment &s) { return *reinterpret_cast<float *>(&s.m_unk_4); }
-static inline float &seg_x1(fill_segment &s) { return *reinterpret_cast<float *>(&s.m_unk_8); }
-static inline float &seg_y1(fill_segment &s) { return *reinterpret_cast<float *>(&s.m_unk_C); }
-static inline float seg_x0(const fill_segment &s) { return *reinterpret_cast<const float *>(&s.m_unk_0); }
-static inline float seg_y0(const fill_segment &s) { return *reinterpret_cast<const float *>(&s.m_unk_4); }
-static inline float seg_x1(const fill_segment &s) { return *reinterpret_cast<const float *>(&s.m_unk_8); }
-static inline float seg_y1(const fill_segment &s) { return *reinterpret_cast<const float *>(&s.m_unk_C); }
-
-static inline fill_segment make_fill_segment(const point &a, const point &b, int left_style, int right_style, int line_style)
-{
-    fill_segment s;
-    seg_x0(s) = a.m_unk_0;
-    seg_y0(s) = a.m_unk_4;
-    seg_x1(s) = b.m_unk_0;
-    seg_y1(s) = b.m_unk_4;
-    s.m_unk_10 = left_style;
-    s.m_unk_14 = right_style;
-    s.m_unk_18 = line_style;
-    if (seg_y0(s) > seg_y1(s)) {
-        float tx = seg_x0(s), ty = seg_y0(s);
-        seg_x0(s) = seg_x1(s);
-        seg_y0(s) = seg_y1(s);
-        seg_x1(s) = tx;
-        seg_y1(s) = ty;
-        int st = s.m_unk_10;
-        s.m_unk_10 = s.m_unk_14;
-        s.m_unk_14 = st;
-    }
-    return s;
+namespace ear_clip_triangulate {
+void compute(array<float> *, int, const array<float> *, int, array<float> *);
 }
+
+namespace tesselate {
 
 static float s_tolerance = 1.0f;
 static trapezoid_accepter *s_accepter = 0;
@@ -56,103 +27,114 @@ static int s_current_line_style;
 static bool s_shape_has_line;
 static bool s_shape_has_fill;
 
-int compare_segment_y(const void *lhs, const void *rhs)
+static int compare_segment_y(const void *a, const void *b)
 {
-    const fill_segment *sa = static_cast<const fill_segment *>(lhs);
-    const fill_segment *sb = static_cast<const fill_segment *>(rhs);
-    const float ay0 = seg_y0(*sa);
-    const float by0 = seg_y0(*sb);
+    const fill_segment *lhs = static_cast<const fill_segment *>(a);
+    const fill_segment *rhs = static_cast<const fill_segment *>(b);
+    const float ay0 = lhs->m_begin.m_unk_4;
+    const float by0 = rhs->m_begin.m_unk_4;
     if (ay0 < by0) {
         return -1;
     } else if (ay0 == by0) {
-        const float ah = seg_y1(*sa) - seg_y0(*sa);
-        const float bh = seg_y1(*sb) - seg_y0(*sb);
-        if (ah < bh) return -1;
-        if (ah == bh) return 0;
-        return 1;
+        const float ah = lhs->get_height();
+        const float bh = rhs->get_height();
+        if (ah < bh) {
+            return -1;
+        } else if (ah == bh) {
+            return 0;
+        } else {
+            return 1;
+        }
     } else {
         return 1;
     }
 }
 
-static int compare_segment_x_local(const void *lhs, const void *rhs)
+static int compare_segment_x(const void *a, const void *b)
 {
-    const fill_segment *sa = static_cast<const fill_segment *>(lhs);
-    const fill_segment *sb = static_cast<const fill_segment *>(rhs);
-    float xa = seg_x0(*sa);
-    float xb = seg_x0(*sb);
-    if (xa < xb) return -1;
-    if (xa > xb) return 1;
-    return 0;
+    const fill_segment *lhs = static_cast<const fill_segment *>(a);
+    const fill_segment *rhs = static_cast<const fill_segment *>(b);
+    const float ax0 = lhs->m_begin.m_unk_0;
+    const float bx0 = rhs->m_begin.m_unk_0;
+    if (ax0 < bx0) {
+        return -1;
+    } else if (ax0 == bx0) {
+        const float ax1 = lhs->m_end.m_unk_0;
+        const float bx1 = rhs->m_end.m_unk_0;
+        if (ax1 < bx1) {
+            return -1;
+        } else if (ax1 == bx1) {
+            return 0;
+        } else {
+            return 1;
+        }
+    } else {
+        return 1;
+    }
 }
 
-void peel_off_and_emit(int i0, int i1, float y0, float y1)
+static void peel_off_and_emit(int i0, int i1, float y0, float y1)
 {
     if (y0 == y1) return;
     array<fill_segment> slab;
     for (int i = i0; i < i1; ++i) {
         fill_segment *f = &s_current_segments[i];
-        float dy = seg_y1(*f) - seg_y0(*f);
+        float dy = f->m_end.m_unk_4 - f->m_begin.m_unk_4;
         float t = 1.0f;
         if (dy > 0.0f) {
-            t = (y1 - seg_y0(*f)) / dy;
+            t = (y1 - f->m_begin.m_unk_4) / dy;
         }
-        float ix = seg_x0(*f) + (seg_x1(*f) - seg_x0(*f)) * t;
+        point intersection;
+        intersection.m_unk_4 = y1;
+        intersection.m_unk_0 = f->m_begin.m_unk_0 + (f->m_end.m_unk_0 - f->m_begin.m_unk_0) * t;
+
         slab.push_back(*f);
-        seg_y1(slab.back()) = y1;
-        seg_x1(slab.back()) = ix;
-        seg_y0(s_current_segments[i]) = y1;
-        seg_x0(s_current_segments[i]) = ix;
+        slab.back().m_end = intersection;
+        s_current_segments[i].m_begin = intersection;
     }
-    std::qsort(&slab[0], slab.size(), sizeof(slab[0]), compare_segment_x_local);
+    std::qsort(&slab[0], slab.size(), sizeof(slab[0]), compare_segment_x);
     for (int i = 0; i < slab.size() - 1; ++i) {
-        fill_segment &s0 = slab[i];
-        fill_segment &s1 = slab[i + 1];
-        float x1_0 = seg_x1(s0);
-        float x1_1 = seg_x1(s1);
-        if (x1_0 > x1_1) {
-            float x0_0 = seg_x0(s0);
-            float x0_1 = seg_x0(s1);
-            if (std::fabs(x0_0 - x0_1) < std::fabs(x1_0 - x1_1)) {
-                seg_x0(s0) = x0_1;
-                seg_x0(s1) = x0_0;
-                fill_segment tmp = s0;
-                s0 = s1;
-                s1 = tmp;
+        fill_segment &left = slab[i];
+        fill_segment &right = slab[i + 1];
+        if (left.m_end.m_unk_0 > right.m_end.m_unk_0) {
+            // the two segments cross inside of the slab
+            if (std::fabs(left.m_begin.m_unk_0 - right.m_begin.m_unk_0) < std::fabs(left.m_end.m_unk_0 - right.m_end.m_unk_0)) {
+                swap(&left.m_begin.m_unk_0, &right.m_begin.m_unk_0);
+                swap(&slab[i], &slab[i + 1]);
             } else {
-                seg_x1(s0) = x1_1;
-                seg_x1(s1) = x1_0;
+                swap(&left.m_end.m_unk_0, &right.m_end.m_unk_0);
             }
-        } else if (seg_x0(s0) == seg_x0(s1) && x1_0 == x1_1 && s0.m_unk_10 == s1.m_unk_14 && s0.m_unk_14 == s1.m_unk_10) {
+        } else if (left.m_begin.m_unk_0 == right.m_begin.m_unk_0 && left.m_end.m_unk_0 == right.m_end.m_unk_0
+            && left.m_left_style == right.m_right_style && left.m_right_style == right.m_left_style) {
             slab.remove(i + 1);
             slab.remove(i);
             --i;
         }
     }
-    if (slab.size() > 0 && slab[0].m_unk_10 == -1 && slab[0].m_unk_14 >= 0) {
+    if (slab.size() > 0 && slab[0].m_left_style == -1 && slab[0].m_right_style >= 0) {
         for (int i = 0; i < slab.size() - 1; ++i) {
-            if (slab[i].m_unk_14 >= 0) {
+            if (slab[i].m_right_style >= 0) {
                 trapezoid tr;
-                *reinterpret_cast<float *>(&tr.m_unk_0) = seg_y0(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_4) = seg_y1(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_8) = seg_x0(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_C) = seg_x1(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_10) = seg_x0(slab[i + 1]);
-                *reinterpret_cast<float *>(&tr.m_unk_14) = seg_x1(slab[i + 1]);
-                s_accepter->accept_trapezoid(slab[i].m_unk_14, tr);
+                tr.m_y0 = slab[i].m_begin.m_unk_4;
+                tr.m_y1 = slab[i].m_end.m_unk_4;
+                tr.m_lx0 = slab[i].m_begin.m_unk_0;
+                tr.m_lx1 = slab[i].m_end.m_unk_0;
+                tr.m_rx0 = slab[i + 1].m_begin.m_unk_0;
+                tr.m_rx1 = slab[i + 1].m_end.m_unk_0;
+                s_accepter->accept_trapezoid(slab[i].m_right_style, tr);
             }
         }
     } else {
         for (int i = 0; i < slab.size() - 1; ++i) {
-            if (slab[i].m_unk_10 >= 0) {
+            if (slab[i].m_left_style >= 0) {
                 trapezoid tr;
-                *reinterpret_cast<float *>(&tr.m_unk_0) = seg_y0(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_4) = seg_y1(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_8) = seg_x0(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_C) = seg_x1(slab[i]);
-                *reinterpret_cast<float *>(&tr.m_unk_10) = seg_x0(slab[i + 1]);
-                *reinterpret_cast<float *>(&tr.m_unk_14) = seg_x1(slab[i + 1]);
-                s_accepter->accept_trapezoid(slab[i].m_unk_10, tr);
+                tr.m_y0 = slab[i].m_begin.m_unk_4;
+                tr.m_y1 = slab[i].m_end.m_unk_4;
+                tr.m_lx0 = slab[i].m_begin.m_unk_0;
+                tr.m_lx1 = slab[i].m_end.m_unk_0;
+                tr.m_rx0 = slab[i + 1].m_begin.m_unk_0;
+                tr.m_rx1 = slab[i + 1].m_end.m_unk_0;
+                s_accepter->accept_trapezoid(slab[i].m_left_style, tr);
             }
         }
     }
@@ -181,23 +163,23 @@ void output_current_segments()
         std::qsort(&s_current_segments[0], s_current_segments.size(), sizeof(s_current_segments[0]), compare_segment_y);
         int base = 0;
         while (base < s_current_segments.size()) {
-            float ytop = seg_y0(s_current_segments[base]);
+            float ytop = s_current_segments[base].m_begin.m_unk_4;
             int next_base = base + 1;
             for (;;) {
-                if (next_base == s_current_segments.size() || seg_y0(s_current_segments[next_base]) > ytop) {
+                if (next_base == s_current_segments.size() || s_current_segments[next_base].m_begin.m_unk_4 > ytop) {
                     break;
                 }
                 next_base++;
             }
             std::qsort(&s_current_segments[base], next_base - base, sizeof(s_current_segments[0]), compare_segment_y);
-            if (s_current_segments.size() <= next_base || seg_y1(s_current_segments[base]) <= seg_y0(s_current_segments[next_base])) {
-                float ybottom = seg_y1(s_current_segments[base]);
+            if (s_current_segments.size() <= next_base || s_current_segments[base].m_end.m_unk_4 <= s_current_segments[next_base].m_begin.m_unk_4) {
+                float ybottom = s_current_segments[base].m_end.m_unk_4;
                 peel_off_and_emit(base, next_base, ytop, ybottom);
-                while (base < s_current_segments.size() && seg_y1(s_current_segments[base]) <= ybottom) {
+                while (base < s_current_segments.size() && s_current_segments[base].m_end.m_unk_4 <= ybottom) {
                     base++;
                 }
             } else {
-                float ybottom = seg_y0(s_current_segments[next_base]);
+                float ybottom = s_current_segments[next_base].m_begin.m_unk_4;
                 peel_off_and_emit(base, next_base, ytop, ybottom);
             }
         }
@@ -226,12 +208,12 @@ void begin_path(int style_left, int style_right, int line_style, float px, float
 void add_line_segment(float px, float py)
 {
     point p(px, py);
-    s_current_segments.push_back(make_fill_segment(s_last_point, p, s_current_left_style, s_current_right_style, s_current_line_style));
+    s_current_segments.push_back(fill_segment(s_last_point, p, s_current_left_style, s_current_right_style, s_current_line_style));
     s_last_point = p;
     s_current_path.push_back(p);
 }
 
-void curve(float p0x, float p0y, float p1x, float p1y, float p2x, float p2y)
+static void curve(float p0x, float p0y, float p1x, float p1y, float p2x, float p2y)
 {
     float midx = (p0x + p2x) * 0.5f;
     float midy = (p0y + p2y) * 0.5f;
@@ -261,6 +243,14 @@ void end_path()
         s_accepter->accept_line_strip(s_current_line_style, &s_current_path[0], s_current_path.size());
     }
     s_current_path.resize(0);
+}
+
+void end_shape()
+{
+    output_current_segments();
+    s_accepter = NULL;
+    s_current_path.clear();
+    s_current_path.release_buffer();
 }
 
 } // namespace tesselate
@@ -356,13 +346,11 @@ void end_shape()
         int rstyle = s_path_parts[i].m_right_style;
         if (lstyle >= 0) {
             if (rstyle == -1) {
-                s_path_parts[i].m_right_style = lstyle;
+                s_path_parts[i].m_right_style = s_path_parts[i].m_left_style;
                 s_path_parts[i].m_left_style = -1;
                 int sz = s_path_parts[i].m_verts.size();
                 for (int j = 0, k = sz >> 1; j < k; j++) {
-                    point tmp = s_path_parts[i].m_verts[j];
-                    s_path_parts[i].m_verts[j] = s_path_parts[i].m_verts[sz - j - 1];
-                    s_path_parts[i].m_verts[sz - j - 1] = tmp;
+                    swap(&s_path_parts[i].m_verts[j], &s_path_parts[i].m_verts[sz - j - 1]);
                 }
             } else {
                 s_path_parts.resize(s_path_parts.size() + 1);
@@ -435,7 +423,7 @@ void add_line_segment(float px, float py)
     s_path_parts.back().m_verts.push_back(s_last_point);
 }
 
-void curve(float p0x, float p0y, float p1x, float p1y, float p2x, float p2y)
+static void curve(float p0x, float p0y, float p1x, float p1y, float p2x, float p2y)
 {
     float midx = (p0x + p2x) * 0.5f;
     float midy = (p0y + p2y) * 0.5f;

@@ -136,8 +136,8 @@ int CCustomPakReader::findFile(const char *fileName)
     int index = -1;
     if (fileName) {
         SCustomPakFileEntry entry;
-        const char *start = fileName;
-        entry.m_unk_8 = const_cast<char *>(start);
+        char *start = const_cast<char *>(fileName);
+        entry.m_unk_8 = start;
         const unsigned int length = strlen(start);
 
         char *lowerName = NULL;
@@ -155,7 +155,7 @@ int CCustomPakReader::findFile(const char *fileName)
         if (m_unk_2D) {
             if (lowerName)
                 start = lowerName;
-            entry.m_unk_8 = const_cast<char *>(start) + length;
+            entry.m_unk_8 = start + length;
             while (*entry.m_unk_8 != '/' && *entry.m_unk_8 != '\\') {
                 if (entry.m_unk_8 == start)
                     break;

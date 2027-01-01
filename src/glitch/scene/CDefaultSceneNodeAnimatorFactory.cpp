@@ -133,7 +133,6 @@ unsigned int glitch::scene::CDefaultSceneNodeAnimatorFactory::getCreatableSceneN
     return 9;
 }
 
-// place unknown
 namespace glitch {
 namespace scene {
 E_SCENE_NODE_ANIMATOR_TYPE CDefaultSceneNodeAnimatorFactory::getTypeFromName(const char *name) const

@@ -18,13 +18,6 @@ bool XmlDocument::parse(const char *input, unsigned long size)
         "extern/GLXPlayer/platform/macosx/libGLXPlayer/../../../src/Online/3rdParty/XMLParser/SlimXml.cpp";
 
     while (cursor < end) {
-        if (depth < 0) {
-            __assert_rtn("parse", kSourceFile, 462, "depth >= 0");
-        }
-        if (!currentNode) {
-            __assert_rtn("parse", kSourceFile, 463, "currentNode != NULL");
-        }
-
         const char *textStart = cursor;
         unsigned long remaining = static_cast<unsigned long>(end - textStart);
         if (!findLabel(cursor, remaining, label, labelLength)) {

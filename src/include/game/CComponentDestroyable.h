@@ -40,3 +40,7 @@ SIZE_IS(CComponentDestroyable, 0x60);
 AT(CComponentDestroyable, m_unk_4, 0x4);
 AT(CComponentDestroyable, m_unk_3C, 0x3C);
 AT(CComponentDestroyable, m_unk_5F, 0x5F);
+
+inline CComponentDestroyable::CComponentDestroyable()
+{
+}

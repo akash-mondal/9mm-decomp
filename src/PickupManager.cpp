@@ -5,32 +5,47 @@
 #include "game/CZone.h"
 #include "game/PlayerComponent.h"
 
-void PickupManager::Init()
+
+
+void PickupManager::PickUpLastClosestWeapon()
+{
+    if (!m_gameObject)
+        return;
+
+    CPickableComponent *pickable =
+        static_cast<CPickableComponent *>(m_gameObject->GetComponent(0x36));
+    if (pickable) {
+        pickable->ForcePickupAsWeapon();
+        CGameObject *obj = m_gameObject;
+        m_unk_0.remove(obj);
+    }
+}
+
+PickupManager::PickupManager()
+    : m_unk_C(0)
+    , m_unk_10(0)
 {
     m_gameObject = NULL;
 }
 
-void PickupManager::Reset()
+void PickupManager::Update(int)
 {
     m_gameObject = NULL;
-}
+    if (m_unk_0.empty())
+        return;
+    if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic())
+        return;
 
-void PickupManager::OnScreenPress(int, int)
-{
-}
-
-void PickupManager::OnScreenRelease(int, int)
-{
-}
-
-void PickupManager::RemovePickable(CGameObject *gameObject)
-{
-    m_unk_0.remove(gameObject);
-}
-
-void PickupManager::AddPickable(CGameObject *gameObject)
-{
-    m_unk_0.push_back(gameObject);
+    float closestDistance = 10000.0f;
+    for (std::list<CGameObject *>::iterator it = m_unk_0.begin(); it != m_unk_0.end(); ++it) {
+        CGameObject *player = CLevel::GetLevel()->GetPlayer();
+        float distance = ((*it)->m_unk_58 - player->m_unk_58).getLength();
+        if (distance < closestDistance) {
+            player = CLevel::GetLevel()->GetPlayer();
+            closestDistance = ((*it)->m_unk_58 - player->m_unk_58).getLength();
+            m_gameObject = *it;
+        }
+    }
 }
 
 void PickupManager::SetBillboardsVisible(bool visible)
@@ -46,44 +61,30 @@ void PickupManager::SetBillboardsVisible(bool visible)
     }
 }
 
-void PickupManager::Update(int)
+void PickupManager::AddPickable(CGameObject *gameObject)
 {
-    m_gameObject = NULL;
-    if (m_unk_0.empty())
-        return;
-    if (CLevel::GetLevel()->GetPlayerComponent()->IsWatchingCinematic())
-        return;
-
-    float closestDistance = 10000.0f;
-    for (std::list<CGameObject *>::iterator it = m_unk_0.begin(); it != m_unk_0.end(); ++it) {
-        CGameObject *player = CLevel::GetLevel()->GetPlayer();
-        CGameObject *pickable = *it;
-        float distance = (pickable->m_unk_58 - player->m_unk_58).getLength();
-        if (distance < closestDistance) {
-            player = CLevel::GetLevel()->GetPlayer();
-            closestDistance = (pickable->m_unk_58 - player->m_unk_58).getLength();
-            m_gameObject = pickable;
-        }
-    }
+    m_unk_0.push_back(gameObject);
 }
 
-PickupManager::PickupManager()
-    : m_unk_C(0)
-    , m_unk_10(0)
+void PickupManager::RemovePickable(CGameObject *gameObject)
+{
+    m_unk_0.remove(gameObject);
+}
+
+void PickupManager::OnScreenRelease(int, int)
+{
+}
+
+void PickupManager::OnScreenPress(int, int)
+{
+}
+
+void PickupManager::Reset()
 {
     m_gameObject = NULL;
 }
 
-void PickupManager::PickUpLastClosestWeapon()
+void PickupManager::Init()
 {
-    if (!m_gameObject)
-        return;
-
-    CPickableComponent *pickable =
-        static_cast<CPickableComponent *>(m_gameObject->GetComponent(0x36));
-    if (pickable) {
-        pickable->ForcePickupAsWeapon();
-        CGameObject *obj = m_gameObject;
-        m_unk_0.remove(obj);
-    }
+    m_gameObject = NULL;
 }

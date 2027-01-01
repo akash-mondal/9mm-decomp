@@ -155,14 +155,18 @@ bool CGLSLShader::linkProgram()
         return false;
     }
 
-    int logSize = 0;
-    glGetProgramiv(m_unk_38, GL_INFO_LOG_LENGTH, &logSize);
-    if (logSize > 1) {
-        core::SScopedProcessArray<char> log(logSize);
-        int written;
-        glGetProgramInfoLog(m_unk_38, logSize, &written, log.get());
-        if (strstr(log.get(), "WARNING"))
-            os::Printer::logf(ELOGL_2, "%s : GLSL shader program has warnings\n%s", m_name.c_str(), log.get());
+    {
+    {
+        int logSize = 0;
+        glGetProgramiv(m_unk_38, GL_INFO_LOG_LENGTH, &logSize);
+        if (logSize > 1) {
+            core::SScopedProcessArray<char> log(logSize);
+            int written;
+            glGetProgramInfoLog(m_unk_38, logSize, &written, log.get());
+            if (strstr(log.get(), "WARNING"))
+                os::Printer::logf(ELOGL_2, "%s : GLSL shader program has warnings\n%s", m_name.c_str(), log.get());
+        }
+    }
     }
 
     int attributeCount = 0;
@@ -185,8 +189,8 @@ bool CGLSLShader::linkProgram()
     }
 
     // attributes and parameters share one block
+    char *block = new char[uniformCount * sizeof(SShaderParameterDef) + attributeCount * sizeof(SShaderVertexAttributeDef)];
     const int attributesSize = attributeCount * sizeof(SShaderVertexAttributeDef);
-    char *block = new char[uniformCount * sizeof(SShaderParameterDef) + attributesSize];
     m_unk_28 = attributeCount;
     m_unk_10 = reinterpret_cast<SShaderVertexAttributeDef *>(block);
 
@@ -196,8 +200,10 @@ bool CGLSLShader::linkProgram()
         unsigned int glType;
         glGetActiveAttrib(m_unk_38, i, attributeNameSize, 0, &size, &glType, name.get());
         const int type = guessShaderVertexAttribute(name.get());
-        if (type <= EVA_SKIN_INDICES)
-            new (&m_unk_10[i]) SShaderVertexAttributeDef(name.get(), type, glGetAttribLocation(m_unk_38, name.get()));
+        if (type <= EVA_SKIN_INDICES) {
+            const int location = glGetAttribLocation(m_unk_38, name.get());
+            new (&m_unk_10[i]) SShaderVertexAttributeDef(name.get(), type, location);
+        }
         m_unk_24 |= 1 << type;
     }
     name.reset();
@@ -214,7 +220,24 @@ bool CGLSLShader::linkProgram()
             int size;
             unsigned int glType;
             glGetActiveUniform(m_unk_38, i, uniformNameSize, 0, &size, &glType, name.get());
-            const E_SHADER_PARAMETER_VALUE_TYPE valueType = getParameterValueType(glType);
+            E_SHADER_PARAMETER_VALUE_TYPE valueType = ESPVT_255;
+            switch (glType) {
+            case 0x8b52: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(8); break;
+            case 0x1406: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(5); break;
+            case 0x8b50: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(6); break;
+            case 0x8b5c: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(11); break;
+            case 0x8b5a: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(9); break;
+            case 0x8b5f: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(13); break;
+            case 0x8b60: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(14); break;
+            case 0x8b51: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(7); break;
+            case 0x8b5b: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(10); break;
+            case 0x8b5e: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(12); break;
+            case 0x8b63: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(15); break;
+            case 0x8b56: case 0x1404: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(1); break;
+            case 0x8b57: case 0x8b53: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(2); break;
+            case 0x8b58: case 0x8b54: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(3); break;
+            case 0x8b59: case 0x8b55: valueType = static_cast<E_SHADER_PARAMETER_VALUE_TYPE>(4); break;
+            }
 
             E_SHADER_PARAMETER_TYPE type = guessShaderParameterType(name.get());
             if (type == ESPT_255)
@@ -234,19 +257,24 @@ bool CGLSLShader::linkProgram()
 void CGLSLShader::deleteInfo()
 {
     SShaderVertexAttributeDef *attributes = m_unk_10;
-    if (!attributes)
+    if (!attributes) {
         return;
+    }
 
-    for (SShaderVertexAttributeDef *def = attributes, *end = attributes + m_unk_28; def != end; ++def)
+    for (SShaderVertexAttributeDef *def = attributes, *end = attributes + m_unk_28; def != end; ++def) {
         def->~SShaderVertexAttributeDef();
-    SShaderParameterDef *parameters = m_parameterLists[0].m_parameters;
-    for (SShaderParameterDef *def = parameters, *end = parameters + m_parameterLists[0].m_count; def != end; ++def)
+    }
+    SShaderParameterDef *parameters_ = m_parameterLists[0].m_parameters;
+    SShaderParameterDef *parameters = parameters_;
+    for (SShaderParameterDef *def = parameters, *end = parameters + m_parameterLists[0].m_count; def != end; ++def) {
         def->~SShaderParameterDef();
+    }
     delete[] reinterpret_cast<char *>(m_unk_10);
     m_parameterLists[0].m_count = 0;
     m_parameterLists[0].m_automaticCount = 0;
     m_parameterLists[0].m_parameters = 0;
 }
+
 
 void CGLSLShader::deserializeAttributes(io::IAttributes *attributes)
 {

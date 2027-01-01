@@ -20,3 +20,7 @@ struct CComponentSoundPortal : IComponentBase {
 SIZE_IS(CComponentSoundPortal, 0x1C);
 AT(CComponentSoundPortal, m_unk_4, 0x4);
 AT(CComponentSoundPortal, m_unk_10, 0x10);
+
+inline CComponentSoundPortal::CComponentSoundPortal()
+{
+}

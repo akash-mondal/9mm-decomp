@@ -32,8 +32,12 @@ CGesture::CGesture()
 void CGesture::Reset()
 {
     m_unk_4 = 0;
-    m_unk_18.resize(0);
-    m_unk_24.resize(0);
+    CGesture::SKey k1;
+    memset(&k1, 0, sizeof(k1));
+    m_unk_18.resize(0, k1);
+    CGesture::SKey k2;
+    memset(&k2, 0, sizeof(k2));
+    m_unk_24.resize(0, k2);
     if (CLevel::GetLevel())
         CLevel::GetLevel()->m_fingerSlideTrace.Reset();
 }

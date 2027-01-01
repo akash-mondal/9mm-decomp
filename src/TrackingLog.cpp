@@ -166,6 +166,7 @@ TrackingLog::TrackingLog()
     m_unk_DAC4 = 0;
 }
 
+
 namespace {
 
 std::string EncodeForUrl(const std::string &text)

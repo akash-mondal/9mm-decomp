@@ -107,7 +107,9 @@ void VoxNativeSubDecoder::SetState(int state)
 
 void VoxNativeSubDecoder::InterpretTransitionRule(int index)
 {
-    if (m_transitionRules->m_rules[index].m_type != 0) {
+    if (!(m_transitionRules->m_rules[index].m_type != 0)) {
+        UpdateSegmentsStates();
+    } else {
         PlaylistElement *next = m_playlistsManager->PeekAtNextPlaylistElement(m_states->m_playlists[m_currentState]);
         if (next) {
             if (next->m_unk_8 == 1)
@@ -117,10 +119,9 @@ void VoxNativeSubDecoder::InterpretTransitionRule(int index)
         } else {
             UpdateSegmentsStates();
         }
-    } else {
-        UpdateSegmentsStates();
     }
 }
+
 
 inline bool VoxNativeSubDecoder::IsExtraSegmentNeeded(TransitionRule *rule)
 {
@@ -150,15 +151,15 @@ void VoxNativeSubDecoder::UpdateSegmentsStates()
     if (m_currentElement.m_unk_0 >= 0) {
         bool isExtraSegment = false;
         if (m_activeSegmentCount > 0) {
-            if (rule == 0) {
-                if (m_previousElement.m_unk_C == 1)
-                    isExtraSegment = true;
-                else if (m_currentElement.m_unk_8 == 1)
-                    isExtraSegment = true;
-            } else {
+            if (!(rule == 0)) {
                 if (rule->m_type != 0)
                     isExtraSegment = true;
                 else if (rule->m_fadeOutLength > 0.0f)
+                    isExtraSegment = true;
+            } else {
+                if (m_previousElement.m_unk_C == 1)
+                    isExtraSegment = true;
+                else if (m_currentElement.m_unk_8 == 1)
                     isExtraSegment = true;
             }
         } else if (m_activeSegmentCount == 0) {
@@ -179,13 +180,13 @@ void VoxNativeSubDecoder::UpdateSegmentsStates()
             m_currentSegment.m_needsSeek = true;
 
         PlaylistElement *next;
-        if (m_currentSegment.m_loopsLeft == 1 && (next = m_playlistsManager->PeekAtNextPlaylistElement(playlist)) != 0) {
+        if (!(m_currentSegment.m_loopsLeft == 1 && (next = m_playlistsManager->PeekAtNextPlaylistElement(playlist)) != 0)) {
+            m_nextUpdatePosition = -1;
+        } else {
             if (next->m_unk_8 == 1)
                 m_nextUpdatePosition = (*m_segmentCues)[m_currentSegment.m_segmentIndex][2] - (*m_segmentCues)[next->m_unk_0][1];
             else if (m_currentElement.m_unk_C == 1)
                 m_nextUpdatePosition = (*m_segmentCues)[m_currentSegment.m_segmentIndex][2];
-        } else {
-            m_nextUpdatePosition = -1;
         }
     } else if (m_currentElement.m_unk_0 == -1) {
         UpdateCurrentSegmentState(rule, false);
@@ -274,7 +275,7 @@ void VoxNativeSubDecoder::UpdateOldSegmentState(TransitionRule *rule)
             int fadeDelay = static_cast<int>(samplingRate * rule->m_fadeOutDelay);
             std::vector<int, SAllocator<int> > cues = (*m_segmentCues)[m_oldSegment.m_segmentIndex];
             int cueCount = cues.size();
-            int position = 0;
+            int position;
             if (rule->m_type == 0) {
                 m_oldSegment.m_fadeDelay = fadeDelay;
                 position = m_oldSegment.m_samplePosition;
@@ -366,13 +367,14 @@ void VoxNativeSubDecoder::UpdateCurrentSegmentState(TransitionRule *rule, bool i
         } else {
             int startCue = m_currentElement.m_unk_8 != 1;
             m_currentSegment.m_segmentIndex = segment;
-            m_currentSegment.m_loopStart = (*m_segmentCues)[segment][startCue];
+            const int loopStart = (*m_segmentCues)[segment][startCue];
+            m_currentSegment.m_loopStart = loopStart;
             m_currentSegment.m_loopEnd = (*m_segmentCues)[segment][2];
             m_currentSegment.m_loopCount = m_currentElement.m_unk_10;
             m_currentSegment.m_loopsLeft = m_currentElement.m_unk_10;
             m_currentSegment.m_playToEnd = m_currentElement.m_unk_C;
             if (m_updateOffset >= 0)
-                m_currentSegment.m_samplePosition = (*m_segmentCues)[segment][startCue];
+                m_currentSegment.m_samplePosition = loopStart;
             else
                 m_currentSegment.m_samplePosition = -m_updateOffset;
             m_currentSegment.m_bytePosition = GetBytePositionFromSampleOffset(m_currentSegment.m_samplePosition);
@@ -390,15 +392,19 @@ void VoxNativeSubDecoder::UpdateCurrentSegmentState(TransitionRule *rule, bool i
         m_currentSegment.m_fadeLength = fadeStart;
         if (fadeStart > 0) {
             int position = 0;
-            if (rule->m_type == 0) {
-                m_currentSegment.m_fadeDelay = static_cast<int>(samplingRate * (rule->m_fadeInEnd - rule->m_fadeInStart));
+            switch (rule->m_type) {
+            case 0: {
+                const float span = rule->m_fadeInEnd - rule->m_fadeInStart;
+                m_currentSegment.m_fadeDelay = static_cast<int>(samplingRate * span);
                 if (m_currentElement.m_unk_4 == 0) {
                     if (m_currentElement.m_unk_8 == 0)
                         position = (*m_segmentCues)[segment][1];
                 } else {
                     position = m_currentSegment.m_samplePosition;
                 }
-            } else if (rule->m_type == 6) {
+                break;
+            }
+            case 6:
                 if (m_currentElement.m_unk_4 == 0) {
                     int loopStart = (*m_segmentCues)[segment][1];
                     int fadeDelay = static_cast<int>(samplingRate * rule->m_fadeInEnd);
@@ -410,6 +416,7 @@ void VoxNativeSubDecoder::UpdateCurrentSegmentState(TransitionRule *rule, bool i
                     }
                     m_currentSegment.m_fadeDelay = fadeDelay + m_updateOffset;
                 }
+                break;
             }
 
             if (m_currentSegment.m_fadeDelay < 0) {
@@ -714,16 +721,14 @@ void VoxNativeSubDecoder::StopSegment(SegmentState *segment)
 void VoxNativeSubDecoder::MixSegmentInBuffer(short *samples, int size, SegmentState *segment)
 {
     int *mix = s_pMixingBuffer;
+    int channels = m_format.m_channels;
+    int frames = size / ((m_format.m_bitsPerSample >> 3) * channels);
     int gain = segment->m_gain;
     int fadeLength = segment->m_fadeSamplesLeft;
     int gainStep = segment->m_gainStep;
     int delay = segment->m_fadeDelay;
-    int channels = m_format.m_channels;
-    int frames = size / ((m_format.m_bitsPerSample >> 3) * channels);
     int delayLeft = delay - frames;
-    if (delayLeft < 0)
-        delayLeft = 0;
-    segment->m_fadeDelay = delayLeft;
+    segment->m_fadeDelay = delayLeft < 0 ? 0 : delayLeft;
 
     short *source = samples;
     if (delay > 0) {
@@ -737,11 +742,11 @@ void VoxNativeSubDecoder::MixSegmentInBuffer(short *samples, int size, SegmentSt
             mix = s_pMixingBuffer + delaySamples;
             source = samples + delaySamples;
         }
-        frames -= delay;
+        frames = frames - delay;
     }
 
-    int sampleCount = channels * frames;
     int fadeSamples = channels * fadeLength;
+    int sampleCount = channels * frames;
     if (fadeLength > 0) {
         int fadedFrames = fadeLength;
         if (frames < fadeLength) {

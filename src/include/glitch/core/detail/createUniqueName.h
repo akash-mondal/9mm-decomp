@@ -16,24 +16,26 @@ template<typename M0> char *createUniqueName(const char *base, unsigned int maxL
         unsigned int last = length;
         while (exists(name)) {
             char *c = name + last;
+            unsigned int next = last;
             if (*c == 'Z') {
-                ++last;
-                if (last >= maxLength) {
+                ++next;
+                if (next >= maxLength) {
                     releaseProcessBuffer(name);
                     return 0;
                 }
-                name[last] = 'A';
-                for (unsigned int i = last; i > length; --i) {
-                    char &letter = *c--;
-                    if (letter != 'Z') {
-                        ++letter;
+                name[next] = 'A';
+                for (unsigned int i = next; i-- > length;) {
+                    if (name[i] == 'Z') {
+                        name[i] = 'A';
+                    } else {
+                        ++name[i];
                         break;
                     }
-                    letter = 'A';
                 }
             } else {
                 ++*c;
             }
+            last = next;
         }
     }
     return name;

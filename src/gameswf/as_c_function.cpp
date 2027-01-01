@@ -5,14 +5,12 @@ void *operator new(unsigned long, swf::MemHint);
 
 namespace gameswf {
 
+static inline bool isObject(int class_id) { return class_id == 0; }
+static inline bool isFunction(int class_id) { return class_id == 4 ? true : isObject(class_id); }
+
 bool as_c_function::is(int class_id) const
 {
-    unsigned int result = 1;
-    if (class_id == 5)
-        return 1;
-    if (class_id != 4)
-        result = class_id == 0;
-    return static_cast<unsigned char>(result);
+    return class_id == 5 ? true : isFunction(class_id);
 }
 
 as_c_function::~as_c_function()
